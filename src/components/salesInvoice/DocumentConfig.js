@@ -1,0 +1,336 @@
+export const DOCUMENT_TYPES = {
+  SALES_INVOICE: "SALESINVOICE",
+  DELIVERY_ORDER: "DELIVERYORDER",
+  SALES_ORDER: "SALESORDER",
+  QUOTATION: "QUOTATION",
+  SALES_RETURN: "SALESRETURN",
+};
+export const MODIFICATION_TYPES = {
+  [DOCUMENT_TYPES.SALES_INVOICE]: "INVOICETIMELINE",
+  [DOCUMENT_TYPES.DELIVERY_ORDER]: "DOTIMELINE",
+  [DOCUMENT_TYPES.SALES_ORDER]: "SORDTIMELINE",
+  [DOCUMENT_TYPES.QUOTATION]: "QUOTTIMELINE",
+};
+
+export const documentConfigs = {
+  [DOCUMENT_TYPES.SALES_INVOICE]: {
+    title: "Sales Invoice",
+    apiEndpoints: {
+      save: "/api/SalesInvoiceCrm",
+      detail: (companyCode, invoiceNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${invoiceNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "inv_no",
+      documentDate: "inv_date",
+      documentTotal: "inv_total",
+      documentCost: "inv_cost",
+      documentType: "inv_type",
+      documentQty: "inv_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "inv_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentNextAction: "head1",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "cash",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: true,
+      showCommission: true,
+      showAdvance: true,
+      showVAT: true,
+      showPaymentModes: true,
+      showCashCheckBox: true,
+    },
+  },
+
+  [DOCUMENT_TYPES.DELIVERY_ORDER]: {
+    title: "Delivery Order",
+    apiEndpoints: {
+      save: "/api/DeliveryOrderCrm",
+      detail: (companyCode, doNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/DORD/${doNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "do_no",
+      documentDate: "do_date",
+      documentTotal: "do_total",
+      documentCost: "do_cost",
+      documentType: "do_type",
+      documentQty: "inv_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "inv_date",
+      documentFctota: "inv_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      deliveryType: "cust_collect",
+      paymentType: "credit",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: false,
+    },
+  },
+  [DOCUMENT_TYPES.SALES_ORDER]: {
+    title: "Sales Order",
+    apiEndpoints: {
+      save: "/api/SalesOrderCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/SORD/${orderNo}/${department}`,
+
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "so_no",
+      documentDate: "so_date",
+      documentTotal: "so_total",
+      documentCost: "so_cost",
+      documentType: "inv_type",
+      documentQty: "inv_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "inv_date",
+      documentFctota: "so_fctota",
+      documentSono: "qo_no",
+      documentQuotno: "quotno",
+      documentInvno: "inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: true,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: false,
+    },
+  },
+  [DOCUMENT_TYPES.QUOTATION]: {
+    title: "Quotation",
+    apiEndpoints: {
+      save: "/api/QuotationCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/QUOT/${orderNo}/${department}`,
+
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "so_no",
+      documentDate: "so_date",
+      documentTotal: "so_total",
+      documentCost: "so_cost",
+      documentType: "inv_type",
+      documentQty: "inv_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "inv_date",
+      documentFctota: "so_fctota",
+      documentSono: "qo_no",
+      documentQuotno: "leadno",
+      documentInvno: "inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: true,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: false,
+    },
+  },
+  [DOCUMENT_TYPES.SALES_RETURN]: {
+    title: "Sales Return",
+    apiEndpoints: {
+      save: "/api/SalesReturnCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/SRET/${orderNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: true,
+      showCommission: false,
+      showAdvance: true,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: true,
+    },
+  },
+};
+
+export const getDocumentConfig = (documentType) => {
+  return (
+    documentConfigs[documentType] ||
+    documentConfigs[DOCUMENT_TYPES.SALES_INVOICE]
+  );
+};
+
+// Helper to map component state to API payload (NOT USING CURRENTLY)
+export const mapStateToApiPayload = (stateData, items, documentType) => {
+  const config = getDocumentConfig(documentType);
+  const fieldMap = config.fieldMappings;
+
+  return items.map((item, idx) => ({
+    // Common fields for all document types
+    cmpcode: stateData.COMPANY_CODE,
+    modeop: stateData.isEdit ? "EDIT" : "SAVE",
+
+    // Map document-specific fields using field mappings
+    [fieldMap.documentNo]: stateData.documentNo || "",
+    [fieldMap.documentDate]: stateData.date || "",
+    [fieldMap.documentTotal]: stateData.totalAmount || "0",
+    [fieldMap.customerAcc]: stateData.customerAccount || "0",
+
+    Slno: idx + 1,
+    code: item.code || "",
+    description: item.description || "",
+    qty: item.qty?.toString() || "",
+    unit: item.unit || "",
+
+    ...(config.features.showReceipt && {
+      rcvd_mode1: stateData.receiptData?.rcvd_mode1 || "",
+      rcvd_mode1_acc: stateData.receiptData?.rcvd_mode1_acc || "",
+    }),
+
+    ...(config.features.showCommission && {
+      commi_acc_Dr: stateData.receiptData?.commissionExpense || "",
+      commi_acc_Cr: stateData.receiptData?.commissionPayable || "",
+    }),
+  }));
+};
+
+// To Fetch Document Number
+export const fetchDocumentNumber = async (
+  documentType,
+  customerType = "cash",
+  BASE_URL,
+  COMPANY_CODE,
+  DEPARTMENT
+) => {
+  try {
+    // First API call to check serial flag
+    const countRes = await fetch(
+      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`
+    );
+    const countData = await countRes.json();
+    const invSerial = countData[0]?.inv_serial;
+
+    // voucherType based on documentType + customerType
+    let voucherType = "";
+
+    switch (documentType) {
+      case DOCUMENT_TYPES.SALES_INVOICE:
+        if (!invSerial) return { voucherType: null, documentNo: null };
+        voucherType = customerType === "cash" ? "IS-CA" : "IS-CR";
+        break;
+      case DOCUMENT_TYPES.DELIVERY_ORDER:
+        voucherType = "DO";
+        break;
+      case DOCUMENT_TYPES.SALES_ORDER:
+        voucherType = "SO";
+        break;
+      case DOCUMENT_TYPES.QUOTATION:
+        voucherType = "QT";
+        break;
+      case DOCUMENT_TYPES.SALES_RETURN:
+        voucherType = "SR";
+        break;
+      default:
+        voucherType = null;
+        break;
+    }
+
+    if (!voucherType) return { voucherType: null, documentNo: null };
+
+    // Second call to get NEXT_NO using the voucherType
+    const voucherRes = await fetch(
+      `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${voucherType}/-`
+    );
+    const voucherData = await voucherRes.json();
+    const documentNo = voucherData[0]?.NEXT_NO || null;
+
+    return { voucherType, documentNo };
+  } catch (err) {
+    console.error("Error fetching document number:", err);
+    return { voucherType: null, documentNo: null };
+  }
+};

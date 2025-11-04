@@ -1,0 +1,16 @@
+@media (max-width:575.98px) {
+
+    .leadFormDivAllEntries {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .allEntriesDivHeading {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mobile-only-lead-entry-form {
+        width: 80%;
+    }
+}

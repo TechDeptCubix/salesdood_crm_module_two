@@ -1,0 +1,10 @@
+
+
+
+@media(max-width: 575.98px) {
+    .main-content-div{
+        margin-left: 0 !important;
+        padding-left: 0;
+        padding-top: 1rem;
+    }
+}

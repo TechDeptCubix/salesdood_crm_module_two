@@ -1,0 +1,9 @@
+.ItemSearchPopup-root-container{
+    background-color: #00000090;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    z-index: 100;
+    top: 0px;
+    left: 0px;
+}

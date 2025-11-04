@@ -1,0 +1,279 @@
+import React, { useState } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
+import Sidebar from "./components/lead_and_quotation/sidebar";
+import Leads from "./components/lead_and_quotation/Leads";
+import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
+import Contacts from "./components/lead_and_quotation/Contacts";
+import Emails from "./components/lead_and_quotation/Emails";
+import Settings from "./components/lead_and_quotation/Settings";
+import LeadForm from "./components/lead_and_quotation/LeadForm";
+import AllEntriesForm from "./components/lead_and_quotation/allEntriesForm";
+import Home from "./components/lead_and_quotation/Home";
+import Deals from "./components/lead_and_quotation/Deals";
+import QuotationComponent from "./modals/QuoteLead";
+import QuotationComponentAdmin from "./modals/QuoteLeadAdmin";
+import { BreadcrumbsProvider } from "./modals/BreadcrumbsContext";
+import Quotations from "./components/lead_and_quotation/Quotations";
+import QuotationPage from "./components/lead_and_quotation/QuotationPage";
+import StockList from "./components/lead_and_quotation/StockList";
+import LoginPage from "./components/lead_and_quotation/LoginPage";
+import QuotationsListViewFull from "./modals/QuotationsListViewFull";
+import ConvertToSalesOrderScreen from "./modals/ConverToSalesOrderScreen";
+import SalesOrderListViewFull from "./modals/SalesOrderListViewFull";
+import SalesOrderDetailsUser from "./modals/SalesOrderDetailsUser";
+import SalesOrderDetailsAdmin from "./modals/SalesOrderDetailsAdmin";
+import SampleApprovalListViewFull from "./modals/SampleApprovalListViewFull";
+import WorkOrderApprovalListViewFull from "./modals/WorkOrderApprovalListViewFull";
+import ProtectedRouteMachine from "./components/lead_and_quotation/ProtectedRouteMachine.js";
+import ProtectedRouteLogin from "./components/lead_and_quotation/ProtectedRouteLogin.js";
+import MachineRegistration from "./components/lead_and_quotation/MachineRegistration.js";
+import "./css/App.css";
+import NotFound from "./components/lead_and_quotation/NotFound.js";
+import InvoiceList from "./components/invoiceList/InvoiceList.js";
+import LandingPage from "./components/landingPage/LandingPage.js";
+import UnifiedSalesInvoice from "./components/salesInvoice/UnifiedSalesInvoice.js";
+import DoList from "./components/invoiceList/DoList.js";
+import SalesOrder from "./components/salesInvoice/SalesOrder.js";
+import SalesOrderList from "./components/invoiceList/SalesOrderList.js";
+import UnifiedDeliveryOrder from "./components/salesInvoice/UnifiedDeliveryOrder.js";
+import UnifiedQuotation from "./components/salesInvoice/UnifiedQuotation.js";
+import QuotationList from "./components/invoiceList/QuotationList.js";
+
+import SalesReturn from "./components/salesReturn/SalesReturn.js";
+import SalesReturnList from "./components/salesReturn/SalesReturnList.js";
+
+import Roles from './customer_control/Roles';
+import Users from './customer_control/Users';
+import UserRights from './customer_control/UserRights';
+import HtmlEditor from './customer_control/HtmlEditor';
+import GLVoucherSettings from "./customer_control/GLVoucherSettings"
+import GroupAndLedgerManagement from './customer_control/GroupAndLedgerManagement';
+import BusinessPartner from './customer_control/BusinessPartner';
+import BusinessPartnerRegister from './customer_control/BusinessPartnerRegister';
+
+
+import Jobs from "./taskManagement/Jobs.js";
+import Templates from "./taskManagement/Templates.js";
+import JobsDashboard from "./taskManagement/JobsDashboard.js";
+import NewJobForm from "./taskManagement/NewJobForm.js";
+import Animated404page from "./taskManagement/Animated/Animated404page.js";
+import Statements from "./StatementsFolder/statements.js";
+import { StatementDocument } from "./StatementsFolder/StatementPDF.js";
+import StatementPreview from "./StatementsFolder/StatementPreview.js";
+import Reciept from "./RecieptFolder/Reciept.js";
+import Payment from "./PaymentFolder/Payment.js";
+import Voucher from "./VoucherFolder/Voucher.js";
+import VoucherView from "./VoucherFolder/VoucherView.js";
+import PaymentPreview from "./PaymentFolder/PaymentPreview.js";
+import PaymentView from "./PaymentFolder/PaymentView.js";
+import RecieptView from "./RecieptFolder/RecieptView.js";
+import RecieptDocument from "./RecieptFolder/RecieptDocument.js";
+import RecieptPreview from "./RecieptFolder/RecieptPreview.js";
+import VoucherPrint from "./VoucherFolder/VoucherPrint.js";
+import CustomerCreation from "./CustomerCreation/CustomerCreation.js";
+
+import { PreviousRouteProvider } from "./utils/RouteTracker.jsx";
+import TrialBalanceReport from "./financial_reports/TrialBalanceReport.js";
+import BalanceSheetReport from "./financial_reports/BalanceSheetReport.js";
+import ProfitAndLossReport from "./financial_reports/ProfitAndLossReport.js";
+import BusinessPartnersDashboard from "./components/BusinessPartners/BusinessPartnersDashboard.js";
+import SupplierCreation from "./components/SupplierCreation/SupplierCreation.js";
+import PDCDashboard from "./components/PDCDirectory/PDCDashboard.js";
+
+function AppContent() {
+  const [rowsPerPage, setRowsPerPage] = useState("5");
+
+  return (
+    <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
+      <div className="flex-1 flex flex-col lg:h-screen ">
+        <main className="flex-1  " style={{ backgroundColor: "#f8f8f8 " }}>
+          <Routes>
+            <Route path="/">
+              <Route element={<ProtectedRouteMachine />}>
+                {/* if machine registered can come inside else go to machine registration */}
+                <Route path="" element={<LoginPage />} />
+
+                <Route element={<ProtectedRouteLogin />}>
+                  {/* All other routes that you want to protect will go inside here */}
+                  <Route path="/leads" element={<Leads />} />
+                  <Route
+                    path="qualifiedLeadsTable"
+                    element={<QualifiedLeads />}
+                  />
+                  <Route path="contacts" element={<Contacts />} />
+                  <Route path="emails" element={<Emails />} />
+                  <Route
+                    path="settings"
+                    element={
+                      <Settings
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                      />
+                    }
+                  />
+                  <Route path="leadForm" element={<LeadForm />} />
+                  <Route path="allEntriesForm" element={<AllEntriesForm />} />
+                  <Route path="/home" element={<Home />} />
+                  <Route
+                    path="deals"
+                    element={<Deals rowsPerPage={rowsPerPage} />}
+                  />
+                  <Route path="quotations" element={<Quotations />} />
+                  <Route
+                    path="quotationsListViewFull"
+                    element={<QuotationsListViewFull />}
+                  />
+                  <Route
+                    path="salesOrderListViewFull"
+                    element={<SalesOrderListViewFull />}
+                  />
+                  <Route
+                    path="sampleRequestListViewFull"
+                    element={<SampleApprovalListViewFull />}
+                  />
+                  <Route
+                    path="workOrderListViewFull"
+                    element={<WorkOrderApprovalListViewFull />}
+                  />
+                  <Route path="quotationPage" element={<QuotationPage />} />
+                  <Route path="stockList" element={<StockList />} />
+                  <Route path="quoteLead" element={<QuotationComponent />} />
+                  <Route
+                    path="quoteLead"
+                    element={<QuotationComponentAdmin />}
+                  />
+                  <Route
+                    path="convert_to_sales_order"
+                    element={<ConvertToSalesOrderScreen />}
+                  />
+
+                  {/* athul */}
+                  <Route
+                    path="sales_order_details_user"
+                    element={<SalesOrderDetailsUser />}
+                  />
+                  <Route
+                    path="sales_order_details_admin"
+                    element={<SalesOrderDetailsAdmin />}
+                  />
+                  <Route
+                    path="/sales_invoice"
+                    element={<UnifiedSalesInvoice />}
+                  />{" "}
+                  <Route
+                    path="/delivery_order"
+                    element={<UnifiedDeliveryOrder />}
+                  />
+                  <Route
+                    path="/quotation_entry"
+                    element={<UnifiedQuotation />}
+                  />
+                   <Route path="/quotationList" element={<QuotationList />} />
+                   
+                  <Route path="/sales_return" element={<SalesReturn />} />
+                  <Route path="/sales_order" element={<SalesOrder />} />
+                  <Route path="/invoice_list" element={<InvoiceList />} />
+                  <Route path="/document_list" element={<DoList />} />
+                  <Route
+                    path="/sales_order_list"
+                    element={<SalesOrderList />}
+                  />
+                  <Route
+                    path="/salesreturnList"
+                    element={<SalesReturnList />}
+                  />
+
+                  <Route
+                    path="/trial_balance_report"
+                    element={<TrialBalanceReport />}
+                  />
+
+                  <Route
+                    path="/balance_sheet_report"
+                    element={<BalanceSheetReport />}
+                  />
+
+
+                  <Route
+                    path="/profit_and_loss_report"
+                    element={<ProfitAndLossReport />}
+                  />
+
+
+                  {/* jinu */}
+
+                  <Route path="/customer_control/roles" element={<Roles />} />
+                  <Route path="/customer_control/users" element={<Users />} />
+                  <Route path="/customer_control/user_rights" element={<UserRights />} />
+                  <Route path="/customer_control/report_editor" element={<HtmlEditor />} />
+                  <Route path="/customer_control/gl_voucher_settings" element={<GLVoucherSettings />} />
+                  <Route path="/customer_control/g_and_l_management" element={<GroupAndLedgerManagement />} />
+                  <Route path="/customer_control/business_partner" element={<BusinessPartner />} />
+                  <Route path="/customer_control/business_partner_register" element={<BusinessPartnerRegister />} />
+
+                  {/* faizan */}
+                  <Route path="jobs" element={<JobsDashboard />} />
+                  <Route path="statements" element={<Statements />} />
+                  <Route path="reciept" element={<Reciept />} />
+                  <Route path="recieptView" element={<RecieptView />} />
+                  <Route path="recieptDocument" element={<RecieptPreview />} />
+                  <Route path="payment" element={<Payment />} />
+                  <Route path="templates" element={<Templates />} />
+                  <Route path="newJobForm" element={<NewJobForm />} />
+                  {/* <Route path="statementDocument" element={<StatementDocument />} /> */}
+                  <Route
+                    path="statementDocument"
+                    element={<StatementPreview />}
+                  />
+                  <Route path="paymentDocument" element={<PaymentPreview />} />
+                  <Route path="paymentView" element={<PaymentView />} />
+                  <Route path="voucher" element={<Voucher />} />
+                  <Route path="voucherView" element={<VoucherView />} />
+                  <Route path="voucherPrint" element={<VoucherPrint />} />
+                  <Route path="customerCreation" element={<CustomerCreation />} />
+                  <Route
+                    path="supplierCreation"
+                    element={<SupplierCreation />}
+                  />
+                  <Route
+                    path="businessPartners"
+                    element={<BusinessPartnersDashboard />}
+                  />
+                  <Route path="pdc" element={<PDCDashboard />} />
+
+
+                </Route>
+              </Route>
+
+              <Route
+                path="machine_registration"
+                element={<MachineRegistration />}
+              />
+              <Route path="landing_page" element={<LandingPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BreadcrumbsProvider>
+      <Router>
+        <PreviousRouteProvider>
+          <AppContent />
+        </PreviousRouteProvider>
+      </Router>
+    </BreadcrumbsProvider>
+  );
+}
+
+export default App;

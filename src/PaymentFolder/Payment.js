@@ -1,0 +1,2311 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Switch, FormControlLabel, RadioGroup, Radio } from "@mui/material";
+import dayjs from "dayjs";
+import {
+  FileText,
+  Search,
+  DollarSign,
+  Building2,
+  CreditCard,
+  Users,
+  Package,
+  TrendingUp,
+  TrendingDown,
+  Briefcase,
+  Home,
+  Menu,
+  X,
+  TicketCheck,
+  Landmark,
+  HandCoins,
+} from "lucide-react";
+import ClearIcon from "@mui/icons-material/Clear";
+import axios from "axios";
+import { FaExpand, FaSave, FaPrint, FaTimes, FaEye } from "react-icons/fa";
+import {
+  TbLayoutSidebarRightExpand,
+  TbLayoutSidebarLeftExpand,
+} from "react-icons/tb";
+import { useNavigate } from "react-router-dom";
+
+const Payment = () => {
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [isFilterByDate, setIsFilterByDate] = useState(false);
+  const [isOnAc, setIsOnAc] = useState(false);
+  const [debitModalOpen, setDebitModalOpen] = useState(false);
+  const [differenceModalOpen, setDifferenceModalOpen] = useState(false);
+  const [creditModalOpen, setCreditModalOpen] = useState(false);
+  const [isExtendTable, setIsExtendTable] = useState(false);
+  const [filteredAccounts, setFilteredAccounts] = useState(null);
+  const [filteredCreditAccounts, setFilteredCreditAccounts] = useState(null);
+  const [selectedDebitAccount, setselectedDebitAccount] = useState(null);
+  const [selectedDifferenceAccount, setselectedDifferenceAccount] =
+    useState(null);
+  const [selectedCreditAccount, setselectedCreditAccount] = useState(null);
+  const [inputDebitValue, setinputDebitValue] = useState("-");
+  const [inputDebitValueAccount, setinputDebitValueAccount] = useState("");
+  const [inputDebitValueDescription, setinputDebitValueDescription] =
+    useState("");
+  const [inputDifferenceValue, setinputDifferenceValue] = useState("");
+  const [inputDifferenceValueAccount, setinputDifferenceValueAccount] =
+    useState("");
+  const [inputDifferenceValueDescription, setinputDifferenceValueDescription] =
+    useState("");
+  const [inputCreditValue, setinputCreditValue] = useState("-");
+  const [inputCreditValueAccount, setinputCreditValueAccount] = useState("");
+  const [inputCreditValueDescription, setinputCreditValueDescription] =
+    useState("");
+  const [searchCreditAccountTerm, setSearchCreditAccountTerm] = useState(null);
+  const [searchDebitAccountTerm, setSearchDebitAccountTerm] = useState(null);
+  const [searchDifferenceAccountTerm, setSearchDifferenceAccountTerm] =
+    useState(null);
+  const [accounts, setAccounts] = useState(null);
+  const [outstandingPV, setOutstandingPV] = useState(null);
+  const [creditAccounts, setCreditAccounts] = useState(null);
+  const [initialDrList, setInitialDrList] = useState(null);
+  const [pvnoFromAPI, setPVnoFromAPI] = useState(null);
+  const [value, setValue] = useState("ALL");
+  const [valueToDebit, setValueToDebit] = useState("SUPPLIERS");
+  const [valueToDifference, setValueToDifference] = useState("EXPENSES");
+  const [pvType, setPvType] = useState("PV-C");
+  const [pvApiUrl, setPVApiUrl] = useState("");
+  const [selectedCr, setselectedCr] = useState("");
+  const [selectedCrDesc, setselectedCrDesc] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(true);
+  const [creditDropdownOpen, setCreditDropdownOpen] = useState(false);
+  const [debitDropdownOpen, setDebitDropdownOpen] = useState(false);
+  const [differenceDropdownOpen, setDifferenceDropdownOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [amounts, setAmounts] = useState([]);
+  const [sumOfAmounts, setSumOfAmounts] = useState(null);
+  const [drWrapperFocus, setDrWrapperFocus] = useState(false);
+  const drInputWrapperRef = useRef(null);
+  const drInputRef = useRef(null);
+  const searchInputRef = useRef(null);
+  const onACdebitRef = useRef(null);
+  const today = new Date().toISOString().split("T")[0];
+  const [fromDate, setFromDate] = useState(today);
+  const [toDate, setToDate] = useState(today);
+  const [selectedToggle, setSelectedToggle] = useState([]);
+  const [fcType, setFcType] = useState("AED");
+  const [amtPaid, setAmtPaid] = useState(null);
+  const [isTableVisible, setIsTableVisible] = useState(false);
+  const [currencies, setCurrencies] = useState([]);
+  const [selectedCurrency, setSelectedCurrency] = useState(null);
+  const [paymentSavedPopup, setPaymentSavedPopup] = useState(false);
+  const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
+  const [descriptionInput, setDescriptionInput] = useState("");
+  const [vNO, setVNO] = useState(null);
+  const [commentsInput, setCommentsInput] = useState("");
+  const [jobCodeInput, setJobCodeInput] = useState("");
+  const [cCenterInput, setcCenterInput] = useState("");
+  const [salesmanList, setSalesmanList] = useState([]);
+  const [selectedSalesman, setSelectedSalesman] = useState(null);
+  const [creditCardNo, setCreditCardNo] = useState(null);
+  const [chequeNO, setChequeNO] = useState(null);
+  // const [chequeDate, setChequeDate] = useState(
+  //   new Date().toISOString().split("T")[0]
+  // );
+  const [chequeDate, setChequeDate] = useState(null);
+  const [chequeBank, setChequeBank] = useState(null);
+  const [transferAccountBlock, setTransferAccountBlock] = useState(false);
+  const [transferAccountPopup, setTransferAccountPopup] = useState(false);
+  const [differenceAmount, setDifferenceAmount] = useState(null);
+  const currentDate = dayjs().format("YYYY-MM-DD");
+
+  // Reset form function
+  const resetForm = () => {
+    setSelectedRows([]);
+    setIsFilterByDate(false);
+    setIsOnAc(false);
+    setDebitModalOpen(false);
+    setDifferenceModalOpen(false);
+    setCreditModalOpen(false);
+    setIsExtendTable(false);
+    setselectedDebitAccount(null);
+    setselectedDifferenceAccount(null);
+    // setselectedCreditAccount(null);
+    // setselectedCr("");
+    // setselectedCrDesc("");
+    setinputDebitValue("-");
+    setinputDebitValueAccount("");
+    setinputDebitValueDescription("");
+    setinputDifferenceValue("");
+    setinputDifferenceValueAccount("");
+    setinputDifferenceValueDescription("");
+    // setinputCreditValue("-");
+    // setinputCreditValueAccount("");
+    // setinputCreditValueDescription("");
+    setSearchCreditAccountTerm(null);
+    setSearchDebitAccountTerm(null);
+    setSearchDifferenceAccountTerm(null);
+    setOutstandingPV(null);
+    setValue("ALL");
+    setValueToDebit("SUPPLIERS");
+    setValueToDifference("EXPENSES");
+    setPvType("PV-C");
+    setCreditDropdownOpen(false);
+    setDebitDropdownOpen(false);
+    setDifferenceDropdownOpen(false);
+    setPaymentMethod("cash");
+    setAmounts([]);
+    setSumOfAmounts(null);
+    setDrWrapperFocus(true);
+    // setFromDate(today);
+    // setToDate(today);
+    setFromDate(null);
+    setToDate(null);
+    setSelectedToggle([]);
+    setFcType("AED");
+    setAmtPaid("");
+    setIsTableVisible(false);
+    setSelectedCurrency(currencies[0] || null); // Reset to default currency
+    setJvDate(today);
+    setDescriptionInput("");
+    setVNO(null);
+    setCommentsInput("");
+    setJobCodeInput("");
+    setcCenterInput("");
+    setSelectedSalesman(null);
+    setCreditCardNo(null);
+    setChequeNO(null);
+    setChequeDate(null);
+    setChequeBank(null);
+    setTransferAccountBlock(false);
+    setTransferAccountPopup(false);
+    setDifferenceAmount(null);
+
+    // Re-fetch PV number to get the next voucher number
+    fetchPVList();
+
+    // Set focus back to Debit input
+    setTimeout(() => {
+      if (drInputRef.current) {
+        drInputRef.current.focus();
+      }
+    }, 0);
+  };
+
+  const handleClear = () => {
+    setFromDate(today);
+    setToDate(today);
+  };
+
+  useEffect(() => {
+    if (creditModalOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [creditModalOpen]);
+
+  useEffect(() => {
+    setDifferenceAmount(amtPaid - sumOfAmounts);
+  }, [amtPaid, sumOfAmounts]);
+
+  useEffect(() => {
+    if (valueToDebit) {
+      fetchAccountList(valueToDebit);
+    }
+  }, [valueToDebit]);
+
+  useEffect(() => {
+    if (valueToDifference) {
+      fetchAccountList(valueToDifference);
+    }
+  }, [valueToDifference]);
+
+  useEffect(() => {
+    fetchCurrencyList();
+    fetchAccountList();
+    fetchAccountCreditList("ALL");
+    fetchPVList();
+    fetchInitialDrList();
+    fetchSalesmanList();
+    fetchSalesmanFromLocal();
+    setTimeout(() => {
+      if (drInputRef.current) {
+        drInputRef.current.focus();
+      }
+      setDrWrapperFocus(true);
+    }, 0);
+  }, []);
+
+  useEffect(() => {
+    if (inputDebitValue?.length > 1) {
+      setIsTableVisible(true);
+      fetchOutstandingPV();
+      setDrWrapperFocus(false);
+    } else {
+      setIsTableVisible(false);
+      if (drInputRef.current) {
+        drInputRef.current.focus();
+      }
+      setDrWrapperFocus(true);
+    }
+  }, [inputDebitValue]);
+
+  useEffect(() => {
+    if (isOnAc && onACdebitRef.current) {
+      onACdebitRef.current.focus();
+    }
+  }, [isOnAc]);
+
+  let company_code_from_local_storage =
+    localStorage.getItem("companyCode") || "-";
+  let currentSelectedDepartment =
+    localStorage.getItem("currentSelectedDepartment") || "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  useEffect(() => {
+    setFilteredAccounts(accounts);
+  }, [accounts]);
+
+  useEffect(() => {
+    setFilteredCreditAccounts(creditAccounts);
+  }, [creditAccounts]);
+
+  useEffect(() => {
+    let valueToAPI = "";
+    if (paymentMethod === "cash") {
+      valueToAPI = "cash";
+    } else if (paymentMethod === "cheque") {
+      valueToAPI = "pdc";
+    } else if (paymentMethod === "bank") {
+      valueToAPI = "bank";
+    } else if (paymentMethod === "creditcard") {
+      valueToAPI = "bank";
+    }
+
+    if (valueToAPI) {
+      fetchAccountList(valueToAPI);
+      const allowedType = typeMapping[paymentMethod?.toLowerCase()] || null;
+      if (allowedType) {
+        setValue(allowedType.toUpperCase());
+      }
+    }
+  }, [paymentMethod]);
+
+  const debitSearchInputRef = useRef(null);
+  const creditSearchInputRef = useRef(null);
+  const differenceSearchInputRef = useRef(null);
+
+  useEffect(() => {
+    if (debitModalOpen && debitSearchInputRef.current) {
+      debitSearchInputRef.current.focus();
+    }
+  }, [debitModalOpen]);
+  useEffect(() => {
+    if (creditModalOpen && creditSearchInputRef.current) {
+      creditSearchInputRef.current.focus();
+    }
+  }, [creditModalOpen]);
+  useEffect(() => {
+    if (differenceModalOpen && differenceSearchInputRef.current) {
+      differenceSearchInputRef.current.focus();
+    }
+  }, [differenceModalOpen]);
+
+  const fetchSalesmanFromLocal = () => {
+    let currentUser_from_local_storage =
+      localStorage.getItem("currentUser") || "-";
+    const salesman_from_local_storage =
+      JSON.parse(currentUser_from_local_storage)?.[0]?.sales_man || "-";
+    setSelectedSalesman(salesman_from_local_storage);
+  };
+
+  const fetchSalesmanList = async () => {
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentSelectedDepartment}`;
+    try {
+      const response = await axios.get(url);
+      setSalesmanList(response.data || []);
+    } catch (err) {
+      console.error("Error while loading salesman List data:", err);
+      setSalesmanList([]);
+    }
+  };
+
+  const fetchOutstandingPV = async () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/DOODDEMO/PAYMENTS/${fromDate}/${toDate}/${selectedDebitAccount?.ACCOUNT}/-/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      setOutstandingPV(response.data);
+    } catch (err) {
+      console.error("Error while fetchOutstandingPV", err);
+    }
+  };
+
+  const fetchAccountList = async (valueToAPI) => {
+    let apiUrl = `${
+      apiPaths_from_local_storage[0].API_CONFIG
+    }/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${
+      valueToAPI || "SUPPLIERS"
+    }/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      setAccounts(response.data);
+    } catch (err) {
+      console.error("Error while fetching account list", err);
+    }
+  };
+
+  const fetchAccountCreditList = async (valueToAPI) => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI}/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      setCreditAccounts(response.data);
+    } catch (err) {
+      console.error("Error while fetching credit account list", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchPVList();
+    fetchInitialDrList();
+  }, [pvType]);
+
+  const fetchPVList = async () => {
+    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/PV/-`;
+    try {
+      const response = await axios.get(apiUrlPV);
+      const pvNumberFromAPI = response.data[0].NEXT_NO;
+      if (pvNumberFromAPI > 0) {
+        setPVnoFromAPI(pvNumberFromAPI);
+      } else {
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/${pvType}/-`;
+        try {
+          const response = await axios.get(apiUrl2);
+          setPVnoFromAPI(response.data[0].NEXT_NO);
+        } catch (err) {
+          console.error("Error while fetching PV List", err);
+        }
+      }
+    } catch (err) {
+      console.error("Error while fetching PV List", err);
+    }
+  };
+
+  const fetchInitialDrList = async () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/PV/-/MAIN/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      setInitialDrList(response.data);
+      setAccountByPaymentMethod(paymentMethod, response.data);
+    } catch (err) {
+      console.error("Error while fetching initial Dr list", err);
+    }
+  };
+
+  const setAccountByPaymentMethod = (paymentMethod, data) => {
+    let scrnCode = "";
+    switch (paymentMethod.toLowerCase()) {
+      case "cash":
+        scrnCode = "PV-CA-C";
+        break;
+      case "bank":
+        scrnCode = "PV-BA-C";
+        break;
+      case "cheque":
+        scrnCode = "PV-CQ-C";
+        break;
+      case "creditcard":
+        scrnCode = "PV-BA-C";
+        break;
+      default:
+        return;
+    }
+    const account = data.find((item) => item.Scrn_code === scrnCode);
+    if (account && account.ACCOUNT) {
+      setselectedCr(account.ACCOUNT);
+      setselectedCrDesc(account.accdesc);
+    }
+  };
+
+  const toggleRow = (voucherNo) => {
+    setSelectedRows((prev) =>
+      prev.includes(voucherNo)
+        ? prev.filter((id) => id !== voucherNo)
+        : [...prev, voucherNo]
+    );
+  };
+
+  const handleChangePayment = (e) => {
+    setPaymentMethod(e.target.value);
+  };
+
+  const clearDebitAccounts = () => {
+    setinputDebitValue("-");
+    setselectedDebitAccount(null);
+    setinputDebitValueAccount("");
+    setinputDebitValueDescription("");
+  };
+
+  const clearDifferenceAccounts = () => {
+    setinputDifferenceValue("");
+    setselectedDifferenceAccount(null);
+    setinputDifferenceValueAccount("");
+    setinputDifferenceValueDescription("");
+  };
+
+  const clearCreditAccounts = () => {
+    setinputCreditValue("-");
+    setselectedCreditAccount(null);
+    setinputCreditValueAccount("");
+    setinputCreditValueDescription("");
+  };
+
+  const handleChangePVType = (e) => {
+    const newValue = e.target.value;
+    if (newValue === "bank") {
+      setPvType("PV-B");
+    } else if (newValue === "creditcard") {
+      setPvType("PV-B");
+    } else if (newValue === "cheque") {
+      setPvType("PV-Q");
+    } else if (newValue === "cash") {
+      setPvType("PV-C");
+    }
+  };
+
+  const formatBalance = (balance) =>
+    new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(balance);
+
+  useEffect(() => {
+    if (selectedCr || selectedCrDesc) {
+      setinputCreditValue(`${selectedCr || ""} | ${selectedCrDesc || ""}`);
+    } else if (selectedCreditAccount) {
+      setinputCreditValue(
+        `${selectedCreditAccount.ACCOUNT} | ${
+          selectedCreditAccount.DESCRIPTION || ""
+        }`
+      );
+    } else {
+      setinputCreditValue("-");
+    }
+  }, [selectedCreditAccount, selectedCr, selectedCrDesc]);
+
+  const types = [
+    { name: "All", icon: Home },
+    { name: "Cash", icon: DollarSign },
+    { name: "Bank", icon: Landmark },
+    { name: "PDC", icon: TicketCheck },
+    { name: "Customers", icon: Users },
+    { name: "Suppliers", icon: Package },
+    { name: "Assets", icon: Briefcase },
+    { name: "Liabilities", icon: CreditCard },
+    { name: "Income", icon: TrendingUp },
+    { name: "Expenses", icon: TrendingDown },
+    { name: "InExpenses", icon: HandCoins },
+    { name: "InterCompany", icon: Building2, disable: false },
+  ];
+
+  const typeMapping = {
+    cash: "Cash",
+    cheque: "PDC",
+    bank: "Bank",
+    creditcard: "Bank",
+  };
+
+  const dropdowndebitRef = useRef(null);
+  const dropdowncreditRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        dropdowndebitRef.current &&
+        !dropdowndebitRef.current.contains(event.target)
+      ) {
+        setCreditDropdownOpen(false);
+      }
+      if (
+        dropdowncreditRef.current &&
+        !dropdowncreditRef.current.contains(event.target)
+      ) {
+        setDebitDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const [selected, setSelected] = useState("cash");
+
+  const handleChange = (e) => {
+    setValue(e.target.value);
+    setSelected(e.target.value);
+    handleChangePayment(e);
+    handleChangePVType(e);
+  };
+
+  const handleAmountChange = (index, value) => {
+    const updated = [...amounts];
+    updated[index] = Number(value) || 0;
+    setAmounts(updated);
+  };
+
+  const handleSelectToggle = (index, checked, balAmt) => {
+    setSelectedToggle((prev) => {
+      const updated = [...prev];
+      updated[index] = checked;
+      return updated;
+    });
+    setAmounts((prev) => {
+      const updated = [...prev];
+      updated[index] = checked ? balAmt : "";
+      return updated;
+    });
+  };
+
+  useEffect(() => {
+    const totalAmount = amounts?.reduce((acc, val) => acc + Number(val), 0);
+    setSumOfAmounts(totalAmount);
+  }, [amounts]);
+
+  useEffect(() => {
+    if (Array.isArray(outstandingPV)) {
+      setAmounts(outstandingPV.map((row) => row?.AMOUNT || ""));
+    }
+  }, [outstandingPV]);
+
+  const onSavePayment = () => {
+    if (sumOfAmounts - amtPaid === 0) {
+      paymentSaveAPI();
+    } else if (transferAccountBlock && inputDifferenceValue.length > 0) {
+      paymentSaveAPI();
+    } else {
+      setTransferAccountPopup(true);
+    }
+  };
+
+  const onConfirmPaymentTransferPopup = () => {
+    setTransferAccountBlock(true);
+    setTransferAccountPopup(false);
+  };
+
+  const paymentSaveAPI = async () => {
+    let company_code_from_local_storage =
+      localStorage.getItem("companyCode") || "-";
+    let currentSelectedDepartment_from_local_storage =
+      localStorage.getItem("currentSelectedDepartment") || "-";
+    let currentUser_from_local_storage =
+      localStorage.getItem("currentUser") || "-";
+    const user_from_local_storage =
+      JSON.parse(currentUser_from_local_storage)?.[0]?.user || "";
+
+    const buildReceiptPayload = () => {
+      const commonFields = {
+        cmpcode: "DOODDEMO",
+        operation: "ENTRY",
+        JVTYPE: pvType || "",
+        TYPE_NO: pvnoFromAPI || "",
+        JVDATE: jvDate || "",
+        CUST_ACC: inputDebitValueAccount || "",
+        ACCDESC: "",
+        AMOUNT: "0",
+        DESCRIPT: descriptionInput || "",
+        DEPTNO: "MAIN",
+        COMMENTS: commentsInput || "",
+        USERID: user_from_local_storage?.trim() || "",
+        job_code: jobCodeInput || "",
+        sman_code: selectedSalesman?.EMP_ID || "",
+        costc: cCenterInput || "",
+        chqno: chequeNO || "",
+        chqdate: chequeDate || null,
+        rate: selectedCurrency?.rate?.toFixed(6) || "",
+        pdcstatus: "",
+        pdc_acc: "",
+        reason: commentsInput || "",
+        account: "",
+        jvnum: pvnoFromAPI || "",
+        ref: "",
+        entry_ref: "entry_ref",
+        type: "",
+        curno: selectedCurrency?.curno || "",
+        curamount: (amtPaid * (selectedCurrency?.rate ?? 1)).toFixed(3) || "",
+        user_id: user_from_local_storage?.trim() || "",
+        accountype: "",
+        depn_p: "0",
+        status1: "",
+        status: "",
+        appl_amt1: "0",
+        appl_amt: "0",
+        bank: chequeBank || "",
+        due_date: currentDate || "",
+        doc_date: currentDate || "",
+        month: "0",
+        lpono: "",
+        chqprn: "",
+        inv_amt: "0",
+        inv_fcamt: "0",
+        inv_fc: "",
+        ccno: cCenterInput || "",
+        ttref: "",
+        appl_cramt: "0",
+        appl_crop: "0",
+        appl_dramt: "0",
+        pgroup: "",
+        upd: "",
+        v_amt: "0",
+        COSTCODE: cCenterInput || "",
+      };
+
+      const creditEntry = {
+        ...commonFields,
+        ACCDESC: inputDebitValueDescription || "",
+        AMOUNT: Number(amtPaid).toFixed(3) || "",
+        pdc_acc: inputDebitValueAccount || "",
+        account: selectedCr || inputCreditValueAccount || "",
+        ref: pvnoFromAPI + "" || "",
+        type: "C",
+        curno: selectedCurrency?.curno || "",
+        accountype: "1",
+      };
+
+      const debitEntries = outstandingPV
+        .map((outPV, index) => {
+          const amount = Number(amounts[index]);
+          if (!amount || amount === 0) return null;
+          return {
+            ...commonFields,
+            ACCDESC: outPV?.DESCR || "",
+            AMOUNT: Number(amount).toFixed(3),
+            pdc_acc: selectedCr ||  inputCreditValueAccount || "",
+            account: inputDebitValueAccount || "",
+            ref: outPV?.INV + "" || "",
+            type: "D",
+            curno: outPV?.CUR || "",
+            accountype: "2",
+          };
+        })
+        .filter(Boolean);
+
+      let differenceEntry = null;
+      if (transferAccountBlock && inputDifferenceValue.length > 0) {
+        differenceEntry = {
+          ...commonFields,
+          ACCDESC: inputDifferenceValueDescription || "",
+          AMOUNT: Math.abs(differenceAmount).toFixed(3) || "",
+          pdc_acc: inputCreditValueAccount || "",
+          account: inputDifferenceValueAccount || "",
+          ref: "ON A/C",
+          type: differenceAmount < 0 ? "D" : "C",
+          curno: "AED",
+          accountype: "3",
+        };
+      }
+
+      return differenceEntry
+        ? [creditEntry, ...debitEntries, differenceEntry]
+        : [creditEntry, ...debitEntries];
+    };
+
+    const finalReceiptpayload = buildReceiptPayload();
+    const config = {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMRVPVReg`;
+    try {
+      const response = await axios.post(apiUrl, finalReceiptpayload, config);
+      console.log("payment data Saved:", response.data);
+      setVNO(response?.data?.vno);
+      setPaymentSavedPopup(true);
+    } catch (error) {
+      console.log("error while saving receipt", error);
+    }
+  };
+
+  const onCloseSavePVPopup = () => {
+    setPaymentSavedPopup(false);
+    resetForm();
+  };
+
+  const onCloseTransferPopup = () => {
+    setTransferAccountPopup(false);
+  };
+
+  const requestCurrencyList = async ({ url, method, timeout }) => {
+    return axios({ url, method, timeout }).then((res) => res.data);
+  };
+
+  const fetchCurrencyList = async () => {
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
+    try {
+      const response = await requestCurrencyList({
+        url,
+        method: "GET",
+        timeout: 10000,
+      });
+      setCurrencies(response || []);
+      if (response && response.length > 0) {
+        setSelectedCurrency(response[0]);
+      }
+    } catch (err) {
+      console.error("Error loading data:", err);
+      setCurrencies([]);
+    }
+  };
+
+  const filteredSearchedCreditAccounts = searchCreditAccountTerm
+    ? filteredCreditAccounts.filter(
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchCreditAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchCreditAccountTerm.toLowerCase()
+          )
+      )
+    : filteredAccounts;
+
+  const filteredSearchedAccounts = searchDebitAccountTerm
+    ? filteredCreditAccounts.filter(
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDebitAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDebitAccountTerm.toLowerCase()
+          )
+      )
+    : filteredAccounts;
+
+  const filteredSearchedDifferenceAccounts = searchDifferenceAccountTerm
+    ? filteredCreditAccounts.filter(
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDifferenceAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDifferenceAccountTerm.toLowerCase()
+          )
+      )
+    : filteredAccounts;
+
+  const navigate = useNavigate();
+
+  const onPaymentPrint = async () => {
+    navigate("/paymentView");
+  };
+
+  return (
+    <div className="p-4 rounded-lg mx-auto">
+      <div className="justify-between flex items-center mx-4">
+        <h2 className="text-xl text-gray-800">Payment</h2>
+      </div>
+
+      <div className="flex flex-col max-w-7xl mx-auto items-start justify-left gap-6 mt-4">
+        <div className="flex justify-between items-end w-full">
+          <div className="flex justify-center items-center select-none space-x-6">
+            <label className="relative cursor-pointer">
+              <input
+                type="radio"
+                name="payment"
+                value="cash"
+                checked={selected === "cash"}
+                onChange={handleChange}
+                className="peer absolute opacity-0 w-0 h-0"
+              />
+              <span className="flex flex-col items-center justify-center w-20 min-h-20 rounded-lg border-2 border-gray-300 bg-white transition duration-150 ease-in-out peer-checked:border-green-500 peer-checked:bg-green-500 peer-checked:text-white">
+                <DollarSign className="w-5 h-5 peer-checked:text-white" />
+                <span className="text-[16px] peer-checked:text-white">
+                  Cash
+                </span>
+              </span>
+            </label>
+            <label className="relative cursor-pointer">
+              <input
+                type="radio"
+                name="payment"
+                value="bank"
+                checked={selected === "bank"}
+                onChange={handleChange}
+                className="peer absolute opacity-0 w-0 h-0"
+              />
+              <span className="flex flex-col items-center justify-center w-20 min-h-20 rounded-lg border-2 border-gray-300 bg-white transition duration-150 ease-in-out peer-checked:border-green-500 peer-checked:bg-green-500 peer-checked:text-white">
+                <Landmark className="w-5 h-5 peer-checked:text-white" />
+                <span className="text-[16px] peer-checked:text-white">
+                  Bank
+                </span>
+              </span>
+            </label>
+            <label className="relative cursor-pointer">
+              <input
+                type="radio"
+                name="payment"
+                value="cheque"
+                checked={selected === "cheque"}
+                onChange={handleChange}
+                className="peer absolute opacity-0 w-0 h-0"
+              />
+              <span className="flex flex-col items-center justify-center w-20 min-h-20 rounded-lg border-2 border-gray-300 bg-white transition duration-150 ease-in-out peer-checked:border-green-500 peer-checked:bg-green-500 peer-checked:text-white">
+                <FileText className="w-5 h-5 peer-checked:text-white" />
+                <span className="text-[16px] peer-checked:text-white">
+                  Cheque
+                </span>
+              </span>
+            </label>
+            <label className="relative cursor-pointer">
+              <input
+                type="radio"
+                name="payment"
+                value="creditcard"
+                checked={selected === "creditcard"}
+                onChange={handleChange}
+                className="peer absolute opacity-0 w-0 h-0"
+              />
+              <span className="flex flex-col items-center justify-center w-20 min-h-20 rounded-lg border-2 border-gray-300 bg-white transition duration-150 ease-in-out peer-checked:border-green-500 peer-checked:bg-green-500 peer-checked:text-white">
+                <CreditCard className="w-5 h-5 peer-checked:text-white" />
+                <span className="text-[14.5px] peer-checked:text-white">
+                  Credit Card
+                </span>
+              </span>
+            </label>
+          </div>
+          <div>
+          <button
+            onClick={onPaymentPrint}
+            className="relative bg-yellow-500 text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group"
+            >
+            <span className="mr-10">View</span>
+            <div className="absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)] active:scale-95">
+              <FaEye className="text-yellow-500" />
+            </div>
+          </button>
+            </div>
+        </div>
+      </div>
+
+      <div className="bg-[#F0F5E2] border border-green-400 px-4 rounded-lg flex justify-center items-center grid grid-cols-2 gap-4 divide-x-2 divide-white max-w-7xl mx-auto mt-4">
+        <div className="grid grid-cols-3 gap-2 my-6">
+          <div className="flex justify-left items-center border border-gray-300 rounded mt-7 mb-1">
+            <label className="px-4 text-sm font-medium">PV No : </label>
+            <p className="bg-transparent rounded px-2 py-1 text-gray-900">
+              {pvnoFromAPI}
+            </p>
+          </div>
+          <div>
+            <label className="text-sm font-medium">Date</label>
+            <input
+              type="date"
+              value={jvDate}
+              onChange={(e) => setJvDate(e.target.value)}
+              className="w-full text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500 px-2 py-1 rounded mt-1"
+            />
+          </div>
+          <div className="ml-4 w-40 flex justify-center items-end mb-2 gap-2">
+            <input
+              className="shadow-sm border-gray-400 focus:ring-blue-500 focus:border-blue-500 rounded-md transition-all duration-500 ease-in-out w-6 h-6"
+              type="checkbox"
+            />
+            <label className="text-md font-medium">More Credit</label>
+          </div>
+          <div ref={dropdowndebitRef} className="col-span-4 relative">
+            <label className="text-sm font-medium">Cr</label>
+            <div className="flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2">
+              <input
+                type="text"
+                value={inputCreditValue === "-" ? "" : inputCreditValue}
+                onChange={(e) => {
+                  setCreditDropdownOpen(true);
+                  setinputCreditValue(e.target.value);
+                  setselectedCreditAccount(null);
+                }}
+                placeholder="Enter Credit Account"
+                className="w-full px-2 py-1 rounded outline-none border-none focus:ring-0 text-gray-900"
+                onKeyDown={(e) => {
+                  if (e.key === "F2") {
+                    e.preventDefault();
+                    setCreditModalOpen(true);
+                    setCreditDropdownOpen(false);
+                  }
+                }}
+              />
+              {(selectedCreditAccount ||
+                (inputCreditValue && inputCreditValue !== "-")) && (
+                <button
+                  type="button"
+                  className="ml-2 text-gray-700 hover:text-gray-900"
+                  onClick={clearCreditAccounts}
+                >
+                  <ClearIcon fontSize="small" />
+                </button>
+              )}
+            </div>
+            {creditDropdownOpen &&
+              inputCreditValue?.length > 0 &&
+              filteredAccounts?.length > 0 && (
+                <ul
+                  className="absolute bg-white border border-gray-300 w-full mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
+                  onMouseDown={(e) => e.preventDefault()}
+                >
+                  {filteredAccounts?.map((acc, i) => (
+                    <li
+                      key={i}
+                      onClick={() => {
+                        setselectedCr("");
+                        setselectedCrDesc("");
+                        setCreditDropdownOpen(false);
+                        setinputCreditValue(
+                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                        );
+                        setinputCreditValueAccount(acc.ACCOUNT);
+                        setinputCreditValueDescription(acc.DESCRIPTION);
+                        setselectedCreditAccount(acc);
+                      }}
+                      className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                    >
+                      <div className="text-sm text-white px-2 py-0.5 rounded-xl bg-blue-500">
+                        {acc.ACCOUNT}
+                      </div>
+                      <div className="font-medium text-gray-900 text-sm line-clamp-2">
+                        {acc.DESCRIPTION}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </div>
+          <div ref={dropdowncreditRef} className="col-span-4 relative">
+            <label className="text-sm font-medium">Dr</label>
+            <div
+              ref={drInputWrapperRef}
+              className={`flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2 focus:ring-blue-500 ${
+                drWrapperFocus ? "ring-2 ring-blue-500 border-blue-500" : ""
+              }`}
+            >
+              <input
+                ref={drInputRef}
+                type="text"
+                value={inputDebitValue === "-" ? "" : inputDebitValue}
+                onChange={(e) => {
+                  setDebitDropdownOpen(true);
+                  setinputDebitValue(e.target.value);
+                  setselectedDebitAccount(null);
+                }}
+                placeholder="Enter Debit Account"
+                className="w-full px-2 py-1 rounded border-none focus:ring-0 text-gray-900"
+                onKeyDown={(e) => {
+                  if (e.key === "F2") {
+                    e.preventDefault();
+                    setinputDebitValue("")
+
+                    setDebitModalOpen(true);
+                    setDebitDropdownOpen(false);
+                    // debitSearchInputRef.current.focus()
+                  }
+                }}
+              />
+              {(selectedDebitAccount ||
+                (inputDebitValue && inputDebitValue !== "-")) && (
+                <button
+                  type="button"
+                  className="ml-2 text-gray-700 hover:text-gray-900"
+                  onClick={clearDebitAccounts}
+                >
+                  <ClearIcon fontSize="small" />
+                </button>
+              )}
+            </div>
+            {debitDropdownOpen &&
+              inputDebitValue?.length > 0 &&
+              filteredCreditAccounts?.length > 0 && (
+                <ul
+                  className="absolute bg-white border border-gray-300 mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
+                  onMouseDown={(e) => e.preventDefault()}
+                >
+                  {filteredCreditAccounts?.map((acc, i) => (
+                    <li
+                      key={i}
+                      onClick={() => {
+                        setDebitDropdownOpen(false);
+                        setinputDebitValue(
+                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                        );
+                        setinputDebitValueAccount(acc.ACCOUNT);
+                        setinputDebitValueDescription(acc.DESCRIPTION);
+                        setselectedDebitAccount(acc);
+                      }}
+                      className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                    >
+                      <div className="text-sm text-white px-2 py-0.5 rounded-xl bg-blue-500">
+                        {acc.ACCOUNT}
+                      </div>
+                      <div className="font-medium text-gray-900 text-sm line-clamp-2">
+                        {acc.DESCRIPTION}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </div>
+          <div className="col-span-4 row-span-3">
+            <label className="text-sm font-medium">Description</label>
+            <textarea
+              className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+              value={descriptionInput}
+              onChange={(e) => setDescriptionInput(e.target.value)}
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-sm font-medium  mb-1">Salesman</label>
+            <select
+              name="salesman"
+              value={selectedSalesman?.EMP_ID || ""}
+              onChange={(e) => {
+                const selected = salesmanList.find(
+                  (s) => s.EMP_ID === e.target.value
+                );
+                setSelectedSalesman(selected);
+              }}
+              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select Salesman</option>
+              {Array.isArray(salesmanList) &&
+                salesmanList.map((salesMan) => (
+                  <option key={salesMan.EMP_ID} value={salesMan.EMP_ID}>
+                    {salesMan.NAME}
+                  </option>
+                ))}
+            </select>
+          </div>
+          {paymentMethod === "cash" ? (
+            ""
+          ) : paymentMethod === "creditcard" ? (
+            <div className="col-span-[1.5]">
+              <label className="text-sm font-medium">Credit Card No.</label>
+              <input
+                className="w-full border border-gray-300 px-2 py-1 rounded mt-1"
+                onChange={(e) => setCreditCardNo(e.target.value)}
+                value={creditCardNo}
+              />
+            </div>
+          ) : (
+            <div className="col-span-4">
+              <div className="flex items-center gap-4">
+                <div>
+                  <label className="text-sm font-medium">Cheque</label>
+                  <input
+                    onChange={(e) => setChequeNO(e.target.value)}
+                    value={chequeNO}
+                    className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Cheque Date</label>
+                  <input
+                    type="date"
+                    onChange={(e) => setChequeDate(e.target.value)}
+                    value={chequeDate}
+                    className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Bank</label>
+                  <input
+                    type="text"
+                    onChange={(e) => setChequeBank(e.target.value)}
+                    value={chequeBank}
+                    className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="grid grid-cols-4 gap-4 my-6 pl-4">
+          <div className="col-span-2">
+            <label className="text-sm font-medium">Amt. Paid</label>
+            <input
+              ref={onACdebitRef}
+              type="number"
+              className="w-full border border-gray-300 text-right px-2 py-1 rounded mt-1"
+              value={amtPaid}
+              onChange={(e) => setAmtPaid(e.target.value)}
+            />
+          </div>
+          <div className="flex col-span-2 items-center gap-2 mb-1">
+            <div className="flex-1">
+              <label className="block text-sm font-medium  mb-1">
+                Foreign Currency
+              </label>
+              <select
+                name="fc"
+                value={selectedCurrency?.curno || ""}
+                onChange={(e) => {
+                  const selected = currencies.find(
+                    (c) => c.curno === e.target.value
+                  );
+                  setSelectedCurrency(selected);
+                }}
+                className="w-full px-3 py-2 text-sm bg-transparent border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {currencies.map((currency) => (
+                  <option key={currency.curno} value={currency.curno}>
+                    {currency.curno} - {currency.cur.trim()}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="px-3 py-2 bg-orange-50 border border-orange-300 rounded-md mt-6">
+              <span className="text-sm font-bold text-orange-600">
+                {selectedCurrency?.rate?.toFixed(6)}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center col-span-2 gap-2 mt-1">
+            <div className="border border-gray-300 rounded flex justify-center items-center mt-6">
+              <label className="text-sm font-medium">BCur Amt.</label>
+              <input
+                readOnly
+                value={amtPaid * selectedCurrency?.rate?.toFixed(6)}
+                className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+              />
+            </div>
+            <label className="text-xs font-medium mt-6 ml-4">On A/C</label>
+            <div className="flex items-center gap-2 mt-6">
+              <label className="relative inline-block w-[3.5em] h-[2em]">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={isOnAc}
+                  onChange={(e) => setIsOnAc(e.target.checked)}
+                />
+                <span
+                  className="
+                    absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
+                    after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
+                    after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
+                    after:transition-all after:duration-300 after:ease-in-out
+                    after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
+                    peer-checked:bg-blue-500
+                    peer-checked:after:translate-x-[1.5em]
+                    peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
+                    peer-active:after:w-[3em]
+                    peer-checked:peer-active:after:translate-x-[0.5em]
+                  "
+                ></span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium">Job Code</label>
+            <input
+              value={jobCodeInput}
+              onChange={(e) => setJobCodeInput(e.target.value)}
+              className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+            />
+          </div>
+          <div>
+            <label className="text-sm  cols-span-2 font-medium">C.Center</label>
+            <input
+              value={cCenterInput}
+              onChange={(e) => setcCenterInput(e.target.value)}
+              className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+            />
+          </div>
+          <div className="col-span-4">
+            <div>
+              <label className="text-sm font-medium">Comments</label>
+              <textarea
+                className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
+                value={commentsInput}
+                onChange={(e) => setCommentsInput(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-4">
+              {!isOnAc ? (
+                <div className="border border-gray-300 rounded flex justify-center items-center mt-2">
+                  <label className="text-sm font-medium">Debit :</label>
+                  <input
+                    readOnly
+                    value={
+                      transferAccountBlock
+                        ? (sumOfAmounts + Number(differenceAmount || 0))?.toFixed(2)
+                        : sumOfAmounts?.toFixed(2)
+                    }
+                    className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+                  />
+                </div>
+              ) : (
+                <div className="border border-gray-300 rounded flex justify-center items-center mt-2">
+                  <label className="text-sm font-medium">Debit :</label>
+                  <input
+                    readOnly
+                    value={amtPaid * selectedCurrency?.rate?.toFixed(2)}
+                    className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+                  />
+                </div>
+              )}
+              <div className="border border-gray-300 rounded flex justify-center items-center mt-2">
+                <label className="text-sm font-medium">Credit : </label>
+                <input
+                  readOnly
+                  value={(amtPaid * selectedCurrency?.rate)?.toFixed(2)}
+                  className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+                />
+              </div>
+              {!isOnAc ? (
+                <div className="border border-gray-300 rounded flex justify-center items-center mt-2">
+                  <label className="text-sm font-medium">Difference : </label>
+                  <input
+                    readOnly
+                    value={
+                      transferAccountBlock
+                        ? (
+                            Number(sumOfAmounts || 0) +
+                            Number(differenceAmount || 0) -
+                            Number(amtPaid || 0)
+                          ).toFixed(2)
+                        : (amtPaid - sumOfAmounts < 0
+                            ? Math.abs(
+                                Number(amtPaid || 0) - Number(sumOfAmounts || 0)
+                              )
+                            : -(
+                                Number(amtPaid || 0) - Number(sumOfAmounts || 0)
+                              )
+                          ).toFixed(2)
+                    }
+                    className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+                  />
+                </div>
+              ) : (
+                <div className="border border-gray-300 rounded flex justify-center items-center mt-2">
+                  <label className="text-sm font-medium">Difference : </label>
+                  <input
+                    readOnly
+                    value={0}
+                    className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {transferAccountBlock && !isOnAc && (
+        <div className="flex justify-center">
+          <div className="border border-blue-400 bg-blue-100 rounded-md p-3 my-8 w-[50%]">
+            <h3 className="text-md font-semibold text-gray-700 mb-2">
+              Difference in Entries
+            </h3>
+            <div className="grid grid-cols-12 gap-2 items-center text-sm">
+              <p className="col-span-2 font-medium">Account</p>
+              <div className="col-span-10 relative">
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={
+                      inputDifferenceValue === "-" ? "" : inputDifferenceValue
+                    }
+                    onChange={(e) => {
+                      setDifferenceDropdownOpen(true);
+                      setinputDifferenceValue(e.target.value);
+                      setselectedDifferenceAccount(null);
+                    }}
+                    placeholder="Enter Difference Account"
+                    className="w-full px-2 pr-8 py-1 rounded outline-none border border-gray-300 focus:ring-0 text-gray-900"
+                    onKeyDown={(e) => {
+                      if (e.key === "F2") {
+                        fetchAccountList("EXPENSES");
+                        setDifferenceModalOpen(true);
+                        setDifferenceDropdownOpen(false);
+                      }
+                    }}
+                  />
+                  {(selectedDifferenceAccount ||
+                    (inputDifferenceValue && inputDifferenceValue !== "-")) && (
+                    <button
+                      type="button"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                      onClick={clearDifferenceAccounts}
+                    >
+                      <ClearIcon fontSize="small" />
+                    </button>
+                  )}
+                </div>
+                {differenceDropdownOpen &&
+                  filteredCreditAccounts?.length > 0 && (
+                    <ul
+                      className="absolute left-0 right-0 bg-white border border-gray-300 mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
+                      onMouseDown={(e) => e.preventDefault()}
+                    >
+                      {filteredCreditAccounts?.map((acc, i) => (
+                        <li
+                          key={i}
+                          onClick={() => {
+                            setDifferenceDropdownOpen(false);
+                            setinputDifferenceValue(
+                              `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                            );
+                            setinputDifferenceValueAccount(acc.ACCOUNT);
+                            setinputDifferenceValueDescription(acc.DESCRIPTION);
+                            setselectedDifferenceAccount(acc);
+                          }}
+                          className="px-3 py-2 text-sm flex items-center gap-4 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                        >
+                          <div className="text-sm text-white px-2 py-0.5 rounded-xl bg-blue-500">
+                            {acc.ACCOUNT}
+                          </div>
+                          <div className="font-medium text-gray-900 text-sm line-clamp-2">
+                            {acc.DESCRIPTION}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+              </div>
+              <div className="col-span-2 font-medium">REF</div>
+              <div className="col-span-4 bg-white px-2 py-1 rounded">
+                ON A/C
+              </div>
+              <div className="col-span-2 font-medium text-right">Amount</div>
+              <div className="col-span-4 bg-white px-2 py-1 rounded focus-within:ring-2 focus-within:ring-blue-500">
+                <input
+                  className="w-full focus:outline-none border-none"
+                  value={differenceAmount}
+                  onChange={(e) => setDifferenceAmount(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-6 text-sm my-8 max-w-7xl mx-auto">
+        {isTableVisible && !isOnAc ? (
+          <div className="flex items-center gap-2 mt-2">
+            <label className="relative inline-block w-[3.5em] h-[2em]">
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                checked={isFilterByDate}
+                onChange={(e) => setIsFilterByDate(e.target.checked)}
+              />
+              <span
+                className="
+                  absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
+                  after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
+                  after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
+                  after:transition-all after:duration-300 after:ease-in-out
+                  after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
+                  peer-checked:bg-blue-500
+                  peer-checked:after:translate-x-[1.5em]
+                  peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
+                  peer-active:after:w-[3em]
+                  peer-checked:peer-active:after:translate-x-[0.5em]
+                "
+              ></span>
+            </label>
+            <span className="text-sm font-medium">Filter By Date</span>
+          </div>
+        ) : (
+          <div></div>
+        )}
+        {isTableVisible && isFilterByDate && (
+          <div className="flex items-end justify-center gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium">From Date</label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="w-full border border-gray-300 px-2 py-1 rounded mt-1 focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium">To Date</label>
+              <input
+                type="date"
+                value={toDate}
+                min={fromDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="w-full border border-gray-300 px-2 py-1 rounded mt-1 focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+            <div className="mb-1 flex justify-between gap-2">
+              <button
+                type="button"
+                onClick={fetchOutstandingPV}
+                className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
+              >
+                Apply
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="px-4 py-1 rounded bg-gray-500 text-white hover:bg-gray-700 transition"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="flex items-center justify-end gap-4 mt-4">
+          {isTableVisible && (
+            <div className="flex justify-between gap-4">
+              <button
+                onClick={onSavePayment}
+                disabled={
+                  !isOnAc &&
+                  transferAccountBlock &&
+                  inputDifferenceValue?.length < 1
+                }
+                className={`relative text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group
+                  ${
+                    !isOnAc &&
+                    transferAccountBlock &&
+                    inputDifferenceValue?.length < 1
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-blue-500 text-white hover:bg-blue-600"
+                  }`}
+              >
+                <span className="mr-10">Save</span>
+                <div
+                  className={`absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)] active:scale-95`}
+                >
+                  <FaSave
+                    className={`${
+                      !isOnAc &&
+                      transferAccountBlock &&
+                      inputDifferenceValue?.length < 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-blue-500"
+                    }`}
+                  />
+                </div>
+              </button>
+            </div>
+          )}
+          {isTableVisible && !isOnAc && (
+            <div>
+              <button
+                className="p-1 bg-white text-black rounded border border-gray-300"
+                onClick={() => setIsExtendTable(!isExtendTable)}
+              >
+                {isExtendTable ? (
+                  <TbLayoutSidebarRightExpand className="text-2xl" />
+                ) : (
+                  <TbLayoutSidebarLeftExpand className="text-2xl" />
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {isTableVisible && !isOnAc && (
+        <div className="max-h-[800px] overflow-y-auto border rounded mb-4 bg-white">
+          <table className="relative w-full text-sm">
+            <thead>
+              <tr>
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                  Amount
+                </th>
+                <th className="bg-gray-100 z-50 sticky top-0 border px-2 py-1  z-50  font-semibold">
+                  Select
+                </th>
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                  Bal Amount
+                </th>
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                  Inv No
+                </th>
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                  Inv Date
+                </th>
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                  Description
+                </th>
+                {isExtendTable && (
+                  <>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      Job Code
+                    </th>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      Cost Center
+                    </th>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      Cur
+                    </th>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      Rate
+                    </th>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      FC Amount
+                    </th>
+                    <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
+                      Dept No
+                    </th>
+                  </>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {outstandingPV?.length > 0 ? (
+                outstandingPV.map((outPV, index) => (
+                  <tr key={index}>
+                    <td className="border w-24 bg-white ">
+                      {/* <div className="flex justify-right items-center"> */}
+
+                      <input
+                        type="number"
+                        value={amounts[index] ?? ""}
+                        onChange={(e) =>
+                          handleAmountChange(index, e.target.value)
+                        }
+                        className="w-full  border-none text-right rounded"
+                      />
+                      {/* </div> */}
+                    </td>
+                    <td className="border w-24  bg-white px-2 py-1 text-center">
+                      <label className="relative inline-block w-[3.5em] h-[2em]">
+                        <input
+                          type="checkbox"
+                          className="peer sr-only"
+                          checked={!!selectedToggle[index]}
+                          onChange={(e) =>
+                            handleSelectToggle(
+                              index,
+                              e.target.checked,
+                              outPV?.BalAmt
+                            )
+                          }
+                        />
+                        <span
+                          className="absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
+                            after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
+                            after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
+                            after:transition-all after:duration-300 after:ease-in-out
+                            after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
+                            peer-checked:bg-blue-500
+                            peer-checked:after:translate-x-[1.5em]
+                            peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
+                            peer-active:after:w-[3em]
+                            peer-checked:peer-active:after:translate-x-[0.5em]"
+                        ></span>
+                      </label>
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-right">
+                      {outPV?.BalAmt}
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-center">
+                      {outPV?.INV}
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-center">
+                      {dayjs(outPV?.INVDATE).format("DD/MM/YYYY")}
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-left">
+                      {outPV?.DESCR}
+                    </td>
+                    {isExtendTable && (
+                      <>
+                        <td className="border bg-white px-2 py-1 text-right">
+                          {outPV?.JOBCODE}
+                        </td>
+                        <td className="border bg-white px-2 py-1 text-right">
+                          {outPV?.COSTC}
+                        </td>
+                        <td className="border bg-white px-2 py-1 text-center">
+                          {outPV?.CUR}
+                        </td>
+                        <td className="border bg-white px-2 py-1 text-right">
+                          {outPV?.RATE}
+                        </td>
+                        <td className="border bg-white px-2 py-1 text-right">
+                          {outPV?.FCBalAmt}
+                        </td>
+                        <td className="border bg-white px-2 py-1 text-center">
+                          {outPV?.deptno}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={isExtendTable ? 11 : 6}
+                    className="text-center py-4 text-gray-500"
+                  >
+                    No outstanding data available
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {debitModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
+            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
+              <h2 className="text-lg font-semibold">Select Debit Account</h2>
+              <button
+                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
+                onClick={() => {
+                  setDebitModalOpen(false);
+                  setValueToDebit("SUPPLIERS");
+                  setSearchDebitAccountTerm("");
+                }}
+              >
+                <ClearIcon fontSize="small" />
+              </button>
+            </div>
+            <div className="flex justify-left gap-8 overflow-y-auto mt-8">
+              <div className="sticky top-0 z-20">
+                <nav className="space-y-1 mt-4 mr-4">
+                  {types.map(({ name, icon: Icon, disable = false }) => {
+                    const isSelected = valueToDebit === name.toUpperCase();
+                    return (
+                      <button
+                        key={name}
+                        onClick={() => {
+                          if (!disable) {
+                            setValueToDebit(name.toUpperCase());
+                          }
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                          ${disable ? "opacity-60 cursor-not-allowed" : ""}
+                          ${
+                            isSelected
+                              ? "bg-blue-100 text-blue-700 border border-blue-200"
+                              : "text-gray-700 hover:bg-gray-100"
+                          }`}
+                        disabled={disable}
+                      >
+                        <div className="flex items-center">
+                          <Icon className="w-4 h-4 mr-3" />
+                          {name}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+              <div className="mt-2">
+                <div className="relative flex-1 mr-2 mb-4">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    ref={debitSearchInputRef}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
+                    type="text"
+                    placeholder="Search Account"
+                    value={searchDebitAccountTerm}
+                    onChange={(e) => setSearchDebitAccountTerm(e.target.value)}
+                  />
+                  {searchDebitAccountTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchDebitAccountTerm("")}
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <ClearIcon fontSize="small" />
+                    </button>
+                  )}
+                </div>
+                {loading ? (
+                  <p className="text-sm text-gray-600">Loading...</p>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Showing{" "}
+                    {(filteredSearchedAccounts || filteredAccounts).length}{" "}
+                    accounts {value !== "All" && `in ${valueToDebit}`}
+                  </p>
+                )}
+                <div className="bg-white mt-2 rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
+                        <tr>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Account
+                          </th>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Description
+                          </th>
+                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                            Balance
+                          </th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                  <div className="overflow-y-auto">
+                    <table className="w-full">
+                      <tbody className="divide-y divide-gray-200">
+                        {loading ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <div className="flex flex-col items-center justify-center">
+                                <svg
+                                  className="animate-spin h-8 w-8 text-blue-500 mb-3"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8v8z"
+                                  ></path>
+                                </svg>
+                                <p className="text-sm text-gray-500">
+                                  Loading accounts...
+                                </p>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : (filteredSearchedAccounts || filteredAccounts)
+                            ?.length === 0 ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
+                              <p className="text-lg font-medium text-gray-900 mb-1">
+                                No accounts found
+                              </p>
+                              <p className="text-sm text-gray-500">
+                                Try a different filter or search
+                              </p>
+                            </td>
+                          </tr>
+                        ) : (
+                          (filteredSearchedAccounts || filteredAccounts)?.map(
+                            (acc, i) => (
+                              <tr
+                                key={i}
+                                onClick={() => {
+                                  setinputDebitValue(
+                                    `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
+                                  );
+                                  setselectedDebitAccount(acc);
+                                  setinputDebitValueAccount(acc.ACCOUNT);
+                                  setinputDebitValueDescription(
+                                    acc.DESCRIPTION
+                                  );
+                                  setDebitModalOpen(false);
+                                  setCreditDropdownOpen(false);
+                                  setSearchDebitAccountTerm("");
+                                }}
+                                className="hover:bg-gray-50 cursor-pointer"
+                              >
+                                <td className="px-5 py-3 text-sm font-medium text-gray-900">
+                                  {acc.ACCOUNT}
+                                </td>
+                                <td className="px-5 py-3 text-sm text-gray-700">
+                                  {acc.DESCRIPTION}
+                                </td>
+                                <td
+                                  className={`px-5 py-3 text-sm text-right font-medium ${
+                                    acc.BALANCE > 0
+                                      ? "text-green-600"
+                                      : acc.BALANCE < 0
+                                      ? "text-red-600"
+                                      : "text-gray-700"
+                                  }`}
+                                >
+                                  {formatBalance(acc.BALANCE)}
+                                </td>
+                              </tr>
+                            )
+                          )
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {creditModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
+            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
+              <h2 className="text-lg font-semibold">Select Credit Account</h2>
+              <button
+                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
+                onClick={() => {
+                  setCreditModalOpen(false);
+                  setSearchCreditAccountTerm("");
+                }}
+              >
+                <ClearIcon fontSize="small" />
+              </button>
+            </div>
+            <div className="flex justify-left gap-8 overflow-y-auto mt-4">
+              <div className="sticky top-0 z-20">
+                <nav className="space-y-1 mt-2 mr-4">
+                  {types.map(({ name, icon: Icon }) => {
+                    const isSelected = value === name.toUpperCase();
+                    const allowedType =
+                      typeMapping[paymentMethod?.toLowerCase()] || null;
+                    const disable = allowedType ? name !== allowedType : true;
+                    return (
+                      <button
+                        key={name}
+                        onClick={() => {
+                          if (!disable) {
+                            setValue(name.toUpperCase());
+                          }
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                          ${disable ? "opacity-60 cursor-not-allowed" : ""}
+                          ${
+                            isSelected
+                              ? "bg-blue-100 text-blue-700 border border-blue-200"
+                              : "text-gray-700 hover:bg-gray-100"
+                          }`}
+                        disabled={disable}
+                      >
+                        <div className="flex items-center">
+                          <Icon className="w-4 h-4 mr-3" />
+                          {name}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+              <div className="mt-2">
+                <div className="relative flex-1 mr-2 mb-4">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
+                    type="text"
+                    // ref={searchInputRef}
+                    ref={creditSearchInputRef}
+                    placeholder="Search Account"
+                    value={searchCreditAccountTerm}
+                    onChange={(e) => setSearchCreditAccountTerm(e.target.value)}
+                  />
+                  {searchCreditAccountTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchCreditAccountTerm("")}
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <ClearIcon fontSize="small" />
+                    </button>
+                  )}
+                </div>
+                {loading ? (
+                  <p className="text-sm text-gray-600">Loading...</p>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Showing{" "}
+                    {
+                      (filteredSearchedCreditAccounts || filteredAccounts)
+                        .length
+                    }{" "}
+                    accounts {value !== "All" && `in ${value}`}
+                  </p>
+                )}
+                <div className="bg-white mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full ">
+                      <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
+                        <tr>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Account
+                          </th>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Description
+                          </th>{" "}
+                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                            Balance
+                          </th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+
+                  <div className="  overflow-y-auto  ">
+                    <table className="w-full">
+                      <tbody className="divide-y divide-gray-200">
+                        {loading ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <div className="flex flex-col items-center justify-center">
+                                <svg
+                                  className="animate-spin h-8 w-8 text-blue-500 mb-3"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8v8z"
+                                  ></path>
+                                </svg>
+                                <p className="text-sm text-gray-500">
+                                  Loading accounts...
+                                </p>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : (filteredSearchedCreditAccounts || filteredAccounts)
+                            ?.length === 0 ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
+                              <p className="text-lg font-medium text-gray-900 mb-1">
+                                No accounts found
+                              </p>
+                              <p className="text-sm text-gray-500">
+                                Try a different filter or search
+                              </p>
+                            </td>
+                          </tr>
+                        ) : (
+                          (
+                            filteredSearchedCreditAccounts || filteredAccounts
+                          )?.map((acc, i) => (
+                            <tr
+                              key={i}
+                              onClick={() => {
+                                setselectedCr("");
+                                setselectedCrDesc("");
+                                setinputCreditValue(
+                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
+                                );
+                                setselectedCreditAccount(acc);
+                                setinputCreditValueAccount(acc.ACCOUNT);
+                                setinputCreditValueDescription(acc.DESCRIPTION);
+                                setSearchCreditAccountTerm("");
+                                setCreditModalOpen(false);
+                              }}
+                              className="hover:bg-gray-50 cursor-pointer"
+                            >
+                              <td className="px-5 py-3 text-sm font-medium text-gray-900">
+                                {acc.ACCOUNT}
+                              </td>
+                              <td className="px-5 py-3 text-sm text-gray-700">
+                                {acc.DESCRIPTION}
+                              </td>
+                              <td
+                                className={`px-5 py-3 text-sm text-right font-medium ${
+                                  acc.BALANCE > 0
+                                    ? "text-green-600"
+                                    : acc.BALANCE < 0
+                                    ? "text-red-600"
+                                    : "text-gray-700"
+                                }`}
+                              >
+                                {formatBalance(acc.BALANCE)}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {transferAccountPopup && !isOnAc && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-fadeIn">
+            <div className="px-4 py-3 bg-yellow-50 border-b border-yellow-200">
+              <h2 className="text-yellow-700 font-semibold text-base flex items-center gap-2">
+                ⚠️ Warning
+              </h2>
+            </div>
+
+            <div className="px-5 py-4">
+              <p className="text-gray-700 text-sm leading-relaxed">
+                Voucher not tallied. Do you want to continue with adjustment?
+              </p>
+            </div>
+
+            <div className="px-5 py-3 flex justify-end gap-3 border-t bg-gray-50">
+              <button
+                onClick={onCloseTransferPopup}
+                className="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm rounded-md transition"
+              >
+                No
+              </button>
+              <button
+                onClick={onConfirmPaymentTransferPopup}
+                className="px-4 py-1.5 bg-red-500 hover:bg-red-600 text-white text-sm rounded-md shadow-sm transition"
+              >
+                Yes, Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {differenceModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
+            {/* Fixed Modal Header */}
+            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
+              <h2 className="text-lg font-semibold">
+                Select Difference Account
+              </h2>
+
+              <button
+                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
+                onClick={() => {
+                  setDifferenceModalOpen(false);
+                  setValueToDifference("EXPENSES");
+                  setSearchDifferenceAccountTerm("");
+                }}
+              >
+                <ClearIcon fontSize="small" />
+              </button>
+            </div>
+
+            {/* Scrollable Content Container */}
+            <div className="flex justify-left gap-8 overflow-y-auto mt-4">
+              <div className=" sticky top-0 z-20">
+                <nav className="space-y-1 mt-2 mr-4">
+                  {types.map(({ name, icon: Icon }) => {
+                    const isSelected = valueToDifference === name.toUpperCase();
+                    return (
+                      <button
+                        key={name}
+                        onClick={() => {
+                          // if (!disable) {
+                          // setValue(name);
+                          console.log(
+                            "set the difference value,",
+                            name.toUpperCase()
+                          );
+                          setValueToDifference(name.toUpperCase());
+                          // fetchAccountList(name.toUpperCase())
+
+                          // setSearchTerm("");
+                          // if (window.innerWidth < 768) {
+                          //   setSidebarVisible(false);
+                          // }
+                          // }
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                      
+                      ${
+                        isSelected
+                          ? "bg-blue-100 text-blue-700 border border-blue-200"
+                          : "text-gray-700 hover:bg-gray-100"
+                      }`}
+                      >
+                        <div className="flex items-center">
+                          <Icon className="w-4 h-4 mr-3" />
+                          {name}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              {/* Table */}
+
+              <div className="mt-2">
+                <div className="relative flex-1 mr-2 mb-4">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
+                    // className="w-[50%] pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm"
+                    type="text"
+                    ref={differenceSearchInputRef}
+                    placeholder="Search Difference Account"
+                    value={searchDifferenceAccountTerm}
+                    onChange={(e) =>
+                      setSearchDifferenceAccountTerm(e.target.value)
+                    }
+                  />
+                  {searchDifferenceAccountTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchDifferenceAccountTerm("")}
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <ClearIcon fontSize="small" />
+                    </button>
+                  )}
+                </div>
+                {loading ? (
+                  <p className="text-sm text-gray-600">Loading...</p>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Showing {filteredSearchedDifferenceAccounts.length} accounts{" "}
+                    {value !== "All" && `in ${valueToDifference}`}
+                  </p>
+                )}
+                <div className="bg-white mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full ">
+                      <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
+                        <tr>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Account
+                          </th>
+                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                            Description
+                          </th>{" "}
+                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                            Balance
+                          </th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+
+                  <div className="  overflow-y-auto  ">
+                    <table className="w-full">
+                      <tbody className="divide-y divide-gray-200">
+                        {loading ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <div className="flex flex-col items-center justify-center">
+                                <svg
+                                  className="animate-spin h-8 w-8 text-blue-500 mb-3"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8v8z"
+                                  ></path>
+                                </svg>
+                                <p className="text-sm text-gray-500">
+                                  Loading accounts...
+                                </p>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : filteredSearchedDifferenceAccounts?.length === 0 ? (
+                          <tr>
+                            <td colSpan="4" className="py-12 text-center">
+                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
+                              <p className="text-lg font-medium text-gray-900 mb-1">
+                                No accounts found
+                              </p>
+                              <p className="text-sm text-gray-500">
+                                Try a different filter or search
+                              </p>
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredSearchedDifferenceAccounts?.map((acc, i) => (
+                            <tr
+                              key={i}
+                              onClick={() => {
+                                // setSelectedDr("");
+                                // setSelectedDrDesc("");
+                                setinputDifferenceValue(
+                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
+                                );
+                                setinputDifferenceValueAccount(acc.ACCOUNT);
+                                setinputDifferenceValueDescription(
+                                  acc.DESCRIPTION
+                                );
+                                setSearchDifferenceAccountTerm("");
+                                setDifferenceModalOpen(false);
+                              }}
+                              className="hover:bg-gray-50 cursor-pointer"
+                            >
+                              <td className="px-5 py-3 text-sm font-medium text-gray-900">
+                                {acc.ACCOUNT}
+                              </td>
+                              <td className="px-5 py-3 text-sm text-gray-700">
+                                {acc.DESCRIPTION}
+                              </td>
+                              <td
+                                className={`px-5 py-3 text-sm text-right font-medium ${
+                                  acc.BALANCE > 0
+                                    ? "text-green-600"
+                                    : acc.BALANCE < 0
+                                    ? "text-red-600"
+                                    : "text-gray-700"
+                                }`}
+                              >
+                                {formatBalance(acc.BALANCE)}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {paymentSavedPopup && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-fadeIn">
+            <div className="px-4 py-3 bg-green-200 border-b border-green-200">
+              <h2 className="text-green-700 font-semibold text-base flex items-center gap-2">
+                Save Payment
+              </h2>
+            </div>
+
+            <div className="px-5 py-4">
+              <p className="text-gray-700 text-sm leading-relaxed">
+                Payment Voucher #{vNO} Saved Succesfully!
+              </p>
+            </div>
+
+            <div className="px-5 py-3 flex justify-end gap-3 border-t bg-gray-50">
+              <button
+                onClick={onCloseSavePVPopup}
+                className="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm rounded-md transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Payment;

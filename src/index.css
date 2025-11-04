@@ -1,0 +1,123 @@
+/* import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css'; */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap');
+
+body {
+  font-family: 'Figtree', sans-serif;
+  /* background-color: '#F4F1EA'; */
+  background-color: #f8f8f8
+}
+
+.dragging {
+  opacity: 1 !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.2s ease-in-out;
+}
+
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  /* Hide scrollbar for IE and Edge */
+  scrollbar-width: none;
+  /* Hide scrollbar for Firefox */
+}
+
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  /* For Firefox */
+  scrollbar-color: #f3f4f6 white;
+  /* For Firefox */
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  /* Thin width */
+  height: 8px;
+  /* Thin height for horizontal scrollbars */
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #f3f4f6;
+  /* Thumb color */
+  border-radius: 4px;
+  /* Rounded corners */
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  /* Track color */
+}
+
+
+/* Default: Hidden scrollbar */
+.scrollbar-vscode::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+
+/* Scrollbar Track */
+.scrollbar-vscode::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Scrollbar Thumb (the draggable part) */
+.scrollbar-vscode::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 10px;
+  transition: background 0.3s;
+}
+
+.scrollbar-vscode:hover::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 100, 0.5);
+}
+
+/* Mui dialogue box scrollbar width hidden */
+/* For Firefox */
+.MuiDialogContent-root {
+  scrollbar-width: none;
+}
+
+.MuiDialogContent-root::-webkit-scrollbar {
+  display: none;
+  /* For Webkit browsers like Chrome, Safari, Opera */
+}
+
+
+#loginUsername,
+#loginPassword:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+.arrow-button::after {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 9px;
+  margin-left: 8px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%279%27 viewBox=%270 0 10 9%27 fill=%27none%27%3E%3Cpath d=%27M5.5 1L9 4.5M9 4.5L5.5 8M9 4.5H1%27 stroke=%27white%27 stroke-width=%271.1%27 stroke-linecap=%27square%27 stroke-linejoin=%27bevel%27/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  vertical-align: middle;
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Optional: Move the arrow when hovered */
+.arrow-button:hover::after {
+  transform: translateX(5px);
+  /* Move the arrow to the right when hovered */
+}

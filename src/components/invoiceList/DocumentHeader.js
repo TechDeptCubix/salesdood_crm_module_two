@@ -1,0 +1,410 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Activity,
+  FileSpreadsheet,
+  Search,
+  X,
+  Calendar,
+  TrendingUp,
+  CheckCircle,
+} from "lucide-react";
+import jsPDF from "jspdf";
+import generatePDF from "./DocumentPdfTemplates";
+
+const DocumentHeader = ({
+  title,
+  showSidebar,
+  setShowSidebar,
+  searchTerm,
+  setSearchTerm,
+  showType,
+  setShowType = () => {},
+  onExport,
+  total,
+  documentType,
+  selectedRowData,
+  config,
+  todayQuotationsCount = 0,
+  monthQuotationsCount = 0,
+  billedQuotationsCount = 0,
+  doctype = "DO NO",
+  showFilter = true,
+}) => {
+  const inputRef = useRef(null);
+  const [selectedTemplate, setSelectedTemplate] = useState("");
+  const [loadingPrintData, setLoadingPrintData] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleChange = (e) => {
+    const value = e.target.value;
+    console.log("Print value", value);
+    setSelectedTemplate(value);
+    console.log("selected Template", selectedTemplate);
+    if (value) {
+      handlePrint(value);
+      setSelectedTemplate("");
+    }
+  };
+
+  useEffect(() => {
+    const handleShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  const gradientMap = {
+    SALES_ORDER: "from-emerald-500 via-green-600 to-teal-700",
+    DELIVERY_ORDER: "from-indigo-600 via-indigo-700 to-purple-700",
+    PURCHASE_ORDER: "from-amber-500 via-orange-600 to-red-600",
+    QUOTATION: "from-purple-500 via-violet-600 to-fuchsia-700",
+    SALES_RETURN: "from-red-500 via-orange-600 to-orange-600",
+  };
+
+  const gradientClass =
+    gradientMap[documentType] || "from-gray-600 via-gray-700 to-gray-800";
+
+  const prefix =
+    documentType === "SALES_ORDER"
+      ? "SO"
+      : documentType === "QUOTATION"
+      ? "QT"
+      : documentType === "SALES_RETURN"
+      ? "SRET"
+      : "DO";
+
+  const handlePrint = async (selectedTemplate, docNo) => {
+    setLoadingPrintData(true);
+    setError(null);
+
+    const templateLabels = {
+      [`${prefix.toLowerCase()}_template1`]: `${prefix} - Without Header (Plain)`,
+      [`${prefix.toLowerCase()}_template2`]: `${prefix} - With Header (Pre-printed)`,
+      [`${prefix.toLowerCase()}_template3`]: `${prefix} - Without Header + Code`,
+      [`${prefix.toLowerCase()}_template4`]: `${prefix} - With Header + Code`,
+    };
+    try {
+      const apiDocType =
+        documentType === "SALES_ORDER"
+          ? "SORD"
+          : documentType === "QUOTATION"
+          ? "QUOT"
+          : documentType === "SALES_RETURN"
+          ? "SRET"
+          : "DORD";
+      const dataKey =
+        documentType === "SALES_ORDER"
+          ? "SO NO"
+          : documentType === "QUOTATION"
+          ? "QUOT NO"
+          : documentType === "SALES_RETURN"
+          ? "SR_NO"
+          : "DO NO";
+      const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(
+          `Failed to fetch ${documentType} data: ${response.statusText}`
+        );
+      }
+
+      const deliveryData = await response.json();
+      if (!deliveryData || deliveryData?.length === 0) {
+        alert("No data available to print");
+        return;
+      }
+
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      const templateId = selectedTemplate;
+      const printType =
+        documentType === "SALES_ORDER"
+          ? "sales_order"
+          : documentType === "QUOTATION"
+          ? "quotation"
+          : documentType === "SALES_RETURN"
+          ? "sales_return"
+          : "delivery_order";
+      generatePDF(
+        doc,
+        pageWidth,
+        pageHeight,
+        templateId,
+        deliveryData,
+        config.COMPANY_NAME,
+        printType,
+        config.REPORT_HEADER_IMAGE,
+        config.REPORT_FOOTER_IMAGE
+      );
+      const pdfBlob = doc.output("bloburl");
+      window.open(pdfBlob);
+      const payloadDocNo =
+        documentType === "SALES_ORDER"
+          ? "so_no"
+          : documentType === "QUOTATION"
+          ? "so_no"
+          : documentType === "SALES_RETURN"
+          ? "sr_no"
+          : "do_no";
+      const payloadDocType =
+        documentType === "SALES_ORDER"
+          ? "SOPRINT"
+          : documentType === "QUOTATION"
+          ? "QOPRINT"
+          : documentType === "SALES_RETURN"
+          ? "SALESRETURNPRINT"
+          : "DELIVERYPRINT";
+      const logPayload = [
+        {
+          cmpcode: config.COMPANY_CODE,
+          doc_no: deliveryData[0]?.[payloadDocNo] || "",
+          status: "printed",
+          evaluationcomments: `Printed ${
+            templateLabels[selectedTemplate] || selectedTemplate
+          }`,
+          userid: config.CURRENT_USER,
+          deptno: config.DEPARTMENT_NO,
+          doctype: payloadDocType,
+        },
+      ];
+
+      await fetch(`${config.BASE_URL}/api/CRMDocLogReg`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(logPayload),
+      });
+    } catch (err) {
+      setError(err.message);
+      console.error("Error printing delivery note:", err);
+    } finally {
+      setLoadingPrintData(false);
+    }
+  };
+
+  return (
+    <div
+      className={`sticky lg:top-16 top-14 z-10 bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
+    >
+      <div className="px-4 py-4">
+        <div
+          className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${
+            documentType === "QUOTATION" ? "mb-4" : ""
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold text-white tracking-tight">
+                {title}
+              </h1>
+              <div className="px-2.5 py-0.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-sm font-bold border border-white/30">
+                {total || 0}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowSidebar(!showSidebar)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                showSidebar
+                  ? "bg-white text-indigo-700 shadow-md"
+                  : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {showSidebar ? "Hide" : "Show"} Activity
+              </span>
+            </button>
+          </div>
+          <div className="relative flex-1 max-w-md mx-auto">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white z-10 pointer-events-none" />
+
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder={`Search ${doctype}, customer, date...`}
+              value={searchTerm}
+              autoFocus
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-20 py-2.5 text-sm rounded-lg outline-none
+               bg-white/20 text-white placeholder:text-white/70
+               backdrop-blur-sm border border-white/30
+               focus:bg-white/30 focus:border-white/50 focus:ring-2 focus:ring-white/40
+               hover:bg-white/25 transition-all shadow-sm hover:shadow-md"
+            />
+
+            {!searchTerm && (
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] lg:flex hidden text-white/60 bg-white/10 border border-white/20 rounded px-2 py-0.5 font-mono">
+                Ctrl + K
+              </div>
+            )}
+
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-white/30 rounded hover:bg-white/40 transition-all shadow z-10"
+              >
+                <X className="w-3 h-3" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Filter Toggle */}
+            {showFilter && (
+              <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-lg p-0.5 border border-white/20">
+                {documentType === "QUOTATION"
+                  ? ["ALL", "OPEN"].map((opt) => {
+                      const valueToPass = opt === "ALL" ? "-" : "OPEN";
+                      const isActive = showType === valueToPass;
+
+                      return (
+                        <button
+                          key={opt}
+                          onClick={() => setShowType(valueToPass)}
+                          className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                            isActive
+                              ? "bg-white text-indigo-700 shadow-sm"
+                              : "text-white/90 hover:text-white hover:bg-white/10"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })
+                  : ["ALL", "OPEN"].map((opt) => {
+                      const valueToPass = opt;
+                      const isActive = showType === valueToPass;
+
+                      return (
+                        <button
+                          key={opt}
+                          onClick={() => setShowType(valueToPass)}
+                          className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                            isActive
+                              ? "bg-white text-indigo-700 shadow-sm"
+                              : "text-white/90 hover:text-white hover:bg-white/10"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+              </div>
+            )}
+
+            <div className="w-40">
+              <select
+                value={selectedTemplate}
+                onChange={handleChange}
+                className="w-full px-3 py-2 text-xs border bg-white border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              >
+                <option value="" disabled>
+                  Select Print Option
+                </option>
+
+                {documentType === "SALES_RETURN" ? (
+                  <option value="sret_template1">Sales Return Note</option>
+                ) : (
+                  <>
+                    <option value={`${prefix.toLowerCase()}_template1`}>
+                      {prefix} - Without Header (Plain)
+                    </option>
+                    <option value={`${prefix.toLowerCase()}_template2`}>
+                      {prefix} - With Header (Pre-printed)
+                    </option>
+                    <option value={`${prefix.toLowerCase()}_template3`}>
+                      {prefix} - Without Header + Code
+                    </option>
+                    <option value={`${prefix.toLowerCase()}_template4`}>
+                      {prefix} - With Header + Code
+                    </option>
+                  </>
+                )}
+              </select>
+            </div>
+
+            <button
+              onClick={onExport}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 transition-all shadow-md hover:shadow-lg"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Only visible for QUOTATION documentType */}
+        {documentType === "QUOTATION" && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {/* Today's Quotations */}
+            <div className="bg-white/10 backdrop-blur-sm border border-white/30 rounded-lg p-3 hover:bg-white/20 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <Calendar className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/70 font-medium">
+                      Today's Quotations
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {todayQuotationsCount}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Month's Quotations */}
+            <div className="bg-white/10 backdrop-blur-sm border border-white/30 rounded-lg p-3 hover:bg-white/20 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <TrendingUp className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/70 font-medium">
+                      This Month
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {monthQuotationsCount}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Billed Quotations */}
+            <div className="bg-white/10 backdrop-blur-sm border border-white/30 rounded-lg p-3 hover:bg-white/20 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <CheckCircle className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/70 font-medium">
+                      Billed This Month
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {billedQuotationsCount}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DocumentHeader;

@@ -1,0 +1,19 @@
+@media(max-width: 575.98px) {
+
+    .hide-left-sidebar{
+        display: none;
+    }
+    .buttonToggleLeftSide{
+        padding: 10px;
+        background-color: #a9a9a9;
+        margin-top: 50px;
+    }
+    .left-sidebar-on-mobile{
+        margin-top: 107px;
+        background-color: #dedede !important;
+        padding-bottom: 190px;
+    }
+    .left-sidebar-on-mobile ul{
+        margin-top: 10px;
+    }
+}

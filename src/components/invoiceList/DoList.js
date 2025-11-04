@@ -1,0 +1,125 @@
+import React, { useState } from "react";
+import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import InvoiceDataGrid from "./InvoiceDataGrid";
+import InvoiceActivityLogs from "./InvoiceActivityLogs";
+import DocumentHeader from "./DocumentHeader";
+import Modal from "../salesInvoice/CommonModal";
+
+const DoList = () => {
+  const [p1Value, setP1Value] = useState("ALL");
+
+  const {
+    config,
+    searchTerm,
+    setSearchTerm,
+    searchType,
+    setSearchType,
+    showSidebar,
+    setShowSidebar,
+    columnVisibilityModel,
+    setColumnVisibilityModel,
+    documentData,
+    columns,
+    rows,
+    selectionModel,
+    setSelectionModel,
+    selectedRowData,
+    setSelectedRowData,
+    loading,
+    handleEdit,
+    handleView,
+    pageNumber,
+    setPageNumber,
+    currentEnd,
+    currentStart,
+    totalCount,
+    refreshDocumentList,
+  } = useDocumentList({
+    docType: "DORD",
+    docLabel: "Delivery Order",
+    p1Value,
+    p2Value: "-",
+    docNoField: "DO NO",
+    editRoute: "/delivery_order",
+    screenCode: "DOCOUNT",
+    initialSearchType: "-",
+  });
+
+  const handleExport = () => {
+    exportToCSV(columns, rows, "DeliveryOrders");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <DocumentHeader
+        showSidebar={showSidebar}
+        setShowSidebar={setShowSidebar}
+        BASE_URL={config.BASE_URL}
+        COMPANY_CODE={config.COMPANY_CODE}
+        DEPARTMENT={config.DEPARTMENT_NO}
+        title={"Document List"}
+        searchTerm={searchTerm}
+        searchType={searchType}
+        setSearchTerm={setSearchTerm}
+        setSearchType={setSearchType}
+        filteredDocs={documentData}
+        showType={p1Value}
+        setShowType={setP1Value}
+        total={totalCount}
+        onExport={handleExport}
+        // onPrint={handlePrint}
+        documentType={"DELIVERY_ORDER"}
+        config={config}
+        selectedRowData={selectedRowData}
+        doctype="DO NO"
+        showFilter={true}
+      />
+      <div className="max-w-full mx-auto py-2 space-y-4">
+        <div className="grid grid-cols-12 gap-4">
+          {showSidebar && (
+            <InvoiceActivityLogs
+              invoiceId={selectedRowData["DO NO"]}
+              COMPANY_CODE={config.COMPANY_CODE}
+              BASE_URL={config.BASE_URL}
+              modificationType={"DOTIMELINE"}
+              printType={"DOPRINTTIMELINE"}
+              DEPARTMENT={config.DEPARTMENT_NO}
+            />
+          )}
+          <div
+            className={`col-span-12 ${
+              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+            } transition-all duration-300`}
+          >
+            <InvoiceDataGrid
+              rows={rows}
+              columns={columns}
+              loading={loading}
+              selectionModel={selectionModel}
+              setSelectionModel={setSelectionModel}
+              setSelectedRowData={setSelectedRowData}
+              selectedRowData={selectedRowData}
+              onEdit={handleEdit}
+              onView={handleView}
+              columnVisibilityModel={columnVisibilityModel}
+              setColumnVisibilityModel={setColumnVisibilityModel}
+              pageNumber={pageNumber}
+              setPageNumber={setPageNumber}
+              currentStart={currentStart}
+              currentEnd={currentEnd}
+              totalCount={totalCount}
+              showSidebar={showSidebar}
+              docLabel={"DO"}
+              enableF5Action={true}
+              config={config}
+              refreshDocumentList={refreshDocumentList}
+              f5Mode={"DOSETTLEMENT"}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DoList;

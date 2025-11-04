@@ -1,0 +1,336 @@
+import jsPDF from "jspdf";
+import { Info, Printer, Loader2, FileText } from "lucide-react";
+import { useState, useEffect } from "react";
+import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
+import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
+import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
+import NoCodeWithoutHeaderLayoutPrint from "./NoCodeWithoutHeaderLayoutPrint";
+import NoCodeWithHeaderLayoutPrint from "./NoCodeWithHeaderLayoutPrint";
+import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
+import { CURRENT_USER_NAME } from "../../utils/constants";
+
+const InvoicePrintPreview = ({
+  invoiceNo,
+  BASE_URL,
+  COMPANY_CODE,
+  DEPARTMENT,
+  REPORT_FOOTER_IMAGE,
+  REPORT_HEADER_IMAGE,
+  COMPANY_NAME,
+}) => {
+  const [selectedTemplate, setSelectedTemplate] = useState("Sales Invoice");
+  const [selectedPrintTemplate, setSelectedPrintTemplate] =
+    useState("template1");
+  const [invoiceData, setInvoiceData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const salesTemplates = [
+    { id: "template1", name: "Classic Layout" },
+    { id: "template2", name: "Modern Design" },
+    { id: "template3", name: "Minimal Style" },
+    { id: "template4", name: "Detailed Format" },
+  ];
+  const noCodeTemplates = [
+    { id: "template1", name: "With Header" },
+    { id: "template2", name: "Without Header" },
+  ];
+
+  useEffect(() => {
+    if (invoiceNo) {
+      fetchInvoiceData();
+    }
+  }, [invoiceNo]);
+
+  const fetchInvoiceData = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const url = `${BASE_URL}/api/SalesInvoiceDetail/${COMPANY_CODE}/${invoiceNo}/${DEPARTMENT}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch invoice data: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log("Fetched invoice data:", data);
+      setInvoiceData(data);
+    } catch (err) {
+      setError(err.message);
+      console.error("Error fetching invoice data:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePrint = async () => {
+    if (!invoiceData || invoiceData.length === 0) {
+      alert("No invoice data available to print");
+      return;
+    }
+
+    let docType = "";
+    switch (selectedTemplate) {
+      case "Sales Invoice":
+        docType = "INVOICEPRINT";
+        break;
+      case "Delivery Note":
+        docType = "DELIVERYPRINT";
+        break;
+      // case "Tax Invoice":
+      //   docType = "TAXINVOICEPRINT";
+      //   break;
+      // case "No Code":
+      //   docType = "NOCODEPRINT";
+      //   break;
+      default:
+        docType = "INVOICEPRINT";
+    }
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    if (
+      selectedTemplate === "No Code" ||
+      selectedTemplate === "Tax Invoice" ||
+      selectedTemplate === "Delivery Note"
+    ) {
+      generateNoCodePDF(doc, pageWidth, pageHeight, selectedPrintTemplate);
+    } else if (selectedTemplate === "Sales Invoice") {
+      generateSalesInvoicePDF(
+        doc,
+        pageWidth,
+        pageHeight,
+        selectedPrintTemplate
+      );
+    }
+
+    const pdfBlob = doc.output("bloburl");
+    window.open(pdfBlob);
+
+    try {
+      const logPayload = [
+        {
+          cmpcode: COMPANY_CODE,
+          doc_no: invoiceNo || "",
+          status: "printed",
+          evaluationcomments: `Printed ${selectedTemplate} using ${selectedPrintTemplate}`,
+          userid: CURRENT_USER_NAME,
+          deptno: DEPARTMENT,
+          doctype: docType,
+        },
+      ];
+
+      console.log("Logging print action:", logPayload);
+
+      await fetch(`${BASE_URL}/api/CRMDocLogReg`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(logPayload),
+      });
+    } catch (err) {
+      console.error("Failed to log print event:", err);
+    }
+  };
+
+  const generateNoCodePDF = (doc, pageWidth, pageHeight, templateId) => {
+    if (!invoiceData || invoiceData.length === 0) return;
+
+    switch (templateId) {
+      case "template1":
+        NoCodeWithoutHeaderLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
+        break;
+      case "template2":
+        NoCodeWithHeaderLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
+        break;
+      default:
+        NoCodeWithoutHeaderLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
+    }
+  };
+  const generateSalesInvoicePDF = (doc, pageWidth, pageHeight, templateId) => {
+    if (!invoiceData || invoiceData.length === 0) return;
+
+    switch (templateId) {
+      case "template1":
+        ClassicLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        break;
+      case "template2":
+        ModernLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        break;
+      case "template3":
+        SalesInvoiceMinimalLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        break;
+      case "template4":
+        SalesInvoiceDetailedLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE
+        );
+        break;
+      default:
+        SalesInvoiceDetailedLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE
+        );
+    }
+  };
+
+  return (
+    <div className="bg-gradient-to-r from-emerald-50/50 to-teal-50/30 border border-emerald-200/60 rounded-xl overflow-hidden">
+      <div className="bg-white/70 backdrop-blur-sm px-3 py-2 border-b border-emerald-200/40 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-emerald-100 flex items-center justify-center">
+            <Printer className="w-3 h-3 text-emerald-600" />
+          </div>
+          <span className="text-xs font-semibold text-slate-700 tracking-wider">
+            PRINT & PREVIEW
+          </span>
+        </div>
+      </div>
+
+      <div className="p-3 space-y-2">
+        {loading && (
+          <div className="flex items-center justify-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+            <span className="text-sm text-blue-700 font-medium">
+              Loading invoice data...
+            </span>
+          </div>
+        )}
+
+        {error && (
+          <div className="flex items-center gap-2 p-3 border border-red-300 bg-red-50 rounded-lg text-sm text-red-800">
+            <Info className="h-5 w-5 text-red-400" />
+            <p>Error: {error}</p>
+          </div>
+        )}
+
+        {!loading && !error && invoiceData && (
+          <>
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedTemplate}
+                onChange={(e) => setSelectedTemplate(e.target.value)}
+                disabled={loading}
+                className="flex-1 px-2 py-1.5 border border-gray-200 bg-white/60 backdrop-blur-sm rounded-lg text-xs focus:ring-2 focus:ring-emerald-500/50 focus:bg-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <option value="No Code">No Code</option>
+                <option value="Sales Invoice">Sales Invoice</option>
+                <option value="Tax Invoice">Tax Invoice</option>
+                <option value="Delivery Note">Delivery Note</option>
+              </select>
+
+              <button
+                onClick={handlePrint}
+                disabled={loading}
+                className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Printer className="w-3 h-3" />
+                Print
+              </button>
+            </div>
+            {selectedTemplate === "No Code" && (
+              <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
+                <span className="text-[10px] font-medium text-slate-600">
+                  Template:
+                </span>
+                <div className="flex gap-1 flex-1">
+                  {noCodeTemplates.map((template, idx) => (
+                    <button
+                      key={template.id}
+                      onClick={() => setSelectedPrintTemplate(template.id)}
+                      className={`flex-1 flex flex-col items-center gap-0.5 p-1 rounded border-2 transition-all ${
+                        selectedPrintTemplate === template.id
+                          ? "border-emerald-500 bg-emerald-50"
+                          : "border-gray-300 bg-white hover:border-emerald-400"
+                      }`}
+                    >
+                      <FileText
+                        className={`w-4 h-4 ${
+                          selectedPrintTemplate === template.id
+                            ? "text-emerald-600"
+                            : "text-gray-400"
+                        }`}
+                      />
+                      <span className="text-[8px] font-medium text-slate-600">
+                        {template.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedTemplate === "Sales Invoice" && (
+              <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
+                <span className="text-[10px] font-medium text-slate-600">
+                  Template:
+                </span>
+                <div className="flex gap-1 flex-1">
+                  {salesTemplates.map((template, idx) => (
+                    <button
+                      key={template.id}
+                      onClick={() => setSelectedPrintTemplate(template.id)}
+                      className={`flex-1 flex flex-col items-center gap-0.5 p-1 rounded border-2 transition-all ${
+                        selectedPrintTemplate === template.id
+                          ? "border-emerald-500 bg-emerald-50"
+                          : "border-gray-300 bg-white hover:border-emerald-400"
+                      }`}
+                    >
+                      <FileText
+                        className={`w-4 h-4 ${
+                          selectedPrintTemplate === template.id
+                            ? "text-emerald-600"
+                            : "text-gray-400"
+                        }`}
+                      />
+                      <span className="text-[8px] font-medium text-slate-600">
+                        {template.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {!loading && !error && !invoiceData && (
+          <div className="flex items-center gap-2 p-3 border border-gray-300 bg-gray-50 rounded-lg text-sm text-gray-600">
+            <Info className="h-5 w-5 text-gray-400" />
+            <p>No invoice number provided</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default InvoicePrintPreview;

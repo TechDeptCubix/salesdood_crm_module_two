@@ -1,0 +1,557 @@
+import { TbFileDownload } from "react-icons/tb";
+import React, { useEffect, useState } from "react";
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Tooltip,
+} from "@mui/material";
+import useApi from "../../hooks/useApi";
+import { flagMap, returnReasons } from "./data";
+import Modal from "./CommonModal";
+import TransferOrderModal from "./TransferOrderModal";
+import { ListCheck } from "lucide-react";
+import TransferInvoiceListModal from "../salesReturn/TransferInvoiceListModal";
+
+const ConfigCard = ({
+  invoiceData,
+  setInvoiceData,
+  autoVatIsOn,
+  setAutoVatIsOn,
+  invoiceNoFromState,
+  accountData,
+  onTransfer,
+  isModalOpen,
+  setIsModalOpen,
+  documentType,
+  handleTransfer,
+  transferInvNo,
+  setTransferInvNo,
+  fetchDocumentDetail,
+  onPickItems,
+}) => {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const [docTransfer, setDocTransfer] = useState([]);
+  const [currencies, setCurrencies] = useState([]);
+  const [selectedCurrency, setSelectedCurrency] = useState(null);
+  const [selectedDocType, setSelectedDocType] = useState("");
+  const [selectedOrders, setSelectedOrders] = useState([]);
+  const [modalData, setModalData] = useState([]);
+  const [modalSearchTerm, setModalSearchTerm] = useState("");
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  const { request, loading: loadingModalData } = useApi();
+  const fetchModalData = async () => {
+    const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account}/${DEPARTMENT}/${query}/-`;
+    try {
+      const response = await request({
+        url: url,
+        method: "GET",
+        timeout: 10000,
+      });
+      console.log("Response", response);
+      setModalData(response || []);
+    } catch (err) {
+      console.error("Error loading data:", err);
+      setModalData([]);
+    }
+  };
+
+  const handleOpenModal = async () => {
+    // Skip validation if documentType is SALESRETURN
+    if (
+      documentType !== "SALESRETURN" &&
+      invoiceData.paymentType === "credit" &&
+      !accountData?.account
+    ) {
+      alert("Please select a customer before transferring.");
+      return;
+    }
+
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const excelFormatTooltip = (
+    <div style={{ fontSize: "0.85rem", maxWidth: 200 }}>
+      <strong>Download Excel Format:</strong>
+      <div style={{ margin: "4px 0 0 0", padding: 0, display: "flex" }}>
+        <p>Code,Desc,Qty,Price,Unit,Group</p>
+      </div>
+    </div>
+  );
+  const { request: requestDocTransfer } = useApi();
+
+  const fetchDocTransfer = async () => {
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DOCTRANSFER/-/${documentType}`;
+    try {
+      const response = await requestDocTransfer({
+        url: url,
+        method: "GET",
+        timeout: 10000,
+      });
+      console.log("Response", response);
+      setDocTransfer(response || []);
+    } catch (err) {
+      console.error("Error loading data:", err);
+      setDocTransfer([]);
+    }
+  };
+
+  const { request: requestCurrencyList } = useApi();
+  const fetchCurrencyList = async () => {
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
+    try {
+      const response = await requestCurrencyList({
+        url: url,
+        method: "GET",
+        timeout: 10000,
+      });
+
+      console.log("Response", response);
+      setCurrencies(response || []);
+
+      if (!invoiceNoFromState && response && response.length > 0) {
+        const defaultCurrency = response[0];
+        setSelectedCurrency(defaultCurrency);
+      }
+    } catch (err) {
+      console.error("Error loading data:", err);
+      setCurrencies([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchDocTransfer();
+    fetchCurrencyList();
+  }, [invoiceNoFromState]);
+
+  useEffect(() => {
+    if (
+      invoiceData.currency &&
+      currencies.length > 0 &&
+      invoiceNoFromState // only when loading from existing invoice
+    ) {
+      const matchedCurrency = currencies.find(
+        (c) => c.curno === invoiceData.currency
+      );
+
+      if (matchedCurrency) {
+        setSelectedCurrency(matchedCurrency);
+      }
+    }
+  }, [invoiceData.currency, currencies, invoiceNoFromState]);
+
+  useEffect(() => {
+    if (selectedCurrency) {
+      setInvoiceData((prev) => ({
+        ...prev,
+        currency: selectedCurrency.curno,
+        currencyRate: selectedCurrency.rate || 1,
+      }));
+    }
+  }, [selectedCurrency]);
+
+  const handleChange = (event) => {
+    const selected =
+      currencies.find((c) => c.curno === event.target.value) || null;
+    setSelectedCurrency(selected);
+    setInvoiceData((prev) => ({
+      ...prev,
+      currency: selected?.curno || "",
+      currencyRate: selected?.rate || 1,
+    }));
+  };
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedOrders(modalData?.map((order) => order.QUOTNO));
+    } else {
+      setSelectedOrders([]);
+    }
+  };
+
+  const handleSelectOrder = (orderId) => {
+    setSelectedOrders((prev) => {
+      if (prev.includes(orderId)) {
+        return prev.filter((id) => id !== orderId);
+      } else {
+        return [...prev, orderId];
+      }
+    });
+  };
+
+  // useEffect(() => {
+  //   const handleKeyDown = (e) => {
+  //     if (e.key === "F2") {
+  //       e.preventDefault();
+  //       setIsModalOpen(true);uni
+  //     }
+  //   };
+  //   window.addEventListener("keydown", handleKeyDown);
+  //   return () => window.removeEventListener("keydown", handleKeyDown);
+  // }, [setIsModalOpen]);
+
+  return (
+    <div className=" flex flex-col gap-2">
+      <div className="bg-white rounded-lg shadow-lg border border-gray-200 ">
+        <div className="p-4">
+          <h3 className="text-lg font-semibold text-blue-600 mb-4">
+            Configuration
+          </h3>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <FormControl size="small" className="flex-1">
+                <InputLabel>Foreign Currency</InputLabel>
+                <Select
+                  value={selectedCurrency?.curno || ""}
+                  onChange={handleChange}
+                  label="Foreign Currency"
+                  renderValue={(value) => {
+                    const selected = currencies?.find((c) => c.curno === value);
+                    return (
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={
+                            flagMap[selected?.curno] ||
+                            "https://flagcdn.com/w20/un.png"
+                          }
+                          alt={selected?.curno}
+                          width={20}
+                          height={15}
+                          className="rounded-sm"
+                        />
+                        <span>
+                          {selected?.curno} - {selected?.cur}
+                        </span>
+                      </div>
+                    );
+                  }}
+                >
+                  {currencies?.map((currency) => (
+                    <MenuItem key={currency.curno} value={currency.curno}>
+                      <div className="flex justify-between items-center w-full">
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={
+                              flagMap[currency?.curno] ||
+                              "https://flagcdn.com/w20/un.png"
+                            }
+                            alt={currency.curno}
+                            width={20}
+                            height={15}
+                            className="rounded-sm"
+                          />
+                          <div>
+                            <div className="font-medium">{currency.curno}</div>
+                            <div className="text-xs text-gray-500">
+                              {currency.cur.trim()}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">
+                          {currency.rate.toFixed(3)}
+                        </span>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              {/* Rate box */}
+              <div className="px-3 py-2 bg-orange-50 border border-orange-300 rounded-md">
+                <span className="text-sm font-bold text-orange-600">
+                  {selectedCurrency?.rate?.toFixed(6)}
+                </span>
+              </div>
+            </div>
+
+            <hr className="border-gray-200" />
+
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <div className=" flex justify-between items-center">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {documentType === "SALESRETURN"
+                      ? "Transfer Invoice"
+                      : "TRF Document Type"}
+                  </label>
+                  {documentType === "SALESRETURN" ? (
+                    <div
+                      onClick={() => setIsModalOpen(true)}
+                      className="lg:hidden flex text-xs underline text-gray-500"
+                    >
+                      Invoice List
+                    </div>
+                  ) : null}
+                </div>
+
+                {documentType === "SALESRETURN" ? (
+                  <div className="flex flex-col gap-3">
+                    {/* Invoice Input + Transfer Button */}
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter INV number or press (F2)"
+                        value={transferInvNo}
+                        onFocus={() => setIsInputFocused(true)}
+                        onBlur={() => setIsInputFocused(false)}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setTransferInvNo(value);
+                          setInvoiceData((prev) => ({
+                            ...prev,
+                            inv_no: value,
+                          }));
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "F2" && isInputFocused) {
+                            e.preventDefault();
+                            setIsModalOpen(true);
+                          }
+                          if (e.key === "Enter" && isInputFocused) {
+                            e.preventDefault();
+                            handleOpenModal();
+                          }
+                        }}
+                        className="flex-1 px-3 py-2 text-sm bg-gray-200 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={handleOpenModal}
+                        className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
+                      >
+                        Transfer
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                      {/* Reason of Return */}
+                      <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700 mb-1">
+                          Reason of Return
+                        </label>
+                        <select
+                          value={invoiceData.vehicleNo || ""}
+                          onChange={(e) =>
+                            setInvoiceData((prev) => ({
+                              ...prev,
+                              vehicleNo: e.target.value,
+                            }))
+                          }
+                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          {" "}
+                          <option value="">Select Reason</option>
+                          {returnReasons[0]?.reasonOfReturn?.map((opt, idx) => (
+                            <option key={idx} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Condition of Part & Packing */}
+                      <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700 mb-1">
+                          Condition of Part & Packing
+                        </label>
+                        <select
+                          value={invoiceData.drivername || ""}
+                          onChange={(e) =>
+                            setInvoiceData((prev) => ({
+                              ...prev,
+                              drivername: e.target.value,
+                            }))
+                          }
+                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">Select Condition</option>
+                          {returnReasons[0]?.conditionOfPart?.map(
+                            (opt, idx) => (
+                              <option key={idx} value={opt}>
+                                {opt}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+
+                      {/* Primary Error Source/Cause */}
+                      <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700 mb-1">
+                          Primary Error Source / Cause
+                        </label>
+                        <select
+                          value={invoiceData.primaryErrorField || ""}
+                          onChange={(e) =>
+                            setInvoiceData((prev) => ({
+                              ...prev,
+                              primaryErrorField: e.target.value,
+                            }))
+                          }
+                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">Select Primary error</option>
+                          {returnReasons[0]?.primaryError?.map((opt, idx) => (
+                            <option key={idx} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Next Action */}
+                      <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700 mb-1">
+                          Next Action
+                        </label>
+                        <select
+                          value={invoiceData.nextAction || ""}
+                          onChange={(e) =>
+                            setInvoiceData((prev) => ({
+                              ...prev,
+                              nextAction: e.target.value,
+                            }))
+                          }
+                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">Select Next Action</option>
+                          {returnReasons[0]?.nextAction?.map((opt, idx) => (
+                            <option key={idx} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <select
+                    name="deliveryOrder"
+                    value={selectedDocType}
+                    onChange={(e) => setSelectedDocType(e.target.value)}
+                    className="w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select Document Type</option>
+                    {docTransfer?.map((docType) => (
+                      <option
+                        key={docType.TransferDocID}
+                        value={docType.TransferDocID}
+                      >
+                        {docType.TransferDocName}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {/* Show only if selected type is "IMPXL" */}
+              {selectedDocType === "IMPXL" && (
+                <div>
+                  <Tooltip title={excelFormatTooltip} placement="top">
+                    <button className="text-sm p-2 bg-green-600 hover:bg-green-700 font-semibold flex items-center gap-1 text-white rounded-lg">
+                      Download Format{" "}
+                      <span>
+                        <TbFileDownload size={18} />
+                      </span>
+                    </button>
+                  </Tooltip>
+                </div>
+              )}
+              {selectedDocType && selectedDocType !== "IMPXL" && (
+                <div>
+                  <button
+                    onClick={handleOpenModal}
+                    className="text-sm p-2 capitalize  bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
+                  >
+                    {selectedDocType?.toLowerCase()} List
+                    <span>
+                      <ListCheck size={18} />
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 items-end gap-2">
+              <div className="col-span-2"></div>
+
+              <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+                <span className="block text-xs text-gray-600">
+                  VAT Auto Cal.
+                </span>
+                <div className="flex items-center justify-center gap-2 mt-1">
+                  <span
+                    className={`text-sm font-medium ${
+                      autoVatIsOn ? "text-green-600" : "text-gray-500"
+                    }`}
+                  >
+                    {autoVatIsOn ? "ON" : "OFF"}
+                  </span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={autoVatIsOn}
+                      onChange={(e) => setAutoVatIsOn(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        size="xxl"
+        header={true}
+        title={documentType === "SALESRETURN" ? "Transfer Invoice" : ""}
+      >
+        {documentType === "SALESRETURN" ? (
+          <TransferInvoiceListModal
+            setTransferInvNo={setTransferInvNo}
+            onPickItems={onPickItems}
+            initialSearchQuery={transferInvNo}
+            setIsModalOpen={setIsModalOpen}
+            setInvoiceData={setInvoiceData}
+          />
+        ) : (
+          <>
+            <TransferOrderModal
+              handleSelectAll={handleSelectAll}
+              handleSelectOrder={handleSelectOrder}
+              orders={modalData}
+              loading={loadingModalData}
+              selectedOrders={selectedOrders}
+              handleTransfer={onTransfer}
+              selectedDocType={selectedDocType}
+              searchTerm={modalSearchTerm}
+              setSearchTerm={setModalSearchTerm}
+              fetchModalData={fetchModalData}
+              loadingModalData={loadingModalData}
+              setSelectedOrders={setSelectedOrders}
+            />
+          </>
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+export default ConfigCard;

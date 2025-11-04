@@ -1,0 +1,482 @@
+import React, { useState, useEffect } from "react";
+import {
+  Search,
+  Package,
+  Plus,
+  Loader,
+  ChevronDown,
+  Settings,
+} from "lucide-react";
+import { Box } from "@mui/material";
+import { DataGrid } from "@mui/x-data-grid";
+import ProductsModalBottomTables from "./ProductsModalBottomTables";
+import AllDoSidebar from "./AllDoSidebar";
+import GenericComponent from "./GenericComponent";
+import ReuseSidebar from "./ReuseSidebar";
+import ProductInfoSidebar from "./ProductsInfoSidebar";
+import ColumnManagingModal from "./ColumnManagingModal";
+import { generateColumnsFromData } from "../../utils/constants";
+import ProductsActionsDropdown from "./ProductsModalActionButtons";
+import useColumnManager from "../../hooks/useColumnManager";
+import useApi from "../../hooks/useApi";
+
+const ProductListing = ({
+  handleProductSelect,
+  modalSuggestions = [],
+  onSearchQueryChange,
+  loading,
+  setSearchBy,
+  searchBy,
+}) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [stockSideBarOpen, setStockSidebarOpen] = useState(false);
+  const [activeComponent, setActiveComponent] = useState(null);
+  const [selectedRowIds, setSelectedRowIds] = useState([]);
+  const [rows, setRows] = useState([]);
+
+  // Get API configuration
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const { request } = useApi();
+
+  // Default column percentages for products table
+  const defaultColumnPercents = {
+    Code: 15,
+    Description: 25,
+    Unit: 10,
+    Stock: 10,
+    Price: 12,
+    Category: 15,
+    Brand: 13,
+  };
+
+  // Initialize column management hook
+  const {
+    tableRef,
+    columnVisibilityModel,
+    columnsOrder,
+    showColumnManager,
+    setShowColumnManager,
+    draggedColumn,
+    dragOverIndex,
+    isDragging,
+    finalColumns,
+    handleColumnResize,
+    handleVisibilityChange,
+    handleDragStart,
+    handleDragEnd,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    moveColumn,
+    resetColumnOrder,
+    toggleColumnVisibility,
+    getColumnDisplayName,
+  } = useColumnManager({
+    data: modalSuggestions,
+    screenCode: "PRODUCT_LISTING",
+    baseUrl: BASE_URL,
+    companyCode: COMPANY_CODE,
+    defaultColumnPercents,
+    generateColumnsFunction: generateColumnsFromData,
+    request,
+  });
+
+  useEffect(() => {
+    // Generate rows with proper IDs
+    if (modalSuggestions && modalSuggestions.length > 0) {
+      const processedRows = modalSuggestions.map((item, index) => ({
+        id: item.Code || index + 1,
+        ...item,
+      }));
+      setRows(processedRows);
+      console.log("Processed rows", processedRows[0]);
+    } else {
+      setRows([]);
+      setSelectedProduct(null);
+      setSelectedRowIds([]);
+    }
+  }, [modalSuggestions]);
+
+  const modeMap = {
+    AllTransactions: "All_Transactions",
+    DeliveryOrder: "Dorder",
+    SalesOrder: "Sorder",
+    Quotations: "Quot",
+    PendingOrder: "Porder",
+    OrderRequest: "Orderreq",
+    SalesmanRequest: "Smanreq",
+    Claim: "Claim",
+    Sales: "Sales",
+    Purchase: "Purchase",
+    QuotationTrack: "Quot_Track",
+    Transit: "Transit",
+  };
+
+  useEffect(() => {
+    if (searchTerm.length === 0) return;
+    const delayDebounce = setTimeout(() => {
+      if (onSearchQueryChange) {
+        onSearchQueryChange(searchTerm.trim());
+      }
+    }, 400);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key.startsWith("F") && selectedProduct) {
+        event.preventDefault();
+        const functionKeys = {
+          F1: {
+            component: "DeliveryOrder",
+            label: "All D.O",
+            fullLabel: "All Delivery Orders",
+            button: "F1",
+          },
+          F2: {
+            component: "PendingOrder",
+            label: "Pending Order",
+            fullLabel: "Pending Orders",
+            button: "F2",
+          },
+          F3: {
+            component: "Quotations",
+            label: "Quotations",
+            fullLabel: "Quotations",
+            button: "F3",
+          },
+          F4: {
+            component: "OrderRequest",
+            label: " Order request",
+            fullLabel: " Order Request",
+            button: "F4",
+          },
+          F5: {
+            component: "SalesOrder",
+            label: "Pending S.O",
+            fullLabel: " Sales Orders",
+            button: "F5",
+          },
+          F6: {
+            component: "Sales",
+            label: "Sales ",
+            fullLabel: "Sales ",
+            button: "F6",
+          },
+          F7: {
+            component: "SalesmanRequest",
+            label: "Salesman Request",
+            fullLabel: "Salesman Request",
+            button: "F7",
+          },
+          F8: {
+            component: "Purchase",
+            label: "Purchase",
+            fullLabel: "Purchase ",
+            button: "F8",
+          },
+          F9: {
+            component: "AllTransactions",
+            label: "All Transaction",
+            fullLabel: "All Transaction",
+            button: "F9",
+          },
+          F10: {
+            component: "Claim",
+            label: "Claim",
+            fullLabel: "Claim",
+            button: "F10",
+          },
+          F11: {
+            component: "QuotationTrack",
+            label: "Quotations Track",
+            fullLabel: "Quotation Track",
+            button: "F11",
+          },
+          F12: {
+            component: "Transit",
+            label: "Transit",
+            fullLabel: "Transit",
+            button: "F12",
+          },
+        };
+
+        const buttonConfig = functionKeys[event.key];
+        if (buttonConfig) {
+          setActiveComponent(buttonConfig);
+          setSidebarOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedProduct]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Enter" && selectedProduct) {
+        if (handleProductSelect) {
+          handleProductSelect(selectedProduct);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedProduct, handleProductSelect]);
+
+  const handleRowClick = (params) => {
+    setSelectedProduct(params.row);
+    setStockSidebarOpen(true);
+  };
+
+  const handleButtonClick = (button) => {
+    setActiveComponent({
+      component: button.component,
+      label: button.label,
+      fullLabel: button.fullLabel,
+      button: button.button,
+    });
+    setSidebarOpen(true);
+  };
+
+  const handleRowSelectionChange = (newSelection) => {
+    setSelectedRowIds(newSelection);
+    if (newSelection.length > 0) {
+      const selectedRow = rows.find((row) => row.id === newSelection[0]);
+      setSelectedProduct(selectedRow || null);
+    } else {
+      setSelectedProduct(null);
+    }
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    setActiveComponent(null);
+  };
+
+  const handleSearchByChange = (e) => {
+    const value = e.target.value;
+    setSearchBy(value);
+  };
+
+  const renderSidebarContent = () => {
+    if (!activeComponent) return null;
+
+    const mode = modeMap[activeComponent.component];
+    const componentProps = { selectedProduct, mode };
+
+    switch (activeComponent.component) {
+      case "DeliveryOrder":
+      case "PendingOrder":
+      case "SalesOrder":
+      case "Sales":
+      case "SalesmanRequest":
+      case "Purchase":
+      case "AllTransactions":
+      case "Transit":
+      case "QuotationTrack":
+      case "Quotations":
+      case "OrderRequest":
+      case "Claim":
+        return (
+          <AllDoSidebar
+            {...componentProps}
+            exportFileName={activeComponent?.fullLabel}
+          />
+        );
+      default:
+        return (
+          <GenericComponent title={activeComponent.label} {...componentProps} />
+        );
+    }
+  };
+
+  return (
+    <div className="w-full bg-gray-50 flex flex-col min-h-screen">
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-25 z-40"
+          onClick={closeSidebar}
+        />
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 lg:p-5 p-2">
+        {/* Table Section */}
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-4">
+          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <div className="flex lg:flex-row flex-col items-center justify-between lg:gap-4 gap-y-2">
+              <div className="flex-1 lg:max-w-2xl">
+                <div className="flex lg:flex-row flex-col items-center gap-2">
+                  <div className="relative flex-1 lg:max-w-md">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search products..."
+                      value={searchTerm}
+                      autoFocus
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full pl-10 pr-32 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    />
+                    {/* Visual separator line */}
+                    <div className="absolute right-24 top-2 bottom-2 w-px bg-gray-300"></div>
+                    <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                      <select
+                        value={searchBy}
+                        onChange={handleSearchByChange}
+                        className="appearance-none bg-transparent border-none text-xs font-medium text-gray-600 focus:outline-none cursor-pointer pr-5"
+                      >
+                        <option value="UNIVERSAL">Default</option>
+                        <option value="universalcode">Code</option>
+                        <option value="universalDESC">Description</option>
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
+                        <ChevronDown className="w-3 h-3 text-gray-400" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <ProductsActionsDropdown
+                  onButtonClick={handleButtonClick}
+                  selectedProduct={selectedProduct}
+                />
+                <button
+                  onClick={() => setShowColumnManager(true)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg  font-medium transition-colors flex items-center gap-2"
+                >
+                  <Settings className="w-4 h-4" />
+                  <span className="">Columns</span>
+                </button>
+                {selectedProduct && (
+                  <div className="lg:hidden flex">
+                    <button
+                      onClick={() => handleProductSelect(selectedProduct)}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs rounded-lg"
+                    >
+                      Select Product
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="h-96" ref={tableRef}>
+            <Box sx={{ height: "100%", width: "100%" }}>
+              <DataGrid
+                rows={rows}
+                columns={finalColumns}
+                loading={loading}
+                onRowClick={handleRowClick}
+                columnVisibilityModel={columnVisibilityModel}
+                onColumnVisibilityModelChange={handleVisibilityChange}
+                onColumnResize={handleColumnResize}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: 25,
+                    },
+                  },
+                  rowSelection: {
+                    rowSelectionModel: selectedRowIds,
+                  },
+                }}
+                disableColumnMenu
+                rowHeight={38}
+                onRowSelectionModelChange={handleRowSelectionChange}
+                sx={{
+                  border: "none",
+                  fontFamily: '"Figtree", sans-serif',
+                  "& .MuiDataGrid-cell:focus": {
+                    outline: "none",
+                  },
+                  "& .MuiDataGrid-cell:focus-within": {
+                    outline: "none",
+                  },
+                }}
+                pageSizeOptions={[5, 10, 25, 50, 100]}
+                slots={{
+                  noRowsOverlay: () => (
+                    <div className="flex flex-col items-center justify-center h-full space-y-4 bg-gray-50">
+                      <Package className="h-16 w-16 text-gray-300" />
+                      <h3 className="text-lg font-semibold text-gray-600">
+                        No products found
+                      </h3>
+                      <p className="text-gray-400">
+                        Try adjusting your search criteria
+                      </p>
+                    </div>
+                  ),
+                  loadingOverlay: () => (
+                    <div className="flex flex-col items-center justify-center h-full space-y-3">
+                      <Loader className="animate-spin h-8 w-8 text-gray-600" />
+                      <span className="text-gray-500 font-medium">
+                        Loading products...
+                      </span>
+                    </div>
+                  ),
+                }}
+              />
+            </Box>
+          </div>
+        </div>
+
+        {/* Bottom Info Tables */}
+        <ProductsModalBottomTables selectedProduct={selectedProduct} />
+
+        <ProductInfoSidebar
+          selectedProduct={selectedProduct}
+          isVisible={stockSideBarOpen}
+          onClose={() => setStockSidebarOpen(false)}
+        />
+
+        <ReuseSidebar
+          isOpen={sidebarOpen}
+          onClose={closeSidebar}
+          title={
+            activeComponent?.fullLabel || activeComponent?.label || "Details"
+          }
+          button={activeComponent?.button || ""}
+          selectedProduct={selectedProduct}
+          width={1000}
+        >
+          {renderSidebarContent()}
+        </ReuseSidebar>
+
+        {/* Column Managing Modal */}
+        <ColumnManagingModal
+          showColumnManager={showColumnManager}
+          setShowColumnManager={setShowColumnManager}
+          columnVisibilityModel={columnVisibilityModel}
+          columnsOrder={columnsOrder}
+          handleDragEnd={handleDragEnd}
+          handleDragStart={handleDragStart}
+          handleDragOver={handleDragOver}
+          handleDragLeave={handleDragLeave}
+          handleDrop={handleDrop}
+          isDragging={isDragging}
+          dragOverIndex={dragOverIndex}
+          draggedColumn={draggedColumn}
+          toggleColumnVisibility={toggleColumnVisibility}
+          resetColumnOrder={resetColumnOrder}
+          getColumnDisplayName={getColumnDisplayName}
+          moveColumn={moveColumn}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default ProductListing;

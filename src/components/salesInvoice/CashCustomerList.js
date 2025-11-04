@@ -1,0 +1,516 @@
+import { Search, Edit, Trash2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import useApi from "../../hooks/useApi";
+import EditCashCustomerList from "./EditCashCustomerList";
+import { countries } from "./data";
+import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
+
+const CashCustomerList = ({ handleCustomerSelect }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [customers, setCustomers] = useState([]);
+  const [activeTab, setActiveTab] = useState("list");
+  const [editingCustomer, setEditingCustomer] = useState(null);
+  const [formData, setFormData] = useState({
+    primaryPhone: "",
+    primaryCountryCode: "+971",
+    altCountryCode: "+971",
+    alternatePhone: "",
+    whatsappPrimary: false,
+    whatsappAlternate: false,
+    title: "",
+    contactName: "",
+    email: "",
+    comment: "",
+    patronType: "Patron",
+    areaCode: "Area 1",
+    creditExpiry: "",
+    creditLimit: "",
+    trn: "",
+    invoice: false,
+    city: "",
+    country: "UAE",
+    territory: "Dubai",
+    location: "",
+    streetAddress: "",
+  });
+  const [errors, setErrors] = useState({});
+
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const DEPARTMENT_NO =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+  const { request, loading } = useApi();
+
+  const fetchCustomerList = async (freetext = "-") => {
+    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${DEPARTMENT_NO}/ALL/-/${freetext}`;
+    try {
+      const response = await request({
+        url: url,
+        method: "GET",
+        timeout: 10000,
+      });
+      console.log("Cash Customers Response", response);
+      setCustomers(response || []);
+    } catch (err) {
+      console.error("Error loading cash customers:", err);
+      setCustomers([]);
+    }
+  };
+  const { selectedIndex, rowRefs } = useKeyboardNavigation({
+    list: customers,
+    onEnter: handleCustomerSelect,
+    isActive: activeTab === "list" && !loading,
+  });
+  // Debounce search
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      const freetext = searchTerm.trim() === "" ? "-" : searchTerm.trim();
+      fetchCustomerList(freetext);
+    }, 300);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm]);
+
+  const parsePhoneNumber = (fullNumber) => {
+    if (!fullNumber) return { code: "+971", number: "" }; // Default fallback
+
+    const cleaned = fullNumber.replace(/\s+/g, ""); // remove spaces
+
+    const matched = countries?.find((c) => cleaned.startsWith(c.code));
+
+    if (matched) {
+      return {
+        code: matched.code,
+        number: cleaned.replace(matched.code, ""),
+      };
+    }
+
+    // If no match found, fallback
+    return { code: "+971", number: fullNumber };
+  };
+
+  const formatBalance = (balance) =>
+    new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(balance);
+
+  const handleEdit = async (customer) => {
+    try {
+      const autoid = customer?.AutoId;
+      const url = `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfoWalkin/-/${autoid}`;
+      const response = await request({
+        url,
+        method: "GET",
+        timeout: 10000,
+      });
+
+      if (response) {
+        const customerData = response[0];
+        const { code: parsedTelCode, number: parsedTelNumber } =
+          parsePhoneNumber(customerData.phone);
+        const { code: parsedAltCode, number: parsedAltNumber } =
+          parsePhoneNumber(customerData.Alt_Phone);
+
+        console.log("Customer data to EDIT", customerData);
+        setEditingCustomer(customer);
+
+        setFormData({
+          primaryPhone: parsedTelNumber || "",
+          primaryCountryCode: parsedTelCode || "+971",
+          altCountryCode: parsedAltCode || "+971",
+          alternatePhone: parsedAltNumber || "",
+          whatsappPrimary: customerData.PriWhatsapp === "True",
+          whatsappAlternate: customerData.OtWhatsapp === "True",
+          title: customerData.accdesc?.split(" ")[0] || "",
+          contactName: customerData.accdesc,
+          email: customerData.email || "",
+          comment: customerData.remark || "",
+          patronType: customerData.patrontype || "Individual",
+          areaCode: customerData.areacode || "Area 1",
+          creditExpiry: customerData.duedays?.toString() || "",
+          creditLimit: customerData.climit?.toString() || "",
+          trn: customerData.TRN || "",
+          invoice: customerData.invoice || false,
+          city: customerData.address1 || "",
+          country: customerData.country || "UAE",
+          territory: customerData.adr3 || "Dubai",
+          location: customerData.GPSCorditate || "",
+          streetAddress: customerData.address3 || "",
+        });
+
+        setActiveTab("edit");
+        setErrors({});
+      } else {
+        console.error("Failed to fetch detailed customer info");
+      }
+    } catch (error) {
+      console.error("Error fetching customer info:", error);
+    }
+  };
+
+  const handleDelete = async (customer) => {
+    if (
+      window.confirm(`Are you sure you want to delete ${customer.DESCRIPTION}?`)
+    ) {
+      console.log("Deleting customer:", customer);
+      fetchCustomerList(searchTerm.trim() === "" ? "-" : searchTerm.trim());
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!formData.contactName.trim()) {
+      newErrors.contactName = "Contact name is required";
+    }
+
+    if (!formData.primaryPhone.trim()) {
+      newErrors.primaryPhone = "Primary phone number is required";
+    }
+
+    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (formData.creditLimit && parseFloat(formData.creditLimit) < 0) {
+      newErrors.creditLimit = "Credit limit cannot be negative";
+    }
+
+    if (formData.creditExpiry && parseInt(formData.creditExpiry) < 0) {
+      newErrors.creditExpiry = "Due days cannot be negative";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (validateForm()) {
+      const mappedData = {
+        cmpcode: COMPANY_CODE,
+        mod: "M",
+        cscode: editingCustomer?.ACCOUNT || "00000000",
+        ac_code: "0000",
+        type: "W",
+        cs_des: `${formData.contactName}`.trim(),
+        balance_open: 0,
+        dr: 0.0,
+        cr: 0.0,
+        fc: "AED",
+        fdr: 0.0,
+        fcr: 0.0,
+        divcode: "-",
+        keywords: "-",
+        adr1: formData.city || "-",
+        adr2: formData.streetAddress || "-",
+        adr3: formData.territory || "-",
+        adr4: formData.contactName || "-",
+        adr5: "-",
+        fax: "-",
+        tel: `${formData.primaryCountryCode || ""} ${
+          formData.primaryPhone || ""
+        }`.replace(/\s+/g, ""),
+        mobile: `${formData.altCountryCode || ""} ${
+          formData.alternatePhone || ""
+        }`.replace(/\s+/g, ""),
+        salesman: "John Doe",
+        areacode: formData.areaCode || "QUSAIS",
+        email: formData.email || "-",
+        remarks: formData.comment || "-",
+        country: formData.country || "UAE",
+        state: "-",
+        crlimit: parseFloat(formData.creditLimit) || 0.0,
+        duedays: parseInt(formData.creditExpiry) || 30,
+        terms: "-",
+        crmethod: "Credit Block",
+        cntrlcode: "-",
+        avtive: "Y",
+        colourcode: "-",
+        price_cat: "-",
+        grade: "A",
+        vatregno: formData.trn || "-",
+        shippingadr: "-",
+        create_user: "admin",
+        discount: 0,
+        margin: 0,
+        GPSCorditate: formData.location || "-",
+        PriWhatsapp: formData.whatsappPrimary ? "True" : "False",
+        OtWhatsapp: formData.whatsappAlternate ? "True" : "False",
+        QtnStat: "-",
+        InvStat: "-",
+        RetnStat: "-",
+        UserTrn: "-",
+        UseForDel: "-",
+        custtype: "-",
+        autoid: editingCustomer?.AutoId,
+        patron: "-",
+        patrontype: formData.patronType || "Individual",
+        officenumber: "-",
+        regno: "-",
+        dumpfield: "-",
+      };
+
+      try {
+        console.log("Saving customer:", mappedData);
+        const url = `${BASE_URL}/api/CRMAcmastCRM`;
+        const response = await request({
+          url: url,
+          method: "POST",
+          data: [mappedData],
+          config: {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+          timeout: 5000,
+        });
+        console.log("Customer data Saved", response);
+        setActiveTab("list");
+        setEditingCustomer(null);
+        fetchCustomerList(searchTerm.trim() === "" ? "-" : searchTerm.trim());
+      } catch (error) {
+        console.error("Error saving customer:", error);
+      }
+    }
+  };
+
+  const handleCancel = () => {
+    setActiveTab("list");
+    setEditingCustomer(null);
+    setFormData({
+      primaryPhone: "",
+      primaryCountryCode: "+971",
+      altCountryCode: "+971",
+      alternatePhone: "",
+      whatsappPrimary: false,
+      whatsappAlternate: false,
+      title: "",
+      contactName: "",
+      email: "",
+      comment: "",
+      patronType: "Patron",
+      areaCode: "Area 1",
+      creditExpiry: "",
+      creditLimit: "",
+      trn: "",
+      invoice: false,
+      city: "",
+      country: "UAE",
+      territory: "Dubai",
+      location: "",
+      streetAddress: "",
+    });
+    setErrors({});
+  };
+
+  const updateFormData = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  return (
+    <div className="bg-gray-50">
+      {/* Tab Navigation */}
+      <div className="bg-white border-b border-gray-200">
+        <nav className="flex lg:flex-row flex-col items-center justify-between px-6">
+          <div className="flex space-x-8">
+            <button
+              onClick={() => setActiveTab("list")}
+              className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
+                activeTab === "list"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              }`}
+            >
+              Cash Customers List
+            </button>
+            {activeTab === "edit" && (
+              <button
+                onClick={() => setActiveTab("edit")}
+                className="py-3 px-1 border-b-2 border-blue-500 text-blue-600 font-medium text-sm"
+              >
+                Edit Customer: {editingCustomer?.DESCRIPTION}
+              </button>
+            )}
+          </div>
+
+          {activeTab === "list" ? (
+            <div className="flex items-center">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <input
+                  type="text"
+                  placeholder="Search cash customers..."
+                  value={searchTerm}
+                  autoFocus
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-64 pl-9 pr-4 py-2 border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm transition-all placeholder:text-gray-400"
+                />
+              </div>
+            </div>
+          ) : (
+            <></>
+          )}
+        </nav>
+      </div>
+
+      {/* List Tab Content */}
+      {activeTab === "list" && (
+        <div className="lg:p-6 p-2">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
+                  <tr>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      AutoId
+                    </th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      Description
+                    </th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      Phone
+                    </th>
+                    <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                      Balance
+                    </th>
+                    <th className="px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+
+            <div className="max-h-96 overflow-y-auto scrollbar-thin">
+              <table className="w-full">
+                <tbody className="divide-y divide-gray-200">
+                  {loading ? (
+                    <tr>
+                      <td colSpan="5" className="py-12 text-center">
+                        <div className="flex flex-col items-center justify-center">
+                          <svg
+                            className="animate-spin h-8 w-8 text-blue-500 mb-3"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v8z"
+                            ></path>
+                          </svg>
+                          <p className="text-sm text-gray-500">
+                            Loading cash customers...
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : customers?.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="py-12 text-center">
+                        <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
+                        <p className="text-lg font-medium text-gray-900 mb-1">
+                          No cash customers found
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          Try a different search term
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    customers?.map((item, index) => (
+                      <tr
+                        ref={rowRefs.current[index]}
+                        key={index}
+                        onClick={() => handleCustomerSelect(item)}
+                        className={`hover:bg-blue-50 cursor-pointer ${
+                          index === selectedIndex ? "bg-gray-100" : ""
+                        }`}
+                      >
+                        <td className="px-5 py-3 text-sm  font-medium text-gray-900 cursor-pointer">
+                          {item.AutoId}
+                        </td>
+                        <td className="px-5 py-3 text-sm text-center text-gray-700 cursor-pointer">
+                          {item.DESCRIPTION}
+                        </td>
+                        <td className="px-5 py-3 text-sm text-left text-gray-700  cursor-pointer">
+                          {item.Contact_No}
+                        </td>
+                        <td
+                          className={`px-5 py-3 text-sm text-right font-medium cursor-pointer ${
+                            item.BALANCE > 0
+                              ? "text-green-600"
+                              : item.BALANCE < 0
+                              ? "text-red-600"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {formatBalance(item.BALANCE)}
+                        </td>
+                        <td className="px-5 py-3 text-center">
+                          <div className="flex items-center justify-center space-x-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEdit(item);
+                              }}
+                              className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
+                              title="Edit Customer"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(item);
+                              }}
+                              className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Delete Customer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Tab Content */}
+      {activeTab === "edit" && (
+        <EditCashCustomerList
+          handleCancel={handleCancel}
+          handleSave={handleSave}
+          loading={loading}
+          formData={formData}
+          updateFormData={updateFormData}
+          errors={errors}
+        />
+      )}
+    </div>
+  );
+};
+
+export default CashCustomerList;

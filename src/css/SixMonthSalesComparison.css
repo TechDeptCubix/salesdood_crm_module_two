@@ -1,0 +1,8 @@
+.recharts-label-list .recharts-label tspan {
+    fill: #000 !important;
+  }
+  
+  .recharts-label[fill="#4BC0C0"] {
+    text-anchor: end !important;
+    transform: translateX(-10px);
+  }

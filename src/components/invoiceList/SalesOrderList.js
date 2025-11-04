@@ -1,0 +1,123 @@
+import React, { useState } from "react";
+import DocumentHeader from "./DocumentHeader";
+import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import InvoiceDataGrid from "./InvoiceDataGrid";
+import InvoiceActivityLogs from "./InvoiceActivityLogs";
+
+const SalesOrderList = () => {
+  const [p1Value, setP1Value] = useState("ALL");
+
+  const {
+    config,
+    searchTerm,
+    setSearchTerm,
+    searchType,
+    setSearchType,
+    showSidebar,
+    setShowSidebar,
+    columnVisibilityModel,
+    setColumnVisibilityModel,
+    documentData,
+    columns,
+    rows,
+    selectionModel,
+    setSelectionModel,
+    selectedRowData,
+    setSelectedRowData,
+    loading,
+    handleEdit,
+    handleView,
+    pageNumber,
+    setPageNumber,
+    currentEnd,
+    currentStart,
+    totalCount,
+    refreshDocumentList,
+  } = useDocumentList({
+    docType: "SORD",
+    docLabel: "Sales Order",
+    p1Value,
+    p2Value: "-",
+    docNoField: "SO NO",
+    editRoute: "/sales_order",
+    initialSearchType: "-",
+    screenCode: "SOCOUNT",
+  });
+
+  const handleExport = () => {
+    exportToCSV(columns, rows, "SalesOrders");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <DocumentHeader
+        showSidebar={showSidebar}
+        setShowSidebar={setShowSidebar}
+        BASE_URL={config.BASE_URL}
+        COMPANY_CODE={config.COMPANY_CODE}
+        DEPARTMENT={config.DEPARTMENT_NO}
+        title={"Sales Order List"}
+        searchTerm={searchTerm}
+        searchType={searchType}
+        setSearchTerm={setSearchTerm}
+        setSearchType={setSearchType}
+        filteredDocs={documentData}
+        showType={p1Value}
+        setShowType={setP1Value}
+        total={totalCount}
+        documentType={"SALES_ORDER"}
+        onExport={handleExport}
+        config={config}
+        selectedRowData={selectedRowData}
+        showFilter={false}
+        doctype="SO NO"
+      />
+      <div className="max-w-full mx-auto py-2 space-y-4">
+        <div className="grid grid-cols-12 gap-4">
+          {showSidebar && (
+            <InvoiceActivityLogs
+              invoiceId={selectedRowData["SO NO"]}
+              COMPANY_CODE={config.COMPANY_CODE}
+              BASE_URL={config.BASE_URL}
+              modificationType={"SOTIMELINE"}
+              printType={"SOTPRINTIMELINE"}
+              DEPARTMENT={config.DEPARTMENT_NO}
+            />
+          )}
+          <div
+            className={`col-span-12 ${
+              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+            } transition-all duration-300`}
+          >
+            <InvoiceDataGrid
+              rows={rows}
+              columns={columns}
+              loading={loading}
+              selectionModel={selectionModel}
+              setSelectionModel={setSelectionModel}
+              setSelectedRowData={setSelectedRowData}
+              selectedRowData={selectedRowData}
+              onEdit={handleEdit}
+              onView={handleView}
+              columnVisibilityModel={columnVisibilityModel}
+              setColumnVisibilityModel={setColumnVisibilityModel}
+              pageNumber={pageNumber}
+              setPageNumber={setPageNumber}
+              currentStart={currentStart}
+              currentEnd={currentEnd}
+              totalCount={totalCount}
+              showSidebar={showSidebar}
+              docLabel={"SO"}
+              enableF5Action={true}
+              config={config}
+              refreshDocumentList={refreshDocumentList}
+              f5Mode={"SOSETTLEMENT"}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SalesOrderList;
