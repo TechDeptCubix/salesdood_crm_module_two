@@ -15,6 +15,7 @@ import {
   FaUserTie,
 } from "react-icons/fa";
 import axios from "axios";
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
@@ -66,7 +67,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
 
   const fetchAreaList = async () => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/AREALIST/-/-`;
+    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/AREALIST/-/-`;
     try {
       const { data } = await axios.get(apiURL);
       setAreaList(data || []);
@@ -77,7 +78,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
 
   const fetchDetailsData = async () => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/DOODDEMO/ACCOUNTINFO/-/-/-/${accountNoEdit}`;
+    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTINFO/-/-/-/${accountNoEdit}`;
     try {
       const { data } = await axios.get(apiURL);
       // setDetailsData(data[0]);
@@ -105,8 +106,8 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
 
   const fetchDetailsDataList = async (selectedAccountNo) => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/DOODDEMO/ACCOUNTINFO/-/-/-/${selectedAccountNo}`;
-    // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/DOODDEMO/ACCOUNTINFO/-/-/-/12010036`;
+    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTINFO/-/-/-/${selectedAccountNo}`;
+    
     try {
       const { data } = await axios.get(apiURL);
       // setDetailsData(data[0]);

@@ -31,6 +31,8 @@ import { StatementPDFButton } from "./StatementPDF";
 import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 export default function StatementPanel({
   onStatementDataFetched,
   onOutstandingStatementDataFetched,
@@ -579,7 +581,7 @@ setSelectedAccount2ToAPI("-")
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -607,7 +609,7 @@ setSelectedAccount2ToAPI("-")
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -630,7 +632,7 @@ setSelectedAccount2ToAPI("-")
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/DOODDEMO/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -673,7 +675,7 @@ const handleCloseStatement = () => {
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/DOODDEMO/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -691,8 +693,8 @@ const handleCloseStatement = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/DOODDEMO/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    // https://localhost:7063/api/CRMOutstanding/DOODDEMO/OUT_ACC1/12010001/-/-/2025-01-01/2025-12-31/-/-
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
@@ -724,12 +726,7 @@ const handleCloseStatement = () => {
     // }
   };
 
-  //   const generateApiUrl = () => {
-  //   const dynamicPart = intervals.join("/");
-  //   const apiUrl = `/api/CRMAgeing/DOODDEMO/AGE_GRP1/-/ACCOUNT001/-/2025-01-01/2025-12-31/${dynamicPart}/-/-`;
-  //   console.log("Generated API URL:", apiUrl);
-  //   if (onGenerate) onGenerate(apiUrl);
-  // };
+ 
 
   const onPrintOutstandingStatement = async () => {
     console.log("onPrintOutstandingStatement is clicked");
@@ -746,7 +743,7 @@ const handleCloseStatement = () => {
 
     const dynamicPart = intervals.join("/");
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/DOODDEMO/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${COMPANY_CODE}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
 
     console.log("Generated ageing API URL:", apiUrl);
 

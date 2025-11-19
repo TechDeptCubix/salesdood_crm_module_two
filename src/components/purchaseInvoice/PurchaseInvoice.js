@@ -1,0 +1,980 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { Save, Printer, Loader } from "lucide-react";
+import {
+  Box,
+  createTheme,
+  IconButton,
+  Tab,
+  ThemeProvider,
+  Tooltip,
+} from "@mui/material";
+import { TabContext, TabList, TabPanel } from "@mui/lab";
+import { HelpOutline } from "@mui/icons-material";
+import { useLocation, useNavigate } from "react-router-dom";
+import useApi from "../../hooks/useApi";
+import PurchaseGeneral from "./PurchaseGeneral";
+import PurchaseOthers from "./PurchaseOthers";
+import PurchaseTable from "./PurchaseInvoiceTable";
+import OtherCostSection from "./OtherCostModal";
+import ConfigCard from "../salesInvoice/ConfigCard";
+import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
+import TimelineTab from "../salesInvoice/TimelineTab";
+import ModeIndicator from "../salesInvoice/ModeIndicator";
+import {
+  DOCUMENT_TYPES,
+  getDocumentConfig,
+  fetchDocumentNumber,
+  MODIFICATION_TYPES,
+} from "../config/DocumentConfig";
+import { purchaseData } from "../salesInvoice/data";
+import { getTodayDate } from "../../utils/constants";
+import { calculateRowValues } from "../config/PurchaseInvoiceTableConfig";
+import Modal from "../common/CommonModal";
+import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
+
+const PurchaseInvoice = ({
+  documentType = DOCUMENT_TYPES.PURCHASE_INVOICE,
+}) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { request } = useApi();
+  const config = getDocumentConfig(documentType);
+
+  // Get company settings from localStorage
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+  // State from URL
+  const documentNoFromState = location?.state?.docNo || null;
+  const modeFromState = location?.state?.mode || "new";
+  const [isSaving, setIsSaving] = useState(false);
+  // Core states
+  const [mode, setMode] = useState(modeFromState);
+  const [todayDate, setTodayDate] = useState(getTodayDate);
+  const [currentTime, setCurrentTime] = useState(
+    new Date().toLocaleTimeString()
+  );
+  const [parentTabValue, setParentTabValue] = useState("1");
+
+  // VAT and calculation states
+  const [autoVatIsOn, setAutoVatIsOn] = useState(true);
+  const [vatAmountManual, setVatAmountManual] = useState(null);
+  const [discountAmount, setDiscountAmount] = useState("");
+  const [roundOff, setRoundOff] = useState("");
+
+  // Table and items
+  const [items, setItems] = useState(purchaseData);
+  const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [itemInfo, setItemInfo] = useState({
+    qtyInhand: 0,
+    costAvg: 0,
+    lSalesprice: 0,
+    lpCost: 0,
+    lCSalesprice: 0,
+    pSoQty: 36,
+    pPoQty: "RRD",
+  });
+
+  // Purchase-specific states
+  const [otherCosts, setOtherCosts] = useState([]);
+  const [isOtherCostEnabled, setIsOtherCostEnabled] = useState(false);
+  const [supplierData, setSupplierData] = useState(null);
+  const [transferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
+
+  // Document data
+  const [documentData, setDocumentData] = useState({
+    purchaseType: config.defaultValues.purchaseType || "Local",
+    vatStatus: "VAT Applied",
+    documentNo: "",
+    date: todayDate,
+    paymentMode: "cash",
+    invNo: "",
+    supplier: "",
+    unregSuppl: "",
+    trn: "",
+    dueDays: "",
+    dueDate: todayDate,
+    cfAgent: "",
+    shipRef: "",
+    docDate: todayDate,
+    jobCode: "",
+    remarks: "",
+    currency: "AED",
+    currencyRate: "1",
+    voucherType: "",
+    creditAcc: "",
+    debitAcc: "",
+    invNumber: "",
+    vatAcc: "",
+  });
+
+  const theme = createTheme({
+    typography: {
+      fontFamily: `'Figtree', sans-serif`,
+    },
+  });
+
+  const fetchDocumentDetail = async (documentNo) => {
+    try {
+      const url = config.apiEndpoints.detail(
+        COMPANY_CODE,
+        documentNo,
+        DEPARTMENT
+      );
+      const fullUrl = `${BASE_URL}${url}`;
+      const response = await request({ url: fullUrl, method: "GET" });
+
+      if (response && response.length > 0) {
+        const rows = response;
+        const header = rows[0] || {};
+
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: String(header.inv_no ?? prev.documentNo ?? ""),
+          supplier: (header.account || prev.supplier || "").toString().trim(),
+          invNo: header.ref || header.inv || prev.invNo || "",
+          invNumber: header.inv || prev.invNumber || "",
+          trn: header.trn || prev.trn || "",
+          currency: header.fc || prev.currency || "AED",
+          currencyRate:
+            header.rate != null ? String(header.rate) : prev.currencyRate,
+          remarks: header.remarks || prev.remarks || "",
+          jobCode: header.jobCode || prev.jobCode || "",
+          paymentMode: header.cashcred === "credit" ? "credit" : "cash",
+          date: header.date ? header.date.slice(0, 10) : prev.date,
+          dueDate: header.duedate ? header.duedate.slice(0, 10) : prev.dueDate,
+          docDate: header.shipDate
+            ? header.shipDate.slice(0, 10)
+            : prev.docDate,
+
+          purchaseType:
+            header.local === "L" ||
+            header.local === "Local" ||
+            header.local === "l"
+              ? "Local"
+              : "Import",
+          shipRef: header.shipref,
+          debitAcc: header.purchAccount || prev.debitAcc || "",
+          creditAcc: header.account || prev.creditAcc || "",
+
+          vatAcc: header.vatacc || prev.vatAcc || "",
+          vatAccImp: header.vataccImp || prev.vatAccImp || "",
+
+          voucherType: header.vouchertype || prev.voucherType || "",
+        }));
+        const supplierObj = {
+          ACCOUNT: (header.account || "").toString().trim(),
+          DESCRIPTION: (header.accdesc || "").toString().trim(),
+          TRN: (header.trn || "").toString().trim(),
+        };
+
+        setSupplierData(supplierObj);
+        setSelectedSupplier(supplierObj);
+
+        setDocumentData((prev) => ({
+          ...prev,
+          supplier: supplierObj,
+          creditAcc:
+            documentData.paymentMode === "cash" ? "" : supplierObj.ACCOUNT,
+          trn: supplierObj.TRN,
+        }));
+
+        setDiscountAmount(
+          header.discount ?? header.disc_amt ?? header.discount_amt ?? 0
+        );
+        setRoundOff(header.rdoff ?? header.rdoff ?? 0);
+
+        const mappedItems = rows.map((r, idx) => {
+          const qty =
+            Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
+
+          const unitCost =
+            Number(r.unit_price ?? r.funit_pric ?? r.unit_price ?? 0) || 0;
+
+          const amount =
+            Number(r.fline_tota ?? r.amount ?? r.fline_total ?? 0) || 0;
+
+          const othCostPerUnit = Number(r.POTHERCOST ?? r.pothercost ?? 0) || 0;
+
+          return {
+            id: idx + 1,
+            sino: idx + 1,
+            code: (r.code || "").toString().trim(),
+            description: r.idesc || r.description || "",
+            location: r.locn || r.location || "",
+            unit: r.unit || "",
+            qty: qty,
+            unitCost: unitCost,
+            unitBCCost: r.unitBCCost ?? unitCost,
+            amount: amount,
+            othCost: othCostPerUnit,
+            x: r.x || "",
+            cntrl: r.cntrl || "",
+            fraction: r.FRACTION ?? r.fraction2 ?? r.fraction ?? 1,
+            vatEnabled: r.vatEnabled !== false,
+            vatPercent:
+              r.vatPercent ??
+              (documentData.vatStatus === "VAT Applied" ? 5 : 0),
+            vatAmount: Number(r.vatamt ?? 0),
+            total: amount + (Number(r.vatamt ?? 0) || 0),
+            mastInfo: r.mastInfo || "",
+            pono: r.PO_NO ?? r.pono ?? 0,
+            oem: r.oem || "",
+            group: r.group || "",
+            "Discount%": Number(r.trans_fdiscount ?? 0),
+            git: r.git || "",
+            salesperson: r.cf,
+            bin: r.BATCH || r.bin || "",
+            remarks: r.RemarksLine || r.remarks || "",
+            dcp: r.DCP || "",
+          };
+        });
+
+        setItems(mappedItems);
+
+        // Fetch other costs separately
+        await fetchOtherCosts(documentNo);
+      }
+    } catch (err) {
+      console.error(`Failed to fetch ${config.title} detail:`, err);
+    }
+  };
+
+  // Fetch other costs for the document
+  const fetchOtherCosts = async (documentNo) => {
+    try {
+      const otherCostUrl = `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/PINVOC/${documentNo}/${DEPARTMENT}`;
+      const otherCostResponse = await request({
+        url: otherCostUrl,
+        method: "GET",
+      });
+
+      if (otherCostResponse && otherCostResponse.length > 0) {
+        const mappedOtherCosts = otherCostResponse.map((cost, idx) => {
+          const amount = Number(cost.amount) || 0;
+          const vatAmt = Number(cost.v_Amt) || 0;
+          const fcAmount = Number(cost.curamount) || 0;
+          const rate = Number(cost.rate) || 1;
+
+          // VAT enabled only if vatAmt > 0
+          const vat5Enabled = vatAmt > 0;
+
+          // VAT percent = 5 if enabled, otherwise 0
+          const vatPercent = vat5Enabled ? 5 : 0;
+
+          return {
+            id: Date.now() + idx,
+            drAcc: cost.account || "",
+            drDescription: cost.costc || "",
+            ref: cost.ref || "",
+            amount: amount.toFixed(2),
+
+            vat5Enabled,
+            vatPercent,
+            vatAmt: vatAmt.toFixed(2),
+            total: (amount + vatAmt).toFixed(2),
+            remarks: cost.ttref || "",
+            crAcc: cost.pdc_acc || "",
+            crDescription: cost.ttref,
+            rev: cost.status1 || "N",
+            cur: cost.curno || "AED",
+            rate,
+            fcAmount: fcAmount.toFixed(2),
+            baseAmount: amount.toFixed(2),
+            lastEdited: null,
+          };
+        });
+
+        setOtherCosts(mappedOtherCosts);
+        setIsOtherCostEnabled(mappedOtherCosts.length > 0);
+      }
+    } catch (err) {
+      console.error("Failed to fetch other costs:", err);
+    }
+  };
+
+  // Initialize document number
+  const initializeDocument = useCallback(async () => {
+    try {
+      const { voucherType, documentNo } = await fetchDocumentNumber(
+        documentType,
+        documentData.paymentMode,
+        BASE_URL,
+        COMPANY_CODE,
+        DEPARTMENT
+      );
+
+      if (documentNo) {
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: documentNo,
+          voucherType,
+        }));
+      }
+      console.log("Voucher Type:", voucherType, documentNo);
+    } catch (err) {
+      console.error("Error initializing document:", err);
+    }
+  }, [
+    documentType,
+    documentData?.paymentMode,
+    BASE_URL,
+    COMPANY_CODE,
+    DEPARTMENT,
+  ]);
+
+  // Effects
+  useEffect(() => {
+    if (documentNoFromState && request) {
+      fetchDocumentDetail(documentNoFromState);
+    }
+  }, [documentNoFromState, documentType]);
+
+  useEffect(() => {
+    if (mode === "new" && documentData.paymentMode) {
+      // ensure paymentMode exists
+      initializeDocument();
+    }
+  }, [mode, initializeDocument, documentData.paymentMode]);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setCurrentTime(new Date().toLocaleTimeString());
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, []);
+
+  // VAT calculation
+  const getVatPercent = (documentData) =>
+    documentData.vatStatus === "VAT Applied" ? 5 : 0;
+
+  const calculateTotals = () => {
+    const round = (val) => Math.round(Number(val) * 100) / 100;
+
+    const processedItems = items.map((item) =>
+      calculateRowValues(item, documentData, {
+        items,
+        otherCosts,
+      })
+    );
+
+    const rowTaxableSum = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    );
+
+    const rowVatSum = round(
+      processedItems.reduce(
+        (sum, item) => sum + (Number(item.vatAmount) || 0),
+        0
+      )
+    );
+    const grossAmount = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+    );
+
+    const globalDiscount = Number(discountAmount) || 0;
+    const roundOffValue = Number(roundOff) || 0;
+
+    const taxableAmount = round(rowTaxableSum - globalDiscount - roundOffValue);
+
+    const totalVat =
+      !autoVatIsOn && vatAmountManual !== null
+        ? round(vatAmountManual)
+        : rowVatSum;
+
+    const totalAmount = round(taxableAmount + totalVat);
+
+    const netAmount = round(totalAmount);
+
+    const currencyRate = Number(documentData.currencyRate) || 1;
+    const bcAmt = round(netAmount * currencyRate);
+
+    return {
+      grossAmount: grossAmount.toFixed(2),
+      taxableAmount: taxableAmount.toFixed(2),
+      vatAmount: totalVat.toFixed(2),
+      discountAmount: globalDiscount.toFixed(2),
+      roundOff: roundOffValue.toFixed(2),
+      netAmount: netAmount.toFixed(2),
+      // advanceAmount: advance.toFixed(2),
+      bcAmt: bcAmt.toFixed(2),
+    };
+  };
+
+  const totals = calculateTotals();
+
+  const handleSave = async () => {
+    // Validation
+    if (!documentData.supplier) {
+      alert("Please select a supplier");
+      return;
+    }
+
+    if (
+      items.filter((item) => item.code && item.code.trim() !== "").length === 0
+    ) {
+      alert("Please add at least one item");
+      return;
+    }
+    setIsSaving(true);
+
+    const calculatedItems = items.map((item) =>
+      calculateRowValues(item, documentData, { items, otherCosts })
+    );
+
+    const isImport = documentData.purchaseType === "Import";
+    const isCash = documentData.paymentMode === "cash";
+
+    const cashAcc = isCash
+      ? documentData.creditAcc
+      : supplierData?.ACCOUNT || "";
+    const finalSupplier =
+      supplierData ||
+      (typeof documentData.supplier === "object"
+        ? documentData.supplier
+        : null);
+
+    const supplierAccount = finalSupplier?.ACCOUNT || "";
+    const supplierDesc =
+      finalSupplier?.DESCRIPTION || finalSupplier?.name || "";
+
+    const documentRows = calculatedItems
+      .filter((item) => item.code && item.code.trim() !== "")
+      .map((item, idx) => {
+        const basePayload = {
+          // Company & Operation Info
+          cmpcode: COMPANY_CODE,
+          modeop: documentNoFromState ? "EDIT" : "SAVE",
+
+          // Document Header
+          inv_no: documentData.documentNo || "0000",
+          ref: documentData.invNo || "",
+          fc: documentData.currency || "AED",
+          amount: totals.netAmount || "0",
+          fcamount: totals.grossAmount || "0",
+          account: supplierAccount,
+          accdesc: supplierDesc,
+          status: "0",
+          remarks: documentData.remarks || "",
+          deptno: DEPARTMENT,
+          date: documentData.date || todayDate,
+          inv: documentData.invNumber || "",
+          shipDate: documentData.docDate || todayDate,
+          shipref: documentData.shipRef || "",
+          duedate: documentData.dueDate || todayDate,
+          mawb: "",
+          hwab: "",
+          lcno: "",
+          docref: "",
+          cfagent: documentData.cfAgent || "",
+          purchAccount: documentData.debitAcc,
+          purchAccDesc: CURRENT_USER,
+          rate: documentData.currencyRate || "1",
+          local: documentData.purchaseType === "Local" ? "0" : "1",
+          othercost: totals.otherCharges || "0",
+          jobCode: documentData.jobCode || "",
+          discount: Number(discountAmount) || "0",
+          fdiscount: "0",
+          CCNO: "",
+          SERIALNO: "0",
+          vatamt: totals.vatAmount || "0",
+          rdoff: roundOff?.toString() || "0",
+          costUpd: "NEW",
+          docinfo: "",
+          mrv_no: "0",
+          p1: "0",
+          p2: "0",
+          vatacc: documentData.vatAcc || "",
+          vataccImp: isImport ? documentData.vatAccImp || "" : "",
+          method: documentData.paymentMode || "cash",
+          cashcred: isCash ? "CASH_PAID" : "",
+          cashAcc: cashAcc,
+          vatType: documentData.vatStatus || "VAT Applied",
+
+          // Product Info (Line Items)
+          Slno: idx + 1,
+          code: item.code || "",
+          description: item.description || "",
+          locn: item.location || "",
+          unit: item.unit || "",
+          qty: item.qty?.toString() || "0",
+          "Unit Cost": item.unitCost?.toString() || "0",
+          "Unit BCCost":
+            item.unitBCCost?.toString() || item.unitCost?.toString() || "0",
+          AmountLine: item.amount?.toString() || "0",
+          "Oth.Cost": Number(item.othCost || 0).toFixed(2),
+          x: item.x || "",
+          cntrl: item.cntrl || "",
+          frac: item.fraction || "1",
+          "vat%": item.vatPercent?.toString() || "5",
+          VatamtLine: item.vatAmount?.toString() || "0",
+          Mastinfo: item.mastInfo || "",
+          pono: item.pono || "0",
+          total: item.total?.toString() || "0",
+          oem: item.oem || "",
+          group: item.group || "",
+          "disc%": Number(item["Discount%"]) || "0",
+          git: item.git || "0",
+          Salesperson: item.salesperson || "SUN001",
+          bin: item.bin || "",
+          RemarksLine: item.remarks || "",
+          DCP: item.dcp || "0",
+        };
+
+        return basePayload;
+      });
+
+    console.log(`${config.title} Rows:`, documentRows);
+    console.log("Account Mapping:", {
+      paymentMode: documentData.paymentMode,
+      cashAcc: cashAcc,
+      vatacc: documentData.vatAcc,
+      vataccImp: documentData.vatAccImp,
+      creditAcc: documentData.creditAcc,
+    });
+
+    try {
+      // First API: Save main document
+      const response = await fetch(`${BASE_URL}${config.apiEndpoints.save}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(documentRows),
+      });
+
+      const result = await response.json();
+      console.log("Response from API:", result);
+
+      if (response?.status === 200) {
+        const invoiceNumber = result?.invoiceNo;
+
+        // Second API: Save other costs if enabled and has valid data
+        if (isOtherCostEnabled && otherCosts.length > 0) {
+          const validOtherCosts = otherCosts.filter(
+            (cost) => cost.drAcc?.trim() && cost.crAcc?.trim()
+          );
+
+          if (validOtherCosts.length > 0) {
+            // Two entries for each other cost: one debit and one credit
+            const otherCostPayload = validOtherCosts.flatMap((cost) => [
+              // Debit Entry
+              {
+                cmpcode: COMPANY_CODE,
+                operation: "ENTRY",
+                account: cost.drAcc || "",
+                jvtype: "IR",
+                jvnum: invoiceNumber || "",
+                jvdate: documentData.date || todayDate,
+                ref: cost.ref || "",
+                entry_ref: documentData.purchaseType || "Local",
+                type: "D",
+                amount: cost.amount || "0.00",
+                curno: cost.cur || "AED",
+                curamount: cost.fcAmount || cost.amount || "0.000",
+                user_id: CURRENT_USER,
+                type_no: invoiceNumber || "",
+                accountype: "1",
+                job_code: documentData.jobCode || "",
+                sman_code: "",
+                depn_p: "0",
+                costc: cost.drDescription || "",
+                chqno: "",
+                chqdate: "",
+                rate: cost.rate?.toString() || "1.000000",
+                pdcstatus: "",
+                pdc_acc: cost.crAcc || "",
+                status1: "N",
+                status: "",
+                appl_amt1: "0.000",
+                appl_amt: "0.000",
+                bank: "",
+                due_date: documentData.dueDate || todayDate,
+                doc_date: documentData.docDate || todayDate,
+                month: "",
+                lpono: "",
+                deptno: DEPARTMENT,
+                chqprn: "false",
+                inv_amt: "0",
+                inv_fcamt: "0",
+                inv_fc: "0",
+                ccno: "",
+                ttref: cost.crDescription || "",
+                appl_cramt: "0.000",
+                appl_crop: "5",
+                appl_dramt: "0",
+                pgroup: "",
+                upd: "0",
+                v_amt: cost.vatAmt || "0.00",
+                COSTCODE: "OC",
+              },
+              // Credit Entry
+              {
+                cmpcode: COMPANY_CODE,
+                operation: "ENTRY",
+                account: cost.crAcc || "",
+                jvtype: "IR",
+                jvnum: invoiceNumber || "",
+                jvdate: documentData.date || todayDate,
+                ref: cost.ref || "",
+                entry_ref: documentData.purchaseType || "Local",
+                type: "C",
+                amount: cost.amount || "0.00",
+                curno: cost.cur || "AED",
+                curamount: cost.fcAmount || cost.amount || "0.000",
+                user_id: CURRENT_USER,
+                type_no: invoiceNumber || "",
+                accountype: "1",
+                job_code: documentData.jobCode || "",
+                sman_code: "",
+                depn_p: "0",
+                costc: cost.crDescription || "",
+                chqno: "",
+                chqdate: "",
+                rate: cost.rate?.toString() || "1.000000",
+                pdcstatus: "",
+                pdc_acc: cost.drAcc || "",
+                status1: "N",
+                status: "",
+                appl_amt1: "0.000",
+                appl_amt: "0.000",
+                bank: "",
+                due_date: documentData.dueDate || todayDate,
+                doc_date: documentData.docDate || todayDate,
+                month: "",
+                lpono: "",
+                deptno: DEPARTMENT,
+                chqprn: "false",
+                inv_amt: "0",
+                inv_fcamt: "0",
+                inv_fc: "0",
+                ccno: "",
+                ttref: cost.drDescription || "",
+                appl_cramt: "0.000",
+                appl_crop: "5",
+                appl_dramt: "0",
+                pgroup: "",
+                upd: "0",
+                v_amt: "0.00",
+                COSTCODE: "OC",
+              },
+            ]);
+
+            console.log("Other Cost Payload:", otherCostPayload);
+
+            try {
+              const otherCostResponse = await fetch(
+                `${BASE_URL}/api/CRMActransReg`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(otherCostPayload),
+                }
+              );
+
+              const otherCostResult = await otherCostResponse.json();
+              console.log("Other Cost API Response:", otherCostResult);
+
+              if (otherCostResponse?.status !== 200) {
+                console.error("Failed to save other costs:", otherCostResult);
+                alert(
+                  `${config.title} failed to save other costs. Please check and try again.`
+                );
+              }
+            } catch (otherCostError) {
+              console.error("Error saving other costs:", otherCostError);
+              alert(`${config.title} error occurred while saving other costs.`);
+            }
+          }
+        }
+
+        alert(`${config.title} no: ${invoiceNumber} saved successfully.`);
+        navigate("/purchaseInvoiceList");
+        clearAllFields();
+        initializeDocument();
+      } else {
+        alert(`Failed to save ${config.title}.`);
+      }
+    } catch (error) {
+      console.error(`Error saving ${config.title}:`, error);
+      alert(`Error saving ${config.title}.`);
+    } finally {
+      // Clear loading state
+      setIsSaving(false);
+    }
+  };
+  const clearAllFields = () => {
+    setDocumentData({
+      purchaseType: config.defaultValues.purchaseType,
+      vatStatus: "VAT Applied",
+      documentNo: "",
+      date: todayDate,
+      paymentMethod: config.defaultValues.paymentMethod,
+      invNo: "",
+      supplier: "",
+      unregSuppl: "",
+      trn: "",
+      dueDays: "",
+      dueDate: todayDate,
+      cfAgent: "",
+      shipRef: "",
+      docDate: todayDate,
+      jobCode: "",
+      remarks: "",
+      currency: "AED",
+      currencyRate: "1",
+      voucherType: "",
+    });
+
+    setItems(purchaseData);
+    setOtherCosts([]);
+    setIsOtherCostEnabled(false);
+    setDiscountAmount("");
+    setRoundOff("");
+    setMode("new");
+  };
+
+  const handlePrint = () => {
+    console.log(`Printing ${config.title}:`, { documentData, items });
+    alert(`${config.title} sent to printer!`);
+  };
+
+  const handleParentTabChange = (event, newValue) => {
+    setParentTabValue(newValue);
+  };
+
+  const tooltipContent = (
+    <div
+      style={{ whiteSpace: "pre-line", fontSize: "0.875rem", maxWidth: 250 }}
+    >
+      <strong className="block mb-1">Keyboard Shortcuts</strong>
+      <ol className="list-decimal list-inside space-y-1">
+        <li>
+          <span className="font-semibold">F2</span> — Open <u>Supplier List</u>{" "}
+          when the <strong>search input</strong> is focused
+        </li>
+        <li>
+          <span className="font-semibold">F2</span> — Open <u>Product List</u>{" "}
+          when the <strong>table</strong> is focused
+        </li>
+        <li>
+          <span className="font-semibold">Esc</span> — Close Modal or Cancel
+        </li>
+      </ol>
+    </div>
+  );
+
+  return (
+    <div className="w-full relative">
+      <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold">{config.title}</h1>
+        </div>
+
+        <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
+          <IconButton>
+            <HelpOutline
+              className="text-blue-600 bg-white rounded-full"
+              fontSize="medium"
+            />
+          </IconButton>
+        </Tooltip>
+      </div>
+
+      <ModeIndicator mode={mode} documentType={documentType} />
+
+      <div className="w-full rounded-lg">
+        <div className="lg:px-10">
+          <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-6">
+            <ThemeProvider theme={theme}>
+              <TabContext value={parentTabValue}>
+                <Box
+                  sx={{
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <TabList onChange={handleParentTabChange}>
+                    <Tab label="General" value="1" sx={{ padding: 0 }} />
+                    <Tab label="Others" value="2" sx={{ padding: 0 }} />
+                    <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
+                  </TabList>
+                  <div className="lg:flex hidden items-center gap-3">
+                    <button
+                      onClick={handlePrint}
+                      disabled={mode === "view"}
+                      className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Printer className="w-4 h-4" />
+                      Print
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (mode === "edit") {
+                          setIsModificationModalOpen(true);
+                        } else {
+                          handleSave();
+                        }
+                      }}
+                      disabled={mode === "view" || isSaving}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white text-sm font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isSaving ? (
+                        <>
+                          <Loader className="w-4 h-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          {mode === "edit" ? "Update" : "Save"}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </Box>
+                <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
+                  <PurchaseGeneral
+                    purchaseInvoiceData={documentData}
+                    setPurchaseInvoiceData={setDocumentData}
+                    COMPANY_CODE={COMPANY_CODE}
+                    DEPARTMENT_NO={DEPARTMENT}
+                    BASE_URL={BASE_URL}
+                    setSupplierData={setSupplierData}
+                    selectedSupplier={selectedSupplier}
+                    setSelectedSupplier={setSelectedSupplier}
+                    supplierData={supplierData}
+                  />
+                </TabPanel>
+                <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>
+                  <PurchaseOthers
+                    purchaseOthersData={documentData}
+                    setPurchaseOthersData={setDocumentData}
+                    isOtherCostEnabled={isOtherCostEnabled}
+                    setIsOtherCostEnabled={setIsOtherCostEnabled}
+                  />
+                </TabPanel>
+                <TabPanel value="3" sx={{ p: 1 }}>
+                  <TimelineTab
+                    BASE_URL={BASE_URL}
+                    DEPARTMENT={DEPARTMENT}
+                    modificationType={MODIFICATION_TYPES[documentType] || null}
+                    invoiceId={documentNoFromState}
+                    COMPANY_CODE={COMPANY_CODE}
+                  />
+                </TabPanel>
+              </TabContext>
+            </ThemeProvider>
+          </div>
+        </div>
+
+        <main className="w-full mt-4 relative">
+          <PurchaseTable
+            items={items}
+            onItemsChange={setItems}
+            setShowSidebar={setShowSidebar}
+            setItemInfo={setItemInfo}
+            setCurrentLocation={setCurrentLocation}
+            extraFields={[]}
+            purchaseData={documentData}
+            initialRowUnitOptions={initialRowUnitOptions}
+            setInitialRowUnitOptions={setInitialRowUnitOptions}
+            isOtherCostEnabled={isOtherCostEnabled}
+            setIsOtherCostEnabled={setIsOtherCostEnabled}
+            otherCosts={otherCosts}
+            setOtherCosts={setOtherCosts}
+            calculateRowValues={calculateRowValues}
+            invoiceData={documentData}
+            getVatPercent={getVatPercent}
+            BASE_URL={BASE_URL}
+            COMPANY_CODE={COMPANY_CODE}
+            DEPARTMENT_NO={DEPARTMENT}
+          />
+
+          {isOtherCostEnabled && (
+            <div className="lg:w-[calc(100vw-7vw)] w-dvw overflow-x-auto lg:px-10 mt-2">
+              <OtherCostSection
+                otherCosts={otherCosts}
+                setOtherCosts={setOtherCosts}
+                purchaseItems={items}
+                BASE_URL={BASE_URL}
+                COMPANY_CODE={COMPANY_CODE}
+                invoiceNoFromState={documentNoFromState}
+              />
+            </div>
+          )}
+        </main>
+
+        <div className="w-full lg:px-10 p-1 mt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <ConfigCard
+              invoiceData={documentData}
+              setAutoVatIsOn={setAutoVatIsOn}
+              setInvoiceData={setDocumentData}
+              autoVatIsOn={autoVatIsOn}
+              documentType={documentType}
+              config={config}
+              setIsModalOpen={setIsTransferModalOpen}
+              isModalOpen={transferModalOpen}
+              fetchDocumentDetail={fetchDocumentDetail}
+              invoiceNoFromState={documentNoFromState}
+              accountData={supplierData}
+              // onTransfer={handltr}
+            />
+
+            <SummaryTotalCard
+              totals={totals}
+              setInvoiceData={setDocumentData}
+              invoiceData={documentData}
+              handlePrint={handlePrint}
+              handleSave={handleSave}
+              roundOff={roundOff}
+              setRoundOff={setRoundOff}
+              discountAmount={discountAmount}
+              setDiscountAmount={setDiscountAmount}
+              mode={mode}
+              autoVatIsOn={autoVatIsOn}
+              setVatAmountManual={setVatAmountManual}
+              config={config}
+              setIsModificationModalOpen={setIsModificationModalOpen}
+            />
+          </div>
+        </div>
+      </div>
+      <Modal
+        isOpen={isModificationModalOpen}
+        onClose={() => setIsModificationModalOpen(false)}
+        size="md"
+        header={true}
+        title="Update Confirmation"
+        showFullScreen={false}
+      >
+        <ModificationCommentModal
+          isOpen={isModificationModalOpen}
+          onClose={() => setIsModificationModalOpen(false)}
+          handleSave={handleSave}
+          documentData={documentData}
+          documentType={documentType}
+          COMPANY_CODE={COMPANY_CODE}
+          DEPARTMENT={DEPARTMENT}
+          CURRENT_USER={CURRENT_USER}
+          BASE_URL={BASE_URL}
+          setIsModificationModalOpen={setIsModificationModalOpen}
+        />
+      </Modal>
+    </div>
+  );
+};
+
+export default PurchaseInvoice;

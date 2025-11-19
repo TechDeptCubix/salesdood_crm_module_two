@@ -24,14 +24,14 @@ function BalanceSheetGroup(props) {
 
 
                         {
-                            selected_mode_table_structure.filter((item) => item.mode_table_name == parentDetails.mode_list_array.filter((item) => item.is_selected)[0].mode_name)[0].mode_table_columns.filter((col) => col.column_key_from_api !== "NODE").map((item,i) => {
+                            selected_mode_table_structure.filter((item) => item.mode_table_name == parentDetails.mode_list_array.filter((item) => item.is_selected)[0].mode_name)[0].mode_table_columns.filter((col) => col.column_key_from_api !== "NODE").map((item, i) => {
                                 return (
 
                                     <th
                                         key={i}
-                                        className={`px-4 py-2 font-medium text-gray-700 ${["DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
-                                                ? "text-right"
-                                                : "text-left"
+                                        className={`px-4 py-2 font-medium text-gray-700 ${["DEBIT", "CREDIT"].includes(item.column_key_from_api)
+                                            ? "text-right"
+                                            : "text-left"
                                             }`}
                                     >{item.column_name}</th>
                                 )
@@ -102,7 +102,7 @@ function BalanceSheetGroup(props) {
                                                     >
                                                         ▶
                                                     </span>
-                                                   {node} 
+                                                    {node}
                                                 </td>
                                             </tr>
 
@@ -114,31 +114,49 @@ function BalanceSheetGroup(props) {
                                                             .find(
                                                                 (item) =>
                                                                     item.mode_table_name ===
-                                                                    parentDetails.mode_list_array.find((m) => m.is_selected)
-                                                                        ?.mode_name
+                                                                    parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
                                                             )
                                                             ?.mode_table_columns
                                                             .filter((col) => col.column_key_from_api !== "NODE")
-                                                            .map((col, ci) => (
-                                                                <td
-                                                                    key={ci}
-                                                                    className={`px-4 py-2 ${["DEBIT", "CREDIT", "BALANCE"].includes(
-                                                                        col.column_key_from_api
-                                                                    )
-                                                                        ? "text-right"
-                                                                        : "text-left"
-                                                                        }`}
-                                                                >
-                                                                    {row[col.column_key_from_api]}
-                                                                </td>
-                                                            ))}
+                                                            .map((col, ci) => {
+                                                                let displayValue = row[col.column_key_from_api];
+
+                                                                // Logic to move BALANCE to Debit or Credit
+                                                                if (col.column_key_from_api === "DEBIT") {
+                                                                    displayValue =
+                                                                        row.BALANCE > 0
+                                                                            ? row.BALANCE.toFixed(2)
+                                                                            : ""; // show only if positive
+                                                                } else if (col.column_key_from_api === "CREDIT") {
+                                                                    displayValue =
+                                                                        row.BALANCE < 0
+                                                                            ? Math.abs(row.BALANCE).toFixed(2)
+                                                                            : ""; // show only if negative
+                                                                } else if (col.column_key_from_api === "BALANCE") {
+                                                                    // Optional: hide BALANCE column completely
+                                                                    displayValue = "";
+                                                                }
+
+                                                                return (
+                                                                    <td
+                                                                        key={ci}
+                                                                        className={`px-4 py-2 ${["DEBIT", "CREDIT"].includes(col.column_key_from_api)
+                                                                            ? "text-right"
+                                                                            : "text-left"
+                                                                            }`}
+                                                                    >
+                                                                        {displayValue}
+                                                                    </td>
+                                                                );
+                                                            })}
                                                     </tr>
                                                 ))}
+
 
                                             {/* NODE SUBTOTAL */}
                                             {expandedNodes[node] && (
                                                 <tr className="bg-gray-200 font-semibold border-t">
-                                                    <td colSpan="2" className="px-4 py-2 italic">
+                                                    <td colSpan="1" className="px-4 py-2 italic">
                                                         Node Total:
                                                     </td>
                                                     <td className="px-4 py-2 text-right text-indigo-700">
@@ -147,24 +165,35 @@ function BalanceSheetGroup(props) {
                                                     <td className="px-4 py-2 text-right text-indigo-700">
                                                         {nodeSubtotal.CREDIT.toFixed(2)}
                                                     </td>
-                                                    <td className="px-4 py-2 text-right text-indigo-700">
-                                                        {nodeSubtotal.BALANCE.toFixed(2)}
-                                                    </td>
+
                                                 </tr>
                                             )}
                                         </React.Fragment>
                                     );
                                 })}
 
+                               
+
                                 {/* GRAND TOTAL */}
                                 <tr className="bg-gray-300 font-bold border-t-2">
-                                    <td colSpan="2" className="px-4 py-2">
+                                    <td colSpan="1" className="px-4 py-2">
                                         Grand Total:
                                     </td>
                                     <td className="px-4 py-2 text-right text-red-700">{grandTotal.DEBIT.toFixed(2)}</td>
                                     <td className="px-4 py-2 text-right text-red-700">{grandTotal.CREDIT.toFixed(2)}</td>
-                                    <td className="px-4 py-2 text-right text-red-700">{grandTotal.BALANCE.toFixed(2)}</td>
                                 </tr>
+
+                                 {/* DIFFERENCE ROW */}
+                                 {grandTotal.DEBIT !== grandTotal.CREDIT && (
+                                    <tr className="bg-red-100 font-semibold border-t">
+                                        <td colSpan="1" className="px-4 py-2">
+                                            Difference:
+                                        </td>
+                                        <td colSpan="2" className="px-4 py-2 text-right text-red-700">
+                                            {(grandTotal.DEBIT - grandTotal.CREDIT).toFixed(2)}
+                                        </td>
+                                    </tr>
+                                )}
                             </>
                         );
 

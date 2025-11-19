@@ -12,6 +12,7 @@ import {
 import dayjs from "dayjs";
 import salesDood2 from "../utils/salesDood2.png";
 import axios from "axios";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 Font.register({
   family: "Manrope",
@@ -257,8 +258,8 @@ const RecieptDocument = ({ statement, statementDataFromAPI, accountData }) => {
       const company_code_from_local_storage =
         localStorage.getItem("companyCode") || "DOODDEMO";
 
-      // const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${company_code_from_local_storage}/RCPT_PRINT/2/${currentSelectedDepartment}/RV-C/-/-/-/-`;
-      const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/DOODDEMO/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
+      
+      const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
 
       const response = await axios.get(apiUrl);
       const data = response.data;

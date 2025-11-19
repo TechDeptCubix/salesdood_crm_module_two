@@ -4,12 +4,14 @@ export const DOCUMENT_TYPES = {
   SALES_ORDER: "SALESORDER",
   QUOTATION: "QUOTATION",
   SALES_RETURN: "SALESRETURN",
+  PURCHASE_INVOICE: "PURCHASEINVOICE",
 };
 export const MODIFICATION_TYPES = {
   [DOCUMENT_TYPES.SALES_INVOICE]: "INVOICETIMELINE",
   [DOCUMENT_TYPES.DELIVERY_ORDER]: "DOTIMELINE",
   [DOCUMENT_TYPES.SALES_ORDER]: "SORDTIMELINE",
   [DOCUMENT_TYPES.QUOTATION]: "QUOTTIMELINE",
+  [DOCUMENT_TYPES.PURCHASE_INVOICE]: "PINVTIMELINE",
 };
 
 export const documentConfigs = {
@@ -235,6 +237,56 @@ export const documentConfigs = {
       showCashCheckBox: true,
     },
   },
+  [DOCUMENT_TYPES.PURCHASE_INVOICE]: {
+    title: "Pruchase Invoice",
+    apiEndpoints: {
+      save: "/api/PurchaseInvoiceCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/PINV/${orderNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: true,
+    },
+  },
 };
 
 export const getDocumentConfig = (documentType) => {
@@ -244,7 +296,7 @@ export const getDocumentConfig = (documentType) => {
   );
 };
 
-// Helper to map component state to API payload (NOT USING CURRENTLY)
+// Helper to map component state to API payload
 export const mapStateToApiPayload = (stateData, items, documentType) => {
   const config = getDocumentConfig(documentType);
   const fieldMap = config.fieldMappings;
@@ -313,6 +365,9 @@ export const fetchDocumentNumber = async (
         break;
       case DOCUMENT_TYPES.SALES_RETURN:
         voucherType = "SR";
+        break;
+      case DOCUMENT_TYPES.PURCHASE_INVOICE:
+        voucherType = "IR";
         break;
       default:
         voucherType = null;

@@ -103,7 +103,7 @@ const InvoiceSuggestionList = ({
   return (
     <div
       ref={suggestionListRef}
-      className="absolute left-0 right-0 bg-white border border-gray-300 max-h-60 overflow-y-auto text-sm shadow-lg rounded-md rounded-t-none z-20 max-w-[calc(100vw-15vw)]"
+      className="absolute left-10 right-0 bg-white border border-gray-300 max-h-60 overflow-y-auto text-sm shadow-lg rounded-md rounded-t-none z-20 max-w-[calc(100vw-15vw)]"
     >
       {loading ? (
         <div className="flex flex-col items-center justify-center py-3">

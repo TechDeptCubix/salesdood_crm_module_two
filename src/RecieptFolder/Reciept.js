@@ -42,6 +42,8 @@ import { AiOutlineNumber } from "react-icons/ai";
 import { BsCurrencyExchange } from "react-icons/bs";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const Reciept = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [isFilterByDate, setIsFilterByDate] = useState(false);
@@ -378,7 +380,7 @@ const Reciept = () => {
   };
 
   const fetchOutstandingRV = async () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/DOODDEMO/RECEIPTS/${fromDate}/${toDate}/${selectedCreditAccount?.ACCOUNT}/-/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/RECEIPTS/${fromDate}/${toDate}/${selectedCreditAccount?.ACCOUNT}/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -392,7 +394,7 @@ const Reciept = () => {
   };
 
   const fetchAccountList = async (valueToAPI) => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -404,7 +406,7 @@ const Reciept = () => {
   };
 
   const fetchAccountCreditList = async (valueToAPI) => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${valueToCredit}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${valueToCredit}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -435,9 +437,9 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/${currentSelectedDepartment}/GET/${rvType}/-`;
+    
 
-    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/RV/-`;
+    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/RV/-`;
     try {
       const response = await axios.get(apiUrlRV);
       const data = response.data;
@@ -447,8 +449,8 @@ const Reciept = () => {
       if (rvNumberFromAPI > 0) {
         setRVnoFromAPI(rvNumberFromAPI);
       } else {
-        // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/${currentSelectedDepartment}/GET/${rvType}/-`;
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
+        
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
         try {
           const response = await axios.get(apiUrl2);
           const data = response.data;
@@ -479,7 +481,7 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/RV/-/MAIN/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/RV/-/MAIN/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -929,10 +931,8 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/RV/-/MAIN/-`;
-
-    // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
+   
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
       const response = await requestCurrencyList({

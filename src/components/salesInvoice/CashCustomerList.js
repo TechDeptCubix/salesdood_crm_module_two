@@ -5,11 +5,21 @@ import EditCashCustomerList from "./EditCashCustomerList";
 import { countries } from "./data";
 import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
 
-const CashCustomerList = ({ handleCustomerSelect }) => {
+// Added 'type' prop here. Default is 'customer', pass 'supplier' to switch modes.
+const CashCustomerList = ({
+  handleCustomerSelect,
+  customer = {},
+  type = "customer",
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [customers, setCustomers] = useState([]);
   const [activeTab, setActiveTab] = useState("list");
   const [editingCustomer, setEditingCustomer] = useState(null);
+
+  // Determine mode
+  const isSupplier = type === "supplier";
+  const entityLabel = isSupplier ? "Supplier" : "Customer";
+
   const [formData, setFormData] = useState({
     primaryPhone: "",
     primaryCountryCode: "+971",
@@ -41,29 +51,39 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const CURRENT_USER = CURRENT_USER_OBJECT[0];
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
   const { request, loading } = useApi();
 
   const fetchCustomerList = async (freetext = "-") => {
-    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${DEPARTMENT_NO}/ALL/-/${freetext}`;
+    // CHANGE: Dynamically select the endpoint based on type
+    const listEndpoint = isSupplier ? "WALKINLISTSUPP" : "WALKINLIST";
+
+    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/${listEndpoint}/${DEPARTMENT_NO}/ALL/-/${freetext}`;
+
     try {
       const response = await request({
         url: url,
         method: "GET",
         timeout: 10000,
       });
-      console.log("Cash Customers Response", response);
+      console.log(`Cash ${entityLabel}s Response`, response);
       setCustomers(response || []);
     } catch (err) {
-      console.error("Error loading cash customers:", err);
+      console.error(`Error loading cash ${entityLabel}s:`, err);
       setCustomers([]);
     }
   };
+
   const { selectedIndex, rowRefs } = useKeyboardNavigation({
     list: customers,
     onEnter: handleCustomerSelect,
     isActive: activeTab === "list" && !loading,
   });
+
   // Debounce search
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -72,13 +92,12 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
     }, 300);
 
     return () => clearTimeout(delayDebounce);
-  }, [searchTerm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm, type]); // Added type dependency so it refreshes if prop changes
 
   const parsePhoneNumber = (fullNumber) => {
-    if (!fullNumber) return { code: "+971", number: "" }; // Default fallback
-
-    const cleaned = fullNumber.replace(/\s+/g, ""); // remove spaces
-
+    if (!fullNumber) return { code: "+971", number: "" };
+    const cleaned = fullNumber.replace(/\s+/g, "");
     const matched = countries?.find((c) => cleaned.startsWith(c.code));
 
     if (matched) {
@@ -87,8 +106,6 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
         number: cleaned.replace(matched.code, ""),
       };
     }
-
-    // If no match found, fallback
     return { code: "+971", number: fullNumber };
   };
 
@@ -101,6 +118,8 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
   const handleEdit = async (customer) => {
     try {
       const autoid = customer?.AutoId;
+      // Note: Assuming Single_BillInfoWalkin works for suppliers too.
+      // If not, you may need to change this URL dynamically as well.
       const url = `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfoWalkin/-/${autoid}`;
       const response = await request({
         url,
@@ -115,7 +134,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
         const { code: parsedAltCode, number: parsedAltNumber } =
           parsePhoneNumber(customerData.Alt_Phone);
 
-        console.log("Customer data to EDIT", customerData);
+        console.log(`${entityLabel} data to EDIT`, customerData);
         setEditingCustomer(customer);
 
         setFormData({
@@ -145,10 +164,10 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
         setActiveTab("edit");
         setErrors({});
       } else {
-        console.error("Failed to fetch detailed customer info");
+        console.error("Failed to fetch detailed info");
       }
     } catch (error) {
-      console.error("Error fetching customer info:", error);
+      console.error("Error fetching info:", error);
     }
   };
 
@@ -156,7 +175,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
     if (
       window.confirm(`Are you sure you want to delete ${customer.DESCRIPTION}?`)
     ) {
-      console.log("Deleting customer:", customer);
+      console.log(`Deleting ${entityLabel}:`, customer);
       fetchCustomerList(searchTerm.trim() === "" ? "-" : searchTerm.trim());
     }
   };
@@ -218,7 +237,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
         mobile: `${formData.altCountryCode || ""} ${
           formData.alternatePhone || ""
         }`.replace(/\s+/g, ""),
-        salesman: "John Doe",
+        salesman: CURRENT_USER?.sales_man || "John Doe",
         areacode: formData.areaCode || "QUSAIS",
         email: formData.email || "-",
         remarks: formData.comment || "-",
@@ -246,7 +265,8 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
         RetnStat: "-",
         UserTrn: "-",
         UseForDel: "-",
-        custtype: "-",
+        // CHANGE: "s" for supplier, "c" for customer
+        custtype: isSupplier ? "s" : "c",
         autoid: editingCustomer?.AutoId,
         patron: "-",
         patrontype: formData.patronType || "Individual",
@@ -256,7 +276,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
       };
 
       try {
-        console.log("Saving customer:", mappedData);
+        console.log(`Saving ${entityLabel}:`, mappedData);
         const url = `${BASE_URL}/api/CRMAcmastCRM`;
         const response = await request({
           url: url,
@@ -269,12 +289,12 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
           },
           timeout: 5000,
         });
-        console.log("Customer data Saved", response);
+        console.log(`${entityLabel} data Saved`, response);
         setActiveTab("list");
         setEditingCustomer(null);
         fetchCustomerList(searchTerm.trim() === "" ? "-" : searchTerm.trim());
       } catch (error) {
-        console.error("Error saving customer:", error);
+        console.error(`Error saving ${entityLabel}:`, error);
       }
     }
   };
@@ -329,14 +349,14 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
             >
-              Cash Customers List
+              Cash {entityLabel}s List
             </button>
             {activeTab === "edit" && (
               <button
                 onClick={() => setActiveTab("edit")}
                 className="py-3 px-1 border-b-2 border-blue-500 text-blue-600 font-medium text-sm"
               >
-                Edit Customer: {editingCustomer?.DESCRIPTION}
+                Edit {entityLabel}: {editingCustomer?.DESCRIPTION}
               </button>
             )}
           </div>
@@ -347,7 +367,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
-                  placeholder="Search cash customers..."
+                  placeholder={`Search cash ${entityLabel.toLowerCase()}s...`}
                   value={searchTerm}
                   autoFocus
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -417,7 +437,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
                             ></path>
                           </svg>
                           <p className="text-sm text-gray-500">
-                            Loading cash customers...
+                            Loading cash {entityLabel.toLowerCase()}s...
                           </p>
                         </div>
                       </td>
@@ -427,7 +447,7 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
                       <td colSpan="5" className="py-12 text-center">
                         <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
                         <p className="text-lg font-medium text-gray-900 mb-1">
-                          No cash customers found
+                          No cash {entityLabel.toLowerCase()}s found
                         </p>
                         <p className="text-sm text-gray-500">
                           Try a different search term
@@ -472,20 +492,20 @@ const CashCustomerList = ({ handleCustomerSelect }) => {
                                 handleEdit(item);
                               }}
                               className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
-                              title="Edit Customer"
+                              title={`Edit ${entityLabel}`}
                             >
                               <Edit className="w-4 h-4" />
                             </button>
-                            <button
+                            {/* <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDelete(item);
                               }}
                               className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-                              title="Delete Customer"
+                              title={`Delete ${entityLabel}`}
                             >
                               <Trash2 className="w-4 h-4" />
-                            </button>
+                            </button> */}
                           </div>
                         </td>
                       </tr>

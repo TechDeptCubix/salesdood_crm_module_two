@@ -8,7 +8,7 @@ import {
   TextField,
 } from "@mui/material";
 import ReactDOM from "react-dom";
-import attachfile from "../../utils/attachfile.png";
+import attachfile from "../../utils/attachfile.png";  
 import { format } from "date-fns";
 import whatsapp from "../../utils/whatsapp.png";
 import ScheduleActivityPopup from "../../modals/ScheduleActivityModal";
@@ -23,12 +23,6 @@ import ProductsDetails from "./ProductsDetails";
 import axios from "axios";
 import QuotationComponent from "../../modals/QuoteLead";
 import { useNavigate } from "react-router-dom";
-import useApi from "../../hooks/useApi";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-} from "../../utils/constants";
 
 const Drawer = ({
   filteredQualifiedLeadRows,
@@ -47,8 +41,16 @@ const Drawer = ({
   // setQuoteModal,
   // productDetails
 }) => {
+
+  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  
   const [coordinatorList, setCoordinatorList] = useState(null);
   const [salespersonList, setSalesPersonList] = useState(null);
+
+  const currentDepartmentFromLocalStorage = localStorage.getItem(
+    "currentSelectedDepartment"
+  );
 
   const navigate = useNavigate();
 
@@ -71,7 +73,6 @@ const Drawer = ({
 
   const productDetails = [
     {
-      leadId: selectedLead?.lead_id, // Testing by passing lead_id from the response of selectlead
       leadItemCode: selectedLead?.leadItemCode,
       leadItemAmount: selectedLead?.leadItemAmount,
       leadItemCurrentStock: selectedLead?.leadItemCurrentStock,
@@ -81,7 +82,7 @@ const Drawer = ({
       leadItemUnit: selectedLead?.leadItemUnit,
     },
   ];
-  console.log("productDetails in drawer:", productDetails);
+  // console.log("productDetails in drawer:", productDetails);
   // console.log("rows in drawer:", rows);
 
   const leadSourceMapping = {
@@ -265,7 +266,7 @@ const Drawer = ({
       setPreviewImage(URL.createObjectURL(file)); // Preview image before upload
     }
   };
-  const { request, loading, error } = useApi();
+
   const handleAttachFileSave = async () => {
     if (!selectedImage) {
       alert("Please select a File!");
@@ -285,21 +286,16 @@ const Drawer = ({
     }
 
     try {
-      const url = `https://${COMPANY_CODE}.dyndns-server.com:91/Posts`;
+      const config = {
+        headers: { "Content-Type": "multipart/form-data" },
+      };
+      const response = await axios.post(
+        `https://${company_code_from_local_storage}.dyndns-server.com:91/Posts`,
+        formData,
+        config
+      );
 
-      const response = await request({
-        url: url,
-        method: "POST",
-        data: formData,
-        config: {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-        timeout: 5000,
-      });
-
-      console.log("Upload Success:", response);
+      console.log("Upload Success:", response.data);
     } catch (error) {
       console.error(
         "Upload Error:",
@@ -308,39 +304,27 @@ const Drawer = ({
     }
   };
 
-  const { request: requestCordinatorList, loading: loadingCordinatorList } =
-    useApi();
-  const callCordinatorListAPI = async () => {
-    const apiUrl = `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/COORDINATORLIST/-/${CURRENT_SELECTED_DEPARTMENT}`;
-    // axios
-    //   .get(apiUrl)
-    //   .then((res) => {
-    try {
-      const response = await requestCordinatorList({
-        url: apiUrl,
-        method: "GET",
-        timeout: 5000,
-      });
-
-      setCoordinatorList([{ EMP_ID: "GENERAL", NAME: "GENERAL" }, ...response]);
-    } catch (err) {}
+  const callCordinatorListAPI = () => {
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/COORDINATORLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setCoordinatorList([
+          { EMP_ID: "GENERAL", NAME: "GENERAL" },
+          ...res.data,
+        ]);
+      })
+      .catch((err) => {});
   };
 
-  const {
-    request: requestSalesPersonList,
-    loading: loadingSalesPersonList,
-    error: errorSalesPersonList,
-  } = useApi();
-  const callSalesPersonListAPI = async () => {
-    const apiUrl = `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${CURRENT_SELECTED_DEPARTMENT}`;
-    try {
-      const response = await requestSalesPersonList({
-        url: apiUrl,
-        method: "GET",
-        timeout: 5000,
-      });
-      setSalesPersonList(response);
-    } catch (err) {}
+  const callSalesPersonListAPI = () => {
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSalesPersonList(res.data);
+      })
+      .catch((err) => {});
   };
 
   useEffect(() => {
@@ -352,7 +336,7 @@ const Drawer = ({
     <div>
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 max-h-[100%]">
-          <div className="bg-white p-6 rounded-lg shadow-lg lg:w-96 w-full">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
             <h2 className="text-lg font-semibold mb-4">Attach File</h2>
 
             {/* File Input */}
@@ -392,7 +376,7 @@ const Drawer = ({
       )}
       <div
         style={{ backgroundColor: "#f8f8f8 " }}
-        className={`fixed right-0 top-0 max-h-[100vh] lg:w-1/2 w-full  shadow-2xl z-40 p-3 overflow-y-auto transition-all duration-300 ease-in-out max-h-[100vh] overflow-y-auto scrollbar-thin ${
+        className={`fixed right-0 top-0 max-h-[100vh] w-1/2  shadow-2xl z-40 p-3 overflow-y-auto transition-all duration-300 ease-in-out max-h-[100vh] overflow-y-auto scrollbar-thin ${
           showDrawer ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -529,8 +513,11 @@ const Drawer = ({
                 onClick={onQuotesAndInvoice}
                 className=" flex items-center justify-center rounded-lg bg-blue-100 p-2 hover:bg-blue-200 text-blue-500"
                 aria-label="Address"
-              >
-                {selectedLead.lead_teamid == "0" ? "Lead" : "Quotation"}
+              >{
+                selectedLead.lead_teamid == "0" ? "Lead" : "Quotation"
+
+              }
+                
               </button>
 
               {activitiesModal &&
@@ -593,9 +580,9 @@ const Drawer = ({
             {/* </div> */}
 
             {/* Lead Info section  */}
-            <div className="flex lg:flex-row flex-col gap-3 lg:max-h-[80vh] overflow-y-auto scrollbar-thin ">
+            <div className="flex gap-3 max-h-[80vh] overflow-y-auto scrollbar-thin ">
               {/* Form Section */}
-              <div className="formDiv  lg:w-[40%] w-full  bg-white p-4 rounded-md shadow-md max-h-[80vh] overflow-y-auto scrollbar-thin">
+              <div className="formDiv  w-[40%]  bg-white p-4 rounded-md shadow-md max-h-[80vh] overflow-y-auto scrollbar-thin">
                 <h3 className="text-xl font-semibold mb-4">Lead Info</h3>
                 <form onSubmit={handleSave}>
                   <div className="mb-4">
@@ -823,32 +810,29 @@ const Drawer = ({
                     />
                   </div>
                   <div className="mb-0">
-                    <p>Co-ordinator</p>
-                    {loadingCordinatorList ? (
-                      <span>Loading..</span>
-                    ) : (
-                      coordinatorList?.filter((item) => {
-                        return (
-                          item.EMP_ID?.trim() ==
-                          selectedLead.lead_coordinator?.trim()
-                        );
-                      })[0]?.NAME
-                    )}
+                   <p>Co-ordinator</p>
+                      {
+                        coordinatorList?.filter((item) => {
+                          return (
+                            item.EMP_ID?.trim() ==
+                            selectedLead.lead_coordinator?.trim()
+                          );
+                        })[0]?.NAME
+                      }
+                   
                   </div>
 
                   <div className="mt-2">
-                    <p>Salesperson</p>
-                    {loadingSalesPersonList ? (
-                      <span>Loading..</span>
-                    ) : (
-                      salespersonList?.filter((item) => {
-                        return (
-                          item.EMP_ID?.trim() ==
-                          selectedLead.lead_salesperson?.trim()
-                        );
-                      })[0]?.NAME
-                    )}
-                    {}
+                   <p>Salesperson</p>
+                      {
+                        salespersonList?.filter((item) => {
+                          return (
+                            item.EMP_ID?.trim() ==
+                            selectedLead.lead_salesperson?.trim()
+                          );
+                        })[0]?.NAME
+                      }
+                   
                   </div>
 
                   <div className="mb-4 flex items-center space-x-4 mt-2">
@@ -1106,7 +1090,7 @@ const Drawer = ({
               </div>
 
               {/* Activity Timeline */}
-              <div className="lg:w-[60%] bg-white p-4 rounded-md shadow-md max-h-[80vh] overflow-y-scroll">
+              <div className="w-[60%] bg-white p-4 rounded-md shadow-md max-h-[80vh] overflow-y-scroll">
                 <ThemeProvider theme={theme}>
                   <TabContext value={value}>
                     <Box sx={{ borderBottom: 1, borderColor: "divider" }}>

@@ -5,10 +5,13 @@ import { useLocation } from "react-router-dom";
 import PDCIssued from "./PDCIssued";
 import PDCRecieved from "./PDCRecieved";
 import PDCReports from "./PDCReports";
+import axios from "axios";
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCDashboard = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
+  const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -60,6 +63,35 @@ const PDCDashboard = () => {
   const handleTabChange = (event, newValue) => {
     setTabIndex(newValue);
   };
+
+  useEffect(() => {
+    fetchDefaultPDCAccount();
+  }, []);
+
+  const fetchDefaultPDCAccount = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/PD/-/MAIN/-`;
+    try {
+      const response = await axios.get(url);
+      setDefaultPDCAccountData(response.data || []);
+    } catch (err) {
+      console.error("Error while loading Voucher Type List:", err);
+    }
+  };
+
+  console.log("in parent PDC defaultPDCAccountData:", defaultPDCAccountData);
+
+  const issueStoreAccounts = defaultPDCAccountData.filter(
+    (item) => item.Scrn_code === "PDC-ISS-D" || item.Scrn_code === "PDC-ISS-C"
+  );
+
+  const receiveStoreAccounts = defaultPDCAccountData.filter(
+    (item) => item.Scrn_code === "PDC-RCV-D" || item.Scrn_code === "PDC-RCV-C"
+  );
+
+  console.log("Issue Store Data:", issueStoreAccounts);
+  console.log("Receive Store Data:", receiveStoreAccounts);
+
   return (
     <div className="mx-4">
       <h2 className="text-xl text-gray-800 mb-4">PDC Dashboard</h2>
@@ -74,12 +106,9 @@ const PDCDashboard = () => {
               className: "hidden", // Hide default MUI indicator
             }}
           >
+            <CustomTab label="PDC Issued" icon={<FaArrowUp className="" />} />
             <CustomTab
-              label="PDC Issued Transfer"
-              icon={<FaArrowUp className="" />}
-            />
-            <CustomTab
-              label="PDC Recieved Transfer"
+              label="PDC Recieved"
               icon={<FaArrowDown className="" />}
             />
             <CustomTab label="PDC Reports" icon={<FaChartBar className="" />} />
@@ -88,9 +117,15 @@ const PDCDashboard = () => {
       </div>
 
       <div className="">
-        {tabIndex === 0 && <div className="space-y-6">{<PDCIssued />}</div>}
-        {tabIndex === 1 && <div className="space-y-6">{<PDCRecieved />}</div>}
-        {tabIndex === 2 && <div className="space-y-6">{<PDCReports />}</div>}
+        <div hidden={tabIndex !== 0}>
+          <PDCIssued issueStoreAccounts={issueStoreAccounts} />
+        </div>
+        <div hidden={tabIndex !== 1}>
+          <PDCRecieved receiveStoreAccounts={receiveStoreAccounts} />
+        </div>
+        <div hidden={tabIndex !== 2}>
+          <PDCReports />
+        </div>
       </div>
     </div>
   );

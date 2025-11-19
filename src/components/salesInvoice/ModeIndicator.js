@@ -1,6 +1,6 @@
 import { SquarePen, View, FilePlus2 } from "lucide-react";
 import React from "react";
-import { DOCUMENT_TYPES } from "./DocumentConfig";
+import { DOCUMENT_TYPES } from "../config/DocumentConfig";
 
 const ModeIndicator = ({ mode, documentType, leadNumber }) => {
   // console.log("Mode Indicator", mode, documentType, leadNumber);

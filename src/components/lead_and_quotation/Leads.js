@@ -1,35 +1,52 @@
 import React, { useEffect, useState } from "react";
+// import React, { useEffect } from "react";
 import { Box, Tab } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import AllEntriesForm from "./allEntriesForm";
 import TableComponent from "./Table";
+import ContactedLeads from "./ContactedLeads";
+import KanbanViewLeads from "./Kanaban";
+import TableGrouped from "./TableGrouped";
+import axios from "axios";
 import { format } from "date-fns";
+
+import {
+  TextField,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
+  Button,
+  ButtonGroup,
+} from "@mui/material";
+
+import kanban from "../../utils/kanban.png";
+import table from "../../utils/mainTable.svg";
 import { useNavigate } from "react-router-dom";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import useApi from "../../hooks/useApi";
+
 
 const Leads = () => {
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
-  const DEPARTMENT_NO =
-    localStorage.getItem("currentSelectedDepartment") || "MAIN";
-  const API_PATHS = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+
+  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
 
   const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
-  const navigate = useNavigate();
+
   const handleCloseSubmitSnackbar = () => {
     setOpenSubmitSnackbar(false);
   };
+
+
 
   const [messageForUser, setMessageForUser] = useState(null);
   const [rows, setRows] = useState(() => {
     const savedData = localStorage.getItem("leadTableData");
     return savedData ? JSON.parse(savedData) : [];
   });
+
 
   // console.log('rows from leads:',rows)
   // useEffect(() => {
@@ -66,7 +83,7 @@ const Leads = () => {
         // id: rows.length + 1, // Unique ID for each row
         id: formData.id, // Unique ID for each row
         // lead: formData.name,
-        lead: "newLead",
+        lead: 'newLead',
         // lead: formData.lead,
         status: formData.status,
         organization: formData.organization,
@@ -76,7 +93,7 @@ const Leads = () => {
         isPhoneWhatsApp: formData.isPhoneWhatsApp,
         alternatePhone: formData.alternatePhone,
         isAlternatePhoneWhatsApp: formData.isAlternatePhoneWhatsApp,
-        notes: "Need Products",
+        notes: 'Need Products',
         // notes: formData.notes,
         leadSource: formData.leadSource,
         coordinator: formData.coordinator,
@@ -131,18 +148,21 @@ const Leads = () => {
     return acc;
   }, {});
 
-  const [toEditLead, setToEditLead] = useState("");
-  const { request, loading, error } = useApi;
-  const callAPIToSaveData = async (dataForAPI, productEntries) => {
-    // console.log("callAPIToSaveData >> ", dataForAPI);
-    // console.log("callAPIToSaveData >>", productEntries);
+
+  const [toEditLead, setToEditLead] = useState('')
+
+  const callAPIToSaveData = (dataForAPI, productEntries) => {
+
+    console.log("callAPIToSaveData >> ", dataForAPI);
+    console.log("callAPIToSaveData >>", productEntries);
 
     let arrayWeHaveToGiveToAPI = [];
 
     if (productEntries.length > 0) {
       arrayWeHaveToGiveToAPI = productEntries.map((product, index) => {
+
         return {
-          CmpCode: COMPANY_CODE,
+          CmpCode: company_code_from_local_storage,
           mode: "EDIT",
 
           lead_id: dataForAPI.lead_id + "",
@@ -200,7 +220,7 @@ const Leads = () => {
     } else {
       arrayWeHaveToGiveToAPI = [
         {
-          CmpCode: COMPANY_CODE,
+          CmpCode: company_code_from_local_storage,
           mode: "EDIT",
 
           lead_id: dataForAPI.lead_id + "",
@@ -253,63 +273,71 @@ const Leads = () => {
     }
     const jsonToSend = JSON.stringify(arrayWeHaveToGiveToAPI);
 
-    // console.log("json to send to LEAD REGISTER", jsonToSend);
 
-    const apiUrl = `${BASE_URL}/api/CRM_LeadRegister`;
+    console.log("json to send to LEAD REGISTER", jsonToSend);
 
-    try {
-      const response = await request({
-        url: apiUrl,
-        method: "POST",
-        data: jsonToSend,
-        config: {
-          headers: {
-            "Content-Type": "application/json",
-          },
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegister`;
+
+    axios
+      .post(apiUrl, jsonToSend, {
+        headers: {
+          // Overwrite Axios's automatically set Content-Type
+          "Content-Type": "application/json",
         },
-        timeout: 5000,
+      })
+      .then((res) => {
+        console.log("res is ", dataForAPI);
+        setOpenSubmitSnackbar(true); // Show success snackbar
+
+
+        if (res.data.result == "Saved") {
+          setMessageForUser({
+            result: "success",
+            title: "Success",
+            message: "Successfully Saved",
+          });
+          console.log("success");
+
+
+        } else {
+          setMessageForUser({
+            result: "failure",
+            title: "Error",
+            message: "Could not save, something went wrong",
+          });
+          console.log("failure");
+        }
+      })
+      .catch((err) => {
+        console.log("error while posting lead", err.response.data);
       });
 
-      console.log("response from leads component", response);
-      setOpenSubmitSnackbar(true); // Show success snackbar
-
-      if (response.result === "Saved") {
-        setMessageForUser({
-          result: "success",
-          title: "Success",
-          message: "Successfully Saved",
-        });
-        console.log("success");
-      } else {
-        setMessageForUser({
-          result: "failure",
-          title: "Error",
-          message: "Could not save, something went wrong",
-        });
-        console.log("failure");
-      }
-    } catch (err) {
-      console.log("error while posting lead", err.response.data);
-    }
-  };
+  }
 
   const onEditLead = (toEditLeadData) => {
-    // console.log("toEditLeadData:", toEditLeadData);
+
+    console.log('toEditLeadData:', toEditLeadData)
     setToEditLead(toEditLeadData); // Store lead data for form
     setValue("2"); // Switch to "Lead Form" tab
   };
 
   const onEditLeadFromViewLead = (toEditLeadData, productsList) => {
+
     callAPIToSaveData(toEditLeadData, productsList);
+
   };
 
   const clickedOnEditLead = (dataForAPI, productsList) => {
-    // console.log("clickedOnEditLead lead details >>", dataForAPI);
-    // console.log("clickedOnEditLead product details >>", productsList);
+
+    console.log('clickedOnEditLead lead details >>', dataForAPI)
+    console.log('clickedOnEditLead product details >>', productsList)
+
+
 
     const initialFormData = {
-      isEditinglead: true,
-      account: dataForAPI.lead_account,
+      isEditinglead:true,
+      account:dataForAPI.lead_account,
       id: dataForAPI.lead_id + "",
       lead: dataForAPI.lead_primarycontact,
       phone: dataForAPI.lead_phone,
@@ -351,26 +379,22 @@ const Leads = () => {
       itemAmount: "",
     };
 
-    // console.log("clickedOnEditLead received details >>", initialFormData);
-    localStorage.setItem(
-      "currentEditingLeadForm",
-      JSON.stringify(initialFormData)
-    );
-    localStorage.setItem(
-      "currentEdittingProductsList",
-      JSON.stringify(productsList)
-    );
+    console.log('clickedOnEditLead received details >>', initialFormData)
+    localStorage.setItem("currentEditingLeadForm", JSON.stringify(initialFormData))
+    localStorage.setItem("currentEdittingProductsList", JSON.stringify(productsList))
 
     setValue("2"); // Switch to "Lead Form" tab
-  };
+  }
 
   const onEditCancelLead = (toEditLeadData) => {
     setToEditLead(null); // Store lead data for form
     setValue("1"); // Switch to "Lead Form" tab
   };
 
+
+
   return (
-    <div className="text-sm font-thin lg:w-full w-[100vw]">
+    <div className="text-sm font-thin px-2">
       <ThemeProvider theme={theme}>
         <TabContext value={value}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -395,11 +419,7 @@ const Leads = () => {
             sx={{ marginTop: "12px", padding: "0px 6px 0px 6px" }}
             value="2"
           >
-            <AllEntriesForm
-              onFormSubmit={handleFormSubmit}
-              toEditLead={toEditLead}
-              onEditCancelLead={onEditCancelLead}
-            />
+            <AllEntriesForm onFormSubmit={handleFormSubmit} toEditLead={toEditLead} onEditCancelLead={onEditCancelLead} />
           </TabPanel>
         </TabContext>
       </ThemeProvider>
@@ -410,10 +430,14 @@ const Leads = () => {
         onClose={handleCloseSubmitSnackbar}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
-        <MuiAlert severity="success" sx={{ width: "100%" }}>
+        <MuiAlert
+          severity="success"
+          sx={{ width: "100%" }}
+        >
           Lead Edit Successfully!
         </MuiAlert>
       </Snackbar>
+
     </div>
   );
 };

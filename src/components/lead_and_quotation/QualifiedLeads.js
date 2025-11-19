@@ -22,100 +22,87 @@ import QualifiedGrouped from "./QualifiedGrouped";
 import { useBreadcrumbs } from "../../modals/BreadcrumbsContext";
 import expand from "../../utils/expand.png";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+import axios from "axios";
 import { format } from "date-fns";
-import useApi from "../../hooks/useApi";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_EDITING_LEADFORM,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-  LOST_LEADS,
-  WON_LEADS,
-} from "../../utils/constants";
 
 const QualifiedLeads = () => {
-  const [freetext, setFreetext] = useState("-");
+
+  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+
+  const [freetext, setFreetext] = useState("-")
 
   const [leadsWithProducts, setLeadsWithProducts] = useState(new Set());
   // const [userDepartment, setUserDepartment] = useState(null);
 
   useEffect(() => {
+    // setUserDepartment(localStorage.getItem("currentSelectedDepartment"))
     const userDepartment = localStorage.getItem("currentSelectedDepartment");
-    // console.log("userDepartment", userDepartment);
+    console.log("userDepartment", userDepartment);
     callQualifiedLeadList(userDepartment);
   }, []);
 
   useEffect(() => {
-    const userDepartment = localStorage.getItem("currentSelectedDepartment");
-    // console.log("userDepartment", userDepartment);
 
-    callQualifiedLeadList(userDepartment);
-  }, [freetext]);
+      const userDepartment = localStorage.getItem("currentSelectedDepartment");
+      console.log("userDepartment", userDepartment);
+
+      callQualifiedLeadList(userDepartment)
+    
+
+  }, [freetext])
 
   const todayDate = format(new Date(), "yyyy-MM-dd");
 
-  const { request, loading, error } = useApi();
-  const callQualifiedLeadList = async (userDepartment) => {
-    let textToSearch = "-";
+  const callQualifiedLeadList = (userDepartment) => {
 
-    if (freetext != "") {
-      textToSearch = freetext;
+    let textToSearch = "-"
+
+    if(freetext != ""){
+      textToSearch = freetext
     }
-
+    
     console.log("userDepartment", userDepartment);
 
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-    // console.log("Current user object quotelead", currentUserObject);
-    const empIDFromUserObjectInLocalStorage = currentUserObject[0]?.EMPID;
-    console.log(
-      "employee id from quote lead",
-      empIDFromUserObjectInLocalStorage
-    );
+    const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
+
     const userAccessGroup = currentUserObject[0].accessgrp;
 
-    let taskCordinatorValue =
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
-        ? empIDFromUserObjectInLocalStorage
-        : "-";
-    let taskSalesValue =
-      userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
-      userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
-      userAccessGroup?.trim().toUpperCase() != "CADMIN"
-        ? empIDFromUserObjectInLocalStorage
-        : "-";
+    let taskCordinatorValue = userAccessGroup?.trim().toUpperCase() == "COORDINATOR" ? empIDFromUserObjectInLocalStorage : "-"
+    let taskSalesValue = (userAccessGroup?.trim().toUpperCase() != "COORDINATOR" && userAccessGroup?.trim().toUpperCase() != "ADMIN" && userAccessGroup?.trim().toUpperCase() != "CADMIN") ? empIDFromUserObjectInLocalStorage : "-"
 
-    const apiurl = `${API_PATHS[0].API_CONFIG}/api/CRMLeadMainList/${COMPANY_CODE}/ALL/-/-/-/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-?task_coordinator=${taskCordinatorValue}&task_salesperson=${taskSalesValue}&task_creator_id=-`;
+    const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/ALL/-/-/-/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-?task_coordinator=${taskCordinatorValue}&task_salesperson=${taskSalesValue}&task_creator_id=-`;
 
     // console.log("Fetching data from:", apiurl);
     // console.log("taskCordinatorValue:", taskCordinatorValue);
+    console.log("taskSalesValue:", taskSalesValue);
+    console.log("empIDFromUserObjectInLocalStorage:", empIDFromUserObjectInLocalStorage);
 
-    try {
-      const response = await request({
-        url: apiurl,
-        method: "GET",
-        timeout: 5000,
+    axios
+      .get(apiurl)
+      .then((res) => {
+        const updatedData = res.data.map((lead) => ({
+          ...lead,
+          lead_stage: lead.lead_stage ? lead.lead_stage : "new", // Set "new" if empty
+        }));
+
+        setFilteredQualifiedLeadRows(updatedData);
+        // console.log("res.data:", res.data);
+
+        // Extract lead IDs with Cnt > 0
+        const leadsWithCount = new Set(
+          res.data.filter((lead) => lead.Cnt > 0).map((lead) => lead.lead_id)
+        );
+
+        // console.log("Leads with products:", leadsWithCount);
+        setLeadsWithProducts(leadsWithCount);
+      })
+      .catch((err) => {
+        console.error("Error fetching data:", err);
       });
-      console.log("Response from qualified leads", response);
-      const updatedData = response?.map((lead) => ({
-        ...lead,
-        lead_stage: lead.lead_stage ? lead.lead_stage : "new", // Set "new" if empty
-      }));
-
-      setFilteredQualifiedLeadRows(updatedData);
-      // console.log("res.data:", res.data);
-
-      // Extract lead IDs with Cnt > 0
-      const leadsWithCount = new Set(
-        response.filter((lead) => lead.Cnt > 0).map((lead) => lead.lead_id)
-      );
-
-      // console.log("Leads with products:", leadsWithCount);
-      setLeadsWithProducts(leadsWithCount);
-    } catch (err) {
-      console.error("Error fetching data:", err);
-    }
   };
+
 
   const { showBreadcrumbs, setShowBreadcrumbs } = useBreadcrumbs();
 
@@ -128,9 +115,13 @@ const QualifiedLeads = () => {
     JSON.parse(localStorage.getItem("discoveryLeads")) || [] // Initialize from localStorage if available
   );
 
-  const [wonLeads, setWonLeads] = useState(WON_LEADS || []);
+  const [wonLeads, setWonLeads] = useState(
+    JSON.parse(localStorage.getItem("wonLeads")) || [] // Initialize from localStorage if available
+  );
 
-  const [lostLeads, setLostLeads] = useState(LOST_LEADS || []);
+  const [lostLeads, setLostLeads] = useState(
+    JSON.parse(localStorage.getItem("lostLeads")) || [] // Initialize from localStorage if available
+  );
 
   const [showStageModal, setShowStageModal] = useState(false); // To control the visibility of the modal
 
@@ -176,7 +167,8 @@ const QualifiedLeads = () => {
   };
 
   const handleCheckboxChange = (id, row) => {
-    console.log("id and row checkbox", row);
+
+    console.log("id and row checkbox", row)
 
     setCheckedLead(row.lead);
     setSelectedLeads((prev) =>
@@ -309,7 +301,7 @@ const QualifiedLeads = () => {
       // console.log("updatedRows", updatedRows);
 
       // Save updated rows to localStorage
-      // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
+     // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
 
       return updatedRows; // Update state with the filtered rows
     });
@@ -341,7 +333,7 @@ const QualifiedLeads = () => {
       // console.log("updatedRows", updatedRows);
 
       // Save updated rows to localStorage
-      // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
+     // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
       // localStorage.setItem("lostLeads", JSON.stringify(updatedRows));
 
       return updatedRows; // Update state with the filtered rows
@@ -389,7 +381,7 @@ const QualifiedLeads = () => {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
-    setFreetext(term);
+    setFreetext(term)
     // if (term.trim() === "") {
     //   // setFilteredRows(rows);
     //   setFilteredQualifiedLeadRows(rows);
@@ -440,14 +432,14 @@ const QualifiedLeads = () => {
       .getDate()
       .toString()
       .padStart(2, "0")}/${(currentDate.getMonth() + 1)
-      .toString()
-      .padStart(2, "0")}/${currentDate.getFullYear()} ${currentDate
-      .getHours()
-      .toString()
-      .padStart(2, "0")}:${currentDate
-      .getMinutes()
-      .toString()
-      .padStart(2, "0")}`;
+        .toString()
+        .padStart(2, "0")}/${currentDate.getFullYear()} ${currentDate
+          .getHours()
+          .toString()
+          .padStart(2, "0")}:${currentDate
+            .getMinutes()
+            .toString()
+            .padStart(2, "0")}`;
 
     setQuoteLeadId(leadId); // Set the Lead ID
     setSelectedDate(formattedDate); // Set the formatted date
@@ -500,11 +492,11 @@ const QualifiedLeads = () => {
       {isQuotationRoute ? (
         <Outlet />
       ) : (
-        <div className="px-4 pb-0 pt-0 relative text-sm font-thin lg:w-full w-[100vw]  ">
+        <div className="px-4 pb-0 pt-0 relative text-sm font-thin  ">
           <div className="flex justify-between items-center mb-0  ">
-            <div className="flex lg:flex-row flex-col items-center lg:justify-center gap-4 ">
+            <div className="flex items-center justify-center gap-4 ">
               {!showBreadcrumbs && (
-                <h2 className="text-xl font-normal lg:w-[150px] ">
+                <h2 className="text-xl font-normal w-[150px] ">
                   Qualified Leads
                 </h2>
               )}
@@ -599,6 +591,9 @@ const QualifiedLeads = () => {
                         justifyContent: "center",
                         alignItems: "center",
                       }}
+                      // onClick={() =>
+                      //   document.getElementById("filterModal").classList.remove("hidden")
+                      // }
                       onClick={onLeadFilter}
                     >
                       <img
@@ -607,12 +602,13 @@ const QualifiedLeads = () => {
                         className="w-6 h-6"
                         style={{ width: "16px", objectFit: "contain" }}
                       />
+                      {/* <span className="text-sm text-gray-600">Filter</span> */}
                     </button>
                   </div>
                 </div>
               )}
             </div>
-            <div className="lg:flex hidden">
+            <div>
               <ButtonGroup
                 variant="outlined"
                 sx={{
@@ -678,32 +674,25 @@ const QualifiedLeads = () => {
           {viewMode === "Kanban" ? (
             <KanbanViewQualified rows={rows} setRows={setRows} />
           ) : viewMode === "Grouped" ? (
-            <>
-              {loading ? (
-                <div className="w-full flex items-center justify-center">
-                  Loading...
-                </div>
-              ) : filteredQualifiedLeadRows.length === 0 ? (
-                <div className="w-full flex items-center justify-center">
-                  No Data Found.
-                </div>
-              ) : (
-                <QualifiedGrouped
-                  filteredQualifiedLeadRows={filteredQualifiedLeadRows}
-                  stageMapping={stageMapping}
-                  deleteSelectedLeads={deleteSelectedLeads}
-                  showDeleteModal={showDeleteModal}
-                  calculateAgedDays={calculateAgedDays}
-                  selectedLeads={selectedLeads}
-                  setSelectedLeads={setSelectedLeads}
-                  closeDeleteModal={closeDeleteModal}
-                  rows={rows}
-                  setRows={setRows}
-                  selectedLead={selectedLead}
-                  history={history}
-                />
-              )}
-            </>
+            <QualifiedGrouped
+              // groupedQualifiedLeads={groupedQualifiedLeads}
+              filteredQualifiedLeadRows={filteredQualifiedLeadRows}
+              stageMapping={stageMapping}
+              deleteSelectedLeads={deleteSelectedLeads}
+              showDeleteModal={showDeleteModal}
+              calculateAgedDays={calculateAgedDays}
+              selectedLeads={selectedLeads}
+              setSelectedLeads={setSelectedLeads}
+              closeDeleteModal={closeDeleteModal}
+              rows={rows}
+              setRows={setRows}
+              selectedLead={selectedLead}
+              // handleSave={handleSave}
+              // handleInputChange={handleInputChange}
+              history={history}
+            // showStageModal={showStageModal}
+            // viewLead={viewLead}
+            />
           ) : (
             <div>
               {selectedLeads.length > 0 && (
@@ -720,7 +709,7 @@ const QualifiedLeads = () => {
                 </div>
               )}
 
-              <div className=" overflow-x-auto mt-2 max-h-[75vh] overflow-y-auto scrollbar-thin ">
+              <div className=" overflow-x-auto mt-2 max-h-[75vh] overflow-y-auto scrollbar-thin">
                 <table className="table-auto w-[100%] border-collapse border border-gray-200">
                   <thead className=" bg-gray-100">
                     <tr className="">
@@ -775,11 +764,8 @@ const QualifiedLeads = () => {
                     {filteredQualifiedLeadRows.map((row) => (
                       <tr
                         key={`${row.lead_id}-${row.stage}`}
-                        className={` ${
-                          selectedLeads.includes(row.lead_id)
-                            ? "bg-blue-100"
-                            : ""
-                        }`}
+                        className={` ${selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
+                          }`}
                       >
                         <td className="shadow-sm px-1 py-0 w-10">
                           <div className=" flex justify-right items-center gap-1.5">
@@ -787,9 +773,7 @@ const QualifiedLeads = () => {
                               type="checkbox"
                               className="rounded border border-sm shadow"
                               checked={selectedLeads.includes(row.lead_id)}
-                              onChange={() =>
-                                handleCheckboxChange(row.lead_id, row)
-                              }
+                              onChange={() => handleCheckboxChange(row.lead_id, row)}
                             />
 
                             {row?.Cnt > 0 && (
@@ -823,27 +807,26 @@ const QualifiedLeads = () => {
 
                         <td
                           className="shadow-sm px-1 py-0"
-                          // onClick={() => openStatusModal(row)}
+                        // onClick={() => openStatusModal(row)}
                         >
                           {/* {row.status && ( */}
                           {row.lead_stage && (
                             <button
                               // onClick={() => handleStageChange("stage", row.stage)}
-                              className={`w-full text-white text-center rounded p-1 mb-0.5  ${
-                                row.lead_stage === "new"
-                                  ? "bg-yellow-500"
-                                  : row.lead_stage === "discovery"
+                              className={`w-full text-white text-center rounded p-1 mb-0.5  ${row.lead_stage === "new"
+                                ? "bg-yellow-500"
+                                : row.lead_stage === "discovery"
                                   ? "bg-teal-500"
                                   : row.lead_stage === "proposal"
-                                  ? "bg-sky-500"
-                                  : row.lead_stage === "negotiation"
-                                  ? "bg-orange-600"
-                                  : row.lead_stage === "won"
-                                  ? "bg-green-600"
-                                  : row.lead_stage === "lost"
-                                  ? "bg-red-600"
-                                  : "bg-gray-300"
-                              }`}
+                                    ? "bg-sky-500"
+                                    : row.lead_stage === "negotiation"
+                                      ? "bg-orange-600"
+                                      : row.lead_stage === "won"
+                                        ? "bg-green-600"
+                                        : row.lead_stage === "lost"
+                                          ? "bg-red-600"
+                                          : "bg-gray-300"
+                                }`}
                             >
                               {stageMapping[row.lead_stage] || row.lead_stage}
                             </button>

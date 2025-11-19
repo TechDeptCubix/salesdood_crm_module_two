@@ -1,6 +1,6 @@
 import React from "react";
 import UnifiedDocument from "../salesInvoice/UnifiedDocument";
-import { DOCUMENT_TYPES } from "../salesInvoice/DocumentConfig";
+import { DOCUMENT_TYPES } from "../config/DocumentConfig";
 
 const SalesReturn = () => {
   return <UnifiedDocument documentType={DOCUMENT_TYPES.SALES_RETURN} />;

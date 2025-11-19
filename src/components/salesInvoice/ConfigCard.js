@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import useApi from "../../hooks/useApi";
 import { flagMap, returnReasons } from "./data";
-import Modal from "./CommonModal";
+import Modal from "../common/CommonModal";
 import TransferOrderModal from "./TransferOrderModal";
 import { ListCheck } from "lucide-react";
 import TransferInvoiceListModal from "../salesReturn/TransferInvoiceListModal";
@@ -45,7 +45,6 @@ const ConfigCard = ({
   const [selectedOrders, setSelectedOrders] = useState([]);
   const [modalData, setModalData] = useState([]);
   const [modalSearchTerm, setModalSearchTerm] = useState("");
-  const [isInputFocused, setIsInputFocused] = useState(false);
 
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
@@ -191,16 +190,24 @@ const ConfigCard = ({
     });
   };
 
-  // useEffect(() => {
-  //   const handleKeyDown = (e) => {
-  //     if (e.key === "F2") {
-  //       e.preventDefault();
-  //       setIsModalOpen(true);uni
-  //     }
-  //   };
-  //   window.addEventListener("keydown", handleKeyDown);
-  //   return () => window.removeEventListener("keydown", handleKeyDown);
-  // }, [setIsModalOpen]);
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "F2") {
+        // Only handle F2 if the transfer input is focused
+        const isTransferInputFocused =
+          document.activeElement?.getAttribute("data-input-type") ===
+          "transfer";
+
+        if (isTransferInputFocused) {
+          e.preventDefault();
+          setIsModalOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [setIsModalOpen]);
 
   return (
     <div className=" flex flex-col gap-2">
@@ -304,8 +311,7 @@ const ConfigCard = ({
                         type="text"
                         placeholder="Enter INV number or press (F2)"
                         value={transferInvNo}
-                        onFocus={() => setIsInputFocused(true)}
-                        onBlur={() => setIsInputFocused(false)}
+                        data-input-type="transfer"
                         onChange={(e) => {
                           const value = e.target.value;
                           setTransferInvNo(value);
@@ -315,11 +321,11 @@ const ConfigCard = ({
                           }));
                         }}
                         onKeyDown={(e) => {
-                          if (e.key === "F2" && isInputFocused) {
+                          if (e.key === "F2") {
                             e.preventDefault();
                             setIsModalOpen(true);
                           }
-                          if (e.key === "Enter" && isInputFocused) {
+                          if (e.key === "Enter") {
                             e.preventDefault();
                             handleOpenModal();
                           }
@@ -488,7 +494,7 @@ const ConfigCard = ({
             <div className="grid grid-cols-3 items-end gap-2">
               <div className="col-span-2"></div>
 
-              <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+              {/* <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
                 <span className="block text-xs text-gray-600">
                   VAT Auto Cal.
                 </span>
@@ -503,14 +509,14 @@ const ConfigCard = ({
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={autoVatIsOn}
+                      checked={autoVatIsOn} 
                       onChange={(e) => setAutoVatIsOn(e.target.checked)}
                       className="sr-only peer"
                     />
                     <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

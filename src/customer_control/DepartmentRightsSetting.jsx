@@ -14,6 +14,7 @@ import Switch from '@mui/material/Switch';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import ic_user from "../img/ic_user.png"
 import UserRightsSetting from './UserRightsSetting';
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function DepartmentRightsSetting() {
 
@@ -54,7 +55,7 @@ function DepartmentRightsSetting() {
     }
 
     useEffect(() => {
-        getDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`)
+        getDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`)
     }, [])
 
     

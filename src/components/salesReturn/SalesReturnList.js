@@ -6,6 +6,7 @@ import DocumentHeader from "../invoiceList/DocumentHeader";
 
 const SalesReturnList = () => {
   const [p1Value, setP1Value] = useState("ALL");
+  const [modalType, setModalType] = useState(null);
 
   const {
     config,
@@ -110,6 +111,8 @@ const SalesReturnList = () => {
               enableF5Action={false}
               config={config}
               refreshDocumentList={refreshDocumentList}
+              modalType="close"
+              setModalType={setModalType}
             />
           </div>
         </div>

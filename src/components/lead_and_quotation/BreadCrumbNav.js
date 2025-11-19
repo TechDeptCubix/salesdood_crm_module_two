@@ -6,7 +6,7 @@ const BreadcrumbNav = ({ pathArray , currentPathName}) => {
   console.log("pathArray ", pathArray)
 
   return (
-    <div className="relative  text-white py-6 px-4">
+    <div className="relative  text-white py-2 px-4">
       {/* SVG Background */}
      
 

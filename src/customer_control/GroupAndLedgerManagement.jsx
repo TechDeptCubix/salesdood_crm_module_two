@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import GroupLevelFormPopup from './GroupLevelFormPopup';
 import AccountRegFormPopup from './AccountRegFormPopup';
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const mockGroups = [
     {
         id: 1,
@@ -140,7 +142,7 @@ const GroupAndLedgerManagement = () => {
         setAccToEdit(null)
 
         console.log("successfullyDone")
-        getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACTYPELIST/1/-/-/-`)
+        getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/1/-/-/-`)
 
     }
 
@@ -149,7 +151,7 @@ const GroupAndLedgerManagement = () => {
 
         if (selectAccGroupRow) {
             let accTypeNumber = selectAccGroupRow?.TYPE?.trim()
-            let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACCOUNTSBYTYPE/${accTypeNumber}/-/MAIN/-`
+            let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/MAIN/-`
             console.log("apiurl ->[[[[]]]] ", selectAccGroupRow, apiUrl)
             getAccDataByTpe(apiUrl)
 
@@ -166,7 +168,7 @@ const GroupAndLedgerManagement = () => {
         if (selectedGroup) {
 
             let idTopass = selectedGroup?.id
-            getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACTYPELIST/${idTopass}/-/-/-`)
+            getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`)
         }
 
     }, [selectedGroup])

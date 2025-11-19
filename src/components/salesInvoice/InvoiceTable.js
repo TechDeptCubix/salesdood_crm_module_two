@@ -16,7 +16,7 @@ import {
 } from "./InvoiceColoumn";
 import ColumnManagingModal from "./ColumnManagingModal";
 import ProductsModal from "./ProductsModal";
-import Modal from "./CommonModal";
+import Modal from "../common/CommonModal";
 import useApi from "../../hooks/useApi";
 import useColumnManager from "../../hooks/useColumnManager";
 import InvoiceSuggestionList from "./InvoiceSuggestionList";
@@ -32,7 +32,6 @@ const InvoiceTable = ({
   calculateRowValues,
   getVatPercent,
   initialRowUnitOptions,
-  documentType,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =

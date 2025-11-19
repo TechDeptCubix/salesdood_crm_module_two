@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
 
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
 const DocumentTabList = ({ accountNo, accountNoEdit }) => {
   const initialDocRow = {
     docID: "",
@@ -25,7 +27,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
 
   const fetchDocTableData = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/ACCDOCLIST/${accountNo}/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNo}/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -37,7 +39,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
 
   const fetchDocTableDataEdit = async (accountNoEdit) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/ACCDOCLIST/${accountNoEdit}/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNoEdit}/-`;
 
     try {
       const response = await axios.get(apiURL);

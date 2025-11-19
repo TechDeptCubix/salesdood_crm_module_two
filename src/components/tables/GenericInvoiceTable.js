@@ -1,0 +1,1570 @@
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
+import { DataGrid } from "@mui/x-data-grid";
+import { Plus, Trash, Settings, Eye, EyeOff } from "lucide-react";
+import { FormControl, MenuItem, Select } from "@mui/material";
+import { VscInsert } from "react-icons/vsc";
+import useApi from "../../hooks/useApi";
+import useColumnManager from "../../hooks/useColumnManager";
+import InvoiceSuggestionList from "../salesInvoice/InvoiceSuggestionList";
+import ColumnManagingModal from "../salesInvoice/ColumnManagingModal";
+import ProductListing from "../salesInvoice/ProductsModal";
+import Modal from "../common/CommonModal";
+
+const GenericInvoiceTable = ({
+  items,
+  onItemsChange,
+  setShowSidebar,
+  setItemInfo,
+  setCurrentLocation,
+  extraFields = [],
+  documentData,
+  config,
+  initialRowUnitOptions,
+  onShowOtherCost,
+  showOtherCostButton = false,
+  isOtherCostVisible = false,
+  otherCosts = [],
+  setOtherCosts,
+  salesmanOptions,
+  setFocusedProductCode,
+}) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+
+  // Destructure config with defaults
+  const {
+    columnFieldMap,
+    defaultColumnsOrder,
+    getBaseColumn,
+    calculateRowValues,
+    screenCode,
+    defaultColumnPercents,
+    requiredFields = [
+      "code",
+      "description",
+      "location",
+      "unit",
+      "qty",
+      "unitPrice",
+    ],
+    newItemTemplate,
+    getVatPercent,
+  } = config;
+
+  const hoverTimeoutRef = useRef(null);
+  const isInteractingRef = useRef(false);
+  const [selectedRowIds, setSelectedRowIds] = useState([]);
+
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+  const [activeSuggestionRowId, setActiveSuggestionRowId] = useState(null);
+
+  // Debouncing and caching
+  const debounceTimeoutRef = useRef(null);
+  const suggestionCacheRef = useRef(new Map());
+  const currentRequestRef = useRef(null);
+
+  const [locationOptions, setLocationOptions] = useState([]);
+  const [rowUnitOptions, setRowUnitOptions] = useState({});
+  // NEW: Track which rows have fetched their units
+  const [unitsFetchedForRows, setUnitsFetchedForRows] = useState(new Set());
+
+  const [focusedRowId, setFocusedRowId] = useState(null);
+  const [focusedCell, setFocusedCell] = useState({ rowId: null, field: null });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalSuggestions, setModalSuggestions] = useState([]);
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+
+  const { request, loading } = useApi();
+
+  // Validation helper function
+  const validateRequiredFields = useCallback(() => {
+    const fieldDisplayNames = Object.entries(columnFieldMap).reduce(
+      (acc, [label, field]) => ({ ...acc, [field]: label }),
+      {}
+    );
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+
+      for (let field of requiredFields) {
+        const value = item[field];
+        const isEmpty =
+          !value ||
+          (typeof value === "string" && value.trim() === "") ||
+          (field === "qty" && (value === 0 || value === "0")) ||
+          (field === "unitPrice" && (value === 0 || value === "0"));
+
+        if (isEmpty) {
+          alert(
+            `Please fill in the ${
+              fieldDisplayNames[field] || field
+            } field for row ${i + 1} before adding a new row.`
+          );
+
+          setTimeout(() => {
+            const fieldInput = document.querySelector(
+              `[data-row-id="${item.id}"][data-field="${field}"] input, [data-row-id="${item.id}"][data-field="${field}"] .MuiSelect-select`
+            );
+            if (fieldInput) {
+              fieldInput.focus();
+            }
+          }, 100);
+
+          return false;
+        }
+      }
+    }
+    return true;
+  }, [items, requiredFields, columnFieldMap]);
+
+  // Calculate mapped fields and default column percentages
+  const allFields = useMemo(
+    () => [...defaultColumnsOrder, ...extraFields],
+    [extraFields, defaultColumnsOrder]
+  );
+
+  const mappedFields = useMemo(
+    () => allFields.map((label) => columnFieldMap[label] || label),
+    [allFields, columnFieldMap]
+  );
+
+  // Function to generate columns from data
+  const generateColumnsFunction = useCallback(
+    (data) => {
+      return mappedFields.map((field) => ({ field }));
+    },
+    [mappedFields]
+  );
+
+  const {
+    tableRef,
+    columnVisibilityModel,
+    columnsOrder,
+    showColumnManager,
+    setShowColumnManager,
+    draggedColumn,
+    dragOverIndex,
+    isDragging,
+    finalColumns: columnManagerColumns,
+    handleColumnResize,
+    handleVisibilityChange,
+    handleDragStart,
+    handleDragEnd,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    moveColumn,
+    resetColumnOrder,
+    toggleColumnVisibility,
+    getColumnDisplayName,
+  } = useColumnManager({
+    data: items,
+    screenCode,
+    baseUrl: BASE_URL,
+    companyCode: COMPANY_CODE,
+    defaultColumnPercents,
+    defaultColumnsOrder: mappedFields,
+    generateColumnsFunction,
+    request,
+  });
+
+  const validateCodeField = useCallback(() => {
+    const emptyCodeItems = items.filter(
+      (item) => !item.code || item.code.trim() === ""
+    );
+
+    if (emptyCodeItems.length > 0) {
+      alert(
+        "Please fill in the code field for all existing items before adding a new row."
+      );
+
+      const firstEmptyItem = emptyCodeItems[0];
+      setTimeout(() => {
+        const codeInput = document.querySelector(
+          `[data-row-id="${firstEmptyItem.id}"][data-field="code"] input`
+        );
+        if (codeInput) {
+          codeInput.focus();
+        }
+      }, 100);
+
+      return false;
+    }
+    return true;
+  }, [items]);
+
+  useEffect(() => {
+    if (
+      initialRowUnitOptions &&
+      Object.keys(initialRowUnitOptions).length > 0
+    ) {
+      setRowUnitOptions(initialRowUnitOptions);
+    }
+  }, [initialRowUnitOptions]);
+
+  const fetchProductData = useCallback(
+    async (query = "", searchByValue = searchBy, location = "A") => {
+      const formattedQuery = query.replace(/\//g, "%2F");
+
+      try {
+        const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
+
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+
+        return response || [];
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        return [];
+      }
+    },
+    [searchBy, BASE_URL, COMPANY_CODE]
+  );
+
+  const debouncedFetchSuggestions = useCallback(
+    async (query, rowId) => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+
+      if (!query || query.length < 1) {
+        setSuggestions([]);
+        setShowSuggestions(false);
+        return;
+      }
+
+      const cacheKey = `${query.toLowerCase()}`;
+      if (suggestionCacheRef.current.has(cacheKey)) {
+        const cachedData = suggestionCacheRef.current.get(cacheKey);
+        setSuggestions(cachedData);
+        setShowSuggestions(true);
+        setActiveSuggestionRowId(rowId);
+        setSelectedSuggestionIndex(-1);
+        return;
+      }
+
+      debounceTimeoutRef.current = setTimeout(async () => {
+        try {
+          const requestId = Date.now();
+          currentRequestRef.current = requestId;
+
+          const data = await fetchProductData(query);
+
+          if (currentRequestRef.current === requestId) {
+            suggestionCacheRef.current.set(cacheKey, data);
+
+            if (suggestionCacheRef.current.size > 50) {
+              const firstKey = suggestionCacheRef.current.keys().next().value;
+              suggestionCacheRef.current.delete(firstKey);
+            }
+
+            setSuggestions(data);
+            setShowSuggestions(true);
+            setActiveSuggestionRowId(rowId);
+            setSelectedSuggestionIndex(-1);
+          }
+        } catch (error) {
+          console.error("Error fetching suggestions:", error);
+          setSuggestions([]);
+          setShowSuggestions(false);
+        }
+      }, 500);
+    },
+    [searchBy, fetchProductData]
+  );
+
+  const openProductModal = async (rowId, query = "-") => {
+    const data = await fetchProductData(query, searchBy);
+    setModalSuggestions(data);
+    setIsModalOpen(true);
+    setShowSidebar(false);
+  };
+
+  const handleModalSearchQueryChange = useCallback(
+    async (query = "-") => {
+      const data = await fetchProductData(query);
+      setModalSuggestions(data);
+    },
+    [fetchProductData]
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "F2" && focusedRowId !== null && !isModalOpen) {
+        // Check if the focused element is within THIS specific table
+        const isInThisTable =
+          tableRef.current && tableRef.current.contains(e.target);
+
+        // Check if we're in a modal (any modal)
+        const isInModal =
+          e.target.closest(".modal-container") ||
+          document.querySelector('[role="dialog"]') ||
+          document.querySelector(".MuiModal-root");
+
+        // Check if the active element has a data-field-type attribute (from OtherCostSection)
+        const isInAccountField =
+          e.target.hasAttribute("data-field-type") &&
+          e.target.getAttribute("data-field-type") === "account";
+
+        if (isInThisTable && !isInModal && !isInAccountField) {
+          e.preventDefault();
+          e.stopPropagation();
+          openProductModal(focusedRowId);
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown, { capture: true });
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown, { capture: true });
+    };
+  }, [focusedRowId, isModalOpen]);
+
+  // pass context to calculateRowValues so the purchase config can distribute other costs
+  const calculatedItems = useMemo(() => {
+    // supply items and otherCosts to the calculator
+    return items?.map((item) =>
+      calculateRowValues(item, documentData, { items, otherCosts })
+    );
+  }, [items, documentData, calculateRowValues, otherCosts]);
+
+  // MODIFIED: Fetch unit options only when dropdown is opened
+  const fetchUnitOptions = async (productCode, rowId, currentUnit) => {
+    // Check if already fetched
+    if (unitsFetchedForRows.has(rowId)) {
+      return rowUnitOptions[rowId] || [];
+    }
+
+    const safeProductCode = encodeURIComponent(productCode);
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/UNITS/${safeProductCode}/-`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const units = data.map((u) => ({ value: u.Unit, label: u.Unit }));
+
+      // Ensure current unit is in the list if it exists
+      if (currentUnit && !units.some((u) => u.value === currentUnit)) {
+        units.unshift({ value: currentUnit, label: currentUnit });
+      }
+
+      // Store the fetched units
+      setRowUnitOptions((prev) => ({ ...prev, [rowId]: units }));
+      setUnitsFetchedForRows((prev) => new Set([...prev, rowId]));
+
+      return units;
+    } catch (err) {
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    const mapLocationApiResponse = (apiResponse) =>
+      apiResponse.map((loc) => ({
+        value: loc.loc_code.trim(),
+        label: loc.DESC.trim(),
+      }));
+
+    const fetchLocations = async () => {
+      const userId = localStorage.getItem("userid");
+      const userRights = localStorage.getItem("user_rights");
+      let url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`;
+      if (userRights && userId) {
+        url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_USER/${userId}/-`;
+      }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        setLocationOptions(mapLocationApiResponse(data));
+      } catch (err) {
+        setLocationOptions([]);
+      }
+    };
+
+    fetchLocations();
+  }, []);
+
+  useEffect(() => {
+    if (locationOptions.length > 0) {
+      const updatedItems = items.map((item) => {
+        let newItem = { ...item };
+
+        if (!newItem.location && locationOptions.length > 0) {
+          newItem.location = locationOptions[0].value;
+        }
+
+        return newItem;
+      });
+
+      if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
+        onItemsChange(updatedItems);
+      }
+    }
+  }, [locationOptions, items, onItemsChange]);
+
+  const defaultLocation =
+    locationOptions.length > 0 ? locationOptions[0].value : "";
+
+  const insertRowAbove = () => {
+    if (!validateCodeField()) {
+      return;
+    }
+
+    if (selectedRowIds.length === 1) {
+      const selectedId = selectedRowIds[0];
+      const index = items.findIndex((item) => item.id === selectedId);
+
+      const newRowId = Date.now();
+      const newItem = newItemTemplate(newRowId, index + 1, defaultLocation);
+
+      const newItems = [...items];
+      newItems.splice(index, 0, newItem);
+
+      const reindexedItems = newItems.map((item, idx) => ({
+        ...item,
+        sino: idx + 1,
+      }));
+
+      onItemsChange(reindexedItems);
+
+      setTimeout(() => {
+        setFocusedCell({ rowId: newRowId, field: "code" });
+        setFocusedRowId(newRowId);
+
+        const newInput = document.querySelector(
+          `[data-row-id="${newRowId}"][data-field="code"] input`
+        );
+        if (newInput) {
+          newInput.focus();
+        }
+      }, 100);
+    }
+  };
+
+  const addItem = useCallback(() => {
+    if (!validateCodeField()) {
+      return;
+    }
+
+    const newRowId = Date.now();
+    const newItem = newItemTemplate(
+      newRowId,
+      items.length + 1,
+      defaultLocation
+    );
+
+    onItemsChange([...items, newItem]);
+
+    setTimeout(() => {
+      setFocusedCell({ rowId: newRowId, field: "code" });
+      setFocusedRowId(newRowId);
+
+      const newInput = document.querySelector(
+        `[data-row-id="${newRowId}"][data-field="code"] input`
+      );
+      if (newInput) {
+        newInput.focus();
+      }
+    }, 100);
+  }, [
+    items,
+    onItemsChange,
+    defaultLocation,
+    validateCodeField,
+    newItemTemplate,
+  ]);
+
+  const updateItem = useCallback(
+    (id, field, value) => {
+      const updatedItems = items.map((item) => {
+        if (item.id === id) {
+          const updatedItem = { ...item, [field]: value };
+
+          // When VAT toggle changes, force recalculation by clearing manual flag
+          if (field === "vatEnabled") {
+            delete updatedItem._manualTotalEdit;
+          }
+
+          return updatedItem;
+        }
+        return item;
+      });
+      onItemsChange(updatedItems);
+    },
+    [items, onItemsChange]
+  );
+
+  const deleteSelectedItems = useCallback(() => {
+    if (selectedRowIds.length === 0) return;
+
+    const updatedItems = items.filter(
+      (item) => !selectedRowIds.includes(item.id)
+    );
+
+    const reindexedItems = updatedItems.map((item, index) => ({
+      ...item,
+      sino: index + 1,
+    }));
+
+    onItemsChange(reindexedItems);
+    setSelectedRowIds([]);
+  }, [items, selectedRowIds, onItemsChange]);
+
+  const clearHoverTimeout = useCallback(() => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+  }, []);
+
+  const showSidebarWithItem = useCallback(
+    (item) => {
+      clearHoverTimeout();
+      setCurrentLocation(item.location);
+
+      if (item.code || item.description) {
+        setItemInfo({
+          qtyInhand: 20,
+          cashPrice: 300,
+          pDoQty: 5,
+          costAvg: 120,
+          lSalesprice: 20,
+          lpCost: 600,
+          lCSalesprice: 400,
+          pSoQty: 20,
+          pPoQty: 800,
+        });
+      } else {
+        setItemInfo({
+          qtyInhand: 0,
+          cashPrice: "0.00",
+          pDoQty: 0,
+          costAvg: "0.00",
+          lSalesprice: "0.00",
+          lpCost: "0.00",
+          lCSalesprice: "0.00",
+          pSoQty: 0,
+          pPoQty: 0,
+        });
+      }
+      setShowSidebar(true);
+    },
+    [setCurrentLocation, setItemInfo, setShowSidebar, clearHoverTimeout]
+  );
+
+  const hideSidebarWithDelay = useCallback(() => {
+    if (!isInteractingRef.current) {
+      hoverTimeoutRef.current = setTimeout(() => {
+        setShowSidebar(false);
+        if (setFocusedProductCode) {
+          setFocusedProductCode(null);
+        }
+      }, 200);
+    }
+  }, [setShowSidebar, setFocusedProductCode]);
+
+  const handleCellFocus = useCallback(
+    (item) => {
+      isInteractingRef.current = true;
+      showSidebarWithItem(item);
+      console.log("[GenericInvoiceTable] handleCellFocus. Item code is:", item.code);
+      if (setFocusedProductCode) {
+        setFocusedProductCode(item.code || null);
+      }
+    },
+    [showSidebarWithItem, setFocusedProductCode]
+  );
+
+  const handleCellBlur = useCallback(() => {
+    isInteractingRef.current = false;
+    hideSidebarWithDelay();
+  }, [hideSidebarWithDelay]);
+
+  const selectCodeSuggestion = useCallback(
+    async (rowId, selectedItem) => {
+      const existingItem = items.find(
+        (item) =>
+          item.id !== rowId &&
+          item.code &&
+          item.code.toLowerCase() === selectedItem.Code.toLowerCase()
+      );
+
+      if (existingItem) {
+        const confirmed = window.confirm(
+          `Item "${selectedItem.Code}" already exists.\n\nDo you want to continue and add this duplicate item?`
+        );
+
+        if (!confirmed) {
+          setShowSuggestions(false);
+          setSelectedSuggestionIndex(-1);
+          setActiveSuggestionRowId(null);
+          return;
+        }
+      }
+
+      // MODIFIED: Don't fetch units immediately, just set the default unit
+      const defaultUnit = selectedItem.Unit || "";
+
+      const priceField = config.columnFieldMap["Unit Cost"]
+        ? "unitCost"
+        : "unitPrice";
+
+      const oldItem = items.find((item) => item.id === rowId);
+      const codeHasChanged = oldItem?.code !== selectedItem.Code;
+
+      const updatedItems = items.map((item) =>
+        item.id === rowId
+          ? {
+              ...item,
+              code: selectedItem.Code,
+              description: selectedItem.Description,
+              unit: codeHasChanged ? defaultUnit : item.unit,
+              [priceField]: selectedItem.Cost || 0,
+            }
+          : item
+      );
+
+      onItemsChange(updatedItems);
+
+      if (codeHasChanged) {
+        // Clear the cached options
+        setRowUnitOptions((prev) => {
+          const newState = { ...prev };
+          delete newState[rowId];
+          return newState;
+        });
+
+        // Mark units as "not fetched"
+        setUnitsFetchedForRows((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(rowId);
+          return newSet;
+        });
+      }
+      setShowSuggestions(false);
+      setSelectedSuggestionIndex(-1);
+      setActiveSuggestionRowId(null);
+
+      setFocusedCell({ rowId, field: "qty" });
+      setFocusedRowId(rowId);
+
+      setTimeout(() => {
+        const qtyInput = document.querySelector(
+          `[data-row-id="${rowId}"][data-field="qty"] input`
+        );
+        if (qtyInput) {
+          qtyInput.focus();
+        }
+      }, 100);
+    },
+    [items, onItemsChange, config.columnFieldMap]
+  );
+
+  const getVisibleFields = useCallback(() => {
+    return columnManagerColumns.map((col) => col.field);
+  }, [columnManagerColumns]);
+
+  const navigateToNextCell = useCallback(
+    (currentRowId, currentField) => {
+      const visibleFields = getVisibleFields();
+      const currentFieldIndex = visibleFields.indexOf(currentField);
+      const currentRowIndex = items.findIndex(
+        (item) => item.id === currentRowId
+      );
+
+      if (currentField === "amount" || currentField === "total") {
+        if (!validateCodeField()) {
+          return;
+        }
+        const newRowId = Date.now();
+        const newItem = newItemTemplate(
+          newRowId,
+          items.length + 1,
+          defaultLocation
+        );
+
+        onItemsChange([...items, newItem]);
+
+        setTimeout(() => {
+          setFocusedCell({ rowId: newRowId, field: "code" });
+          setFocusedRowId(newRowId);
+
+          const newInput = document.querySelector(
+            `[data-row-id="${newRowId}"][data-field="code"] input`
+          );
+          if (newInput) {
+            newInput.focus();
+          }
+        }, 100);
+        return;
+      }
+      if (currentFieldIndex < visibleFields.length - 1) {
+        const nextField = visibleFields[currentFieldIndex + 1];
+        setFocusedCell({ rowId: currentRowId, field: nextField });
+
+        setTimeout(() => {
+          const nextInput = document.querySelector(
+            `[data-row-id="${currentRowId}"][data-field="${nextField}"] input, [data-row-id="${currentRowId}"][data-field="${nextField}"] .MuiSelect-select`
+          );
+          if (nextInput) {
+            nextInput.focus();
+          }
+        }, 50);
+      } else {
+        if (currentRowIndex === items.length - 1) {
+          if (!validateCodeField()) {
+            return;
+          }
+
+          const newRowId = Date.now();
+          const newItem = newItemTemplate(
+            newRowId,
+            items.length + 1,
+            defaultLocation
+          );
+
+          onItemsChange([...items, newItem]);
+
+          setTimeout(() => {
+            setFocusedCell({ rowId: newRowId, field: "code" });
+            setFocusedRowId(newRowId);
+
+            const newInput = document.querySelector(
+              `[data-row-id="${newRowId}"][data-field="code"] input`
+            );
+            if (newInput) {
+              newInput.focus();
+            }
+          }, 100);
+        } else {
+          const nextRowId = items[currentRowIndex + 1].id;
+          setFocusedCell({ rowId: nextRowId, field: "code" });
+
+          setTimeout(() => {
+            const nextInput = document.querySelector(
+              `[data-row-id="${nextRowId}"][data-field="code"] input`
+            );
+            if (nextInput) {
+              nextInput.focus();
+            }
+          }, 50);
+        }
+      }
+    },
+    [
+      getVisibleFields,
+      items,
+      onItemsChange,
+      defaultLocation,
+      validateCodeField,
+      newItemTemplate,
+    ]
+  );
+
+  const navigateWithArrowKeys = useCallback(
+    (currentRowId, currentField, direction) => {
+      const visibleFields = getVisibleFields();
+      const currentFieldIndex = visibleFields.indexOf(currentField);
+      const currentRowIndex = items.findIndex(
+        (item) => item.id === currentRowId
+      );
+
+      let targetRowIndex = currentRowIndex;
+      let targetField = currentField;
+
+      switch (direction) {
+        case "up":
+          if (currentRowIndex > 0) {
+            targetRowIndex = currentRowIndex - 1;
+          }
+          break;
+        case "down":
+          if (currentRowIndex < items.length - 1) {
+            targetRowIndex = currentRowIndex + 1;
+          }
+          break;
+        case "left":
+          if (currentFieldIndex > 0) {
+            targetField = visibleFields[currentFieldIndex - 1];
+          }
+          break;
+        case "right":
+          if (currentFieldIndex < visibleFields.length - 1) {
+            targetField = visibleFields[currentFieldIndex + 1];
+          }
+          break;
+        default:
+      }
+
+      const targetRowId = items[targetRowIndex].id;
+
+      if (targetRowId !== currentRowId || targetField !== currentField) {
+        setFocusedCell({ rowId: targetRowId, field: targetField });
+        setFocusedRowId(targetRowId);
+
+        setTimeout(() => {
+          const targetInput = document.querySelector(
+            `[data-row-id="${targetRowId}"][data-field="${targetField}"] input, [data-row-id="${targetRowId}"][data-field="${targetField}"] .MuiSelect-select`
+          );
+          if (targetInput) {
+            targetInput.focus();
+          }
+        }, 50);
+      }
+    },
+    [getVisibleFields, items, setFocusedCell, setFocusedRowId]
+  );
+
+  const updateItemWithTotalRecalculation = useCallback(
+    (id, field, value) => {
+      const updatedItems = items.map((item) => {
+        if (item.id === id) {
+          const updatedItem = { ...item, [field]: value };
+
+          if (field === "total") {
+            // Mark that user is manually editing total
+            // This flag will be preserved and used by calculateRowValues
+            updatedItem._manualTotalEdit = true;
+          }
+
+          return updatedItem;
+        }
+        return item;
+      });
+
+      onItemsChange(updatedItems);
+    },
+    [items, onItemsChange]
+  );
+
+  const updateItemWithFlagReset = useCallback(
+    (id, field, value) => {
+      // Find the current item *before* updating
+      const currentItem = items.find((item) => item.id === id);
+      // Check if the code is actually changing
+      const codeIsChanging = field === "code" && currentItem?.code !== value;
+
+      const updatedItems = items.map((item) => {
+        if (item.id === id) {
+          const updatedItem = { ...item, [field]: value };
+
+          // Clear manual edit flags when base calculation fields change
+          if (
+            field === "qty" ||
+            field === "unitPrice" ||
+            field === "unitCost" ||
+            field === "Discount%" ||
+            field === "DiscountAmount"
+          ) {
+            delete updatedItem._manualTotalEdit;
+          }
+
+          // **NEW:** If the code is changing, clear the unit
+          if (codeIsChanging) {
+            updatedItem.unit = ""; // Clear the unit
+          }
+
+          return updatedItem;
+        }
+        return item;
+      });
+      onItemsChange(updatedItems);
+
+      // **NEW:** If the code changed, invalidate the unit cache for this row
+      if (codeIsChanging) {
+        // Clear the cached options
+        setRowUnitOptions((prev) => {
+          const newState = { ...prev };
+          delete newState[id]; // 'id' is the rowId
+          return newState;
+        });
+
+        // Mark units as "not fetched"
+        setUnitsFetchedForRows((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(id); // 'id' is the rowId
+          return newSet;
+        });
+      }
+    },
+    [items, onItemsChange] // 'items' is already a dependency
+  );
+
+  const renderEditableCell = useCallback(
+    (params, field, type = "text") => {
+      const item = items.find((item) => item.id === params.row.id);
+      const rowId = params.row.id;
+      const isCodeField = field === "code";
+      const isAmountField = field === "amount";
+      const isTotalField = field === "total";
+      const isCalculatedField = isAmountField || isTotalField;
+
+      // Check if this is a VAT-related field and VAT is disabled
+      const isVatField = field === "vatPercent" || field === "vatAmount";
+      const isVatDisabled = isVatField && item?.vatEnabled === false;
+
+      // Determine the display value
+      let displayValue = params.value || "";
+      if (isVatDisabled) {
+        displayValue = "0";
+      }
+
+      // IMPORTANT: For total field during manual edit, show raw input value
+      if (isTotalField && item._manualTotalEdit) {
+        displayValue = item.total || "";
+      }
+
+      return (
+        <div className="relative w-full" data-row-id={rowId} data-field={field}>
+          <input
+            type={type}
+            value={displayValue}
+            onClick={() => {
+              setFocusedRowId(rowId);
+              setFocusedCell({ rowId, field });
+            }}
+            title={displayValue}
+            disabled={isVatDisabled}
+            onFocus={(e) => {
+              e.stopPropagation();
+              handleCellFocus(item);
+              setFocusedRowId(rowId);
+              setFocusedCell({ rowId, field });
+              if (isCodeField && params.value) {
+                debouncedFetchSuggestions(params.value, rowId);
+              }
+            }}
+            onChange={(e) => {
+              e.stopPropagation();
+              const value = e.target.value;
+
+              if (isCalculatedField) {
+                updateItemWithTotalRecalculation(rowId, field, value);
+              } else {
+                updateItemWithFlagReset(rowId, field, value);
+              }
+
+              if (isCodeField) {
+                debouncedFetchSuggestions(value, rowId);
+              }
+            }}
+            onBlur={(e) => {
+              e.stopPropagation();
+              handleCellBlur();
+
+              setTimeout(() => {
+                if (activeSuggestionRowId === rowId) {
+                  setShowSuggestions(false);
+                  setActiveSuggestionRowId(null);
+                }
+              }, 150);
+            }}
+            onKeyDown={(e) => {
+              // Prevent DataGrid from capturing space key
+              if (e.key === " " && type !== "number") {
+                e.stopPropagation();
+              }
+
+              if (isCodeField && showSuggestions && suggestions.length > 0) {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedSuggestionIndex((prevIndex) =>
+                    prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0
+                  );
+                  return;
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedSuggestionIndex((prevIndex) =>
+                    prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1
+                  );
+                  return;
+                } else if (e.key === "Enter" && selectedSuggestionIndex >= 0) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  selectCodeSuggestion(
+                    activeSuggestionRowId,
+                    suggestions[selectedSuggestionIndex]
+                  );
+                  return;
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowSuggestions(false);
+                  setActiveSuggestionRowId(null);
+                  setSelectedSuggestionIndex(-1);
+                  return;
+                }
+              }
+
+              if (
+                ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+                  e.key
+                )
+              ) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const direction = {
+                  ArrowUp: "up",
+                  ArrowDown: "down",
+                  ArrowLeft: "left",
+                  ArrowRight: "right",
+                }[e.key];
+
+                navigateWithArrowKeys(rowId, field, direction);
+                return;
+              }
+
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.stopPropagation();
+                navigateToNextCell(rowId, field);
+              }
+            }}
+            className={`w-full h-full bg-transparent ${
+              !isCodeField ? "text-right" : ""
+            } ${isCalculatedField ? "bg-blue-50 font-medium" : ""} ${
+              isVatDisabled
+                ? "bg-gray-100 cursor-not-allowed text-gray-500"
+                : ""
+            }`}
+            autoComplete="off"
+          />
+        </div>
+      );
+    },
+    [
+      items,
+      activeSuggestionRowId,
+      showSuggestions,
+      suggestions,
+      selectedSuggestionIndex,
+      updateItemWithFlagReset,
+      updateItemWithTotalRecalculation,
+      handleCellFocus,
+      handleCellBlur,
+      debouncedFetchSuggestions,
+      navigateToNextCell,
+      navigateWithArrowKeys,
+      selectCodeSuggestion,
+      setSelectedSuggestionIndex,
+      setShowSuggestions,
+      setActiveSuggestionRowId,
+      onItemsChange,
+    ]
+  );
+
+  // MODIFIED: renderSelectCell now handles lazy loading for unit field
+  const renderSelectCell = useCallback(
+    (params, field, options) => {
+      const item = items.find((item) => item.id === params.row.id);
+      const rowId = params.row.id;
+      const isUnitField = field === "unit";
+
+      // For unit field, ensure current value is always available
+      let validOptions = options || [];
+
+      // If it's a unit field and we have a value but no options yet, create a temporary option
+      if (isUnitField && params.value && validOptions.length === 0) {
+        validOptions = [{ value: params.value, label: params.value }];
+      }
+
+      // Check if current value exists in options
+      const isValidValue = validOptions.some(
+        (opt) => opt.value === params.value
+      );
+
+      // For unit field, always use the params.value (even if not in options yet)
+      // For other fields, only use if valid
+      const safeValue = isUnitField
+        ? params.value || ""
+        : isValidValue
+        ? params.value
+        : "";
+
+      return (
+        <div data-row-id={rowId} data-field={field}>
+          <FormControl size="small" fullWidth variant="standard">
+            <Select
+              value={safeValue}
+              onChange={(e) => {
+                e.stopPropagation();
+                updateItem(params.row.id, field, e.target.value);
+              }}
+              onFocus={(e) => {
+                e.stopPropagation();
+                handleCellFocus(item);
+                setFocusedCell({ rowId, field });
+              }}
+              onBlur={(e) => {
+                e.stopPropagation();
+                handleCellBlur();
+              }}
+              onOpen={async (e) => {
+                // MODIFIED: Fetch units when dropdown opens
+                if (
+                  isUnitField &&
+                  item.code &&
+                  !unitsFetchedForRows.has(rowId)
+                ) {
+                  await fetchUnitOptions(item.code, rowId, params.value);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (
+                  ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+                    e.key
+                  ) &&
+                  !e.altKey
+                ) {
+                  const isDropdownOpen = document.querySelector(
+                    ".MuiMenu-root, .MuiPopover-root"
+                  );
+                  if (!isDropdownOpen) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const direction = {
+                      ArrowUp: "up",
+                      ArrowDown: "down",
+                      ArrowLeft: "left",
+                      ArrowRight: "right",
+                    }[e.key];
+
+                    navigateWithArrowKeys(rowId, field, direction);
+                    return;
+                  }
+                }
+
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  navigateToNextCell(rowId, field);
+                }
+              }}
+              disableUnderline
+              sx={{
+                "& .MuiSelect-select": {
+                  padding: "4px 8px",
+                  fontSize: "0.875rem",
+                },
+              }}
+            >
+              {validOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+
+              {!isValidValue && params.value && !isUnitField && (
+                <MenuItem value={params.value}>{params.value}</MenuItem>
+              )}
+            </Select>
+          </FormControl>
+        </div>
+      );
+    },
+    [
+      items,
+      updateItem,
+      handleCellFocus,
+      handleCellBlur,
+      navigateToNextCell,
+      navigateWithArrowKeys,
+      fetchUnitOptions,
+      unitsFetchedForRows,
+    ]
+  );
+
+  const renderVatToggle = useCallback(
+    (params, field) => {
+      const rowId = params.row.id;
+      const isChecked = params.value !== false; // Default to true
+
+      return (
+        <div
+          data-row-id={rowId}
+          data-field={field}
+          className="flex items-center justify-center h-full"
+        >
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              updateItem(params.row.id, field, !isChecked);
+            }}
+            onFocus={(e) => {
+              e.stopPropagation();
+              setFocusedCell({ rowId, field });
+              setFocusedRowId(rowId);
+            }}
+            onKeyDown={(e) => {
+              if (
+                ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+                  e.key
+                )
+              ) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const direction = {
+                  ArrowUp: "up",
+                  ArrowDown: "down",
+                  ArrowLeft: "left",
+                  ArrowRight: "right",
+                }[e.key];
+
+                navigateWithArrowKeys(rowId, field, direction);
+                return;
+              }
+
+              if (e.key === "Enter") {
+                e.preventDefault();
+                navigateToNextCell(rowId, field);
+              }
+            }}
+            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+              isChecked ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-700"
+            }`}
+          >
+            {isChecked ? "5%" : "0%"}
+          </button>
+        </div>
+      );
+    },
+    [updateItem, navigateToNextCell, navigateWithArrowKeys]
+  );
+
+  const columns = useMemo(() => {
+    const baseColumns = columnManagerColumns.map((column) => {
+      const field = column.field;
+
+      if (field === "location") {
+        return getBaseColumn(
+          field,
+          { [field]: column.width },
+          { renderEditableCell, renderSelectCell, renderVatToggle },
+          locationOptions
+        );
+      } else if (field === "unit") {
+        return getBaseColumn(
+          field,
+          { [field]: column.width },
+          {
+            renderEditableCell,
+            renderSelectCell: (params, field) =>
+              renderSelectCell(
+                params,
+                field,
+                rowUnitOptions[params.row.id] || []
+              ),
+            renderVatToggle,
+          }
+        );
+      } else if (field === "salesperson") {
+        return getBaseColumn(
+          field,
+          { [field]: column.width },
+          {
+            renderEditableCell,
+            renderSelectCell: (params, field) =>
+              renderSelectCell(params, field, salesmanOptions || []),
+            renderVatToggle,
+          }
+        );
+      } else {
+        return getBaseColumn(
+          field,
+          { [field]: column.width },
+          { renderEditableCell, renderSelectCell, renderVatToggle }
+        );
+      }
+    });
+
+    return baseColumns;
+  }, [
+    columnManagerColumns,
+    renderEditableCell,
+    renderSelectCell,
+    renderVatToggle,
+    locationOptions,
+    rowUnitOptions,
+    getBaseColumn,
+    salesmanOptions,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      clearHoverTimeout();
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+      currentRequestRef.current = null;
+    };
+  }, [clearHoverTimeout]);
+
+  const totalOtherCost = useMemo(() => {
+    if (!otherCosts || otherCosts.length === 0) return "0";
+    const total = otherCosts
+      .filter(
+        (oc) =>
+          oc.drAcc &&
+          oc.crAcc &&
+          oc.drAcc.toString().trim() !== "" &&
+          oc.crAcc.toString().trim() !== ""
+      )
+      .reduce((s, oc) => s + (Number(oc.amount) || 0), 0);
+
+    return Number.isInteger(total) ? String(total) : total.toFixed(2);
+  }, [otherCosts]);
+
+  return (
+    <div
+      ref={tableRef}
+      className="lg:w-[calc(100vw-7vw)] w-dvw overflow-x-auto lg:px-10"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "F2" && focusedRowId !== null) {
+          e.preventDefault();
+          openProductModal(focusedRowId);
+        }
+      }}
+    >
+      <div className="bg-gray-50 shadow w-full h-full overflow-x-auto rounded-lg border ">
+        <div className="max-h-[500px] overflow-y-auto overflow-x-auto ">
+          <DataGrid
+            rows={calculatedItems}
+            columns={columns}
+            checkboxSelection
+            onRowSelectionModelChange={(newSelection) => {
+              setSelectedRowIds(newSelection);
+            }}
+            rowSelectionModel={selectedRowIds}
+            onColumnResize={handleColumnResize}
+            columnVisibilityModel={columnVisibilityModel}
+            onColumnVisibilityModelChange={handleVisibilityChange}
+            hideFooter
+            disableRowSelectionOnClick
+            disableSelectionOnClick
+            autoHeight
+            rowHeight={40}
+            headerHeight={38}
+            disableColumnMenu
+            disableVirtualization={false}
+            disableExtendRowFullWidth={true}
+            componentsProps={{
+              row: {
+                onKeyDown: (e) => {
+                  if (
+                    [
+                      "ArrowUp",
+                      "ArrowDown",
+                      "ArrowLeft",
+                      "ArrowRight",
+                    ].includes(e.key)
+                  ) {
+                    e.stopPropagation();
+                  }
+                },
+              },
+            }}
+            onRowClick={(params) => {
+              setFocusedRowId(params.row.id);
+            }}
+            onCellClick={(params) => {
+              setFocusedRowId(params.row.id);
+            }}
+            sx={{
+              border: "none",
+              fontFamily: "inherit",
+              position: "relative",
+              fontSize: "0.875rem",
+              "& .MuiDataGrid-cell": {
+                borderColor: "#e5e7eb",
+                padding: "6px 12px",
+                "&:focus, &:focus-within": {
+                  outline: "none",
+                },
+              },
+              "& .MuiDataGrid-columnHeaders": {
+                backgroundColor: "#f9fafb",
+                borderBottom: "1px solid #d1d5db",
+              },
+              "& .MuiDataGrid-columnHeader": {
+                fontWeight: 600,
+                color: "#374151",
+                backgroundColor: "#e5e7eb",
+                borderRight: "1px solid #e5e7eb",
+                "&:last-of-type": {
+                  borderRight: "none",
+                },
+              },
+              "& .MuiDataGrid-columnSeparator": {
+                color: "#d1d5db",
+                visibility: "visible",
+              },
+              "& .MuiDataGrid-row:hover": {
+                backgroundColor: "#f3f4f6",
+              },
+              "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
+                {
+                  outline: "2px solid #3b82f6",
+                  outlineOffset: "-1px",
+                },
+              "& .MuiDataGrid-row.Mui-selected": {
+                backgroundColor: "inherit",
+              },
+              "& .MuiDataGrid-row:nth-of-type(even)": {
+                backgroundColor: "#fafafa",
+              },
+            }}
+          />
+        </div>
+        {showSuggestions && activeSuggestionRowId && (
+          <InvoiceSuggestionList
+            suggestions={suggestions}
+            selectCodeSuggestion={selectCodeSuggestion}
+            selectedSuggestionIndex={selectedSuggestionIndex}
+            setSelectedSuggestionIndex={setSelectedSuggestionIndex}
+            activeSuggestionRowId={activeSuggestionRowId}
+            showSuggestions={showSuggestions}
+            loading={loading}
+          />
+        )}
+
+        <div className="p-2 border-t bg-gray-50 text-right rounded-b flex items-center justify-between ">
+          <div className="flex items-center justify-start gap-2">
+            {selectedRowIds?.length > 0 && (
+              <button
+                onClick={deleteSelectedItems}
+                disabled={selectedRowIds?.length === 0}
+                className={`inline-flex items-center px-2 py-2 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                  selectedRowIds?.length > 0
+                    ? "bg-red-500 hover:bg-red-600"
+                    : "bg-red-300"
+                }`}
+              >
+                <Trash className="w-4 h-4 mr-2 lg:flex hidden" />
+                Delete
+              </button>
+            )}
+
+            {selectedRowIds?.length === 1 && (
+              <button
+                onClick={insertRowAbove}
+                className="inline-flex items-center px-2 py-2 bg-indigo-500 text-white rounded-lg text-sm hover:bg-indigo-600"
+              >
+                <VscInsert className="w-4 h-4 mr-2 lg:flex hidden" />
+                Insert Row
+              </button>
+            )}
+            {showOtherCostButton && (
+              <button
+                onClick={onShowOtherCost}
+                className="inline-flex items-center px-2 py-2 bg-amber-500 text-white rounded-lg text-sm hover:bg-amber-600"
+              >
+                {isOtherCostVisible ? (
+                  <>
+                    <EyeOff className="w-4 h-4 mr-2 lg:flex hidden" />
+                    Hide Other Cost{" "}
+                    <span className="ml-2">({totalOtherCost})</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-4 h-4 mr-2 lg:flex hidden" />
+                    Show Other Cost{" "}
+                    <span className="ml-2">({totalOtherCost})</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center lg:gap-2 gap-1">
+            <button
+              onClick={openProductModal}
+              className="lg:hidden inline-flex items-center px-2 py-2 bg-emerald-600 text-white rounded-lg text-sm hover:bg-emerald-700"
+            >
+              Stocks
+            </button>
+            <button
+              onClick={() => setShowColumnManager(true)}
+              className="inline-flex items-center px-2 py-2 bg-gray-600 text-white rounded-lg text-sm hover:bg-gray-700"
+            >
+              <Settings className="w-4 h-4 mr-2 lg:flex hidden" />
+              Columns
+            </button>
+            <button
+              onClick={addItem}
+              className="inline-flex items-center px-2 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+            >
+              <Plus className="w-4 h-4 mr-2 lg:flex hidden" />
+              Add Row
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ColumnManagingModal
+        showColumnManager={showColumnManager}
+        setShowColumnManager={setShowColumnManager}
+        columnVisibilityModel={columnVisibilityModel}
+        columnsOrder={columnsOrder}
+        handleDragEnd={handleDragEnd}
+        handleDragStart={handleDragStart}
+        handleDragOver={handleDragOver}
+        handleDragLeave={handleDragLeave}
+        handleDrop={handleDrop}
+        isDragging={isDragging}
+        dragOverIndex={dragOverIndex}
+        draggedColumn={draggedColumn}
+        toggleColumnVisibility={toggleColumnVisibility}
+        resetColumnOrder={resetColumnOrder}
+        getColumnDisplayName={getColumnDisplayName}
+        moveColumn={moveColumn}
+      />
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={"Products List"}
+        size="xxl"
+        header={true}
+      >
+        <div className="product-modal-container">
+          <ProductListing
+            modalSuggestions={modalSuggestions}
+            handleProductSelect={(product) => {
+              if (focusedRowId) {
+                selectCodeSuggestion(focusedRowId, product);
+                setIsModalOpen(false);
+              }
+            }}
+            onSearchQueryChange={handleModalSearchQueryChange}
+            loading={loading}
+            setSearchBy={setSearchBy}
+            searchBy={searchBy}
+          />
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default GenericInvoiceTable;

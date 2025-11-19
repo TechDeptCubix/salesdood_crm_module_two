@@ -5,6 +5,8 @@ import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const VoucherView = () => {
   const [receipts, setReceipts] = useState([]);
   const [filteredReceipts, setFilteredReceipts] = useState([]);
@@ -35,7 +37,7 @@ const VoucherView = () => {
       // const limit = receiptsPerPage;
       const limit = 50; // same as your page size
       // const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${companyCode}/JOURNAL/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
-      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/DOODDEMO/JOURNAL/JV/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/JOURNAL/JV/-/-/-/-/${currentDepartment}/${page}/${limit}`;
 
       const response = await axios.get(apiUrl);
       setReceipts(response.data);
@@ -107,7 +109,7 @@ const VoucherView = () => {
 
     try {
       // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMReportGenerator/${companyCode}/VOUCHER/${jvNo}/${currentDepartment}/-/${jvType}/-/-/-`;
-      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMReportGenerator/DOODDEMO/VOUCHER/${jvNo}/${currentDepartment}/-/${jvType}/-/-/-`;
+      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/VOUCHER/${jvNo}/${currentDepartment}/-/${jvType}/-/-/-`;
 
       const response = await axios.get(apiURL);
       const data = response.data;
@@ -171,7 +173,7 @@ const VoucherView = () => {
                     DESCRIPTION
                   </th>
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
-                    JVTYPE
+                    JV TYPE
                   </th>
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
                     {/* PV NO */}
@@ -211,7 +213,8 @@ const VoucherView = () => {
                         {rec.V_NO.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {dayjs(rec["RV DATE"]).format("DD/MM/YYYY")}
+                        {/* {dayjs(rec["RV DATE"]).format("DD/MM/YYYY")} */}
+                        {dayjs(rec.V_DATE).format("DD/MM/YYYY")}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {rec.MODE === "R" ? "Recurring" : "Non recurring"}
@@ -224,7 +227,7 @@ const VoucherView = () => {
                         <div className="flex justify-end items-right gap-2">
                           <button
                             onClick={() =>
-                              onEdit(rec["PV NO"]?.trim(), rec.JVTYPE)
+                              onEdit(rec.V_NO.trim(), rec.JVTYPE)
                             }
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >

@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import FloatingItemInformation from "./FloatingItemInformation";
-import InvoiceTable from "./InvoiceTable";
 import SectionTab1 from "./SectionTab1";
 import SectionTab2 from "./SectionTab2";
 import SectionTab3 from "./SectionTab3";
@@ -20,7 +19,7 @@ import TimelineTab from "./TimelineTab";
 import { HelpOutline } from "@mui/icons-material";
 import { stockData } from "./data";
 import useApi from "../../hooks/useApi";
-import Modal from "./CommonModal";
+import Modal from "../common/CommonModal";
 import MasterModal from "./MasterModal";
 import { getTodayDate } from "../../utils/constants";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -30,8 +29,10 @@ import {
   fetchDocumentNumber,
   getDocumentConfig,
   MODIFICATION_TYPES,
-} from "./DocumentConfig";
+} from "../config/DocumentConfig";
 import ModificationCommentModal from "./ModificationCommentModal";
+import SalesInvoiceTable from "./SalesInvoiceTable";
+import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 
 const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const location = useLocation();
@@ -52,6 +53,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [mode, setMode] = useState(modeFromState);
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [transferInvNo, setTransferInvNo] = useState("");
+  const [focusedProductCode, setFocusedProductCode] = useState(null);
 
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
@@ -60,6 +62,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+  // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const [todayDate, setTodayDate] = useState(getTodayDate);
 
@@ -702,169 +709,66 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const getVatPercent = (documentData) =>
     documentData.vatStatus === "VAT Applied" ? 5 : 0;
 
-  // Line wise calculation
-  const calculateRowValues = (item, documentData) => {
-    const qty = Number(item.qty) || 0;
-    const unitPrice = Number(item.unitPrice) || 0;
-    const discountPercent = Number(item["Discount%"]) || 0;
-    const discountAmount = Number(item.DiscountAmount) || 0;
-    const vatPercent = getVatPercent(documentData);
-
-    const hasManualTotal = item._manualTotalEdit;
-
-    if (hasManualTotal && item.total !== undefined) {
-      const total = Number(item.total);
-      const amount = total / (1 + vatPercent / 100);
-      const vatAmount = total - amount;
-      const newUnitPrice = qty > 0 ? amount / qty : 0;
-
-      return {
-        ...item,
-        amount: amount.toFixed(2),
-        vatAmount: vatAmount.toFixed(2),
-        unitPrice: newUnitPrice.toFixed(2),
-        uPriceVInc: (newUnitPrice + (newUnitPrice * vatPercent) / 100).toFixed(
-          2
-        ),
-        vatPercent,
-        _manualTotalEdit: true,
-        _manualAmountEdit: false,
-      };
-    } else {
-      const exclusiveAmount = qty * unitPrice;
-      const percentageDiscountAmount =
-        (exclusiveAmount * discountPercent) / 100;
-      const totalDiscount = percentageDiscountAmount + discountAmount;
-      const amount = exclusiveAmount - totalDiscount;
-      const vatAmount = (amount * vatPercent) / 100;
-      const total = amount + vatAmount;
-      const uPriceVInc = unitPrice + (unitPrice * vatPercent) / 100;
-
-      return {
-        ...item,
-        amount: amount.toFixed(2),
-        vatAmount: vatAmount.toFixed(2),
-        total: total.toFixed(2),
-        uPriceVInc: uPriceVInc.toFixed(2),
-        vatPercent,
-        DiscountAmount: discountAmount.toFixed(2),
-        "Discount%": discountPercent.toFixed(2),
-      };
-    }
-  };
-
-  // Overall calculation
-  // Overall calculation with distributed discount
   const calculateTotals = () => {
-    const vatPercent = getVatPercent(documentData);
     const round = (val) => Math.round(Number(val) * 100) / 100;
 
-    // Step 1: Calculate line amounts before global discount
-    const processedItems = items.map((item) => {
-      const qty = Number(item.qty) || 0;
-      const unitPrice = Number(item.unitPrice) || 0;
-      const lineDiscountPercent = Number(item["Discount%"]) || 0;
-      const lineDiscountAmount = Number(item.DiscountAmount) || 0;
-
-      // Calculate gross amount for this line
-      const grossAmount = qty * unitPrice;
-
-      // Apply line-level discounts
-      const percentageDiscount = (grossAmount * lineDiscountPercent) / 100;
-      const lineAmount = grossAmount - percentageDiscount - lineDiscountAmount;
-
-      return {
-        ...item,
-        displayAmount: lineAmount, // This is what shows in the table
-        grossAmount: grossAmount,
-        lineDiscountTotal: percentageDiscount + lineDiscountAmount,
-      };
-    });
-
-    // Step 2: Calculate total before global discount
-    const totalTaxableBeforeDiscount = round(
-      processedItems.reduce((sum, item) => sum + item.displayAmount, 0)
+    // Step 1: Calculate row values first (this was missing!)
+    const processedItems = items.map((item) =>
+      calculateRowValues(item, documentData, { items, otherCosts: [] })
     );
 
-    // Step 3: Apply global discount
+    // Step 2: Sum up the amounts from all rows (before global discount/roundoff)
+    const rowTaxableSum = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    );
+
+    const rowVatSum = round(
+      processedItems.reduce(
+        (sum, item) => sum + (Number(item.vatAmount) || 0),
+        0
+      )
+    );
+
+    const grossAmount = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+    );
+
+    // Step 3: Apply global discount and round-off
     const globalDiscount = Number(discountAmount) || 0;
     const roundOffValue = Number(roundOff) || 0;
 
-    // Step 4: Distribute global discount proportionally
-    const itemsWithDistributedDiscount = processedItems.map((item) => {
-      // Calculate proportion of this line
-      const proportion =
-        totalTaxableBeforeDiscount > 0
-          ? item.displayAmount / totalTaxableBeforeDiscount
-          : 0;
+    // Apply discount and roundoff to taxable amount
+    const taxableAmount = round(rowTaxableSum - globalDiscount - roundOffValue);
 
-      // Distribute global discount
-      const distributedGlobalDiscount = globalDiscount * proportion;
-
-      // Calculate actual amount after distributed discount
-      const actualAmount = item.displayAmount - distributedGlobalDiscount;
-
-      // Calculate VAT on the actual (discounted) amount
-      const vatAmount = (actualAmount * vatPercent) / 100;
-
-      // Calculate line total
-      const lineTotal = actualAmount + vatAmount;
-
-      return {
-        ...item,
-        amount: actualAmount, // Actual amount after distributed discount
-        vatAmount: vatAmount,
-        total: lineTotal,
-        _distributedDiscount: distributedGlobalDiscount, // For internal tracking
-      };
-    });
-
-    // Step 5: Calculate overall totals
-    const taxableAfterDiscount = round(
-      totalTaxableBeforeDiscount - globalDiscount - roundOffValue
-    );
-
+    // Calculate VAT (manual or auto)
     const totalVat =
       !autoVatIsOn && vatAmountManual !== null
         ? round(vatAmountManual)
-        : round(
-            itemsWithDistributedDiscount.reduce(
-              (sum, item) => sum + item.vatAmount,
-              0
-            )
-          );
+        : rowVatSum;
 
-    const grossAmount = round(
-      itemsWithDistributedDiscount.reduce((sum, item) => sum + item.total, 0)
-    );
+    // Total = Taxable + VAT
+    const totalAmount = round(taxableAmount + totalVat);
 
-    const totalAmount = taxableAfterDiscount + totalVat;
-
-    // Step 6: Apply advance if configured
+    // Step 4: Apply advance if configured
     const advance =
       advancePercentage !== "" &&
       !isNaN(advancePercentage) &&
       config.features.showAdvance
-        ? (totalAmount * Number(advancePercentage)) / 100
+        ? round((totalAmount * Number(advancePercentage)) / 100)
         : 0;
 
-    const netAmount = totalAmount - advance;
+    const netAmount = round(totalAmount - advance);
     const currencyRate = Number(documentData.currencyRate) || 1;
-    const bcAmt = netAmount * currencyRate;
+    const bcAmt = round(netAmount * currencyRate);
 
     return {
-      taxableAmount: taxableAfterDiscount.toFixed(2),
+      taxableAmount: taxableAmount.toFixed(2),
       vatAmount: totalVat.toFixed(2),
       grossAmount: grossAmount.toFixed(2),
       totalAmount: totalAmount.toFixed(2),
       netAmount: netAmount.toFixed(2),
       advanceAmount: advance.toFixed(2),
       bcAmt: bcAmt.toFixed(2),
-      _splitDiscountData: {
-        allItemsWithAmount: itemsWithDistributedDiscount,
-        discountToSplit: globalDiscount,
-        totalTaxableBeforeDiscount: totalTaxableBeforeDiscount,
-      },
     };
   };
 
@@ -1540,7 +1444,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         </div>
 
         <div className="mt-5 overflow-x-auto max-w-full">
-          <InvoiceTable
+          <SalesInvoiceTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
@@ -1551,12 +1455,15 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             invoiceData={documentData}
             getVatPercent={getVatPercent}
             initialRowUnitOptions={initialRowUnitOptions}
-            documentType={documentType}
+            setFocusedProductCode={setFocusedProductCode}
           />
           <FloatingItemInformation
-            itemInfo={itemInfo}
             showSidebar={showSidebar}
             currentLocation={currentLocation}
+            companyCode={COMPANY_CODE}
+            API_BASE_URL={BASE_URL}
+            productCode={focusedProductCode}
+            department={DEPARTMENT}
           />
         </div>
 
@@ -1610,6 +1517,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               setCommissionAccounts={setCommissionAccounts}
               config={config}
               setIsModificationModalOpen={setIsModificationModalOpen}
+              showAdwance={config.features.showAdvance}
             />
           </div>
         </div>

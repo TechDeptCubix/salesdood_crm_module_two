@@ -10,6 +10,7 @@ import "../css/User.css"
 import { Autocomplete, TextField } from '@mui/material';
 import ic_clone from "../img/ic_clone.png"
 import { data } from 'react-router-dom';
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function CloneUser(props) {
 
@@ -35,7 +36,7 @@ function CloneUser(props) {
 
 
 
-        getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/-/-`)
+        getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`)
 
 
 

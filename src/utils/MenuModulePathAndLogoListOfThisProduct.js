@@ -70,7 +70,16 @@ const menu_list = [
         url_path: '/quoteLead',
         image:view_sales_order_list
     },
-    
+    {
+        menu_id: "Sales_Analysis_Report",
+        url_path: '/sales_analysis_report',
+        image:view_sales_order_list
+    },
+    {
+        menu_id: "Invoice_Profit_Analysis",
+        url_path: '/invoice_profit_analysis_report',
+        image:view_sales_order_list
+    },
 
     {
         menu_id: "Create_New_Lead_Quotation",
@@ -93,6 +102,8 @@ const menu_list = [
         url_path: '/workOrderListViewFull',
         image:view_sales_order_list
     },
+
+    
 
     
     
@@ -140,7 +151,22 @@ const menu_list = [
         url_path: '/quotationList',
         image:view_sales_order_list
     },
-
+  
+    {
+        menu_id: "Create_Purchase_Invoice",
+        url_path: '/purchase_invoice',
+        image:view_sales_order_list
+    },
+    {
+        menu_id: "View_Purchase_Invoice_List",
+        url_path: '/purchaseInvoiceList',
+        image:view_sales_order_list
+    },
+    {
+        menu_id: "Stock_List",
+        url_path: '/stock-list',
+        image:view_sales_order_list
+    },
 
     
 
@@ -226,6 +252,32 @@ const menu_list = [
         url_path: '/sales_return',
         image:view_sales_order_list
     },
+
+    {
+        menu_id: "Voucher_Analysis_Report",
+        url_path: '/voucherAnalysis',
+        image:view_sales_order_list
+    },
+
+    {
+        menu_id: "Petty_Cash_Voucher",
+        url_path: '/pettyCash',
+        image:view_sales_order_list
+    },
+
+    {
+        menu_id: "Petty_Cash_Voucher_List",
+        url_path: '/pettyCashView',
+        image:view_sales_order_list
+    },
+
+    {
+        menu_id: "Item_Creation",
+        url_path: '/itemCreation',
+        image:view_sales_order_list
+    },
+
+    
 
     
 

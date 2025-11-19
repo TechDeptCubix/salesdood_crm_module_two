@@ -137,7 +137,7 @@ function ProfitLossGroup(props) {
                                             {/* NODE SUBTOTAL */}
                                             {expandedNodes[node] && (
                                                 <tr className="bg-gray-200 font-semibold border-t">
-                                                    <td colSpan="2" className="px-4 py-2 italic">
+                                                    <td colSpan="1" className="px-4 py-2 italic">
                                                         Node Total:
                                                     </td>
                                                     <td className="px-4 py-2 text-right text-indigo-700">
@@ -157,7 +157,7 @@ function ProfitLossGroup(props) {
 
                                 {/* GRAND TOTAL */}
                                 <tr className="bg-gray-300 font-bold border-t-2">
-                                    <td colSpan="2" className="px-4 py-2">
+                                    <td colSpan="1" className="px-4 py-2">
                                         Grand Total:
                                     </td>
                                     <td className="px-4 py-2 text-right text-red-700">{grandTotal.DEBIT.toFixed(2)}</td>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import useApi from "../utils/useApi";
 import GLSettingsTabPopup from "./GLSettingsTabPopup";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function GLCategory() {
 
@@ -21,7 +22,7 @@ function GLCategory() {
 
     useEffect(() => {
 
-        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/GLCATEGORY/-/-/MAIN/-`)
+        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/GLCATEGORY/-/-/MAIN/-`)
 
         const handleKeyDown = (e) => {
             console.log("e -->>+++", e, currentEditingAccountGL, typedAccountNumber)

@@ -129,7 +129,7 @@ const Voucher3 = () => {
 
   const fetchVoucherNo = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/${selectedVoucherType}/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${selectedVoucherType}/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -141,7 +141,7 @@ const Voucher3 = () => {
 
   const fetchVoucherTypeList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -156,7 +156,7 @@ const Voucher3 = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);

@@ -1,4 +1,4 @@
-import { Edit3, Printer, Save } from "lucide-react";
+import { Edit3, Loader, Printer, Save } from "lucide-react";
 import React, { useState } from "react";
 import RecieptDetails from "./RecieptDetails";
 
@@ -30,6 +30,8 @@ const SummaryTotalCard = ({
   DEPARTMENT,
   config,
   setIsModificationModalOpen,
+  showAdwance,
+  isSaving,
 }) => {
   return (
     <>
@@ -75,7 +77,6 @@ const SummaryTotalCard = ({
                 />
               </div>
             </div>
-
             <div className="grid grid-cols-2 items-center gap-2">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -174,65 +175,72 @@ const SummaryTotalCard = ({
                   />
                 </div>
               </div>
-            </div>
-            <hr className="border-gray-200" />
-            <div className="flex items-end gap-4">
-              {/* Toggle Section */}
-              <div className="min-w-[140px] p-2 border border-gray-200 rounded-md text-center bg-gray-50">
-                <span className="block text-xs text-gray-600">Advance Is</span>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <span
-                    className={`text-sm font-medium ${
-                      adwanceIsOn ? "text-green-600" : "text-gray-500"
-                    }`}
-                  >
-                    {adwanceIsOn ? "ON" : "OFF"}
-                  </span>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={adwanceIsOn}
-                      onChange={(e) => setAdwanceIsOn(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                  </label>
-                </div>
-              </div>
+            </div>{" "}
+            {showAdwance && (
+              <>
+                <hr className="border-gray-200" />
 
-              {/* Fields Section */}
-              {adwanceIsOn && (
-                <div className="flex gap-2 flex-1">
-                  <div className="flex-1">
-                    <label className="block text-xs text-gray-600 mb-1">
-                      Adv %
-                    </label>
-                    <input
-                      type="number"
-                      name="advPercentage"
-                      value={advancePercentage}
-                      onChange={(e) => setAdvancePercentage(e.target.value)}
-                      placeholder="0%"
-                      min={0}
-                      max={100}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
+                <div className="flex items-end gap-4">
+                  {/* Toggle Section */}
+                  <div className="min-w-[140px] p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+                    <span className="block text-xs text-gray-600">
+                      Advance Is
+                    </span>
+                    <div className="flex items-center justify-center gap-2 mt-1">
+                      <span
+                        className={`text-sm font-medium ${
+                          adwanceIsOn ? "text-green-600" : "text-gray-500"
+                        }`}
+                      >
+                        {adwanceIsOn ? "ON" : "OFF"}
+                      </span>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={adwanceIsOn}
+                          onChange={(e) => setAdwanceIsOn(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <label className="block text-xs text-gray-600 mb-1">
-                      Advance
-                    </label>
-                    <input
-                      type="text"
-                      name="advance"
-                      value={advanceAmount}
-                      readOnly
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+
+                  {/* Fields Section */}
+                  {adwanceIsOn && (
+                    <div className="flex gap-2 flex-1">
+                      <div className="flex-1">
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Adv %
+                        </label>
+                        <input
+                          type="number"
+                          name="advPercentage"
+                          value={advancePercentage}
+                          onChange={(e) => setAdvancePercentage(e.target.value)}
+                          placeholder="0%"
+                          min={0}
+                          max={100}
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Advance
+                        </label>
+                        <input
+                          type="text"
+                          name="advance"
+                          value={advanceAmount}
+                          readOnly
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -285,12 +293,21 @@ const SummaryTotalCard = ({
                   handleSave();
                 }
               }}
-              disabled={mode === "view"}
+              disabled={mode === "view" || isSaving}
               title={mode === "view" ? "Disabled in view mode" : ""}
               className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white text-sm font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="w-4 h-4" />
-              {mode === "edit" ? "Update" : "Save"}
+              {isSaving ? (
+                <>
+                  <Loader className="w-4 h-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  {mode === "edit" ? "Update" : "Save"}
+                </>
+              )}
             </button>
           </div>
         </>

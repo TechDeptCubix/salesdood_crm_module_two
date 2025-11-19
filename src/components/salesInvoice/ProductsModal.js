@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Search,
   Package,
@@ -35,8 +35,9 @@ const ProductListing = ({
   const [activeComponent, setActiveComponent] = useState(null);
   const [selectedRowIds, setSelectedRowIds] = useState([]);
   const [rows, setRows] = useState([]);
+  const [currentRowIndex, setCurrentRowIndex] = useState(0);
+  const dataGridRef = useRef(null);
 
-  // Get API configuration
   const COMPANY_CODE = localStorage.getItem("companyCode");
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -55,7 +56,7 @@ const ProductListing = ({
     Brand: 13,
   };
 
-  // Initialize column management hook
+  const columnManagerData = useMemo(() => modalSuggestions, [modalSuggestions]);
   const {
     tableRef,
     columnVisibilityModel,
@@ -78,7 +79,7 @@ const ProductListing = ({
     toggleColumnVisibility,
     getColumnDisplayName,
   } = useColumnManager({
-    data: modalSuggestions,
+    data: columnManagerData,
     screenCode: "PRODUCT_LISTING",
     baseUrl: BASE_URL,
     companyCode: COMPANY_CODE,
@@ -87,21 +88,29 @@ const ProductListing = ({
     request,
   });
 
-  useEffect(() => {
-    // Generate rows with proper IDs
+  const processedRows = useMemo(() => {
     if (modalSuggestions && modalSuggestions.length > 0) {
-      const processedRows = modalSuggestions.map((item, index) => ({
+      return modalSuggestions.map((item, index) => ({
         id: item.Code || index + 1,
         ...item,
       }));
-      setRows(processedRows);
-      console.log("Processed rows", processedRows[0]);
-    } else {
-      setRows([]);
+    }
+    return [];
+  }, [modalSuggestions]);
+
+  useEffect(() => {
+    setRows(processedRows);
+    if (processedRows.length === 0) {
       setSelectedProduct(null);
       setSelectedRowIds([]);
+      setCurrentRowIndex(0);
+    } else if (processedRows.length > 0) {
+      // Auto-select first row when data loads
+      setCurrentRowIndex(0);
+      setSelectedProduct(processedRows[0]);
+      setSelectedRowIds([processedRows[0].id]);
     }
-  }, [modalSuggestions]);
+  }, [processedRows]);
 
   const modeMap = {
     AllTransactions: "All_Transactions",
@@ -119,18 +128,44 @@ const ProductListing = ({
   };
 
   useEffect(() => {
-    if (searchTerm.length === 0) return;
     const delayDebounce = setTimeout(() => {
       if (onSearchQueryChange) {
-        onSearchQueryChange(searchTerm.trim());
+        const queryToSend = searchTerm.trim() === "" ? "-" : searchTerm.trim();
+        onSearchQueryChange(queryToSend);
       }
     }, 400);
 
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
 
+  // Arrow key navigation
   useEffect(() => {
     const handleKeyDown = (event) => {
+      // Handle arrow keys for row navigation
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+
+        if (rows.length === 0) return;
+
+        let newIndex = currentRowIndex;
+
+        if (event.key === "ArrowDown") {
+          newIndex = Math.min(currentRowIndex + 1, rows.length - 1);
+        } else if (event.key === "ArrowUp") {
+          newIndex = Math.max(currentRowIndex - 1, 0);
+        }
+
+        if (newIndex !== currentRowIndex) {
+          setCurrentRowIndex(newIndex);
+          const newSelectedRow = rows[newIndex];
+          setSelectedProduct(newSelectedRow);
+          setSelectedRowIds([newSelectedRow.id]);
+          setStockSidebarOpen(true);
+        }
+        return;
+      }
+
+      // Handle function keys
       if (event.key.startsWith("F") && selectedProduct) {
         event.preventDefault();
         const functionKeys = {
@@ -214,14 +249,8 @@ const ProductListing = ({
           setSidebarOpen(true);
         }
       }
-    };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedProduct]);
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
+      // Handle Enter key
       if (event.key === "Enter" && selectedProduct) {
         if (handleProductSelect) {
           handleProductSelect(selectedProduct);
@@ -231,9 +260,11 @@ const ProductListing = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedProduct, handleProductSelect]);
+  }, [selectedProduct, rows, currentRowIndex, handleProductSelect]);
 
   const handleRowClick = (params) => {
+    const clickedIndex = rows.findIndex((row) => row.id === params.row.id);
+    setCurrentRowIndex(clickedIndex);
     setSelectedProduct(params.row);
     setStockSidebarOpen(true);
   };
@@ -252,6 +283,8 @@ const ProductListing = ({
     setSelectedRowIds(newSelection);
     if (newSelection.length > 0) {
       const selectedRow = rows.find((row) => row.id === newSelection[0]);
+      const selectedIndex = rows.findIndex((row) => row.id === newSelection[0]);
+      setCurrentRowIndex(selectedIndex);
       setSelectedProduct(selectedRow || null);
     } else {
       setSelectedProduct(null);
@@ -327,7 +360,6 @@ const ProductListing = ({
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="w-full pl-10 pr-32 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     />
-                    {/* Visual separator line */}
                     <div className="absolute right-24 top-2 bottom-2 w-px bg-gray-300"></div>
                     <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
                       <select
@@ -376,6 +408,7 @@ const ProductListing = ({
           <div className="h-96" ref={tableRef}>
             <Box sx={{ height: "100%", width: "100%" }}>
               <DataGrid
+                ref={dataGridRef}
                 rows={rows}
                 columns={finalColumns}
                 loading={loading}
@@ -383,14 +416,12 @@ const ProductListing = ({
                 columnVisibilityModel={columnVisibilityModel}
                 onColumnVisibilityModelChange={handleVisibilityChange}
                 onColumnResize={handleColumnResize}
+                rowSelectionModel={selectedRowIds}
                 initialState={{
                   pagination: {
                     paginationModel: {
-                      pageSize: 25,
+                      pageSize: 100,
                     },
-                  },
-                  rowSelection: {
-                    rowSelectionModel: selectedRowIds,
                   },
                 }}
                 disableColumnMenu

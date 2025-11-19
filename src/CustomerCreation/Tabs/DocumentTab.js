@@ -3,6 +3,7 @@ import React, {
   useState,
   forwardRef,
   useEffect,
+  useRef,
 } from "react";
 import axios from "axios";
 import { FaEdit, FaUpload, FaPlus, FaSave } from "react-icons/fa";
@@ -11,10 +12,22 @@ import DocumentTabList from "./DocumentTabList";
 import { useNavigate } from "react-router-dom";
 import DocumentTabNew from "./DocumentTabNew";
 
+
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
 // const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
-const DocumentTab = forwardRef(({ accountNo }, ref) => {
+const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   console.log("accountNo in doc details:", accountNo);
-  const [docList, setDocList] = useState([]);
+  console.log("accountNoEdit in doc details:", accountNoEdit);
+  const docNewRef = useRef();
+
+    useImperativeHandle(ref, () => ({
+    saveDocuments: (autoId) => {
+      if (docNewRef.current) {
+        docNewRef.current.saveDocDetails(autoId);
+      }
+    },
+  }));
 
   const initialDocRow = {
     docID: "",
@@ -24,7 +37,8 @@ const DocumentTab = forwardRef(({ accountNo }, ref) => {
     imagepath: "",
     isEditing: true,
   };
-
+  
+  const [docList, setDocList] = useState([]);
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docDataList, setDocDataList] = useState(false);
 
@@ -32,17 +46,32 @@ const DocumentTab = forwardRef(({ accountNo }, ref) => {
   //   fetchDocTableData();
   // }, [accountNo]);
 
+  // useEffect(() => {
+  //   if (!accountNo) return;
+  //   fetchDocTableData();
+  // }, [accountNo]);
+  
   useEffect(() => {
-    if (!accountNo) return;
+    if (!accountNoEdit) return;
     fetchDocTableData();
-  }, [accountNo]);
+  }, []);
+
+  useEffect(() => {
+    if (!accountNoEdit) return;
+    fetchDocTableData();
+  }, [accountNoEdit]);
+
+
+
+  
 
   useImperativeHandle(ref, () => ({
-    saveDocDetails: () => {
-      console.log("DocumentTab.saveDocDetails called – docs:", docList);
-      // TODO: POST to your save endpoint
-    },
-  }));
+  saveDocuments: (autoId) => {
+    if (docNewRef.current) {
+      docNewRef.current.saveDocDetails(autoId); // ✅ call child method
+    }
+  },
+}));
 
   // useEffect(() => {
   //   if (accountNoEdit) {
@@ -54,7 +83,8 @@ const DocumentTab = forwardRef(({ accountNo }, ref) => {
 
   const fetchDocTableData = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/ACCDOCLIST/${accountNo}/-`;
+    
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNoEdit}/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -67,28 +97,23 @@ const DocumentTab = forwardRef(({ accountNo }, ref) => {
     }
   };
 
-  // const fetchDocTableDataEdit = async () => {
-  //   let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  //   let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/ACCDOCLIST/${accountNoEdit}/-`;
-
-  //   try {
-  //     const response = await axios.get(apiURL);
-  //     const data = response.data;
-  //     console.log("🚀 ~ fetchDocTableDataEdit ~ data:", data);
-  //     setDocDataList(data || []);
-  //     // docEditList
-  //   } catch (err) {
-  //     console.error("Error while fetchEditDocTableDataEdit", err);
-  //   }
-  // };
+  
 
   return (
-    <div className="pt-4 px-4">
-      {docDataList?.length > 0 ? (
-        // <DocumentTabList accountNo={accountNo} accountNoEdit={accountNoEdit} />
+    // <div className="">
+    //   {docDataList?.length > 0 ? (
+    //     // <DocumentTabList accountNo={accountNo} accountNoEdit={accountNoEdit} />
+    //     <DocumentTabList accountNo={accountNo} />
+    //   ) : (
+    //     <DocumentTabNew accountNo={accountNo} />
+    //   )}
+    // </div>
+
+    <div>
+      {accountNoEdit ? (
         <DocumentTabList accountNo={accountNo} />
       ) : (
-        <DocumentTabNew accountNo={accountNo} />
+        <DocumentTabNew ref={docNewRef} accountNo={accountNo} />
       )}
     </div>
   );

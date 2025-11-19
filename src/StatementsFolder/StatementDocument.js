@@ -12,6 +12,7 @@ import dayjs from "dayjs";
 
 import salesDood2 from "../utils/salesDood2.png";
 import axios from "axios";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 Font.register({
   family: "Manrope",
@@ -142,7 +143,7 @@ const StatementDocument = ({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountInfo/DOODDEMO/Single_Ac/-/${selectedAccountToAPI}`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountInfo/${COMPANY_CODE}/Single_Ac/-/${selectedAccountToAPI}`;
 
     try {
       const response = await axios.get(apiUrl);

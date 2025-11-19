@@ -4,14 +4,14 @@ import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import dayjs from "dayjs";
 import { FaPen } from "react-icons/fa";
-import ClearIcon from "@mui/icons-material/Clear";
 import { FaCalendarAlt } from "react-icons/fa";
 import { Edit3 } from "lucide-react";
 import { Sparkles } from "lucide-react";
-import { Plus } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import { Tooltip } from "@mui/material";
 import { FaEye } from "react-icons/fa";
+import { Plus } from "lucide-react";
+import ClearIcon from "@mui/icons-material/Clear";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   FileText,
@@ -40,6 +40,8 @@ import ModifyVoucher from "./ModifyVoucher";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { use } from "react";
+
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Voucher = () => {
   const [selectedVoucherType, setSelectedVoucherType] = useState("JV");
@@ -178,6 +180,19 @@ const Voucher = () => {
   const location = useLocation();
 
   const modifyVoucherDataFromView = location.state?.modifyVoucherData;
+  const [dataFromEdit, setDataFromEdit] = useState(false);
+
+    useEffect(() => {
+    fetchVoucherTypeList();
+    fetchAccountList("ALL");
+    if (accountRefs.current[0]) {
+      accountRefs.current[0].focus();
+    }
+    fetchCurrencyList();
+    if (voucherTypeRefs.current) {
+      voucherTypeRefs.current.focus();
+    }
+  }, []);
 
   useEffect(() => {
     if (modifyVoucherDataFromView) {
@@ -185,9 +200,11 @@ const Voucher = () => {
         "modifyVType from list: ",
         modifyVoucherDataFromView.modifyVType
       );
+      setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
       setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
       onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
     }
+    setDataFromEdit(true);
   }, [modifyVoucherDataFromView, pvnoFromAPI]);
 
   const isAnyAccountLength = entries.some(
@@ -268,17 +285,7 @@ const Voucher = () => {
     );
   }, [pdcSearchTerm, accounts]);
 
-  useEffect(() => {
-    fetchVoucherTypeList();
-    fetchAccountList("ALL");
-    if (accountRefs.current[0]) {
-      accountRefs.current[0].focus();
-    }
-    fetchCurrencyList();
-    if (voucherTypeRefs.current) {
-      voucherTypeRefs.current.focus();
-    }
-  }, []);
+
 
   useEffect(() => {
     if (selectedVoucherType) {
@@ -324,7 +331,7 @@ const Voucher = () => {
 
   const fetchVoucherNo = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GetNew/${selectedVoucherType}/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GetNew/${selectedVoucherType}/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -341,10 +348,11 @@ const Voucher = () => {
 
   const fetchVoucherTypeList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
 
     try {
       const response = await axios.get(url);
+      console.log('responseeee:',response)
       setVoucherTypeList(response.data || []);
     } catch (err) {
       console.error("Error while loading Voucher Type List:", err);
@@ -355,8 +363,8 @@ const Voucher = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${pvnoFromAPI}/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/DOODDEMO/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${voucherNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/DOODDEMO/VOUCHERTIMELINE/-/-/JV/20316/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${voucherNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    
 
     try {
       const response = await axios.get(url);
@@ -373,7 +381,7 @@ const Voucher = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -750,6 +758,7 @@ const Voucher = () => {
   };
 
   const onDataToRecieve = (data) => {
+    console.log("Recieved Data From Setup bill:", data);
     const newEntries = data.map((item) => ({
       account: selectedVoucherAccount?.ACCOUNT || "",
       description: selectedVoucherAccount?.DESCRIPTION || "",
@@ -772,6 +781,15 @@ const Voucher = () => {
     }));
     // setEntries((prevEntries) => [...prevEntries, ...newEntries]);
     setEntries(newEntries);
+
+    setSelectedAccountsState((prev) => {
+      const updated = [...prev];
+      for (let i = 0; i < newEntries.length; i++) {
+        updated[i] = true;
+      }
+      return updated;
+    });
+
     setIsChecked(false);
   };
 
@@ -897,11 +915,9 @@ const Voucher = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/RV/-/MAIN/-`;
-
-    // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
-    // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
+   
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
+    
     try {
       const response = await requestCurrencyList({
         url: url,
@@ -1068,6 +1084,7 @@ const Voucher = () => {
       setOpenSavePopup(true);
       // setOpenSnackbar(true);
       setEntries(initialVoucherEntries);
+      setDataFromEdit(false);
     } catch (error) {
       console.log("error while saving reciept", error);
       setOpenErrorSnackbar(true);
@@ -1325,21 +1342,7 @@ const Voucher = () => {
 
   const onSubmitVoucherDeleteNo = async (deleteVoucherNo) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    // API to delete
-    // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/${selectedVoucherType}/-`;
-
-    // try {
-    //   const response = await axios.get(apiUrl);
-    //   const data = response.data;
-    //   console.log("🚀 ~ onSubmitVoucherDeleteNo ~ data:", data);
-    //   setModifyVoucherNo("");
-    //   onNew();
-    // } catch (error) {
-    //   console.errorlog(
-    //     "onSubmitVoucherDeleteNo error while deleting voucher:",
-    //     error
-    //   );
-    // }
+    
   };
 
   const onModifyClose = () => {
@@ -1357,34 +1360,7 @@ const Voucher = () => {
     setModifyButton(true);
   };
 
-  // const fetchModifyVNoData = async (newVNO) => {
-  //   let company_code_from_local_storage = localStorage.getItem("companyCode")
-  //     ? localStorage.getItem("companyCode")
-  //     : "-";
-
-  //   let currentSelectedDepartment = localStorage.getItem(
-  //     "currentSelectedDepartment"
-  //   )
-  //     ? localStorage.getItem("currentSelectedDepartment")
-  //     : "-";
-
-  //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-  //     ? JSON.parse(localStorage.getItem("apiPaths"))
-  //     : "-";
-
-  //   let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/DOODDEMO/VOUCHERMODIFY/RV-C/-/-/MAIN/${newVNO}/-`;
-
-  //   try {
-  //     const response = await axios.get(apiURL);
-  //     const data = response.data;
-  //     // console.log("🚀 ~ fetchModifyVNoData ~ data:", data);
-
-  //     setEntries(data);
-  //     setModifyButton(true);
-  //   } catch (error) {
-  //     console.error("🚀 ~ fetchModifyVNoData ~ error:", error);
-  //   }
-  // };
+ 
 
   const fetchModifyVNoData = async (newVNO) => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -1401,7 +1377,8 @@ const Voucher = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/DOODDEMO/VOUCHERMODIFY/${selectedVoucherType}/-/-/MAIN/${newVNO}/-`;
+   
+    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/${selectedVoucherType}/-/-/MAIN/${newVNO}/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -1427,6 +1404,13 @@ const Voucher = () => {
       console.log("🚀 Voucher number changed data :", mappedData);
       const isRecurInModData = mappedData.some((data) => data.pgroup === "R");
       setIsRecurringInModifyData(isRecurInModData);
+       setSelectedAccountsState((prev) => {
+    const updated = [...prev];
+    for (let i = 0; i < mappedData.length; i++) {
+      updated[i] = true;
+    }
+    return updated;
+  });
       setEntries(mappedData);
       // setModifyButton(true);
     } catch (error) {
@@ -1628,10 +1612,10 @@ const Voucher = () => {
           <h2 className="text-xl text-gray-800">Voucher</h2>
           <button
             onClick={onVoucherView}
-            className="relative ml-4 bg-blue-600 text-white font-medium text-[17px] px-2 py-[0.35em]  h-[1.8em] rounded-[0.2em] flex items-center overflow-hidden cursor-pointer   group"
+            className="relative ml-4 bg-blue-600 text-white font-medium text-[17px] px-2 py-[0.35em]  h-[1.8em] rounded-[1.8em] flex items-center overflow-hidden cursor-pointer   group"
           >
             <span className="mr-8">View</span>
-            <div className="absolute right-[0.3em] bg-white h-[1.2em] w-[1.8em] rounded-[0.2em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95">
+            <div className="absolute right-[0.3em] bg-white h-[1.2em] w-[1.6em] rounded-[0.8em] rounded-[0.2em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95">
               <FaEye className=" text-blue-600 " />
             </div>
           </button>
@@ -1771,7 +1755,8 @@ const Voucher = () => {
                     className={`p-2 rounded-md transition ${
                       !Number(pvnoFromAPI + 1) ||
                       Number(pvnoFromAPI + 1) > Number(pvnoFromAPI)
-                        ? "bg-gray-100 cursor-not-allowed"
+                        // ? "bg-gray-100 cursor-not-allowed"
+                        ? "bg-gray-50 "
                         : "bg-gray-200 hover:bg-gray-300"
                     }`}
                   >

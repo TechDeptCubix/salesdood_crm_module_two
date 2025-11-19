@@ -30,7 +30,12 @@ const ProductsModalBottomTables = ({ selectedProduct }) => {
     }
   };
   useEffect(() => {
-    if (!selectedProduct) return;
+    if (!selectedProduct) {
+      setAlternatives([]);
+      setItemStatsData([]);
+      return;
+    }
+
     fetchData("ITEMSTATISTICS", (data) => setItemStatsData(data[0] || {}));
     fetchData("GETSUBSTITUTES", setAlternatives);
   }, [selectedProduct]);

@@ -11,6 +11,7 @@ import { Autocomplete, TextField } from '@mui/material';
 import ic_clone from "../img/ic_clone.png"
 import { data } from 'react-router-dom';
 import "../css/VoucherNumberSettingsTab.css"
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function GroupLevelFormPopup(props) {
 
@@ -41,7 +42,7 @@ function GroupLevelFormPopup(props) {
     const checkIfDuplicateAccNumber = (accNumberArrayPassed) => {
 
         let numberToCheck = accNumberArrayPassed.map((item) => item).join("")
-        getDuplicateCheckOnAcc(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACTYPECOUNT/${numberToCheck}/-/-/-`)
+        getDuplicateCheckOnAcc(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPECOUNT/${numberToCheck}/-/-/-`)
 
 
     }
@@ -119,8 +120,8 @@ function GroupLevelFormPopup(props) {
 
 
         console.log("useEffect on []")
-        getAcTypeNewNum(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACTYPENEWNUM/${selectedGroup.id}/-/-/-`)
-        getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/-/-`)
+        getAcTypeNewNum(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPENEWNUM/${selectedGroup.id}/-/-/-`)
+        getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`)
 
 
 
@@ -146,7 +147,7 @@ function GroupLevelFormPopup(props) {
 
         let numberToCheck = accNumberArray.map((item) => item).join("")
 
-        getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACTYPECOUNT/${numberToCheck}/-/-/-`).then((res) => {
+        getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPECOUNT/${numberToCheck}/-/-/-`).then((res) => {
 
             console.log("res ==", res.data)
 

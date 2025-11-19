@@ -7,6 +7,7 @@ import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import axios from "axios";
 import { Search } from "lucide-react";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }) => {
    const inputRef = useRef(null);
@@ -60,7 +61,7 @@ const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/ACCOUNTGROUP/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCOUNTGROUP/-/-`;
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;

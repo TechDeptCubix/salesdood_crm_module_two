@@ -2,11 +2,6 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Logo from "../../utils/salesDood2.png";
 import useApi from "../../hooks/useApi";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_USER_LOGIN_STATUS,
-} from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
 import {
   Eye,
@@ -26,15 +21,15 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
-  console.log("loginUserName:", loginUserName);
-  console.log("password:", password);
-  console.log("API PATHS from local storage", API_PATHS);
-  console.log("COMPANY CODE from local storage", COMPANY_CODE);
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const DEPARTMENT_NO =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
 
   const checkIfAlreadyLoggedIn = () => {
-
-    console.log("already logged in ")
-    
     let token = false;
 
     const loginStatus = JSON.parse(
@@ -46,7 +41,6 @@ const LoginPage = () => {
     }
 
     if (token) {
-     // navigate("/leads");  //erlier like this but now we are showing home page first
       navigate("/home");
     }
   };
@@ -98,7 +92,7 @@ const LoginPage = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const apiurl = `${API_PATHS[0].API_CONFIG}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${COMPANY_CODE}`;
+    const apiurl = `${BASE_URL}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${COMPANY_CODE}`;
 
     try {
       const loginData = await request({
@@ -122,10 +116,9 @@ const LoginPage = () => {
             userFirstDeptNo?.trim()
           );
           localStorage.setItem("currentUserLoginStatus", JSON.stringify(true));
+          
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          // navigate("/leads"); // earlier like this but now we are giving home page 
-
           navigate("/home");
           // window.location.href = "/leads";
         } else {

@@ -15,6 +15,8 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import ic_user from "../img/ic_user.png"
 import { Autocomplete, TextField } from '@mui/material';
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 function UserRightsSetting() {
 
 
@@ -120,7 +122,7 @@ function UserRightsSetting() {
 
         getModuleList(`https://cubixweberp.com:213/api/CpaysCount/CUBOT/MODULELIST/-/-`)
 
-        console.log("apiurl>>>>>", `https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`)
+        console.log("apiurl>>>>>", `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`)
 
 
 
@@ -130,7 +132,7 @@ function UserRightsSetting() {
     useEffect(() => {
 
         // select category instead of moduleid category comes under submodule
-        getCategoryList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/MENUCATEGORY/-/${selectedModuleID}`)
+        getCategoryList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/MENUCATEGORY/-/${selectedModuleID}`)
     }, [selectedModuleID])
 
     useEffect(() => {
@@ -138,11 +140,10 @@ function UserRightsSetting() {
         if (selectedCategoryID?.cat == "ALL" && arrayToPassToAPI == null) {
 
             // select category instead of moduleid category comes under submodule
-            getUserRights(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERRIGHTS/${user_name}/-`)
+            getUserRights(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERRIGHTS/${user_name}/-`)
         } else {
 
-            // select category instead of moduleid category comes under submodule
-            //  getUserRights(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERRIGHTS/${user_name}/${selectedCategoryID?.cat}`)
+          
 
             console.log("selectedCategoryID ", selectedCategoryID?.cat)
 
@@ -367,8 +368,7 @@ function UserRightsSetting() {
 
                     <div className=' ms-2 mt-4 w-1/4'>
 
-
-                        <Autocomplete
+{editedDataGetCategoryList ? <Autocomplete
                             sx={{ width: "300px" }}
                             options={editedDataGetCategoryList}
                             value={selectedCategoryID}
@@ -384,7 +384,9 @@ function UserRightsSetting() {
                                         option.cat.toLowerCase().includes(inputValue.toLowerCase())
                                 )
                             }
-                        />
+                        /> :
+                        <p style={{marginLeft:"10px"}}>No Categories found</p>}
+                        
                     </div>
                 }
 

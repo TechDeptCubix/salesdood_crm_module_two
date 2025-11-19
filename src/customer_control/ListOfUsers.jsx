@@ -12,6 +12,7 @@ import CloneUser from './CloneUser';
 import ic_new_user from "../img/ic_new_user.png"
 import ic_list from "../img/ic_list.png"
 import ic_clone from "../img/ic_clone.png"
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function ListOfUsers(props) {
 
@@ -32,15 +33,15 @@ function ListOfUsers(props) {
     }, [getData])
 
     useEffect(() => {
-        getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/-/-`)
+        getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`)
     }, [])
 
     const callGetUsers = () => {
         if (selectedRole) {
             if (selectedRole?.trim()?.toUpperCase() == "ALL") {
-                getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/-/-`)
+                getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`)
             } else {
-                getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/${selectedRole}/ROLE`)
+                getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole}/ROLE`)
             }
         }
     }

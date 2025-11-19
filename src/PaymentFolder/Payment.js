@@ -27,6 +27,7 @@ import {
   TbLayoutSidebarLeftExpand,
 } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Payment = () => {
   const [selectedRows, setSelectedRows] = useState([]);
@@ -327,7 +328,7 @@ const Payment = () => {
   };
 
   const fetchOutstandingPV = async () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/DOODDEMO/PAYMENTS/${fromDate}/${toDate}/${selectedDebitAccount?.ACCOUNT}/-/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/PAYMENTS/${fromDate}/${toDate}/${selectedDebitAccount?.ACCOUNT}/-/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setOutstandingPV(response.data);
@@ -339,7 +340,7 @@ const Payment = () => {
   const fetchAccountList = async (valueToAPI) => {
     let apiUrl = `${
       apiPaths_from_local_storage[0].API_CONFIG
-    }/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${
+    }/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${
       valueToAPI || "SUPPLIERS"
     }/-/-`;
     try {
@@ -351,7 +352,7 @@ const Payment = () => {
   };
 
   const fetchAccountCreditList = async (valueToAPI) => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI}/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setCreditAccounts(response.data);
@@ -366,14 +367,14 @@ const Payment = () => {
   }, [pvType]);
 
   const fetchPVList = async () => {
-    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/PV/-`;
+    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/PV/-`;
     try {
       const response = await axios.get(apiUrlPV);
       const pvNumberFromAPI = response.data[0].NEXT_NO;
       if (pvNumberFromAPI > 0) {
         setPVnoFromAPI(pvNumberFromAPI);
       } else {
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/GET/${pvType}/-`;
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${pvType}/-`;
         try {
           const response = await axios.get(apiUrl2);
           setPVnoFromAPI(response.data[0].NEXT_NO);
@@ -387,7 +388,7 @@ const Payment = () => {
   };
 
   const fetchInitialDrList = async () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/PV/-/MAIN/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/PV/-/MAIN/-`;
     try {
       const response = await axios.get(apiUrl);
       setInitialDrList(response.data);
@@ -735,7 +736,7 @@ const Payment = () => {
   };
 
   const fetchCurrencyList = async () => {
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
       const response = await requestCurrencyList({
         url,
@@ -882,7 +883,7 @@ const Payment = () => {
         </div>
       </div>
 
-      <div className="bg-[#F0F5E2] border border-green-400 px-4 rounded-lg flex justify-center items-center grid grid-cols-2 gap-4 divide-x-2 divide-white max-w-7xl mx-auto mt-4">
+      <div className="bg-[#F0F4F9] border border-blue-400 px-4 rounded-lg flex justify-center items-center grid grid-cols-2 gap-4 divide-x-2 divide-white max-w-7xl mx-auto mt-4">
         <div className="grid grid-cols-3 gap-2 my-6">
           <div className="flex justify-left items-center border border-gray-300 rounded mt-7 mb-1">
             <label className="px-4 text-sm font-medium">PV No : </label>

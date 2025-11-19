@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
 import "../css/VoucherNumberSettingsTab.css"
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function VoucherNumberSettingsTab() {
 
@@ -17,7 +18,7 @@ function VoucherNumberSettingsTab() {
 
     useEffect(() => {
 
-        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/ALL/-/-`)
+        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/-`)
 
     }, [])
 
@@ -25,9 +26,9 @@ function VoucherNumberSettingsTab() {
 
     useEffect(() => {
         if (searchText?.length > 0) {
-            getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/ALL/-/${searchText}`)
+            getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/${searchText}`)
         } else {
-            getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/MAIN/ALL/-/-`)
+            getVoucherNumberList(`https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/-`)
         }
 
 
@@ -41,7 +42,7 @@ function VoucherNumberSettingsTab() {
     useEffect(() => {
 
         if (is_common_checked) {
-            getCommonNumber(`https://cubixweberp.com:213/api/CRMVoucherSettings/DOODDEMO/VOUCHERNUMBERS/COMMON/ALL/-/-`)
+            getCommonNumber(`https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/COMMON/ALL/-/-`)
         }
 
     }, [is_common_checked])

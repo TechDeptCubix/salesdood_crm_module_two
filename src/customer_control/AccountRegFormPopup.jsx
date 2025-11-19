@@ -3,6 +3,7 @@ import useApi from "../utils/useApi";
 
 import "../css/User.css"
 import "../css/VoucherNumberSettingsTab.css"
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function AccountRegFormPopup(props) {
 
@@ -132,7 +133,7 @@ function AccountRegFormPopup(props) {
     const checkIfDuplicateAccNumber = (accNumberArrayPassed) => {
 
         let numberToCheck = accNumberArrayPassed.map((item) => item).join("")
-        getDuplicateCheckOnAcc(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACCOUNTCOUNT/-/-/-/${numberToCheck}`)
+        getDuplicateCheckOnAcc(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTCOUNT/-/-/-/${numberToCheck}`)
 
 
     }
@@ -204,7 +205,7 @@ function AccountRegFormPopup(props) {
 
             let accountNumberToSearch = accToEditAccountForm?.ACCOUNT?.trim()
             setAccNumberArray(accToEditAccountForm?.ACCOUNT?.trim().split(''))
-            getDetailOfAccountNumber(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACCOUNTINFO/-/-/-/${accountNumberToSearch}`)
+            getDetailOfAccountNumber(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTINFO/-/-/-/${accountNumberToSearch}`)
 
 
         }
@@ -239,11 +240,11 @@ function AccountRegFormPopup(props) {
         //here pass 1 as dynamic ie Assset 2 liability 2 etc
 
         let numberToPass = selectAccGroupRow.TYPE
-        getAcTypeNewNum(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACCOUNTNEWNUM/${numberToPass}/-/-/-`)
-        getUsers(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/-/-`)
+        getAcTypeNewNum(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${numberToPass}/-/-/-`)
+        getUsers(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`)
 
-        getDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/DEPTLIST/-/-`)
-        getCurrencyList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/CURRENCY/-/-`)
+        getDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`)
+        getCurrencyList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`)
 
     }, [])
 
@@ -262,7 +263,7 @@ function AccountRegFormPopup(props) {
 
         let numberToCheck = accNumberArray.map((item) => item).join("")
 
-        getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/DOODDEMO/ACCOUNTCOUNT/-/-/-/${numberToCheck}`).then((res) => {
+        getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTCOUNT/-/-/-/${numberToCheck}`).then((res) => {
 
             console.log("res ==", res.data)
 

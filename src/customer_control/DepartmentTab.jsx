@@ -183,7 +183,7 @@ const DepartmentTab = (props) => {
 
     useEffect(() => {
 
-        getDataDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/DEPTLIST/-/-`)
+        getDataDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`)
     }, [])
 
 

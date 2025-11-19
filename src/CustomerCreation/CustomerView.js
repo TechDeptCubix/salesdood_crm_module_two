@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const CustomerView = () => {
   const location = useLocation();
   const customerType = location.state?.customerType;
@@ -54,13 +56,13 @@ const CustomerView = () => {
     if (customerType === "Supplier") {
       apiURL = `${
         apiPaths[0]?.API_CONFIG
-      }/api/CRMAccountListPage/DOODDEMO/ACCOUNTLIST/MAIN/SUPPLIERS/-/${
+      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/MAIN/SUPPLIERS/-/${
         search || "-"
       }/${page}/${limit}`;
     } else {
       apiURL = `${
         apiPaths[0]?.API_CONFIG
-      }/api/CRMAccountListPage/DOODDEMO/ACCOUNTLIST/MAIN/CUSTOMERS/-/${
+      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/MAIN/CUSTOMERS/-/${
         search || "-"
       }/${page}/${limit}`;
     }
@@ -83,7 +85,7 @@ const CustomerView = () => {
   useEffect(() => {
     const delay = setTimeout(() => {
       fetchDocumentTableCustomer(currentPage, searchTerm);
-    }, 400);
+    }, 100);
 
     return () => clearTimeout(delay);
   }, [searchTerm, customerType, currentPage]);
@@ -178,10 +180,12 @@ const CustomerView = () => {
                 "Contact No",
                 "Sales Person",
                 "Balance",
+                "Open Balance",
                 "Credit Mode",
                 "Credit Limit",
                 "Due Days",
                 "Created On",
+                "TRN",
                 "Action",
               ].map((header) => (
                 <th
@@ -220,6 +224,9 @@ const CustomerView = () => {
                   <td className="px-4 py-2 border text-xs text-right">
                     {rec.BALANCE}
                   </td>
+                  <td className="px-4 py-2 border text-xs text-right">
+                    {rec.openbal}
+                  </td>
                   <td className="px-4 py-2 w-36  border text-xs text-left">
                     {rec.Credit_Mode || "-"}
                   </td>
@@ -233,6 +240,9 @@ const CustomerView = () => {
                     {rec.Created_On
                       ? dayjs(rec.Created_On).format("DD/MM/YYYY")
                       : "-"}
+                  </td>
+                  <td className="px-4 py-2 w-28  border text-xs text-right">
+                    {rec.trn}
                   </td>
                   <td className="px-2 py-1 border-b text-xs text-gray-600 ">
                     <div className="flex justify-end gap-2">
@@ -282,20 +292,20 @@ const CustomerView = () => {
           >
             Previous
           </button>
-          <span className="px-3 py-1 text-xs text-gray-700">
+          {/* <span className="px-3 py-1 text-xs text-gray-700">
             Page {currentPage} of {totalPages}
-          </span>
-          <button
-            onClick={() => paginate(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className={`px-3 py-1 text-xs rounded-lg ${
-              currentPage === totalPages
-                ? "bg-gray-200 cursor-not-allowed"
-                : "bg-blue-600 text-white hover:bg-blue-700"
-            }`}
-          >
-            Next
-          </button>
+          </span> */}
+   <button
+      onClick={() => paginate(currentPage + 1)}
+      disabled={currentPage === totalPages || filteredRows.length === 0}
+      className={`px-3 py-1 text-xs rounded-lg ${
+        currentPage === totalPages || filteredRows.length === 0
+          ? "bg-gray-200 cursor-not-allowed text-gray-500"
+          : "bg-blue-600 text-white hover:bg-blue-700"
+      }`}
+    >
+      Next
+    </button>
         </div>
       </div>
     </div>

@@ -1,129 +1,240 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import useApi from "../../hooks/useApi";
 
 const FloatingItemInformation = ({
   itemInfo,
   showSidebar,
-  currentLocation = "MAIN SHOP",
+  currentLocation,
+  productCode,
+  companyCode,
+  API_BASE_URL,
+  department,
 }) => {
-  const getStoreQuantities = (location) => {
-    const baseQuantities = {
-      "MAIN SHOP": {
-        "Main Store": 45,
-        "Store A": 25,
-        "Store B": 18,
-        "Store C": 32,
-      },
-      "Virtual Store": {
-        "Virtual Main": 60,
-        "Virtual A": 30,
-        "Virtual B": 22,
-        "Virtual C": 15,
-      },
-      WAREHOUSE: {
-        "Warehouse 1": 120,
-        "Warehouse 2": 85,
-        "Storage A": 40,
-        "Storage B": 65,
-      },
+  const [itemData, setItemData] = useState(null);
+  const [branchData, setBranchData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const { request } = useApi();
+  // Fetch item information
+  useEffect(() => {
+    const fetchItemInfo = async () => {
+      if (!productCode || !companyCode || !API_BASE_URL || !showSidebar) return;
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${productCode}/${currentLocation}/-`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+
+        if (response && response.length > 0) {
+          setItemData(response[0]);
+        }
+      } catch (err) {
+        console.error("Error fetching item info:", err);
+        setError("Failed to load item data");
+        setItemData(null);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    return baseQuantities[location] || baseQuantities["MAIN SHOP"];
-  };
+    fetchItemInfo();
+  }, [productCode, companyCode, currentLocation, API_BASE_URL, showSidebar]);
 
-  const storeQuantities = getStoreQuantities(currentLocation);
+  // Fetch branch/location stock data
+  useEffect(() => {
+    const fetchBranchData = async () => {
+      if (!productCode || !API_BASE_URL || !showSidebar) return;
+      const encodedProductCode = encodeURIComponent(productCode);
+      try {
+        const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodedProductCode}/-/-`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        setBranchData(response || []);
+      } catch (err) {
+        console.error("Error fetching branch data:", err);
+        setBranchData([]);
+      }
+    };
+
+    fetchBranchData();
+  }, [productCode, API_BASE_URL, showSidebar]);
+
+  const sortedBranchData = [...branchData].sort((a, b) => b.Qty - a.Qty);
+
   return (
     <div
-      className={`fixed top-0 right-0 w-32 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out ${
+      className={`fixed top-0 right-0 w-32 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto ${
         showSidebar ? "translate-x-0" : "translate-x-full"
       }`}
     >
-      <div className="p-2 overflow-auto text-xs">
+      <div className="p-2 text-xs">
         <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
           Stock Info
         </h3>
 
-        <div className="space-y-1.5">
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">Qty InHnd:</span>
-            <span className="font-bold text-base text-red-600 bg-red-100 px-1 py-0.5 rounded">
-              {itemInfo?.qtyInhand || "0"}
-            </span>
+        {loading && (
+          <div className="text-center text-gray-500 text-xs py-2">
+            Loading...
           </div>
+        )}
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">Cash Price:</span>
-            <span className="font-bold text-base text-green-600 bg-green-100 px-1 py-0.5 rounded">
-              {itemInfo?.cashPrice || "0.00"}
-            </span>
-          </div>
+        {error && (
+          <div className="text-center text-red-500 text-xs py-2">{error}</div>
+        )}
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">P.Do Qty:</span>
-            <span className="font-bold text-sm bg-gray-100 px-1 py-0.5 rounded">
-              {itemInfo?.pDoQty || "0"}
-            </span>
-          </div>
+        {!loading && !error && itemData && (
+          <div className="space-y-1.5">
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Br Qty:</span>
+              <span className="font-bold text-base text-red-600 bg-red-100 px-1 py-0.5 rounded">
+                {itemData.Br_Qty || "0"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">Cost Avg:</span>
-            <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">
-              {itemInfo?.costAvg || "0.00"}
-            </span>
-          </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Ttl Qty:</span>
+              <span className="font-bold text-base text-blue-600 bg-blue-100 px-1 py-0.5 rounded">
+                {itemData.Ttl_Qty || "0"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">L. Sales:</span>
-            <span className="font-semibold text-xs bg-blue-100 px-1 py-0.5 rounded">
-              {itemInfo?.lSalesprice || "0.00"}
-            </span>
-          </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">DO Pend:</span>
+              <span className="font-bold text-sm bg-gray-100 px-1 py-0.5 rounded">
+                {itemData.DO_PEND || "0"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">LP Cost:</span>
-            <span className="font-semibold text-xs bg-purple-100 px-1 py-0.5 rounded">
-              {itemInfo?.lpCost || "0.00"}
-            </span>
-          </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Ord Pend:</span>
+              <span className="font-bold text-sm bg-orange-100 px-1 py-0.5 rounded">
+                {itemData.ORD_PEND || "0"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">L.C. Sales:</span>
-            <span className="font-semibold text-xs bg-indigo-100 px-1 py-0.5 rounded">
-              {itemInfo?.lCSalesprice || "0.00"}
-            </span>
-          </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">PO Pend:</span>
+              <span className="font-bold text-sm bg-teal-100 px-1 py-0.5 rounded">
+                {itemData.PO_PEND || "0"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">P.So Qty:</span>
-            <span className="font-bold text-sm bg-orange-100 px-1 py-0.5 rounded">
-              {itemInfo?.pSoQty || "0"}
-            </span>
-          </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Cost Avg:</span>
+              <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">
+                {itemData.Cost_Avg?.toFixed(2) || "0.00"}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
-            <span className="text-gray-600 text-xs">P.Po Qty:</span>
-            <span className="font-bold text-sm bg-teal-100 px-1 py-0.5 rounded">
-              {itemInfo?.pPoQty || "0"}
-            </span>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Retail:</span>
+              <span className="font-semibold text-xs bg-green-100 px-1 py-0.5 rounded">
+                {itemData.Retail_Price?.toFixed(2) || "0.00"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Reseller:</span>
+              <span className="font-semibold text-xs bg-purple-100 px-1 py-0.5 rounded">
+                {itemData.Reseller_Price?.toFixed(2) || "0.000"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Export:</span>
+              <span className="font-semibold text-xs bg-indigo-100 px-1 py-0.5 rounded">
+                {itemData.Export_Price?.toFixed(2) || "0.00"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">Block:</span>
+              <span className="font-semibold text-xs bg-pink-100 px-1 py-0.5 rounded">
+                {itemData.Block_Price?.toFixed(2) || "0.000"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">LS Price:</span>
+              <span className="font-semibold text-xs bg-blue-100 px-1 py-0.5 rounded">
+                {itemData.LSPrice?.toFixed(2) || "0.000"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-gray-600 text-xs">LCS Price:</span>
+              <span className="font-semibold text-xs bg-cyan-100 px-1 py-0.5 rounded">
+                {itemData.LCSPrice?.toFixed(2) || "N/A"}
+              </span>
+            </div>
+
+            {itemData.Bin && (
+              <div className="flex justify-between items-center py-1 border-b border-gray-100">
+                <span className="text-gray-600 text-xs">Bin:</span>
+                <span className="font-semibold text-xs bg-gray-100 px-1 py-0.5 rounded">
+                  {itemData.Bin}
+                </span>
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         <div className="mt-3">
           <h4 className="text-xs font-bold mb-1 border-b pb-1 text-gray-800">
-            Store Quantities
+            Location Stock
           </h4>
-          <div className="text-xs text-gray-500 mb-2">{currentLocation}</div>
           <div className="space-y-1">
-            {Object.entries(storeQuantities).map(([store, qty]) => (
+            {sortedBranchData.map((branch, index) => (
               <div
-                key={store}
-                className="flex justify-between items-center py-1"
+                key={`${branch.LOC}-${index}`}
+                className={`p-2 rounded border text-xs ${
+                  branch.Qty > 0
+                    ? "border-green-200 bg-green-50"
+                    : "border-red-200 bg-red-50"
+                }`}
               >
-                <span className="text-gray-600 text-xs">{store}:</span>
-                <span className="font-bold text-sm bg-blue-200 px-1 py-0.5 rounded">
-                  {qty}
-                </span>
+                <div className="flex justify-between items-center mb-1">
+                  <span
+                    className="font-semibold text-blue-700 text-xs truncate"
+                    title={branch.LOC}
+                  >
+                    {branch.LOC.split("-")[0]}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1 text-xs">
+                  <div className="col-span-1">
+                    <span className="text-gray-500">Qty:</span>
+                    <span
+                      className={`font-medium ml-1 ${
+                        branch.Qty > 0 ? "text-green-600" : "text-red-600"
+                      }`}
+                    >
+                      {branch.Qty}
+                    </span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-gray-500">Bin:</span>
+                    <span className="font-medium ml-1">
+                      {branch.BIN || "-"}
+                    </span>
+                  </div>
+                </div>
               </div>
             ))}
+            {sortedBranchData.length === 0 && !loading && (
+              <div className="text-center text-gray-500 text-xs py-2">
+                No location data available.
+              </div>
+            )}
           </div>
         </div>
       </div>

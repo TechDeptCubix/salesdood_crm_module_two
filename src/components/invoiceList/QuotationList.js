@@ -9,6 +9,7 @@ const QuotationList = () => {
   const [qtodayData, setQtodayData] = useState(null);
   const [qcmonthData, setQcmonthData] = useState(null);
   const [qbmonthData, setQbmonthData] = useState(null);
+  const [modalType, setModalType] = useState(null);
 
   const {
     config,
@@ -149,6 +150,8 @@ const QuotationList = () => {
               config={config}
               refreshDocumentList={refreshDocumentList}
               f5Mode={"QOSETTLEMENT"}
+              modalType={"close"}
+              setModalType={setModalType}
             />
           </div>
         </div>

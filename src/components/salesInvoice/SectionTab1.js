@@ -1,20 +1,24 @@
 import {
   FormControl,
   FormControlLabel,
+  IconButton,
+  InputAdornment,
   MenuItem,
   Radio,
   RadioGroup,
   TextField,
 } from "@mui/material";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Modal from "./CommonModal";
+import Modal from "../common/CommonModal";
 import CreditLimitCard from "./CreditLimitCard";
 import CustomerSearchInput from "./CustomerSearchInput";
 import useApi from "../../hooks/useApi";
 import CreditCustomerList from "../common/CreditCustomerList";
 import CashCustomerList from "./CashCustomerList";
 import RegisterWalkinCustomerForm from "./RegisterWalkinCustomer";
-import { DOCUMENT_TYPES, getDocumentConfig } from "./DocumentConfig";
+import { DOCUMENT_TYPES, getDocumentConfig } from "../config/DocumentConfig";
+import { Search } from "lucide-react";
+import JobCodeList from "../common/JobCodeList";
 
 const SectionTab1 = ({
   invoiceData,
@@ -535,10 +539,39 @@ const SectionTab1 = ({
                     job: e.target.value,
                   })
                 }
+                onKeyDown={(e) => {
+                  if (e.key === "F2") {
+                    e.preventDefault();
+                    setModalState({
+                      isOpen: true,
+                      type: "job-list",
+                    });
+                  }
+                }}
                 fullWidth
                 variant="filled"
                 size="small"
                 autoComplete="off"
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          setModalState({
+                            isOpen: true,
+                            type: "job-list",
+                          })
+                        }
+                        size="small"
+                        sx={{
+                          padding: 0.3,
+                        }}
+                      >
+                        <Search className=" text-gray-500" size={16} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
               />
               <div className="flex flex-col">
                 <label className="mb-1 font-medium text-gray-700">
@@ -620,6 +653,8 @@ const SectionTab1 = ({
             ? "Add New Customer"
             : modalState.type === "edit"
             ? "Edit Customer"
+            : modalState.type === "job-list"
+            ? "Select Job Code"
             : "Select Customer"
         }
         size={
@@ -628,6 +663,8 @@ const SectionTab1 = ({
             : modalState.type === "cash-list"
             ? "xxl"
             : modalState.type === "add"
+            ? "xxl"
+            : modalState.type === "job-list"
             ? "xxl"
             : "md"
         }
@@ -647,8 +684,24 @@ const SectionTab1 = ({
         )}
         {modalState.type === "cr-list" && (
           <CreditCustomerList
-            onSelect={handleCustomerSelect}
+            // onSelect={handleCustomerSelect}
             handleCustomerSelect={handleCustomerSelect}
+            defaultType="Customers"
+          />
+        )}
+        {modalState.type === "job-list" && (
+          <JobCodeList
+            open={modalState.isOpen}
+            onClose={closeModal}
+            BASE_URL={BASE_URL}
+            COMPANY_CODE={COMPANY_CODE}
+            onSelect={(job) => {
+              setInvoiceData({
+                ...invoiceData,
+                job: job.JobCode,
+              });
+              closeModal();
+            }}
           />
         )}
       </Modal>

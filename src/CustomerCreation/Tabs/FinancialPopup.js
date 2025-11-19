@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import axios from "axios";
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const FinancialPopup = ({ data, setOBPopup }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -347,7 +348,7 @@ const recalculateRow = (row) => {
       : "-";
 
     // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/ACCOPENING/-/-/${data.accountNo}/${currentSelectedDepartment}/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/DOODDEMO/ACCOPENING/-/-/${data.accountNo}/MAIN/-/-`;
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/ACCOPENING/-/-/${data.accountNo}/MAIN/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -392,10 +393,8 @@ const recalculateRow = (row) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/DOODDEMO/Scrn_code/RV/-/MAIN/-`;
-
-    // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
+    
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
       //   const response = await requestCurrencyList({
@@ -428,7 +427,7 @@ const recalculateRow = (row) => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DEPTLIST/-/-`;
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/DEPTLIST/-/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`;
 
     try {
       const response = await axios.get(apiURL);

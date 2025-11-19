@@ -6,13 +6,14 @@ import Stack from "@mui/material/Stack";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import emptyList from "../../utils/emptyList.png";
-import { WON_LEADS } from "../../utils/constants";
 const WonLeads = ({ rows, setRows, rowsPerPage }) => {
   useEffect(() => {
     localStorage.setItem("rows", JSON.stringify(rows)); // Save rows to localStorage
   }, [rows]);
 
-  const [wonLeads, setWonLeads] = useState(WON_LEADS || []);
+  const [wonLeads, setWonLeads] = useState(
+    JSON.parse(localStorage.getItem("wonLeads")) || [] // Initialize from localStorage if available
+  );
 
   const [selectedRows, setSelectedRows] = useState([]); // State for selected rows
 
@@ -22,11 +23,15 @@ const WonLeads = ({ rows, setRows, rowsPerPage }) => {
 
   const [showDrawer, setShowDrawer] = useState(false); // Drawer visibility state
 
+
   const viewLead = (id) => {
     // const lead = qualifiedLeads.find((lead) => lead.id === id);
     // setSelectedLead(lead);
     setShowDrawer(true); // Show Drawer
   };
+
+
+
 
   const handleInputChange = (e, field) => {
     // setSelectedLead((prevLead) => ({
@@ -258,9 +263,7 @@ const WonLeads = ({ rows, setRows, rowsPerPage }) => {
     </div>
   ) : (
     <p className="text-center text-gray-500 my-4">
-      <h2 className="bg-green-600 text-white px-6 py-2  width-full rounded-t-md">
-        Won Leads
-      </h2>
+    <h2 className="bg-green-600 text-white px-6 py-2  width-full rounded-t-md">Won Leads</h2>
       <div className="flex flex-col justify-center items-center text-gray-500 bg-gray-100 rounded-b-md p-10">
         <img src={emptyList} alt="emptylist" className="w-32 h-24" />
         <p className="text-gray-400 pb-2 text-center">

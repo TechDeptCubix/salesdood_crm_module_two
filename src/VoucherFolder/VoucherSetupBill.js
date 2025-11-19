@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
 
@@ -47,8 +48,8 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/DOODDEMO/RECEIPTS/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
-    // let apiUrl = `${apiPaths_from_local_storage[0]?.API_CONFIG}/api/CRMOutstandingRVPV/DOODDEMO/RECEIPTS/2025-10-04/2025-10-04/12051739/-/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/RECEIPTS/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
+    
 
 
 

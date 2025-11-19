@@ -23,6 +23,7 @@ import {
   Landmark,
   HandCoins,
 } from "lucide-react";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const AccountSelector = ({
   accounts,
@@ -80,10 +81,8 @@ const AccountSelector = ({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/ALL`;
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/ACCOUNTLIST/HO/ALL`;
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/ACCOUNTLIST/HO/${value}`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/HO/${value}/-/${inputValue}`;
+   
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/HO/${value}/-/${inputValue}`;
 
     try {
       const response = await axios.get(apiUrl);

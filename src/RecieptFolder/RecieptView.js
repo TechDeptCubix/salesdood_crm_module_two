@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const RecieptView = () => {
   const [receipts, setReceipts] = useState([]);
@@ -35,8 +36,8 @@ const fetchReceipts = async (page = 1) => {
 
     // const limit = receiptsPerPage;
     const limit = 50; // same as your page size
-    // const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${companyCode}/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
-    const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/DOODDEMO/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+   
+    const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
 
     const response = await axios.get(apiUrl);
     setReceipts(response.data);

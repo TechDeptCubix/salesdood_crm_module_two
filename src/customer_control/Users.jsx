@@ -14,6 +14,8 @@ import ic_list from "../img/ic_list.png"
 import ListOfUsers from './ListOfUsers';
 import ic_edit_user from "../img/ic_edit_user.png"
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const Users = () => {
 
     const [clickedUserFromList, setClickedUserFromList] = useState(null)
@@ -148,7 +150,7 @@ const Users = () => {
                 }
             }
 
-            getUsersForDuplicateCheckOnSave(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/${typedUsername}/-`).then((res) => {
+            getUsersForDuplicateCheckOnSave(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`).then((res) => {
                 console.log("res of user dupe check", res)
                 if (res.data?.length > 0) {
                     alert("username already exists, please change username and SAVE")
@@ -197,12 +199,12 @@ const Users = () => {
 
     useEffect(() => {
 
-        getRoles(`https://cubixweberp.com:213/api/ClientMenuControl/DOODDEMO/DOODDEMO/ROLES/-`)
+        getRoles(`https://cubixweberp.com:213/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`)
 
-        getEmployeeList(`https://cubixweberp.com:213/api/PersonalInfoList/DOODDEMO/ALL/YES/ALL/ALL/ALL/ALL`)
+        getEmployeeList(`https://cubixweberp.com:213/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`)
 
 
-        getSalesmanList(`https://cubixweberp.com:213/api/MasterCount/DOODDEMO/SALESPERSONLIST/-/MAIN`)
+        getSalesmanList(`https://cubixweberp.com:213/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/MAIN`)
 
     }, [])
 
@@ -229,7 +231,7 @@ const Users = () => {
     useEffect(() => {
 
         if (!currentUserToBeEdited) {
-            getUsersForDuplicateCheck(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/USERLIST/${typedUsername}/-`)
+            getUsersForDuplicateCheck(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`)
         }
 
 

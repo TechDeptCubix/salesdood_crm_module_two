@@ -6,6 +6,7 @@ import InvoiceActivityLogs from "./InvoiceActivityLogs";
 
 const SalesOrderList = () => {
   const [p1Value, setP1Value] = useState("ALL");
+  const [modalType, setModalType] = useState("close");
 
   const {
     config,
@@ -112,6 +113,8 @@ const SalesOrderList = () => {
               config={config}
               refreshDocumentList={refreshDocumentList}
               f5Mode={"SOSETTLEMENT"}
+              modalType={"close"}
+              setModalType={setModalType}
             />
           </div>
         </div>

@@ -182,9 +182,13 @@ const VirtualList = ({
   );
 };
 
-const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
+const CreditCustomerList = ({
+  showSidebar = true,
+  handleCustomerSelect,
+  defaultType = "All",
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState("All");
+  const [selectedType, setSelectedType] = useState(defaultType || "All");
   const [sidebarVisible, setSidebarVisible] = useState(showSidebar);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -192,6 +196,9 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
   const abortControllerRef = useRef(null);
+
+  const [tableHeight, setTableHeight] = useState(400); // default fallback
+  const containerRef = useRef(null);
 
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
   const DEPARTMENT_NO =
@@ -221,7 +228,7 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
     { name: "PDC", icon: TicketCheck },
     { name: "Customers", icon: Users },
     { name: "Suppliers", icon: Package },
-    { name: "Assets", icon: Briefcase },
+    { name: "Asset", icon: Briefcase },
     { name: "Liabilities", icon: CreditCard },
     { name: "Income", icon: TrendingUp },
     { name: "Expenses", icon: TrendingDown },
@@ -358,6 +365,11 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
       }
     };
   }, []);
+  useEffect(() => {
+    if (defaultType && defaultType !== selectedType) {
+      setSelectedType(defaultType);
+    }
+  }, [defaultType]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -367,6 +379,24 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [showSidebar]);
+
+  useEffect(() => {
+    const calculateHeight = () => {
+      if (!containerRef.current) return;
+
+      const totalHeight = window.innerHeight;
+      const rect = containerRef.current.getBoundingClientRect();
+
+      // Distance from container top to bottom of viewport
+      const availableHeight = totalHeight - rect.top - 20; // 20px for bottom padding
+      setTableHeight(availableHeight);
+    };
+
+    calculateHeight();
+
+    window.addEventListener("resize", calculateHeight);
+    return () => window.removeEventListener("resize", calculateHeight);
+  }, []);
 
   const handleItemClick = useCallback(
     (item, index) => {
@@ -512,7 +542,7 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
 
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto">
-            <div className="lg:p-6 p-2">
+            <div ref={containerRef} className="lg:p-6 p-2">
               <div className="mb-6 flex items-center lg:space-x-4 ">
                 {!sidebarVisible && (
                   <button
@@ -648,7 +678,7 @@ const CreditCustomerList = ({ showSidebar = true, handleCustomerSelect }) => {
                     items={customers}
                     key={selectedType}
                     itemHeight={48}
-                    containerHeight={384}
+                    containerHeight={tableHeight - 86}
                     onItemClick={handleItemClick}
                     selectedIndex={selectedIndex}
                   />

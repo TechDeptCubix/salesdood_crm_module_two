@@ -26,7 +26,7 @@ const LeadForm = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     // console.log("Form Data : ", formData);
-    localStorage.setItem("leadFormData", JSON.stringify(formData));
+    localStorage.setItem('leadFormData',JSON.stringify(formData))
     alert("Form Data Submitted Succesfully!");
   };
 
@@ -56,12 +56,14 @@ const LeadForm = () => {
             variant="standard"
             id="standard"
             sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-              },
-            }}
+                '& .MuiInputLabel-root': {
+                  fontFamily: 'Figtree, sans-serif', // Force Figtree font for label
+                },
+              }}
           />
         </div>
+
+ 
 
         <div className="mb-4">
           <TextField
@@ -75,10 +77,10 @@ const LeadForm = () => {
             variant="standard"
             id="standard"
             sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-              },
-            }}
+                '& .MuiInputLabel-root': {
+                  fontFamily: 'Figtree, sans-serif', // Force Figtree font for label
+                },
+              }}
           >
             <MenuItem value="" disabled>
               Select Status
@@ -102,10 +104,10 @@ const LeadForm = () => {
             variant="standard"
             id="standard"
             sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-              },
-            }}
+                '& .MuiInputLabel-root': {
+                  fontFamily: 'Figtree, sans-serif', // Force Figtree font for label
+                },
+              }}
           />
         </div>
 
@@ -120,10 +122,10 @@ const LeadForm = () => {
             variant="standard"
             id="standard"
             sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-              },
-            }}
+                '& .MuiInputLabel-root': {
+                  fontFamily: 'Figtree, sans-serif', // Force Figtree font for label
+                },
+              }}
           />
         </div>
 
@@ -140,10 +142,10 @@ const LeadForm = () => {
             variant="standard"
             id="standard"
             sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-              },
-            }}
+                '& .MuiInputLabel-root': {
+                  fontFamily: 'Figtree, sans-serif', // Force Figtree font for label
+                },
+              }}
           />
         </div>
 
@@ -161,9 +163,9 @@ const LeadForm = () => {
         <div className="mb-4 flex gap-4 items-center">
           <label className="block font-medium mb-2">Priority</label>
           <div className="flex space-x-2">
-            {[1, 2, 3].map((level, index) => (
+            {[1, 2, 3].map((level,index) => (
               <button
-                key={`${level}-${index}`} // Unique key
+              key={`${level}-${index}`} // Unique key
                 type="button"
                 className={`text-xl ${
                   formData.priority >= level
@@ -189,7 +191,7 @@ const LeadForm = () => {
             type="button"
             className="bg-green-500 text-white px-4 py-2 rounded"
           >
-            <NavLink to="/allEntriesForm">All Entries</NavLink>
+            <NavLink to='/allEntriesForm'>All Entries</NavLink>
             {/* <NavLink to='/leadForm'>Add Lead</NavLink>   */}
           </button>
         </div>

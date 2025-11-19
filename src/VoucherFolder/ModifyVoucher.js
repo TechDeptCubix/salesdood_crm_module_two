@@ -1,6 +1,7 @@
 import axios from "axios";
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const ModifyVoucher = ({ modifyVoucherNo }) => {
   const [entries, setEntries] = useState([]);
@@ -25,7 +26,7 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/DOODDEMO/VOUCHERMODIFY/RV-C/-/-/MAIN/${modifyVoucherNo}/-`;
+    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/RV-C/-/-/MAIN/${modifyVoucherNo}/-`;
 
     try {
       const response = await axios.get(apiURL);

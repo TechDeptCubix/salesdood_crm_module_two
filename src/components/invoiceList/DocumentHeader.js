@@ -7,6 +7,8 @@ import {
   Calendar,
   TrendingUp,
   CheckCircle,
+  ScanBarcode,
+  PackagePlus,
 } from "lucide-react";
 import jsPDF from "jspdf";
 import generatePDF from "./DocumentPdfTemplates";
@@ -29,6 +31,8 @@ const DocumentHeader = ({
   billedQuotationsCount = 0,
   doctype = "DO NO",
   showFilter = true,
+  onBarcodeClick = () => {},
+  onNewArrivalClick = () => {},
 }) => {
   const inputRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -37,9 +41,7 @@ const DocumentHeader = ({
 
   const handleChange = (e) => {
     const value = e.target.value;
-    console.log("Print value", value);
     setSelectedTemplate(value);
-    console.log("selected Template", selectedTemplate);
     if (value) {
       handlePrint(value);
       setSelectedTemplate("");
@@ -60,7 +62,7 @@ const DocumentHeader = ({
   const gradientMap = {
     SALES_ORDER: "from-emerald-500 via-green-600 to-teal-700",
     DELIVERY_ORDER: "from-indigo-600 via-indigo-700 to-purple-700",
-    PURCHASE_ORDER: "from-amber-500 via-orange-600 to-red-600",
+    PURCHASE_INVOICE: "from-amber-500 via-orange-600 to-red-600",
     QUOTATION: "from-purple-500 via-violet-600 to-fuchsia-700",
     SALES_RETURN: "from-red-500 via-orange-600 to-orange-600",
   };
@@ -86,7 +88,10 @@ const DocumentHeader = ({
       [`${prefix.toLowerCase()}_template2`]: `${prefix} - With Header (Pre-printed)`,
       [`${prefix.toLowerCase()}_template3`]: `${prefix} - Without Header + Code`,
       [`${prefix.toLowerCase()}_template4`]: `${prefix} - With Header + Code`,
+      purchase_template1: "Purchase Invoice",
+      purchase_template2: "Purchase Invoice FC",
     };
+
     try {
       const apiDocType =
         documentType === "SALES_ORDER"
@@ -95,6 +100,8 @@ const DocumentHeader = ({
           ? "QUOT"
           : documentType === "SALES_RETURN"
           ? "SRET"
+          : documentType === "PURCHASE_INVOICE"
+          ? "PINV"
           : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
@@ -103,6 +110,8 @@ const DocumentHeader = ({
           ? "QUOT NO"
           : documentType === "SALES_RETURN"
           ? "SR_NO"
+          : documentType === "PURCHASE_INVOICE"
+          ? "SRVNO"
           : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
@@ -119,6 +128,23 @@ const DocumentHeader = ({
         return;
       }
 
+      let otherCosts = [];
+
+      if (documentType === "PURCHASE_INVOICE") {
+        try {
+          const otherCostUrl = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/PINVOC/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
+          const otherCostResponse = await fetch(otherCostUrl);
+
+          if (otherCostResponse.ok) {
+            otherCosts = await otherCostResponse.json();
+          } else {
+            console.warn("Failed to fetch Other Costs");
+          }
+        } catch (err) {
+          console.error("Error fetching Other Costs", err);
+        }
+      }
+
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
@@ -131,7 +157,10 @@ const DocumentHeader = ({
           ? "quotation"
           : documentType === "SALES_RETURN"
           ? "sales_return"
+          : documentType === "PURCHASE_INVOICE"
+          ? "purchase_invoice"
           : "delivery_order";
+
       generatePDF(
         doc,
         pageWidth,
@@ -141,7 +170,8 @@ const DocumentHeader = ({
         config.COMPANY_NAME,
         printType,
         config.REPORT_HEADER_IMAGE,
-        config.REPORT_FOOTER_IMAGE
+        config.REPORT_FOOTER_IMAGE,
+        otherCosts
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);
@@ -152,6 +182,8 @@ const DocumentHeader = ({
           ? "so_no"
           : documentType === "SALES_RETURN"
           ? "sr_no"
+          : documentType === "PURCHASE_INVOICE"
+          ? "inv_no"
           : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
@@ -160,6 +192,8 @@ const DocumentHeader = ({
           ? "QOPRINT"
           : documentType === "SALES_RETURN"
           ? "SALESRETURNPRINT"
+          : documentType === "PURCHASE_INVOICE"
+          ? "PINVPRINT"
           : "DELIVERYPRINT";
       const logPayload = [
         {
@@ -198,6 +232,7 @@ const DocumentHeader = ({
             documentType === "QUOTATION" ? "mb-4" : ""
           }`}
         >
+          {/* Title Section */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-white tracking-tight">
@@ -222,6 +257,8 @@ const DocumentHeader = ({
               </span>
             </button>
           </div>
+
+          {/* Search Section */}
           <div className="relative flex-1 max-w-md mx-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white z-10 pointer-events-none" />
 
@@ -233,10 +270,10 @@ const DocumentHeader = ({
               autoFocus
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-12 pr-20 py-2.5 text-sm rounded-lg outline-none
-               bg-white/20 text-white placeholder:text-white/70
-               backdrop-blur-sm border border-white/30
-               focus:bg-white/30 focus:border-white/50 focus:ring-2 focus:ring-white/40
-               hover:bg-white/25 transition-all shadow-sm hover:shadow-md"
+                bg-white/20 text-white placeholder:text-white/70
+                backdrop-blur-sm border border-white/30
+                focus:bg-white/30 focus:border-white/50 focus:ring-2 focus:ring-white/40
+                hover:bg-white/25 transition-all shadow-sm hover:shadow-md"
             />
 
             {!searchTerm && (
@@ -256,7 +293,30 @@ const DocumentHeader = ({
             )}
           </div>
 
+          {/* Only for PURCHASE_INVOICE */}
           <div className="flex items-center gap-2">
+            {documentType === "PURCHASE_INVOICE" && (
+              <div className="flex items-center gap-2 mr-2">
+                <button
+                  onClick={onBarcodeClick}
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-white/10 border border-white/30 rounded-lg hover:bg-white/20 transition-all shadow-sm hover:shadow-md"
+                  title="Open Barcode Scanner"
+                >
+                  <ScanBarcode className="w-4 h-4" />
+                  <span className="hidden sm:inline">Barcode</span>
+                </button>
+
+                <button
+                  onClick={onNewArrivalClick}
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-amber-700 bg-white rounded-lg hover:bg-white/90 transition-all shadow-md hover:shadow-lg"
+                  title="Register New Arrival"
+                >
+                  <PackagePlus className="w-4 h-4" />
+                  <span className="hidden sm:inline">New Arrival</span>
+                </button>
+              </div>
+            )}
+
             {/* Filter Toggle */}
             {showFilter && (
               <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-lg p-0.5 border border-white/20">
@@ -312,6 +372,13 @@ const DocumentHeader = ({
 
                 {documentType === "SALES_RETURN" ? (
                   <option value="sret_template1">Sales Return Note</option>
+                ) : documentType === "PURCHASE_INVOICE" ? (
+                  <>
+                    <option value="purchase_template1">Purchase Invoice</option>
+                    <option value="purchase_template2">
+                      Purchase Invoice FC
+                    </option>
+                  </>
                 ) : (
                   <>
                     <option value={`${prefix.toLowerCase()}_template1`}>

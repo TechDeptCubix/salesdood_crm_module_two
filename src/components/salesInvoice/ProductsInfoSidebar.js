@@ -13,7 +13,10 @@ const ProductInfoSidebar = ({ selectedProduct, isVisible, onClose }) => {
 
   const { request, loading } = useApi();
   useEffect(() => {
-    if (!isVisible || !selectedProduct) return;
+    if (!isVisible || !selectedProduct) {
+      setBranchData([]);
+      return;
+    }
     const safeProductId =
       selectedProduct?.id?.toString().replace(/\//g, "%2F") || "";
 

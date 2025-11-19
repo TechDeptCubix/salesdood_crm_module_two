@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const PaymentView = () => {
   const [payments, setPayments] = useState([]);
   const [filteredPayments, setFilteredPayments] = useState([]);
@@ -12,13 +14,13 @@ const PaymentView = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const paymentsPerPage = 10;
-  const [selectedPV , setSelectedPV] = useState(null);
+  const [selectedPV, setSelectedPV] = useState(null);
 
   useEffect(() => {
     fetchPayments();
   }, []);
 
-  const fetchPayments = async () => {
+  const fetchPayments = async (page = 1) => {
     setIsLoading(true);
     setError(null);
     try {
@@ -28,8 +30,10 @@ const PaymentView = () => {
       let company_code_from_local_storage = localStorage.getItem("companyCode")
         ? localStorage.getItem("companyCode")
         : "-";
+      const limit = 50;
       // const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${company_code_from_local_storage}/PAYMENT/-/-/-/-/-/${currentDepartment}`;
-      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/DOODDEMO/PAYMENT/-/-/-/-/-/${currentDepartment}`;
+
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/PAYMENT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
 
       const response = await axios.get(apiUrl);
       setPayments(response.data);
@@ -77,9 +81,10 @@ const PaymentView = () => {
     navigate("/payment");
   };
   const onPrint = (data) => {
-    console.log('PRint PV :',data)
-    setSelectedPV(data)
-    navigate(`/paymentDocument`,{state:{pvPrintData:data}});
+    console.log("PRint PV :", data);
+    setSelectedPV(data);
+    // navigate(`/paymentDocument`, { state: { pvPrintData: data } });
+    navigate(`/paymentPreview`, { state: { pvPrintData: data } });
   };
 
   return (
@@ -99,7 +104,7 @@ const PaymentView = () => {
           />
         </div>
         <button
-          onClick={onBack} // replace with your back handler (e.g., navigate(-1))
+          onClick={onBack}
           className="mb-3 relative bg-gray-600 text-white font-medium text-[17px] px-2 py-[0.25em] pl-3 h-[1.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group"
         >
           <span className="mr-10">Back</span>
@@ -162,11 +167,10 @@ const PaymentView = () => {
                       className="hover:bg-blue-50 transition-colors"
                     >
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {payment["PV NO"]?.trim()}
+                        {payment.PV_NO?.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {dayjs(payment["PV DATE"]).format("DD/MM/YYYY")}
-
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.SUPPLIER}
@@ -196,7 +200,7 @@ const PaymentView = () => {
                             Edit
                           </button>
                           <button
-                            onClick={(e)=>onPrint(payment)}
+                            onClick={(e) => onPrint(payment)}
                             className="px-2 py-1 rounded text-white bg-yellow-600 flex items-center gap-1 text-sm"
                           >
                             <FaPrint className="text-white" size={12} />
@@ -236,6 +240,7 @@ const PaymentView = () => {
                 Previous
               </button>
               <span className="px-3 py-1 text-sm text-gray-700">
+                {/* Page {currentPage} of {totalPages} */}
                 Page {currentPage} of {totalPages}
               </span>
               <button

@@ -1,0 +1,493 @@
+import React, { useEffect, useState, useRef } from "react";
+import Box from "@mui/material/Box";
+import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
+import addProduct from "../../utils/addProducts.png";
+import deleteIcon from "../../utils/delete.png";
+import Tooltip from "@mui/material/Tooltip";
+import notAllowedSymbol from "../../utils/notAllowedSymbol.svg";
+import "../../css/ItemSerchPopup.css";
+import axios from "axios";
+import ic_no_data from "../../utils/ic_no_data_to_show.svg";
+import useApi from "../../hooks/useApi";
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
+const ItemSearchPopup = ({
+  productEntryInAllEntries,
+  clearProductsList,
+  setProductEntries,
+  productEntries,
+  handleAddRow,
+  currentProductEntryRowId,
+  setF2PopupViewToggle,
+  currentF2ItemForSearchPopup,
+  setDuplicateItemCodeSnackbar,
+}) => {
+  const [currentViewingProduct, setCurrentViewingProduct] = useState(
+    currentF2ItemForSearchPopup.itemCode
+  );
+
+  const [showLoadingSymbol, setShowLoadingSymbol] = useState(false);
+
+  const [searchTextInItemSearchPopup, setSearchTextInItemSearchPopup] =
+    useState(currentF2ItemForSearchPopup.itemCode);
+
+  const [productDataInfoPopup, setProductDataInfoPopup] = useState(null);
+
+  const [substituteStockArray, setSubstituteStockArray] = useState(null);
+  const [locationStockArray, setLocationStockArray] = useState(null);
+
+  console.log(
+    "currentF2ItemForSearchPopup productEntries currentProductEntryRowId",
+    currentF2ItemForSearchPopup,
+    productEntries,
+    currentProductEntryRowId
+  );
+  const [selectedRows, setSelectedRows] = useState([]);
+
+  const [isSelectedItemCodeCorrect, setIsSelectedItemCodeCorrect] =
+    useState(false);
+
+  const selectProduct = (setProductCode) => {
+    console.log("code of select product", setProductCode);
+
+    const isDuplicate = productEntries.some(
+      (product) => product.itemCode === setProductCode
+    );
+    if (isDuplicate) {
+      // alert('this item already exists')
+      setDuplicateItemCodeSnackbar(true);
+
+      return;
+    }
+
+    const selectedProduct = productDataInfoPopup.find(
+      (product) => product.Code === setProductCode
+    );
+
+    if (selectedProduct) {
+      console.log(
+        "productEntries currentProductEntryRowId ",
+        productEntries,
+        currentProductEntryRowId
+      );
+
+      setProductEntries((prevEntries) =>
+        prevEntries.map((entry) =>
+          entry.id === currentF2ItemForSearchPopup.id
+            ? {
+                ...entry,
+                itemCode: selectedProduct.Code,
+                itemDescription: selectedProduct.Description,
+                itemImage: selectedProduct.Imagepath,
+                // itemUnit: selectedProduct.unit,
+                itemUnit: "PCS",
+                itemCurrentStock: selectedProduct.Stick, 
+                itemPrice: selectedProduct.SelPrice, 
+                itemAmount: selectedProduct.SelPrice * entry.itemQuantity,
+                isSelectedItemCodeCorrect: true, 
+              }
+            : entry
+        )
+      );
+
+      setF2PopupViewToggle(false);
+    }
+  };
+
+  const fetchItemDetails = async (itemCode, rowId) => {
+    setShowLoadingSymbol(true);
+
+    console.log(`Fetching details for Item Code: ${itemCode}`);
+    if (!itemCode) return;
+
+    setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `${
+            API_PATHS[0].API_CONFIG
+          }/api/Search_Items/${COMPANY_CODE}/Sitem/${encodeURIComponent(
+            itemCode
+          )}`
+        );
+
+        console.log("API response status:", response.status);
+
+        const data = await response.json();
+        console.log("API response data:", data);
+        setProductDataInfoPopup(data);
+      } catch (error) {
+        console.error("Error fetching item details:", error);
+      } finally {
+        setShowLoadingSymbol(false);
+      }
+    }, 500);
+  };
+
+  const handleInputChangeInItemSearchPopupQuotation = (e) => {
+    setSearchTextInItemSearchPopup(e.target.value);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedRows?.length === productEntries?.length) {
+      setSelectedRows([]); // Unselect all if all are selected
+    } else {
+      setSelectedRows(productEntries?.map((_, index) => index)); // Select all rows
+    }
+  };
+
+  // Toggle selection of a row
+  const toggleRowSelection = (index) => {
+    setSelectedRows(
+      (prevSelectedRows) =>
+        prevSelectedRows.includes(index)
+          ? prevSelectedRows.filter((i) => i !== index) // Remove if already selected
+          : [...prevSelectedRows, index] // Add if not selected
+    );
+  };
+
+  // Delete selected rows
+  const deleteSelectedRows = () => {
+    const updatedEntries = productEntries.filter(
+      (_, index) => !selectedRows.includes(index)
+    );
+    setProductEntries(updatedEntries);
+    setSelectedRows([]); // Clear selection after deletion
+  };
+
+  // console.log('productsWithImage',productsWithImage)
+  // console.log('imagePaths',imagePaths)
+
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const handleClickOutside = (event) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      setShowDropdown(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const fetchItemImage = (itemFilePath) => {
+    if (!itemFilePath) return ""; // Handle missing image
+
+    // Extract file name from the full path
+    const extractedFileName = itemFilePath.split("BONDTIME_PRODUCT_IMG\\")[1];
+
+    // Construct the correct URL for the image
+    return `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
+  };
+
+  const {
+    request: requestLocationStock,
+    loading: loadingLocationStock,
+    error: errorLocationStock,
+  } = useApi();
+  const getLocationStock = async (itemcode) => {
+    let encodedItemCode = encodeURIComponent(itemcode);
+
+    let apiUrl = `${API_PATHS[0].API_CONFIG}/api/Search_Items/${COMPANY_CODE}/LOCATIONSTOCK/${encodedItemCode}`;
+
+    console.log("location api ", apiUrl);
+
+    try {
+      const response = await requestLocationStock({
+        url: apiUrl,
+        method: "GET",
+        timeout: 5000,
+      });
+
+      setLocationStockArray(response);
+    } catch (err) {
+      console.log("Error", err);
+    }
+  };
+  const {
+    request: requestSubstituteArray,
+    loading: loadingSubstituteArray,
+    error,
+  } = useApi();
+  const getSubstituteArray = async (itemcode) => {
+    let encodedItemCode = encodeURIComponent(itemcode);
+    const url = `${API_PATHS[0].API_CONFIG}/api/Search_Items/${COMPANY_CODE}/GETSUBSTITUTES/${encodedItemCode}`;
+    try {
+      const response = await requestSubstituteArray({
+        url: url,
+        method: "GET",
+        timeout: 5000,
+      });
+      setSubstituteStockArray(response);
+    } catch (err) {
+      console.error("Error", err);
+    }
+  };
+
+  const getStyleOfChip = () => {
+    return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset";
+  };
+
+  useEffect(() => {
+    console.log(
+      "useEffect currentF2ItemForSearchPopup",
+      currentF2ItemForSearchPopup
+    );
+
+    let itemCodeForLocationSearch = productEntries?.filter(
+      (item) => item.id == currentF2ItemForSearchPopup.id
+    )[0]?.itemCode;
+
+    if (itemCodeForLocationSearch) {
+      getLocationStock(itemCodeForLocationSearch);
+      getSubstituteArray(itemCodeForLocationSearch);
+    }
+  }, [productEntries]);
+
+  useEffect(() => {
+    if (searchTextInItemSearchPopup) {
+      fetchItemDetails(searchTextInItemSearchPopup);
+    } else {
+      console.log("searchTextInItemSearchPopup empty");
+
+      fetchItemDetails("-");
+    }
+  }, [searchTextInItemSearchPopup]);
+
+  useEffect(() => {
+    console.log("useEffect currentViewingProduct", currentViewingProduct);
+
+    if (currentViewingProduct) {
+      getLocationStock(currentViewingProduct);
+      getSubstituteArray(currentViewingProduct);
+    }
+  }, [currentViewingProduct]);
+
+  return (
+    <div className="ItemSearchPopup-root-container p-10">
+      <div className="bg-white p-4 h-full">
+        <div className="flex justify-between">
+          <h2>Item Search</h2>
+          <button
+            onClick={() => setF2PopupViewToggle(false)}
+            className="bg-red-400 text-white px-4 py-0 rounded"
+          >
+            Close
+          </button>
+        </div>
+
+        <div style={{ height: "95%" }} className="mt-2  w-full flex">
+          <div style={{ height: "100%" }} className="left-box w-1/2 p-2 ">
+            <div style={{ height: "99%" }}>
+              <input
+                className="w-full"
+                type="text"
+                value={searchTextInItemSearchPopup}
+                onChange={(e) => handleInputChangeInItemSearchPopupQuotation(e)}
+              />
+              <div
+                style={{ height: "94%", overflowY: "scroll" }}
+                className="w-full bg-gray-100  scrollbar-thin shadow-lg  border border-gray-300"
+              >
+                {showLoadingSymbol && (
+                  <div className="flex justify-center p-4">
+                    <div role="status">
+                      <svg
+                        aria-hidden="true"
+                        class="inline w-10 h-10 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                        viewBox="0 0 100 101"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                          fill="currentColor"
+                        />
+                        <path
+                          d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                          fill="currentFill"
+                        />
+                      </svg>
+                      <span class="sr-only">Loading...</span>
+                    </div>
+                  </div>
+                )}
+
+                {productDataInfoPopup
+                  ?.filter((product) => product.Code) // Filter matching products
+                  ?.map((product, index) => (
+                    <div
+                      onClick={() => setCurrentViewingProduct(product.Code)}
+                      key={index}
+                      className={
+                        currentViewingProduct == product.Code
+                          ? "px-1  py-1 border bg-blue-200 "
+                          : "px-1  py-1 border bg-white hover:bg-gray-200"
+                      }
+                    >
+                      <p className="flex justify-between">
+                        <div style={{ display: "flex", flexDirection: "row" }}>
+                          <img
+                            src={fetchItemImage(product.Imagepath)}
+                            alt="Product"
+                            className="w-20 h-20 p-1"
+                          />
+                          <div>
+                            <p className="font-semibold">{product.Code}</p>
+                            <p className="text-xs text-gray-500">
+                              {product.Description}
+                            </p>
+                          </div>
+                        </div>
+                        <div>
+                          <button
+                            className="bg-blue-500 border-0 text-white  px-4 border"
+                            onClick={() => selectProduct(product.Code)}
+                          >
+                            Select
+                          </button>
+                        </div>
+                      </p>
+
+                      <div>
+                        <span className={getStyleOfChip()}>
+                          Group: {product.Group}
+                        </span>
+                        <span className={getStyleOfChip()}>
+                          Subgroup: {product.Sgroup}
+                        </span>
+                        <span className={getStyleOfChip()}>
+                          Stock: {product.Stock}
+                        </span>
+                        <span className={getStyleOfChip()}>
+                          Ord Pending: {product.Ord_Pend}
+                        </span>
+                        <span className={getStyleOfChip()}>
+                          PO Pending: {product.Po_Pend}
+                        </span>
+                        <span className={getStyleOfChip()}>
+                          Selprice: {product.SelPrice}
+                        </span>
+                      </div>
+
+                      {/* <p className="text-xs text-gray-500">
+                                {product.Imagepath}
+                              </p> */}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+          <div className="right-box w-1/2 p-2">
+            <div
+              className="location-box"
+              style={{ height: "50%", backgroundColor: "#d5d5d5" }}
+            >
+              <div>
+                <span>{currentViewingProduct}</span>
+              </div>
+              <h5 className="p-3">Location</h5>
+              <div
+                className="px-3"
+                style={{ overflowY: "scroll", height: "70%" }}
+              >
+                {loadingLocationStock ? (
+                  <p>Loading...</p>
+                ) : locationStockArray ? (
+                  locationStockArray.length > 0 ? (
+                    locationStockArray?.map((item) => {
+                      return (
+                        <div
+                          style={{ margin: "2px", backgroundColor: "#f5f5f5" }}
+                        >
+                          <div>
+                            <span style={{ padding: "2px" }}>
+                              LOC {item.LOC}
+                            </span>
+                            <span
+                              style={{ marginLeft: "10px", padding: "2px" }}
+                            >
+                              Qty {item.Qty}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                      }}
+                    >
+                      <img
+                        style={{ width: "90px" }}
+                        src={ic_no_data}
+                        alt="No Imag"
+                      />
+                      <p className="p-2 text-slate-500"> No data to show</p>
+                    </div>
+                  )
+                ) : (
+                  <p>No Data</p>
+                )}
+              </div>
+            </div>
+            <div
+              className="substitute-box mt-2"
+              style={{ height: "48%", backgroundColor: "#d5d5d5" }}
+            >
+              <h5 className="p-3">Subsitute Items</h5>
+
+              <div style={{ overflowY: "scroll", height: "70%" }}>
+                {loadingSubstituteArray ? (
+                  <p>Loading...</p>
+                ) : substituteStockArray ? (
+                  substituteStockArray.length > 0 ? (
+                    substituteStockArray.map((item, index) => (
+                      <div key={index} style={{ margin: "2px" }}>
+                        <div
+                          style={{ margin: "2px", backgroundColor: "#f5f5f5" }}
+                        >
+                          <p style={{ padding: "2px" }}>
+                            LOC {item.Substitutes}
+                          </p>
+                          <p style={{ padding: "2px" }}>
+                            Qty {item.Qty || "--"}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                      }}
+                    >
+                      <img
+                        style={{ width: "90px" }}
+                        src={ic_no_data}
+                        alt="No Imag"
+                      />
+                      <p className="p-2 text-slate-500">No data to show</p>
+                    </div>
+                  )
+                ) : (
+                  <p>No Data</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ItemSearchPopup;

@@ -48,7 +48,13 @@ const UnifiedCustomerForm = ({
   });
 
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const CURRENT_USER = CURRENT_USER_OBJECT[0];
+
   const [errors, setErrors] = useState({});
+  const isSupplier = formData.custtype === "s";
 
   // Set default area code when areaCodes are available
   useEffect(() => {
@@ -119,7 +125,7 @@ const UnifiedCustomerForm = ({
         tel: `${formData.primaryCountryCode} ${formData.primaryPhone}` || "-",
         fax: "-",
         mobile: `${formData.altCountryCode} ${formData.alternatePhone}` || "",
-        salesman: "John Doe",
+        salesman: CURRENT_USER?.sales_man || "John Doe",
         areacode: formData.areaCode,
         email: formData.email || "-",
         remarks: formData.comment || "-",
@@ -147,7 +153,7 @@ const UnifiedCustomerForm = ({
         RetnStat: "-",
         UserTrn: "-",
         UseForDel: "-",
-        custtype: "-",
+        custtype: isSupplier ? "s" : "c",
         autoid: mode === "edit" ? customer?.AutoId : 1,
         patron: "-",
         patrontype: formData.patronType || "Individual",

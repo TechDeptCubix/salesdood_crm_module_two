@@ -13,7 +13,7 @@ function BalanceSheetReport() {
 
     const [cleanedData, setCleanedData] = useState(null)
     // Define which columns are critical
-    const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];
+    const requiredColumns = ["DEBIT", "CREDIT"];
 
 
     const modeComponentMap = {
@@ -164,11 +164,8 @@ function BalanceSheetReport() {
                 {
                     column_name: "CREDIT",
                     column_key_from_api: "CREDIT"
-                },
-                {
-                    column_name: "BALANCE",
-                    column_key_from_api: "BALANCE"
-                },
+                }
+             
 
 
 
@@ -217,8 +214,8 @@ function BalanceSheetReport() {
     //     callAPIToGetTrialBalance(selectedMode);
     // }, [selectedMode]);
 
-    const ModeComponent = modeComponentMap[selectedMode];
-    const PDFComponent = pdfComponentMap[selectedMode];
+    const ModeComponent = modeComponentMap[parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code];
+    const PDFComponent = pdfComponentMap[parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code];
 
 
     useEffect(() => {
@@ -237,6 +234,7 @@ function BalanceSheetReport() {
         <div>
 
             <div className="p-2">
+                
                 <FinancialReportBaseComponentHeader selectedMode={selectedMode} parentDetails={parentDetails} setParentDetails={setParentDetails} PDFComponent={PDFComponent || null} datagetTrialBalanceReport={cleanedData} selected_mode_table_structure={selected_mode_table_structure} />
 
 

@@ -9,39 +9,38 @@ import { PDFViewer } from "@react-pdf/renderer";
 import QuotationPDF from "./QuotationPDF";
 import QuotationPDF_2 from "./QuotationPDF_2";
 import QuotationPDF_2_cubix from "./QuotationPDF_2_cubix";
-import { COMPANY_CODE } from "../../utils/constants";
 // const QuotationPage = ({ quotationData }) => {
 
 const QuotationPage = () => {
-  let company_code_from_local_storage = COMPANY_CODE ? COMPANY_CODE : "-";
 
-  const [companyCode, setCompanyCode] = useState(null);
+
+  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+
+  const [companyCode, setCompanyCode] = useState(null)
 
   useEffect(() => {
-    setCompanyCode(company_code_from_local_storage);
-  }, []);
+    setCompanyCode(company_code_from_local_storage)
+  }, [])
 
   const location = useLocation();
   const selectedLead = location.state?.selectedLead || null;
-  const productsInQuotationState =
-    location.state?.productsInQuotationState || null;
+  const productsInQuotationFromAPI = location.state?.productsInQuotationFromAPI || null;
   const vatValue = location.state?.vatValue || null;
-  const alreadySentQuotationNumber =
-    location.state?.alreadySentQuotationNumber || null;
-  const discountValue = location.state?.discountValue || null;
-  const salesOrderYesOrNo = location.state?.salesOrderYesOrNo || null;
+  const alreadySentQuotationNumber = location.state?.alreadySentQuotationNumber || null
+  const discountValue = location.state?.discountValue || null
+  const salesOrderYesOrNo = location.state?.salesOrderYesOrNo || null
 
   console.log("selectedLead >> in quotation page", selectedLead);
-  console.log(
-    "leadProducts >>in quotation page",
-    productsInQuotationState,
-    alreadySentQuotationNumber
-  );
+  console.log("leadProducts >>in quotation page", productsInQuotationFromAPI, alreadySentQuotationNumber);
+
+
 
   const today = new Date();
   const formattedDate = `${String(today.getDate()).padStart(2, "0")}-${String(
     today.getMonth() + 1
   ).padStart(2, "0")}-${today.getFullYear()}`;
+
+
 
   const [showModal, setShowModal] = useState(false);
 
@@ -54,18 +53,16 @@ const QuotationPage = () => {
   };
 
   if (companyCode == null) {
-    return (
-      <div>
-        <p>Loading</p>
-      </div>
-    );
+    return <div><p>Loading</p></div>
   }
 
-  return companyCode?.trim().toUpperCase() == "SUNRISE" ? (
+  return companyCode?.trim().toUpperCase() == "SUNRISE" ?
+
+
     <PDFViewer style={{ width: "100%", height: "90vh" }}>
       <QuotationPDF_2
         selectedLead={selectedLead}
-        productsInQuotationState={productsInQuotationState}
+        productsInQuotationFromAPI={productsInQuotationFromAPI}
         formattedDate={formattedDate}
         vatValue={vatValue}
         alreadySentQuotationNumber={alreadySentQuotationNumber}
@@ -73,11 +70,11 @@ const QuotationPage = () => {
         salesOrderYesOrNo={salesOrderYesOrNo}
       />
     </PDFViewer>
-  ) : (
+    :
     <PDFViewer style={{ width: "100%", height: "90vh" }}>
       <QuotationPDF_2_cubix
         selectedLead={selectedLead}
-        productsInQuotationState={productsInQuotationState}
+        productsInQuotationFromAPI={productsInQuotationFromAPI}
         formattedDate={formattedDate}
         vatValue={vatValue}
         alreadySentQuotationNumber={alreadySentQuotationNumber}
@@ -85,7 +82,11 @@ const QuotationPage = () => {
         salesOrderYesOrNo={salesOrderYesOrNo}
       />
     </PDFViewer>
-  );
+
+
+
+
+
 };
 
 export default QuotationPage;

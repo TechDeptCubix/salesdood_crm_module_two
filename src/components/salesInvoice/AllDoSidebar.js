@@ -29,7 +29,6 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
     if (currentUser) {
       setDepartmentList(currentUser);
-      // Set default selected department if not already set
       if (!selectedDepartment) {
         setSelectedDepartment(CURRENT_SELECTED_DEPARTMENT);
       }
@@ -69,7 +68,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       setLoading(false);
     };
     fetchData();
-  }, [selectedProduct, mode, trYear, selectedDepartment]);
+  }, [selectedProduct, mode, trYear, selectedDepartment, API_BASE_URL]);
 
   const toggleTrYear = () => {
     setTrYear((prev) => (prev === "Prior" ? "-" : "Prior"));
@@ -94,7 +93,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       onToggleChange={handleToggle}
       departmentList={departmentList}
       selectedDepartment={selectedDepartment}
-      pageSize={10}
+      pageSize={50}
       pageSizeOptions={[10, 25, 50]}
       height={500}
       onToggleTrYear={toggleTrYear}

@@ -18,35 +18,35 @@ import { Box, Button } from "@mui/material";
 import ViewLead from "../../modals/ViewLead";
 import TableGrouped from "./TableGrouped";
 
-import { PiFunnel } from "react-icons/pi";
-import { ButtonGroup } from "@mui/material";
+import {
+  TextField,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
+  ButtonGroup,
+} from "@mui/material";
+
 import kanban from "../../utils/kanban.png";
 import table from "../../utils/mainTable.svg";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../../utils/constants";
-import { CirclePlus } from "lucide-react";
 
-const TableComponent = ({
-  rows,
-  setRows,
-  groupedRows,
-  onEditLead,
-  onEditLeadFromViewLead,
-  clickedOnEditLead,
-  setValue,
-}) => {
-  // console.log("rows ::", rows);
+const TableComponent = ({ rows, setRows, groupedRows, onEditLead, onEditLeadFromViewLead, clickedOnEditLead, setValue }) => {
 
-  const [freetext, setFreeText] = useState("-");
+  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
+
+  console.log("rows ::", rows);
+
+  const [freetext, setFreeText] = useState("-")
 
   const todayDate = format(new Date(), "yyyy-MM-dd");
 
   const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-  // console.log("Current user object from table ", currentUserObject);
+
+  console.log("currentUserObject", currentUserObject)
+
+  const userFromUserObjectInLocalStorage = currentUserObject[0].user?.trim();
+
   const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
 
   const userAccessGroup = currentUserObject[0].accessgrp;
@@ -54,18 +54,10 @@ const TableComponent = ({
   const initialFilterObject = {
     fromDate: "1900-01-01",
     toDate: todayDate,
-    task_coordinator:
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
-        ? empIDFromUserObjectInLocalStorage
-        : "-",
-    task_salesperson:
-      userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
-      userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
-      userAccessGroup?.trim().toUpperCase() != "CADMIN"
-        ? empIDFromUserObjectInLocalStorage
-        : "-",
+    task_coordinator: userAccessGroup?.trim().toUpperCase() == "COORDINATOR" ? empIDFromUserObjectInLocalStorage : "-",
+    task_salesperson: (userAccessGroup?.trim().toUpperCase() != "COORDINATOR" && userAccessGroup?.trim().toUpperCase() != "ADMIN" && userAccessGroup?.trim().toUpperCase() != "CADMIN") ? empIDFromUserObjectInLocalStorage : "-",
     task_creator_id: "-",
-    lead_status: "-",
+    lead_status: "-"
   };
 
   const [filterSelected, setFilterSelected] = useState(""); // Search term state
@@ -98,7 +90,8 @@ const TableComponent = ({
     return storedQualifiedLeads ? JSON.parse(storedQualifiedLeads) : []; // Use a default empty array
   });
 
-  // console.log("qualifiedLeads:103", qualifiedLeads);
+  console.log("qualifiedLeads:103", qualifiedLeads);
+
 
   const resetLeadFilters = () => {
     setFilteredLeadRows(rows);
@@ -108,6 +101,31 @@ const TableComponent = ({
     setShowLeadFilter(false);
     // setShowLeadFilter(true)
   };
+
+
+  useEffect(() => {
+
+    console.log("selectedLeads ", selectedLeads)
+
+  }, [selectedLeads])
+
+  // const addBlankRow = () => {
+  //   const newRow = {
+  //     id: Date.now(),
+  //     lead: "",
+  //     status: "newLead",
+  //     organization: "",
+  //     title: "",
+  //     email: "",
+  //     phone: "",
+  //     notes: "",
+  //     probability: "",
+  //     leadEntryTime: new Date().toISOString(),
+  //   };
+
+  //   setFilteredLeadRows((prev) => [...prev, newRow]);
+  //   setEditingRowId(newRow.lead_id); // Set the new row in edit mode
+  // };
 
   const statusMapping = {
     newLead: "New Lead",
@@ -123,6 +141,44 @@ const TableComponent = ({
   //   );
   // };
 
+  // Handle row selection/deselection
+  const handleRowSelect = (id) => {
+    setSelectedRows((prevSelected) => {
+      if (prevSelected.includes(id)) {
+        // Deselect row
+        const newSelectedRows = prevSelected.filter((rowId) => rowId !== id);
+        if (newSelectedRows.length === 0) {
+          setShowModal(false); // Close the modal if no rows are selected
+        }
+        return newSelectedRows;
+      } else {
+        // Select row
+        const newSelectedRows = [...prevSelected, id];
+        setSelectedLead(rows.find((row) => row.lead_id === id)); // Update selected lead for modal
+        setShowModal(true); // Show the modal
+        return newSelectedRows;
+      }
+    });
+  };
+
+  // Handle "Select All" checkbox toggle
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedRows(rows?.map((row) => row.lead_id)); // Select all rows
+      setSelectedLead(rows); // Set all rows to selected for modal
+      setShowModal(true); // Show the modal
+    } else {
+      setSelectedRows([]); // Deselect all rows
+      setShowModal(false); // Close the modal
+    }
+  };
+
+  // Open modal to view and edit the selected lead
+  const openModal = (lead) => {
+    setSelectedLead(lead); // Set the selected lead in the state
+    setShowModal(true); // Show the modal
+  };
+
   const openStatusModal = (lead) => {
     setSelectedLead(lead);
     // console.log("lead 187 open status:", lead);
@@ -131,7 +187,7 @@ const TableComponent = ({
 
   const handleViewLead = (lead) => {
     setSelectedLead(lead);
-    // console.log("lead 195 handle view:", lead);
+    console.log("lead 195 handle view:", lead);
     setViewLeadModal(true);
   };
 
@@ -148,7 +204,7 @@ const TableComponent = ({
   };
 
   const deleteSelectedLeads = () => {
-    // console.log("inside deleteSelectedLeads");
+    console.log("inside deleteSelectedLeads");
     const updatedLeads = filteredLeadRows.filter(
       (lead) => !selectedLeads.includes(lead.id)
     );
@@ -172,8 +228,24 @@ const TableComponent = ({
   };
 
   const onDeleteChecked = () => {
-    // console.log("reached on delete in table 235");
+    console.log("reached on delete in table 235");
     setShowDeleteModal(true);
+  };
+
+  // Handle Delete - Removes selected rows from the list
+  const handleDelete = (selectedRows) => {
+    // console.log("handleDelete from table", selectedRows);
+    // Filter out the selected rows from the 'rows' state
+    const updatedRows = rows.filter(
+      (row) => !selectedRows.includes(row.lead_id)
+    );
+
+    // Update the state and localStorage to reflect the deletion
+    setRows(updatedRows);
+    localStorage.setItem("rows", JSON.stringify(updatedRows));
+
+    // Close the modal after deletion
+    closeModal();
   };
 
   // Handle Edit - Open an edit form (this is a placeholder function)
@@ -270,7 +342,7 @@ const TableComponent = ({
 
   const handleSearch = (term) => {
     setSearchTerm(term);
-    setFreeText(term);
+    setFreeText(term)
 
     // if (term.trim() === "") {
     //   setFilteredLeadRows(rows); // Reset to all rows
@@ -300,6 +372,74 @@ const TableComponent = ({
       )
     );
   };
+
+  ////////////////////////////////////////////////////////////////
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "newLead":
+        return "bg-orange-400";
+      case "contacted":
+        return "bg-blue-600";
+      case "attemptedToContact":
+        return "bg-red-400";
+      case "qualified":
+        return "bg-green-400";
+      case "unQualified":
+        return "bg-red-600";
+      default:
+        return "bg-gray-300";
+    }
+  };
+
+  // Define DataGrid columns
+  const columns = [
+    {
+      field: "select",
+      headerName: "",
+      sortable: false,
+      width: 50,
+      renderCell: (params) => (
+        <input
+          type="checkbox"
+          checked={selectedRows.includes(params.row.lead_id)}
+          onChange={() => {
+            setSelectedRows((prev) =>
+              prev.includes(params.row.lead_id)
+                ? prev.filter((id) => id !== params.row.lead_id)
+                : [...prev, params.row.lead_id]
+            );
+          }}
+        />
+      ),
+    },
+    { field: "lead", headerName: "Lead", flex: 1 },
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
+      renderCell: (params) => (
+        <Button
+          style={{
+            width: "100%",
+            color: "white",
+            padding: "0.25rem",
+            borderRadius: "0.25rem",
+          }}
+          className={getStatusClass(params.value)}
+          onClick={() => console.log("Open Status Modal", params.row)}
+        >
+          {params.value}
+        </Button>
+      ),
+    },
+    { field: "organization", headerName: "Organization", flex: 1 },
+    { field: "title", headerName: "Title", flex: 1 },
+    { field: "email", headerName: "Email", flex: 1 },
+    { field: "phone", headerName: "Phone", flex: 1 },
+    { field: "notes", headerName: "Notes", flex: 1 },
+    { field: "probability", headerName: "Probability", flex: 1 },
+  ];
 
   const calculateAgedDays = (leadEntryTime) => {
     const entryTime = new Date(leadEntryTime);
@@ -351,26 +491,27 @@ const TableComponent = ({
   };
 
   useEffect(() => {
-    setUserDepartment(CURRENT_SELECTED_DEPARTMENT);
+    setUserDepartment(localStorage.getItem("currentSelectedDepartment"));
     callLeadListFilter(initialFilterObject);
   }, []);
 
-  // console.log("userDepartment", userDepartment);
+  console.log("userDepartment", userDepartment);
 
   const [leadsWithProducts, setLeadsWithProducts] = useState(new Set());
 
   let currentSelectedDepartment = localStorage.getItem(
     "currentSelectedDepartment"
   );
-  // console.log(
-  //   "Current selected department from table component",
-  //   currentSelectedDepartment
-  // );
+
+
+
   const callLeadListFilter = (filterObjectFromModal) => {
-    let textToSearch = "-";
+
+
+    let textToSearch = "-"
 
     if (freetext?.trim() != "") {
-      textToSearch = freetext;
+      textToSearch = freetext
     }
 
     let currentUserEMPID = "-";
@@ -378,11 +519,12 @@ const TableComponent = ({
     const currentUserfromLocalStorage = JSON.parse(
       localStorage.getItem("currentUser")
     );
+
     if (currentUserfromLocalStorage) {
-      // console.log(
-      //   "currentUserfromLocalStorage[0] ",
-      //   currentUserfromLocalStorage[0]
-      // );
+      console.log(
+        "currentUserfromLocalStorage[0] ",
+        currentUserfromLocalStorage[0]
+      );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
@@ -391,13 +533,13 @@ const TableComponent = ({
       );
     }
 
-    const apiurl = `${API_PATHS[0].API_CONFIG}/api/CRMLeadMainList/${COMPANY_CODE}/EXqualified/-/-/-/-/${currentSelectedDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
+    const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/EXqualified/-/-/-/-/${currentSelectedDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
 
     axios
       .get(apiurl)
       .then((res) => {
         setFilteredLeadRows(res.data);
-        console.log("res.data:", res.data);
+        // console.log("res.data:", res.data);
 
         // Extract lead IDs with Cnt > 0
         const leadsWithCount = new Set(
@@ -413,10 +555,11 @@ const TableComponent = ({
   };
 
   useEffect(() => {
-    callLeadListFilter(initialFilterObject);
-  }, [freetext]);
 
-  // console.log("filteredLeadRows:", filteredLeadRows);
+    callLeadListFilter(initialFilterObject)
+  }, [freetext])
+
+  console.log("filteredLeadRows:", filteredLeadRows);
   const [addLeadButton, setAddLeadButton] = useState(true);
 
   const handleGroupedClick = () => {
@@ -436,115 +579,179 @@ const TableComponent = ({
 
   const handleFilterUpdate = (filterData) => {
     setFilterSelected(filterData);
-    // console.log("Updated Filters:", filterData);
+    console.log("Updated Filters:", filterData);
   };
 
+  const deleteLead = () => {
+
+    // selectedLeads
+
+    let rowsToDelete = selectedLeads?.map((item) => {
+      return (
+        {
+          "CmpCode": company_code_from_local_storage,
+          "mode": "LEAD",
+          "DocuNo": item,
+          "deptno": currentSelectedDepartment,
+          "user": userFromUserObjectInLocalStorage
+        }
+      )
+    })
+
+
+
+     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocuDelete`
+
+     const jsonToSend = JSON.stringify(rowsToDelete);
+
+     console.log("jsonToSend ", jsonToSend)
+
+    axios.post(apiUrl, jsonToSend ,{
+      headers: {
+        "Content-Type": "application/json",
+      }
+    }).then((res) => {
+
+      if(res.data.result == "Saved"){
+        setShowDeleteModal(false)
+        callLeadListFilter(initialFilterObject);
+      }
+
+    }).catch((err) => {
+
+      alert("something went wrong, please try later")
+    })
+
+  }
+
   return (
-    <div className={` overflow-x-auto  w-full `}>
-      <div className="w-full p-2">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
-          <div className="flex items-center lg:justify-start justify-between gap-3">
-            <h2 className="text-xl font-normal">Leads</h2>
-            {addLeadButton && (
-              <button
-                onClick={() => setValue("2")}
-                className="p-2 bg-blue-500 hover:bg-blue-600 text-white transition-colors duration-300 rounded flex items-center gap-1 font-semibold text-sm"
-              >
-                <CirclePlus size={20} />
-                Add Lead
-              </button>
-            )}
-          </div>
+    <div className="mx-2">
+      {/* <h2 className="text-xl   mb-4">Leads Table</h2> */}
+      <div className="flex items-center justify-between gap-6 text-center p-2  ">
+        {/* <h2 className="text-xl font-normal   mb-4">Leads</h2> */}
+        <div className="flex items-center gap-6  ">
+          <h2 className="text-xl font-normal   mb-1">Leads</h2>
 
           {addLeadButton && (
-            <div className="flex flex-row items-center gap-3 w-full lg:w-auto">
-              <div className="relative w-full sm:w-80">
+            <div className="flex justify-center items-center gap-4">
+              <button
+                onClick={() => setValue("2")}
+                className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600"
+              >
+                Add Lead
+              </button>
+
+              {/* Search Bar */}
+              <div className="relative flex justify-end my-2 ">
                 <input
                   type="text"
-                  className="w-full py-2 pl-10 pr-10 rounded-lg text-black placeholder-gray-400 border border-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className=" py-2 pl-10 pr-4 rounded-lg  text-black placeholder-gray-400 border border-none shadow-sm bg-white w-full"
                   placeholder="Search Leads..."
                   value={searchTerm}
                   onChange={(e) => handleSearch(e.target.value)}
                 />
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+
+                {/* Search Icon */}
+                <div className="absolute left-3  top-1/2 transform -translate-y-1/2 ">
                   <AiOutlineSearch className="text-gray-500" />
                 </div>
+
+                {/* Clear Icon */}
                 {searchTerm && (
                   <div
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer"
-                    onClick={() => handleSearch("")}
+                    onClick={() => handleSearch("")} // Clear the search term when clicked
                   >
                     <AiOutlineClose className="text-gray-500" />
                   </div>
                 )}
               </div>
 
-              {/* Filter Button */}
+              {/* filter button  */}
               <button
+                className="shadow-sm flex items-center space-x-2 p-1 border border-none rounded-full bg-white hover:bg-gray-100 "
+                style={{
+                  borderRadius: "50%",
+                  width: "30px",
+                  height: "30px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+                // onClick={() =>
+                //   document.getElementById("filterModal").classList.remove("hidden")
+                // }
                 onClick={onLeadFilter}
-                className="flex items-center gap-2 text-sm px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition"
               >
-                <PiFunnel size={20} className="text-gray-500" />
+                <img
+                  src={filter}
+                  alt="filter-icon"
+                  className="w-6 h-6 "
+                  style={{ width: "16px", objectFit: "contain" }}
+                />
+                {/* <span className="text-sm text-gray-600">Filter</span> */}
               </button>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end w-full mt-4">
-          <ButtonGroup
-            variant="outlined"
+        <ButtonGroup
+          variant="outlined"
+          sx={{
+            backgroundColor: "white",
+
+            boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)", // shadow-sm equivalent
+            "& .MuiButton-outlined": {
+              border: "none", // Removes the outline
+            },
+          }}
+        >
+          <Button
+            onClick={handleGroupedClick}
             sx={{
-              backgroundColor: "white",
-              boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
-              "& .MuiButton-outlined": {
-                border: "none",
+              // backgroundColor: viewMode === "Grouped" ? "#E0F7FA" : "white", // Light blue for selected
+              backgroundColor: viewMode === "transparent", // Light blue for selected
+              "& img": {
+                filter:
+                  viewMode === "Grouped"
+                    ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
+                    : "none", // Blue color for selected
               },
             }}
           >
-            <Button
-              onClick={handleGroupedClick}
-              sx={{
-                backgroundColor: viewMode === "Grouped" ? "#E0F7FA" : "white",
-                "& img": {
-                  filter:
-                    viewMode === "Grouped"
-                      ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
-                      : "none",
-                },
-              }}
-            >
-              <img src={group} alt="grouped-icon" className="w-6 h-6" />
-            </Button>
-            <Button
-              onClick={handleNormalClick}
-              sx={{
-                backgroundColor: viewMode === "Normal" ? "#E0F7FA" : "white",
-                "& img": {
-                  filter:
-                    viewMode === "Normal"
-                      ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
-                      : "none",
-                },
-              }}
-            >
-              <img src={table} alt="table-icon" className="w-6 h-6" />
-            </Button>
-            <Button
-              onClick={handleKanbanClick}
-              sx={{
-                backgroundColor: viewMode === "Kanban" ? "#E0F7FA" : "white",
-                "& img": {
-                  filter:
-                    viewMode === "Kanban"
-                      ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
-                      : "none",
-                },
-              }}
-            >
-              <img src={kanban} alt="kanban-icon" className="w-6 h-6" />
-            </Button>
-          </ButtonGroup>
-        </div>
+            <img src={group} alt="grouped-icon" className="w-6 h-6" />
+          </Button>
+          <Button
+            onClick={handleNormalClick}
+            sx={{
+              // backgroundColor: viewMode === "Normal" ? "#E0F7FA" : "white", // Light blue for selected
+              backgroundColor: viewMode === "transparent", // Light blue for selected
+              "& img": {
+                filter:
+                  viewMode === "Normal"
+                    ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
+                    : "none", // Blue color for selected
+              },
+            }}
+          >
+            <img src={table} alt="normal-table-icon" className="w-6 h-6" />
+          </Button>
+
+          <Button
+            onClick={handleKanbanClick}
+            sx={{
+              backgroundColor: viewMode === "transparent", // Light blue for selected
+              "& img": {
+                filter:
+                  viewMode === "Kanban"
+                    ? "invert(29%) sepia(98%) saturate(2942%) hue-rotate(202deg) brightness(95%) contrast(92%)"
+                    : "none", // Blue color for selected
+              },
+            }}
+          >
+            <img src={kanban} alt="kanban-icon" className="w-6 h-6" />
+          </Button>
+        </ButtonGroup>
       </div>
 
       {viewMode === "Kanban" ? (
@@ -556,10 +763,13 @@ const TableComponent = ({
           onDeleteChecked={onDeleteChecked}
           onEditLead={onEditLead}
           viewLeadModal={viewLeadModal}
+
           clickedOnEditLead={clickedOnEditLead}
         />
-      ) : viewMode === "Grouped" ? (
-        <>
+      ) : //  {viewLeadModal && (
+        //   <ViewLead selectedLead={selectedLead} onClose={closeViewLeadModal} onEditLead={onEditLead} />
+        // )}
+        viewMode === "Grouped" ? (
           <TableGrouped
             groupedLeads={groupedLeads}
             statusMapping={statusMapping}
@@ -575,257 +785,253 @@ const TableComponent = ({
             leadsWithProducts={leadsWithProducts}
             clickedOnEditLead={clickedOnEditLead}
           />
-          {/* <>t</> */}
-        </>
-      ) : (
-        <div>
-          {/* <ContactedLeads rows={rows} setRows={setRows} /> */}
-          {selectedLeads.length > 0 && (
-            <div className="mb-2">
-              <button
-                // onClick={() => setShowDeleteModal(true)}
-                onClick={onDeleteChecked}
-                className="bg-red-500 text-white px-2 py-2 rounded mr-2"
-                disabled={selectedLeads.length === 0}
-              >
-                {/* Delete Selected */}
-                {/* <img src={deleteIcon} alt="delete-icon" className="w-3 h-3 text-white" /> */}
-                <AiFillDelete size={18} />
-              </button>
-            </div>
-          )}
-          <div className="overflow-x-hidden max-w-full mt-2  max-h-[60vh] overflow-y-auto scrollbar-thin">
-            <table className="table-auto w-[100%] border-collapse border border-gray-200">
-              <thead className="bg-gray-100">
-                <tr>
-                  <th className="shadow-sm px-1 py-0.5 text-left">
-                    <input
-                      type="checkbox"
-                      className="rounded border border-sm shadow"
-                      onChange={(e) =>
-                        setSelectedLeads(
-                          e.target.checked
-                            ? filteredLeadRows.map((row) => row.lead_id)
-                            : []
-                        )
-                      }
-                      checked={
-                        selectedLeads.length > 0 &&
-                        selectedLeads.length === filteredLeadRows.length
-                      }
-                    />
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Organization/Customer
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Status
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Contact Person
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Title
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Email
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Phone
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 text-left font-normal">
-                    Notes
-                  </th>
-                  <th className="shadow-sm px-1 py-0.5 w-[50px] text-left font-normal">
-                    Probability
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white px-2">
-                {filteredLeadRows.map((row) => (
-                  <tr
-                    key={row.lead_id}
-                    ref={row.lead_id === editingRowId ? newRowRef : null}
-                    className={` ${
-                      selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
-                    }`}
-                  >
-                    <td className="shadow-sm px-1 py-0.5 text-center">
-                      <div className="flex justify-between items-center gap-0">
-                        <input
-                          type="checkbox"
-                          className="rounded border border-sm"
-                          checked={selectedLeads.includes(row.lead_id)}
-                          onChange={() =>
-                            setSelectedLeads((prev) =>
-                              prev.includes(row.lead_id)
-                                ? prev.filter((id) => id !== row.lead_id)
-                                : [...prev, row.lead_id]
-                            )
-                          }
-                        />
+        ) : (
+          <div>
+            {/* <ContactedLeads rows={rows} setRows={setRows} /> */}
+            {selectedLeads.length > 0 && (
+              <div className="mb-2">
+                <button
+                  // onClick={() => setShowDeleteModal(true)}
+                  onClick={onDeleteChecked}
+                  className="bg-red-500 text-white px-2 py-2 rounded mr-2"
+                  disabled={selectedLeads.length === 0}
+                >
+                  {/* Delete Selected */}
+                  {/* <img src={deleteIcon} alt="delete-icon" className="w-3 h-3 text-white" /> */}
+                  <AiFillDelete size={18} />
+                </button>
+              </div>
+            )}
+            <div className="overflow-x-hidden max-w-full mt-2  max-h-[60vh] overflow-y-auto scrollbar-thin">
+              <table className="table-auto w-[100%] border-collapse border border-gray-200">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="shadow-sm px-1 py-0.5 text-left">
+                      <input
+                        type="checkbox"
+                        className="rounded border border-sm shadow"
+                        onChange={(e) =>
+                          setSelectedLeads(
+                            e.target.checked
+                              ? filteredLeadRows.map((row) => row.lead_id)
+                              : []
+                          )
+                        }
+                        checked={
+                          selectedLeads.length > 0 &&
+                          selectedLeads.length === filteredLeadRows.length
+                        }
+                      />
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Organization/Customer
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Status
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Contact Person
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Title
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Email
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Phone
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 text-left font-normal">
+                      Notes
+                    </th>
+                    <th className="shadow-sm px-1 py-0.5 w-[50px] text-left font-normal">
+                      Probability
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white px-2">
+                  {filteredLeadRows.map((row) => (
+                    <tr
+                      key={row.lead_id}
+                      ref={row.lead_id === editingRowId ? newRowRef : null}
+                      className={` ${selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
+                        }`}
+                    >
+                      <td className="shadow-sm px-1 py-0.5 text-center">
+                        <div className="flex justify-between items-center gap-0">
+                          <input
+                            type="checkbox"
+                            className="rounded border border-sm"
+                            checked={selectedLeads.includes(row.lead_id)}
+                            onChange={() =>
+                              setSelectedLeads((prev) =>
+                                prev.includes(row.lead_id)
+                                  ? prev.filter((id) => id !== row.lead_id)
+                                  : [...prev, row.lead_id]
+                              )
+                            }
+                          />
 
-                        {leadsWithProducts.has(row.lead_id) && (
-                          <div className="w-1 h-1 bg-green-500 text-xs p-1 rounded-lg"></div>
+                          {leadsWithProducts.has(row.lead_id) && (
+                            <div className="w-1 h-1 bg-green-500 text-xs p-1 rounded-lg"></div>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="shadow-sm px-1 py-0.5 ">
+                        <div className="flex items-center justify-between  ">
+                          <input
+                            type="text"
+                            // value={row.lead_primarycontact}
+                            value={row.lead_organization}
+                            onChange={(e) =>
+                              handleInputChange(
+                                row.lead_id,
+                                "lead",
+                                e.target.value
+                              )
+                            }
+                            autoFocus={row.lead_id === editingRowId}
+                            className=" outline-none w-[auto] p-0 border-none text-sm bg-transparent"
+                          />
+
+                          <div className="flex items-center  justify-center gap-2">
+                            <img
+                              onClick={() => handleViewLead(row)}
+                              src={expand}
+                              alt="expand-icon"
+                              className="w-4 h-4 cursor-pointer"
+                            />
+                            <div className="text-xs font-thin bg-gray-400 px-0.5 rounded-lg text-white w-auto">
+                              {calculateAgedDays(row.lead_entryTime)}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td
+                        className="shadow-sm px-1 py-0.5 cursor-pointer"
+                        onClick={() => openStatusModal(row)}
+                      >
+                        {row.lead_status && (
+                          <button
+                            // onClick={() => updateStatusToQualified(row.lead_id)}
+                            className={`w-full text-white text-center p-1 rounded ${row.lead_status === "newLead"
+                              ? "bg-orange-400"
+                              : row.lead_status === "contacted"
+                                ? "bg-blue-600"
+                                : row.lead_status === "attemptedToContact"
+                                  ? "bg-red-400"
+                                  : row.lead_status === "qualified"
+                                    ? // : row.lead_status === "Qualified"
+                                    "bg-green-400"
+                                    : row.lead_status === "unQualified"
+                                      ? "bg-red-600"
+                                      : "bg-gray-300" // default case if no match
+                              }`}
+                          >
+                            {statusMapping[row.lead_status] || row.lead_status}{" "}
+                          </button>
                         )}
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="shadow-sm px-1 py-0.5 ">
-                      <div className="flex items-center justify-between  ">
+                      <td className="shadow-sm px-1 py-0.5">
                         <input
                           type="text"
-                          // value={row.lead_primarycontact}
-                          value={row.lead_organization}
+                          value={row.lead_primarycontact}
+                          // value={row.lead_organization}
                           onChange={(e) =>
                             handleInputChange(
                               row.lead_id,
-                              "lead",
+                              "organization",
                               e.target.value
                             )
                           }
-                          autoFocus={row.lead_id === editingRowId}
-                          className=" outline-none w-[auto] p-0 border-none text-sm bg-transparent"
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm "
                         />
+                      </td>
 
-                        <div className="flex items-center  justify-center gap-2">
-                          <img
-                            onClick={() => handleViewLead(row)}
-                            src={expand}
-                            alt="expand-icon"
-                            className="w-4 h-4 cursor-pointer"
-                          />
-                          <div className="text-xs font-thin bg-gray-400 px-0.5 rounded-lg text-white w-auto">
-                            {calculateAgedDays(row.lead_entryTime)}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
+                      <td className="shadow-sm px-1 py-0.5">
+                        <input
+                          type="text"
+                          value={row.lead_primarycontacttitle}
+                          onChange={(e) =>
+                            handleInputChange(
+                              row.lead_id,
+                              "title",
+                              e.target.value
+                            )
+                          }
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm "
+                        />
+                      </td>
 
-                    <td
-                      className="shadow-sm px-1 py-0.5 cursor-pointer"
-                      onClick={() => openStatusModal(row)}
-                    >
-                      {row.lead_status && (
-                        <button
-                          // onClick={() => updateStatusToQualified(row.lead_id)}
-                          className={`w-full text-white text-center p-1 rounded ${
-                            row.lead_status === "newLead"
-                              ? "bg-orange-400"
-                              : row.lead_status === "contacted"
-                              ? "bg-blue-600"
-                              : row.lead_status === "attemptedToContact"
-                              ? "bg-red-400"
-                              : row.lead_status === "qualified"
-                              ? // : row.lead_status === "Qualified"
-                                "bg-green-400"
-                              : row.lead_status === "unQualified"
-                              ? "bg-red-600"
-                              : "bg-gray-300" // default case if no match
-                          }`}
-                        >
-                          {statusMapping[row.lead_status] || row.lead_status}{" "}
-                        </button>
-                      )}
-                    </td>
+                      <td className="shadow-sm px-1 py-0.5">
+                        <input
+                          type="email"
+                          value={row.lead_email}
+                          onChange={(e) =>
+                            handleInputChange(
+                              row.lead_id,
+                              "email",
+                              e.target.value
+                            )
+                          }
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm "
+                        />
+                      </td>
 
-                    <td className="shadow-sm px-1 py-0.5">
-                      <input
-                        type="text"
-                        value={row.lead_primarycontact}
-                        // value={row.lead_organization}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "organization",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm "
-                      />
-                    </td>
+                      <td className="shadow-sm px-1 py-0.5">
+                        <input
+                          type="text"
+                          value={row.lead_phone}
+                          onChange={(e) =>
+                            handleInputChange(
+                              row.lead_id,
+                              "phone",
+                              e.target.value
+                            )
+                          }
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm "
+                        />
+                      </td>
 
-                    <td className="shadow-sm px-1 py-0.5">
-                      <input
-                        type="text"
-                        value={row.lead_primarycontacttitle}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "title",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm "
-                      />
-                    </td>
+                      <td className="shadow-sm px-1 py-0.5">
+                        <input
+                          type="text"
+                          value={row.lead_notes}
+                          onChange={(e) =>
+                            handleInputChange(
+                              row.lead_id,
+                              "notes",
+                              e.target.value
+                            )
+                          }
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm "
+                        />
+                      </td>
 
-                    <td className="shadow-sm px-1 py-0.5">
-                      <input
-                        type="email"
-                        value={row.lead_email}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "email",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm "
-                      />
-                    </td>
-
-                    <td className="shadow-sm px-1 py-0.5">
-                      <input
-                        type="text"
-                        value={row.lead_phone}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "phone",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm "
-                      />
-                    </td>
-
-                    <td className="shadow-sm px-1 py-0.5">
-                      <input
-                        type="text"
-                        value={row.lead_notes}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "notes",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm "
-                      />
-                    </td>
-
-                    <td className="shadow-sm px-1 py-0.5 ">
-                      <input
-                        type="text"
-                        value={row.lead_probability}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.lead_id,
-                            "probability",
-                            e.target.value
-                          )
-                        }
-                        className="bg-transparent outline-none w-full block p-0 border-none text-sm text-center"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <td className="shadow-sm px-1 py-0.5 ">
+                        <input
+                          type="text"
+                          value={row.lead_probability}
+                          onChange={(e) =>
+                            handleInputChange(
+                              row.lead_id,
+                              "probability",
+                              e.target.value
+                            )
+                          }
+                          className="bg-transparent outline-none w-full block p-0 border-none text-sm text-center"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Filter Modal */}
       {showLeadFilter && (
@@ -845,7 +1051,7 @@ const TableComponent = ({
           selectedLead={selectedLead}
           openDeletePopup={openDeletePopup}
           handleEdit={handleEdit}
-          // handleViewLead={handleViewLead}
+        // handleViewLead={handleViewLead}
         />
       )}
 
@@ -893,7 +1099,7 @@ const TableComponent = ({
               {/* Delete Button */}
               <button
                 className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-                onClick={deleteSelectedLeads} // Call delete function
+                onClick={deleteLead} // Call delete function
               >
                 Delete
               </button>

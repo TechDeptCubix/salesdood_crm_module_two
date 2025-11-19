@@ -77,7 +77,6 @@ const Header = ({ parentDetails }) => (
           />
         )}
         <View style={{ textAlign: "center", marginTop: 10 }}>
-        
           <Text style={{ fontSize: 12, fontWeight: "bold", marginTop: 5 }}>
             Balance Sheet Grouped Report
           </Text>
@@ -159,32 +158,43 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             {/* NODE Rows */}
             {rows.map((row, i) => (
               <View style={styles.tableRow} key={i} wrap={false}>
-                {columns.map((col, ci) => (
-                  <View
-                    key={ci}
-                    style={[
-                      styles.tableCol,
-                      ci === 0 && styles.firstCol,
-                      { flex: colWidths[ci] },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        ["DEBIT", "CREDIT", "BALANCE"].includes(
-                          col.column_key_from_api
-                        )
-                          ? styles.textRight
-                          : styles.textLeft
-                      }
+                {columns.map((col, ci) => {
+                  let content = "";
+
+                  if (col.column_key_from_api === "DEBIT") {
+                    content = row.BALANCE > 0 ? row.BALANCE.toFixed(2) : "";
+                  } else if (col.column_key_from_api === "CREDIT") {
+                    content = row.BALANCE < 0 ? Math.abs(row.BALANCE).toFixed(2) : "";
+                  } else {
+                    // other columns (e.g., account name)
+                    content = row[col.column_key_from_api] ?? "";
+                  }
+
+                  return (
+                    <View
+                      key={ci}
+                      style={[
+                        styles.tableCol,
+                        ci === 0 && styles.firstCol,
+                        { flex: colWidths[ci] },
+                      ]}
                     >
-                      {row[col.column_key_from_api] ?? ""}
-                    </Text>
-                  </View>
-                ))}
+                      <Text
+                        style={
+                          ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
+                            ? styles.textRight
+                            : styles.textLeft
+                        }
+                      >
+                        {content}
+                      </Text>
+                    </View>
+                  );
+                })}
               </View>
             ))}
 
-            {/* NODE Subtotal */}
+            {/* NODE Subtotal (unchanged) */}
             <View style={styles.tableRow} wrap={false}>
               {columns.map((col, i) => {
                 let content = "";
@@ -225,7 +235,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
         );
       })}
 
-      {/* GRAND TOTAL */}
+      {/* GRAND TOTAL (unchanged) */}
       <View style={styles.tableRow} wrap={false}>
         {columns.map((col, i) => {
           let content = "";
@@ -262,6 +272,25 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
           );
         })}
       </View>
+
+      {/* DIFFERENCE ROW */}
+      {grandTotal.DEBIT !== grandTotal.CREDIT && (
+        <View style={styles.tableRow} wrap={false}>
+          <View
+            style={[
+              styles.tableCol,
+              styles.totalRow,
+              styles.firstCol,
+              { flex: colWidths.reduce((a, b) => a + b) },
+            ]}
+          >
+            <Text style={styles.textRight}>
+              Difference: {(grandTotal.DEBIT - grandTotal.CREDIT).toFixed(2)}
+            </Text>
+          </View>
+        </View>
+      )}
+
     </View>
   </View>
 );
@@ -279,10 +308,12 @@ const BalanceSheetGroupPDF = ({
   const selectedMode = parentDetails.mode_list_array.find((m) => m.is_selected);
   const columns = selected_mode_table_structure
     .find((item) => item.mode_table_code === selectedMode?.mode_code)
-    ?.mode_table_columns.filter((col) => col.column_key_from_api !== "NODE");
+    ?.mode_table_columns.filter(
+      (col) => !["NODE", "BALANCE"].includes(col.column_key_from_api)
+    );
 
   const colWidths = columns.map((col) =>
-    ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? 1 : 2
+    ["DEBIT", "CREDIT"].includes(col.column_key_from_api) ? 1 : 2
   );
 
   const groupedData = reportData.reduce((acc, row) => {

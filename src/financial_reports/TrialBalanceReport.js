@@ -385,8 +385,8 @@ function TrialBalanceReport() {
     //     callAPIToGetTrialBalance(selectedMode);
     // }, [selectedMode]);
 
-    const ModeComponent = modeComponentMap[selectedMode];
-    const PDFComponent = pdfComponentMap[selectedMode];
+    const ModeComponent = modeComponentMap[parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code];
+    const PDFComponent = pdfComponentMap[parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code];
 
 
     useEffect(() => {

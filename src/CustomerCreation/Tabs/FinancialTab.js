@@ -14,6 +14,9 @@ import {
 import axios from "axios";
 import { FaEye } from "react-icons/fa";
 import FinancialPopup from "./FinancialPopup";
+
+import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
 const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
   console.log("🚀 ~ FinancialTab ~ accountNoEdit:", accountNoEdit);
   // All form fields in one object
@@ -49,7 +52,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
 
   const fetchDetailsData = async () => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/DOODDEMO/ACCOUNTINFO/-/-/-/${accountNoEdit}`;
+    const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTINFO/-/-/-/${accountNoEdit}`;
     try {
       const { data } = await axios.get(apiURL);
       // setDetailsData(data[0]);
@@ -91,7 +94,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
         : "-";
 
       // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
-      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/CURRENCY/-/-`;
+      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
 
       try {
         const response = await axios.get(apiURL);

@@ -149,19 +149,18 @@ const VoucherDocument = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
+  //     const totalAmount = voucherAccountData?.reduce(
+  //   (sum, t) => sum + (parseFloat(t.amount) || 0),
+  //   0
+  // );
 
-//     const totalAmount = voucherAccountData?.reduce(
-//   (sum, t) => sum + (parseFloat(t.amount) || 0),
-//   0
-// );
+  const debitTotal = voucherAccountData
+    ?.filter((t) => t.accountype === "D" || t.type === "D")
+    ?.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
 
-const debitTotal = voucherAccountData
-  ?.filter((t) => t.accountype === "D" || t.type === "D")
-  ?.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
-
-const creditTotal = voucherAccountData
-  ?.filter((t) => t.accountype === "C" || t.type === "C")
-  ?.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+  const creditTotal = voucherAccountData
+    ?.filter((t) => t.accountype === "C" || t.type === "C")
+    ?.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
 
   return (
     <Document>
@@ -276,68 +275,98 @@ const creditTotal = voucherAccountData
         </View>
 
         {/* Transactions Loop */}
-        
-          <View>
-  {voucherAccountData?.map((t, idx) => (
-    <View key={idx} style={[styles.transactionRow, { paddingVertical: 4 }]}>
-      <Text style={[styles.cell, { flex: 1, textAlign: "left", paddingLeft: 4 }]}>
-        {t.account || "-"}
-      </Text>
-      <Text style={[styles.cell, { flex: 1.5 }]}>
-        {t.ACCDESC || "-"}
-      </Text>
-      <Text style={[styles.cell, { flex: 1, textAlign: "center" }]}>
-        {t.ref || "-"}
-      </Text>
-      <Text style={[styles.cell, { flex: 1, textAlign: "center" }]}>
-        {t.entry_ref || "-"}
-      </Text>
-      <Text style={[styles.cell, { flex: 1, textAlign: "center", marginLeft: 4 }]}>
-        {t.job_code || "-"}
-      </Text>
-      {/* <Text style={[styles.cell, { flex: 1, textAlign: "right", marginRight: 4 }]}>
+
+        <View>
+          {voucherAccountData?.map((t, idx) => (
+            <View
+              key={idx}
+              style={[styles.transactionRow, { paddingVertical: 4 }]}
+            >
+              <Text
+                style={[
+                  styles.cell,
+                  { flex: 1, textAlign: "left", paddingLeft: 4 },
+                ]}
+              >
+                {t.account || "-"}
+              </Text>
+              <Text style={[styles.cell, { flex: 1.5 }]}>
+                {t.ACCDESC || "-"}
+              </Text>
+              <Text style={[styles.cell, { flex: 1, textAlign: "center" }]}>
+                {t.ref || "-"}
+              </Text>
+              <Text style={[styles.cell, { flex: 1, textAlign: "center" }]}>
+                {t.entry_ref || "-"}
+              </Text>
+              <Text
+                style={[
+                  styles.cell,
+                  { flex: 1, textAlign: "center", marginLeft: 4 },
+                ]}
+              >
+                {t.job_code || "-"}
+              </Text>
+              {/* <Text style={[styles.cell, { flex: 1, textAlign: "right", marginRight: 4 }]}>
         {t.amount || "-"}
       </Text> */}
 
-            {/* ✅ Debit */}
-      <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
-        {t.accountype === "D" || t.type === "D" ? t.amount.toFixed(2) : "-"}
-      </Text>
+              {/* ✅ Debit */}
+              <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
+                {t.accountype === "D" || t.type === "D"
+                  ? t.amount.toFixed(2)
+                  : "-"}
+              </Text>
 
-      {/* ✅ Credit */}
-      <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
-        {t.accountype === "C" || t.type === "C" ? t.amount.toFixed(2) : "-"}
-      </Text>
-    </View>
-  ))}
+              {/* ✅ Credit */}
+              <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
+                {t.accountype === "C" || t.type === "C"
+                  ? t.amount.toFixed(2)
+                  : "-"}
+              </Text>
+            </View>
+          ))}
 
-  {/* Total Row */}
-  <View
-    style={[
-      styles.transactionRow,
-      {
-        // borderTopWidth: 1,
-        // borderTopColor: "#ccc",
-        // marginTop: 5,
-        // paddingTop: 4,
-        paddingVertical: 4,
-      },
-    ]}
-  >
-    <Text style={[styles.cell, { flex: 5.5, textAlign: "right", fontWeight: "bold" }]}>
-      Total:
-    </Text>
-    <Text style={[styles.cell, { flex: 1, textAlign: "right", fontWeight: "bold" }]}>
-      {/* {totalAmount.toFixed(2)} */}
-      {debitTotal.toFixed(2)}
-    </Text>
-    <Text style={[styles.cell, { flex: 1, textAlign: "right", fontWeight: "bold" }]}>
-      {creditTotal.toFixed(2)}
-    </Text>
-  </View>
-</View>
-
-     
+          {/* Total Row */}
+          <View
+            style={[
+              styles.transactionRow,
+              {
+                // borderTopWidth: 1,
+                // borderTopColor: "#ccc",
+                // marginTop: 5,
+                // paddingTop: 4,
+                paddingVertical: 4,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.cell,
+                { flex: 5.5, textAlign: "right", fontWeight: "bold" },
+              ]}
+            >
+              Total:
+            </Text>
+            <Text
+              style={[
+                styles.cell,
+                { flex: 1, textAlign: "right", fontWeight: "bold" },
+              ]}
+            >
+              {/* {totalAmount.toFixed(2)} */}
+              {debitTotal.toFixed(2)}
+            </Text>
+            <Text
+              style={[
+                styles.cell,
+                { flex: 1, textAlign: "right", fontWeight: "bold" },
+              ]}
+            >
+              {creditTotal.toFixed(2)}
+            </Text>
+          </View>
+        </View>
 
         {/* Footer */}
         <View style={styles.footerRow}>

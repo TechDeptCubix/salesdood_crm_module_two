@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
 import Pagination from "@mui/material/Pagination";
-import PaginationItem from "@mui/material/PaginationItem";
-import Stack from "@mui/material/Stack";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import PaginationItem from '@mui/material/PaginationItem';
+import Stack from '@mui/material/Stack';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import emptyList from "../../utils/emptyList.png";
-import { LOST_LEADS } from "../../utils/constants";
 
-const LostLeads = ({ rows, setRows, rowsPerPage }) => {
+const LostLeads = ({ rows, setRows,rowsPerPage }) => {
   useEffect(() => {
     localStorage.setItem("rows", JSON.stringify(rows)); // Save rows to localStorage
   }, [rows]);
 
-  const [lostLeads, setLostLeads] = useState(LOST_LEADS || []);
+  const [lostLeads, setLostLeads] = useState(
+    JSON.parse(localStorage.getItem("lostLeads")) || [] // Initialize from localStorage if available
+  );
 
   const [selectedRows, setSelectedRows] = useState([]); // State for selected rows
 
@@ -48,6 +49,7 @@ const LostLeads = ({ rows, setRows, rowsPerPage }) => {
       setSelectedRows([]); // Deselect all rows
     }
   };
+
 
   const [currentPage, setCurrentPage] = useState(1);
   // const rowsPerPage = rowsPerPage; // Number of rows per page
@@ -99,70 +101,70 @@ const LostLeads = ({ rows, setRows, rowsPerPage }) => {
           </tr>
         </thead>
         <tbody className="bg-white">
-          {currentRows.map((row) => (
-            <tr
-              key={`${row.id}-${row.lead}`}
-              className={`${
-                selectedRows.includes(row.id) ? "bg-blue-200" : ""
-              }`} // Highlight row when selected
-            >
-              <td className="shadow-sm px-1 py-0.5 text-center">
-                <input
-                  type="checkbox"
-                  className="rounded border border-sm"
-                  checked={selectedRows.includes(row.id)}
-                  onChange={() => handleRowSelect(row.id)}
-                />
-              </td>
-              <td className="shadow-sm px-1 py-0.5">{row.lead}</td>
-              <td className="shadow-sm px-1 py-0.5">
-                <button className="w-full text-white text-center p-1 my-0.5 rounded bg-red-600">
-                  Lost
-                </button>
-              </td>
-              <td className="shadow-sm px-1 py-0.5">{row.organization}</td>
-              <td className="shadow-sm px-1 py-0.5">{row.title}</td>
-              <td className="shadow-sm px-1 py-0.5">{row.email}</td>
-              <td className="shadow-sm px-1 py-0.5">{row.phone}</td>
-              <td className="shadow-sm px-1 py-0.5">{row.notes}</td>
-            </tr>
-          ))}
-        </tbody>
+  {currentRows.map((row) => (
+    <tr
+      key={`${row.id}-${row.lead}`}
+      className={`${
+        selectedRows.includes(row.id) ? "bg-blue-200" : ""
+      }`} // Highlight row when selected
+    >
+      <td className="shadow-sm px-1 py-0.5 text-center">
+        <input
+          type="checkbox"
+          className="rounded border border-sm"
+          checked={selectedRows.includes(row.id)}
+          onChange={() => handleRowSelect(row.id)}
+        />
+      </td>
+      <td className="shadow-sm px-1 py-0.5">{row.lead}</td>
+      <td className="shadow-sm px-1 py-0.5">
+        <button className="w-full text-white text-center p-1 my-0.5 rounded bg-red-600">
+          Lost
+        </button>
+      </td>
+      <td className="shadow-sm px-1 py-0.5">{row.organization}</td>
+      <td className="shadow-sm px-1 py-0.5">{row.title}</td>
+      <td className="shadow-sm px-1 py-0.5">{row.email}</td>
+      <td className="shadow-sm px-1 py-0.5">{row.phone}</td>
+      <td className="shadow-sm px-1 py-0.5">{row.notes}</td>
+    </tr>
+  ))}
+</tbody>
       </table>
 
-      {/* Pagination Component */}
-      <div className="flex justify-end mt-4">
-        <Stack spacing={2}>
-          <Pagination
-            count={Math.ceil(lostLeads.length / rowsPerPage)} // Total number of pages
-            page={currentPage}
-            onChange={handleChangePage}
-            // color="primary"
-            // variant="outlined"
-            // shape="rounded"
-            size="small"
-            renderItem={(item) => (
-              <PaginationItem
-                slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }}
-                {...item}
-              />
-            )}
-          />
+
+            {/* Pagination Component */}
+            <div className="flex justify-end mt-4">
+            <Stack spacing={2}>
+        <Pagination
+          count={Math.ceil(lostLeads.length / rowsPerPage)} // Total number of pages
+          page={currentPage}
+          onChange={handleChangePage}
+          // color="primary"
+          // variant="outlined"
+          // shape="rounded" 
+          size="small"
+          renderItem={(item) => (
+            <PaginationItem
+              slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }}
+              {...item}
+            />
+          )}
+        />
         </Stack>
+        
       </div>
     </div>
   ) : (
-    <p className="text-center text-gray-500 my-12">
-      <h2 className="bg-red-600 text-white px-6 py-2 width-full rounded-t-md">
-        Lost Leads
-      </h2>
-      <div className="flex flex-col justify-center items-center text-gray-500 bg-gray-100 rounded-b-md p-10 ">
-        <img src={emptyList} alt="emptylist" className="w-32 h-24" />
-        <p className="text-gray-400 pb-2 text-center">
-          No Lost leads available.
-        </p>
-      </div>
-    </p> // Fallback message
+        <p className="text-center text-gray-500 my-12">
+          <h2 className="bg-red-600 text-white px-6 py-2 width-full rounded-t-md">Lost Leads</h2>
+          <div className="flex flex-col justify-center items-center text-gray-500 bg-gray-100 rounded-b-md p-10 ">
+            <img src={emptyList} alt="emptylist" className="w-32 h-24" />
+            <p className="text-gray-400 pb-2 text-center">
+              No Lost leads available.
+            </p>
+          </div>
+          </p> // Fallback message
   );
 };
 

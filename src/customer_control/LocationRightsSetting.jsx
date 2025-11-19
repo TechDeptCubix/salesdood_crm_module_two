@@ -15,6 +15,8 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import ic_user from "../img/ic_user.png"
 import UserRightsSetting from './UserRightsSetting';
 
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 function LocationRightsSetting() {
 
 
@@ -54,7 +56,7 @@ function LocationRightsSetting() {
     }
 
     useEffect(() => {
-        getLocationList(`https://cubixweberp.com:213/api/CpaysCount/DOODDEMO/LOCACCESSUSER/${encodeURIComponent(user_name)}/-`)
+        getLocationList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/LOCACCESSUSER/${encodeURIComponent(user_name)}/-`)
     }, [])
 
     

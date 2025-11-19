@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function GLSettingsTabPopup(props) {
 
@@ -13,7 +14,7 @@ function GLSettingsTabPopup(props) {
 
     useEffect(() => {
 
-        getVoucherNumberListPopup(`https://cubixweberp.com:213/api/crmaccountlist/dooddemo/accountlist/main/all/-/-`)
+        getVoucherNumberListPopup(`https://cubixweberp.com:213/api/crmaccountlist/${COMPANY_CODE}/accountlist/main/all/-/-`)
 
     }, [])
 

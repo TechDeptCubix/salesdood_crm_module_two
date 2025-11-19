@@ -1,8 +1,8 @@
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useState, forwardRef, useImperativeHandle } from "react";
 import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
 
-const DocumentTabNew = ({accountNo}) => {
+const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
   const onAddRow = () => {
     setData([...data, { ...initialDocRow }]);
   };
@@ -32,12 +32,17 @@ const DocumentTabNew = ({accountNo}) => {
     setData(updated);
   };
 
-  const saveDocDetails = async () => {
-    console.log("saveDocDetails clicked!");
+  useImperativeHandle(ref, () => ({
+    saveDocDetails,
+  }));
+
+  const saveDocDetails = async (autoId) => {
+    console.log("saveDocDetails clicked! with autoId:", autoId);
     const docPayload = data.map((row) => ({
       CMPCODE: "DOODDEMO",
       MODE: "ENTRY",
-      account: accountNo,
+      // account: accountNo,
+      account: autoId,
       docID: row.docID || "",
       doctype: row.doctype || "",
       docname: row.docname || "",
@@ -54,7 +59,7 @@ const DocumentTabNew = ({accountNo}) => {
       const response = await axios.post(apiURL, docPayload, {
         headers: { "Content-Type": "application/json" },
       });
-      console.log("Documents saved successfully!");
+      console.log("New Documents saved successfully!");
     } catch (error) {
       console.error("🚀 ~ saveDocDetails ~ error:", error);
     }
@@ -203,18 +208,18 @@ const DocumentTabNew = ({accountNo}) => {
           onClick={onAddRow}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm shadow hover:bg-blue-700 transition"
         >
-          <FaPlus /> Add Row (New)
+          <FaPlus /> Add Row
         </button>
 
-        <button
+        {/* <button
           onClick={saveDocDetails}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md text-sm shadow hover:bg-green-700 transition"
         >
           <FaSave /> Save (New)
-        </button>
+        </button> */}
       </div>
     </>
   );
-};
+});
 
 export default DocumentTabNew;

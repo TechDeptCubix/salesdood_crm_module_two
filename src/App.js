@@ -34,8 +34,10 @@ import ProtectedRouteLogin from "./components/lead_and_quotation/ProtectedRouteL
 import MachineRegistration from "./components/lead_and_quotation/MachineRegistration.js";
 import "./css/App.css";
 import NotFound from "./components/lead_and_quotation/NotFound.js";
+
 import InvoiceList from "./components/invoiceList/InvoiceList.js";
 import LandingPage from "./components/landingPage/LandingPage.js";
+
 import UnifiedSalesInvoice from "./components/salesInvoice/UnifiedSalesInvoice.js";
 import DoList from "./components/invoiceList/DoList.js";
 import SalesOrder from "./components/salesInvoice/SalesOrder.js";
@@ -43,9 +45,12 @@ import SalesOrderList from "./components/invoiceList/SalesOrderList.js";
 import UnifiedDeliveryOrder from "./components/salesInvoice/UnifiedDeliveryOrder.js";
 import UnifiedQuotation from "./components/salesInvoice/UnifiedQuotation.js";
 import QuotationList from "./components/invoiceList/QuotationList.js";
-
 import SalesReturn from "./components/salesReturn/SalesReturn.js";
 import SalesReturnList from "./components/salesReturn/SalesReturnList.js";
+import PurchaseInvoice from "./components/purchaseInvoice/PurchaseInvoice.js";
+import PurchaseInvoiceList from "./components/purchaseInvoice/PurchaseInvoiceList.js";
+import ProductListing from "./components/salesInvoice/ProductsModal.js";
+import StockManagement from "./components/StockManagement.js";
 
 import Roles from './customer_control/Roles';
 import Users from './customer_control/Users';
@@ -76,14 +81,24 @@ import RecieptDocument from "./RecieptFolder/RecieptDocument.js";
 import RecieptPreview from "./RecieptFolder/RecieptPreview.js";
 import VoucherPrint from "./VoucherFolder/VoucherPrint.js";
 import CustomerCreation from "./CustomerCreation/CustomerCreation.js";
+import CustomerView from "./CustomerCreation/CustomerView.js";
+import BusinessPartnersDashboard from "./components/BusinessPartners/BusinessPartnersDashboard.js";
+import SupplierCreation from "./components/SupplierCreation/SupplierCreation.js";
+import PDCDashboard from "./components/PDCDirectory/PDCDashboard.js";
+import VoucherAnalysis from "./components/VoucherAnalysisDirectory/VoucherAnalysis.js";
+import PDCReportPrint from "./components/PDCDirectory/PDCReportPrint.js";
+import PettyCash from "./components/PettyCashDirectory/PettyCash.js";
+import PettyCashView from "./components/PettyCashDirectory/PettyCashView.js";
+import PettyCashPrint from "./components/PettyCashDirectory/PettyCashPrint.js";
+import ItemCreation from "./components/ItemCreationDirectory/ItemCreation.js";
 
 import { PreviousRouteProvider } from "./utils/RouteTracker.jsx";
 import TrialBalanceReport from "./financial_reports/TrialBalanceReport.js";
 import BalanceSheetReport from "./financial_reports/BalanceSheetReport.js";
 import ProfitAndLossReport from "./financial_reports/ProfitAndLossReport.js";
-import BusinessPartnersDashboard from "./components/BusinessPartners/BusinessPartnersDashboard.js";
-import SupplierCreation from "./components/SupplierCreation/SupplierCreation.js";
-import PDCDashboard from "./components/PDCDirectory/PDCDashboard.js";
+import SalesAnalysisReport from "./reports/sales_analysis_report/SalesAnalysisReport.js";
+
+import InvoiceProfitAnalysisReport from "./reports/InvoiceProfitAnalysis/InvoiceProfitAnalysisReport.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -161,6 +176,7 @@ function AppContent() {
                     path="sales_order_details_admin"
                     element={<SalesOrderDetailsAdmin />}
                   />
+
                   <Route
                     path="/sales_invoice"
                     element={<UnifiedSalesInvoice />}
@@ -173,20 +189,28 @@ function AppContent() {
                     path="/quotation_entry"
                     element={<UnifiedQuotation />}
                   />
-                   <Route path="/quotationList" element={<QuotationList />} />
-                   
                   <Route path="/sales_return" element={<SalesReturn />} />
-                  <Route path="/sales_order" element={<SalesOrder />} />
+                  <Route path="/sales_order" element={<SalesOrder />} />{" "}
+                  <Route
+                    path="/purchase_invoice"
+                    element={<PurchaseInvoice />}
+                  />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
                   <Route
                     path="/sales_order_list"
                     element={<SalesOrderList />}
                   />
+                  <Route path="/quotationList" element={<QuotationList />} />
                   <Route
                     path="/salesreturnList"
                     element={<SalesReturnList />}
                   />
+                  <Route
+                    path="/purchaseInvoiceList"
+                    element={<PurchaseInvoiceList />}
+                  />
+                  <Route path="/stock-list" element={<StockManagement />} />
 
                   <Route
                     path="/trial_balance_report"
@@ -203,6 +227,15 @@ function AppContent() {
                     path="/profit_and_loss_report"
                     element={<ProfitAndLossReport />}
                   />
+                  <Route
+                    path="/sales_analysis_report"
+                    element={<SalesAnalysisReport />}
+                  />
+                  <Route
+                    path="/invoice_profit_analysis_report"
+                    element={<InvoiceProfitAnalysisReport />}
+                  />
+
 
 
                   {/* jinu */}
@@ -217,6 +250,7 @@ function AppContent() {
                   <Route path="/customer_control/business_partner_register" element={<BusinessPartnerRegister />} />
 
                   {/* faizan */}
+                  {/* <Route path="jobs" element={<Jobs />} /> */}
                   <Route path="jobs" element={<JobsDashboard />} />
                   <Route path="statements" element={<Statements />} />
                   <Route path="reciept" element={<Reciept />} />
@@ -230,21 +264,32 @@ function AppContent() {
                     path="statementDocument"
                     element={<StatementPreview />}
                   />
-                  <Route path="paymentDocument" element={<PaymentPreview />} />
+                  {/* <Route path="paymentDocument" element={<PaymentPreview />} /> */}
+                  <Route path="paymentPreview" element={<PaymentPreview />} />
                   <Route path="paymentView" element={<PaymentView />} />
                   <Route path="voucher" element={<Voucher />} />
                   <Route path="voucherView" element={<VoucherView />} />
                   <Route path="voucherPrint" element={<VoucherPrint />} />
-                  <Route path="customerCreation" element={<CustomerCreation />} />
+                  <Route
+                    path="customerCreation"
+                    element={<CustomerCreation />}
+                  />
                   <Route
                     path="supplierCreation"
                     element={<SupplierCreation />}
                   />
+                  <Route path="customerView" element={<CustomerView />} />
                   <Route
                     path="businessPartners"
                     element={<BusinessPartnersDashboard />}
                   />
                   <Route path="pdc" element={<PDCDashboard />} />
+                  <Route path="pdcReportPrint" element={<PDCReportPrint />} />
+                  <Route path="voucherAnalysis" element={<VoucherAnalysis />} />
+                  <Route path="pettyCash" element={<PettyCash />} />
+                  <Route path="pettyCashView" element={<PettyCashView />} />
+                  <Route path="pettyCashPrint" element={<PettyCashPrint />} />
+                  <Route path="itemCreation" element={<ItemCreation />} />
 
 
                 </Route>

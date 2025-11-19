@@ -3,10 +3,10 @@ import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import DocumentHeader from "./DocumentHeader";
-import Modal from "../salesInvoice/CommonModal";
 
 const DoList = () => {
   const [p1Value, setP1Value] = useState("ALL");
+  const [modalType, setModalType] = useState(null);
 
   const {
     config,
@@ -114,6 +114,8 @@ const DoList = () => {
               config={config}
               refreshDocumentList={refreshDocumentList}
               f5Mode={"DOSETTLEMENT"}
+              modalType="close"
+              setModalType={setModalType}
             />
           </div>
         </div>

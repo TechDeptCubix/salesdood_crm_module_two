@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
 import { Search } from "lucide-react";
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Group2Selector = ({ accounts, value, setValue, onSelectedAccountParent }) => {
   const inputRef = useRef();
@@ -23,7 +24,7 @@ const Group2Selector = ({ accounts, value, setValue, onSelectedAccountParent }) 
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/ACCOUNTGROUP/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCOUNTGROUP/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setAccountListFromAPI(response.data);

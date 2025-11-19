@@ -33,6 +33,13 @@ import { FaInfoCircle, FaMoneyCheckAlt, FaFileAlt } from "react-icons/fa";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+
+import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+
 const CustomTab = ({ label, icon, ...props }) => (
   <Tab
     label={
@@ -126,7 +133,6 @@ const CustomerCreation = () => {
     openBalanceFC: "", //
     openBalanceFCCode: "",
   });
-
   const financialObject = {
     customerName: sendAccountNoEdit ? sendAccountNameEdit : customerName,
     accountNo: sendAccountNoEdit ? sendAccountNoEdit : sendAccountNo,
@@ -191,7 +197,7 @@ const CustomerCreation = () => {
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/TYPELIST/${department}/CUSTOMERS/-/-`;
     let apiURL = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMAccountList/DOODDEMO/TYPELIST/MAIN/${
+    }/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/MAIN/${
       customerType === "Supplier" ? "SUPPLIERS" : "CUSTOMERS"
     }/-/-`;
 
@@ -250,7 +256,7 @@ const CustomerCreation = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DEPTLIST/-/-`;
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/DOODDEMO/DEPTLIST/-/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -267,7 +273,7 @@ const CustomerCreation = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${companyCode}/ACCOUNTNEWNUM/${selectedAccountNo}/-/-/-`;
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/DOODDEMO/ACCOUNTNEWNUM/${selectedAccountNo}/-/-/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${selectedAccountNo}/-/-/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -303,6 +309,106 @@ const CustomerCreation = () => {
     );
 
     fetchAccountCutomerNewNum(selectedAccountNo);
+  };
+
+
+  
+
+  const onCustomerSaveAll = async () => {
+    if (docTabRef.current) {
+      docTabRef?.current.saveDocuments();
+    }
+
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
+    // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountReg`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMCustSupptCRMReg`;
+
+    ////////////////////////////////////
+    //     account: sendAccountNo || "",
+    const customerPayload = [
+      {
+        cmpcode: "DOODDEMO",
+        mod: sendAccountNoEdit ? "M" : "I",
+        account: sendAccountNo || "",
+        acctype: selectedPrefix || "",
+        accdesc: customerName || "",
+        balance_open: Number(financialData.openBalance) || 0,
+        curbalance_open: Number(financialData.openBalanceFC) || 0,
+        dr: 0,
+        cr: 0,
+        fc: financialData.currency || "AED",
+        // fc: financialData.openBalanceFCCode || "AED",
+        fdr: 0,
+        fcr: 0,
+        divcode: "",
+        keywords: "",
+        adr1: detailsData.address2 || "",
+        adr2: detailsData.streetAddress || "",
+        adr3: detailsData.city || "",
+        adr4: "",
+        adr5: "",
+        tel: detailsData.alternatePhone || "",
+        fax: "",
+        mobile: detailsData.primaryTel || "",
+        salesman: detailsData.salesman?.EMP_ID || "",
+        areacode: detailsData.area || "",
+        email: detailsData.email || "",
+        remarks: "",
+        country: detailsData.country || "",
+        state: detailsData.city || "",
+        crlimit: Number(financialData.creditLimit) || 0,
+        curcrlimit: 0,
+        currency: financialData.currency || "AED",
+        duedays: Number(financialData.dueDays) || 0,
+        terms: financialData.terms || "",
+        crmethod: financialData.creditMethod || "",
+        cntrlcode: "CUST",
+        avtive: "Y",
+        colourcode: "",
+        price_cat: financialData.priceSlab || "",
+        grade: "",
+        vattype: financialData.vatType || "",
+        vatregno: "",
+        shippingadr: "",
+        create_user: "",
+        discount: Number(financialData.discPercent) || 0,
+        margin: Number(financialData.marginPercent) || 0,
+        GPSCorditate: detailsData.whatsappLocation || "",
+        PriWhatsapp: detailsData.whatsapp ? "Y" : "",
+        OtWhatsapp: "",
+        QtnStat: detailsData.transactions ? "Y" : "",
+        InvStat: detailsData.useTrnForAll ? "Y" : "",
+        RetnStat: detailsData.deliveryCollection ? "Y" : "",
+        UserTrn: financialData.trn || "",
+        UseForDel: "",
+        custtype: "LOCAL",
+        autoid: "1",
+        patron: "",
+        patrontype: "",
+        officenumber: detailsData.buildingType || "",
+        regno: "",
+        dumpfield: detailsData.note || "",
+      },
+    ];
+
+    try {
+      const response = await axios.post(apiURL, customerPayload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("🚀 ~ saved Customer:", response);
+    const autoId = response.data.autoid;
+    console.log("🚀 Customer saved, now saving docs with:", autoId);
+
+    if (docTabRef.current) {
+      docTabRef.current.saveDocuments(autoId);
+    }
+    } catch (err) {
+      console.error("Error while saving Customer", err);
+    }
   };
 
   const onCustomerSave = async () => {
@@ -585,7 +691,7 @@ const CustomerCreation = () => {
         </div>
       </div>
 
-      <div className="bg-white shadow-sm rounded-lg p-2">
+      {/*<div className="bg-white shadow-sm rounded-lg p-2">
         <div className="rounded-md">
           <Tabs
             value={tabIndex}
@@ -595,11 +701,11 @@ const CustomerCreation = () => {
               className: "hidden", // Hide default MUI indicator
             }}
           >
-            {/* <CustomTab label="Details" icon={<FaInfoCircle className="" />} />
+           <CustomTab label="Details" icon={<FaInfoCircle className="" />} />
             <CustomTab
               label="Financial Information"
               icon={<FaMoneyCheckAlt className="" />}
-            /> */}
+            /> 
             <CustomTab
               label="Details & Financial Information"
               icon={<FaInfoCircle className="" />}
@@ -608,38 +714,80 @@ const CustomerCreation = () => {
               label="Document Details"
               icon={<FaFileAlt className="" />}
             />
-          </Tabs>
+          </Tabs> 
         </div>
-      </div>
+      </div> */}
 
       <div className="mt-4">
-        {tabIndex === 0 && (
-          // <DetailsTab onDetailsChange={setDetailsData} />
-          <div className="space-y-6">
-            <DetailsTab
-              onDetailsChange={setDetailsData}
-              accountNoEdit={sendAccountNoEdit}
-              selectedAccountNo={sendAccountNo}
-            />
-            <FinancialTab
-              onFinancialChange={setFinancialData}
-              data={financialObject}
-              accountNoEdit={sendAccountNoEdit}
-            />
-          </div>
-        )}
-        {tabIndex === 1 && (
+        {/* {tabIndex === 0 && ( */}
+        {/* <DetailsTab onDetailsChange={setDetailsData} /> */}
+        <div className="space-y-6">
+          <DetailsTab
+            onDetailsChange={setDetailsData}
+            accountNoEdit={sendAccountNoEdit}
+            selectedAccountNo={sendAccountNo}
+          />
+          <FinancialTab
+            onFinancialChange={setFinancialData}
+            data={financialObject}
+            accountNoEdit={sendAccountNoEdit}
+          />
+        </div>
+        {/* )} */}
+        {/* {tabIndex === 1 && (
           <DocumentTab accountNo={sendAccountNo} ref={docTabRef} />
-        )}
+        )} */}
       </div>
-      {tabIndex !== 1 && (
+
+      {sendAccountNoEdit && (
         <div className="flex justify-center items-center mt-8">
           <button
             onClick={onCustomerSave}
             // disabled={isDisabled}
             className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition bg-gray-700 hover:bg-black`}
           >
-            Save
+            Save Personal & Financial
+          </button>
+        </div>
+      )}
+
+      <div className="mt-4 bg-white shadow-md rounded-lg p-2">
+        <Accordion
+          sx={{
+            boxShadow: "none",
+            "--Paper-shadow": "none",
+            "&:before": { display: "none" },
+          }}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel1-content"
+            id="panel1-header"
+          >
+            <h2 className="text-lg font-semibold text-gray-700 ">
+              Document Details
+            </h2>
+          </AccordionSummary>
+          <AccordionDetails>
+            <DocumentTab
+              accountNo={sendAccountNo}
+              ref={docTabRef}
+              accountNoEdit={sendAccountNoEdit}
+              
+            />
+          </AccordionDetails>
+        </Accordion>
+      </div>
+
+      {/* {tabIndex !== 1 && ( */}
+      {!sendAccountNoEdit && (
+        <div className="flex justify-center items-center mt-8">
+          <button
+            onClick={onCustomerSaveAll}
+            // disabled={isDisabled}
+            className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition bg-gray-700 hover:bg-black`}
+          >
+            Save All
           </button>
         </div>
       )}

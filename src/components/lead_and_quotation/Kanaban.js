@@ -25,27 +25,22 @@ const statusClasses = {
 };
 
 // const KanbanViewLeads = ({ rows, setRows, onDeleteChecked, groupedRows ,onEditLead , handleInputChange}) => {
-const KanbanViewLeads = ({
-  rows,
-  setRows,
-  onDeleteChecked,
-  onEditLead,
-  handleInputChange,
-  clickedOnEditLead,
-}) => {
+const KanbanViewLeads = ({ rows, setRows, onDeleteChecked, onEditLead , handleInputChange, clickedOnEditLead}) => {
+
+
   const groupedRows = rows.reduce((acc, row) => {
     acc[row.lead_status] = acc[row.lead_status] || [];
     acc[row.lead_status].push(row);
     return acc;
   }, {});
 
-  console.log("rows:", rows);
-
-  useEffect(() => {
-    console.log("groupedRows:", groupedRows);
-    setRows(rows);
-    console.log("Rows:", rows);
-  }, [groupedRows]);
+  console.log('rows:',rows)
+  
+  useEffect(()=>{
+    console.log('groupedRows:',groupedRows)
+    setRows(rows)
+    console.log('Rows:',rows)
+  },[groupedRows])
 
   // Handle drag and drop
   const onDragStart = (e, leadId, fromStatus) => {
@@ -71,6 +66,7 @@ const KanbanViewLeads = ({
     e.preventDefault(); // Allow dropping
   };
 
+  
   const calculateAgedDays = (leadEntryTime) => {
     const entryTime = new Date(leadEntryTime);
     const currentTime = new Date();
@@ -88,38 +84,41 @@ const KanbanViewLeads = ({
   const [viewLeadModal, setViewLeadModal] = useState(false);
 
   const handleViewLead = (selectedLead) => {
-    console.log("view opened");
-    handleKebabMenuClose();
+    console.log('view opened')
+    handleKebabMenuClose()
     setSelectedLead(selectedLead);
     console.log("selectedlead 195 handle view:", selectedLead);
-    setViewLeadModal(true);
+    setViewLeadModal(true);   
   };
 
   const handleDeleteLead = (lead) => {
     console.log("handleDeleteLead:", lead);
-    handleKebabMenuClose();
+    handleKebabMenuClose()
     setSelectedLead(lead);
     // setViewLeadModal(true);
-    onDeleteChecked();
+    onDeleteChecked()
   };
 
-  // const deleteSelectedLeads = () => {
-  //   console.log('inside deleteSelectedLeads')
-  //   const updatedLeads = filteredLeadRows.filter(
-  //     (lead) => !selectedLeads.includes(lead.id)
-  //   );
-  //   setFilteredLeadRows(updatedLeads);
-  //   setRows((prevRows) =>
-  //     prevRows.filter((lead) => !selectedLeads.includes(lead.id))
-  //   );
-  //   setSelectedLeads([]); // Clear selected leads after deletion
-  //   setShowDeleteModal(false); // Close modal after deletion
-  // };
+
+
+    // const deleteSelectedLeads = () => {
+    //   console.log('inside deleteSelectedLeads')
+    //   const updatedLeads = filteredLeadRows.filter(
+    //     (lead) => !selectedLeads.includes(lead.id)
+    //   );
+    //   setFilteredLeadRows(updatedLeads);
+    //   setRows((prevRows) =>
+    //     prevRows.filter((lead) => !selectedLeads.includes(lead.id))
+    //   );
+    //   setSelectedLeads([]); // Clear selected leads after deletion
+    //   setShowDeleteModal(false); // Close modal after deletion
+    // };
 
   const closeViewLeadModal = () => {
     console.log("clode lead view modal");
     setViewLeadModal((prev) => !prev);
   };
+
 
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
@@ -133,7 +132,7 @@ const KanbanViewLeads = ({
   };
 
   return (
-    <div className="flex gap-4  mt-2 overflow-x-auto   overflow-y-auto scrollbar-hide">
+    <div className="flex gap-4  mt-2 ">
       {Object.keys(statusMapping).map((status, index) => (
         <div
           key={`${status}-${index}`}
@@ -149,7 +148,7 @@ const KanbanViewLeads = ({
             {statusMapping[status]}
           </h2>
           <div className="flex flex-col gap-1 py-1 h-[90vh]  overflow-y-auto scrollbar-hide ">
-            {groupedRows[status]?.map((selectedLead, index) => (
+            {groupedRows[status]?.map((selectedLead, index) =>(
               <div
                 key={`${selectedLead.id}-${index}`}
                 className="bg-white rounded shadow p-3 mx-2 my-1 hover:bg-gray-50 cursor-grab active:cursor-grabbing"
@@ -165,11 +164,9 @@ const KanbanViewLeads = ({
                 }}
               >
                 <div className="flex justify-between items-center ">
-                  <h3 className="font-normal">
-                    {selectedLead.lead_primarycontact}
-                  </h3>
+                  <h3 className="font-normal">{selectedLead.lead_primarycontact}</h3>
                   <div className="flex justify-center items-center gap-1 ">
-                    {selectedLead.Cnt > 1 && (
+                    {selectedLead.Cnt>1 && (
                       <img
                         src={products}
                         alt="products-icon"
@@ -177,33 +174,28 @@ const KanbanViewLeads = ({
                       />
                     )}
                     <div>
-                      <IconButton
-                        onClick={handleKebabMenuClick}
-                        sx={{ padding: "0px" }}
-                      >
+                      <IconButton onClick={handleKebabMenuClick} sx={{padding:'0px' }}>
                         <MoreVertIcon />
                       </IconButton>
                       <Menu
-                        sx={{
-                          "& .MuiPaper-root": {
-                            boxShadow: "0px 2px 2px 0px rgba(74, 74, 86, 0.2)",
-                          },
-                        }}
+                      sx={{
+                        "& .MuiPaper-root": {
+                          boxShadow: "0px 2px 2px 0px rgba(74, 74, 86, 0.2)" 
+                        }
+                      }}
                         anchorEl={anchorEl}
                         open={open}
                         onClose={handleKebabMenuClose}
                       >
                         <MenuItem onClick={handleKebabMenuClose}>
-                          <div
-                            onClick={() => handleDeleteLead(selectedLead)}
-                            className="flex justify-between items-center gap-2"
-                          >
+                          <div onClick={() => handleDeleteLead(selectedLead)} className="flex justify-between items-center gap-2">
                             <span>Delete</span>
                             <img
+                              
                               src={deleteIcon}
                               alt="delete-icon"
                               className="w-4 h-4 cursor-pointer"
-                            />
+                              />
                           </div>
                         </MenuItem>
                         <MenuItem onClick={() => handleViewLead(selectedLead)}>
@@ -247,12 +239,8 @@ const KanbanViewLeads = ({
       ))}
 
       {viewLeadModal && (
-        <ViewLead
-          selectedLead={selectedLead}
-          onClose={closeViewLeadModal}
-          onEditLead={onEditLead}
-          clickedOnEditLead={clickedOnEditLead}
-        />
+        <ViewLead selectedLead={selectedLead} onClose={closeViewLeadModal} onEditLead={onEditLead} 
+        clickedOnEditLead={clickedOnEditLead} />
       )}
     </div>
   );
