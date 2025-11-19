@@ -8,6 +8,7 @@ import FormLabel from "@mui/material/FormLabel";
 import axios from "axios";
 import { Search } from "lucide-react";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import Modal from "../components/common/CommonModal";
 
 const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }) => {
    const inputRef = useRef(null);
@@ -248,12 +249,20 @@ const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }
 
 
       {/* Modal */}
-      {isModalOpen1 && (
-      <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-      <div className="bg-white rounded-2xl shadow-2xl flex flex-col w-full max-w-2xl mx-4 sm:mx-6 h-[70vh] overflow-hidden">
+      {/* // <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50"> */}
+      {/* // <div className="bg-white rounded-2xl shadow-2xl flex flex-col w-full max-w-2xl mx-4 sm:mx-6 h-[70vh] overflow-hidden"> */}
         {/* Header */}
+      {isModalOpen1 && (
+         <Modal
+                isOpen={isModalOpen1}
+                onClose={() => setModalOpen1(false)}
+                title={"Select Group 1"}
+                // size="xxl"
+                header={true}
+              >
+
         <div className="flex justify-between items-center py-3 px-5 border-b border-gray-200 bg-gray-50 sticky top-0 z-20">
-          <h2 className="text-lg font-semibold text-gray-800">Select Group 1</h2>
+          {/* <h2 className="text-lg font-semibold text-gray-800">Select Group 1</h2> */}
           <div className="relative flex-1 mx-4">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -275,13 +284,13 @@ const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }
               </button>
             )}
           </div>
-          <button
+          {/* <button
             className="p-2 rounded-full hover:bg-gray-200 transition-colors"
             onClick={closeModal}
             aria-label="Close modal"
           >
             <ClearIcon fontSize="small" className="text-gray-600" />
-          </button>
+          </button> */}
         </div>
 
         {/* Table */}
@@ -325,8 +334,10 @@ const Group1Selector = ({ accounts, value, setValue , onSelectedAccountParent, }
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+        
+      {/* </div> */}
+    {/* </div> */}
+    </Modal>
     )}
     </div>
   );

@@ -33,8 +33,7 @@ import {
 import PDCOpenPopup from "./PDCOpenPopup";
 import axios from "axios";
 import PDCF2Popup from "./PDCF2Popup";
-
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import PDCIssuedPrint from "./PDCIssuedPrint";
 
 const PDCIssued = ({ issueStoreAccounts }) => {
   const newDate = new Date();
@@ -62,6 +61,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
   const [snackbarType, setSnackbarType] = useState("success");
   const [accountsF2, setAccountsF2] = useState("success");
   const [loading, setLoading] = useState(false);
+   const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
 
   useEffect(() => {
     if (issueStoreAccounts.length > 0) {
@@ -96,10 +96,11 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-    
+    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/I/-/21030001/-/-/-`;
+    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/I/-/21030001/-/-/-`;
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
+    }/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/I/${
       bankName ? bankName : "-"
     }/${drAcc}/-/-/-`;
     try {
@@ -142,7 +143,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -165,7 +166,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
       // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/BANK/-/-`;
   
       try {
         const res = await axios.get(apiUrl);
@@ -325,11 +326,12 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/DOODDEMO/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
       setAccountsF2(response.data || []);
+      console.log('response.data:',response.data)
     } catch (err) {
       console.error("Error while fetching voucher accounts", err);
     } 
@@ -337,6 +339,64 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       setLoading(false);
     }
   };
+
+
+  const handleExport = () => {
+    // Define columns with field (data key) and headerName (CSV header)
+    const columns = [
+      { field: "AMOUNT", headerName: "Amount" },
+      { field: "CHQNO", headerName: "Chq No" },
+      { field: "CHQDATE", headerName: "Chq Date" },
+      { field: "BANK", headerName: "Bank" },
+      { field: "PDC_ACC", headerName: "Account" },
+      { field: "CNAME", headerName: "Name" },
+      { field: "JVTYPE", headerName: "JVType" },
+      { field: "DEPTNO", headerName: "Dept No" },
+      { field: "duedays", headerName: "Due Days" },
+      { field: "TR_SLNO", headerName: "TR Sl No" },
+      { field: "TYPE_NO", headerName: "Type No" },
+      { field: "COSTCODE", headerName: "Cost Code" },
+    ];
+
+    exportToCSV(columns, pdcIssuedList, "PDC_Issued_List");
+  };
+
+
+  const exportToCSV = (columns, exportData, exportFileName = "export") => {
+      if (!columns || !exportData || exportData.length === 0) return;
+  
+      // Create header row
+      const headerRow = columns.map((col) => col.headerName);
+  
+      // Create data rows
+      const dataRows = exportData?.map((row) =>
+        columns.map((col) => {
+          let value = row[col.field] ?? "";
+  
+          // Special formatting for date
+          if (col.field === "CHQDATE" && value) {
+            value = dayjs(value).format("DD/MM/YYYY");
+          }
+  
+          return `"${String(value).replace(/"/g, '""')}"`;
+        })
+      );
+  
+      // Combine header + data
+      const csvContent = [headerRow, ...dataRows]
+        .map((row) => row.join(","))
+        .join("\n");
+  
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${exportFileName}.csv`);
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
 
   return (
     <div className="flex justify-center items-start">
@@ -471,6 +531,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
           {/* Action Buttons: Print & Export */}
           <div className="flex gap-3 py-2">
             <button
+            onClick={() => setIsPDCIssuedPrint(true)}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-teal-500 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -482,6 +543,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
             </button>
 
             <button
+             onClick={handleExport}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-cyan-600 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -837,6 +899,16 @@ const PDCIssued = ({ issueStoreAccounts }) => {
           {snackbarMsg}
         </Alert>
       </Snackbar>
+
+      {isPDCIssuedPrint && (
+        <div className="m-6">
+          <PDCIssuedPrint
+            pdcIssuedPrintDataFromAPI={pdcIssuedList}
+            setIsPDCIssuedPrint={setIsPDCIssuedPrint}
+            isPDCIssuedPrint={isPDCIssuedPrint}
+          />
+        </div>
+      )}
     </div>
   );
 };

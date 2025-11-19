@@ -1,7 +1,7 @@
 import React from "react";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import PDCReportDocument from "./PDCReportDocument";
-import Modal from "../PettyCashDirectory/CommonModal";
+import Modal from "../common/CommonModal";
 
 const PDCReportPrint = ({ pdcReportPrintDataFromAPI, setIsPDCReportPrint , isPDCReportPrint }) => {
   const onClose = () => {

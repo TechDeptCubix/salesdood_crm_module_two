@@ -42,24 +42,32 @@ const VoucherView = () => {
       const response = await axios.get(apiUrl);
       setReceipts(response.data);
       setFilteredReceipts(response.data);
-      console.log(`Fetched receipts for page ${page}:`, response.data);
+      console.log(`Fetched voucher list for page ${page}:`, response.data);
     } catch (err) {
-      console.error("Error while fetching receipts:", err);
+      console.error("Error while fetching voucher List:", err);
       setError("Failed to fetch receipts. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
+
+  // };
+
   const handleSearch = (e) => {
     const term = e.target.value.toLowerCase();
+
     setSearchTerm(term);
     setCurrentPage(1);
-    const filtered = receipts?.filter(
-      (receipt) =>
-        receipt.SUPPLIER?.toLowerCase().includes(term) ||
-        receipt.REMARKS?.toLowerCase().includes(term)
-    );
+
+    const filtered = receipts?.length
+      ? receipts.filter((receipt) => {
+          const description = (receipt.DESRIPTION || "").toLowerCase();
+          const vNo = (receipt.V_NO || "").toLowerCase();
+          return description.includes(term) || vNo.includes(term);
+        })
+      : [];
+
     setFilteredReceipts(filtered);
   };
 
@@ -87,25 +95,24 @@ const VoucherView = () => {
   const onPrint = (data) => {
     console.log("Print JV :", data);
     setSelectedRV(data);
-    const jvNo = data.V_NO.trim()
+    const jvNo = data.V_NO.trim();
     console.log("jvNo :", jvNo);
-    const jvType = data.JVTYPE
-    const jvDate = data.V_DATE
+    const jvType = data.JVTYPE;
+    const jvDate = data.V_DATE;
     const formattedJvDate = new Date(jvDate).toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
     });
-    fetchJVPrintData(jvNo,jvType ,formattedJvDate);
+    fetchJVPrintData(jvNo, jvType, formattedJvDate);
     // navigate(`/voucherPrint`,{state:{jvPrintData:data}});
   };
 
-  const fetchJVPrintData = async (jvNo,jvType,jvDate) => {
-
-          const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      const currentDepartment =
-        localStorage.getItem("currentSelectedDepartment") || "MAIN";
-      const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
+  const fetchJVPrintData = async (jvNo, jvType, jvDate) => {
+    const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const currentDepartment =
+      localStorage.getItem("currentSelectedDepartment") || "MAIN";
+    const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
 
     try {
       // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMReportGenerator/${companyCode}/VOUCHER/${jvNo}/${currentDepartment}/-/${jvType}/-/-/-`;
@@ -114,7 +121,14 @@ const VoucherView = () => {
       const response = await axios.get(apiURL);
       const data = response.data;
       console.log(`Fetched voucher print data:`, data);
-      navigate(`/voucherPrint`, { state: { jvPrintData: data , jvNo: jvNo , jvType: jvType , jvDate : jvDate } });
+      navigate(`/voucherPrint`, {
+        state: {
+          jvPrintData: data,
+          jvNo: jvNo,
+          jvType: jvType,
+          jvDate: jvDate,
+        },
+      });
     } catch (err) {
       console.error("Error while fetching voucher print :", err);
       setError("Failed to fetch voucher print . Please try again.");
@@ -166,29 +180,29 @@ const VoucherView = () => {
             <table className="min-w-full table-auto border-collapse ">
               <thead className="bg-gray-100 sticky top-0">
                 <tr>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 ">
                     AMOUNT
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     DESCRIPTION
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     JV TYPE
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     {/* PV NO */}
                     JV NO
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     JV DATE
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     JV MODE
                   </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     USER
                   </th>
-                  <th className="pl-2 pr-12 py-1.5 text-sm text-left font-medium text-gray-700 border-b text-right ">
+                  <th className="pl-2 pr-12 py-1.5 text-sm text-left font-medium text-gray-700   text-right ">
                     Action
                   </th>
                 </tr>
@@ -226,9 +240,7 @@ const VoucherView = () => {
                       <td className="px-2 py-1 border-b text-sm text-gray-600 ">
                         <div className="flex justify-end items-right gap-2">
                           <button
-                            onClick={() =>
-                              onEdit(rec.V_NO.trim(), rec.JVTYPE)
-                            }
+                            onClick={() => onEdit(rec.V_NO.trim(), rec.JVTYPE)}
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >
                             <FaEdit className="text-white" size={12} />
