@@ -126,7 +126,7 @@ const BillOfMaterialsTable = ({ onEntriesChange }) => {
                   colSpan={8}
                   className="text-center py-8 text-gray-500"
                 >
-                  No Bill of Materials Data Loaded.
+                  No Bill of Materials Data Loaded!.
                 </td>
               </tr>
             ) : (
