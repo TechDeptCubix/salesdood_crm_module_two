@@ -16,25 +16,11 @@ import {
   ArrowRightLeft,
 } from "lucide-react";
 import { Tooltip } from "@mui/material";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaWhatsapp,
-  FaExchangeAlt,
-  FaStickyNote,
-  FaGlobe,
-  FaCity,
-  FaMapMarkerAlt,
-  FaBuilding,
-  FaLocationArrow,
-  FaTruck,
-  FaUserTie,
-} from "react-icons/fa";
+
 import PDCOpenPopup from "./PDCOpenPopup";
 import axios from "axios";
 import PDCF2Popup from "./PDCF2Popup";
-
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import PDCReceivedPrint from "./PDCReceivedPrint";
 
 const PDCRecieved = ({ receiveStoreAccounts }) => {
   const newDate = new Date();
@@ -60,8 +46,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMsg, setSnackbarMsg] = useState("");
   const [snackbarType, setSnackbarType] = useState("success");
+   const [isPDCReceivedPrint, setIsPDCReceivedPrint] = useState(false);
 
-  
   useEffect(() => {
     if (receiveStoreAccounts.length > 0) {
       // Find Credit and Debit accounts based on Scrn_code
@@ -95,10 +81,11 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-    
+    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/R/-/21030001/-/-/-`;
+    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/R/-/21030001/-/-/-`;
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/R/${
+    }/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/R/${
       bankName ? bankName : "-"
     }/${credAcc}/-/-/-`;
     try {
@@ -133,8 +120,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -156,8 +143,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
-      
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/BANK/-/-`;
   
       try {
         const res = await axios.get(apiUrl);
@@ -311,6 +298,66 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
     }
   };
 
+
+  const handleExport = () => {
+      // Define columns with field (data key) and headerName (CSV header)
+      const columns = [
+        { field: "AMOUNT", headerName: "Amount" },
+        { field: "CHQNO", headerName: "Chq No" },
+        { field: "CHQDATE", headerName: "Chq Date" },
+        { field: "BANK", headerName: "Bank" },
+        { field: "PDC_ACC", headerName: "Account" },
+        { field: "CNAME", headerName: "Name" },
+        { field: "JVTYPE", headerName: "JVType" },
+        { field: "DEPTNO", headerName: "Dept No" },
+        { field: "duedays", headerName: "Due Days" },
+        { field: "TR_SLNO", headerName: "TR Sl No" },
+        { field: "TYPE_NO", headerName: "Type No" },
+        { field: "COSTCODE", headerName: "Cost Code" },
+      ];
+  
+      exportToCSV(columns, pdcRecievedList, "PDC_Received_List");
+    };
+  
+  
+    const exportToCSV = (columns, exportData, exportFileName = "export") => {
+        if (!columns || !exportData || exportData.length === 0) return;
+    
+        // Create header row
+        const headerRow = columns.map((col) => col.headerName);
+    
+        // Create data rows
+        const dataRows = exportData?.map((row) =>
+          columns.map((col) => {
+            let value = row[col.field] ?? "";
+    
+            // Special formatting for date
+            if (col.field === "CHQDATE" && value) {
+              value = dayjs(value).format("DD/MM/YYYY");
+            }
+    
+            return `"${String(value).replace(/"/g, '""')}"`;
+          })
+        );
+    
+        // Combine header + data
+        const csvContent = [headerRow, ...dataRows]
+          .map((row) => row.join(","))
+          .join("\n");
+    
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `${exportFileName}.csv`);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+
+
   return (
     <div className="flex justify-center items-start">
       <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
@@ -444,6 +491,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
           {/* Action Buttons: Print & Export */}
           <div className="flex gap-3 py-2">
             <button
+             onClick={() => setIsPDCReceivedPrint(true)}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-[#F87315] text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -455,6 +503,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
             </button>
 
             <button
+              onClick={handleExport}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-[#ED3F5E] text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -625,6 +674,9 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
           </div>
         </div>
       </div>
+
+
+
       <div className="w-[1200px] overflow-auto h-[77vh] shadow-md  scrollbar-auto-hide">
         <div className="overflow-auto w-[70vw] scrollbar-auto-hide">
           <table className="relative  text-xs border-collapse">
@@ -648,9 +700,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
                   Account
                 </th>
-                {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Inv Date
-                </th> */}
+           
                 <th className="bg-gray-100 w-60 font-normal sticky top-0 border px-2 py-1">
                   Name
                 </th>
@@ -667,9 +717,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
                   TR Sl No
                 </th>
-                {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  TT Ref
-                </th> */}
+              
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
                   Type No
                 </th>
@@ -709,26 +757,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
                       </label>
                     </td>
 
-                    {/* <td className="border w-24 bg-white">
-                    <input
-                      type="number"
-                      value={acc.AMOUNT || ""}
-                      //   onChange={(e) =>
-                      //     handleAmountChange(index, e.target.value)
-                      //   }
-                      className="w-full border-none text-right rounded text-sm"
-                    />
-                  </td>
-                  <td className="border w-24 bg-white">
-                    <input
-                      type="number"
-                      value={acc.CHQNO || ""}
-                      //   onChange={(e) =>
-                      //     handleAmountChange(index, e.target.value)
-                      //   }
-                      className="w-full border-none text-right rounded text-sm"
-                    />
-                  </td> */}
+                   
 
                     <td className="border bg-white px-2 py-1 text-right">
                       {acc?.AMOUNT ?? "-"}
@@ -749,11 +778,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
                     <td className="border bg-white px-2 py-1 text-center">
                       {acc?.PDC_ACC ?? "-"}
                     </td>
-                    {/* <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.INVDATE
-                        ? dayjs(acc.INVDATE).format("DD/MM/YYYY")
-                        : "-"}
-                    </td> */}
+                   
                     <td className="border w-60 bg-white px-2 py-1 text-left">
                       {acc?.CNAME ?? "-"}
                     </td>
@@ -770,9 +795,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
                     <td className="border bg-white px-2 py-1 text-center">
                       {acc?.TR_SLNO ?? "-"}
                     </td>
-                    {/* <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TTREF ?? "-"}
-                    </td> */}
+                    
                     <td className="border bg-white px-2 py-1 text-center">
                       {acc?.TYPE_NO ?? "-"}
                     </td>
@@ -792,6 +815,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
           </table>
         </div>
       </div>
+
       {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}
       {pdcDrModalOpen && <PDCF2Popup setPdcDrModalOpen={setPdcDrModalOpen} />}
       <Snackbar
@@ -809,6 +833,15 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
           {snackbarMsg}
         </Alert>
       </Snackbar>
+            {isPDCReceivedPrint && (
+        <div className="m-6">
+          <PDCReceivedPrint
+            pdcReceivedPrintDataFromAPI={pdcRecievedList}
+            isPDCReceivedPrint={isPDCReceivedPrint}
+            setIsPDCReceivedPrint={setIsPDCReceivedPrint}
+          />
+        </div>
+      )}
     </div>
   );
 };

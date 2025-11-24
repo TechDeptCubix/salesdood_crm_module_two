@@ -43,8 +43,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { use } from "react";
 import VoucherSetupBill from "../../VoucherFolder/VoucherSetupBill";
 // import PettyCashAccountPopup from "./PettyCashAccountPopup";
-import CreditCustomerList from "./CreditCustomerList";
-import Modal from "./CommonModal";
+import CreditCustomerList from "../common/CreditCustomerList";
+import Modal from "../common/CommonModal";
 
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 

@@ -166,10 +166,10 @@ const paginate = (pageNumber) => {
                       className="hover:bg-blue-50 transition-colors"
                     >
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec["RV NO"]?.trim()}
+                        {rec.RV_NO.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {dayjs(rec["RV DATE"]).format("DD/MM/YYYY")}
+                        {dayjs(rec.RV_DATE).format("DD/MM/YYYY")}
 
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
