@@ -316,7 +316,24 @@ const ItemCreation = () => {
   };
 
   const handleChange = (field, value) => {
+    if (field == "code") {
+      codeDupCheck(value);
+    }
     setFormData({ ...formData, [field]: value });
+  };
+
+  const codeDupCheck = async (value) => {
+    try {
+      // const response = await axios.get(`https://cubixweberp.com:213/api/DupCheck/DOODDEMO/CODE/A009993`);
+      const response = await axios.get(`https://cubixweberp.com:213/api/DupCheck/DOODDEMO/CODE/${value}`);
+      const data = response.data[0];
+      if(data.COUNT!=0){
+        alert('This code already exists! please select Different code!')
+      }
+      return
+    } catch (error) {
+      console.error("Error While Checking Duplicate Code!");
+    }
   };
 
   return (
