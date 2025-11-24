@@ -20,7 +20,7 @@ const GenericInvoiceTable = ({
   items,
   onItemsChange,
   setShowSidebar,
-  setItemInfo,
+  // setItemInfo,
   setCurrentLocation,
   extraFields = [],
   documentData,
@@ -346,33 +346,44 @@ const GenericInvoiceTable = ({
   }, [items, documentData, calculateRowValues, otherCosts]);
 
   // MODIFIED: Fetch unit options only when dropdown is opened
-  const fetchUnitOptions = async (productCode, rowId, currentUnit) => {
-    // Check if already fetched
-    if (unitsFetchedForRows.has(rowId)) {
-      return rowUnitOptions[rowId] || [];
-    }
-
-    const safeProductCode = encodeURIComponent(productCode);
-    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/UNITS/${safeProductCode}/-`;
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      const units = data.map((u) => ({ value: u.Unit, label: u.Unit }));
-
-      // Ensure current unit is in the list if it exists
-      if (currentUnit && !units.some((u) => u.value === currentUnit)) {
-        units.unshift({ value: currentUnit, label: currentUnit });
+  const fetchUnitOptions = useCallback(
+    async (productCode, rowId, currentUnit) => {
+      // Check if already fetched
+      if (unitsFetchedForRows.has(rowId)) {
+        return rowUnitOptions[rowId] || [];
       }
 
-      // Store the fetched units
-      setRowUnitOptions((prev) => ({ ...prev, [rowId]: units }));
-      setUnitsFetchedForRows((prev) => new Set([...prev, rowId]));
+      const safeProductCode = encodeURIComponent(productCode);
+      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/UNITS/${safeProductCode}/-`;
 
-      return units;
-    } catch (err) {
-      return [];
-    }
-  };
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const units = data.map((u) => ({ value: u.Unit, label: u.Unit }));
+
+        // Ensure current unit is in list
+        if (currentUnit && !units.some((u) => u.value === currentUnit)) {
+          units.unshift({ value: currentUnit, label: currentUnit });
+        }
+
+        // Store fetched units
+        setRowUnitOptions((prev) => ({ ...prev, [rowId]: units }));
+        setUnitsFetchedForRows((prev) => new Set([...prev, rowId]));
+
+        return units;
+      } catch (err) {
+        return [];
+      }
+    },
+    [
+      BASE_URL,
+      COMPANY_CODE,
+      rowUnitOptions,
+      unitsFetchedForRows,
+      setRowUnitOptions,
+      setUnitsFetchedForRows,
+    ]
+  );
 
   useEffect(() => {
     const mapLocationApiResponse = (apiResponse) =>
@@ -538,34 +549,34 @@ const GenericInvoiceTable = ({
       clearHoverTimeout();
       setCurrentLocation(item.location);
 
-      if (item.code || item.description) {
-        setItemInfo({
-          qtyInhand: 20,
-          cashPrice: 300,
-          pDoQty: 5,
-          costAvg: 120,
-          lSalesprice: 20,
-          lpCost: 600,
-          lCSalesprice: 400,
-          pSoQty: 20,
-          pPoQty: 800,
-        });
-      } else {
-        setItemInfo({
-          qtyInhand: 0,
-          cashPrice: "0.00",
-          pDoQty: 0,
-          costAvg: "0.00",
-          lSalesprice: "0.00",
-          lpCost: "0.00",
-          lCSalesprice: "0.00",
-          pSoQty: 0,
-          pPoQty: 0,
-        });
-      }
+      // if (item.code || item.description) {
+      //   setItemInfo({
+      //     qtyInhand: 20,
+      //     cashPrice: 300,
+      //     pDoQty: 5,
+      //     costAvg: 120,
+      //     lSalesprice: 20,
+      //     lpCost: 600,
+      //     lCSalesprice: 400,
+      //     pSoQty: 20,
+      //     pPoQty: 800,
+      //   });
+      // } else {
+      //   setItemInfo({
+      //     qtyInhand: 0,
+      //     cashPrice: "0.00",
+      //     pDoQty: 0,
+      //     costAvg: "0.00",
+      //     lSalesprice: "0.00",
+      //     lpCost: "0.00",
+      //     lCSalesprice: "0.00",
+      //     pSoQty: 0,
+      //     pPoQty: 0,
+      //   });
+      // }
       setShowSidebar(true);
     },
-    [setCurrentLocation, setItemInfo, setShowSidebar, clearHoverTimeout]
+    [setCurrentLocation, setShowSidebar, clearHoverTimeout]
   );
 
   const hideSidebarWithDelay = useCallback(() => {
@@ -583,7 +594,10 @@ const GenericInvoiceTable = ({
     (item) => {
       isInteractingRef.current = true;
       showSidebarWithItem(item);
-      console.log("[GenericInvoiceTable] handleCellFocus. Item code is:", item.code);
+      console.log(
+        "[GenericInvoiceTable] handleCellFocus. Item code is:",
+        item.code
+      );
       if (setFocusedProductCode) {
         setFocusedProductCode(item.code || null);
       }
@@ -1161,10 +1175,54 @@ const GenericInvoiceTable = ({
               }}
               disableUnderline
               sx={{
-                "& .MuiSelect-select": {
-                  padding: "4px 8px",
-                  fontSize: "0.875rem",
+                border: "none",
+                fontFamily: "inherit",
+                position: "relative",
+                fontSize: "0.875rem",
+                "& .MuiDataGrid-cell": {
+                  borderColor: "#e5e7eb",
+                  padding: 0, // Remove padding to let our custom cells handle it
+                  "&:focus, &:focus-within": {
+                    outline: "none",
+                  },
                 },
+                "& .MuiDataGrid-columnHeaders": {
+                  backgroundColor: "#f9fafb",
+                  borderBottom: "2px solid #d1d5db",
+                },
+                "& .MuiDataGrid-columnHeader": {
+                  fontWeight: 600,
+                  color: "#374151",
+                  backgroundColor: "#e5e7eb",
+                  borderRight: "1px solid #e5e7eb",
+                  fontSize: "0.875rem",
+                  "&:last-of-type": {
+                    borderRight: "none",
+                  },
+                },
+                "& .MuiDataGrid-columnSeparator": {
+                  color: "#d1d5db",
+                  visibility: "visible",
+                },
+                "& .MuiDataGrid-row": {
+                  "&:hover": {
+                    backgroundColor: "#f3f4f6",
+                  },
+                  "&.Mui-selected": {
+                    backgroundColor: "#dbeafe",
+                    "&:hover": {
+                      backgroundColor: "#bfdbfe",
+                    },
+                  },
+                  "&:nth-of-type(even)": {
+                    backgroundColor: "#fafafa",
+                  },
+                },
+                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
+                  {
+                    outline: "2px solid #3b82f6",
+                    outlineOffset: "-1px",
+                  },
               }}
             >
               {validOptions.map((option) => (
@@ -1337,7 +1395,7 @@ const GenericInvoiceTable = ({
   return (
     <div
       ref={tableRef}
-      className="lg:w-[calc(100vw-7vw)] w-dvw overflow-x-auto lg:px-10"
+      className="lg:w-[calc(100vw-10vw)] w-dvw overflow-x-auto lg:px-10"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "F2" && focusedRowId !== null) {

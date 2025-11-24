@@ -29,6 +29,8 @@ import {
   fetchDocumentNumber,
   getDocumentConfig,
   MODIFICATION_TYPES,
+  theme,
+  tooltipContent,
 } from "../config/DocumentConfig";
 import ModificationCommentModal from "./ModificationCommentModal";
 import SalesInvoiceTable from "./SalesInvoiceTable";
@@ -171,12 +173,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [accountNumber, setAccountNumber] = useState(null);
   const [accountData, setAccountData] = useState(null);
   const [accountType, setAccountType] = useState("cash");
-
-  const theme = createTheme({
-    typography: {
-      fontFamily: `'Figtree', sans-serif`,
-    },
-  });
 
   const { request: requestAccountData } = useApi();
 
@@ -451,17 +447,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   // Handle transfer based on document type
   const handleTransfer = async (docType, selectedRows) => {
     setIsTransferModalOpen(false);
-
+    console.log("Selected rows from Parent component", selectedRows);
     const docNos = selectedRows
       .map((row) => {
         if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
-          return row.QUOTNO || row.quotno;
+          return row.QUOTNO || row.quotno || row.ORDNO;
         } else {
-          return row.QUOTNO || row.inv_no;
+          return row.QUOTNO || row.inv_no || row.ORDNO;
         }
       })
       .join(",");
-
+    console.log("Doc number transfered", docNos);
     const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
       COMPANY_CODE,
       DEPARTMENT,
@@ -1297,27 +1293,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const handleReceiptDataChange = (updatedData) => {
     setReceiptData(updatedData);
   };
-
-  const tooltipContent = (
-    <div
-      style={{ whiteSpace: "pre-line", fontSize: "0.875rem", maxWidth: 250 }}
-    >
-      <strong className="block mb-1">Keyboard Shortcuts</strong>
-      <ol className="list-decimal list-inside space-y-1">
-        <li>
-          <span className="font-semibold">F2</span> — Open <u>Customer List</u>{" "}
-          when the <strong>search input</strong> is focused
-        </li>
-        <li>
-          <span className="font-semibold">F2</span> — Open <u>Product List</u>{" "}
-          when the <strong>table</strong> is focused
-        </li>
-        <li>
-          <span className="font-semibold">Esc</span> — Close Modal or Cancel
-        </li>
-      </ol>
-    </div>
-  );
 
   return (
     <div className="w-full relative">

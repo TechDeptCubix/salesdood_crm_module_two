@@ -7,7 +7,7 @@ const PurchaseTable = ({
   items,
   onItemsChange,
   setShowSidebar,
-  setItemInfo,
+  // setItemInfo,
   setCurrentLocation,
   extraFields = [],
   purchaseData,
@@ -52,7 +52,7 @@ const PurchaseTable = ({
       items={items}
       onItemsChange={onItemsChange}
       setShowSidebar={setShowSidebar}
-      setItemInfo={setItemInfo}
+      // setItemInfo={setItemInfo}
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}
       documentData={purchaseData}

@@ -52,15 +52,14 @@ import PurchaseInvoiceList from "./components/purchaseInvoice/PurchaseInvoiceLis
 import ProductListing from "./components/salesInvoice/ProductsModal.js";
 import StockManagement from "./components/StockManagement.js";
 
-import Roles from './customer_control/Roles';
-import Users from './customer_control/Users';
-import UserRights from './customer_control/UserRights';
-import HtmlEditor from './customer_control/HtmlEditor';
-import GLVoucherSettings from "./customer_control/GLVoucherSettings"
-import GroupAndLedgerManagement from './customer_control/GroupAndLedgerManagement';
-import BusinessPartner from './customer_control/BusinessPartner';
-import BusinessPartnerRegister from './customer_control/BusinessPartnerRegister';
-
+import Roles from "./customer_control/Roles";
+import Users from "./customer_control/Users";
+import UserRights from "./customer_control/UserRights";
+import HtmlEditor from "./customer_control/HtmlEditor";
+import GLVoucherSettings from "./customer_control/GLVoucherSettings";
+import GroupAndLedgerManagement from "./customer_control/GroupAndLedgerManagement";
+import BusinessPartner from "./customer_control/BusinessPartner";
+import BusinessPartnerRegister from "./customer_control/BusinessPartnerRegister";
 
 import Jobs from "./taskManagement/Jobs.js";
 import Templates from "./taskManagement/Templates.js";
@@ -99,6 +98,10 @@ import ProfitAndLossReport from "./financial_reports/ProfitAndLossReport.js";
 import SalesAnalysisReport from "./reports/sales_analysis_report/SalesAnalysisReport.js";
 
 import InvoiceProfitAnalysisReport from "./reports/InvoiceProfitAnalysis/InvoiceProfitAnalysisReport.js";
+import PurchaseOrder from "./components/purchaseOrder/PurchaseOrder.js";
+import PurchaseOrderList from "./components/purchaseOrder/PurchaseOrderList.js";
+import WorkOrder from "./components/workOrder/WorkOrder.js";
+import DistributionDashboard from "./components/distributionDashboard/DistributionDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -166,8 +169,7 @@ function AppContent() {
                     path="convert_to_sales_order"
                     element={<ConvertToSalesOrderScreen />}
                   />
-
-                  {/* athul */}
+                  {/* ------------ Athul ------------- */}
                   <Route
                     path="sales_order_details_user"
                     element={<SalesOrderDetailsUser />}
@@ -176,7 +178,6 @@ function AppContent() {
                     path="sales_order_details_admin"
                     element={<SalesOrderDetailsAdmin />}
                   />
-
                   <Route
                     path="/sales_invoice"
                     element={<UnifiedSalesInvoice />}
@@ -195,6 +196,8 @@ function AppContent() {
                     path="/purchase_invoice"
                     element={<PurchaseInvoice />}
                   />
+                  <Route path="/purchase_order" element={<PurchaseOrder />} />
+                  <Route path="/work_order" element={<WorkOrder />} />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
                   <Route
@@ -211,18 +214,23 @@ function AppContent() {
                     element={<PurchaseInvoiceList />}
                   />
                   <Route path="/stock-list" element={<StockManagement />} />
-
+                  <Route
+                    path="/purchase_order_list"
+                    element={<PurchaseOrderList />}
+                  />
+                  {/* Distribution Dashboard */}
+                  <Route
+                    path="/distribution_dashboard"
+                    element={<DistributionDashboard />}
+                  />
                   <Route
                     path="/trial_balance_report"
                     element={<TrialBalanceReport />}
                   />
-
                   <Route
                     path="/balance_sheet_report"
                     element={<BalanceSheetReport />}
                   />
-
-
                   <Route
                     path="/profit_and_loss_report"
                     element={<ProfitAndLossReport />}
@@ -235,20 +243,33 @@ function AppContent() {
                     path="/invoice_profit_analysis_report"
                     element={<InvoiceProfitAnalysisReport />}
                   />
-
-
-
                   {/* jinu */}
-
                   <Route path="/customer_control/roles" element={<Roles />} />
                   <Route path="/customer_control/users" element={<Users />} />
-                  <Route path="/customer_control/user_rights" element={<UserRights />} />
-                  <Route path="/customer_control/report_editor" element={<HtmlEditor />} />
-                  <Route path="/customer_control/gl_voucher_settings" element={<GLVoucherSettings />} />
-                  <Route path="/customer_control/g_and_l_management" element={<GroupAndLedgerManagement />} />
-                  <Route path="/customer_control/business_partner" element={<BusinessPartner />} />
-                  <Route path="/customer_control/business_partner_register" element={<BusinessPartnerRegister />} />
-
+                  <Route
+                    path="/customer_control/user_rights"
+                    element={<UserRights />}
+                  />
+                  <Route
+                    path="/customer_control/report_editor"
+                    element={<HtmlEditor />}
+                  />
+                  <Route
+                    path="/customer_control/gl_voucher_settings"
+                    element={<GLVoucherSettings />}
+                  />
+                  <Route
+                    path="/customer_control/g_and_l_management"
+                    element={<GroupAndLedgerManagement />}
+                  />
+                  <Route
+                    path="/customer_control/business_partner"
+                    element={<BusinessPartner />}
+                  />
+                  <Route
+                    path="/customer_control/business_partner_register"
+                    element={<BusinessPartnerRegister />}
+                  />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
                   <Route path="jobs" element={<JobsDashboard />} />
@@ -290,8 +311,6 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-
-
                 </Route>
               </Route>
 
