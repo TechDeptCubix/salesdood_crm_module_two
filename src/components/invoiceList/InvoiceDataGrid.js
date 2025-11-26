@@ -319,7 +319,7 @@ const InvoiceDataGrid = ({
             </div>
 
             <div className="flex gap-1.5 flex-shrink-0">
-              {/* F5 Action Button - Only show on mobile/tablet if enabled */}
+              {/* F5 Action Button - Only show on mobile/tablet */}
               {enableF5Action && (
                 <button
                   onClick={() => handleF5Action?.(selectedRowData)}

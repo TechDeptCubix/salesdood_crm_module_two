@@ -102,6 +102,7 @@ import PurchaseOrder from "./components/purchaseOrder/PurchaseOrder.js";
 import PurchaseOrderList from "./components/purchaseOrder/PurchaseOrderList.js";
 import WorkOrder from "./components/workOrder/WorkOrder.js";
 import DistributionDashboard from "./components/distributionDashboard/DistributionDashboard.js";
+import ProductionDashboard from "./components/productionDashboard/ProductionDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -222,6 +223,10 @@ function AppContent() {
                   <Route
                     path="/distribution_dashboard"
                     element={<DistributionDashboard />}
+                  />
+                  <Route
+                    path="/production_dashboard"
+                    element={<ProductionDashboard />}
                   />
                   <Route
                     path="/trial_balance_report"
