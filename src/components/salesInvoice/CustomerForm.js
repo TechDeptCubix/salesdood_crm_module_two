@@ -47,7 +47,7 @@ const UnifiedCustomerForm = ({
     ...customer,
   });
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";

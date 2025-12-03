@@ -7,7 +7,7 @@ const BillofMaterials = ({ formData, setFormData }) => {
   return (
     <div>
      
-      <BillOfMaterialsTable />
+      <BillOfMaterialsTable formData={formData} setFormData={setFormData} />
     </div>
   );
 };

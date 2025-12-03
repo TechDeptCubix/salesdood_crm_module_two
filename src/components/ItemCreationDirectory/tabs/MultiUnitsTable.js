@@ -81,8 +81,7 @@ const MultiUnitsTable = ({
       ? localStorage.getItem("companyCode")
       : "-";
     return multiUnitsEntries.map((row) => ({
-      // CmpCode: company_code_from_local_storage,
-      CmpCode: "DOODDEMO",
+      CmpCode: company_code_from_local_storage,
       mode: "ENTRY",
       // CODE: formData.code,
       CODE: 123,

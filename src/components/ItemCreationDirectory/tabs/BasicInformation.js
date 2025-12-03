@@ -3,19 +3,35 @@ import { Plus } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import PartTable from "./PartTable";
-import PartTable2 from "./PartTable2";
 import ic_no_data from "../../../utils/ic_no_data_to_show.svg";
 import axios from "axios";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
 import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
 
-const BasicInformation = ({ formData, setFormData }) => {
+const BasicInformation = ({
+  formData,
+  setFormData,
+  handleSaveEquivalent,
+  equivalentEntries,
+  setEquivalentEntries,
+  fetchImageAllow,
+  setFetchImageAllow
+}) => {
   const [groupList, setGroupList] = useState([]);
   const [subGroupList, setSubGroupList] = useState([]);
   const [categoryList, setCategoryList] = useState([]);
   const [subCategoryList, setSubCategoryList] = useState([]);
   const [unitList, setUnitList] = useState([]);
   const [originList, setOriginList] = useState([]);
+  const [imageData, setImageData] = useState(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
 
   useEffect(() => {
     fetchMasterList("GROUP", setGroupList);
@@ -24,7 +40,35 @@ const BasicInformation = ({ formData, setFormData }) => {
     fetchMasterList("SUBCATEGORY", setSubCategoryList);
     fetchMasterList("UNIT", setUnitList);
     fetchMasterList("ORIGIN", setOriginList);
+    fetchImage();
   }, []);
+
+  // useEffect(() => {
+  //   if (formData.code?.length > 1 ) {
+  //     if (fetchImageAllow) {
+  //       fetchImage();
+  //     }
+  //   }
+  // }, [formData.code]);
+
+
+useEffect(() => {
+  // If code becomes empty or invalid → remove image immediately
+  if (!formData.code || formData.code.length < 2) {
+   setImageData(null)
+    return;
+  }
+
+  // Only fetch when allowed
+  if (fetchImageAllow) {
+    const timer = setTimeout(() => {
+      fetchImage();
+      setFetchImageAllow(false);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }
+}, [formData.code, fetchImageAllow]);
 
   const fetchMasterList = async (type, setter) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -41,11 +85,141 @@ const BasicInformation = ({ formData, setFormData }) => {
     }
   };
 
+  const fetchImage = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    //  let url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
+
+    try {
+      const response = await axios.get(url);
+
+      console.log("response.data::", response.data);
+      const data = response.data;
+      setImageData(data);
+      // setFetchImageAllow(false)
+      // const data = response.data[0];
+      // setImageData(data.imgbase64);
+    } catch (error) {
+      console.error("Error fetching image:", error);
+    }
+  };
+
+  // if (!imageData) return <p>Loading image...</p>;
+
+  useEffect(() => {
+    console.log("imageData", imageData?.length);
+  }, [imageData]);
+
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
   };
   const updateEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, entries: newEntries }));
+  };
+  console.log("FormData:", formData);
+
+  const fileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result); // KEEP FULL data:image/... prefix
+      reader.onerror = (error) => reject(error);
+
+      reader.readAsDataURL(file); // ensures prefix is included
+    });
+  };
+
+  const uploadImage = async (selectedFile, itemCode) => {
+    if (!selectedFile) {
+      console.error("No file selected");
+      return;
+    }
+
+    try {
+
+         let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+
+   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+
+      // Convert to base64
+      const base64String = await fileToBase64(selectedFile);
+
+      const formData = new FormData();
+      formData.append("DOC_CODE", itemCode || "");
+      formData.append("DOC_TYPE", "PRODUCTIMAGE");
+      formData.append("file", selectedFile);
+      formData.append("cmpcode", company_code_from_local_storage);
+      formData.append("IMGBASE64", base64String); 
+      formData.append("IMAGEPATH", "C:\\fileupload_common\\DOCUMENT_UPLOAD");
+
+      const response = await axios.post(
+        "https://cubixweberp.com:329/api/Image/upload",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log("Image Upload Success:", response.data);
+      showSnackbar("Image uploaded successfully!", "success");
+      return response.data;
+    } catch (error) {
+      console.error("Image Upload Failed:", error);
+      showSnackbar("Failed to upload image!", "error");
+    }
+  };
+
+  const handleAddImage = async () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+
+      if (!file) return;
+
+      try {
+        const result = await uploadImage(file, formData.code);
+        console.log("Result upload image:", result);
+      } catch (error) {
+        console.error("Upload error:", error);
+        showSnackbar("Something went wrong during upload!", "error");
+      }
+    };
+
+    input.click();
+  };
+
+  const handlePrev = () => {
+    setCurrentImageIndex((prev) =>
+      prev > 0 ? prev - 1 : imageData.length - 1
+    );
+  };
+
+  const handleNext = () => {
+    setCurrentImageIndex((prev) =>
+      prev < imageData.length - 1 ? prev + 1 : 0
+    );
+  };
+
+  const showSnackbar = (message, severity = "success") => {
+    setSnackbar({ open: true, message, severity });
+  };
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
   return (
@@ -282,36 +456,56 @@ const BasicInformation = ({ formData, setFormData }) => {
           </div>
         </div>
         <div>
-          <div class="max-w-sm p-4 rounded shadow animate-pulse md:p-6">
-            <div class="flex items-center justify-center h-48 mb-4 bg-gray-200 rounded dark:bg-gray-300">
-              <svg
-                class="w-10 h-10 text-gray-200 dark:text-gray-400"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 16 20"
-              >
-                <path d="M14.066 0H7v5a2 2 0 0 1-2 2H0v11a1.97 1.97 0 0 0 1.934 2h12.132A1.97 1.97 0 0 0 16 18V2a1.97 1.97 0 0 0-1.934-2ZM10.5 6a1.5 1.5 0 1 1 0 2.999A1.5 1.5 0 0 1 10.5 6Zm2.221 10.515a1 1 0 0 1-.858.485h-8a1 1 0 0 1-.9-1.43L5.6 10.039a.978.978 0 0 1 .936-.57 1 1 0 0 1 .9.632l1.181 2.981.541-1a.945.945 0 0 1 .883-.522 1 1 0 0 1 .879.529l1.832 3.438a1 1 0 0 1-.031.988Z"></path>
-                <path d="M5 5V.13a2.96 2.96 0 0 0-1.293.749L.879 3.707A2.98 2.98 0 0 0 .13 5H5Z"></path>
-              </svg>
+          {imageData?.length > 0 ? (
+            <div class="max-w-sm p-4 rounded shadow md:p-6">
+              <div className="flex items-center justify-center h-48 mb-4 rounded overflow-hidden">
+                <img
+                  src={imageData[currentImageIndex]?.imgbase64}
+                  alt="Uploaded"
+                  className="object-contain h-full"
+                />
+              </div>
+              {/* <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
+              <span class="sr-only">Loading...</span> */}
             </div>
-            <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
-            <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-            <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-            <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
-            <span class="sr-only">Loading...</span>
-          </div>
+          ) : (
+            <div class="max-w-sm p-4 rounded shadow animate-pulse md:p-6">
+              <div class="flex items-center justify-center h-48 mb-4 bg-gray-200 rounded dark:bg-gray-300">
+                <svg
+                  class="w-10 h-10 text-gray-200 dark:text-gray-400"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 16 20"
+                >
+                  <path d="M14.066 0H7v5a2 2 0 0 1-2 2H0v11a1.97 1.97 0 0 0 1.934 2h12.132A1.97 1.97 0 0 0 16 18V2a1.97 1.97 0 0 0-1.934-2ZM10.5 6a1.5 1.5 0 1 1 0 2.999A1.5 1.5 0 0 1 10.5 6Zm2.221 10.515a1 1 0 0 1-.858.485h-8a1 1 0 0 1-.9-1.43L5.6 10.039a.978.978 0 0 1 .936-.57 1 1 0 0 1 .9.632l1.181 2.981.541-1a.945.945 0 0 1 .883-.522 1 1 0 0 1 .879.529l1.832 3.438a1 1 0 0 1-.031.988Z"></path>
+                  <path d="M5 5V.13a2.96 2.96 0 0 0-1.293.749L.879 3.707A2.98 2.98 0 0 0 .13 5H5Z"></path>
+                </svg>
+              </div>
+              <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
+              <span class="sr-only">Loading...</span>
+            </div>
+          )}
+
           <div className="flex justify-between items-center mt-4">
-            <button
-              type="button"
-              // onClick={() => handleVoucherChange("prev")}
-              className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md transition"
-            >
-              <ChevronLeft className="w-4 h-4 text-gray-700" />
-            </button>
+            {imageData?.length > 1 && (
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md shadow"
+              >
+                <ChevronLeft className="w-4 h-4 text-gray-700" />
+              </button>
+            )}
 
             <button
-              // onClick={handleAddRow}
+              onClick={handleAddImage}
               className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition flex justify-center items-center gap-2"
             >
               <Plus className="w-3 h-4" />
@@ -324,21 +518,16 @@ const BasicInformation = ({ formData, setFormData }) => {
               <Trash2 className="w-3 h-4" />
               <span className=" text-sm">Remove</span>
             </button>
-            <button
-              type="button"
-              // onClick={() => handleVoucherChange("next")}
-              // disabled={Number(pvnoFromAPI) >= Number(pvnoFromAPI + 1)}
-              className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md transition"
-              // className={`p-2 rounded-md transition ${
-              //   !Number(pvnoFromAPI + 1) ||
-              //   Number(pvnoFromAPI + 1) > Number(pvnoFromAPI)
-              //     ? // ? "bg-gray-100 cursor-not-allowed"
-              //       "bg-gray-50 "
-              //     : "bg-gray-200 hover:bg-gray-300"
-              // }`}
-            >
-              <ChevronRight className="w-4 h-4 text-gray-700" />
-            </button>
+
+            {imageData?.length > 1 && (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md shadow"
+              >
+                <ChevronRight className="w-4 h-4 text-gray-700" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -492,16 +681,27 @@ const BasicInformation = ({ formData, setFormData }) => {
           <h2 className="text-lg font-semibold text-gray-800 ">
             Genuine Equivalents
           </h2>
-          <PartTable
+          {/* <PartTable
             entries={formData.entries ?? []}
             onEntriesChange={updateEntries}
+          /> */}
+          {/* <PartTable mode="GENEQUI" mainCode={formData.code} /> */}
+
+          <PartTable
+            entries={equivalentEntries}
+            setEntries={setEquivalentEntries}
+            mainCode={formData.code}
+            mode="GENEQUI"
+            title="OEM Brand"
+            onSave={handleSaveEquivalent}
           />
         </div>
         <div className="mt-4">
           <h2 className="text-lg font-semibold text-gray-800 ">Alternates</h2>
-          <PartTable2
-            entries={formData.entries ?? []}
-            onEntriesChange={updateEntries}
+          <PartTable
+            mode="ALTERNATE"
+            title="Alternate"
+            mainCode={formData.code}
           />
         </div>
       </div>
@@ -578,6 +778,20 @@ const BasicInformation = ({ formData, setFormData }) => {
                 )} */}
         </div>
       </div>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

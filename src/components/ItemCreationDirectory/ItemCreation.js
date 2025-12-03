@@ -42,6 +42,11 @@ const ItemCreation = () => {
   const [blockFromOrder, setBlockFromOrder] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [multiUnitsEntries, setMultiUnitsEntries] = useState([]);
+  const [equivalentEntries, setEquivalentEntries] = useState([]);
+  const [alternateEntries, setAlternateEntries] = useState([]);
+  const [showCodeModal, setShowCodeModal] = useState(false);
+  const [duplicateCode, setDuplicateCode] = useState("");
+  const [fetchImageAllow, setFetchImageAllow] = useState(false);
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -64,7 +69,8 @@ const ItemCreation = () => {
                [&.Mui-selected]:rounded-md
                focus:outline-none focus:ring-0 focus:ring-none focus:ring-opacity-0 
                px-4 py-3 rounded-t-lg
-               min-w-[120px] md:min-w-[150px] `}
+               min-w-[120px] md:min-w-[150px] 
+               `}
         sx={{
           "&:focus": {
             zIndex: 10,
@@ -126,8 +132,7 @@ const ItemCreation = () => {
       ? localStorage.getItem("companyCode")
       : "-";
     return multiUnitsEntries.map((row) => ({
-      // CmpCode: company_code_from_local_storage,
-      CmpCode: "DOODDEMO",
+      CmpCode: company_code_from_local_storage,
       mode: "ENTRY",
       CODE: formData.code,
       UNIT: row.units || "",
@@ -140,8 +145,7 @@ const ItemCreation = () => {
 
   const itemCreationPayload = [
     {
-      // cmpcode: company_code_from_local_storage,
-      cmpcode: "DOODDEMO",
+      cmpcode: company_code_from_local_storage,
       mode: "ENTRY",
       code: formData.code || "",
       unit: formData.baseUnit || "",
@@ -310,6 +314,32 @@ const ItemCreation = () => {
     }
   };
 
+  const handleSaveEquivalent = async (entries) => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+    const payload = entries.map((entry) => ({
+      CmpCode: company_code_from_local_storage,
+      mode: "ADD",
+      code: "ITEM001",
+      s_code: entry.partNumber,
+      s_description: entry.oemBrand,
+      supplier: "",
+      type: "",
+    }));
+
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const apiBaseURL = apiPaths[0]?.API_CONFIG;
+
+    const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
+
+    const res = await axios.post(apiURL, payload, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    console.log("Saved from parent:", res.data);
+  };
+
   const clear = () => {
     setFormData(initialFormData);
     console.log("CLEARED : ", formData);
@@ -324,16 +354,57 @@ const ItemCreation = () => {
 
   const codeDupCheck = async (value) => {
     try {
-      // const response = await axios.get(`https://cubixweberp.com:213/api/DupCheck/DOODDEMO/CODE/A009993`);
-      const response = await axios.get(`https://cubixweberp.com:213/api/DupCheck/DOODDEMO/CODE/${value}`);
+              let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const response = await axios.get(
+        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${value}`
+      );
       const data = response.data[0];
-      if(data.COUNT!=0){
-        alert('This code already exists! please select Different code!')
+      if (data.COUNT != 0) {
+        // alert("This code already exists! please select Different code!");
+        setDuplicateCode(value);
+        setShowCodeModal(true);
       }
-      return
+      return;
     } catch (error) {
       console.error("Error While Checking Duplicate Code!");
     }
+  };
+
+  const handleCreateNewItem = () => {
+    setFormData({ ...formData, code: "" }); // clear field
+    setShowCodeModal(false);
+  };
+
+  const handleEditExistingItem = async () => {
+    try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+      const res = await axios.get(
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${duplicateCode}/-`
+      );
+
+      // Load the item details into form
+      console.log("Item Data retrived", res.data);
+      // setFormData(res.data);
+    } catch (error) {
+      console.error("Error loading item details");
+    }
+    setFetchImageAllow(true);
+    setShowCodeModal(false);
   };
 
   return (
@@ -445,7 +516,7 @@ const ItemCreation = () => {
                 />
               </div>
               <div>
-                <label className="text-sm  mr-2">Online Markeplace</label>
+                <label className="text-sm  mr-2">Online Market place</label>
 
                 <input
                   type="checkbox"
@@ -579,7 +650,15 @@ const ItemCreation = () => {
 
       <div className="">
         <div hidden={tabIndex !== 0}>
-          <BasicInformation formData={formData} setFormData={setFormData} />
+          <BasicInformation
+            formData={formData}
+            setFormData={setFormData}
+            equivalentEntries={equivalentEntries}
+            setEquivalentEntries={setEquivalentEntries}
+            handleSaveEquivalent={handleSaveEquivalent}
+            fetchImageAllow={fetchImageAllow}
+            setFetchImageAllow={setFetchImageAllow}
+          />
         </div>
         <div hidden={tabIndex !== 1}>
           <InventoryStructureDetails
@@ -616,6 +695,36 @@ const ItemCreation = () => {
           Clear
         </button>
       </div>
+      {showCodeModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-80">
+            <h3 className="text-lg font-semibold mb-3 text-gray-800">
+              Code Already Exists
+            </h3>
+
+            <p className="text-sm text-gray-600 mb-5">
+              The code <span className="font-semibold">{duplicateCode}</span>{" "}
+              already exists. What would you like to do?
+            </p>
+
+            <div className="flex justify-between gap-3">
+              <button
+                onClick={handleCreateNewItem}
+                className="w-1/2 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-700"
+              >
+                Create New Item
+              </button>
+
+              <button
+                onClick={handleEditExistingItem}
+                className="w-1/2 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Edit Item
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

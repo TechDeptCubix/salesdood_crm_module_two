@@ -26,7 +26,7 @@ const PettyCashView = () => {
 
     try {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
+      const companyCode = localStorage.getItem("companyCode") || "-";
       const currentDepartment =
         localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
@@ -81,7 +81,7 @@ const PettyCashView = () => {
   // const fetchPCPrintData = async (jvNo, jvType, jvDate) => {
   //   try {
   //     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  //     const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
+  //     const companyCode = localStorage.getItem("companyCode") || "-";
   //     const currentDepartment =
   //       localStorage.getItem("currentSelectedDepartment") || "MAIN";
 

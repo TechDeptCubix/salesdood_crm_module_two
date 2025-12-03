@@ -5,7 +5,7 @@ import { Tooltip } from "@mui/material";
 
 const ProductInfoSidebar = ({ selectedProduct, isVisible, onClose }) => {
   const [branchData, setBranchData] = useState([]);
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS =
     JSON.parse(localStorage.getItem("apiPaths")) ||
     "https://cubixweberp.com:213";
