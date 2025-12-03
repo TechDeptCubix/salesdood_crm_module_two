@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Save, Printer, Loader } from "lucide-react";
-import {
-  Box,
-  createTheme,
-  IconButton,
-  Tab,
-  ThemeProvider,
-  Tooltip,
-} from "@mui/material";
+import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -25,6 +18,8 @@ import {
   getDocumentConfig,
   fetchDocumentNumber,
   MODIFICATION_TYPES,
+  tooltipContent,
+  theme,
 } from "../config/DocumentConfig";
 import { purchaseData } from "../salesInvoice/data";
 import { getTodayDate } from "../../utils/constants";
@@ -40,7 +35,6 @@ const PurchaseInvoice = ({
   const { request } = useApi();
   const config = getDocumentConfig(documentType);
 
-  // Get company settings from localStorage
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
@@ -49,26 +43,22 @@ const PurchaseInvoice = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const todayDate = getTodayDate();
 
-  // State from URL
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
   const [isSaving, setIsSaving] = useState(false);
-  // Core states
   const [mode, setMode] = useState(modeFromState);
-  const [todayDate, setTodayDate] = useState(getTodayDate);
   const [currentTime, setCurrentTime] = useState(
     new Date().toLocaleTimeString()
   );
   const [parentTabValue, setParentTabValue] = useState("1");
 
-  // VAT and calculation states
   const [autoVatIsOn, setAutoVatIsOn] = useState(true);
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
 
-  // Table and items
   const [items, setItems] = useState(purchaseData);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
@@ -83,7 +73,6 @@ const PurchaseInvoice = ({
     pPoQty: "RRD",
   });
 
-  // Purchase-specific states
   const [otherCosts, setOtherCosts] = useState([]);
   const [isOtherCostEnabled, setIsOtherCostEnabled] = useState(false);
   const [supplierData, setSupplierData] = useState(null);
@@ -116,12 +105,6 @@ const PurchaseInvoice = ({
     debitAcc: "",
     invNumber: "",
     vatAcc: "",
-  });
-
-  const theme = createTheme({
-    typography: {
-      fontFamily: `'Figtree', sans-serif`,
-    },
   });
 
   const fetchDocumentDetail = async (documentNo) => {
@@ -303,7 +286,6 @@ const PurchaseInvoice = ({
     }
   };
 
-  // Initialize document number
   const initializeDocument = useCallback(async () => {
     try {
       const { voucherType, documentNo } = await fetchDocumentNumber(
@@ -333,7 +315,6 @@ const PurchaseInvoice = ({
     DEPARTMENT,
   ]);
 
-  // Effects
   useEffect(() => {
     if (documentNoFromState && request) {
       fetchDocumentDetail(documentNoFromState);
@@ -414,16 +395,21 @@ const PurchaseInvoice = ({
   const totals = calculateTotals();
 
   const handleSave = async () => {
-    // Validation
     if (!documentData.supplier) {
       alert("Please select a supplier");
+      setIsSaving(false);
       return;
     }
-
+    if (!documentData.invNumber) {
+      alert("Invoice Number is Required");
+      setIsSaving(false);
+      return;
+    }
     if (
       items.filter((item) => item.code && item.code.trim() !== "").length === 0
     ) {
       alert("Please add at least one item");
+      setIsSaving(false);
       return;
     }
     setIsSaving(true);
@@ -751,27 +737,6 @@ const PurchaseInvoice = ({
     setParentTabValue(newValue);
   };
 
-  const tooltipContent = (
-    <div
-      style={{ whiteSpace: "pre-line", fontSize: "0.875rem", maxWidth: 250 }}
-    >
-      <strong className="block mb-1">Keyboard Shortcuts</strong>
-      <ol className="list-decimal list-inside space-y-1">
-        <li>
-          <span className="font-semibold">F2</span> — Open <u>Supplier List</u>{" "}
-          when the <strong>search input</strong> is focused
-        </li>
-        <li>
-          <span className="font-semibold">F2</span> — Open <u>Product List</u>{" "}
-          when the <strong>table</strong> is focused
-        </li>
-        <li>
-          <span className="font-semibold">Esc</span> — Close Modal or Cancel
-        </li>
-      </ol>
-    </div>
-  );
-
   return (
     <div className="w-full relative">
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
@@ -855,6 +820,7 @@ const PurchaseInvoice = ({
                     selectedSupplier={selectedSupplier}
                     setSelectedSupplier={setSelectedSupplier}
                     supplierData={supplierData}
+                    documentType="PURCHASEINVOICE"
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>

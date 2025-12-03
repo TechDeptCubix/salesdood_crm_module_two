@@ -65,6 +65,7 @@ const DocumentHeader = ({
     PURCHASE_INVOICE: "from-amber-500 via-orange-600 to-red-600",
     QUOTATION: "from-purple-500 via-violet-600 to-fuchsia-700",
     SALES_RETURN: "from-red-500 via-orange-600 to-orange-600",
+    PURCHASE_ORDER: "from-lime-500 via-emerald-600 to-green-700",
   };
 
   const gradientClass =
@@ -102,6 +103,8 @@ const DocumentHeader = ({
           ? "SRET"
           : documentType === "PURCHASE_INVOICE"
           ? "PINV"
+          : documentType === "PURCHASE_ORDER"
+          ? "PO"
           : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
@@ -112,6 +115,8 @@ const DocumentHeader = ({
           ? "SR_NO"
           : documentType === "PURCHASE_INVOICE"
           ? "SRVNO"
+          : documentType === "PURCHASE_ORDER"
+          ? "PONO"
           : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
@@ -159,6 +164,8 @@ const DocumentHeader = ({
           ? "sales_return"
           : documentType === "PURCHASE_INVOICE"
           ? "purchase_invoice"
+          : documentType === "PURCHASE_ORDER"
+          ? "purchase_order"
           : "delivery_order";
 
       generatePDF(
@@ -184,6 +191,8 @@ const DocumentHeader = ({
           ? "sr_no"
           : documentType === "PURCHASE_INVOICE"
           ? "inv_no"
+          : documentType === "PURCHASE_INVOICE"
+          ? "po_no"
           : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
@@ -194,6 +203,8 @@ const DocumentHeader = ({
           ? "SALESRETURNPRINT"
           : documentType === "PURCHASE_INVOICE"
           ? "PINVPRINT"
+          : documentType === "PURCHASE_ORDER"
+          ? "POPRINT"
           : "DELIVERYPRINT";
       const logPayload = [
         {
@@ -224,7 +235,7 @@ const DocumentHeader = ({
 
   return (
     <div
-      className={`sticky lg:top-16 top-14 z-10 bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
+      className={`sticky lg:top-10 top-14 z-10 bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
     >
       <div className="px-4 py-4">
         <div
@@ -258,7 +269,6 @@ const DocumentHeader = ({
             </button>
           </div>
 
-          {/* Search Section */}
           <div className="relative flex-1 max-w-md mx-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white z-10 pointer-events-none" />
 
@@ -317,7 +327,6 @@ const DocumentHeader = ({
               </div>
             )}
 
-            {/* Filter Toggle */}
             {showFilter && (
               <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-lg p-0.5 border border-white/20">
                 {documentType === "QUOTATION"

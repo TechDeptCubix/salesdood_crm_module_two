@@ -2,13 +2,12 @@ import React, { useState } from "react";
 import { TextField, MenuItem } from "@mui/material";
 
 const PurchaseOthers = ({ purchaseOthersData, setPurchaseOthersData }) => {
-  const locations = ["Dubai", "Abu Dhabi", "Sharjah", "Other"]; 
-  const cAndFAgents = ["Agent A", "Agent B", "Agent C"]; 
+  const locations = ["Dubai", "Abu Dhabi", "Sharjah", "Other"];
+  const cAndFAgents = ["Agent A", "Agent B", "Agent C"];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
       <div className="lg:col-span-6 col-span-1 flex flex-col gap-4">
-        {/* Row 1: C&F Agent + Ship Ref */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <TextField
             select

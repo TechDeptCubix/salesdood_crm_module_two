@@ -330,7 +330,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   isIncluded: true,
 });
 
-export const screenCode = "PURCHASE";
+const screenCode = "PURCHASEINVOICE";
 
 export const purchaseConfig = {
   columnFieldMap,

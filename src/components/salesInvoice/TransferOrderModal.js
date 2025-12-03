@@ -20,7 +20,7 @@ const TransferOrderModal = ({
   const { selectedIndex, rowRefs } = useKeyboardNavigation({
     list: orders,
     onEnter: (order) => {
-      handleSelectOrder(order?.QUOTNO);
+      handleSelectOrder(order?.QUOTNO || order.ORDNO);
     },
     isActive: !loadingModalData && orders.length > 0,
     enableScroll: true,
@@ -38,9 +38,11 @@ const TransferOrderModal = ({
 
   const handleTransferClick = () => {
     const selectedRows = orders.filter((order) =>
-      selectedOrders.includes(order?.QUOTNO)
+      selectedOrders.includes(order?.QUOTNO || order.ORDNO)
     );
     handleTransfer(selectedDocType, selectedRows);
+    console.log("Selected rows", selectedRows);
+    console.log("selectedDocType", selectedDocType);
     setSelectedOrders([]);
   };
 
@@ -90,7 +92,6 @@ const TransferOrderModal = ({
 
   return (
     <div className="flex flex-col h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Sticky Header */}
       <div className="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-md">
         <div className="px-6 py-5">
           <div className="flex lg:flex-row flex-col items-center justify-between mb-4">
@@ -211,7 +212,7 @@ const TransferOrderModal = ({
                         checked={
                           orders.length > 0 &&
                           orders.every((order) =>
-                            selectedOrders.includes(order.QUOTNO)
+                            selectedOrders.includes(order.QUOTNO || order.ORDNO)
                           )
                         }
                         onChange={handleSelectAll}
@@ -233,22 +234,28 @@ const TransferOrderModal = ({
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {orders.map((order, idx) => (
                     <tr
-                      key={order.QUOTNO}
+                      key={order.QUOTNO || order.ORDNO}
                       ref={rowRefs.current[idx]}
                       className={`transition-all duration-150 cursor-pointer ${
-                        selectedOrders.includes(order.QUOTNO)
+                        selectedOrders.includes(order.QUOTNO || order.ORDNO)
                           ? "bg-blue-50 hover:bg-blue-100 border-l-4 border-blue-500"
                           : selectedIndex === idx
                           ? "bg-gray-200 hover:bg-gray-100 border-l-4 border-gray-400"
                           : "hover:bg-slate-50 border-l-4 border-transparent"
                       }`}
-                      onClick={() => handleSelectOrder(order.QUOTNO)}
+                      onClick={() =>
+                        handleSelectOrder(order.QUOTNO || order.ORDNO)
+                      }
                     >
                       <td className="px-6 py-4">
                         <input
                           type="checkbox"
-                          checked={selectedOrders.includes(order.QUOTNO)}
-                          onChange={() => handleSelectOrder(order.QUOTNO)}
+                          checked={selectedOrders.includes(
+                            order.QUOTNO || order.ORDNO
+                          )}
+                          onChange={() =>
+                            handleSelectOrder(order.QUOTNO || order.ORDNO)
+                          }
                           onClick={(e) => e.stopPropagation()}
                           className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                         />

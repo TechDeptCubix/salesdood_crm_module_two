@@ -173,13 +173,31 @@ const InvoicePrintPreview = ({
 
     switch (templateId) {
       case "template1":
-        ClassicLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        ClassicLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
         break;
       case "template2":
-        ModernLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        ModernLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
         break;
       case "template3":
-        SalesInvoiceMinimalLayoutPrint(doc, pageWidth, pageHeight, invoiceData);
+        SalesInvoiceMinimalLayoutPrint(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          COMPANY_NAME
+        );
         break;
       case "template4":
         SalesInvoiceDetailedLayoutPrint(
@@ -188,7 +206,8 @@ const InvoicePrintPreview = ({
           pageHeight,
           invoiceData,
           REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME
         );
         break;
       default:
@@ -198,7 +217,8 @@ const InvoicePrintPreview = ({
           pageHeight,
           invoiceData,
           REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME
         );
     }
   };

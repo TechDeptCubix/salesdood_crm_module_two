@@ -15,7 +15,7 @@ const FloatingItemInformation = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { request } = useApi();
-  // Fetch item information
+
   useEffect(() => {
     const fetchItemInfo = async () => {
       if (!productCode || !companyCode || !API_BASE_URL || !showSidebar) return;
@@ -46,7 +46,6 @@ const FloatingItemInformation = ({
     fetchItemInfo();
   }, [productCode, companyCode, currentLocation, API_BASE_URL, showSidebar]);
 
-  // Fetch branch/location stock data
   useEffect(() => {
     const fetchBranchData = async () => {
       if (!productCode || !API_BASE_URL || !showSidebar) return;
@@ -66,13 +65,13 @@ const FloatingItemInformation = ({
     };
 
     fetchBranchData();
-  }, [productCode, API_BASE_URL, showSidebar]);
+  }, [productCode, API_BASE_URL, showSidebar, currentLocation]);
 
   const sortedBranchData = [...branchData].sort((a, b) => b.Qty - a.Qty);
 
   return (
     <div
-      className={`fixed top-0 right-0 w-32 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto ${
+      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${
         showSidebar ? "translate-x-0" : "translate-x-full"
       }`}
     >
@@ -192,44 +191,49 @@ const FloatingItemInformation = ({
           <h4 className="text-xs font-bold mb-1 border-b pb-1 text-gray-800">
             Location Stock
           </h4>
+
           <div className="space-y-1">
-            {sortedBranchData.map((branch, index) => (
-              <div
-                key={`${branch.LOC}-${index}`}
-                className={`p-2 rounded border text-xs ${
-                  branch.Qty > 0
-                    ? "border-green-200 bg-green-50"
-                    : "border-red-200 bg-red-50"
-                }`}
-              >
-                <div className="flex justify-between items-center mb-1">
+            {sortedBranchData?.map((branch, index) => {
+              const [locCode] = branch?.LOC.split("-");
+
+              return (
+                <div
+                  key={`${branch.LOC}-${index}`}
+                  className={`p-1.5 rounded border flex items-center justify-between text-[11px] leading-tight
+            ${
+              branch.Qty > 0
+                ? "border-green-200 bg-green-50"
+                : "border-red-200 bg-red-50"
+            }`}
+                >
                   <span
-                    className="font-semibold text-blue-700 text-xs truncate"
+                    className="font-semibold text-blue-700 truncate w-12"
                     title={branch.LOC}
                   >
-                    {branch.LOC.split("-")[0]}
+                    {locCode}
                   </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1 text-xs">
-                  <div className="col-span-1">
+
+                  <div className="flex items-center gap-1 w-10 justify-end">
                     <span className="text-gray-500">Qty:</span>
                     <span
-                      className={`font-medium ml-1 ${
-                        branch.Qty > 0 ? "text-green-600" : "text-red-600"
+                      className={`font-medium ${
+                        branch.Qty > 0 ? "text-green-700" : "text-red-600"
                       }`}
                     >
                       {branch.Qty}
                     </span>
                   </div>
-                  <div className="col-span-2">
+
+                  <div className="flex items-center gap-1 w-20 justify-end">
                     <span className="text-gray-500">Bin:</span>
-                    <span className="font-medium ml-1">
+                    <span className="font-medium truncate">
                       {branch.BIN || "-"}
                     </span>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+
             {sortedBranchData.length === 0 && !loading && (
               <div className="text-center text-gray-500 text-xs py-2">
                 No location data available.

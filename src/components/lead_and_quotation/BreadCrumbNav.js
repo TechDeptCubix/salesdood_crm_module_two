@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'; // Optional if using react-router
 
 const BreadcrumbNav = ({ pathArray , currentPathName}) => {
 
-  console.log("pathArray ", pathArray)
+  // console.log("pathArray ", pathArray)
 
   return (
     <div className="relative  text-white py-2 px-4">

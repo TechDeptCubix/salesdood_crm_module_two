@@ -30,6 +30,7 @@ const ConfigCard = ({
   setTransferInvNo,
   fetchDocumentDetail,
   onPickItems,
+  config,
 }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -285,239 +286,247 @@ const ConfigCard = ({
 
             <hr className="border-gray-200" />
 
-            <div className="flex items-end gap-2">
-              <div className="flex-1">
-                <div className=" flex justify-between items-center">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {documentType === "SALESRETURN"
-                      ? "Transfer Invoice"
-                      : "TRF Document Type"}
-                  </label>
-                  {documentType === "SALESRETURN" ? (
-                    <div
-                      onClick={() => setIsModalOpen(true)}
-                      className="lg:hidden flex text-xs underline text-gray-500"
-                    >
-                      Invoice List
+            {config.features.showTransferModule && (
+              <>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <div className=" flex justify-between items-center">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        {documentType === "SALESRETURN"
+                          ? "Transfer Invoice"
+                          : "TRF Document Type"}
+                      </label>
+                      {documentType === "SALESRETURN" ? (
+                        <div
+                          onClick={() => setIsModalOpen(true)}
+                          className="lg:hidden flex text-xs underline text-gray-500"
+                        >
+                          Invoice List
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
-                </div>
 
-                {documentType === "SALESRETURN" ? (
-                  <div className="flex flex-col gap-3">
-                    {/* Invoice Input + Transfer Button */}
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        placeholder="Enter INV number or press (F2)"
-                        value={transferInvNo}
-                        data-input-type="transfer"
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          setTransferInvNo(value);
-                          setInvoiceData((prev) => ({
-                            ...prev,
-                            inv_no: value,
-                          }));
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "F2") {
-                            e.preventDefault();
-                            setIsModalOpen(true);
-                          }
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            handleOpenModal();
-                          }
-                        }}
-                        className="flex-1 px-3 py-2 text-sm bg-gray-200 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
+                    {documentType === "SALESRETURN" ? (
+                      <div className="flex flex-col gap-3">
+                        {/* Invoice Input + Transfer Button */}
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Enter INV number or press (F2)"
+                            value={transferInvNo}
+                            data-input-type="transfer"
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setTransferInvNo(value);
+                              setInvoiceData((prev) => ({
+                                ...prev,
+                                inv_no: value,
+                              }));
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "F2") {
+                                e.preventDefault();
+                                setIsModalOpen(true);
+                              }
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleOpenModal();
+                              }
+                            }}
+                            className="flex-1 px-3 py-2 text-sm bg-gray-200 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
 
-                      <button
-                        type="button"
-                        onClick={handleOpenModal}
-                        className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
+                          <button
+                            type="button"
+                            onClick={handleOpenModal}
+                            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
+                          >
+                            Transfer
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                          {/* Reason of Return */}
+                          <div className="flex flex-col">
+                            <label className="text-sm font-medium text-gray-700 mb-1">
+                              Reason of Return
+                            </label>
+                            <select
+                              value={invoiceData.vehicleNo || ""}
+                              onChange={(e) =>
+                                setInvoiceData((prev) => ({
+                                  ...prev,
+                                  vehicleNo: e.target.value,
+                                }))
+                              }
+                              className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                              {" "}
+                              <option value="">Select Reason</option>
+                              {returnReasons[0]?.reasonOfReturn?.map(
+                                (opt, idx) => (
+                                  <option key={idx} value={opt}>
+                                    {opt}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          {/* Condition of Part & Packing */}
+                          <div className="flex flex-col">
+                            <label className="text-sm font-medium text-gray-700 mb-1">
+                              Condition of Part & Packing
+                            </label>
+                            <select
+                              value={invoiceData.drivername || ""}
+                              onChange={(e) =>
+                                setInvoiceData((prev) => ({
+                                  ...prev,
+                                  drivername: e.target.value,
+                                }))
+                              }
+                              className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                              <option value="">Select Condition</option>
+                              {returnReasons[0]?.conditionOfPart?.map(
+                                (opt, idx) => (
+                                  <option key={idx} value={opt}>
+                                    {opt}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          {/* Primary Error Source/Cause */}
+                          <div className="flex flex-col">
+                            <label className="text-sm font-medium text-gray-700 mb-1">
+                              Primary Error Source / Cause
+                            </label>
+                            <select
+                              value={invoiceData.primaryErrorField || ""}
+                              onChange={(e) =>
+                                setInvoiceData((prev) => ({
+                                  ...prev,
+                                  primaryErrorField: e.target.value,
+                                }))
+                              }
+                              className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                              <option value="">Select Primary error</option>
+                              {returnReasons[0]?.primaryError?.map(
+                                (opt, idx) => (
+                                  <option key={idx} value={opt}>
+                                    {opt}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          {/* Next Action */}
+                          <div className="flex flex-col">
+                            <label className="text-sm font-medium text-gray-700 mb-1">
+                              Next Action
+                            </label>
+                            <select
+                              value={invoiceData.nextAction || ""}
+                              onChange={(e) =>
+                                setInvoiceData((prev) => ({
+                                  ...prev,
+                                  nextAction: e.target.value,
+                                }))
+                              }
+                              className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                              <option value="">Select Next Action</option>
+                              {returnReasons[0]?.nextAction?.map((opt, idx) => (
+                                <option key={idx} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <select
+                        name="deliveryOrder"
+                        value={selectedDocType}
+                        onChange={(e) => setSelectedDocType(e.target.value)}
+                        className="w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        Transfer
+                        <option value="">Select Document Type</option>
+                        {docTransfer?.map((docType) => (
+                          <option
+                            key={docType.TransferDocID}
+                            value={docType.TransferDocID}
+                          >
+                            {docType.TransferDocName}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+
+                  {/* Show only if selected type is "IMPXL" */}
+                  {selectedDocType === "IMPXL" && (
+                    <div>
+                      <Tooltip title={excelFormatTooltip} placement="top">
+                        <button className="text-sm p-2 bg-green-600 hover:bg-green-700 font-semibold flex items-center gap-1 text-white rounded-lg">
+                          Download Format{" "}
+                          <span>
+                            <TbFileDownload size={18} />
+                          </span>
+                        </button>
+                      </Tooltip>
+                    </div>
+                  )}
+                  {selectedDocType && selectedDocType !== "IMPXL" && (
+                    <div>
+                      <button
+                        onClick={handleOpenModal}
+                        className="text-sm p-2 capitalize  bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
+                      >
+                        {selectedDocType?.toLowerCase()} List
+                        <span>
+                          <ListCheck size={18} />
+                        </span>
                       </button>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                      {/* Reason of Return */}
-                      <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          Reason of Return
-                        </label>
-                        <select
-                          value={invoiceData.vehicleNo || ""}
-                          onChange={(e) =>
-                            setInvoiceData((prev) => ({
-                              ...prev,
-                              vehicleNo: e.target.value,
-                            }))
-                          }
-                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          {" "}
-                          <option value="">Select Reason</option>
-                          {returnReasons[0]?.reasonOfReturn?.map((opt, idx) => (
-                            <option key={idx} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Condition of Part & Packing */}
-                      <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          Condition of Part & Packing
-                        </label>
-                        <select
-                          value={invoiceData.drivername || ""}
-                          onChange={(e) =>
-                            setInvoiceData((prev) => ({
-                              ...prev,
-                              drivername: e.target.value,
-                            }))
-                          }
-                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="">Select Condition</option>
-                          {returnReasons[0]?.conditionOfPart?.map(
-                            (opt, idx) => (
-                              <option key={idx} value={opt}>
-                                {opt}
-                              </option>
-                            )
-                          )}
-                        </select>
-                      </div>
-
-                      {/* Primary Error Source/Cause */}
-                      <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          Primary Error Source / Cause
-                        </label>
-                        <select
-                          value={invoiceData.primaryErrorField || ""}
-                          onChange={(e) =>
-                            setInvoiceData((prev) => ({
-                              ...prev,
-                              primaryErrorField: e.target.value,
-                            }))
-                          }
-                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="">Select Primary error</option>
-                          {returnReasons[0]?.primaryError?.map((opt, idx) => (
-                            <option key={idx} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Next Action */}
-                      <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          Next Action
-                        </label>
-                        <select
-                          value={invoiceData.nextAction || ""}
-                          onChange={(e) =>
-                            setInvoiceData((prev) => ({
-                              ...prev,
-                              nextAction: e.target.value,
-                            }))
-                          }
-                          className="px-3 py-2 text-sm border border-gray-300 rounded-md bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="">Select Next Action</option>
-                          {returnReasons[0]?.nextAction?.map((opt, idx) => (
-                            <option key={idx} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <select
-                    name="deliveryOrder"
-                    value={selectedDocType}
-                    onChange={(e) => setSelectedDocType(e.target.value)}
-                    className="w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select Document Type</option>
-                    {docTransfer?.map((docType) => (
-                      <option
-                        key={docType.TransferDocID}
-                        value={docType.TransferDocID}
-                      >
-                        {docType.TransferDocName}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              {/* Show only if selected type is "IMPXL" */}
-              {selectedDocType === "IMPXL" && (
-                <div>
-                  <Tooltip title={excelFormatTooltip} placement="top">
-                    <button className="text-sm p-2 bg-green-600 hover:bg-green-700 font-semibold flex items-center gap-1 text-white rounded-lg">
-                      Download Format{" "}
-                      <span>
-                        <TbFileDownload size={18} />
-                      </span>
-                    </button>
-                  </Tooltip>
+                  )}
                 </div>
-              )}
-              {selectedDocType && selectedDocType !== "IMPXL" && (
-                <div>
-                  <button
-                    onClick={handleOpenModal}
-                    className="text-sm p-2 capitalize  bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
-                  >
-                    {selectedDocType?.toLowerCase()} List
-                    <span>
-                      <ListCheck size={18} />
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
 
-            <div className="grid grid-cols-3 items-end gap-2">
-              <div className="col-span-2"></div>
+                <div className="grid grid-cols-3 items-end gap-2">
+                  <div className="col-span-2"></div>
 
-              {/* <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
-                <span className="block text-xs text-gray-600">
-                  VAT Auto Cal.
-                </span>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <span
-                    className={`text-sm font-medium ${
-                      autoVatIsOn ? "text-green-600" : "text-gray-500"
-                    }`}
-                  >
-                    {autoVatIsOn ? "ON" : "OFF"}
+                  {/* <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+                  <span className="block text-xs text-gray-600">
+                    VAT Auto Cal.
                   </span>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={autoVatIsOn} 
-                      onChange={(e) => setAutoVatIsOn(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                  </label>
+                  <div className="flex items-center justify-center gap-2 mt-1">
+                    <span
+                      className={`text-sm font-medium ${
+                        autoVatIsOn ? "text-green-600" : "text-gray-500"
+                      }`}
+                    >
+                      {autoVatIsOn ? "ON" : "OFF"}
+                    </span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox"
+                        checked={autoVatIsOn} 
+                        onChange={(e) => setAutoVatIsOn(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+                </div> */}
                 </div>
-              </div> */}
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>

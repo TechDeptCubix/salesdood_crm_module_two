@@ -578,7 +578,7 @@ const PurchaseGeneral = ({
 
       <div className="lg:col-span-4 col-span-1 flex flex-col gap-4 justify-between">
         <div className="flex flex-col gap-4">
-          {/* Just for Same UI Alignement - not using */}
+          {/* Just for Same UI Alignement - Field not using */}
           <div className="flex gap-4 invisible">
             <TextField
               label="Inv No"
@@ -608,6 +608,16 @@ const PurchaseGeneral = ({
               size="small"
               variant="outlined"
               value={purchaseInvoiceData.trn || ""}
+              required
+              inputProps={{ maxLength: 15 }}
+              error={
+                purchaseInvoiceData.trn && purchaseInvoiceData.trn.length !== 15
+              }
+              helperText={
+                purchaseInvoiceData.trn && purchaseInvoiceData.trn.length !== 15
+                  ? "TRN must be exactly 15 digits"
+                  : ""
+              }
               onChange={(e) =>
                 setPurchaseInvoiceData({
                   ...purchaseInvoiceData,

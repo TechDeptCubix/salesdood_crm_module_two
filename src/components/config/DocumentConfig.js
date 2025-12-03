@@ -1,3 +1,5 @@
+import { createTheme } from "@mui/material";
+
 export const DOCUMENT_TYPES = {
   SALES_INVOICE: "SALESINVOICE",
   DELIVERY_ORDER: "DELIVERYORDER",
@@ -5,6 +7,8 @@ export const DOCUMENT_TYPES = {
   QUOTATION: "QUOTATION",
   SALES_RETURN: "SALESRETURN",
   PURCHASE_INVOICE: "PURCHASEINVOICE",
+  PURCHASE_ORDER: "PURCHASEORDER",
+  WORK_ORDER: "WORKORDER",
 };
 export const MODIFICATION_TYPES = {
   [DOCUMENT_TYPES.SALES_INVOICE]: "INVOICETIMELINE",
@@ -56,6 +60,7 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: true,
       showCashCheckBox: true,
+      showTransferModule: true,
     },
   },
 
@@ -99,6 +104,7 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: false,
+      showTransferModule: true,
     },
   },
   [DOCUMENT_TYPES.SALES_ORDER]: {
@@ -142,15 +148,16 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: false,
+      showTransferModule: true,
     },
   },
+
   [DOCUMENT_TYPES.QUOTATION]: {
     title: "Quotation",
     apiEndpoints: {
       save: "/api/QuotationCRM",
       detail: (companyCode, orderNo, department) =>
         `/api/DocumentEditDetails/${companyCode}/QUOT/${orderNo}/${department}`,
-
       transfer: {
         master: (companyCode, department, invoiceNos, docType) =>
           `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
@@ -185,6 +192,7 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: false,
+      showTransferModule: true,
     },
   },
   [DOCUMENT_TYPES.SALES_RETURN]: {
@@ -235,6 +243,7 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: true,
+      showTransferModule: true,
     },
   },
   [DOCUMENT_TYPES.PURCHASE_INVOICE]: {
@@ -285,6 +294,109 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: true,
+      showTransferModule: true,
+    },
+  },
+  [DOCUMENT_TYPES.PURCHASE_ORDER]: {
+    title: "Pruchase Order",
+    apiEndpoints: {
+      save: "/api/PurchaseInvoiceCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/PO/${orderNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: true,
+      showTransferModule: true,
+    },
+  },
+  [DOCUMENT_TYPES.WORK_ORDER]: {
+    title: "Work Order",
+    apiEndpoints: {
+      save: "/api/PurchaseInvoiceCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/PINV/${orderNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "cust_collect",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: true,
+      showTransferModule: false,
     },
   },
 };
@@ -369,6 +481,9 @@ export const fetchDocumentNumber = async (
       case DOCUMENT_TYPES.PURCHASE_INVOICE:
         voucherType = "IR";
         break;
+      case DOCUMENT_TYPES.PURCHASE_ORDER:
+        voucherType = "PO";
+        break;
       default:
         voucherType = null;
         break;
@@ -389,3 +504,26 @@ export const fetchDocumentNumber = async (
     return { voucherType: null, documentNo: null };
   }
 };
+export const theme = createTheme({
+  typography: {
+    fontFamily: `'Figtree', sans-serif`,
+  },
+});
+export const tooltipContent = (
+  <div style={{ whiteSpace: "pre-line", fontSize: "0.875rem", maxWidth: 250 }}>
+    <strong className="block mb-1">Keyboard Shortcuts</strong>
+    <ol className="list-decimal list-inside space-y-1">
+      <li>
+        <span className="font-semibold">F2</span> — Open <u>Supplier List</u>{" "}
+        when the <strong>search input</strong> is focused
+      </li>
+      <li>
+        <span className="font-semibold">F2</span> — Open <u>Product List</u>{" "}
+        when the <strong>table</strong> is focused
+      </li>
+      <li>
+        <span className="font-semibold">Esc</span> — Close Modal or Cancel
+      </li>
+    </ol>
+  </div>
+);

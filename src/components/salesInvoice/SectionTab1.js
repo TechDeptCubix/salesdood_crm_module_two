@@ -684,7 +684,6 @@ const SectionTab1 = ({
         )}
         {modalState.type === "cr-list" && (
           <CreditCustomerList
-            // onSelect={handleCustomerSelect}
             handleCustomerSelect={handleCustomerSelect}
             defaultType="Customers"
           />
