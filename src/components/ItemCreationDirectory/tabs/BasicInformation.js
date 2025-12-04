@@ -343,7 +343,7 @@ useEffect(() => {
                 Opening Qty
               </label>
               <input
-                type="text"
+                type="number"
                 value={formData.openingQty || ""}
                 onChange={(e) => handleChange("openingQty", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
@@ -355,7 +355,7 @@ useEffect(() => {
                 Opening Cost
               </label>
               <input
-                type="text"
+                type="number"
                 value={formData.openingCost || ""}
                 onChange={(e) => handleChange("openingCost", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
@@ -401,7 +401,7 @@ useEffect(() => {
                 Minimum Qty
               </label>
               <input
-                type="text"
+                type="number"
                 value={formData.minQty || ""}
                 onChange={(e) => handleChange("minQty", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
@@ -438,10 +438,10 @@ useEffect(() => {
               </label>
               <input
                 value={formData.lpCost || ""}
-                // onChange={(e) => handleChange("costAvg", e.target.value)}
-                readOnly
+                onChange={(e) => handleChange("lpCost", e.target.value)}
+                // readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                // placeholder="LP Cost"
+                placeholder="LP Cost"
               />
               {/* <select
                 value={formData.lpCost || ""}
@@ -453,6 +453,8 @@ useEffect(() => {
                 <option>Box</option>
               </select> */}
             </div>
+
+               
           </div>
         </div>
         <div>
@@ -545,7 +547,7 @@ useEffect(() => {
                   Volume
                 </label>
                 <input
-                  type="text"
+                  type="number"
                   value={formData.volume || ""}
                   onChange={(e) => handleChange("volume", e.target.value)}
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
@@ -557,7 +559,7 @@ useEffect(() => {
                   Weight (Kg)
                 </label>
                 <input
-                  type="text"
+                  type="number"
                   value={formData.weight || ""}
                   onChange={(e) => handleChange("weight", e.target.value)}
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"

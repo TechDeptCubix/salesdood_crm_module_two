@@ -80,12 +80,14 @@ const MultiUnitsTable = ({
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
+
+      console.log('multiUnitsEntries:',multiUnitsEntries)
     return multiUnitsEntries.map((row) => ({
       CmpCode: company_code_from_local_storage,
       mode: "ENTRY",
-      // CODE: formData.code,
-      CODE: 123,
-      UNIT: row.units || "",
+      
+      CODE: formData.code,
+      UNIT: row.unit || "",
       FRAC: Number(row.partNumber) || 0,
       PRICE: Number(row.quantity) || 0,
       bu: "",
@@ -213,12 +215,12 @@ const MultiUnitsTable = ({
         >
           + Add
         </button>
-        <button
+        {/* <button
           onClick={saveMultiUnits}
           className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
         >
           Save
-        </button>
+        </button> */}
 
         {multiUnitsEntries?.some((r) => r.selected) && (
           <button

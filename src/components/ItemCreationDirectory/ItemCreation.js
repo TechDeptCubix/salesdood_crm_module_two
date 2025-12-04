@@ -8,7 +8,7 @@ import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 
 import axios from "axios";
-import { Inventory } from "@mui/icons-material";
+import { Category, Inventory } from "@mui/icons-material";
 import InventoryStructureDetails from "./tabs/InventoryStructureDetails";
 import SpecoficationBarcode from "./tabs/SpecificationBarcode";
 import PackagingExport from "./tabs/PackagingExport";
@@ -42,11 +42,15 @@ const ItemCreation = () => {
   const [blockFromOrder, setBlockFromOrder] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [multiUnitsEntries, setMultiUnitsEntries] = useState([]);
+  const [bomEntries, setBomEntries] = useState([]);
   const [equivalentEntries, setEquivalentEntries] = useState([]);
   const [alternateEntries, setAlternateEntries] = useState([]);
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [duplicateCode, setDuplicateCode] = useState("");
   const [fetchImageAllow, setFetchImageAllow] = useState(false);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -99,16 +103,56 @@ const ItemCreation = () => {
   };
 
   const initialFormData = {
+    code: "",
+    oem: "",
+    description: "",
+    baseUnit: "",
+    group: "",
+    subGroup: "",
+    category: "",
+    subCategory: "",
+    hsCode: "",
+    baseBin: "",
+    origin: "",
+    openingQty: "0",
+    minQty: "0",
+    retailPrice: "0",
+    ocPcsBox: "0",
+    resellerPrice: "0",
+    openingCost: "0",
+    dcp: "0",
+    weight: "0",
+    blockPrice: "0",
+    volume: "0",
+    modelNo: "",
+    classType: "",
+    desc1: "",
+    // OC (Outer Carton)
+    ocGrossWeight: "",
+    ocNetWeight: "",
+    ocCartonSize: "",
+    ocPcsBox: "",
+    ocLength: "",
+    ocBreadth: "",
+    ocHeight: "",
+    ocCbm: "",
+    // IC (Inner Carton)
+    icWeight: "",
+    icCartonSize: "",
+    icQtyBox: "",
+    icLength: "",
+    icBreadth: "",
+    icHeight: "",
+    icCbm: "",
+
     theme: "",
     name1: "",
     name2: "",
     name3: "",
     name4: "",
     name5: "",
-    baseUnit: "",
-    classType: "",
-    description: "",
-    // multiUnitsEntries: [],
+
+    bomEntries: [],
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -133,9 +177,9 @@ const ItemCreation = () => {
       : "-";
     return multiUnitsEntries.map((row) => ({
       CmpCode: company_code_from_local_storage,
-      mode: "ENTRY",
+      mode: isEdit ? "EDIT" : "ENTRY",
       CODE: formData.code,
-      UNIT: row.units || "",
+      UNIT: row.unit || "",
       FRAC: Number(row.partNumber) || 0,
       PRICE: Number(row.quantity) || 0,
       bu: "A",
@@ -146,7 +190,7 @@ const ItemCreation = () => {
   const itemCreationPayload = [
     {
       cmpcode: company_code_from_local_storage,
-      mode: "ENTRY",
+      mode: isEdit ? "EDIT" : "ENTRY",
       code: formData.code || "",
       unit: formData.baseUnit || "",
       group: formData.group || "",
@@ -157,10 +201,10 @@ const ItemCreation = () => {
       desc: formData.description || "",
       location: formData.baseBin || "",
       store_no: formData.origin || "",
-      qty_open: formData.openingQty || "0",
+      qty_open: formData.openingQty || "0", //
       rcvd_ytd: "0",
       issd_ytd: "0",
-      qty_rorder: formData.minQty || "0",
+      qty_rorder: formData.minQty || "0", //
       cost_unit: "0",
       cost_avg: "0",
       price_unit: formData.retailPrice || "0",
@@ -197,14 +241,14 @@ const ItemCreation = () => {
       min_qty: "0",
       max_qty: "0",
       do_pending: "0",
-      cost_open: formData.openingCost || "0",
+      cost_open: formData.openingCost || "0", //
       packprice1: "0",
       fraction: "1",
       qty2_open: "0",
       qty2: "0",
       perishable: "",
       cost_fifo: formData.dcp || "0",
-      weight: formData.weight || "0",
+      weight: formData.weight || "0", //
       surf_cost: "0",
       supplier: "",
       dac: selectedItemType === "service" ? "1" : "0",
@@ -212,7 +256,7 @@ const ItemCreation = () => {
       packcost: "0",
       phy_qty: "0",
       phy_date: "",
-      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice,
+      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice, // block price
       fraction2: "1",
       qtyf_open: "0",
       locaphy: "0",
@@ -224,15 +268,15 @@ const ItemCreation = () => {
       locgphy: "0",
       exp_date: null,
       bonus: "0",
-      priced: "0",
+      priced: formData.exportPrice || "0", // export price
       pricee: "0",
       pricef: "0",
       priceg: "0",
       priceh: "0",
       pricei: "0",
       pricej: "0",
-      gweight: formData.volume || "0",
-      nweight: formData.weight || "0",
+      gweight: formData.volume || "0", //
+      nweight: formData.weight || "0", //
       measment: isEdit ? currentUserName_from_local_storage : "",
       upd: "",
       lochphy: "0",
@@ -243,10 +287,10 @@ const ItemCreation = () => {
       LPCOST: "0",
       LSPRICE: "0",
       desc1: formData.desc1 || "",
-      desc2: "",
-      active: "0",
-      VOLACTIVE: "",
-      SPRICETYPE: "",
+      desc2: formData.flashCommentType || "", // flash comment type
+      active: makeInactive ? "A" : "0", // make inactive A
+      VOLACTIVE: onlineMarketplace ? "A" : "0", // online market place
+      SPRICETYPE: blockFromOrder ? "A" : "0", // Block from Order
       SP: "0",
       priceK: "0",
       priceL: "0",
@@ -299,18 +343,42 @@ const ItemCreation = () => {
 
       console.log("itemCreationPayload saved Response:", response.data);
 
+      setSnackbarMessage(
+        isEdit ? "Item updated successfully!" : "Item saved successfully!"
+      );
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+
       const moreUnitsPayload = buildMultiUnitsPayload();
 
       if (moreUnitsPayload.length > 0) {
         const apiMultiURL = `${apiBaseURL}/api/CRMMoreUnitsReg`;
-        const unitsResponse = await axios.post(apiMultiURL, moreUnitsPayload, {
-          headers: { "Content-Type": "application/json" },
-        });
+        try {
+          const unitsResponse = await axios.post(
+            apiMultiURL,
+            moreUnitsPayload,
+            {
+              headers: { "Content-Type": "application/json" },
+            }
+          );
 
-        console.log("MULTI UNITS SAVED:", unitsResponse.data);
+          console.log("MULTI UNITS SAVED:", unitsResponse.data);
+        } catch (error) {
+          console.error("MULTI UNITS Saving API Error:", error);
+
+          setSnackbarMessage("Failed to save MULTI UNITS. Try again.");
+          setSnackbarSeverity("error");
+          setSnackbarOpen(true);
+        }
       }
+
+      await saveBOMFromItemCreation();
     } catch (error) {
       console.error("API Error:", error);
+
+      setSnackbarMessage("Failed to save item. Try again.");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
     }
   };
 
@@ -354,9 +422,9 @@ const ItemCreation = () => {
 
   const codeDupCheck = async (value) => {
     try {
-              let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
@@ -385,8 +453,8 @@ const ItemCreation = () => {
   const handleEditExistingItem = async () => {
     try {
       let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+        ? localStorage.getItem("companyCode")
+        : "-";
       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
@@ -398,8 +466,78 @@ const ItemCreation = () => {
       );
 
       // Load the item details into form
-      console.log("Item Data retrived", res.data);
-      // setFormData(res.data);
+      console.log("Item Data retrived", res.data[0]);
+      const item = res.data[0];
+
+      const mappedData = {
+        code: item.code || "",
+        oem: item.batch || "",
+        description: item.desc || "",
+        modelNo: item.modelno1 || "",
+
+        makeInactive: item.active === "A",
+        onlineMarketplace: item.VOLACTIVE === "A",
+        blockFromOrder: item.SPRICETYPE === "A",
+        // brandClass
+        // EAN
+        // PartGroup
+        // VehicleFamily yet to connect
+        group: item.group || "",
+        subGroup: item.sgroup || "",
+        category: item.categ || "",
+        subCategory: item.scateg || "",
+        openingQty: item.qty_open || "",
+        openingCost: item.cost_open || "",
+        baseUnit: item.unit || "",
+        baseBin: item.location || "",
+        minQty: item.qty_rorder || "",
+
+        classType: item.modelno3 || "",
+
+        volume: item.gweight || "",
+        weight: item.weight || "",
+        hsCode: item.class || "",
+        origin: item.store_no || "",
+        flashCommentType: item.desc2 || "",
+
+        retailPrice: item.price_unit || "",
+
+        resellerPrice: item.price2 || "",
+
+        exportPrice: item.priced || "",
+        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "",
+
+        dcp: item.cost_fifo || "",
+        lpCost: item.LPCOST || "0",
+        costAvg: item.cost_avg || "0",
+        balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
+
+        // packaging & Export details
+        ocGrossWeight: item.GrossWeight_OC || "0",
+        ocNetWeight: item.NetWeight_OC || "0",
+        ocCartonSize: item.CartonSize_OC || "0",
+        ocPcsBox: item.PcsBox_OC || "0",
+        ocLength: item.Length_OC || "0",
+        ocBreadth: item.Breadth_OC || "0",
+        ocHeight: item.Height_OC || "0",
+        ocCbm: item.CBM_Master_OC || "0",
+        // inner
+        icWeight: item.Weight_IC || "0",
+        icCartonSize: item.CartonSize_IC || "0",
+        icQtyBox: item.Qty_InnerBox_IC || "0",
+        icLength: item.Length_IC || "0",
+        icBreadth: item.Breadth_IC || "0",
+        icHeight: item.Height_IC || "0",
+        icCbm: item.CBM_InnerBox_IC || "0",
+        // barcode
+        desc1: item.desc1 || "",
+      };
+      console.log("Mapped Data:", mappedData);
+      setMakeInactive(mappedData.makeInactive);
+      setOnlineMarketplace(mappedData.onlineMarketplace);
+      setBlockFromOrder(mappedData.blockFromOrder);
+      setFormData(mappedData);
+      setIsEdit(true);
     } catch (error) {
       console.error("Error loading item details");
     }
@@ -407,15 +545,41 @@ const ItemCreation = () => {
     setShowCodeModal(false);
   };
 
+  useEffect(() => {
+    if (bomEntries.length > 1) {
+      console.log("bomEntries in ItemCreation:", bomEntries);
+    }
+  }, [bomEntries]);
+
+  const saveBOMFromItemCreation = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
+    let apiBaseURL = apiPaths[0]?.API_CONFIG;
+    const CmpCode = localStorage.getItem("companyCode");
+    const parentCode = formData.code;
+
+    const payload = formData?.bomEntries
+      .filter((r) => r.c_code?.trim() !== "")
+      .map((r) => ({
+        CmpCode: CmpCode,
+        mode: isEdit ? "EDIT" : "ENTRY",
+        code: parentCode,
+        c_code: r.c_code,
+        c_description: r.c_description,
+        unit: r.unit,
+        qty: r.Qty,
+      }));
+
+    if (payload.length === 0) return; // skip
+
+    await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
+  };
+
   return (
     <div className="mx-4">
-      <h2 className="text-xl text-gray-800 mb-4">Item Creation Dashboard</h2>
-
-      <div>
-        <div className="grid grid-cols-3 gap-8 space-y-2">
-          <div className=" ">
-            <div>
-              {/* <label className="block text-xs text-gray-600  my-2  ">
+      <div className="flex justify-left items-center gap-8">
+        <h2 className="text-xl text-gray-800 ">Item Creation Dashboard</h2>
+        <div>
+          {/* <label className="block text-xs text-gray-600  my-2  ">
                 Retail Price
               </label>
               <input
@@ -424,55 +588,80 @@ const ItemCreation = () => {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Retail Price"
               /> */}
-              <FormControl>
-                {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
-                <RadioGroup
-                  row
-                  aria-labelledby="demo-row-radio-buttons-group-label"
-                  name="row-radio-buttons-group"
-                  value={selectedItemType}
-                  onChange={handleTypeChange}
-                >
-                  <FormControlLabel
-                    value="inventory"
-                    control={
-                      <Radio
-                        sx={{
-                          color: "#BD1528",
-                          "&.Mui-checked": {
-                            color: "#BD1528",
-                          },
-                        }}
-                      />
-                    }
-                    label={`Inventory`}
+          <FormControl>
+            {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
+            <RadioGroup
+              row
+              aria-labelledby="demo-row-radio-buttons-group-label"
+              name="row-radio-buttons-group"
+              value={selectedItemType}
+              onChange={handleTypeChange}
+            >
+              <FormControlLabel
+                value="inventory"
+                control={
+                  <Radio
+                    sx={{
+                      color: "#BD1528",
+                      "&.Mui-checked": {
+                        color: "#BD1528",
+                      },
+                    }}
                   />
-                  <FormControlLabel
-                    value="service"
-                    control={
-                      <Radio
-                        sx={{
-                          color: "#BD1528",
-                          "&.Mui-checked": {
-                            color: "#BD1528",
-                          },
-                        }}
-                      />
-                    }
-                    label={`Service`}
+                }
+                label={`Inventory`}
+              />
+              <FormControlLabel
+                value="service"
+                control={
+                  <Radio
+                    sx={{
+                      color: "#BD1528",
+                      "&.Mui-checked": {
+                        color: "#BD1528",
+                      },
+                    }}
                   />
-                </RadioGroup>
-              </FormControl>
-            </div>
+                }
+                label={`Service`}
+              />
+            </RadioGroup>
+          </FormControl>
+        </div>
+      </div>
 
+      <div>
+        <div className="grid grid-cols-3 gap-8 space-y-2">
+          <div className=" ">
             <div>
               <label className="block text-xs text-gray-600  my-2  ">
                 Code
               </label>
-              <input
+              {/* <input
+                // disabled={isEdit}
                 value={formData.code || ""}
                 onChange={(e) => handleChange("code", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Code"
+              /> */}
+
+              <input
+                value={formData.code || ""}
+                onChange={(e) => {
+                  // Only update the visual value while typing (no API call)
+                  setFormData({ ...formData, code: e.target.value });
+                }}
+                onBlur={(e) => {
+                  // This runs when user clicks away or tabs out
+                  const value = e.target.value.trim();
+                  // if (value && value !== formData.code) {
+                  //   // Only trigger duplicate check if value actually changed
+                  //   handleChange("code", value);
+                  // }
+                  handleChange("code", value);
+                }}
+                className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded border bg-gray-100 border-gray-200 
+                `}
                 placeholder="Code"
               />
             </div>
@@ -489,7 +678,7 @@ const ItemCreation = () => {
               />
             </div>
 
-            <div className="col-span-2  my-2">
+            {/* <div className="col-span-2  my-2">
               <label className=" text-xs text-gray-600  my-2  ">
                 Description
               </label>
@@ -499,47 +688,11 @@ const ItemCreation = () => {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Description"
               />
-            </div>
+            </div> */}
           </div>
 
           <div className="">
-            <div className="flex justify-between items-center mb-4">
-              <div>
-                <label className="text-sm  mr-2">Make Inactive</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={makeInactive}
-                  onChange={(e) => setMakeInactive(e.target.checked)}
-                />
-              </div>
-              <div>
-                <label className="text-sm  mr-2">Online Market place</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={onlineMarketplace}
-                  onChange={(e) => setOnlineMarketplace(e.target.checked)}
-                />
-              </div>
-              <div>
-                <label className="text-sm  mr-2">Block from Order</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={blockFromOrder}
-                  onChange={(e) => setBlockFromOrder(e.target.checked)}
-                />
-              </div>
-            </div>
-
-            <div className="invisible">
+            {/* <div className="invisible">
               <label className=" block text-xs text-gray-600  my-2  ">
                 Reseller Price
               </label>
@@ -548,6 +701,18 @@ const ItemCreation = () => {
                 // onChange={(e) => handleChange("resellerPrice", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Reseller Price"
+              />
+            </div> */}
+
+            <div className="col-span-2  my-2">
+              <label className=" text-xs text-gray-600  my-2  ">
+                Description
+              </label>
+              <input
+                value={formData.description || ""}
+                onChange={(e) => handleChange("description", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Description"
               />
             </div>
 
@@ -562,27 +727,71 @@ const ItemCreation = () => {
                 placeholder="Model No"
               />
             </div>
-            <div>
+            {/* <div className="invisible">
               <label className="block text-xs text-gray-600  my-2  ">
                 Brand Class
               </label>
               <input
-                value={formData.resellerPrice || ""}
-                // onChange={(e) => handleChange("resellerPrice", e.target.value)}
+                value={formData.brandClass || ""}
+                onChange={(e) => handleChange("brandClass", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Brand Class"
               />
-            </div>
+            </div> */}
           </div>
 
-          <div className="">
+          <div className="w-full">
+            <div className="flex flex-col  justify-left items-left mb-4">
+              <div className="flex justify-center items-left gap-12 my-4">
+                {/* <label className="text-sm  mr-2">Make Inactive</label> */}
+                <label className="block text-sm text-gray-600   ">
+                  Make Inactive
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={makeInactive}
+                  onChange={(e) => setMakeInactive(e.target.checked)}
+                />
+              </div>
+              <div className="flex justify-center items-left gap-3 my-3">
+                <label className="block text-sm text-gray-600   ">
+                  Online Market place
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={onlineMarketplace}
+                  onChange={(e) => setOnlineMarketplace(e.target.checked)}
+                />
+              </div>
+              <div className="flex justify-center items-left gap-8 my-3">
+                <label className="block text-sm text-gray-600    ">
+                  Block from Order
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={blockFromOrder}
+                  onChange={(e) => setBlockFromOrder(e.target.checked)}
+                />
+              </div>
+            </div>
+          </div>
+          {/* <div className="invisible">
             <div className="mt-10">
               <label className="block text-xs text-gray-600  my-2  ">
                 EAN | UPC
               </label>
               <input
-                value={formData.exportPrice || ""}
-                // onChange={(e) => handleChange("exportPrice", e.target.value)}
+                value={formData.upc || ""}
+                onChange={(e) => handleChange("upc", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="EAN | UPC"
               />
@@ -593,8 +802,8 @@ const ItemCreation = () => {
                 Part Group
               </label>
               <input
-                value={formData.blockPrice || ""}
-                // onChange={(e) => handleChange("blockPrice", e.target.value)}
+                value={formData.partGroup || ""}
+                onChange={(e) => handleChange("partGroup", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Part Group"
               />
@@ -604,13 +813,13 @@ const ItemCreation = () => {
                 Vehicle Family
               </label>
               <input
-                value={formData.blockPrice || ""}
-                // onChange={(e) => handleChange("blockPrice", e.target.value)}
+                value={formData.vehicleFamily || ""}
+                onChange={(e) => handleChange("vehicleFamily", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Vehicle Family"
               />
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -669,7 +878,18 @@ const ItemCreation = () => {
           />
         </div>
         <div hidden={tabIndex !== 2}>
-          <BillofMaterials formData={formData} setFormData={setFormData} />
+          <BillofMaterials
+            formData={formData}
+            setFormData={setFormData}
+            bomEntries={bomEntries}
+            setBomEntries={setBomEntries}
+            onBOMChange={(entries) =>
+              setFormData((prev) => ({
+                ...prev,
+                bomEntries: entries,
+              }))
+            }
+          />
         </div>
         <div hidden={tabIndex !== 3}>
           <PackagingExport formData={formData} setFormData={setFormData} />
@@ -686,11 +906,14 @@ const ItemCreation = () => {
           // onClick={() => console.log("Saved Data:", formData)}
           onClick={save}
         >
-          Save
+          {isEdit ? "Update Item" : "Save Item"}
         </button>
         <button
           className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={() => setFormData(initialFormData)}
+          onClick={() => {
+            setFormData(initialFormData);
+            setIsEdit(false);
+          }}
         >
           Clear
         </button>
@@ -725,6 +948,22 @@ const ItemCreation = () => {
           </div>
         </div>
       )}
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbarOpen(false)}
+          severity={snackbarSeverity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

@@ -6,7 +6,15 @@ import Modal from "../../common/CommonModal";
 import useApi from "../../../hooks/useApi";
 import ProductListing from "../../salesInvoice/ProductsModal";
 
-const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
+const BillOfMaterialsTable = ({
+  onEntriesChange,
+  formData,
+  setFormData,
+  onBomEntriesChange,
+  setBomEntries,
+  bomEntries,
+}) => {
+  // console.log('Bill of materials Table formdata.code:',formData.code)
   const [selectAll, setSelectAll] = useState(false);
   const [entries, setEntries] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -23,11 +31,11 @@ const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
-  const BASE_URL = API_PATHS[0]?.API_CONFIG ;
+  const BASE_URL = API_PATHS[0]?.API_CONFIG;
 
   const CmpCode = COMPANY_CODE;
   const mode = "ENTRY";
-  const parentCode = "1000452582MRAL7035"; // Your BOM parent code
+  const parentCode = formData.code; // Your BOM parent code
 
   // Load BOM data initially
   useEffect(() => {
@@ -41,15 +49,14 @@ const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
 
   const fetchBOMData = async () => {
     try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
-         let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
-        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-
-    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       const response = await axios.get(
         // `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/1000452582MRAL7035/-`
         `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/${formData.code}/-`
@@ -130,11 +137,11 @@ const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
 
   const saveBOM = async () => {
     try {
-       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
-    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       setIsSaving(true);
 
       // Create payload
@@ -220,6 +227,20 @@ const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
     setActiveRowIndex(null);
   };
 
+
+  useEffect(() => {
+  if (onBomEntriesChange) {
+    onBomEntriesChange(entries);
+  }
+}, [entries]);
+
+
+  useEffect(() => {
+    if (onEntriesChange) {
+      onEntriesChange(entries);
+    }
+  }, [entries]);
+
   return (
     <div className="mt-6">
       <div className="h-[400px] bg-white overflow-auto border rounded-md ">
@@ -248,7 +269,7 @@ const BillOfMaterialsTable = ({ onEntriesChange , formData , setFormData }) => {
             {entries.length === 0 ? (
               <tr>
                 <td colSpan={8} className="text-center py-8 text-gray-500">
-                  No Bill of Materials Data Loaded!.
+                  No Bill of Materials Data Added!
                 </td>
               </tr>
             ) : (
