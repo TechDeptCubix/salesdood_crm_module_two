@@ -32,7 +32,7 @@ const VoucherView = () => {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
       const currentDepartment =
         localStorage.getItem("currentSelectedDepartment") || "MAIN";
-      const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
+      const companyCode = localStorage.getItem("companyCode") || "-";
 
       // const limit = receiptsPerPage;
       const limit = 50; // same as your page size
@@ -112,7 +112,7 @@ const VoucherView = () => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     const currentDepartment =
       localStorage.getItem("currentSelectedDepartment") || "MAIN";
-    const companyCode = localStorage.getItem("companyCode") || "DOODDEMO";
+    const companyCode = localStorage.getItem("companyCode") || "-";
 
     try {
       // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMReportGenerator/${companyCode}/VOUCHER/${jvNo}/${currentDepartment}/-/${jvType}/-/-/-`;

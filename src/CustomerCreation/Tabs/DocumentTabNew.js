@@ -38,8 +38,11 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
 
   const saveDocDetails = async (autoId) => {
     console.log("saveDocDetails clicked! with autoId:", autoId);
+     let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
     const docPayload = data.map((row) => ({
-      CMPCODE: "DOODDEMO",
+      CMPCODE: company_code_from_local_storage,
       MODE: "ENTRY",
       // account: accountNo,
       account: autoId,

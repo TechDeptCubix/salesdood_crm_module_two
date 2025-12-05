@@ -599,7 +599,7 @@ const Payment = () => {
 
     const buildReceiptPayload = () => {
       const commonFields = {
-        cmpcode: "DOODDEMO",
+        cmpcode: company_code_from_local_storage,
         operation: "ENTRY",
         JVTYPE: pvType || "",
         TYPE_NO: pvnoFromAPI || "",

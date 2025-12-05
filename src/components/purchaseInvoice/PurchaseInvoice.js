@@ -37,7 +37,7 @@ const PurchaseInvoice = ({
 
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))

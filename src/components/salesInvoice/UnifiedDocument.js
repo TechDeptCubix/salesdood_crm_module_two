@@ -60,7 +60,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";

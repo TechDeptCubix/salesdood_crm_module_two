@@ -82,10 +82,9 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       : "-";
 
     // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/R/-/21030001/-/-/-`;
-    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/R/-/21030001/-/-/-`;
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/DOODDEMO/PDCPENDLIST/R/${
+    }/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/R/${
       bankName ? bankName : "-"
     }/${credAcc}/-/-/-`;
     try {
@@ -120,8 +119,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
+   
 
     try {
       const response = await axios.get(apiUrl);
@@ -143,8 +142,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/DOODDEMO/BANK/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
+      
   
       try {
         const res = await axios.get(apiUrl);
@@ -210,8 +209,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
     // console.log("user_id:", user_id);
 
     const transferPayload = selectedEntries.map((item) => ({
-      // cmpcode: company_code_from_local_storage,
-      cmpcode: "DOODDEMO",
+      cmpcode: company_code_from_local_storage,
+      
       operation: "ENTRY",
       JVTYPE: "DB",
       TYPE_NO: item.TYPE_NO || "",

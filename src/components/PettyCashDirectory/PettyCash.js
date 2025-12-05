@@ -1011,8 +1011,8 @@ const PettyCash = () => {
       console.log(user_from_local_storage); // "ADMIN"
 
       const debitEntries = entries.map((row) => ({
-        // cmpcode: company_code_from_local_storage,
-        cmpcode: "DOODDEMO",
+        cmpcode: company_code_from_local_storage,
+        
         operation: "ENTRY",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1076,7 +1076,7 @@ const PettyCash = () => {
       }));
 
       const creditEntry = {
-        cmpcode: "DOODDEMO",
+        cmpcode: company_code_from_local_storage,
         operation: "ENTRY",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1198,8 +1198,8 @@ const PettyCash = () => {
       const journalVoucherEntry = entries.map((row) => ({
         // row.chqdate
         // console.log(row.chqdate)
-        // cmpcode: company_code_from_local_storage,
-        cmpcode: "DOODDEMO",
+        cmpcode: company_code_from_local_storage,
+        
         operation: "EDIT",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",

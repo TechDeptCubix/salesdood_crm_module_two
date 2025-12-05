@@ -461,8 +461,8 @@ const recalculateRow = (row) => {
 
     const saveOBPayload = () => {
       const payload = entries.map((row) => ({
-        // cmpcode: company_code_from_local_storage,
-        cmpcode: "DOODDEMO",
+        cmpcode: company_code_from_local_storage,
+        
         // operation: "ENTRY",
         operation: obList.length > 0 ? "EDIT" : "ENTRY",
         JVTYPE: "OP",

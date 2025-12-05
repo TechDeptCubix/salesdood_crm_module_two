@@ -32,7 +32,7 @@ const fetchReceipts = async (page = 1) => {
     const currentDepartment =
       localStorage.getItem("currentSelectedDepartment") || "MAIN";
     const companyCode =
-      localStorage.getItem("companyCode") || "DOODDEMO";
+      localStorage.getItem("companyCode") || "-";
 
     // const limit = receiptsPerPage;
     const limit = 50; // same as your page size

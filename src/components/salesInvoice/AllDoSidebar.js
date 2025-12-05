@@ -19,10 +19,10 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [trYear, setTrYear] = useState("-");
   const isResettingTrYear = useRef(false);
 
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS =
     JSON.parse(localStorage.getItem("apiPaths")) ||
-    "https://cubixweberp.com:213";
+    "-";
   const API_BASE_URL = `${API_PATHS[0].API_CONFIG}/api/CRMItemTransHistory/${COMPANY_CODE}`;
 
   useEffect(() => {

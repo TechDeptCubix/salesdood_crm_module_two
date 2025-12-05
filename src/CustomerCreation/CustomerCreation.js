@@ -329,7 +329,7 @@ const CustomerCreation = () => {
     //     account: sendAccountNo || "",
     const customerPayload = [
       {
-        cmpcode: "DOODDEMO",
+        cmpcode: companyCode,
         mod: sendAccountNoEdit ? "M" : "I",
         account: sendAccountNo || "",
         acctype: selectedPrefix || "",
@@ -426,7 +426,7 @@ const CustomerCreation = () => {
     //     account: sendAccountNo || "",
     const customerPayload = [
       {
-        cmpcode: "DOODDEMO",
+        cmpcode: companyCode,
         mod: sendAccountNoEdit ? "M" : "I",
         account: sendAccountNo || "",
         acctype: selectedPrefix || "",

@@ -256,7 +256,7 @@ const RecieptDocument = ({ statement, statementDataFromAPI, accountData }) => {
       const currentSelectedDepartment =
         localStorage.getItem("currentSelectedDepartment") || "C";
       const company_code_from_local_storage =
-        localStorage.getItem("companyCode") || "DOODDEMO";
+        localStorage.getItem("companyCode") || "-";
 
       
       const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;

@@ -19,7 +19,7 @@ const useDocumentList = (config) => {
   } = config;
 
   // Get configuration from localStorage
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const DEPARTMENT_NO =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const API_PATHS = localStorage.getItem("apiPaths")

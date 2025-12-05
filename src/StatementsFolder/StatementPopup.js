@@ -24,7 +24,7 @@ const StatementPopup = ({ showSidebar = true, handleCustomerSelect }) => {
   const [sidebarVisible, setSidebarVisible] = useState(showSidebar);
   const [customers, setCustomers] = useState([]);
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const DEPARTMENT_NO = localStorage.getItem(
     "currentSelectedDepartment" || "MAIN"
   );

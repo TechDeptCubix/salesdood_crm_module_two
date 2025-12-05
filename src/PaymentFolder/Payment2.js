@@ -643,7 +643,7 @@ const Payment2 = () => {
       console.log(user_from_local_storage); // "ADMIN"
 
       const commonFields = {
-        cmpcode: "DOODDEMO", // or from local storage
+        cmpcode: company_code_from_local_storage,
         operation: "ENTRY",
         JVTYPE: pvType || "",
         TYPE_NO: pvnoFromAPI || "",

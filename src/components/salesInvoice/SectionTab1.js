@@ -54,7 +54,7 @@ const SectionTab1 = ({
   const [lastSearchQuery, setLastSearchQuery] = useState("");
 
   const searchInputRef = useRef(null);
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const DEPARTMENT_NO =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const API_PATHS = localStorage.getItem("apiPaths")

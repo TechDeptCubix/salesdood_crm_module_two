@@ -1,13 +1,26 @@
-import React, { useState } from "react";
-import { Tabs, Tab, Box } from "@mui/material";
-import { TabContext, TabPanel } from "@mui/lab";
+import React from "react";
 import BillOfMaterialsTable from "./BillOfMaterialsTable";
 
-const BillofMaterials = ({ formData, setFormData }) => {
+const BillofMaterials = ({
+  formData,
+  setFormData,
+  bomEntries,
+  setBomEntries,
+  onBOMChange
+}) => {
+  const updateBomEntries = (newEntries) => {
+    setFormData((prev) => ({ ...prev, bomEntries: newEntries }));
+  };
   return (
     <div>
-     
-      <BillOfMaterialsTable />
+      <BillOfMaterialsTable
+        formData={formData}
+        setFormData={setFormData}
+        bomEntries={bomEntries}
+        setBomEntries={setBomEntries}
+        onBomEntriesChange={updateBomEntries}
+        onEntriesChange={onBOMChange}
+      />
     </div>
   );
 };

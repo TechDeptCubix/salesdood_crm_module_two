@@ -74,8 +74,9 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
 
   // ✅ EDIT API CALL
   const editDocDetails = async () => {
+     let companyCode = localStorage.getItem("companyCode") || "-";
     const docPayload = docEditList.map((row) => ({
-      CMPCODE: "DOODDEMO",
+      CMPCODE: companyCode,
       MODE: "EDIT",
       account: accountNo,
       docID: row.docID || "",
@@ -101,11 +102,12 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
   };
 
   const deleteDocDetails = async (row) => {
+    let companyCode = localStorage.getItem("companyCode") || "-";
     if (!window.confirm(`Delete document "${row.docname}"?`)) return;
 
     const deletePayload = [
       {
-        CMPCODE: "DOODDEMO",
+        CMPCODE:companyCode,
         MODE: "DELETE",
         account: accountNo,
         docID: row.docid,
