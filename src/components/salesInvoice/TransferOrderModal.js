@@ -15,12 +15,14 @@ const TransferOrderModal = ({
   fetchModalData = () => {},
   loadingModalData,
   setSelectedOrders,
+  getOrderId,
 }) => {
+  console.log("Selected Orders", selectedOrders);
   // Keyboard navigation hook
   const { selectedIndex, rowRefs } = useKeyboardNavigation({
     list: orders,
     onEnter: (order) => {
-      handleSelectOrder(order?.QUOTNO || order.ORDNO);
+      handleSelectOrder(getOrderId(order));
     },
     isActive: !loadingModalData && orders.length > 0,
     enableScroll: true,
@@ -38,11 +40,11 @@ const TransferOrderModal = ({
 
   const handleTransferClick = () => {
     const selectedRows = orders.filter((order) =>
-      selectedOrders.includes(order?.QUOTNO || order.ORDNO)
+      selectedOrders.includes(getOrderId(order))
     );
     handleTransfer(selectedDocType, selectedRows);
-    console.log("Selected rows", selectedRows);
-    console.log("selectedDocType", selectedDocType);
+    // console.log("Selected rows", selectedRows);
+    // console.log("selectedDocType", selectedDocType);
     setSelectedOrders([]);
   };
 
@@ -212,7 +214,7 @@ const TransferOrderModal = ({
                         checked={
                           orders.length > 0 &&
                           orders.every((order) =>
-                            selectedOrders.includes(order.QUOTNO || order.ORDNO)
+                            selectedOrders.includes(getOrderId(order))
                           )
                         }
                         onChange={handleSelectAll}
@@ -231,31 +233,23 @@ const TransferOrderModal = ({
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {orders.map((order, idx) => (
+                <tbody className="bg-white">
+                  {orders?.map((order, idx) => (
                     <tr
-                      key={order.QUOTNO || order.ORDNO}
+                      key={getOrderId(order)}
                       ref={rowRefs.current[idx]}
-                      className={`transition-all duration-150 cursor-pointer ${
-                        selectedOrders.includes(order.QUOTNO || order.ORDNO)
-                          ? "bg-blue-50 hover:bg-blue-100 border-l-4 border-blue-500"
-                          : selectedIndex === idx
-                          ? "bg-gray-200 hover:bg-gray-100 border-l-4 border-gray-400"
-                          : "hover:bg-slate-50 border-l-4 border-transparent"
+                      className={`transition-all duration-150 ${
+                        selectedOrders.includes(getOrderId(order))
+                          ? "bg-blue-50 border-l-4 border-blue-500"
+                          : "bg-white border-l-4 border-transparent"
                       }`}
-                      onClick={() =>
-                        handleSelectOrder(order.QUOTNO || order.ORDNO)
-                      }
+                      // onClick={() => handleSelectOrder(getOrderId(order))}
                     >
                       <td className="px-6 py-4">
                         <input
                           type="checkbox"
-                          checked={selectedOrders.includes(
-                            order.QUOTNO || order.ORDNO
-                          )}
-                          onChange={() =>
-                            handleSelectOrder(order.QUOTNO || order.ORDNO)
-                          }
+                          cchecked={selectedOrders.includes(getOrderId(order))}
+                          onChange={() => handleSelectOrder(getOrderId(order))}
                           onClick={(e) => e.stopPropagation()}
                           className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                         />

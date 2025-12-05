@@ -27,6 +27,7 @@ import ModeIndicator from "./ModeIndicator";
 import {
   DOCUMENT_TYPES,
   fetchDocumentNumber,
+  fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
   theme,
@@ -176,30 +177,34 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const { request: requestAccountData } = useApi();
 
-  // Fetch unit options for items
-  const fetchUnitOptionsForItems = async (items) => {
-    const unitOptionsMap = {};
-    for (const item of items) {
-      if (item.code) {
-        const safeProductCode = encodeURIComponent(item.code);
-        const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/UNITS/${safeProductCode}/-`;
-        try {
-          const res = await fetch(url);
-          const data = await res.json();
-          unitOptionsMap[item.id] = data.map((u) => ({
-            value: u.Unit,
-            label: u.Unit,
-          }));
-          if (!item.unit && unitOptionsMap[item.id].length > 0) {
-            item.unit = unitOptionsMap[item.id][0].value;
-          }
-        } catch (err) {
-          unitOptionsMap[item.id] = [];
-        }
-      }
+  // Handle transfer from DO when coming from InvoiceGenerationTab
+  useEffect(() => {
+    const transferData = location?.state?.transferData;
+    const shouldFetchTransfer = location?.state?.shouldFetchTransfer;
+    const transferredFromDO = location?.state?.transferredFromDO;
+
+    if (
+      shouldFetchTransfer &&
+      transferredFromDO &&
+      transferData &&
+      transferData.length > 0
+    ) {
+      // Extract DO numbers from transfer data
+      const doNumbers = transferData.map((item) => item.do_no).join(",");
+
+      // Call your existing handleTransfer with DO type
+      handleTransfer("DO", transferData);
+
+      // Clear the navigation state to prevent re-triggering
+      navigate(location.pathname, {
+        replace: true,
+        state: {
+          ...location.state,
+          shouldFetchTransfer: false,
+        },
+      });
     }
-    return unitOptionsMap;
-  };
+  }, [location?.state?.transferData, location?.state?.shouldFetchTransfer]);
 
   // Define the function outside the useEffect
   const fetchDocumentDetail = async (documentNo) => {
@@ -223,7 +228,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentNo: String(main[fieldMap.documentNo]),
           customer: main[fieldMap.customerRef] || main[fieldMap.customerAcc],
           salesman: main.sale_man,
-          lpo_no: main.lpo_no || main.so_ref,
+          lpo_no: main.lpo_no || main.so_ref || main.jv_num,
           do_no: main.do_no,
           areacode: main.area_code,
           duedate: main.due_date,
@@ -290,7 +295,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           "vat%": row.bcdisc,
         }));
 
-        const initialRowUnitOptions = await fetchUnitOptionsForItems(items);
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
       }
@@ -410,7 +419,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       }));
 
       // fetch unit options for these mapped items (so unit dropdown shows correct options)
-      const unitOptions = await fetchUnitOptionsForItems(mappedItems);
+      const unitOptions = await fetchUnitOptionsForItems(
+        mappedItems,
+        BASE_URL,
+        COMPANY_CODE
+      );
 
       setItems(mappedItems);
       setInitialRowUnitOptions(unitOptions);
@@ -451,9 +464,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     const docNos = selectedRows
       .map((row) => {
         if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
-          return row.QUOTNO || row.quotno || row.ORDNO;
+          return row.QUOTNO || row.quotno || row.ORDNO || row.do_no;
         } else {
-          return row.QUOTNO || row.inv_no || row.ORDNO;
+          return row.QUOTNO || row.inv_no || row.ORDNO || row.do_no;
         }
       })
       .join(",");
@@ -521,7 +534,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           quotno: row.quot_slNo != null ? String(row.quot_slNo) : "",
         }));
 
-        const initialRowUnitOptions = await fetchUnitOptionsForItems(items);
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
       }

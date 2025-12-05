@@ -35,7 +35,7 @@ const useDocumentList = (config) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchType, setSearchType] = useState(initialSearchType);
   const [showSidebar, setShowSidebar] = useState(false);
-  const [pageSize, setPageSize] = useState(500);
+  const [pageSize, setPageSize] = useState(100);
   const [pageNumber, setPageNumber] = useState(1);
   const [columnVisibilityModel, setColumnVisibilityModel] = useState({});
   const [documentData, setDocumentData] = useState([]);

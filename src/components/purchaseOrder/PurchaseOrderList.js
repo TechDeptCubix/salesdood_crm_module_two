@@ -8,8 +8,6 @@ import Modal from "../common/CommonModal";
 const PurchaseOrderList = () => {
   const [p1Value, setP1Value] = useState("ALL");
   const [modalType, setModalType] = useState(null);
-  const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
-  const [newArrivalModalOpen, setNewArrivalModalOpen] = useState(false);
 
   const {
     config,
@@ -38,23 +36,16 @@ const PurchaseOrderList = () => {
     totalCount,
     refreshDocumentList,
   } = useDocumentList({
-    docType: "PO",
+    docType: "PORD",
     p1Value,
     p2Value: "-",
-    docNoField: "PONO",
+    docNoField: "PO NO",
     editRoute: "/purchase_order",
-    screenCode: "POCOUNT",
+    screenCode: "PORDCOUNT",
     initialSearchType: "-",
   });
   const handleExport = () => {
     exportToCSV(columns, rows, "PurchaseOrderList");
-  };
-  const handleBarcodeClick = () => {
-    setBarcodeModalOpen(true);
-  };
-
-  const handleNewArrivalClick = () => {
-    setNewArrivalModalOpen(true);
   };
 
   return (
@@ -79,19 +70,17 @@ const PurchaseOrderList = () => {
         config={config}
         selectedRowData={selectedRowData}
         doctype="PONO"
-        showFilter={true}
-        onBarcodeClick={handleBarcodeClick}
-        onNewArrivalClick={handleNewArrivalClick}
+        showFilter={false}
       />
       <div className="max-w-full mx-auto py-0 space-y-1">
         <div className="grid grid-cols-12 gap-4">
           {showSidebar && (
             <InvoiceActivityLogs
-              invoiceId={selectedRowData["PONO"]}
+              invoiceId={selectedRowData["PO NO"]}
               COMPANY_CODE={config.COMPANY_CODE}
               BASE_URL={config.BASE_URL}
               modificationType={"POTIMELINE"}
-              printType={"POPRINTTIMELINE"}
+              printType={"POTPRINTIMELINE"}
               DEPARTMENT={config.DEPARTMENT_NO}
             />
           )}
@@ -118,33 +107,17 @@ const PurchaseOrderList = () => {
               currentEnd={currentEnd}
               totalCount={totalCount}
               showSidebar={showSidebar}
-              docLabel={"SRV"}
+              docLabel={"PO NO"}
               enableF5Action={true}
               config={config}
               refreshDocumentList={refreshDocumentList}
-              modalType={"manager"}
+              modalType={"close"}
               setModalType={setModalType}
+              f5Mode={"POSETTLEMENT"}
             />
           </div>
         </div>
       </div>
-
-      <Modal
-        isOpen={newArrivalModalOpen}
-        onClose={() => setNewArrivalModalOpen(false)}
-        title="Register New Arrival"
-        size="xl"
-      >
-        {/* <NewArrivalModal
-          config={config}
-          onClose={() => setNewArrivalModalOpen(false)}
-          onSuccess={() => {
-            setNewArrivalModalOpen(false);
-            refreshDocumentList();
-          }}
-        /> */}
-        New arrival Listing Modal
-      </Modal>
     </div>
   );
 };

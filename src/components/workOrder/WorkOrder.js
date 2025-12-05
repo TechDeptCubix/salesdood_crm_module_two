@@ -193,18 +193,6 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
                   </div>
                 </Box>
                 <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
-                  {/* <PurchaseOrderGeneral
-                    purchaseInvoiceData={documentData}
-                    setPurchaseInvoiceData={setDocumentData}
-                    COMPANY_CODE={COMPANY_CODE}
-                    DEPARTMENT_NO={DEPARTMENT}
-                    BASE_URL={BASE_URL}
-                    setSupplierData={setSupplierData}
-                    selectedSupplier={selectedSupplier}
-                    setSelectedSupplier={setSelectedSupplier}
-                    supplierData={supplierData}
-                    documentType="PURCHASEORDER"
-                  /> */}
                   <WorkOrderGeneral
                     workOrderData={documentData}
                     setWorkOrderData={setDocumentData}

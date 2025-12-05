@@ -176,9 +176,9 @@ const InvoiceDataGrid = ({
     ).toUpperCase();
     const billStatus = (rowData["Bill Status"] || "").toUpperCase();
 
-    console.log("Row Data", rowData);
-    console.log("Bill status", billStatus);
-    console.log("Status", status);
+    // console.log("Row Data", rowData);
+    // console.log("Bill status", billStatus);
+    // console.log("Status", status);
 
     if (
       ["Y", "INVOICED", "CLOSED"].includes(status) ||
@@ -219,12 +219,15 @@ const InvoiceDataGrid = ({
         {
           CmpCode: config.COMPANY_CODE,
           mode: f5Mode,
-          DocNo: selectedRowData["DO NO"] || selectedRowData["SO NO"],
+          DocNo:
+            selectedRowData["DO NO"] ||
+            selectedRowData["SO NO"] ||
+            selectedRowData["PO NO"],
           deptno: config.DEPARTMENT_NO,
           Status: "CLOSED",
           Comments: f5InputValue,
           UserId: config?.CURRENT_USER,
-          created_on: dayjs().format("YYYY-MM-DDTHH:mm:ss"),
+          created_on: dayjs().format("YYYY-MM-DD"),
         },
       ];
 
@@ -239,7 +242,7 @@ const InvoiceDataGrid = ({
       }
 
       const result = await response.json();
-
+      console.log("F5 Action Result:", result);
       alert(`${docLabel} Closed successfully!`);
       setIsF5ModalOpen(false);
       setF5InputValue("");
@@ -295,6 +298,7 @@ const InvoiceDataGrid = ({
                     selectedRowData["SO NO"] ||
                     selectedRowData["QUOT NO"] ||
                     selectedRowData["SR_NO"] ||
+                    selectedRowData["PO NO"] ||
                     selectedRowData["SRVNO"] ||
                     "N/A"}
                 </div>
@@ -489,7 +493,9 @@ const InvoiceDataGrid = ({
         onClose={() => setIsF5ModalOpen(false)}
         title={
           modalType === "manager"
-            ? `Document Manager - ${selectedRowData?.SRVNO}`
+            ? `Document Manager - ${
+                selectedRowData?.SRVNO || selectedRowData?.["PO No"]
+              }`
             : `Close ${docLabel}`
         }
       >

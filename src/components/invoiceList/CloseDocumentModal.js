@@ -21,6 +21,7 @@ const CloseDocumentModal = ({
             selectedRowData?.["DO NO"] ||
             selectedRowData?.["SO NO"] ||
             selectedRowData?.["QUOT NO"] ||
+            selectedRowData?.["PO NO"] ||
             ""
           }
           disabled

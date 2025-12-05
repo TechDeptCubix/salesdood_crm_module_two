@@ -104,7 +104,7 @@ const DocumentHeader = ({
           : documentType === "PURCHASE_INVOICE"
           ? "PINV"
           : documentType === "PURCHASE_ORDER"
-          ? "PO"
+          ? "PORD"
           : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
@@ -116,7 +116,7 @@ const DocumentHeader = ({
           : documentType === "PURCHASE_INVOICE"
           ? "SRVNO"
           : documentType === "PURCHASE_ORDER"
-          ? "PONO"
+          ? "PO NO"
           : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
@@ -191,7 +191,7 @@ const DocumentHeader = ({
           ? "sr_no"
           : documentType === "PURCHASE_INVOICE"
           ? "inv_no"
-          : documentType === "PURCHASE_INVOICE"
+          : documentType === "PURCHASE_ORDER"
           ? "po_no"
           : "do_no";
       const payloadDocType =
@@ -387,6 +387,10 @@ const DocumentHeader = ({
                     <option value="purchase_template2">
                       Purchase Invoice FC
                     </option>
+                  </>
+                ) : documentType === "PURCHASE_ORDER" ? (
+                  <>
+                    <option value="po_template1">Purchase Order</option>
                   </>
                 ) : (
                   <>

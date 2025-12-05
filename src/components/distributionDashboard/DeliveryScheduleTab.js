@@ -1,4 +1,4 @@
-import { ChevronRight, Minus, Plus, Search } from "lucide-react";
+import { Minus, Plus, Search } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -14,11 +14,12 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   const [loadingWO, setLoadingWO] = useState(false);
 
   const navigate = useNavigate();
-  // Fetch pending sales orders
+  // pending sales orders
   useEffect(() => {
     fetchPendingSalesOrders();
   }, []);
 
+  //  Pending sales orders
   const fetchPendingSalesOrders = async () => {
     setLoading(true);
     try {
@@ -49,7 +50,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     }
   };
 
-  // Fetch delivery orders for selected SO
+  //  Delivery orders for selected SO
   const fetchDeliveryOrders = async (soNo) => {
     setLoadingDO(true);
     try {
@@ -78,7 +79,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     }
   };
 
-  // Fetch work orders for selected SO
+  //  work orders for selected SO
   const fetchWorkOrders = async (soNo) => {
     setLoadingWO(true);
     try {
@@ -108,7 +109,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
 
   const handleOrderSelect = (order) => {
     setSelectedOrder(order);
-    // Fetch related DOs and WOs
+    //  related DOs and WOs
     fetchDeliveryOrders(order.soNo);
     fetchWorkOrders(order.soNo);
   };
@@ -122,7 +123,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     return matchesSales && matchesCustomer;
   });
 
-  // Get unique sales persons for filter
+  // Unique sales persons for filter
   const uniqueSalesPersons = [...new Set(pendingOrders?.map((o) => o.sun))];
 
   const getAgeColorClass = (age) => {
@@ -236,7 +237,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                     <div className="flex items-center gap-4">
                       <span className="text-gray-600">QuotNo:</span>
                       <span className="font-semibold text-gray-800">
-                        {order.quoteNo}
+                        {order.quoteNo || "N/A"}
                       </span>
                     </div>
                   </div>
@@ -316,8 +317,8 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                 <p className="text-gray-400 text-xs">Loading...</p>
               </div>
             ) : selectedOrder ? (
-              deliveryOrders.length > 0 ? (
-                deliveryOrders.map((order, index) => (
+              deliveryOrders?.length > 0 ? (
+                deliveryOrders?.map((order, index) => (
                   <div
                     key={index}
                     onClick={() => handleOpenDO(order?.doNo)}

@@ -16,7 +16,7 @@ const StockManagement = () => {
 
   const fetchProductData = useCallback(
     async (query, searchByValue, location = "A") => {
-      // Convert empty string to "-"
+      // Empty string to "-"
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
@@ -42,6 +42,7 @@ const StockManagement = () => {
     },
     [BASE_URL, COMPANY_CODE, request]
   );
+
   useEffect(() => {
     fetchProductData(searchQuery, searchBy);
   }, [searchQuery, searchBy]);

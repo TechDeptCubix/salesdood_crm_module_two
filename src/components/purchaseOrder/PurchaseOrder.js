@@ -13,6 +13,7 @@ import { getTodayDate } from "../../utils/constants";
 import {
   DOCUMENT_TYPES,
   fetchDocumentNumber,
+  fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
   theme,
@@ -36,6 +37,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
   const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  const CURRENT_USER_OBJECT = localStorage?.getItem("currentUser")
+    ? JSON.parse(localStorage?.getItem("currentUser"))
+    : {};
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -45,9 +49,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const modeFromState = location?.state?.mode || "new";
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
-  const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
-  );
+
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
@@ -55,6 +57,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
+  const [accountData, setAccountData] = useState(null);
 
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
@@ -76,7 +79,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     paymentMode: "cash",
     invNo: "",
     supplier: "",
-    unregSuppl: "",
+    unregSupplier: "",
     trn: "",
     dueDays: "",
     dueDate: todayDate,
@@ -92,6 +95,10 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     debitAcc: "",
     invNumber: "",
     vatAcc: "",
+    delivery: "",
+    terms: "",
+    lcNo: "",
+    shipDate: todayDate,
   });
   const fetchDocumentDetail = async (documentNo) => {
     try {
@@ -103,114 +110,85 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
 
-      if (response && response.length > 0) {
-        const rows = response;
-        const header = rows[0] || {};
+      if (!response || response.length === 0) return;
 
-        setDocumentData((prev) => ({
-          ...prev,
-          documentNo: String(header.inv_no ?? prev.documentNo ?? ""),
-          supplier: (header.account || prev.supplier || "").toString().trim(),
-          invNo: header.ref || header.inv || prev.invNo || "",
-          invNumber: header.inv || prev.invNumber || "",
-          trn: header.trn || prev.trn || "",
-          currency: header.fc || prev.currency || "AED",
-          currencyRate:
-            header.rate != null ? String(header.rate) : prev.currencyRate,
-          remarks: header.remarks || prev.remarks || "",
-          jobCode: header.jobCode || prev.jobCode || "",
-          paymentMode: header.cashcred === "credit" ? "credit" : "cash",
-          date: header.date ? header.date.slice(0, 10) : prev.date,
-          dueDate: header.duedate ? header.duedate.slice(0, 10) : prev.dueDate,
-          docDate: header.shipDate
-            ? header.shipDate.slice(0, 10)
-            : prev.docDate,
+      const header = response[0];
+      // console.log("Fetched Purchase Order Detail:", response[0].validity);
+      const currencyRate =
+        header.po_fcrate != null ? String(header.po_fcrate) : "1";
 
-          purchaseType:
-            header.local === "L" ||
-            header.local === "Local" ||
-            header.local === "l"
-              ? "Local"
-              : "Import",
-          shipRef: header.shipref,
-          debitAcc: header.purchAccount || prev.debitAcc || "",
-          creditAcc: header.account || prev.creditAcc || "",
+      setDocumentData((prev) => ({
+        ...prev,
 
-          vatAcc: header.vatacc || prev.vatAcc || "",
-          vatAccImp: header.vataccImp || prev.vatAccImp || "",
+        // Basic info
+        documentNo: String(header.po_no ?? ""),
+        date: header.po_date ? header.po_date.slice(0, 10) : prev.date,
+        dueDate: header.due_date ? header.due_date.slice(0, 10) : prev.dueDate,
 
-          voucherType: header.vouchertype || prev.voucherType || "",
-        }));
-        const supplierObj = {
-          ACCOUNT: (header.account || "").toString().trim(),
-          DESCRIPTION: (header.accdesc || "").toString().trim(),
-          TRN: (header.trn || "").toString().trim(),
-        };
+        // Account / Supplier
+        supplier: header.cust_acc || "",
+        unregSupplier: header.consignee || "",
+        creditAcc: header.cust_acc || "",
+        debitAcc: header.cust_acc || "",
+        trn: header.CCNO || "",
 
-        setSupplierData(supplierObj);
-        setSelectedSupplier(supplierObj);
+        // Reference Numbers
+        invNo: header.inv_no || "",
+        invNumber: header.po_ref || "",
+        voucherType: header.jv_num || prev.voucherType,
 
-        setDocumentData((prev) => ({
-          ...prev,
-          supplier: supplierObj,
-          creditAcc:
-            documentData.paymentMode === "cash" ? "" : supplierObj.ACCOUNT,
-          trn: supplierObj.TRN,
-        }));
+        // Currency
+        currency: header.fc || "AED",
+        currencyRate,
 
-        setDiscountAmount(
-          header.discount ?? header.disc_amt ?? header.discount_amt ?? 0
-        );
-        setRoundOff(header.rdoff ?? header.rdoff ?? 0);
+        // Amounts
+        remarks: header.comments || "",
+        discountAmount: header.po_disc || 0,
+        roundOff: header.rdoff || 0,
 
-        const mappedItems = rows.map((r, idx) => {
-          const qty =
-            Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
+        // VAT
+        vatStatus: header.po_doc || "VAT Applied",
 
-          const unitCost =
-            Number(r.unit_price ?? r.funit_pric ?? r.unit_price ?? 0) || 0;
+        // Other
+        jobCode: header.job_code || "",
+        purchaseType: header.local === "I" ? "Import" : "Local",
 
-          const amount =
-            Number(r.fline_tota ?? r.amount ?? r.fline_total ?? 0) || 0;
+        terms: header.payment || "",
+        delivery: header.foot1 || "",
+        shipRef: header.po_ref || "",
+        cfAgent: header.validity || "Testtttttttt",
+        lcNo: header.lpo_no || "",
+      }));
+      // supplier object
+      const supplierObj = {
+        ACCOUNT: header.cust_acc,
+        DESCRIPTION: header.accdesc,
+        TRN: header.trn,
+      };
 
-          const othCostPerUnit = Number(r.POTHERCOST ?? r.pothercost ?? 0) || 0;
+      setSupplierData(supplierObj);
+      setSelectedSupplier(supplierObj);
 
-          return {
-            id: idx + 1,
-            sino: idx + 1,
-            code: (r.code || "").toString().trim(),
-            description: r.idesc || r.description || "",
-            location: r.locn || r.location || "",
-            unit: r.unit || "",
-            qty: qty,
-            unitCost: unitCost,
-            unitBCCost: r.unitBCCost ?? unitCost,
-            amount: amount,
-            othCost: othCostPerUnit,
-            x: r.x || "",
-            cntrl: r.cntrl || "",
-            fraction: r.FRACTION ?? r.fraction2 ?? r.fraction ?? 1,
-            vatEnabled: r.vatEnabled !== false,
-            vatPercent:
-              r.vatPercent ??
-              (documentData.vatStatus === "VAT Applied" ? 5 : 0),
-            vatAmount: Number(r.vatamt ?? 0),
-            total: amount + (Number(r.vatamt ?? 0) || 0),
-            mastInfo: r.mastInfo || "",
-            pono: r.PO_NO ?? r.pono ?? 0,
-            oem: r.oem || "",
-            group: r.group || "",
-            "Discount%": Number(r.trans_fdiscount ?? 0),
-            git: r.git || "",
-            salesperson: r.cf,
-            bin: r.BATCH || r.bin || "",
-            remarks: r.RemarksLine || r.remarks || "",
-            dcp: r.DCP || "",
-          };
-        });
+      // LINE ITEMS MAPPING
+      const mappedItems = response.map((row, index) => ({
+        id: index + 1,
+        sino: index + 1,
+        code: row.po_icode || "",
+        description: row.idesc || "",
+        location: row.po_locn || "",
+        unit: row.unit || "",
+        qty: row.po_qty || 0,
+        unitCost: Number(row.po_fccost) || 0,
+        amount: Number(row.po_amount) || 0,
+        vatEnabled: row.vat !== false,
+        vatPercent: row.vatpercent || (header.po_doc === "VAT Applied" ? 5 : 0),
+        vatAmount: Number(row.vatamt) || 0,
+        total: Number(row.po_amount) + (Number(row.vatamt) || 0),
+        remarks: row.ALIAS || "",
+        pono: row.po_no,
+      }));
 
-        setItems(mappedItems);
-      }
+      setItems(mappedItems);
     } catch (err) {
       console.error(`Failed to fetch ${config.title} detail:`, err);
     }
@@ -312,13 +290,337 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       bcAmt: bcAmt.toFixed(2),
     };
   };
+  // Credit limit check helper functions
+  async function fetchRefCount(accountId) {
+    try {
+      const res = await fetch(
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`
+      );
+      const data = await res.json();
+      return Number(data?.[0]?.RefCount || 0);
+    } catch (err) {
+      console.error("Error fetching RefCount:", err);
+      return 0;
+    }
+  }
   const totals = calculateTotals();
+  function isCreditLimitExceeded(accountData, totalAmount, refCount = 0) {
+    const creditMethod = String(accountData?.CREDITMETHOD || "").toUpperCase();
+    const isCreditCustomer = documentData?.paymentType === "credit";
 
-  const handleSave = async () => {};
+    const isBlocked = creditMethod === "BLOCKED";
+    const isCreditBlock = creditMethod === "CREDIT BLOCK";
+    const isOpen = creditMethod === "OPEN";
+
+    const dr = Number(accountData?.debit ?? accountData?.dr ?? 0);
+    const cr = Number(accountData?.credit ?? accountData?.cr ?? 0);
+    const balance = dr - cr;
+
+    const pendbill = Number(accountData?.discount || 0);
+    const duedays = Number(accountData?.duedays || 0);
+    const ddays = Number(accountData?.ddays || 0);
+
+    if (!isCreditCustomer) {
+      return { blocked: false, exceeded: false, overdue: false, balance };
+    }
+
+    if (isOpen) {
+      return { blocked: false, exceeded: false, overdue: false, balance };
+    }
+
+    if (isBlocked) {
+      return { blocked: true, exceeded: false, overdue: false, balance };
+    }
+
+    if (isCreditBlock && totalAmount > balance) {
+      return { blocked: false, exceeded: true, overdue: false, balance };
+    }
+
+    if (ddays > 0 && duedays > ddays) {
+      return { blocked: false, exceeded: false, overdue: true, balance };
+    }
+
+    if (pendbill > 0 && refCount > pendbill) {
+      return { blocked: false, exceeded: true, overdue: false, balance };
+    }
+
+    return { blocked: false, exceeded: false, overdue: false, balance };
+  }
+
+  // Credit limit validation
+  useEffect(() => {
+    if (!accountData?.CREDITMETHOD) return;
+
+    const runChecks = async () => {
+      const totalAmount = Number(totals?.totalAmount) || 0;
+      const isCreditCustomer = documentData?.paymentType === "credit";
+
+      if (!isCreditCustomer) return;
+
+      const pendbill = Number(accountData?.discount || 0);
+      const refCount =
+        pendbill > 0 ? await fetchRefCount(accountData?.account) : 0;
+
+      const { blocked, exceeded, overdue } = isCreditLimitExceeded(
+        accountData,
+        totalAmount,
+        refCount
+      );
+
+      if (blocked) {
+        alert("This account is BLOCKED");
+        return;
+      }
+
+      if (overdue) {
+        alert("Customer Bill Overdue");
+        return;
+      }
+
+      if (exceeded) {
+        alert("Credit Limit Exceeded");
+        return;
+      }
+    };
+
+    runChecks();
+  }, [totals?.totalAmount, accountData, documentData?.paymentType]);
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+
+      const filteredItems = items.filter(
+        (item) => item.code && item.code.trim() !== ""
+      );
+
+      if (filteredItems.length === 0) {
+        alert("Please add at least one item to the purchase order.");
+        setIsSaving(false);
+        return;
+      }
+
+      if (!supplierData || !supplierData.ACCOUNT) {
+        alert("Please select a supplier before saving.");
+        setIsSaving(false);
+        return;
+      }
+      if (!documentData.documentNo) {
+        alert("Document number is missing.");
+        setIsSaving(false);
+        return;
+      }
+
+      if (!documentData.trn || documentData.trn.length !== 15) {
+        alert("Please enter a valid TRN (15 digits).");
+        setIsSaving(false);
+        return;
+      }
+
+      const payloadLines = [];
+
+      filteredItems.forEach((item, index) => {
+        const processedItem = calculateRowValues(item, documentData, { items });
+
+        const linePayload = {
+          Slno: String(index + 1),
+          code: item.code || "",
+          description: item.description || "",
+          locn: item.location || "",
+          unit: item.unit || "",
+          qty: String(Number(item.qty) || 0),
+          UnitCost: String(Number(item.unitCost) || 0),
+          UnitBCCost: String(Number(item.unitBCCost) || 0),
+          AmountLine: String(Number(processedItem.amount) || 0),
+          OthCost: String(Number(item.othCost) || 0),
+          x: item.x || "",
+          cntrl: item.cntrl || "",
+          frac: String(Number(item.fraction) || 1),
+          vat_percent: String(getVatPercent(documentData)),
+          VatamtLine: String(Number(processedItem.vatAmount) || 0),
+          Mastinfo: item.mastInfo || "0",
+          total: String(Number(processedItem.total) || 0),
+          oem: item.oem || "",
+          group: item.group || "",
+          disc_percent: String(Number(item["Discount%"] || 0)),
+          RemarksLine: item.remarks || "",
+          TrDoc: "",
+          DocNo: "",
+        };
+
+        payloadLines.push(linePayload);
+      });
+
+      const masterPayload = {
+        cmpcode: COMPANY_CODE,
+        mode: mode === "edit" ? "EDIT" : "NEW",
+        po_no: documentData.documentNo || "",
+        po_date: documentData.date || todayDate,
+        account: documentData.creditAcc || "",
+        accdesc:
+          documentData.supplier?.DESCRIPTION || supplierData?.DESCRIPTION || "",
+        local: documentData.purchaseType === "Local" ? "L" : "I",
+        comments: documentData.remarks || "",
+        sale_man: CURRENT_USER_OBJECT[0]?.sales_man || "",
+        po_ref: documentData.invNumber || "",
+        po_doc: documentData.documentNo || "",
+        fc: documentData.currency || "AED",
+        po_amount: String(Number(totals?.netAmount) || 0),
+        po_fcamount: String(Number(totals?.netAmount) || 0),
+        po_fcrate: String(Number(documentData.currencyRate) || 1),
+        po_disc: String(Number(discountAmount) || 0),
+        duedate: documentData.dueDate || todayDate,
+        terms: documentData.terms || "",
+        attn: documentData.unregSupplier || "",
+        shipref: documentData.shipRef || "",
+        delivery: documentData.delivery || "",
+        remarks: documentData.remarks || "",
+        vattype: documentData.vatStatus || "",
+        vatamt: String(Number(totals?.vatAmount) || 0),
+        cfagent: documentData.cfAgent || "",
+        username: CURRENT_USER || "admin",
+        lcno: documentData.lcNo || "",
+        deptno: DEPARTMENT,
+        trn: documentData.trn || "",
+        jobcode: documentData.jobCode || "",
+        rdoff: String(Number(roundOff) || 0),
+      };
+
+      // Combine master data with line items
+      const requestPayload = payloadLines.map((line) => ({
+        ...masterPayload,
+        ...line,
+      }));
+
+      console.log("Purchase Order Payload:", requestPayload);
+
+      // Send to API
+      const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestPayload),
+      });
+
+      const result = await response.json();
+      console.log("API Response:", result);
+
+      if (response.ok && result) {
+        const poNumber = result[0]?.po_no || documentData.documentNo;
+        alert(`Purchase Order #${poNumber} saved successfully!`);
+
+        // Navigate to purchase order list
+        navigate("/purchase_order_list");
+      } else {
+        alert(
+          `Failed to save Purchase Order: ${result?.message || "Unknown error"}`
+        );
+      }
+    } catch (error) {
+      console.error("Error saving Purchase Order:", error);
+      alert(`Error saving Purchase Order: ${error.message}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
   const handlePrint = async () => {
     console.log("Print Logged");
     alert("Document Printed Successfully");
   };
+
+  const handleTransfer = async (docType, selectedRows) => {
+    setIsTransferModalOpen(false);
+    console.log("Selected rows from Parent component", selectedRows);
+    const docNos = selectedRows
+      .map((row) => {
+        return (
+          row.QUOTNO ||
+          row.inv_no ||
+          row.ORDNO ||
+          row.do_no ||
+          row.SONO ||
+          row.PONO
+        );
+      })
+      .join(",");
+    console.log("Doc number transfered", docNos);
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      console.log("Master Transfer Response:", masterData);
+
+      if (masterData && masterData.length > 0) {
+        const totalDiscount = masterData?.reduce(
+          (acc, row) => acc + (row.so_disc || 0),
+          0
+        );
+        const main = masterData[0];
+
+        setDocumentData((prev) => ({
+          ...prev,
+          supplier: main.cust_acc,
+          salesman: main.sale_man?.trim(),
+          so_ref: main.so_ref,
+          areacode: main.area_code,
+          duedate: main.due_date?.slice(0, 10),
+          terms: "0",
+          date: main.so_date?.slice(0, 10),
+          paymentType: "credit",
+          currency: main.fc,
+          currencyRate: main.so_fcrate || 1,
+          remarks: main.comments || "",
+        }));
+
+        setDiscountAmount(totalDiscount);
+      }
+
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      console.log("Detail Transfer Response:", detailData);
+      // Item mapping for transfered data
+      if (detailData && detailData.length > 0) {
+        const items = detailData.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          description: row.idesc,
+          location: row.po_locn || row.locn,
+          unit: row.unit?.trim(),
+          qty: row.po_qty || row.so_qty,
+          unitCost: row.cost_unit || row.so_fccost,
+          UnitCost: String(Number(row.cost_unit) || 0),
+          discount: row.po_fdisc || row.so_disc || row.so_fdisc,
+          fraction: row.fraction,
+        }));
+
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
+        setItems(items);
+        setInitialRowUnitOptions(initialRowUnitOptions);
+      }
+    } catch (err) {
+      console.error("Error fetching transfer data:", err);
+    }
+  };
+
   return (
     <div className="w-full relative">
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
@@ -466,7 +768,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
               fetchDocumentDetail={fetchDocumentDetail}
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
-              // onTransfer={handltr}
+              onTransfer={handleTransfer}
             />
 
             <SummaryTotalCard

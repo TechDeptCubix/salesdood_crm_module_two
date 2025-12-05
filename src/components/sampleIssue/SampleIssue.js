@@ -1,0 +1,226 @@
+import React, { useState } from "react";
+import SampleIssueGeneral from "./SampleIssueGeneral";
+import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
+import {
+  DOCUMENT_TYPES,
+  getDocumentConfig,
+  MODIFICATION_TYPES,
+  theme,
+  tooltipContent,
+} from "../config/DocumentConfig";
+import { HelpOutline } from "@mui/icons-material";
+import { TabContext, TabList, TabPanel } from "@mui/lab";
+import { Loader, Printer, Save } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import useApi from "../../hooks/useApi";
+import { getTodayDate } from "../../utils/constants";
+import { purchaseData } from "../salesInvoice/data";
+import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
+import TimelineTab from "../salesInvoice/TimelineTab";
+
+const SampleIssue = (documentType = DOCUMENT_TYPES.WORK_ORDER) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { request } = useApi();
+  const config = getDocumentConfig(documentType);
+
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const todayDate = getTodayDate();
+  const documentNoFromState = location?.state?.docNo || null;
+  const modeFromState = location?.state?.mode || "new";
+  const [isSaving, setIsSaving] = useState(false);
+  const [mode, setMode] = useState(modeFromState);
+  const [currentTime, setCurrentTime] = useState(
+    new Date().toLocaleTimeString()
+  );
+  const [parentTabValue, setParentTabValue] = useState("1");
+  const [supplierData, setSupplierData] = useState(null);
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [items, setItems] = useState(purchaseData);
+  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
+
+  const [discountAmount, setDiscountAmount] = useState("");
+  const [roundOff, setRoundOff] = useState("");
+
+  const [autoVatIsOn, setAutoVatIsOn] = useState(true);
+  const [vatAmountManual, setVatAmountManual] = useState(null);
+  const [transferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
+
+  const handleParentTabChange = (event, newValue) => {
+    setParentTabValue(newValue);
+  };
+
+  const [documentData, setDocumentData] = useState({});
+  const calculateTotals = () => {
+    const round = (val) => Math.round(Number(val) * 100) / 100;
+
+    const processedItems = items.map((item) =>
+      calculateRowValues(item, documentData, {
+        items,
+      })
+    );
+
+    const rowTaxableSum = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    );
+
+    const rowVatSum = round(
+      processedItems.reduce(
+        (sum, item) => sum + (Number(item.vatAmount) || 0),
+        0
+      )
+    );
+    const grossAmount = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+    );
+
+    const globalDiscount = Number(discountAmount) || 0;
+    const roundOffValue = Number(roundOff) || 0;
+
+    const taxableAmount = round(rowTaxableSum - globalDiscount - roundOffValue);
+
+    const totalVat =
+      !autoVatIsOn && vatAmountManual !== null
+        ? round(vatAmountManual)
+        : rowVatSum;
+
+    const totalAmount = round(taxableAmount + totalVat);
+
+    const netAmount = round(totalAmount);
+
+    const currencyRate = Number(documentData.currencyRate) || 1;
+    const bcAmt = round(netAmount * currencyRate);
+
+    return {
+      grossAmount: grossAmount.toFixed(2),
+      taxableAmount: taxableAmount.toFixed(2),
+      vatAmount: totalVat.toFixed(2),
+      discountAmount: globalDiscount.toFixed(2),
+      roundOff: roundOffValue.toFixed(2),
+      netAmount: netAmount.toFixed(2),
+      // advanceAmount: advance.toFixed(2),
+      bcAmt: bcAmt.toFixed(2),
+    };
+  };
+  const totals = calculateTotals();
+
+  const handleSave = () => {};
+  const handlePrint = () => {};
+
+  const dummyCustomer = {
+    name: "Future Image Electro Mechanical Est",
+    telephone: "+971 50 123 4567",
+    creditLimit: 50000,
+    availableLimit: 32000,
+    trn: "10023456789",
+    account: "12345678945",
+  };
+
+  return (
+    <div className="w-full relative">
+      <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold">Sample Issue</h1>
+        </div>
+
+        <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
+          <IconButton>
+            <HelpOutline
+              className="text-blue-600 bg-white rounded-full"
+              fontSize="medium"
+            />
+          </IconButton>
+        </Tooltip>
+      </div>
+      <div className="w-full rounded-lg">
+        <div className="lg:px-10">
+          <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-4">
+            <ThemeProvider theme={theme}>
+              <TabContext value={parentTabValue}>
+                <Box
+                  sx={{
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <TabList onChange={handleParentTabChange}>
+                    <Tab label="General" value="1" sx={{ padding: 0 }} />
+                    {/* <Tab label="Shipping" value="2" sx={{ padding: 0 }} /> */}
+                    <Tab label="Timeline" value="2" sx={{ padding: 0 }} />
+                  </TabList>
+                  <div className="lg:flex hidden items-center gap-3">
+                    <button
+                      //   onClick={handlePrint}
+                      disabled={mode === "view"}
+                      className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Printer className="w-4 h-4" />
+                      Print
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (mode === "edit") {
+                          setIsModificationModalOpen(true);
+                        } else {
+                          handleSave();
+                        }
+                      }}
+                      disabled={mode === "view" || isSaving}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white text-sm font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isSaving ? (
+                        <>
+                          <Loader className="w-4 h-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          {mode === "edit" ? "Update" : "Save"}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </Box>
+                <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
+                  <SampleIssueGeneral
+                    workOrderData={documentData}
+                    setWorkOrderData={setDocumentData}
+                    dummyCustomer={dummyCustomer}
+                  />
+                </TabPanel>
+                {/* <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>
+                  Tab 2
+                </TabPanel> */}
+                <TabPanel value="2" sx={{ p: 1 }}>
+                  <TimelineTab
+                    BASE_URL={BASE_URL}
+                    DEPARTMENT={DEPARTMENT}
+                    modificationType={MODIFICATION_TYPES[documentType] || null}
+                    invoiceId={documentNoFromState}
+                    COMPANY_CODE={COMPANY_CODE}
+                  />
+                </TabPanel>
+              </TabContext>
+            </ThemeProvider>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SampleIssue;

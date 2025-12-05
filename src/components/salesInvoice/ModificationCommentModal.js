@@ -29,6 +29,8 @@ const ModificationCommentModal = ({
       ? "SALESRETURN"
       : documentType === "PURCHASEINVOICE"
       ? "PINV"
+      : documentType === "PURCHASEORDER"
+      ? "PORD"
       : "DELIVERYORDER";
   };
 

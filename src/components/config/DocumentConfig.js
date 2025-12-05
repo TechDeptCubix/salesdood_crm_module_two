@@ -300,9 +300,9 @@ export const documentConfigs = {
   [DOCUMENT_TYPES.PURCHASE_ORDER]: {
     title: "Pruchase Order",
     apiEndpoints: {
-      save: "/api/PurchaseInvoiceCRM",
+      save: "/api/PurchaseOrderCRM",
       detail: (companyCode, orderNo, department) =>
-        `/api/DocumentEditDetails/${companyCode}/PO/${orderNo}/${department}`,
+        `/api/DocumentEditDetails/${companyCode}/PORD/${orderNo}/${department}`,
       invoiceDetail: (companyCode, orderNo, department) =>
         `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
       transfer: {
@@ -527,3 +527,32 @@ export const tooltipContent = (
     </ol>
   </div>
 );
+
+// Fetch unit options for items
+export const fetchUnitOptionsForItems = async (
+  items,
+  BASE_URL,
+  COMPANY_CODE
+) => {
+  const unitOptionsMap = {};
+  for (const item of items) {
+    if (item.code) {
+      const safeProductCode = encodeURIComponent(item.code);
+      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/UNITS/${safeProductCode}/-`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        unitOptionsMap[item.id] = data.map((u) => ({
+          value: u.Unit,
+          label: u.Unit,
+        }));
+        if (!item.unit && unitOptionsMap[item.id].length > 0) {
+          item.unit = unitOptionsMap[item.id][0].value;
+        }
+      } catch (err) {
+        unitOptionsMap[item.id] = [];
+      }
+    }
+  }
+  return unitOptionsMap;
+};

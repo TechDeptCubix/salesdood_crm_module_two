@@ -44,13 +44,16 @@ const ConfigCard = ({
   const [selectedCurrency, setSelectedCurrency] = useState(null);
   const [selectedDocType, setSelectedDocType] = useState("");
   const [selectedOrders, setSelectedOrders] = useState([]);
+  console.log("selected Orders in ConfigCard:", selectedOrders);
   const [modalData, setModalData] = useState([]);
   const [modalSearchTerm, setModalSearchTerm] = useState("");
 
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
-    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account}/${DEPARTMENT}/${query}/-`;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${
+      accountData?.account || accountData?.ACCOUNT || "-"
+    }/${DEPARTMENT}/${query}/-`;
     try {
       const response = await request({
         url: url,
@@ -173,22 +176,33 @@ const ConfigCard = ({
       currencyRate: selected?.rate || 1,
     }));
   };
+  const getOrderId = (order = {}) => {
+    return (
+      order.QUOTNO ||
+      order.ORDNO ||
+      order.SONO ||
+      order.PONO ||
+      order.id || // fallback if given
+      null
+    );
+  };
+
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelectedOrders(modalData?.map((order) => order.QUOTNO));
+      setSelectedOrders(modalData.map(getOrderId).filter(Boolean));
     } else {
       setSelectedOrders([]);
     }
   };
 
   const handleSelectOrder = (orderId) => {
-    setSelectedOrders((prev) => {
-      if (prev.includes(orderId)) {
-        return prev.filter((id) => id !== orderId);
-      } else {
-        return [...prev, orderId];
-      }
-    });
+    if (!orderId) return; // skip bad rows
+    console.log("Toggling order ID:", orderId);
+    setSelectedOrders((prev) =>
+      prev.includes(orderId)
+        ? prev.filter((id) => id !== orderId)
+        : [...prev, orderId]
+    );
   };
 
   useEffect(() => {
@@ -501,29 +515,29 @@ const ConfigCard = ({
                 <div className="grid grid-cols-3 items-end gap-2">
                   <div className="col-span-2"></div>
 
-                  {/* <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
-                  <span className="block text-xs text-gray-600">
-                    VAT Auto Cal.
-                  </span>
-                  <div className="flex items-center justify-center gap-2 mt-1">
-                    <span
-                      className={`text-sm font-medium ${
-                        autoVatIsOn ? "text-green-600" : "text-gray-500"
-                      }`}
-                    >
-                      {autoVatIsOn ? "ON" : "OFF"}
+                  <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+                    <span className="block text-xs text-gray-600">
+                      VAT Auto Cal.
                     </span>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input 
-                        type="checkbox"
-                        checked={autoVatIsOn} 
-                        onChange={(e) => setAutoVatIsOn(e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
+                    <div className="flex items-center justify-center gap-2 mt-1">
+                      <span
+                        className={`text-sm font-medium ${
+                          autoVatIsOn ? "text-green-600" : "text-gray-500"
+                        }`}
+                      >
+                        {autoVatIsOn ? "ON" : "OFF"}
+                      </span>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={autoVatIsOn}
+                          onChange={(e) => setAutoVatIsOn(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
                   </div>
-                </div> */}
                 </div>
               </>
             )}
@@ -561,6 +575,7 @@ const ConfigCard = ({
               fetchModalData={fetchModalData}
               loadingModalData={loadingModalData}
               setSelectedOrders={setSelectedOrders}
+              getOrderId={getOrderId}
             />
           </>
         )}
