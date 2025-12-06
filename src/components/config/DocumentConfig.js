@@ -51,7 +51,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "cash",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: true,
@@ -94,7 +94,7 @@ export const documentConfigs = {
     },
     defaultValues: {
       documentNo: "",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
       paymentType: "credit",
     },
     features: {
@@ -139,7 +139,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: false,
@@ -183,7 +183,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: false,
@@ -234,7 +234,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: true,
@@ -285,7 +285,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: false,
@@ -336,7 +336,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: false,
@@ -387,7 +387,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "cust_collect",
+      deliveryType: "CUST_COLLECT",
     },
     features: {
       showReceipt: false,

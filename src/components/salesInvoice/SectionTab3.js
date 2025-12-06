@@ -36,12 +36,12 @@ const SectionTab3 = ({
                 }
               >
                 <FormControlLabel
-                  value="cust_collect"
+                  value="CUST_COLLECT"
                   control={<Radio size="small" />}
                   label="Cust. Collect"
                 />
                 <FormControlLabel
-                  value="delivery"
+                  value="DELIVERY"
                   control={<Radio size="small" />}
                   label="Delivery"
                 />

@@ -729,8 +729,7 @@ const PurchaseInvoice = ({
   };
 
   const handlePrint = () => {
-    console.log(`Printing ${config.title}:`, { documentData, items });
-    alert(`${config.title} sent to printer!`);
+    navigate("/purchaseInvoiceList");
   };
 
   const handleParentTabChange = (event, newValue) => {

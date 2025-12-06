@@ -177,7 +177,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const { request: requestAccountData } = useApi();
 
-  // Handle transfer from DO when coming from InvoiceGenerationTab
+  //  transfer from DO when coming from InvoiceGenerationTab
   useEffect(() => {
     const transferData = location?.state?.transferData;
     const shouldFetchTransfer = location?.state?.shouldFetchTransfer;
@@ -189,13 +189,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       transferData &&
       transferData.length > 0
     ) {
-      // Extract DO numbers from transfer data
       const doNumbers = transferData.map((item) => item.do_no).join(",");
 
-      // Call your existing handleTransfer with DO type
-      handleTransfer("DO", transferData);
-
-      // Clear the navigation state to prevent re-triggering
+      handleTransfer("DORD", transferData);
+      // To prevent re-triggering
       navigate(location.pathname, {
         replace: true,
         state: {
@@ -206,7 +203,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     }
   }, [location?.state?.transferData, location?.state?.shouldFetchTransfer]);
 
-  // Define the function outside the useEffect
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
@@ -246,10 +242,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           primaryErrorField: main?.Primary_error,
           nextAction: main.NextAction || "",
           voucherType: main.cap || "",
+          deliveryType: main.delivType || "",
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
         setTransferInvNo(main?.sr_inv_no);
+        setAccountType(main.cashcred === "C" ? "cash" : "credit");
         handleAccountSelect(
           main.cashcred === "C" ? main.type_no : main.cust_acc,
           main.cashcred === "C" ? "cash" : "credit"
@@ -288,8 +286,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           description: row.idesc,
           location: row.locn,
           unit: row.unit,
-          qty: row.tr_qty || row.do_qty || row.so_qty,
-          unitPrice: row.funit_pric || row.do_fprice || row.so_fccost,
+          qty: row.tr_qty2 || row.do_qty || row.so_qty,
+          unitPrice: row.funit_pric || row.do_fprice || row.so_fccost || 0,
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
@@ -505,14 +503,18 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           duedate: main.due_date?.slice(0, 10),
           terms: "0",
           date: main.so_date?.slice(0, 10),
-          paymentType: "credit",
+          paymentType: main.cashcred === "C" ? "cash" : "credit",
           currency: main.fc,
           currencyRate: main.so_fcrate || 1,
           remarks: main.comments || "",
         }));
 
         setDiscountAmount(totalDiscount);
-        handleAccountSelect(main.cust_acc, "credit");
+        setAccountType(main.cashcred === "C" ? "cash" : "credit");
+        handleAccountSelect(
+          main.cashcred === "C" ? main.type_no : main.cust_acc,
+          main.cashcred === "C" ? "cash" : "credit"
+        );
       }
 
       const detailRes = await fetch(detailUrl);
@@ -523,15 +525,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const items = detailData.map((row, idx) => ({
           id: idx + 1,
           sino: idx + 1,
-          code: row.so_icode,
+          code: row.so_icode || row.do_icode,
           description: row.idesc,
           location: row.DEPTNO,
           unit: row.unit?.trim(),
-          qty: row.so_qty,
-          unitPrice: row.so_cost,
+          qty: row.so_qty || row.Do_qty,
+          unitPrice: row.so_cost ||row.do_fprice || 0,
           discount: row.so_disc,
           fraction: row.frac != null ? String(row.frac) : "1",
           quotno: row.quot_slNo != null ? String(row.quot_slNo) : "",
+          
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
@@ -1001,7 +1004,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           [fieldMap.documentInvno]: documentData.inv_no || "0",
           due_date: documentData.duedate || todayDate,
           area_code: documentData.areacode || "",
-          type: "",
+          type: documentData.deliveryType || "",
           do_data: "",
           q_no: "0",
           inv_type: "",
@@ -1301,7 +1304,19 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const handlePrint = () => {
     console.log(`Printing ${config.title}:`, { documentData, items });
-    alert(`${config.title} sent to printer!`);
+    // alert(`${config.title} sent to printer!`);
+    const listRoute =
+      documentType === DOCUMENT_TYPES.SALES_INVOICE
+        ? "/invoice_list"
+        : documentType === DOCUMENT_TYPES.SALES_ORDER
+        ? "/sales_order_list"
+        : documentType === DOCUMENT_TYPES.QUOTATION
+        ? "/quotationList"
+        : documentType === DOCUMENT_TYPES.SALES_RETURN
+        ? "/salesreturnList"
+        : "/document_list";
+
+    navigate(listRoute);
   };
 
   const handleOpenModal = () => setIsOtherFieldOpen(true);

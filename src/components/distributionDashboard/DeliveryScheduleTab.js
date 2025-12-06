@@ -1,6 +1,7 @@
 import { Minus, Plus, Search } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ItemListDrawerSalesOrder from "./ItemListDrawerSalesOrder";
 
 const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -12,6 +13,9 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   const [loading, setLoading] = useState(false);
   const [loadingDO, setLoadingDO] = useState(false);
   const [loadingWO, setLoadingWO] = useState(false);
+  const [workOrderItemDrawerOpen, setWorkOrderItemDrawerOpen] = useState(false);
+  const [selectedSOForWO, setSelectedSOForWO] = useState(null);
+  const [fetchingSalesOrderData, setFetchingSalesOrderData] = useState(false);
 
   const navigate = useNavigate();
   // pending sales orders
@@ -139,7 +143,23 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
 
     navigate("/delivery_order", { state: stateToPass });
   };
-
+  const handleNewWorkOrder = () => {
+    if (selectedOrder) {
+      setSelectedSOForWO(selectedOrder);
+      setWorkOrderItemDrawerOpen(true);
+    }
+  };
+  const handleTransferToWorkOrder = (masterData, selectedItems) => {
+    navigate("/work_order", {
+      state: {
+        transferredData: {
+          master: masterData,
+          items: selectedItems,
+        },
+        mode: "new",
+      },
+    });
+  };
   return (
     <div className="flex-1 overflow-hidden p-3 gap-3 grid grid-cols-12">
       <div className="col-span-8 bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
@@ -389,7 +409,11 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
               )}
             </h2>
 
-            <button className="flex items-center gap-1 px-2 py-1 bg-orange-600 text-white rounded text-xs font-medium hover:bg-orange-700 transition-all">
+            <button
+              onClick={handleNewWorkOrder}
+              disabled={!selectedOrder}
+              className="flex items-center gap-1 px-2 py-1 bg-orange-600 text-white rounded text-xs font-medium hover:bg-orange-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               <Plus size={12} /> New
             </button>
           </div>
@@ -466,6 +490,16 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
           </div>
         </div>
       </div>
+      <ItemListDrawerSalesOrder
+        selectedOrder={selectedSOForWO}
+        drawerOpen={workOrderItemDrawerOpen}
+        handleCloseDrawer={() => setWorkOrderItemDrawerOpen(false)}
+        onTransferItems={handleTransferToWorkOrder}
+        fetchingSalesOrderData={fetchingSalesOrderData}
+        BASE_URL={BASE_URL}
+        COMPANY_CODE={COMPANY_CODE}
+        DEPARTMENT={DEPARTMENT}
+      />
     </div>
   );
 };

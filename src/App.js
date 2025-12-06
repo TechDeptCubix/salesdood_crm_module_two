@@ -160,7 +160,7 @@ function AppContent() {
                     path="workOrderListViewFull"
                     element={<WorkOrderApprovalListViewFull />}
                   />
-                  <Route path="quotationPage" element={<QuotationPage />} />
+                  <Route path="quotationPage" elemen  t={<QuotationPage />} />
                   <Route path="stockList" element={<StockList />} />
                   <Route path="quoteLead" element={<QuotationComponent />} />
                   <Route

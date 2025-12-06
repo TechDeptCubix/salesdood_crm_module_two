@@ -526,8 +526,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     }
   };
   const handlePrint = async () => {
-    console.log("Print Logged");
-    alert("Document Printed Successfully");
+    // console.log("Print Logged");
+    // alert("Document Printed Successfully");
+    navigate("/purchase_order_list");
   };
 
   const handleTransfer = async (docType, selectedRows) => {

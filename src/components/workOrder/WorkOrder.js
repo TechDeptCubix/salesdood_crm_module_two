@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   DOCUMENT_TYPES,
   getDocumentConfig,
@@ -62,6 +62,9 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const [transferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
 
+  const transferredData = location?.state?.transferredData || null;
+  const [fetchedSalesOrderData, setFetchedSalesOrderData] = useState(null);
+
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
   };
@@ -123,6 +126,53 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const handleSave = () => {};
   const handlePrint = () => {};
 
+  useEffect(() => {
+    if (transferredData?.master) {
+      const masterData = transferredData.master;
+
+      // Auto-fill document data
+      setDocumentData({
+        ...documentData,
+        customerAccount: masterData.cust_acc,
+        customerRef: masterData.custref,
+        paymentTerms: masterData.payment,
+        salesPerson: masterData.sale_man,
+        soNo: masterData.so_no,
+        soDate: masterData.so_date,
+        currency: masterData.fc,
+        currencyRate: Number(masterData.rate) || 1,
+        discountAmount: Number(masterData.disc_amt) || 0,
+      });
+
+      // Auto-fill items from transferred data
+      if (transferredData.items && transferredData.items.length > 0) {
+        const mappedItems = transferredData.items.map((item) => ({
+          code: item.code,
+          description: item.description,
+          qty: Number(item.qty) || 0,
+          unit: item.unit || "PCS",
+          unitPrice: Number(item["Unit Price"]) || 0,
+          lineTotal: Number(item.Amount) || 0,
+          vatPercent: Number(item["vat%"]) || 5,
+          
+        }));
+        setItems(mappedItems);
+      }
+
+      setFetchedSalesOrderData(masterData);
+    }
+  }, []);
+
+  // Populate supplier data when fetchedSalesOrderData changes
+  useEffect(() => {
+    if (fetchedSalesOrderData?.cust_acc) {
+      setSupplierData({
+        account: fetchedSalesOrderData.cust_acc,
+        name: fetchedSalesOrderData.custref,
+        tel: fetchedSalesOrderData.tel,
+      });
+    }
+  }, [fetchedSalesOrderData]);
   return (
     <div className="w-full relative">
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">

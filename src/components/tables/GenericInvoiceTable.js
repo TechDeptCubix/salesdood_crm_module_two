@@ -392,23 +392,62 @@ const GenericInvoiceTable = ({
         label: loc.DESC.trim(),
       }));
 
-    const fetchLocations = async () => {
-      const userId = localStorage.getItem("userid");
-      const userRights = localStorage.getItem("user_rights");
-      let url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`;
-      if (userRights && userId) {
-        url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_USER/${userId}/-`;
-      }
+    const fetchLocationsAndSetDefault = async () => {
       try {
-        const res = await fetch(url);
-        const data = await res.json();
-        setLocationOptions(mapLocationApiResponse(data));
+        // First, fetch all locations
+        const locationRes = await fetch(
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`
+        );
+        const locationData = await locationRes.json();
+        const mappedLocations = mapLocationApiResponse(locationData);
+        setLocationOptions(mappedLocations);
+
+        // Second, fetch department list to get deptloc for current department
+        const deptRes = await fetch(
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`
+          // https://localhost:7063/api/CpaysCount/DOODDEMO/DEPTLIST/MAIN/-
+        );
+        const departmentList = await deptRes.json();
+        const currentDept = departmentList.find(
+          (dept) => dept.deptno.trim() === DEPARTMENT.trim()
+        );
+        if (currentDept && currentDept.deptloc) {
+          const deptLocationCode = currentDept.deptloc.trim();
+
+          const locationExists = mappedLocations.some(
+            (loc) => loc.value === deptLocationCode
+          );
+
+          if (locationExists) {
+            // Store the department-specific default location
+            localStorage.setItem("departmentDefaultLocation", deptLocationCode);
+          } else {
+            // Fallback to first location if department location doesn't exist
+            console.warn(
+              `Department location "${deptLocationCode}" not found in location list. Using first available location.`
+            );
+            localStorage.setItem(
+              "departmentDefaultLocation",
+              mappedLocations[0]?.value || ""
+            );
+          }
+        } else {
+          // Fallback if department not found
+          console.warn(
+            `Department "${DEPARTMENT}" not found in department list. Using first available location.`
+          );
+          localStorage.setItem(
+            "departmentDefaultLocation",
+            mappedLocations[0]?.value || ""
+          );
+        }
       } catch (err) {
+        console.error("Error fetching locations or departments:", err);
         setLocationOptions([]);
       }
     };
 
-    fetchLocations();
+    fetchLocationsAndSetDefault();
   }, []);
 
   useEffect(() => {

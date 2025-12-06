@@ -44,7 +44,6 @@ const ConfigCard = ({
   const [selectedCurrency, setSelectedCurrency] = useState(null);
   const [selectedDocType, setSelectedDocType] = useState("");
   const [selectedOrders, setSelectedOrders] = useState([]);
-  console.log("selected Orders in ConfigCard:", selectedOrders);
   const [modalData, setModalData] = useState([]);
   const [modalSearchTerm, setModalSearchTerm] = useState("");
 
