@@ -851,7 +851,7 @@ Warranty Terms
         "", // now pass so_amount here also as manoj sir said because in backend this field not considered
       x: "Extra Info",
       cntrl: "",
-      fraction: 10,
+      fraction: 1,
       "vat%": vatValue ? 5 : 0,
       Vatamt: vatValue ? vatValue + "" : 0 + "",
       total:
