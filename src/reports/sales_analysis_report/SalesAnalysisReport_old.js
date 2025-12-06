@@ -363,7 +363,7 @@ const SalesAnalysisReport_old = () => {
     const mode = currentSelectedModeObject?.value;
 
     // Helper to identify the standard 3-level grouped modes
-    const requiresGrouping = mode === "SALESLIST" || mode === "SALESLISTWITHRET";
+    const requiresGrouping =  mode === "SALESLISTWITHRET";
 
     const isCustomerSalesMode = mode === "SALES_CUSTOMER";
     const isSalesmanSalesMode = mode === "SALES_SALESMAN";
@@ -535,7 +535,7 @@ const SalesAnalysisReport_old = () => {
         const firstRow = data && data.length > 0 ? data[0] : null;
 
         // 1. Transactional/Grouped Modes (SALESLIST, SALESLISTWITHRET)
-        if (mode === 'SALESLIST' || mode === 'SALESLISTWITHRET') {
+        if ( mode === 'SALESLISTWITHRET') {
             // These fields are always present in the response for this mode
             return ['VAT_AMOUNT', 'COMMISSION', 'AMOUNT', 'AMOUNT_EXCLVAT'];
         }

@@ -36,6 +36,9 @@ import PDCF2Popup from "./PDCF2Popup";
 import PDCIssuedPrint from "./PDCIssuedPrint";
 
 const PDCIssued = ({ issueStoreAccounts }) => {
+
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
   const [selectedToggle, setSelectedToggle] = useState([]);
@@ -96,10 +99,10 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-    // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/I/-/21030001/-/-/-`;
+    
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/${company_code_from_local_storage}/PDCPENDLIST/I/${
+    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
       bankName ? bankName : "-"
     }/${drAcc}/-/-/-`;
     try {
@@ -142,7 +145,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -164,8 +167,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-      
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
   
       try {
         const res = await axios.get(apiUrl);
@@ -231,7 +234,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     // console.log("user_id:", user_id);
 
     const transferPayload = selectedEntries.map((item) => ({
-      cmpcode: company_code_from_local_storage,
+      // cmpcode: company_code_from_local_storage,
+      cmpcode: COMPANY_CODE,
       operation: "ENTRY",
       JVTYPE: "CB",
       TYPE_NO: item.TYPE_NO || "",
@@ -323,7 +327,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);

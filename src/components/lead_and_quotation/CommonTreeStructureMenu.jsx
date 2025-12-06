@@ -9,8 +9,10 @@ function CommonTreetructure(props) {
 
     const [debouncedQueryMenu, setDebouncedQueryMenu] = useState('')
 
-    const { rawDataFromAPI, typeOfTree, selectedProjectObject, transferType, deleteType, clientCompanyId, roleId, callMenuOfRoleAgain, callRefreshMethod } = props
+    const { rawDataFromAPI, typeOfTree, selectedProjectObject, transferType, deleteType, clientCompanyId, roleId, callMenuOfRoleAgain, callRefreshMethod, datagetAllMenuOfThisRole } = props
 
+
+    console.log("datagetAllMenuOfThisRole in CommonTreestructure", datagetAllMenuOfThisRole)
     console.log("rawdata-->", rawDataFromAPI)
     console.log(`CommonTree--->${clientCompanyId} -- typeOfTree -- ${typeOfTree}`, rawDataFromAPI, typeOfTree, selectedProjectObject)
 
@@ -71,6 +73,7 @@ function CommonTreetructure(props) {
                 results.push({
                     MODULEID: module.MODULEID,
                     MODULENAME: module.MODULENAME,
+                    ORDER: module.ORDER,
                     SUBMODULES: matchedSubmodules
                 });
             }
@@ -123,6 +126,7 @@ function CommonTreetructure(props) {
                     module = {
                         MODULEID: item.MODULEID,
                         MODULENAME: item.MODULENAME,
+                        ORDER: item.ORDER,
                         SUBMODULES: []
                     };
                     grouped.push(module);
@@ -289,6 +293,8 @@ function CommonTreetructure(props) {
                 alert("Transfereed menu to Role")
 
                 if (callMenuOfRoleAgain) {
+
+                    setSelectedMenuToTransfer(null)
                     callMenuOfRoleAgain()
                 }
             }
@@ -564,7 +570,7 @@ function CommonTreetructure(props) {
 
     return (
         <div>
-            {rawDataFromAPI &&
+            {rawDataFromAPI?.length > 0 ?
                 <div className='flex' style={{ height: "400px", marginTop: "10px", borderRadius: "10px" }}>
 
                     <div style={{ width: "100%" }}>
@@ -611,8 +617,9 @@ function CommonTreetructure(props) {
                                             >
 
                                                 <div>
-
+                                                    {console.log("item side list module", item)}
                                                     <span className="text-xs" style={{ color: "#000000" }}>{item.MODULENAME}</span>
+                                                   <div style={{display:"flex"}}>  <span className="text-xs">ORDER</span> <input style={{marginLeft:"10px", width:"30px", borderWidth:"1px", padding:"2px"}} value={item.ORDER} /> </div>
                                                 </div>
 
                                             </li>
@@ -702,36 +709,57 @@ function CommonTreetructure(props) {
                                                     <div className="pt-0">
                                                         <div className="space-y-1">
                                                             {submodule.MENUS?.map((menu) => (
-                                                                <div
-                                                                    key={menu.MENUID}
-                                                                    onClick={() =>
-                                                                        clickedOnMenuListItem(
-                                                                            menu,
-                                                                            submodule.SUBMODULEID,
-                                                                            dataSource.MODULEID,
-                                                                            selectedProjectObject.PRODUCTID,
-                                                                            dataSource.MODULENAME,
-                                                                            submodule.SUBMODULENAME
-                                                                        )
-                                                                    }
-                                                                    className="flex items-center cursor-pointer"
-                                                                >
-                                                                    {selectedMenuToTransfer?.some(sel => sel.MENUID === menu.MENUID)
-                                                                        ? (
-                                                                            <svg width="20" height="20" viewBox="0 0 36 36" fill="#77B255">
-                                                                                <path d="M36 32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v28z" />
-                                                                                <path fill="#FFF" d="M29.28 6.362a2.502 2.502 0 0 0-3.458.736L14.936 23.877l-5.029-4.65a2.5 2.5 0 1 0-3.394 3.671l7.209 6.666c.48.445 1.09.665 1.696.665c.673 0 1.534-.282 2.099-1.139c.332-.506 12.5-19.27 12.5-19.27a2.5 2.5 0 0 0-.737-3.458z" />
-                                                                            </svg>
-                                                                        ) : (
-                                                                            <svg width="20" height="20" fill="#000000" viewBox="0 0 24 24">
-                                                                                <path d="M22,2H4A1,1,0,0,0,3,3V21a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1V3A1,1,0,0,0,22,2ZM21,20H5V4H21Z"></path>
-                                                                            </svg>
-                                                                        )
-                                                                    }
-                                                                    <span className="ms-2 text-sm text-muted-foreground group-hover/item:text-foreground transition-colors">
-                                                                        {menu.MENUNAME}
-                                                                    </span>
-                                                                </div>
+                                                                datagetAllMenuOfThisRole?.filter((itemFilly) => {
+                                                                    return itemFilly.MENUID == menu.MENUID
+                                                                })[0] ?
+                                                                    <div
+                                                                        key={menu.MENUID}
+                                                                        className="flex items-center cursor-pointer"
+                                                                    >
+                                                                        <svg width="20" height="20" viewBox="0 0 36 36" fill="#dedede">
+                                                                            <path d="M36 32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v28z" />
+                                                                            <path fill="#FFF" d="M29.28 6.362a2.502 2.502 0 0 0-3.458.736L14.936 23.877l-5.029-4.65a2.5 2.5 0 1 0-3.394 3.671l7.209 6.666c.48.445 1.09.665 1.696.665c.673 0 1.534-.282 2.099-1.139c.332-.506 12.5-19.27 12.5-19.27a2.5 2.5 0 0 0-.737-3.458z" />
+                                                                        </svg>
+                                                                        <span className="ms-2 text-sm text-muted-foreground group-hover/item:text-foreground transition-colors">
+                                                                            {menu.MENUNAME}
+                                                                        </span>
+                                                                    </div>
+                                                                    :
+
+
+                                                                    <div
+                                                                        key={menu.MENUID}
+                                                                        onClick={() =>
+                                                                            clickedOnMenuListItem(
+                                                                                menu,
+                                                                                submodule.SUBMODULEID,
+                                                                                dataSource.MODULEID,
+                                                                                selectedProjectObject.PRODUCTID,
+                                                                                dataSource.MODULENAME,
+                                                                                submodule.SUBMODULENAME
+                                                                            )
+                                                                        }
+                                                                        className="flex items-center cursor-pointer"
+                                                                    >
+                                                                        {selectedMenuToTransfer?.some(sel => sel.MENUID === menu.MENUID)
+                                                                            ? (
+                                                                                <svg width="20" height="20" viewBox="0 0 36 36" fill="#77B255">
+                                                                                    <path d="M36 32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v28z" />
+                                                                                    <path fill="#FFF" d="M29.28 6.362a2.502 2.502 0 0 0-3.458.736L14.936 23.877l-5.029-4.65a2.5 2.5 0 1 0-3.394 3.671l7.209 6.666c.48.445 1.09.665 1.696.665c.673 0 1.534-.282 2.099-1.139c.332-.506 12.5-19.27 12.5-19.27a2.5 2.5 0 0 0-.737-3.458z" />
+                                                                                </svg>
+                                                                            ) : (
+                                                                                <svg width="20" height="20" fill="#000000" viewBox="0 0 24 24">
+                                                                                    <path d="M22,2H4A1,1,0,0,0,3,3V21a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1V3A1,1,0,0,0,22,2ZM21,20H5V4H21Z"></path>
+                                                                                </svg>
+                                                                            )
+                                                                        }
+                                                                        <span className="ms-2 text-sm text-muted-foreground group-hover/item:text-foreground transition-colors">
+                                                                            {menu.MENUNAME}
+                                                                        </span>
+                                                                    </div>
+
+
+
                                                             ))}
                                                         </div>
                                                     </div>
@@ -786,6 +814,10 @@ function CommonTreetructure(props) {
                         </div>
 
                     </div>
+                </div>
+                :
+                <div>
+                    <p style={{fontSize:20}}>No menu found, Please add menu to role</p>
                 </div>
             }
 

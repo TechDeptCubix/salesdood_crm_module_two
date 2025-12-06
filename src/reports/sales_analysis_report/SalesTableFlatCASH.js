@@ -92,7 +92,7 @@ const SalesTableFlatCASH = ({ rows, grandColumnTotals, loading,loadNextPage, has
 
                     let content = isNumericTotal ? formatNumber(grandColumnTotals[col.key] || 0) : (isLabelCell ? 'GRAND TOTAL:' : '');
                     let align = isNumericTotal || isLabelCell ? 'right' : 'left';
-                    let cellStyle = isNumericTotal ? { fontWeight: 'bold', color: '#1976d2' } : { fontWeight: 'bold' };
+                    let cellStyle = isNumericTotal ? { fontWeight: 'bold', color: '#000000', fontSize:20 } : { fontWeight: 'bold',color: '#000000', fontSize:20 };
 
                     return (
                         <TableCell
@@ -105,6 +105,7 @@ const SalesTableFlatCASH = ({ rows, grandColumnTotals, loading,loadNextPage, has
                                 zIndex: 10,
                                 backgroundColor: '#b3b3b3',
                                 padding: '8px 16px',
+                                whiteSpace:"nowrap"
                             }}
                         >
                             {content}

@@ -199,7 +199,7 @@ export const SalesTableDefaultPDF = ({ rows, mode, grandColumnTotals, filters })
     return (
         <Document title={`Default Sales Report - Mode: ${mode}`}>
             <Page size="A4" orientation="landscape" style={styles.page} wrap>
-                <Text style={styles.title}>Default Sales Report: {mode}</Text>
+                <Text style={styles.title}>Sales Analysis Report{mode}</Text>
                 
                 {/* Optional: Include Filter Summary */}
                 {filters && (

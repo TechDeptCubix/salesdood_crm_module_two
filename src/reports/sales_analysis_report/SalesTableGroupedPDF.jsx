@@ -63,28 +63,28 @@ const styles = StyleSheet.create({
     },
 
     // Column Definitions (Total: 8 columns, ensuring widths sum to 100%)
-    colInvNo: { width: '8%',  }, 
-    colInvDate: { width: '10%', }, 
-    colCustomer: { width: '25%', }, 
-    colSalesMan: { width: '12%', }, 
-    colAccount: { width: '15%', }, 
-    colCashCredit: { width: '10%', }, 
-    colAmountExclVAT: { width: '10%', textAlign: 'right', }, 
-    colAmount: { width: '10%', textAlign: 'right', }, 
+    colInvNo: { width: '8%', },
+    colInvDate: { width: '10%', },
+    colCustomer: { width: '25%', },
+    colSalesMan: { width: '12%', },
+    colAccount: { width: '15%', },
+    colCashCredit: { width: '10%', },
+    colAmountExclVAT: { width: '10%', textAlign: 'right', },
+    colAmount: { width: '10%', textAlign: 'right', },
 
     // Grouping Styles (spanning multiple columns)
-    groupRow: { 
+    groupRow: {
         backgroundColor: '#e0f7fa',
         fontWeight: 'bold',
         height: 20,
     },
-    subRow: { 
+    subRow: {
         backgroundColor: '#f0f4c3',
         fontWeight: 'semibold',
         height: 20,
         paddingLeft: 10,
     },
-    subSubRow: { 
+    subSubRow: {
         backgroundColor: '#fff8e1',
         fontWeight: 'medium',
         height: 20,
@@ -125,43 +125,51 @@ const SalesTableGroupedPDFContent = ({ rows, grandColumnTotals }) => {
         const isSubSubHeader = row.isSubSubHeader;
         const isDetailRow = !isGroupHeader && !isSubHeader && !isSubSubHeader;
 
-        // Grouping rows use a single cell spanning the width for display
+        // 1. Group Header (Department Total)
         if (isGroupHeader) {
             return (
                 <View key={`dept-header-${index}`} style={[styles.tableRow, styles.groupRow]} wrap={false}>
-                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'bold' }]}>
+                    {/* FIX 1: Remove right border from 80% spanning cell */}
+                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'bold', borderRightWidth: 0 }]}>
                         {`Department Total: ${row.DEPTNO}`}
                     </Text>
-                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'bold' }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
-                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'bold' }]}>{formatNumber(row.totalAmount)}</Text>
+                    {/* FIX 2: Explicitly add left border to amount cells */}
+                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'bold', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
+                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'bold', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmount)}</Text>
                 </View>
             );
         }
 
+        // 2. Sub Header (Type Sub-Total)
         if (isSubHeader) {
             return (
                 <View key={`type-header-${index}`} style={[styles.tableRow, styles.subRow]} wrap={false}>
-                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'semibold' }]}>
+                    {/* FIX 1: Remove right border from 80% spanning cell */}
+                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'semibold', borderRightWidth: 0 }]}>
                         {`Type Sub-Total: ${row.TYPE}`}
                     </Text>
-                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'semibold' }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
-                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'semibold' }]}>{formatNumber(row.totalAmount)}</Text>
+                    {/* FIX 2: Explicitly add left border to amount cells */}
+                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'semibold', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
+                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'semibold', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmount)}</Text>
                 </View>
             );
         }
 
+        // 3. Sub-Sub Header (CASH/CREDIT Sub-Total)
         if (isSubSubHeader) {
             return (
                 <View key={`cashcred-header-${index}`} style={[styles.tableRow, styles.subSubRow]} wrap={false}>
-                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'medium' }]}>
+                    {/* FIX 1: Remove right border from 80% spanning cell */}
+                    <Text style={[styles.detailCell, styles.groupText, { width: '80%', fontWeight: 'medium', borderRightWidth: 0 }]}>
                         {`CASH/CREDIT Sub-Total: ${row.CASHCRED}`}
                     </Text>
-                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'medium' }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
-                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'medium' }]}>{formatNumber(row.totalAmount)}</Text>
+                    {/* FIX 2: Explicitly add left border to amount cells */}
+                    <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'medium', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmountExclVAT)}</Text>
+                    <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'medium', borderLeftWidth: 1 }]}>{formatNumber(row.totalAmount)}</Text>
                 </View>
             );
         }
-        
+
         // Detail Row (Transactional) - 8 columns
         if (isDetailRow) {
             return (
@@ -186,13 +194,15 @@ const SalesTableGroupedPDFContent = ({ rows, grandColumnTotals }) => {
         // Grand Total Row
         return (
             <View style={[styles.tableRow, styles.totalRow]} fixed>
-                <Text style={[styles.detailCell, { width: '80%', textAlign: 'right', fontWeight: 'bold' }]}>
+                {/* FIX 1: Remove right border from 80% spanning cell */}
+                <Text style={[styles.detailCell, { width: '80%', textAlign: 'right', fontWeight: 'bold', borderRightWidth: 0 }]}>
                     GRAND TOTAL:
                 </Text>
-                <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'bold' }]}>
+                {/* FIX 2: Explicitly add left border to amount cells */}
+                <Text style={[styles.detailCell, styles.colAmountExclVAT, { fontWeight: 'bold', borderLeftWidth: 1 }]}>
                     {formatNumber(grandColumnTotals['AMOUNT_EXCLVAT'])}
                 </Text>
-                <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'bold' }]}>
+                <Text style={[styles.detailCell, styles.colAmount, { fontWeight: 'bold', borderLeftWidth: 1 }]}>
                     {formatNumber(grandColumnTotals['AMOUNT'])}
                 </Text>
             </View>
@@ -214,7 +224,7 @@ const SalesTableGroupedPDFContent = ({ rows, grandColumnTotals }) => {
 // Wrap the content into a Document component
 const SalesTableGroupedPDF = ({ rows, grandColumnTotals, filters }) => (
 
-    
+
     <Document title="Grouped Sales Analysis Report">
         <Page size="A4" style={styles.page} orientation="landscape">
             <Text style={styles.title}>Grouped Sales Transaction Report</Text>
@@ -222,8 +232,8 @@ const SalesTableGroupedPDF = ({ rows, grandColumnTotals, filters }) => (
             {/* Filter Summary */}
             <View style={{ marginBottom: 10 }}>
                 <Text style={{ fontSize: 8 }}>
-                    Filters: Date Range ({filters?.startDate || 'N/A'} to {filters?.endDate || 'N/A'}) 
-                    | Department: {filters?.departmentName || 'All'} 
+                    Filters: Date Range ({filters?.startDate || 'N/A'} to {filters?.endDate || 'N/A'})
+                    | Department: {filters?.departmentName || 'All'}
                     | Group: {filters?.groupName || 'All'}
                 </Text>
             </View>

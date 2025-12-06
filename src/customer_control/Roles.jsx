@@ -169,8 +169,8 @@ const Roles = () => {
 
         let arrayToPass = [
             {
-                CMPCODE: "DOODDEMO", // HERE ID OF ROLES OF CLIENTCOMPCODE
-                COMPID: "DOODDEMO", // HERE ID OF ROLES OF CLIENTCOMPCODE
+                CMPCODE: COMPANY_CODE, // HERE ID OF ROLES OF CLIENTCOMPCODE
+                COMPID: COMPANY_CODE, // HERE ID OF ROLES OF CLIENTCOMPCODE
                 ROLE: inputValue,
                 MODE: "ENTRY"
             }
@@ -295,7 +295,7 @@ const Roles = () => {
             }
 
             {
-                datagetAllMenuOfClient && <CommonTreetructure rawDataFromAPI={datagetAllMenuOfClient} selectedProjectObject={{ PRODUCTID: "SALESDOOD" }} typeOfTree={`Menus of ${COMPANY_CODE}`} transferType={"transfer_menu_role"} clientCompanyId={COMPANY_CODE} roleId={currentSelectedRoleForMenu} callMenuOfRoleAgain={callMenuOfRoleAgain} />
+                datagetAllMenuOfClient && <CommonTreetructure rawDataFromAPI={datagetAllMenuOfClient} selectedProjectObject={{ PRODUCTID: "SALESDOOD" }} typeOfTree={`Menus of ${COMPANY_CODE}`} transferType={"transfer_menu_role"} clientCompanyId={COMPANY_CODE} roleId={currentSelectedRoleForMenu} callMenuOfRoleAgain={callMenuOfRoleAgain}  datagetAllMenuOfThisRole ={datagetAllMenuOfThisRole}/>
             }
 
             {

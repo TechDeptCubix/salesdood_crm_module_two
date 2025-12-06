@@ -23,10 +23,39 @@ import SalesTableAggregatedPDF from './SalesTableAggregatedPDF';
 import SalesTableMonthlyPDF from './SalesTableMonthlyPDF';
 import SalesTableFlatCASHPDF from './SalesTableFlatCASHPDF';
 import SalesTableDefaultPDF from './SalesTableDefaultPDF';
+import SalesTableCustomerGroupwiseAggregatedPDF from './SalesTableCustomerGroupwiseAggregatedPDF';
+import SalesTableAccountAggregatedPDF from './SalesTableAccountAggregatedPDF';
+import SalesTableSalespersonAggregatedPDF from "./SalesTableSalespersonAggregatedPDF"
+import SalesTableGroupAggregatedPDF from "./SalesTableGroupAggregatedPDF"
+import SalesTableBrandAggregatedPDF from './SalesTableBrandAggregatedPDF';
+import SalesTableDepartmentAggregatedPDF from './SalesTableDepartmentAggregatedPDF';
+import SalesTableDepartmentGroupAggregatedPDF from './SalesTableDepartmentGroupAggregatedPDF';
+import SalesTableGroupMonthMonthlyPDF from './SalesTableGroupMonthMonthlyPDF';
+
+
+
+
 
 
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from './ReportDownloadButton';
+import SalesTableAccountAggregated from './SalesTableAccountAggregated';
+import SalesTableSalespersonAggregated from './SalesTableSalespersonAggregated';
+import SalesTableGroupAggregated from './SalesTableGroupAggregated';
+import SalesTableBrandAggregated from './SalesTableBrandAggregated';
+import SalesTableDepartmentAggregated from './SalesTableDepartmentAggregated';
+import SalesTableFlatCASHReturn from './SalesTableFlatCASHReturn';
+import SalesTableDepartmentGroupAggregated from './SalesTableDepartmentGroupAggregated';
+import SalesTableSalespersonGroupAggregated from './SalesTableSalespersonGroupAggregated';
+import SalesTableGroupMonthMonthly from './SalesTableGroupMonthMonthly';
+import SalesTableCustomerGroupwiseAggregated from './SalesTableCustomerGroupwiseAggregated';
+import SalesTableFlatCASHReturnPDF from './SalesTableFlatCASHReturnPDF';
+import SalesTableSalespersonGroupAggregatedPDF from './SalesTableSalespersonGroupAggregatedPDF';
+
+
+
+
+
 
 let BASE_URL = "https://cubixweberp.com:213";
 
@@ -333,7 +362,7 @@ const SalesAnalysisReport = () => {
         const mode = currentSelectedModeObject.value;
 
         // 1. Grouped Modes (Hierarchical)
-        if (['SALESLIST', 'SALESLISTWITHRET', 'RETURNLIST', 'SALESLIST_MINUS'].includes(mode)) {
+        if ([ 'SALESLISTWITHRET', 'SALESLIST_MINUS'].includes(mode)) {
             // Assumes your grouping utility handles the full hierarchy and returns a flat array for rendering
             return groupSalesThreeLevels(reportData);
         }
@@ -371,49 +400,63 @@ const SalesAnalysisReport = () => {
         [SalesTableMonthly, SalesTableMonthlyPDF],
         [SalesTableAggregated, SalesTableAggregatedPDF],
         [SalesTableDefault, SalesTableDefaultPDF],
+        [SalesTableCustomerGroupwiseAggregated, SalesTableCustomerGroupwiseAggregatedPDF],
+        [SalesTableAccountAggregated, SalesTableAccountAggregatedPDF],
+        [SalesTableSalespersonAggregated, SalesTableSalespersonAggregatedPDF],
+        [SalesTableGroupAggregated,SalesTableGroupAggregatedPDF],
+        [SalesTableBrandAggregated, SalesTableBrandAggregatedPDF],
+        [SalesTableDepartmentAggregated, SalesTableDepartmentAggregatedPDF],
+        [SalesTableFlatCASHReturn, SalesTableFlatCASHReturnPDF],
+        [SalesTableDepartmentGroupAggregated, SalesTableDepartmentGroupAggregatedPDF],
+        [SalesTableSalespersonGroupAggregated, SalesTableSalespersonGroupAggregatedPDF],
+        [SalesTableGroupMonthMonthly,SalesTableGroupMonthMonthlyPDF]
+
+
     ]);
 
     const ReportTableMap = useMemo(() => ({
         // 1. GROUPED MODES (Hierarchical 3-level)
-        'SALESLIST': SalesTableGrouped,
+        
         'SALESLISTWITHRET': SalesTableGrouped,
-        'RETURNLIST': SalesTableGrouped,
         'SALESLIST_MINUS': SalesTableGrouped,
 
         // 2. SPECIFIC FLAT MODES (14-column fixed)
         'SALESLIST_CASH': SalesTableFlatCASH,
         'SALESLIST_CREDIT': SalesTableFlatCASH,
-        'RETURNLIST_CASH': SalesTableFlatCASH,
-        'RETURNLIST_CREDIT': SalesTableFlatCASH,
+        'RETURNLIST_CASH': SalesTableFlatCASHReturn,
+        'RETURNLIST_CREDIT': SalesTableFlatCASHReturn,
+        'RETURNLIST': SalesTableFlatCASHReturn,
 
         // 3. MONTHLY MODES (18-column fixed structure)
         'SALES_MONTH': SalesTableMonthly,
-        'GROUP_MONTH': SalesTableMonthly,
-        'SGROUP_MONTH': SalesTableMonthly,
-        'CATEG_MONTH': SalesTableMonthly,
-        'ITEM_MONTH_QTY': SalesTableMonthly,
-        'ITEM_MONTH_VALUE': SalesTableMonthly,
+        'GROUP_MONTH': SalesTableGroupMonthMonthly,
+        'SGROUP_MONTH': SalesTableGroupMonthMonthly,
+        'CATEG_MONTH': SalesTableGroupMonthMonthly,
+        'ITEM_MONTH_QTY': SalesTableGroupMonthMonthly,
+        'ITEM_MONTH_VALUE': SalesTableGroupMonthMonthly,
 
         // 4. AGGREGATED MODES (Dynamic Columns, 1 sticky column)
         'SALES_ITEMWISE': SalesTableAggregated,
         'SALES_ITEMWISE_RET': SalesTableAggregated,
-        'SALES_CUSTOMER': SalesTableAggregated,
-        'SALES_SALESMAN': SalesTableAggregated,
-        'SALES_GROUP': SalesTableAggregated,
-        'SALES_CATEGORY': SalesTableAggregated,
-        'SALES_DEPT': SalesTableAggregated,
+        'SALES_CUSTOMER': SalesTableAccountAggregated,
+        'SALES_SALESMAN': SalesTableSalespersonAggregated,
+        'SALES_GROUP': SalesTableGroupAggregated,
+        'SALES_CATEGORY': SalesTableBrandAggregated,
+        'SALES_DEPT': SalesTableDepartmentAggregated,
         'RETURN_ITEMWISE': SalesTableAggregated,
         'SALES_ITEMWISE_MINUS': SalesTableAggregated,
-        'SALES_DEPT_GROUP': SalesTableAggregated,
-        'SALES_DEPT_SGROUP': SalesTableAggregated,
-        'SALES_SMAN_GROUP': SalesTableAggregated,
-        'SALES_SMAN_SGROUP': SalesTableAggregated,
-        'SALES_SMAN_CATEG': SalesTableAggregated,
-        'SALES_CUSTOMERGROUP': SalesTableAggregated,
+        'SALES_DEPT_GROUP': SalesTableDepartmentGroupAggregated,
+        'SALES_DEPT_SGROUP': SalesTableDepartmentGroupAggregated,
+        'SALES_SMAN_GROUP': SalesTableSalespersonGroupAggregated,
+        'SALES_SMAN_SGROUP': SalesTableSalespersonGroupAggregated,
+        'SALES_SMAN_CATEG': SalesTableSalespersonGroupAggregated,
+        'SALES_CUSTOMERGROUP': SalesTableCustomerGroupwiseAggregated,
 
         // 5. SIMPLE FLAT/DEFAULT MODES
+        'SALESLIST':SalesTableDefault,
         'SALES_DEPT_TRANS': SalesTableDefault, // Placeholder - use this if data structure is not grouped/aggregated
         'DAILY_MOVEMENT': SalesTableDefault, // Placeholder
+        
 
     }), []);
 

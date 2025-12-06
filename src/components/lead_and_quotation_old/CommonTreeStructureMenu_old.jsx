@@ -308,7 +308,7 @@ function CommonTreetructure(props) {
                                 <h2 className='p-2'>{currentSelectedMouleObject?.MODULEID}</h2>
 
 
-                                {transferType && transferType == "transfer_menu_role" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToRole()}>Transfer Menu To {roleId ? roleId : ""} Role
+                                {transferType && transferType == "transfer_menu_role" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToRole()}>Transfer Menu To {roleId ? roleId : ""} Role 
                                     <svg style={{ marginLeft: "10px" }} width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff">
                                         <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                                         <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>

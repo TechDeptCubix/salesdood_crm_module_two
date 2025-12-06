@@ -6,7 +6,13 @@ import {
 } from "@mui/material";
 
 // Helper function to check if a header represents a numeric value (same as in parent)
-const isNumericHeader = (header) => ['AMT', 'COMMISSION', 'SALES', 'RETURN', 'VAT', 'TOTAL', '%', 'AMOUNT', 'VALUE', 'QTY'].some(s => header.toUpperCase().includes(s));
+const isNumericHeader = (header) => {
+    if (header.toUpperCase() === 'SALES MAN') {
+        return false; // Explicitly treat SALES MAN as non-numeric
+    }
+
+   return ['AMT', 'COMMISSION', 'SALES', 'RETURN', 'VAT', 'TOTAL', '%', 'AMOUNT', 'VALUE', 'QTY'].some(s => header.toUpperCase().includes(s));
+}
 
 const SalesTableDefault = ({ rows, mode, grandColumnTotals, loading, formatNumber }) => {
 
@@ -27,11 +33,38 @@ const SalesTableDefault = ({ rows, mode, grandColumnTotals, loading, formatNumbe
 
     // Filter out internal/helper keys from columns to display
     const visibleColumns = columns.filter(key =>
-        !['isGroupHeader', 'isSubHeader', 'isSubSubHeader', 'totalAmount', 'totalAmountExclVAT', 'DEPTNO', 'TYPE', 'CASHCRED'].includes(key)
+        !['isGroupHeader', 'isSubHeader', 'isSubSubHeader', 'totalAmount', 'totalAmountExclVAT', 'CASHCRED'].includes(key)
     );
 
+    //start
+
+    const calculateFilteredTotals = () => {
+        if (rows.length === 0) return {};
+
+        // Identify only the numeric columns that should be totaled
+        const numericKeys = Object.keys(rows[0]).filter(key =>
+            // 1. Must be a visible column
+            visibleColumns.includes(key) &&
+            // 2. Must be defined as a numeric header
+            isNumericHeader(key)
+        );
+
+        const totals = {};
+
+        // Initialize totals and sum the values from the filtered rows
+        for (const key of numericKeys) {
+            totals[key] = rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
+        }
+
+        return totals;
+    };
+
+    // Calculate the totals based on the current 'rows' prop
+    const dynamicGrandTotals = calculateFilteredTotals();
+    //end
+
     // Filter grand totals to only include keys present in the visible columns
-    const footerKeys = Object.keys(grandColumnTotals).filter(key => visibleColumns.includes(key));
+    const footerKeys = Object.keys(dynamicGrandTotals).filter(key => visibleColumns.includes(key));
     const descriptiveSpan = visibleColumns.length - footerKeys.length;
 
 
@@ -68,32 +101,105 @@ const SalesTableDefault = ({ rows, mode, grandColumnTotals, loading, formatNumbe
                     })}
                 </TableRow>
             ))}
-           
+
         </TableBody>
     );
 
-    const renderFooter = () => (
-        <TableFooter>
-            <TableRow sx={{ backgroundColor: '#b3b3b3', borderTop: '3px double #000' }}>
-                <TableCell
-                    colSpan={descriptiveSpan}
-                    align="right"
-                    sx={{ fontWeight: 'bold', fontSize: '1.1em', padding: '8px 16px' }}
-                >
-                    GRAND TOTAL:
-                </TableCell>
-                {footerKeys.map(key => (
-                    <TableCell
-                        key={key}
-                        align="right"
-                        sx={{ fontWeight: 'bold', fontSize: '1.1em' }}
-                    >
-                        {formatNumber(grandColumnTotals[key])}
-                    </TableCell>
-                ))}
-            </TableRow>
-        </TableFooter>
-    );
+    // const renderFooter = () => (
+    //     <TableFooter>
+    //         <TableRow sx={{ backgroundColor: '#b3b3b3', borderTop: '3px double #000' }}>
+    //             <TableCell
+    //                 colSpan={descriptiveSpan}
+    //                 align="right"
+    //                 sx={{ fontWeight: 'bold', fontSize: '1.1em', padding: '8px 16px', position: 'sticky', bottom: 0, zIndex: 10, backgroundColor: '#b3b3b3' }}
+    //             >
+    //                 GRAND TOTAL:
+    //             </TableCell>
+    //             {footerKeys.map(key => (
+    //                 <TableCell
+    //                     key={key}
+    //                     align="right"
+    //                     sx={{ fontWeight: 'bold', fontSize: '1.1em' }}
+    //                 >
+    //                     {formatNumber(dynamicGrandTotals[key])}
+    //                 </TableCell>
+    //             ))}
+
+               
+    //         </TableRow>
+    //     </TableFooter>
+    // );
+
+    const renderFooter = () => {
+        const totalKeys = Object.keys(dynamicGrandTotals);
+        const firstTotalKey = totalKeys.length > 0 ? totalKeys[0] : null;
+        
+        // grandTotalLabelSpan is the number of columns to span (7 for SALES MAN)
+        const grandTotalLabelSpan = firstTotalKey 
+            ? visibleColumns.indexOf(firstTotalKey)
+            : visibleColumns.length;
+    
+        // We will use this flag to know when to start rendering the total/gap cells
+        let firstTotalCellRendered = false; 
+        let labelCellRendered = false;
+    
+        return (
+            <TableFooter>
+                <TableRow sx={{ backgroundColor: '#b3b3b3', borderTop: '3px double #000' }}>
+                    
+                    {visibleColumns.map((key, index) => {
+                        
+                        // --- 1. RENDER THE GRAND TOTAL LABEL CELL ---
+                        // This cell covers columns 0 through 6 (SALES MAN)
+                        if (!labelCellRendered) {
+                            labelCellRendered = true; // Set the flag immediately
+    
+                            return (
+                                <TableCell
+                                    key="grand-total-label"
+                                    colSpan={grandTotalLabelSpan}
+                                    align="right"
+                                    sx={{ fontWeight: 'bold', fontSize: '1.1em', padding: '8px 16px', position: 'sticky', bottom: 0, zIndex: 10, backgroundColor: '#b3b3b3' }}
+                                >
+                                    GRAND TOTAL:
+                                </TableCell>
+                            );
+                        }
+    
+                        // --- 2. SKIP THE COLUMNS COVERED BY THE SPAN ---
+                        // The label cell already occupied the space of columns 0 up to (grandTotalLabelSpan - 1).
+                        // We must skip rendering cell content for these indices.
+                        if (index < grandTotalLabelSpan) {
+                             // The map continues to run for indices 0, 1, ..., 6. We skip rendering content for them.
+                             return null;
+                        }
+    
+                        // --- 3. RENDER THE TOTALS AND GAPS (Starts at index 7: 'AMOUNT') ---
+                        if (index >= grandTotalLabelSpan) {
+                            const isTotalColumn = dynamicGrandTotals.hasOwnProperty(key);
+    
+                            if (isTotalColumn) {
+                                // Render total for AMOUNT, VATAMT, etc.
+                                return (
+                                    <TableCell key={key} align="right"
+                                        sx={{ fontWeight: 'bold', fontSize: '1.1em', position: 'sticky', bottom: 0, zIndex: 10, backgroundColor: '#b3b3b3' }}>
+                                        {formatNumber(dynamicGrandTotals[key])}
+                                    </TableCell>
+                                );
+                            } else {
+                                // Render empty cell for gaps like TYPE and ACCOUNT
+                                return (
+                                    <TableCell key={key} align="left" sx={{ backgroundColor: '#b3b3b3' }} />
+                                );
+                            }
+                        }
+                        
+                        return null;
+                    })}
+                </TableRow>
+            </TableFooter>
+        );
+    };
 
 
     return (
@@ -113,7 +219,7 @@ const SalesTableDefault = ({ rows, mode, grandColumnTotals, loading, formatNumbe
                 )}
 
             </TableContainer>
-           
+
         </Box>
     );
 };

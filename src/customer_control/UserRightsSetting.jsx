@@ -129,11 +129,18 @@ function UserRightsSetting() {
 
     }, [])
 
-    useEffect(() => {
+    // earlier like this since we hidden category because it is null no need of this 
+    // useEffect(() => {
+
+    //     // select category instead of moduleid category comes under submodule
+    //     getCategoryList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/MENUCATEGORY/-/${selectedModuleID}`)
+    // }, [selectedModuleID])
+
+     useEffect(() => {
 
         // select category instead of moduleid category comes under submodule
-        getCategoryList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/MENUCATEGORY/-/${selectedModuleID}`)
-    }, [selectedModuleID])
+        getCategoryList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/MENUCATEGORY/-/-`)
+    }, [])
 
     useEffect(() => {
 
@@ -143,7 +150,7 @@ function UserRightsSetting() {
             getUserRights(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERRIGHTS/${user_name}/-`)
         } else {
 
-          
+
 
             console.log("selectedCategoryID ", selectedCategoryID?.cat)
 
@@ -339,7 +346,7 @@ function UserRightsSetting() {
     return (
         <div className='p-4'>
             <div className='flex'>
-                <div className='mt-4 w-1/4'>
+                {/* <div className='mt-4 w-1/4'>
                     <Box sx={{ minWidth: 150 }}>
                         <FormControl fullWidth size="small">
                             <InputLabel id="saleman-label">Select Module</InputLabel>
@@ -361,14 +368,14 @@ function UserRightsSetting() {
                             </Select>
                         </FormControl>
                     </Box>
-                </div>
+                </div> */}
 
-                {
-                    selectedModuleID &&
+                
+                    {/* selectedModuleID && earlier condition like this  only show subcategory only if module id selected , but when manoj sir checked module id column is null so told to show subcategory list straight for now */} 
 
                     <div className=' ms-2 mt-4 w-1/4'>
 
-{editedDataGetCategoryList ? <Autocomplete
+                        {editedDataGetCategoryList ? <Autocomplete
                             sx={{ width: "300px" }}
                             options={editedDataGetCategoryList}
                             value={selectedCategoryID}
@@ -385,10 +392,10 @@ function UserRightsSetting() {
                                 )
                             }
                         /> :
-                        <p style={{marginLeft:"10px"}}>No Categories found</p>}
-                        
+                            <p style={{ marginLeft: "10px" }}>No Categories found</p>}
+
                     </div>
-                }
+                
 
             </div>
 
@@ -406,7 +413,9 @@ function UserRightsSetting() {
                 console.log("selectedModuleID?.trim() selectedCategoryID", selectedModuleID?.trim(), selectedCategoryID?.cat?.trim())
             }
             {
-                (selectedModuleID?.trim() == "" || selectedCategoryID?.cat?.trim() == "" || selectedCategoryID?.cat?.trim() == undefined) ?
+                // earlier like this (selectedModuleID?.trim() == "" || selectedCategoryID?.cat?.trim() == "" || selectedCategoryID?.cat?.trim() == undefined) ?
+
+                (selectedCategoryID?.cat?.trim() == "" || selectedCategoryID?.cat?.trim() == undefined) ?
 
                     <p className='mt-2 text-md text-red-500'>Please select module and category</p>
                     :
