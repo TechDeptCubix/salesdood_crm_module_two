@@ -58,6 +58,8 @@ export const stockData = [
     oem: "",
     Bin: "",
     discount: "",
+    cntrl: "",
+    
     // isIncluded: true,
   },
 ];

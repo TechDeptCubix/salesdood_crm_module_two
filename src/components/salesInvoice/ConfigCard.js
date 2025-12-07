@@ -181,6 +181,7 @@ const ConfigCard = ({
       order.ORDNO ||
       order.SONO ||
       order.PONO ||
+      order.DONO ||
       order.id || // fallback if given
       null
     );
@@ -222,6 +223,39 @@ const ConfigCard = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [setIsModalOpen]);
+
+  const handleTransferAction = (...args) => {
+    // Log incoming args for clarity (what the Transfer modal passed)
+    console.log("[ConfigCard] handleTransferAction called with args:", args);
+
+    onTransfer(...args);
+
+    // Only apply on SALES_INVOICE
+    if (documentType === "SALESINVOICE" && selectedDocType) {
+      const newJv = selectedDocType;
+      console.log(
+        `[ConfigCard] Preparing to set jv_num to "${newJv}" (documentType=${documentType})`
+      );
+      // Set jv_num using the deterministic variable
+      setInvoiceData((prev) => ({
+        ...prev,
+        jv_num: newJv,
+      }));
+
+      // Immediate clear, accurate log using newJv (not reading state immediately)
+      console.log(
+        `[ConfigCard] Setting jv_num -> "${newJv}" (documentType=${documentType})`
+      );
+    }
+  };
+  useEffect(() => {
+    if (documentType === "SALES_INVOICE") {
+      console.log(
+        "[ConfigCard] invoiceData.jv_num changed:",
+        invoiceData?.jv_num
+      );
+    }
+  }, [invoiceData?.jv_num, documentType]);
 
   return (
     <div className=" flex flex-col gap-2">
@@ -567,7 +601,7 @@ const ConfigCard = ({
               orders={modalData}
               loading={loadingModalData}
               selectedOrders={selectedOrders}
-              handleTransfer={onTransfer}
+              handleTransfer={handleTransferAction}
               selectedDocType={selectedDocType}
               searchTerm={modalSearchTerm}
               setSearchTerm={setModalSearchTerm}

@@ -17,7 +17,7 @@ const TransferOrderModal = ({
   setSelectedOrders,
   getOrderId,
 }) => {
-  console.log("Selected Orders", selectedOrders);
+  // console.log("Selected Orders", selectedOrders);
   // Keyboard navigation hook
   const { selectedIndex, rowRefs } = useKeyboardNavigation({
     list: orders,

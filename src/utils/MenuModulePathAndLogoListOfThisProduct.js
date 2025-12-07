@@ -1,373 +1,354 @@
-import ic_purchase from "../img/purchase.svg"
-import ic_inventory from "../img/inventory.svg"
-import ic_invoice from "../img/invoice.svg"
-import ic_marketing from "../img/marketing.svg"
-import ic_project from "../img/project.svg"
-import ic_receipt from "../img/receipt.svg"
+import ic_purchase from "../img/purchase.svg";
+import ic_inventory from "../img/inventory.svg";
+import ic_invoice from "../img/invoice.svg";
+import ic_marketing from "../img/marketing.svg";
+import ic_project from "../img/project.svg";
+import ic_receipt from "../img/receipt.svg";
 
+import ic_sales_order_submodule from "../img/ic_sales_order_submodule.svg";
 
+import ic_delivery_notes_submodule from "../img/ic_delivery_notes_submodule.svg";
 
-import ic_sales_order_submodule from "../img/ic_sales_order_submodule.svg"
+import ic_invoices_submodule from "../img/ic_invoices_submodule.svg";
 
-import ic_delivery_notes_submodule from "../img/ic_delivery_notes_submodule.svg"
+import ic_quotations_proposals_submodule from "../img/ic_quotations_proposals_submodule.svg";
 
-import ic_invoices_submodule from "../img/ic_invoices_submodule.svg"
+import ic_Jobs_submodule from "../img/ic_Jobs_submodule.svg";
 
-import ic_quotations_proposals_submodule from "../img/ic_quotations_proposals_submodule.svg"
+import ic_Vouchers_submodule from "../img/ic_Vouchers_submodule.svg";
 
-import ic_Jobs_submodule from "../img/ic_Jobs_submodule.svg"
+import ic_lead_entry_submodule from "../img/ic_lead_entry_submodule.svg";
 
-import ic_Vouchers_submodule from "../img/ic_Vouchers_submodule.svg"
+import ic_item_master_submodule from "../img/ic_item_master_submodule.svg";
 
-import ic_lead_entry_submodule from "../img/ic_lead_entry_submodule.svg"
+import view_sales_order_list from "../img/view_sales_order_list.svg";
+import create_sales_order from "../img/create_sales_order.svg";
+import create_delivery_order from "../img/create_delivery_order.svg";
+import create_invoice from "../img/create_invoice.svg";
 
-import ic_item_master_submodule from "../img/ic_item_master_submodule.svg"
+import create_item from "../img/create_item.svg";
+import job from "../img/job.svg";
 
+import statements from "../img/statement.svg";
 
-import view_sales_order_list from "../img/view_sales_order_list.svg"
-import create_sales_order from "../img/create_sales_order.svg"
-import create_delivery_order from "../img/create_delivery_order.svg"
-import create_invoice from "../img/create_invoice.svg"
-
-
-import create_item from "../img/create_item.svg"
-import job from "../img/job.svg"
-
-import statements from "../img/statement.svg"
-
-import create_receipt from "../img/create_receipt.svg"
-
-
+import create_receipt from "../img/create_receipt.svg";
 
 const menu_list = [
+  //jinu
 
+  {
+    menu_id: "Create Item",
+    url_path: "/stockList",
+    image: create_item,
+  },
+  {
+    menu_id: "View_Leads",
+    url_path: "/leads",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Qualified_Leads",
+    url_path: "/qualifiedLeadsTable",
+    image: view_sales_order_list,
+  },
 
-    //jinu
+  {
+    menu_id: "View_Lead_Quotation_List",
+    url_path: "/quotationsListViewFull",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Lead_Quotation_List_Details",
+    url_path: "/quoteLead",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sales_Analysis_Report",
+    url_path: "/sales_analysis_report",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Invoice_Profit_Analysis",
+    url_path: "/invoice_profit_analysis_report",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "Create Item",
-        url_path: '/stockList',
-        image:create_item
-    },
-    {
-        menu_id: "View_Leads",
-        url_path: '/leads',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "View_Qualified_Leads",
-        url_path: '/qualifiedLeadsTable',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "Create_New_Lead_Quotation",
+    url_path: "/quoteLead",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "View_Lead_Quotation_List",
-        url_path: '/quotationsListViewFull',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "View_Lead_Quotation_List_Details",
-        url_path: '/quoteLead',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Sales_Analysis_Report",
-        url_path: '/sales_analysis_report',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Invoice_Profit_Analysis",
-        url_path: '/invoice_profit_analysis_report',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "Sales_Order_List_CRM",
+    url_path: "/salesOrderListViewFull",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sample_Request",
+    url_path: "/sampleRequestListViewFull",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Work_Order_Approval",
+    url_path: "/workOrderListViewFull",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "Create_New_Lead_Quotation",
-        url_path: '/quoteLead',
-        image:view_sales_order_list
-    },
+  // athul
+  {
+    menu_id: "Create_Sales_Invoice",
+    url_path: "/sales_invoice",
+    image: create_invoice,
+  },
+  {
+    menu_id: "View_Sales_Invoice",
+    url_path: "/invoice_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Delivery_Order_List",
+    url_path: "/document_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create_Delivery_Order",
+    url_path: "/delivery_order",
+    image: create_delivery_order,
+  },
+  {
+    menu_id: "Create_Sales_Order",
+    url_path: "/sales_order",
+    image: create_sales_order,
+  },
+  {
+    menu_id: "View_Sales_Order",
+    url_path: "/sales_order_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create_Sales_Quotation",
+    url_path: "/quotation_entry",
+    image: create_sales_order,
+  },
+  {
+    menu_id: "View_Sales_Quotation_List",
+    url_path: "/quotationList",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "Sales_Order_List_CRM",
-        url_path: '/salesOrderListViewFull',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Sample_Request",
-        url_path: '/sampleRequestListViewFull',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Work_Order_Approval",
-        url_path: '/workOrderListViewFull',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "Create_Purchase_Invoice",
+    url_path: "/purchase_invoice",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Purchase_Invoice_List",
+    url_path: "/purchaseInvoiceList",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Stock_List",
+    url_path: "/stock-list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create_Purchase_Order",
+    url_path: "/purchase_order",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Purchase_Order_List",
+    url_path: "/purchase_order_list",
+    image: view_sales_order_list,
+  },
 
-    
+  // faizan
 
-    
-    
-    
-    
-    
-    // athul
-    {
-        menu_id: "Create_Sales_Invoice",
-        url_path: '/sales_invoice',
-        image:create_invoice
-    },
-    {
-        menu_id: "View_Sales_Invoice",
-        url_path: '/invoice_list',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Delivery_Order_List",
-        url_path: '/document_list',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Create_Delivery_Order",
-        url_path: '/delivery_order',
-        image:create_delivery_order
-    },
-    {
-        menu_id: "Create_Sales_Order",
-        url_path: '/sales_order',
-        image:create_sales_order
-    },
-    {
-        menu_id: "View_Sales_Order",
-        url_path: '/sales_order_list',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Create_Sales_Quotation",
-        url_path: '/quotation_entry',
-        image:create_sales_order
-    },
-    {
-        menu_id: "View_Sales_Quotation_List",
-        url_path: '/quotationList',
-        image:view_sales_order_list
-    },
-  
-    {
-        menu_id: "Create_Purchase_Invoice",
-        url_path: '/purchase_invoice',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "View_Purchase_Invoice_List",
-        url_path: '/purchaseInvoiceList',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Stock_List",
-        url_path: '/stock-list',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "View_jobs",
+    url_path: "/jobs",
+    image: job,
+  },
+  {
+    menu_id: "View_Statements",
+    url_path: "/statements",
+    image: statements,
+  },
+  {
+    menu_id: "Create_Receipt",
+    url_path: "/reciept",
+    image: create_receipt,
+  },
+  {
+    menu_id: "View_Receipt",
+    url_path: "/recieptView",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create Payment",
+    url_path: "/payment",
+    image: create_invoice,
+  },
+  {
+    menu_id: "View Payment",
+    url_path: "/paymentView",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create_Job",
+    url_path: "/newJobForm",
+  },
+  {
+    menu_id: "Create Voucher",
+    url_path: "/voucher",
+    image: create_invoice,
+  },
+  {
+    menu_id: "View Voucher List",
+    url_path: "/voucherView",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Trial_Balance_Report",
+    url_path: "/trial_balance_report",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Balance_Sheet_Report",
+    url_path: "/balance_sheet_report",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Profit_And_Loss_Report",
+    url_path: "/profit_and_loss_report",
+    image: view_sales_order_list,
+  },
 
-    
+  {
+    menu_id: "PDC",
+    url_path: "/pdc",
+    image: view_sales_order_list,
+  },
 
+  {
+    menu_id: "Business_Partners",
+    url_path: "/businessPartners",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sales_Return_List",
+    url_path: "/salesreturnList",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sales_Return",
+    url_path: "/sales_return",
+    image: view_sales_order_list,
+  },
 
-    // faizan
+  {
+    menu_id: "Voucher_Analysis_Report",
+    url_path: "/voucherAnalysis",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "View_jobs",
-        url_path: '/jobs',
-        image:job
-    }, 
-    {
-        menu_id: "View_Statements",
-        url_path: '/statements',
-        image:statements
-    },
-    {
-        menu_id: "Create_Receipt",
-        url_path: '/reciept',
-        image:create_receipt
-    },
-    {
-        menu_id: "View_Receipt",
-        url_path: '/recieptView',
-        image: view_sales_order_list,
-    },
-    {
-        menu_id: "Create Payment",
-        url_path: '/payment',   
-        image:create_invoice
-    },
-    {
-        menu_id: "View Payment",
-        url_path: '/paymentView',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Create_Job",
-        url_path: '/newJobForm'
-    },
-    {
-        menu_id: "Create Voucher",
-        url_path: '/voucher',
-        image:create_invoice
-    },
-    {
-        menu_id: "View Voucher List",
-        url_path: '/voucherView',
-        image:view_sales_order_list
-    }, {
-        menu_id: "Trial_Balance_Report",
-        url_path: '/trial_balance_report',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Balance_Sheet_Report",
-        url_path: '/balance_sheet_report',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Profit_And_Loss_Report",
-        url_path: '/profit_and_loss_report',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "Petty_Cash_Voucher",
+    url_path: "/pettyCash",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "PDC",
-        url_path: '/pdc',
-        image:view_sales_order_list
-    },
+  {
+    menu_id: "Petty_Cash_Voucher_List",
+    url_path: "/pettyCashView",
+    image: view_sales_order_list,
+  },
 
-    {
-        menu_id: "Business_Partners",
-        url_path: '/businessPartners',
-        image:view_sales_order_list
-    },
-    {
-        menu_id: "Sales_Return_List",
-        url_path: '/salesreturnList',
-        image:view_sales_order_list
-    }, {
-        menu_id: "Sales_Return",
-        url_path: '/sales_return',
-        image:view_sales_order_list
-    },
-
-    {
-        menu_id: "Voucher_Analysis_Report",
-        url_path: '/voucherAnalysis',
-        image:view_sales_order_list
-    },
-
-    {
-        menu_id: "Petty_Cash_Voucher",
-        url_path: '/pettyCash',
-        image:view_sales_order_list
-    },
-
-    {
-        menu_id: "Petty_Cash_Voucher_List",
-        url_path: '/pettyCashView',
-        image:view_sales_order_list
-    },
-
-    {
-        menu_id: "Item_Creation",
-        url_path: '/itemCreation',
-        image:view_sales_order_list
-    },
-
-    
-
-    
-
-    
-   
-    
-
+  {
+    menu_id: "Item_Creation",
+    url_path: "/itemCreation",
+    image: view_sales_order_list,
+  },
 ];
 
-
 const module_list = [
-    {
-        module_id:"PURCHASE",
-        image:ic_purchase
-    },
-    {
-        module_id:"INVENTORY",
-        image:ic_inventory
-    },
-    {
-        module_id:"SALES",
-        image:ic_invoice
-    },
-    {
-        module_id:"MARKETING",
-        image:ic_marketing
-    },
-    {
-        module_id:"PROJECTS",
-        image:ic_project
-    },
-    {
-        module_id:"FINANCE",
-        image:ic_receipt
-    },
-    
-]
-
+  {
+    module_id: "PURCHASE",
+    image: ic_purchase,
+  },
+  {
+    module_id: "INVENTORY",
+    image: ic_inventory,
+  },
+  {
+    module_id: "SALES",
+    image: ic_invoice,
+  },
+  {
+    module_id: "MARKETING",
+    image: ic_marketing,
+  },
+  {
+    module_id: "PROJECTS",
+    image: ic_project,
+  },
+  {
+    module_id: "FINANCE",
+    image: ic_receipt,
+  },
+];
 
 const sub_module_list = [
-    {
-        sub_module_id:"sales-orders",
-        image:ic_sales_order_submodule
-    },
-    {
-        sub_module_id:"delivery-notes",
-        image:ic_delivery_notes_submodule
-    },
-    {
-        sub_module_id:"invoices",
-        image:ic_invoices_submodule
-    },
-    {
-        sub_module_id:"quotations-proposals",
-        image:ic_quotations_proposals_submodule
-    },
-    {
-        sub_module_id:"Jobs",
-        image:ic_Jobs_submodule
-    },
-    {
-        sub_module_id:"Vouchers",
-        image:ic_Vouchers_submodule
-    },
-    {
-        sub_module_id:"lead-entry",
-        image:ic_lead_entry_submodule
-    },
-    {
-        sub_module_id:"item-master",
-        image:ic_item_master_submodule
-    },
-    
-    
-    
-]
-
+  {
+    sub_module_id: "sales-orders",
+    image: ic_sales_order_submodule,
+  },
+  {
+    sub_module_id: "delivery-notes",
+    image: ic_delivery_notes_submodule,
+  },
+  {
+    sub_module_id: "invoices",
+    image: ic_invoices_submodule,
+  },
+  {
+    sub_module_id: "quotations-proposals",
+    image: ic_quotations_proposals_submodule,
+  },
+  {
+    sub_module_id: "Jobs",
+    image: ic_Jobs_submodule,
+  },
+  {
+    sub_module_id: "Vouchers",
+    image: ic_Vouchers_submodule,
+  },
+  {
+    sub_module_id: "lead-entry",
+    image: ic_lead_entry_submodule,
+  },
+  {
+    sub_module_id: "item-master",
+    image: ic_item_master_submodule,
+  },
+];
 
 // Define and export the function
 function getAllMenuModulePathAndLogo() {
-    return menu_list;
+  return menu_list;
 }
 
-function getAllModuleImages(){
-    return module_list
+function getAllModuleImages() {
+  return module_list;
 }
 
-function getAllSubModuleImages(){
-    return sub_module_list
+function getAllSubModuleImages() {
+  return sub_module_list;
 }
 
-
-export { getAllMenuModulePathAndLogo, getAllModuleImages, getAllSubModuleImages };
+export {
+  getAllMenuModulePathAndLogo,
+  getAllModuleImages,
+  getAllSubModuleImages,
+};

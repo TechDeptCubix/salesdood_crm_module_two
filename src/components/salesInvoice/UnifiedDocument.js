@@ -121,6 +121,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     primaryErrorField: "",
     nextAction: "",
     voucherType: "",
+    jv_num: "",
   });
 
   const [receiptData, setReceiptData] = useState({
@@ -243,6 +244,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           nextAction: main.NextAction || "",
           voucherType: main.cap || "",
           deliveryType: main.delivType || "",
+          jv_num: main.jv_num || "0",
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -291,6 +293,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
+          cntrl: row.soGuid || "",
+          dono: row.do_no1 || "",
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
@@ -461,11 +465,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     console.log("Selected rows from Parent component", selectedRows);
     const docNos = selectedRows
       .map((row) => {
-        if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
-          return row.QUOTNO || row.quotno || row.ORDNO || row.do_no;
-        } else {
-          return row.QUOTNO || row.inv_no || row.ORDNO || row.do_no;
-        }
+        return row.QUOTNO || row.inv_no || row.ORDNO || row.do_no || row.DONO;
       })
       .join(",");
     console.log("Doc number transfered", docNos);
@@ -522,20 +522,42 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       console.log("Detail Transfer Response:", detailData);
 
       if (detailData && detailData.length > 0) {
-        const items = detailData.map((row, idx) => ({
-          id: idx + 1,
-          sino: idx + 1,
-          code: row.so_icode || row.do_icode,
-          description: row.idesc,
-          location: row.DEPTNO,
-          unit: row.unit?.trim(),
-          qty: row.so_qty || row.Do_qty,
-          unitPrice: row.so_cost ||row.do_fprice || 0,
-          discount: row.so_disc,
-          fraction: row.frac != null ? String(row.frac) : "1",
-          quotno: row.quot_slNo != null ? String(row.quot_slNo) : "",
-          
-        }));
+        const items = detailData.map((row, idx) => {
+          // Determine sono and quotno based on the docType being transferred
+          let sono = "0";
+          let quotno = "0";
+
+          if (docType === "SORD") {
+            // Transferring FROM Sales Order: set sono to actual SO number, quotno to 0
+            sono = row.so_no || "0";
+            quotno = "0";
+          } else if (docType === "QUOT") {
+            // Transferring FROM Quotation: set quotno to actual quote number, sono to 0
+            quotno = row.quot_no || row.quot_slNo || "0";
+            sono = "0";
+          } else if (docType === "DORD") {
+            // Transferring FROM Delivery Order: set dono, keep sono and quotno as 0
+            sono = "0";
+            quotno = "0";
+          }
+
+          return {
+            id: idx + 1,
+            sino: idx + 1,
+            code: row.so_icode || row.do_icode,
+            description: row.idesc,
+            location: row.DEPTNO,
+            unit: row.unit?.trim(),
+            qty: row.so_qty || row.Do_qty,
+            unitPrice: row.so_cost || row.do_fprice || 0,
+            discount: row.so_disc,
+            fraction: row.frac != null ? String(row.frac) : "1",
+            cntrl: row.doguid || row.soUid || "",
+            dono: row.do_no || "0",
+            sono,
+            quotno,
+          };
+        });
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
@@ -996,7 +1018,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             .toString(),
 
           // Common fields
-          [fieldMap.documentJvNo || "jv_num"]: documentData.inv_no || "0",
+          [fieldMap.documentJvNo || "jv_num"]: documentData.jv_num || "0",
           comments: documentData.remarks || "",
           disc_amt: Number(discountAmount) || "0",
           sale_man: documentData.salesman || "",

@@ -89,7 +89,6 @@ export const getBaseColumn = (
       "fraction",
       "total",
       "bDiscSplit",
-      "cntrl",
       "avlqty",
       "amount",
     ].includes(field)
@@ -102,9 +101,16 @@ export const getBaseColumn = (
   }
 
   if (
-    ["code", "description", "dono", "sono", "quotno", "oem", "bin"].includes(
-      field
-    )
+    [
+      "code",
+      "description",
+      "dono",
+      "sono",
+      "quotno",
+      "oem",
+      "bin",
+      "cntrl",
+    ].includes(field)
   ) {
     return {
       ...baseConfig,

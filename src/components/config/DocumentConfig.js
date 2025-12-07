@@ -47,6 +47,7 @@ export const documentConfigs = {
       documentQuotno: "quotno",
       documentInvno: "do_no",
       documentNextAction: "head1",
+      documentJvNo: "jv_num",
     },
     defaultValues: {
       documentNo: "",
