@@ -69,6 +69,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+
   // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const [todayDate, setTodayDate] = useState(getTodayDate);

@@ -41,7 +41,9 @@ const GenericInvoiceTable = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
-
+  const [departmentLocation, setDepartmentLocation] = useState(
+    localStorage.getItem("departmentdepartmentLocation") || "A"
+  );
   // Destructure config with defaults
   const {
     columnFieldMap,
@@ -78,7 +80,6 @@ const GenericInvoiceTable = ({
 
   const [locationOptions, setLocationOptions] = useState([]);
   const [rowUnitOptions, setRowUnitOptions] = useState({});
-  // NEW: Track which rows have fetched their units
   const [unitsFetchedForRows, setUnitsFetchedForRows] = useState(new Set());
 
   const [focusedRowId, setFocusedRowId] = useState(null);
@@ -400,17 +401,18 @@ const GenericInvoiceTable = ({
         );
         const locationData = await locationRes.json();
         const mappedLocations = mapLocationApiResponse(locationData);
+        console.log("Mapped Locations:", mappedLocations);
         setLocationOptions(mappedLocations);
 
         // Second, fetch department list to get deptloc for current department
         const deptRes = await fetch(
           `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`
-          // https://localhost:7063/api/CpaysCount/DOODDEMO/DEPTLIST/MAIN/-
         );
         const departmentList = await deptRes.json();
         const currentDept = departmentList.find(
           (dept) => dept.deptno.trim() === DEPARTMENT.trim()
         );
+        console.log("Current Department Data:", currentDept);
         if (currentDept && currentDept.deptloc) {
           const deptLocationCode = currentDept.deptloc.trim();
 
@@ -420,14 +422,17 @@ const GenericInvoiceTable = ({
 
           if (locationExists) {
             // Store the department-specific default location
-            localStorage.setItem("departmentDefaultLocation", deptLocationCode);
+            localStorage.setItem(
+              "departmentdepartmentLocation",
+              deptLocationCode
+            );
           } else {
             // Fallback to first location if department location doesn't exist
             console.warn(
               `Department location "${deptLocationCode}" not found in location list. Using first available location.`
             );
             localStorage.setItem(
-              "departmentDefaultLocation",
+              "departmentdepartmentLocation",
               mappedLocations[0]?.value || ""
             );
           }
@@ -437,7 +442,7 @@ const GenericInvoiceTable = ({
             `Department "${DEPARTMENT}" not found in department list. Using first available location.`
           );
           localStorage.setItem(
-            "departmentDefaultLocation",
+            "departmentdepartmentLocation",
             mappedLocations[0]?.value || ""
           );
         }
@@ -448,28 +453,49 @@ const GenericInvoiceTable = ({
     };
 
     fetchLocationsAndSetDefault();
-  }, []);
+  }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
+
+  // Monitor departmentdepartmentLocation changes and update items
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const newDeptLocation =
+        localStorage.getItem("departmentdepartmentLocation") || "A";
+      setDepartmentLocation(newDeptLocation);
+    };
+
+    // Listen for storage changes (from other tabs/windows or within this component)
+    window.addEventListener("storage", handleStorageChange);
+
+    // Also watch for changes within this component by checking periodically
+    const intervalId = setInterval(() => {
+      const newDeptLocation =
+        localStorage.getItem("departmentdepartmentLocation") || "A";
+      if (newDeptLocation !== departmentLocation) {
+        setDepartmentLocation(newDeptLocation);
+      }
+    }, 500); // Check every 500ms
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      clearInterval(intervalId);
+    };
+  }, [departmentLocation]);
 
   useEffect(() => {
-    if (locationOptions.length > 0) {
-      const updatedItems = items.map((item) => {
-        let newItem = { ...item };
-
-        if (!newItem.location && locationOptions.length > 0) {
-          newItem.location = locationOptions[0].value;
-        }
-
-        return newItem;
-      });
+    if (departmentLocation) {
+      const updatedItems = items.map((item) => ({
+        ...item,
+        location: departmentLocation,
+      }));
 
       if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
         onItemsChange(updatedItems);
+        console.log(
+          `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`
+        );
       }
     }
-  }, [locationOptions, items, onItemsChange]);
-
-  const defaultLocation =
-    locationOptions.length > 0 ? locationOptions[0].value : "";
+  }, [departmentLocation]);
 
   const insertRowAbove = () => {
     if (!validateCodeField()) {
@@ -481,7 +507,7 @@ const GenericInvoiceTable = ({
       const index = items.findIndex((item) => item.id === selectedId);
 
       const newRowId = Date.now();
-      const newItem = newItemTemplate(newRowId, index + 1, defaultLocation);
+      const newItem = newItemTemplate(newRowId, index + 1, departmentLocation);
 
       const newItems = [...items];
       newItems.splice(index, 0, newItem);
@@ -516,7 +542,7 @@ const GenericInvoiceTable = ({
     const newItem = newItemTemplate(
       newRowId,
       items.length + 1,
-      defaultLocation
+      departmentLocation
     );
 
     onItemsChange([...items, newItem]);
@@ -535,7 +561,7 @@ const GenericInvoiceTable = ({
   }, [
     items,
     onItemsChange,
-    defaultLocation,
+    departmentLocation,
     validateCodeField,
     newItemTemplate,
   ]);
@@ -749,7 +775,7 @@ const GenericInvoiceTable = ({
         const newItem = newItemTemplate(
           newRowId,
           items.length + 1,
-          defaultLocation
+          departmentLocation
         );
 
         onItemsChange([...items, newItem]);
@@ -789,7 +815,7 @@ const GenericInvoiceTable = ({
           const newItem = newItemTemplate(
             newRowId,
             items.length + 1,
-            defaultLocation
+            departmentLocation
           );
 
           onItemsChange([...items, newItem]);
@@ -824,7 +850,7 @@ const GenericInvoiceTable = ({
       getVisibleFields,
       items,
       onItemsChange,
-      defaultLocation,
+      departmentLocation,
       validateCodeField,
       newItemTemplate,
     ]

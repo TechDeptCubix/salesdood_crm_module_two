@@ -57,7 +57,7 @@ const InvoiceHeader = ({
   const currentStatus = statusStyles[invoiceDetails.PAID_STATUS] || "";
 
   return (
-    <div className="sticky lg:top-16 top-14 z-10 bg-white border-b border-gray-100 rounded-b-lg shadow-sm">
+    <div className="sticky z-10 bg-white border-b border-gray-100 rounded-b-lg shadow-sm">
       <div className="lg:px-4 py-2.5 border-b border-gray-50">
         <div className="flex lg:flex-row flex-col items-center lg:justify-between lg:space-y-0 space-y-3 ">
           <div className="flex items-center gap-4 lg:justify-normal justify-between lg:w-max w-full lg:px-0 px-4">
