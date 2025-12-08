@@ -748,65 +748,68 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     documentData.vatStatus === "VAT Applied" ? 5 : 0;
 
   const calculateTotals = () => {
-    const round = (val) => Math.round(Number(val) * 100) / 100;
+    const round = (v) => Math.round(Number(v) * 100) / 100;
 
-    // Step 1: Calculate row values first (this was missing!)
-    const processedItems = items.map((item) =>
+    const rows = items.map((item) =>
       calculateRowValues(item, documentData, { items, otherCosts: [] })
     );
 
-    // Step 2: Sum up the amounts from all rows (before global discount/roundoff)
-    const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    const rowSubTotal = round(
+      rows.reduce((s, r) => s + Number(r.amount || 0), 0)
     );
-
     const rowVatSum = round(
-      processedItems.reduce(
-        (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+      rows.reduce((s, r) => s + Number(r.vatAmount || 0), 0)
     );
 
-    const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
-    );
+    const grossRow = rowSubTotal + rowVatSum;
 
-    // Step 3: Apply global discount and round-off
     const globalDiscount = Number(discountAmount) || 0;
     const roundOffValue = Number(roundOff) || 0;
 
-    // Apply discount and roundoff to taxable amount
-    const taxableAmount = round(rowTaxableSum - globalDiscount - roundOffValue);
+    // BEFORE VAT
+    const taxableBeforeVat = round(
+      rowSubTotal - globalDiscount - roundOffValue
+    );
 
-    // Calculate VAT (manual or auto)
-    const totalVat =
-      !autoVatIsOn && vatAmountManual !== null
-        ? round(vatAmountManual)
-        : rowVatSum;
+    let vatCalc;
 
-    // Total = Taxable + VAT
-    const totalAmount = round(taxableAmount + totalVat);
+    // AUTO VAT: calculate from discounted taxable
+    if (autoVatIsOn) {
+      vatCalc =
+        documentData.vatStatus === "VAT Exempted" ||
+        documentData.vatStatus === "0% VAT"
+          ? 0
+          : round(taxableBeforeVat * 0.05);
+    } else {
+      // manual or row total
+      vatCalc = round(rowVatSum);
+    }
 
-    // Step 4: Apply advance if configured
-    const advance =
-      advancePercentage !== "" &&
-      !isNaN(advancePercentage) &&
-      config.features.showAdvance
-        ? round((totalAmount * Number(advancePercentage)) / 100)
-        : 0;
+    const totalBeforeAdvance = round(taxableBeforeVat + vatCalc);
 
-    const netAmount = round(totalAmount - advance);
+    const advPerc = Number(advancePercentage) || 0;
+
+    const advance = round((totalBeforeAdvance * advPerc) / 100);
+
+    const advVat = autoVatIsOn ? round((vatCalc * advPerc) / 100) : 0;
+
+    const finalVat = advance !== 0 ? advVat : vatCalc;
+
+    const net = round(totalBeforeAdvance - advance);
+
     const currencyRate = Number(documentData.currencyRate) || 1;
-    const bcAmt = round(netAmount * currencyRate);
+    const bcNet = round(net * currencyRate);
 
     return {
-      taxableAmount: taxableAmount.toFixed(2),
-      vatAmount: totalVat.toFixed(2),
-      grossAmount: grossAmount.toFixed(2),
-      totalAmount: totalAmount.toFixed(2),
-      netAmount: netAmount.toFixed(2),
+      taxableAmount: taxableBeforeVat.toFixed(2),
+      vatAmount: finalVat.toFixed(2),
+      grossAmount: grossRow.toFixed(2),
+
+      totalAmount: totalBeforeAdvance.toFixed(2),
+      netAmount: net.toFixed(2),
+
       advanceAmount: advance.toFixed(2),
-      bcAmt: bcAmt.toFixed(2),
+      bcAmt: bcNet.toFixed(2),
     };
   };
 
