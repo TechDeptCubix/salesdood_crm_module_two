@@ -1,32 +1,45 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import * as XLSX from "xlsx";
 import { Trash2 } from "lucide-react";
 import axios from "axios";
+import Modal from "../../common/CommonModal";
+import ProductListing from "../../salesInvoice/ProductsModal";
+import useApi from "../../../hooks/useApi";
 
-const PartTable = ({ mode,title, mainCode }) => {
+const PartTable = ({ mode, title, mainCode, isEdit ,onEntriesChange}) => {
   const [entries, setEntries] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [activeRowIndex, setActiveRowIndex] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG;
+  const [products, setProducts] = useState([]);
+  const { request } = useApi();
 
   useEffect(() => {
-    fetchGenuineEquivalents();
-  }, []);
+    fetchPartTableData();
+  }, [isEdit]);
 
-  const fetchGenuineEquivalents = async () => {
+  const fetchPartTableData = async () => {
     try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
 
-       let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
-      
-          let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-
-    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
 
       const response = await axios.get(
-        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/GENEQUI/ITEM001/-`
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/${mode}/${mainCode}/-`
       );
       const data = response.data;
 
@@ -71,40 +84,40 @@ const PartTable = ({ mode,title, mainCode }) => {
     ]);
   };
 
-  const saveEquivalent = async () => {
-    console.log("Save Equivalent!", entries);
-    // setEntries([]);
+  // const savePartTable = async () => {
+  //   console.log("savePartTable!", entries);
+  //   // setEntries([]);
 
-       let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+  //   let company_code_from_local_storage = localStorage.getItem("companyCode")
+  //     ? localStorage.getItem("companyCode")
+  //     : "-";
 
-    const payload = entries.map((entry) => ({
-        CmpCode: company_code_from_local_storage,
-        mode: mode,
-        code: mainCode || "",
-        s_code: entry.partNumber || "",
-        s_description: entry.oemBrand || "",
-        supplier: "",
-        type: "",
-      }))
-    
-    try {
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
+  //   const payload = entries.map((entry) => ({
+  //     CmpCode: company_code_from_local_storage,
+  //     mode: mode,
+  //     code: mainCode || "",
+  //     s_code: entry.partNumber || "",
+  //     s_description: entry.oemBrand || "",
+  //     supplier: "",
+  //     type: "",
+  //   }));
 
-      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-      const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
-      const response = await axios.post(apiURL, payload, {
-        headers: { "Content-Type": "application/json" },
-      });
-      const data = response.data;
-      console.log("Genuine Equivalents Saved!:", data);
-    } catch (error) {
-      console.error("Error whiloe saving Genuine!", error);
-    }
-  };
+  //   try {
+  //     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  //       ? JSON.parse(localStorage.getItem("apiPaths"))
+  //       : "-";
+
+  //     const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+  //     const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
+  //     const response = await axios.post(apiURL, payload, {
+  //       headers: { "Content-Type": "application/json" },
+  //     });
+  //     const data = response.data;
+  //     console.log("Genuine Equivalents Saved!:", data);
+  //   } catch (error) {
+  //     console.error("Error whiloe saving Genuine!", error);
+  //   }
+  // };
 
   const deleteSelected = () => {
     setEntries(entries.filter((r) => !r.selected));
@@ -138,6 +151,63 @@ const PartTable = ({ mode,title, mainCode }) => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  const fetchProductData = useCallback(
+    async (query, searchByValue, location = "A") => {
+      // Convert empty string to "-"
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+      try {
+        setLoading(true);
+        const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (response) {
+          setProducts(response);
+        } else {
+          setProducts([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, request]
+  );
+  useEffect(() => {
+    fetchProductData(searchQuery, searchBy);
+  }, [searchQuery, searchBy]);
+
+  const handleProductSelect = (product) => {
+    console.log("Selected Product:", product);
+    if (activeRowIndex === null) return;
+
+    setEntries((prev) => {
+      const updated = [...prev];
+      updated[activeRowIndex] = {
+        ...updated[activeRowIndex],
+        oemBrand: product.Sgroup || "",
+        partNumber: product.Code || "",
+        unit: product.Unit || "",
+        // Qty: product.QTY || updated[activeRowIndex].Qty || "",
+      };
+      return updated;
+    });
+
+    setCodeModalOpen(false);
+    setActiveRowIndex(null);
+  };
+
+
+  useEffect(() => {
+    onEntriesChange(mode, entries);
+  }, [entries]);
+
   return (
     <div className="mt-6 ">
       <div className="h-[400px] bg-white  overflow-auto border rounded-md shadow-sm">
@@ -155,7 +225,7 @@ const PartTable = ({ mode,title, mainCode }) => {
 
               <th className="border px-2 py-1 font-normal">{title}</th>
               <th className="border px-2 py-1 font-normal">Part No</th>
-              <th className="border px-2 py-1 font-normal">Qty</th>
+              <th className="border px-2 py-1 w-6 font-normal">Qty</th>
             </tr>
           </thead>
 
@@ -183,12 +253,19 @@ const PartTable = ({ mode,title, mainCode }) => {
                   <td className="border-x p-1">
                     <input
                       // type="text"
+                      onKeyDown={(e) => {
+                        if (e.key === "F2") {
+                          setActiveRowIndex(idx);
+                          setCodeModalOpen(true);
+                        }
+                      }}
+                      placeholder="Enter or F2 press to select Item"
                       value={row.oemBrand ?? ""}
                       onChange={(e) =>
                         updateCell(idx, "oemBrand", e.target.value)
                       }
-                      placeholder="OEM Brand"
-                      className="w-full px-2 text-sm border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
+                      
+                      className="w-full px-2 text-xs border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
                     />
                   </td>
 
@@ -201,20 +278,21 @@ const PartTable = ({ mode,title, mainCode }) => {
                         updateCell(idx, "partNumber", e.target.value)
                       }
                       placeholder="Part No"
-                      className="w-full  px-2 text-sm border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
+                      className="w-full  text-xs border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
                     />
                   </td>
 
                   {/* Quantity */}
-                  <td className="border-x p-1">
+                  <td className="border-x bg-gray-100 ">
                     <input
+                      readOnly
                       type="number"
-                      value={row.quantity ?? ""}
-                      onChange={(e) =>
-                        updateCell(idx, "quantity", e.target.value)
-                      }
-                      placeholder="0"
-                      className="w-full  px-2 text-sm border-none text-right focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
+                      value={row.quantity || "0"}
+                      // onChange={(e) =>
+                      //   updateCell(idx, "quantity", e.target.value)
+                      // }
+                      // placeholder="0"
+                      className="bg-gray-100 cursor-not-allowed w-full   text-xs border-none text-right focus:outline-none rounded"
                     />
                   </td>
                 </tr>
@@ -231,12 +309,12 @@ const PartTable = ({ mode,title, mainCode }) => {
           + Add
         </button>
 
-        <button
-          onClick={saveEquivalent}
+        {/* <button
+          onClick={()=>savePartTable(mode,entries)}
           className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
         >
           Save
-        </button>
+        </button> */}
 
         {entries.some((r) => r.selected) && (
           <button
@@ -261,6 +339,24 @@ const PartTable = ({ mode,title, mainCode }) => {
           </span>
         </label>
       </div>
+      {codeModalOpen && (
+        <Modal
+          isOpen={codeModalOpen}
+          onClose={() => setCodeModalOpen(false)}
+          title={"Select Item Code"}
+          size="xxl"
+          header={true}
+        >
+          <ProductListing
+            modalSuggestions={products}
+            loading={loading}
+            searchBy={searchBy}
+            setSearchBy={setSearchBy}
+            onSearchQueryChange={setSearchQuery}
+            handleProductSelect={handleProductSelect}
+          />
+        </Modal>
+      )}
     </div>
   );
 };

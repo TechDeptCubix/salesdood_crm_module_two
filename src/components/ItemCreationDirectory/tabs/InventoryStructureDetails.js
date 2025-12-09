@@ -12,11 +12,15 @@ const InventoryStructureDetails = ({
   setFormData,
   multiUnitsEntries,
   setMultiUnitsEntries,
+  locationStockEntries,
+  setLocationStockEntries,
+  isEdit
 }) => {
   const [unitsList, setUnitsList] = useState([]);
 
   useEffect(() => {
     fetchUnits();
+  
   }, []);
 
   const fetchUnits = async () => {
@@ -35,9 +39,16 @@ const InventoryStructureDetails = ({
     }
   };
 
+
+
   const updateEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, multiUnitsEntries: newEntries }));
   };
+  
+  const onlocationStockEntriesChange = (newEntries) =>{
+    console.log("onlocationStockEntriesChange newEntries:",newEntries)
+    setFormData((prev) => ({ ...prev, locationStockEntries: newEntries }));
+  }
   return (
     <div>
       <div className="grid grid-cols-2 gap-4">
@@ -52,6 +63,7 @@ const InventoryStructureDetails = ({
             onEntriesChange={updateEntries}
             unitsListFromAPI={unitsList}
            formData={formData}
+           isEdit={isEdit}
           />
         </div>
 
@@ -59,7 +71,7 @@ const InventoryStructureDetails = ({
           <h2 className="text-lg font-semibold text-gray-800  pt-8 ">
             Location Stock
           </h2>
-          <LocationStockTable />
+          <LocationStockTable formData={formData} isEdit={isEdit} onlocationStockEntriesChange={onlocationStockEntriesChange} locationStockEntries={locationStockEntries} setLocationStockEntries={setLocationStockEntries} />
         </div>
       </div>
     </div>

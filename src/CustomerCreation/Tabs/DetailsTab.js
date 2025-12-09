@@ -403,13 +403,13 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
 
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaLocationArrow className="mr-2 text-gray-600" /> Whatsapp
+              <FaLocationArrow className="mr-2 text-gray-600" /> GPS
               Location
             </label>
             <input
               value={form.whatsappLocation}
               onChange={(e) => updateField("whatsappLocation", e.target.value)}
-              placeholder="Enter Whatsapp Location Here..."
+              placeholder="Enter GPS Location Here..."
               className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
             />
           </div>

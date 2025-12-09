@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import * as XLSX from "xlsx";
 import { Trash2 } from "lucide-react";
 import axios from "axios";
@@ -9,6 +9,7 @@ const MultiUnitsTable = ({
   onEntriesChange,
   unitsListFromAPI,
   formData,
+  isEdit,
 }) => {
 
 
@@ -81,17 +82,58 @@ const MultiUnitsTable = ({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  useEffect(() => {
+    if (formData.code && formData.code.length > 0) {
+      fetchMultiUnitsData();
+    }
+  }, [isEdit]);
+
+  const fetchMultiUnitsData = async () => {
+    try {
+      const apiPaths = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : null;
+
+      const apiBaseURL = apiPaths?.[0]?.API_CONFIG;
+      const companyCode = localStorage.getItem("companyCode");
+      const itemCode = formData.code || "-";
+
+      if (!apiBaseURL) {
+        console.error("API Base URL missing in local storage");
+        return;
+      }
+
+      const apiURL = `${apiBaseURL}/api/CpaysCount/${companyCode}/UNITS/${itemCode}/-`;
+
+      const response = await axios.get(apiURL);
+
+      console.log("Multi Units Retreival Data:", response.data);
+      setMultiUnitsEntries(
+        response.data.map((row) => ({
+          unit: row.Unit ?? "",
+          partNumber: row.Frac ?? "",
+          quantity: row.price ?? "",
+          selected: false,
+        }))
+      );
+    } catch (error) {
+      console.error("Error while fetching multi units Data:", error);
+    }
+  };
+
   const buildMultiUnitsPayload = () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
+
+    console.log("multiUnitsEntries:", multiUnitsEntries);
     return multiUnitsEntries.map((row) => ({
       // CmpCode: company_code_from_local_storage,
       CmpCode: COMPANY_CODE,
       mode: "ENTRY",
-      // CODE: formData.code,
-      CODE: 123,
-      UNIT: row.units || "",
+
+      CODE: formData.code,
+      UNIT: row.unit || "",
       FRAC: Number(row.partNumber) || 0,
       PRICE: Number(row.quantity) || 0,
       bu: "",
@@ -119,7 +161,7 @@ const MultiUnitsTable = ({
 
   return (
     <div className="mt-6 ">
-      <div className="h-[400px] bg-white  overflow-auto border rounded-md shadow-sm">
+      <div className="h-[400px] bg-white  overflow-auto  rounded-md shadow-sm border border-gray-200">
         <table className="text-sm bg-white  w-full ">
           <thead className="bg-gray-100 sticky top-0 z-20">
             <tr className="h-10">
@@ -138,7 +180,13 @@ const MultiUnitsTable = ({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-200 bg-white border border-gray-300">
+          <tbody
+            className={`divide-y divide-gray-200 bg-white ${
+              multiUnitsEntries?.length === 0
+                ? "border-none"
+                : "border border-gray-300"
+            } `}
+          >
             {multiUnitsEntries?.length === 0 ? (
               <tr className="">
                 <td colSpan={8} className=" text-center py-8 text-gray-500">
@@ -219,12 +267,12 @@ const MultiUnitsTable = ({
         >
           + Add
         </button>
-        <button
+        {/* <button
           onClick={saveMultiUnits}
           className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
         >
           Save
-        </button>
+        </button> */}
 
         {multiUnitsEntries?.some((r) => r.selected) && (
           <button

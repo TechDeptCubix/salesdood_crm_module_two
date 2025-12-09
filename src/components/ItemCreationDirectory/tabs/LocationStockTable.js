@@ -1,183 +1,161 @@
-import React, { useState, useRef } from "react";
-import * as XLSX from "xlsx";
-import { Trash2 } from "lucide-react";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
 
-const LocationStockTable = ({ entries, onEntriesChange }) => {
-  const [selectAll, setSelectAll] = useState(false);
+const LocationStockTable = ({
+  locationStockEntries,
+  setLocationStockEntries,
+  onlocationStockEntriesChange,
+  formData,
+  isEdit,
+}) => {
+  const [locationStockData, setLocationStockData] = useState([]);
 
-  const toggleSelectAll = (checked) => {
-    setSelectAll(checked);
-    const newRows = entries.map((r) => ({ ...r, selected: checked }));
-    onEntriesChange(newRows);
+  // Load BOM data initially
+  // useEffect(() => {
+  //   if (isEdit && formData.code && formData.code.length > 0) {
+  //     fetchLocationStock();
+  //   }
+  // }, [isEdit, formData.code]);
+
+  useEffect(() => {
+    if (formData.code && formData.code.length > 0) {
+      fetchLocationStock();
+    }
+  }, [formData.code]);
+
+  const fetchLocationStock = async () => {
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode");
+
+      // const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/10004525812MRAL7035`;
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/${formData.code}`;
+      // https://cubixweberp.com:213/api/CRMItemLocation/DOODDEMO/10004525812MRAL7035
+
+      const response = await axios.get(url);
+      console.log("location stock response.data :", response.data);
+      setLocationStockData(response.data || []);
+    } catch (err) {
+      console.error("Error fetching location stock:", err);
+    }
   };
 
-  const toggleRow = (idx, checked) => {
-    const newRows = [...entries];
-    newRows[idx].selected = checked;
-    onEntriesChange(newRows);
-  };
+  // If no data, show empty state
+  // if (!locationStockData || locationStockData.length === 0) {
+  //   return (
+  //     <div className="mt-6 p-8 text-center text-gray-500 bg-gray-50 rounded-lg border">
+  //       No stock location data available.
+  //     </div>
+  //   );
+  // }
 
-  const updateCell = (idx, field, value) => {
-    const newRows = [...entries];
-    newRows[idx][field] = value;
-    onEntriesChange(newRows);
-  };
+  const handleLocationChange = (index, key, value) => {
+    setLocationStockData((prev) => {
+      const updated = [...prev];
+      updated[index] = {
+        ...updated[index],
+        [key]: value,
+      };
+      console.log("locationStockData:", locationStockData);
+      return updated;
+    });
 
-  const addRow = () => {
-    onEntriesChange([
-      ...entries,
-      { oemBrand: "", partNumber: "", quantity: "", selected: false },
-    ]);
-  };
-
-  const deleteSelected = () => {
-    onEntriesChange(entries.filter((r) => !r.selected));
-  };
-
-  const fileInputRef = useRef(null);
-
-  const handleImport = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      const bstr = evt.target?.result;
-      const wb = XLSX.read(bstr, { type: "binary" });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-
-      const imported = rows.slice(1).map((r) => ({
-        oemBrand: r[0] ?? "",
-        partNumber: r[1] ?? "",
-        quantity: r[2] ?? "",
-        selected: false,
-      }));
-
-      onEntriesChange([...entries, ...imported]);
-    };
-    reader.readAsBinaryString(file);
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    // If parent needs updated values
+    if (onlocationStockEntriesChange) {
+      onlocationStockEntriesChange(locationStockData);
+    }
   };
 
   return (
-    <div className="mt-6 ">
-      <div className="h-[400px] bg-white  overflow-auto border rounded-md shadow-sm">
-  <table className="text-sm bg-white  w-full ">
-    <thead className="bg-gray-100 sticky top-0 z-20">
-      <tr className="h-10">
-        {/* <th className="border px-2 py-1 text-center ">
-          <input
-            type="checkbox"
-            checked={selectAll}
-            onChange={(e) => toggleSelectAll(e.target.checked)}
-            className="w-5 h-5 rounded border-gray-400 cursor-pointer"
-          />
-        </th> */}
-
-        <th className="border px-2 py-1 font-normal">Location</th>
-        <th className="border px-2 py-1 font-normal">Open Qty</th>
-        <th className="border px-2 py-1 font-normal">Qty</th>
-        <th className="border px-2 py-1 font-normal">Bin Loc</th>
-        <th className="border px-2 py-1 font-normal">Min Qty</th>
-      </tr>
-    </thead>
-
-    <tbody className="divide-y divide-gray-200 bg-white border border-gray-300">
-      {entries?.length === 0 ? (
+<div className="mt-6">
+  <div className="h-[400px] bg-white overflow-auto rounded-md shadow-sm border border-gray-200">
+    <table className="w-full text-sm border-collapse">
+      
+      {/* Sticky Header */}
+      <thead className="bg-gray-100 sticky top-0 z-10 ">
         <tr className="">
-          <td colSpan={8} className=" text-center py-8 text-gray-500">
-            No parts added yet.
-          </td>
+          <th className="px-4 py-3 text-left font-medium text-gray-700 ">
+            Location Code
+          </th>
+          <th className="px-4 py-3 text-left font-medium text-gray-700 ">
+            Location Name
+          </th>
+          <th className="px-4 py-3 text-center font-medium text-gray-700  ">
+            Opening Qty
+          </th>
+          <th className="px-4 py-3 text-center font-medium text-gray-700 ">
+            Current Qty
+          </th>
+          <th className="px-4 py-3 text-center font-medium text-gray-700 ">
+            Bin Location
+          </th>
+          <th className="px-4 py-3 text-center font-medium text-gray-700 ">
+            Min Qty
+          </th>
         </tr>
-      ) : (
-        entries?.map((row, idx) => (
-          <tr key={idx} className="border border-gray-300">
-            {/* Checkbox */}
-            {/* <td className="border-x px-2 text-center">
-              <input
-                type="checkbox"
-                checked={row.selected ?? false}
-                onChange={(e) => toggleRow(idx, e.target.checked)}
-                className="w-4 h-4 rounded border-gray-400 cursor-pointer"
-              />
-            </td> */}
+      </thead>
 
-            {/* Unit */}
-            <td className="border-x p-1">
-              <input
-                // type="text"
-                value={row.oemBrand ?? ""}
-                onChange={(e) => updateCell(idx, "oemBrand", e.target.value)}
-                placeholder="Unit"
-                className="w-full px-2 text-sm border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
-              />
+      {/* Body scrolls independently */}
+      <tbody className="divide-y divide-gray-200">
+        {locationStockData.map((loc, index) => (
+          <tr key={index} className="hover:bg-gray-50 transition-colors">
+            {/* Location Code */}
+            <td className="px-4 py-3 font-medium text-gray-900">
+              {loc.LCODE?.trim() || "-"}
             </td>
 
-            {/* Part Number */}
-            <td className="border-x p-1">
-              <input
-                // type="text"
-                value={row.partNumber ?? ""}
-                onChange={(e) => updateCell(idx, "partNumber", e.target.value)}
-                placeholder="Fraction"
-                className="w-full  px-2 text-sm border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
-              />
+            {/* Location Name */}
+            <td className="px-4 py-3 text-gray-700">
+              {loc.LOCATION?.trim() || "-"}
             </td>
 
-            {/* Quantity */}
-            <td className="border-x p-1">
+            {/* Opening Qty */}
+            <td className="px-4 py-3 text-center text-gray-600">
               <input
                 type="number"
-                value={row.quantity ?? ""}
-                onChange={(e) => updateCell(idx, "quantity", e.target.value)}
-                placeholder="0"
-                className="w-full  px-2 text-sm border-none text-right focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
+                value={loc.OPEN_QTY}
+                onChange={(e) =>
+                  handleLocationChange(index, "OPEN_QTY", e.target.value)
+                }
+                className="border-none rounded px-2 py-1 w-24 text-center bg-transparent"
+              />
+            </td>
+
+            {/* Current Qty */}
+            <td className="px-4 py-3 text-center font-semibold text-blue-600">
+              {Number(loc.QTY)}
+            </td>
+
+            {/* Bin Location */}
+            <td className="px-4 py-3 text-center text-gray-600">
+              <input
+                type="text"
+                value={loc.BIN_LOC || ""}
+                onChange={(e) =>
+                  handleLocationChange(index, "BIN_LOC", e.target.value)
+                }
+                className="border-none rounded px-2 py-1 w-24 text-center bg-transparent"
+              />
+            </td>
+
+            {/* Min Qty */}
+            <td className="px-4 py-3 text-center text-gray-600">
+              <input
+                type="number"
+                value={loc.MINQTY}
+                onChange={(e) =>
+                  handleLocationChange(index, "MINQTY", Number(e.target.value))
+                }
+                className="border-none rounded px-2 py-1 w-20 text-center bg-transparent"
               />
             </td>
           </tr>
-        ))
-      )}
-    </tbody>
-
-    
-  </table>
-  
+        ))}
+      </tbody>
+    </table>
+  </div>
 </div>
-{/* <div className="flex justify-between items-center mt-4">
-            <button
-              onClick={addRow}
-              className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
-            >
-              + Add
-            </button>
 
-            {entries?.some((r) => r.selected) && (
-              <button
-                onClick={deleteSelected}
-                className="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 flex items-center"
-              >
-                <Trash2 className="w-3 h-4 mr-2" />
-                Delete
-              </button>
-            )}
-
-            <label className="cursor-pointer">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".xlsx,.xls"
-                onChange={handleImport}
-                className="hidden"
-              />
-              <span className="px-2 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 inline-block">
-                Import
-              </span>
-            </label>
-          </div> */}
-
-    </div>
   );
 };
 

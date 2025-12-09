@@ -7,8 +7,10 @@ import ic_no_data from "../../../utils/ic_no_data_to_show.svg";
 import axios from "axios";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
-
+import ic_timeline_circle_indicator from "../../../utils/ic_timeline_icon.svg";
+import { format, set } from "date-fns";
 import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
+import { Tooltip } from "@mui/material";
 
 const BasicInformation = ({
   formData,
@@ -17,7 +19,10 @@ const BasicInformation = ({
   equivalentEntries,
   setEquivalentEntries,
   fetchImageAllow,
-  setFetchImageAllow
+  setFetchImageAllow,
+  isEdit,
+  saveEquivalentPartTable,
+  onEquivalentEntriesChange,
 }) => {
   const [groupList, setGroupList] = useState([]);
   const [subGroupList, setSubGroupList] = useState([]);
@@ -32,6 +37,7 @@ const BasicInformation = ({
     message: "",
     severity: "success",
   });
+  const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
 
   useEffect(() => {
     fetchMasterList("GROUP", setGroupList);
@@ -40,9 +46,15 @@ const BasicInformation = ({
     fetchMasterList("SUBCATEGORY", setSubCategoryList);
     fetchMasterList("UNIT", setUnitList);
     fetchMasterList("ORIGIN", setOriginList);
-    fetchImage();
   }, []);
 
+  useEffect(() => {
+    if (formData.code?.length > 0) {
+      fetchTransactionLogsData();
+      fetchImage();
+    }
+  }, [formData.code]);
+  
   // useEffect(() => {
   //   if (formData.code?.length > 1 ) {
   //     if (fetchImageAllow) {
@@ -51,24 +63,23 @@ const BasicInformation = ({
   //   }
   // }, [formData.code]);
 
+  useEffect(() => {
+    // If code becomes empty or invalid → remove image immediately
+    if (!formData.code || formData.code.length < 2) {
+      setImageData(null);
+      return;
+    }
 
-useEffect(() => {
-  // If code becomes empty or invalid → remove image immediately
-  if (!formData.code || formData.code.length < 2) {
-   setImageData(null)
-    return;
-  }
+    // Only fetch when allowed
+    if (fetchImageAllow) {
+      const timer = setTimeout(() => {
+        fetchImage();
+        setFetchImageAllow(false);
+      }, 400);
 
-  // Only fetch when allowed
-  if (fetchImageAllow) {
-    const timer = setTimeout(() => {
-      fetchImage();
-      setFetchImageAllow(false);
-    }, 400);
-
-    return () => clearTimeout(timer);
-  }
-}, [formData.code, fetchImageAllow]);
+      return () => clearTimeout(timer);
+    }
+  }, [formData.code, fetchImageAllow]);
 
   const fetchMasterList = async (type, setter) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -105,6 +116,22 @@ useEffect(() => {
     }
   };
 
+  const fetchTransactionLogsData = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/PRODUCT/MAIN/${formData.code}`;
+    try {
+      const response = await axios.get(url);
+
+      console.log("response.data transaction logs::", response.data);
+      const data = response.data;
+
+      setVoucherTimeLineList(data);
+    } catch (error) {
+      console.error("Error fetching transaction logs:", error);
+    }
+  };
+
   // if (!imageData) return <p>Loading image...</p>;
 
   useEffect(() => {
@@ -137,18 +164,15 @@ useEffect(() => {
     }
 
     try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
 
-         let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
-
-   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-
-    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
 
       // Convert to base64
       const base64String = await fileToBase64(selectedFile);
@@ -158,7 +182,7 @@ useEffect(() => {
       formData.append("DOC_TYPE", "PRODUCTIMAGE");
       formData.append("file", selectedFile);
       formData.append("cmpcode", company_code_from_local_storage);
-      formData.append("IMGBASE64", base64String); 
+      formData.append("IMGBASE64", base64String);
       formData.append("IMAGEPATH", "C:\\fileupload_common\\DOCUMENT_UPLOAD");
 
       const response = await axios.post(
@@ -243,8 +267,8 @@ useEffect(() => {
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 >
                   <option value="">Pick from List</option>
-                  {groupList?.map((group) => (
-                    <option key={group["GRP CODE"]} value={group["GRP CODE"]}>
+                  {groupList?.map((group, index) => (
+                    <option key={index} value={group["GRP CODE"]}>
                       {group.DESCRIPTION}
                     </option>
                   ))}
@@ -253,7 +277,8 @@ useEffect(() => {
 
               <div>
                 <label className="block text-xs text-gray-600 mb-1">
-                  Sub Group
+                  {/* Sub Group */}
+                  Brand
                 </label>
                 <select
                   value={formData.subGroup || ""}
@@ -261,8 +286,8 @@ useEffect(() => {
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 >
                   <option value="">Pick from List</option>
-                  {subGroupList?.map((group) => (
-                    <option key={group["GRP CODE"]} value={group["GRP CODE"]}>
+                  {subGroupList?.map((group, index) => (
+                    <option key={index} value={group["GRP CODE"]}>
                       {group.DESCRIPTION}
                     </option>
                   ))}
@@ -279,8 +304,8 @@ useEffect(() => {
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 >
                   <option value="">Pick from List</option>
-                  {categoryList?.map((group) => (
-                    <option key={group["GRP CODE"]} value={group["GRP CODE"]}>
+                  {categoryList?.map((group, index) => (
+                    <option key={index} value={group["GRP CODE"]}>
                       {group.DESCRIPTION}
                     </option>
                   ))}
@@ -297,8 +322,8 @@ useEffect(() => {
                   className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 >
                   <option value="">Pick from List</option>
-                  {subCategoryList?.map((group) => (
-                    <option key={group["GRP CODE"]} value={group["GRP CODE"]}>
+                  {subCategoryList?.map((group, index) => (
+                    <option key={index} value={group["GRP CODE"]}>
                       {group.DESCRIPTION}
                     </option>
                   ))}
@@ -373,8 +398,8 @@ useEffect(() => {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               >
                 <option value="">Pick from List</option>
-                {unitList?.map((group) => (
-                  <option key={group.UNIT} value={group.UNIT}>
+                {unitList?.map((group, index) => (
+                  <option key={index} value={group.UNIT}>
                     {group.UNIT}
                   </option>
                 ))}
@@ -441,7 +466,7 @@ useEffect(() => {
                 onChange={(e) => handleChange("lpCost", e.target.value)}
                 // readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                placeholder="LP Cost"
+                // placeholder="LP Cost"
               />
               {/* <select
                 value={formData.lpCost || ""}
@@ -453,13 +478,11 @@ useEffect(() => {
                 <option>Box</option>
               </select> */}
             </div>
-
-               
           </div>
         </div>
         <div>
           {imageData?.length > 0 ? (
-            <div class="max-w-sm p-4 rounded shadow md:p-6">
+            <div className="max-w-sm p-4 rounded shadow md:p-6">
               <div className="flex items-center justify-center h-48 mb-4 rounded overflow-hidden">
                 <img
                   src={imageData[currentImageIndex]?.imgbase64}
@@ -474,10 +497,10 @@ useEffect(() => {
               <span class="sr-only">Loading...</span> */}
             </div>
           ) : (
-            <div class="max-w-sm p-4 rounded shadow animate-pulse md:p-6">
-              <div class="flex items-center justify-center h-48 mb-4 bg-gray-200 rounded dark:bg-gray-300">
+            <div className="max-w-sm p-4 rounded shadow animate-pulse md:p-6">
+              <div className="flex items-center justify-center h-48 mb-4 bg-gray-200 rounded dark:bg-gray-300">
                 <svg
-                  class="w-10 h-10 text-gray-200 dark:text-gray-400"
+                  className="w-10 h-10 text-gray-200 dark:text-gray-400"
                   aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="currentColor"
@@ -487,11 +510,11 @@ useEffect(() => {
                   <path d="M5 5V.13a2.96 2.96 0 0 0-1.293.749L.879 3.707A2.98 2.98 0 0 0 .13 5H5Z"></path>
                 </svg>
               </div>
-              <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
-              <span class="sr-only">Loading...</span>
+              <div className="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
+              <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
+              <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
+              <span className="sr-only">Loading...</span>
             </div>
           )}
 
@@ -505,21 +528,46 @@ useEffect(() => {
                 <ChevronLeft className="w-4 h-4 text-gray-700" />
               </button>
             )}
-
-            <button
-              onClick={handleAddImage}
-              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition flex justify-center items-center gap-2"
+            <Tooltip
+              title={formData.code === "" ? "Please enter code" : ""}
+              arrow
             >
-              <Plus className="w-3 h-4" />
-              <span className="text-sm">Add</span>
-            </button>
-            <button
-              // onClick={handleAddRow}
-              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
+              <span>
+                <button
+                  onClick={handleAddImage}
+                  disabled={!formData.code}
+                  className={`px-4 py-2  text-white rounded  transition flex justify-center items-center gap-2   
+                ${
+                  !formData.code
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-green-500 hover:bg-green-700"
+                }`}
+                >
+                  <Plus className="w-3 h-4" />
+                  <span className="text-sm">Add</span>
+                </button>
+              </span>
+            </Tooltip>
+            <Tooltip
+              title={formData.code === "" ? "Please enter code" : ""}
+              arrow
             >
-              <Trash2 className="w-3 h-4" />
-              <span className=" text-sm">Remove</span>
-            </button>
+              <span>
+                <button
+                  // onClick={handleAddRow}
+                  className={`px-4 py-2 text-white rounded  transition flex justify-center items-center gap-2
+                  ${
+                    !formData.code
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-red-500 hover:bg-red-700"
+                  }
+                  `}
+                >
+                  <Trash2 className="w-3 h-4" />
+                  <span className=" text-sm">Remove</span>
+                </button>
+              </span>
+            </Tooltip>
 
             {imageData?.length > 1 && (
               <button
@@ -588,8 +636,8 @@ useEffect(() => {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               >
                 <option value="">Pick from List</option>
-                {originList?.map((orig) => (
-                  <option key={orig.CODE} value={orig.CODE}>
+                {originList?.map((orig, index) => (
+                  <option key={index} value={orig.CODE}>
                     {orig.NAME}
                   </option>
                 ))}
@@ -696,14 +744,19 @@ useEffect(() => {
             mode="GENEQUI"
             title="OEM Brand"
             onSave={handleSaveEquivalent}
+            savePartTable={saveEquivalentPartTable}
+            onEntriesChange={onEquivalentEntriesChange}
+            isEdit={isEdit}
           />
         </div>
         <div className="mt-4">
           <h2 className="text-lg font-semibold text-gray-800 ">Alternates</h2>
           <PartTable
+            mainCode={formData.code}
             mode="ALTERNATE"
             title="Alternate"
-            mainCode={formData.code}
+            onEntriesChange={onEquivalentEntriesChange}
+            isEdit={isEdit}
           />
         </div>
       </div>
@@ -723,61 +776,61 @@ useEffect(() => {
             // marginRight: "10px",
           }}
         >
-          {/* {voucherTimeLineList ? (
-                  voucherTimeLineList.length > 0 ? (
-                    voucherTimeLineList?.map((item) => { */}
-          {/* return ( */}
-          {/* <div className=" bg-white border rounded shadow p-1 m-2">
-                          <p className="flex">
-                            <div>
-                              <img src={ic_timeline_circle_indicator} />
-                            </div>
-                            <div className="ms-2  w-full">
-                              <div className="flex justify-between items-center">
-                                {/* <div> 
-                                <span className="text-xs font-semibold">
-                                  {format(item.create_date, "dd-MM-yyyy")}{" "}
-                                </span>
-                                <span
-                                  className="text-xs font-semibold"
-                                  style={{ marginLeft: "5px" }}
-                                >
-                                  {format(item.create_date, "hh:mm a")}{" "}
-                                </span>
-                                <span
-                                  className="text-xs font-semibold"
-                                  style={{ marginLeft: "5px" }}
-                                >
-                                  User: {item.userid}
-                                </span>
-                                {/* </div> 
-                                <div className="px-1">
-                                  <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
-                                    {" "}
-                                    {item.status}{" "}
-                                  </span>
-                                </div>
-                              </div>
-                              {/* <div> */}
-          {/* <span>{item.Comments}</span> */}
-          {/* </div> 
-                            </div>
-                          </p>
+          {voucherTimeLineList ? (
+            voucherTimeLineList.length > 0 ? (
+              voucherTimeLineList?.map((item) => {
+                return (
+                  <div className=" bg-white border rounded shadow p-1 m-2">
+                    <p className="flex">
+                      <div>
+                        <img src={ic_timeline_circle_indicator} />
+                      </div>
+                      <div className="ms-2  w-full">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <span className="text-xs font-semibold">
+                              {format(item.create_date, "dd-MM-yyyy")}{" "}
+                            </span>
+                            <span
+                              className="text-xs font-semibold"
+                              style={{ marginLeft: "5px" }}
+                            >
+                              {format(item.create_date, "hh:mm a")}{" "}
+                            </span>
+                            <span
+                              className="text-xs font-semibold"
+                              style={{ marginLeft: "5px" }}
+                            >
+                              User: {item.userid}
+                            </span>
+                          </div>
+                          <div className="px-1">
+                            <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
+                              {" "}
+                              {item.status}{" "}
+                            </span>
+                          </div>
                         </div>
-                      );
-                    })
-                  ) : ( */}
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <img style={{ width: "90px" }} src={ic_no_data} />
-            <p className="p-2 text-slate-500"> No data in Transaction logs</p>
-          </div>
-          {/* )
-                ) : (
-                  <p>
-                    Unable to fetch Transaction Logs, please contact support
-                    team.
-                  </p>
-                )} */}
+                        <div>
+                          <span>{item.Comments}</span>
+                        </div>
+                      </div>
+                    </p>
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <img style={{ width: "90px" }} src={ic_no_data} />
+                <p className="p-2 text-slate-500">
+                  {" "}
+                  No data in Transaction logs
+                </p>
+              </div>
+            )
+          ) : (
+            <p>Unable to fetch Transaction Logs.</p>
+          )}
         </div>
       </div>
       <Snackbar
