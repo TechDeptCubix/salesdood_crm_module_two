@@ -466,7 +466,10 @@ const ProductListing = ({
         </div>
 
         {/* Bottom Info Tables */}
-        <ProductsModalBottomTables selectedProduct={selectedProduct} />
+        <ProductsModalBottomTables
+          selectedProduct={selectedProduct}
+          BASE_URL={BASE_URL}
+        />
 
         <ProductInfoSidebar
           selectedProduct={selectedProduct}
