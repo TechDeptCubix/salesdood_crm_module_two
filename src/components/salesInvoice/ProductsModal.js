@@ -392,18 +392,18 @@ const ProductListing = ({
 
               <div className="flex items-center gap-2">
                 <button
-  disabled={!selectedProduct?.Code}
-  onClick={() => handleNavigateEdit(selectedProduct)}
-  className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
+                  disabled={!selectedProduct?.Code}
+                  onClick={() => handleNavigateEdit(selectedProduct)}
+                  className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
     ${
       selectedProduct?.Code
         ? "bg-blue-600 hover:bg-blue-700 text-white"
         : "bg-gray-300 cursor-not-allowed text-gray-500"
     }`}
->
-  <PencilLine className="w-4 h-4" />
-  <span>Edit</span>
-</button>
+                >
+                  <PencilLine className="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
                 <ProductsActionsDropdown
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}

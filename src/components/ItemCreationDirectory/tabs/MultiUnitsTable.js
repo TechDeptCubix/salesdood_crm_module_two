@@ -267,12 +267,12 @@ const MultiUnitsTable = ({
         >
           + Add
         </button>
-        <button
+        {/* <button
           onClick={saveMultiUnits}
           className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
         >
           Save
-        </button>
+        </button> */}
 
         {multiUnitsEntries?.some((r) => r.selected) && (
           <button

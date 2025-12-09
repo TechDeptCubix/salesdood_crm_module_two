@@ -14,12 +14,13 @@ const InventoryStructureDetails = ({
   setMultiUnitsEntries,
   locationStockEntries,
   setLocationStockEntries,
-  isEdit,
+  isEdit
 }) => {
   const [unitsList, setUnitsList] = useState([]);
 
   useEffect(() => {
     fetchUnits();
+  
   }, []);
 
   const fetchUnits = async () => {
@@ -27,6 +28,7 @@ const InventoryStructureDetails = ({
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
       const companyCode = localStorage.getItem("companyCode");
 
+      
       const url = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${COMPANY_CODE}/UNIT/-/-`;
 
       const response = await axios.get(url);
@@ -37,14 +39,16 @@ const InventoryStructureDetails = ({
     }
   };
 
+
+
   const updateEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, multiUnitsEntries: newEntries }));
   };
-
-  const onlocationStockEntriesChange = (newEntries) => {
-    console.log("onlocationStockEntriesChange newEntries:", newEntries);
+  
+  const onlocationStockEntriesChange = (newEntries) =>{
+    console.log("onlocationStockEntriesChange newEntries:",newEntries)
     setFormData((prev) => ({ ...prev, locationStockEntries: newEntries }));
-  };
+  }
   return (
     <div>
       <div className="grid grid-cols-2 gap-4">
@@ -58,8 +62,8 @@ const InventoryStructureDetails = ({
             setMultiUnitsEntries={setMultiUnitsEntries}
             onEntriesChange={updateEntries}
             unitsListFromAPI={unitsList}
-            formData={formData}
-            isEdit={isEdit}
+           formData={formData}
+           isEdit={isEdit}
           />
         </div>
 
@@ -67,13 +71,7 @@ const InventoryStructureDetails = ({
           <h2 className="text-lg font-semibold text-gray-800  pt-8 ">
             Location Stock
           </h2>
-          <LocationStockTable
-            formData={formData}
-            isEdit={isEdit}
-            onlocationStockEntriesChange={onlocationStockEntriesChange}
-            locationStockEntries={locationStockEntries}
-            setLocationStockEntries={setLocationStockEntries}
-          />
+          <LocationStockTable formData={formData} isEdit={isEdit} onlocationStockEntriesChange={onlocationStockEntriesChange} locationStockEntries={locationStockEntries} setLocationStockEntries={setLocationStockEntries} />
         </div>
       </div>
     </div>

@@ -1,7 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import * as XLSX from "xlsx";
 import { Trash2 } from "lucide-react";
 import axios from "axios";
+import Modal from "../../common/CommonModal";
+import useApi from "../../../hooks/useApi";
+import ProductListing from "../../salesInvoice/ProductsModal";
 
 const BillOfMaterialsTable = ({
   onEntriesChange,
@@ -17,7 +20,25 @@ const BillOfMaterialsTable = ({
   // console.log('Bill of materials Table formdata.code:',formData.code)
   const [selectAll, setSelectAll] = useState(false);
   const [entries, setEntries] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [activeRowIndex, setActiveRowIndex] = useState(null);
   const fileInputRef = useRef(null);
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+  const { request } = useApi();
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG;
+
+  const CmpCode = COMPANY_CODE;
+  const mode = "ENTRY";
+  const parentCode = formData.code; // Your BOM parent code
 
   // Load BOM data initially
 useEffect(() => {
@@ -32,8 +53,17 @@ useEffect(() => {
 
   const fetchBOMData = async () => {
     try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       const response = await axios.get(
-        `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/BOM/1000452582MRAL7035/-`
+        // `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/1000452582MRAL7035/-`
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/${formData.code}/-`
       );
       console.log('response.data Retrieval of BOM:',response.data)
       setEntries(
@@ -229,21 +259,20 @@ useEffect(() => {
                 />
               </th>
               <th className="border px-2 font-normal shadow-none">Code</th>
-              <th className="border px-2 font-normal shadow-none" >Description</th>
+              <th className="border px-2 font-normal shadow-none">
+                Description
+              </th>
               <th className="border px-2 font-normal shadow-none">Unit</th>
               <th className="border px-2 font-normal shadow-none">Qty</th>
             </tr>
           </thead>
 
           {/* <tbody className="divide-y divide-gray-200"> */}
-          <tbody >
+          <tbody>
             {entries.length === 0 ? (
               <tr>
-                <td
-                  colSpan={8}
-                  className="text-center py-8 text-gray-500"
-                >
-                  No Bill of Materials Data Loaded!.
+                <td colSpan={8} className="text-center py-8 text-gray-500">
+                  No Bill of Materials Data Added!
                 </td>
               </tr>
             ) : (
@@ -288,9 +317,7 @@ useEffect(() => {
                   <td className="border p-1">
                     <input
                       value={row.unit}
-                      onChange={(e) =>
-                        updateCell(idx, "unit", e.target.value)
-                      }
+                      onChange={(e) => updateCell(idx, "unit", e.target.value)}
                       className="w-full px-2 text-sm border-none focus:ring-1 rounded "
                     />
                   </td>
@@ -298,9 +325,7 @@ useEffect(() => {
                   <td className="border p-1">
                     <input
                       value={row.Qty}
-                      onChange={(e) =>
-                        updateCell(idx, "Qty", e.target.value)
-                      }
+                      onChange={(e) => updateCell(idx, "Qty", e.target.value)}
                       className="w-full px-2 text-sm border-none text-right focus:ring-1 rounded"
                     />
                   </td>
@@ -351,6 +376,24 @@ useEffect(() => {
           {isSaving ? "Saving..." : "Save BOM"}
         </button> */}
       </div>
+      {codeModalOpen && (
+        <Modal
+          isOpen={codeModalOpen}
+          onClose={() => setCodeModalOpen(false)}
+          title={"Select Item Code"}
+          size="xxl"
+          header={true}
+        >
+          <ProductListing
+            modalSuggestions={products}
+            loading={loading}
+            searchBy={searchBy}
+            setSearchBy={setSearchBy}
+            onSearchQueryChange={setSearchQuery}
+            handleProductSelect={handleProductSelect}
+          />
+        </Modal>
+      )}
     </div>
   );
 };

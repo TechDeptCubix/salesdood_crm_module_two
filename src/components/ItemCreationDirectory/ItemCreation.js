@@ -1,14 +1,14 @@
 import Details from "./tabs/Details";
 import Settings from "./tabs/Settings";
-import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
-import { Category, Inventory } from "@mui/icons-material";
 import BasicInformation from "./tabs/BasicInformation";
 
 import React, { useEffect, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
+import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 
 import axios from "axios";
+import { Category, Inventory } from "@mui/icons-material";
 import InventoryStructureDetails from "./tabs/InventoryStructureDetails";
 import SpecoficationBarcode from "./tabs/SpecificationBarcode";
 import PackagingExport from "./tabs/PackagingExport";
@@ -35,11 +35,6 @@ import {
 } from "react-icons/fa";
 
 const ItemCreation = () => {
-
-
-
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
   const [makeInactive, setMakeInactive] = useState(false);
@@ -60,8 +55,6 @@ const ItemCreation = () => {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
   const [partTableData, setPartTableData] = useState([]);
-
-
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -84,7 +77,8 @@ const ItemCreation = () => {
                [&.Mui-selected]:rounded-md
                focus:outline-none focus:ring-0 focus:ring-none focus:ring-opacity-0 
                px-4 py-3 rounded-t-lg
-               min-w-[120px] md:min-w-[150px] `}
+               min-w-[120px] md:min-w-[150px] 
+               `}
         sx={{
           "&:focus": {
             zIndex: 10,
@@ -95,8 +89,6 @@ const ItemCreation = () => {
       />
     );
   };
-
-  
 
   useEffect(() => {
     const tabIndexFromChild = location.state?.tabIndex;
@@ -109,14 +101,9 @@ const ItemCreation = () => {
 
     window.history.replaceState({}, document.title);
 
-
     const itemCodeFromStockList = location.state;
 
-    handleEditExistingItem(itemCodeFromStockList)
-
-    // console.log('itemCodeFromStockList:',itemCodeFromStockList)
-
-
+    handleEditExistingItem(itemCodeFromStockList);
   }, [location.state]);
 
   const handleTabChange = (event, newValue) => {
@@ -124,6 +111,48 @@ const ItemCreation = () => {
   };
 
   const initialFormData = {
+    code: "",
+    oem: "",
+    description: "",
+    baseUnit: "",
+    group: "",
+    subGroup: "",
+    category: "",
+    subCategory: "",
+    hsCode: "",
+    baseBin: "",
+    origin: "",
+    openingQty: "0",
+    minQty: "0",
+    retailPrice: "0",
+    ocPcsBox: "0",
+    resellerPrice: "0",
+    openingCost: "0",
+    dcp: "0",
+    weight: "0",
+    blockPrice: "0",
+    volume: "0",
+    modelNo: "",
+    classType: "",
+    desc1: "",
+    // OC (Outer Carton)
+    ocGrossWeight: "",
+    ocNetWeight: "",
+    ocCartonSize: "",
+    ocPcsBox: "",
+    ocLength: "",
+    ocBreadth: "",
+    ocHeight: "",
+    ocCbm: "",
+    // IC (Inner Carton)
+    icWeight: "",
+    icCartonSize: "",
+    icQtyBox: "",
+    icLength: "",
+    icBreadth: "",
+    icHeight: "",
+    icCbm: "",
+
     theme: "",
     name1: "",
     name2: "",
@@ -159,7 +188,7 @@ const ItemCreation = () => {
       CmpCode: company_code_from_local_storage,
       mode: "ENTRY",
       CODE: formData.code,
-      UNIT: row.units || "",
+      UNIT: row.unit || "",
       FRAC: Number(row.partNumber) || 0,
       PRICE: Number(row.quantity) || 0,
       bu: "A",
@@ -169,9 +198,8 @@ const ItemCreation = () => {
 
   const itemCreationPayload = [
     {
-      // cmpcode: company_code_from_local_storage,
-      cmpcode: COMPANY_CODE,
-      mode: "ENTRY",
+      cmpcode: company_code_from_local_storage,
+      mode: isEdit ? "EDIT" : "ENTRY",
       code: formData.code || "",
       unit: formData.baseUnit || "",
       group: formData.group || "",
@@ -182,10 +210,10 @@ const ItemCreation = () => {
       desc: formData.description || "",
       location: formData.baseBin || "",
       store_no: formData.origin || "",
-      qty_open: formData.openingQty || "0",
+      qty_open: formData.openingQty || "0", //
       rcvd_ytd: "0",
       issd_ytd: "0",
-      qty_rorder: formData.minQty || "0",
+      qty_rorder: formData.minQty || "0", //
       cost_unit: "0",
       cost_avg: "0",
       price_unit: formData.retailPrice || "0",
@@ -222,14 +250,14 @@ const ItemCreation = () => {
       min_qty: "0",
       max_qty: "0",
       do_pending: "0",
-      cost_open: formData.openingCost || "0",
+      cost_open: formData.openingCost || "0", //
       packprice1: "0",
       fraction: "1",
       qty2_open: "0",
       qty2: "0",
       perishable: "",
       cost_fifo: formData.dcp || "0",
-      weight: formData.weight || "0",
+      weight: formData.weight || "0", //
       surf_cost: "0",
       supplier: "",
       dac: selectedItemType === "service" ? "1" : "0",
@@ -237,7 +265,7 @@ const ItemCreation = () => {
       packcost: "0",
       phy_qty: "0",
       phy_date: "",
-      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice,
+      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice, // block price
       fraction2: "1",
       qtyf_open: "0",
       locaphy: "0",
@@ -249,15 +277,15 @@ const ItemCreation = () => {
       locgphy: "0",
       exp_date: null,
       bonus: "0",
-      priced: "0",
+      priced: formData.exportPrice || "0", // export price
       pricee: "0",
       pricef: "0",
       priceg: "0",
       priceh: "0",
       pricei: "0",
       pricej: "0",
-      gweight: formData.volume || "0",
-      nweight: formData.weight || "0",
+      gweight: formData.volume || "0", //
+      nweight: formData.weight || "0", //
       measment: isEdit ? currentUserName_from_local_storage : "",
       upd: "",
       lochphy: "0",
@@ -268,10 +296,10 @@ const ItemCreation = () => {
       LPCOST: "0",
       LSPRICE: "0",
       desc1: formData.desc1 || "",
-      desc2: "",
-      active: "0",
-      VOLACTIVE: "",
-      SPRICETYPE: "",
+      desc2: formData.flashCommentType || "", // flash comment type
+      active: makeInactive ? "A" : "0", // make inactive A
+      VOLACTIVE: onlineMarketplace ? "A" : "0", // online market place
+      SPRICETYPE: blockFromOrder ? "A" : "0", // Block from Order
       SP: "0",
       priceK: "0",
       priceL: "0",
@@ -360,77 +388,6 @@ const ItemCreation = () => {
   //     console.error("API Error:", error);
 
   //     setSnackbarMessage("Failed to save item. Try again.");
-  //     setSnackbarSeverity("error");
-  //     setSnackbarOpen(true);
-  //   }
-  // };
-
-  //   const save = async () => {
-  //   console.log("Saved From Parent ", formData);
-
-  //   let apiPaths_from_local_storage = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  //   const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-  //   const apiURL = `${apiBaseURL}/api/productregCRM`;
-
-  //   try {
-  //     // 1️⃣ Save Main Item
-  //     const response = await axios.post(apiURL, itemCreationPayload, {
-  //       headers: { "Content-Type": "application/json" },
-  //     });
-
-  //     console.log("Main Item Saved:", response.data);
-
-  //     // 2️⃣ Save Multi Units
-  //     const moreUnitsPayload = buildMultiUnitsPayload();
-  //     if (moreUnitsPayload.length > 0) {
-  //       try {
-  //         const unitsResponse = await axios.post(
-  //           `${apiBaseURL}/api/CRMMoreUnitsReg`,
-  //           moreUnitsPayload,
-  //           { headers: { "Content-Type": "application/json" } }
-  //         );
-  //         console.log("MULTI UNITS SAVED:", unitsResponse.data);
-  //       } catch (error) {
-  //         throw new Error("Failed to save Multi Units");
-  //       }
-  //     }
-
-  //     // 3️⃣ Save Equivalent Parts
-  //     try {
-  //       await saveGenequiPartTable();
-  //     } catch (error) {
-  //       throw new Error("Failed to save Equivalent Parts");
-  //     }
-
-  //     // 4️⃣ Save Alternate Parts
-  //     try {
-  //       await saveAlternatePartTable();
-  //     } catch (error) {
-  //       throw new Error("Failed to save Alternate Parts");
-  //     }
-
-  //     // 5️⃣ Save BOM
-  //     try {
-  //       await saveBOMFromItemCreation();
-  //     } catch (error) {
-  //       throw new Error("Failed to save BOM Entries");
-  //     }
-
-  //     // 6️⃣ Save Location Stock
-  //     try {
-  //       await saveLocationStockFromItemCreation();
-  //     } catch (error) {
-  //       throw new Error("Failed to save Location Stock Entries");
-  //     }
-
-  //     // 🎉 SUCCESS ONLY IF NO CHILD SAVES FAILED
-  //     setSnackbarMessage(isEdit ? "Item updated successfully!" : "Item saved successfully!");
-  //     setSnackbarSeverity("success");
-  //     setSnackbarOpen(true);
-  //   } catch (error) {
-  //     console.error("SAVE ERROR:", error);
-
-  //     setSnackbarMessage(error.message || "Failed to save item. Try again.");
   //     setSnackbarSeverity("error");
   //     setSnackbarOpen(true);
   //   }
@@ -567,13 +524,24 @@ const ItemCreation = () => {
 
   const codeDupCheck = async (value) => {
     try {
-      
-      const response = await axios.get(`https://cubixweberp.com:213/api/DupCheck/${COMPANY_CODE}/CODE/${value}`);
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const response = await axios.get(
+        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${value}`
+      );
       const data = response.data[0];
-      if(data.COUNT!=0){
-        alert('This code already exists! please select Different code!')
+      if (data.COUNT != 0) {
+        // alert("This code already exists! please select Different code!");
+        setDuplicateCode(value);
+        setShowCodeModal(true);
       }
-      return
+      return;
     } catch (error) {
       console.error("Error While Checking Duplicate Code!");
     }
@@ -685,7 +653,14 @@ const ItemCreation = () => {
     }
   }, [bomEntries]);
 
-
+  useEffect(() => {
+    if (formData.locationStockEntries?.length > 1) {
+      console.log(
+        "formData.locationStockEntries in ItemCreation:",
+        formData.locationStockEntries
+      );
+    }
+  }, [formData.locationStockEntries]);
 
   const saveBOMFromItemCreation = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
@@ -710,25 +685,19 @@ const ItemCreation = () => {
     await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
   };
 
-  useEffect(()=>{
-    console.log('formData.locationStockEntries ...:',formData.locationStockEntries)
-  },[formData])
-
-
   const saveLocationStockFromItemCreation = async () => {
-    console.log('saveLocationStockFromItemCreation is called inn edit:')
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
     let apiBaseURL = apiPaths[0]?.API_CONFIG;
     const CmpCode = localStorage.getItem("companyCode");
     const parentCode = formData.code;
-console.log('formData.locationStockEntries:',formData.locationStockEntries)
+
     const payload = formData?.locationStockEntries
-      .filter((r) => r.LCODE?.trim() !== "")
+      .filter((r) => r.c_code?.trim() !== "")
       .map((r) => ({
         CMPCODE: CmpCode,
         CODE: parentCode,
         LCODE: r.LCODE,
-        OPEN_QTY: Number(r.OPEN_QTY),
+        OPEN_QTY: r.OPEN_QTY,
         BIN_LOC: r.BIN_LOC,
         MINQTY: r.MINQTY,
 
@@ -740,40 +709,9 @@ console.log('formData.locationStockEntries:',formData.locationStockEntries)
         // MINQTY: 3,
       }));
 
+    if (payload.length === 0) return; // skip
 
-
-      console.log('saveLocationStockFromItemCreation payload:',payload)
-    // if (payload.length === 0) return; // skip
-
-    // await axios.post(`${apiBaseURL}/api/CRMItemLocationStockReg`, payload);
-if (payload.length === 0) {
-    console.log("No location stock entries to save")
-    return;
-  }
-
-      try {
-    const response = await axios.post(
-      `${apiBaseURL}/api/CRMItemLocationStockReg`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-// THIS IS THE MISSING PART
-    if (response.data.success === false || response.status >= 400) {
-      console.error("API returned error:", response.data);
-      throw new Error(response.data.message || "Location stock save failed");
-    }
-
-    console.log("Location stock saved successfully:", response.data);
-  } catch (err) {
-    // Now this will actually catch both network + API errors
-    console.error("Location Stock Save Failed:", err.response?.data || err.message);
-    throw err; // re-throw so parent catches it
-  }
+    await axios.post(`${apiBaseURL}/api/CRMItemLocationStockReg`, payload);
   };
 
   const handlePartTableEntriesChange = (mode, entries) => {
@@ -865,49 +803,12 @@ if (payload.length === 0) {
     }
   };
 
-
-  useEffect(()=>{
-    if(formData.code>1){
-      fetchLocationStock()
-    }
-  },[isEdit])
-
-    const fetchLocationStock = async () => {
-    try {
-      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      const companyCode = localStorage.getItem("companyCode");
-
-      // const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/10004525812MRAL7035`;
-      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/${formData.code}`;
-      // https://cubixweberp.com:213/api/CRMItemLocation/DOODDEMO/10004525812MRAL7035
-
-      const response = await axios.get(url);
-      console.log("location stock response.data :", response.data);
-      formData.locationStockEntries(response.data || []);
-    } catch (err) {
-      console.error("Error fetching location stock:", err);
-    }
-  };
-
-
-    useEffect(() => {
-    // if (formData.locationStockEntries?.length > 1) {
-      console.log(
-        "formData.locationStockEntries in ItemCreation....:",
-        formData.locationStockEntries
-      );
-    // }
-  }, [formData.locationStockEntries]);
-
   return (
     <div className="mx-4">
-      <h2 className="text-xl text-gray-800 mb-4">Item Creation Dashboard</h2>
-
-      <div>
-        <div className="grid grid-cols-3 gap-8 space-y-2">
-          <div className=" ">
-            <div>
-              {/* <label className="block text-xs text-gray-600  my-2  ">
+      <div className="flex justify-left items-center gap-8">
+        <h2 className="text-xl text-gray-800 ">Item Creation Dashboard</h2>
+        <div>
+          {/* <label className="block text-xs text-gray-600  my-2  ">
                 Retail Price
               </label>
               <input
@@ -916,55 +817,80 @@ if (payload.length === 0) {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Retail Price"
               /> */}
-              <FormControl>
-                {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
-                <RadioGroup
-                  row
-                  aria-labelledby="demo-row-radio-buttons-group-label"
-                  name="row-radio-buttons-group"
-                  value={selectedItemType}
-                  onChange={handleTypeChange}
-                >
-                  <FormControlLabel
-                    value="inventory"
-                    control={
-                      <Radio
-                        sx={{
-                          color: "#BD1528",
-                          "&.Mui-checked": {
-                            color: "#BD1528",
-                          },
-                        }}
-                      />
-                    }
-                    label={`Inventory`}
+          <FormControl>
+            {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
+            <RadioGroup
+              row
+              aria-labelledby="demo-row-radio-buttons-group-label"
+              name="row-radio-buttons-group"
+              value={selectedItemType}
+              onChange={handleTypeChange}
+            >
+              <FormControlLabel
+                value="inventory"
+                control={
+                  <Radio
+                    sx={{
+                      color: "#BD1528",
+                      "&.Mui-checked": {
+                        color: "#BD1528",
+                      },
+                    }}
                   />
-                  <FormControlLabel
-                    value="service"
-                    control={
-                      <Radio
-                        sx={{
-                          color: "#BD1528",
-                          "&.Mui-checked": {
-                            color: "#BD1528",
-                          },
-                        }}
-                      />
-                    }
-                    label={`Service`}
+                }
+                label={`Inventory`}
+              />
+              <FormControlLabel
+                value="service"
+                control={
+                  <Radio
+                    sx={{
+                      color: "#BD1528",
+                      "&.Mui-checked": {
+                        color: "#BD1528",
+                      },
+                    }}
                   />
-                </RadioGroup>
-              </FormControl>
-            </div>
+                }
+                label={`Service`}
+              />
+            </RadioGroup>
+          </FormControl>
+        </div>
+      </div>
 
+      <div>
+        <div className="grid grid-cols-3 gap-8 space-y-2">
+          <div className=" ">
             <div>
               <label className="block text-xs text-gray-600  my-2  ">
                 Code <span className="text-red-500">*</span>
               </label>
-              <input
+              {/* <input
+                // disabled={isEdit}
                 value={formData.code || ""}
                 onChange={(e) => handleChange("code", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Code"
+              /> */}
+
+              <input
+                value={formData.code || ""}
+                onChange={(e) => {
+                  // Only update the visual value while typing (no API call)
+                  setFormData({ ...formData, code: e.target.value });
+                }}
+                onBlur={(e) => {
+                  // This runs when user clicks away or tabs out
+                  const value = e.target.value.trim();
+                  // if (value && value !== formData.code) {
+                  //   // Only trigger duplicate check if value actually changed
+                  //   handleChange("code", value);
+                  // }
+                  handleChange("code", value);
+                }}
+                className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded border bg-gray-100 border-gray-200 
+                `}
                 placeholder="Code"
               />
             </div>
@@ -979,7 +905,7 @@ if (payload.length === 0) {
               />
             </div>
 
-            <div className="col-span-2  my-2">
+            {/* <div className="col-span-2  my-2">
               <label className=" text-xs text-gray-600  my-2  ">
                 Description
               </label>
@@ -989,47 +915,11 @@ if (payload.length === 0) {
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Description"
               />
-            </div>
+            </div> */}
           </div>
 
           <div className="">
-            <div className="flex justify-between items-center mb-4">
-              <div>
-                <label className="text-sm  mr-2">Make Inactive</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={makeInactive}
-                  onChange={(e) => setMakeInactive(e.target.checked)}
-                />
-              </div>
-              <div>
-                <label className="text-sm  mr-2">Online Markeplace</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={onlineMarketplace}
-                  onChange={(e) => setOnlineMarketplace(e.target.checked)}
-                />
-              </div>
-              <div>
-                <label className="text-sm  mr-2">Block from Order</label>
-
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={blockFromOrder}
-                  onChange={(e) => setBlockFromOrder(e.target.checked)}
-                />
-              </div>
-            </div>
-
-            <div className="invisible">
+            {/* <div className="invisible">
               <label className=" block text-xs text-gray-600  my-2  ">
                 Reseller Price
               </label>
@@ -1038,6 +928,18 @@ if (payload.length === 0) {
                 // onChange={(e) => handleChange("resellerPrice", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Reseller Price"
+              />
+            </div> */}
+
+            <div className="col-span-2  my-2">
+              <label className=" text-xs text-gray-600  my-2  ">
+                Description
+              </label>
+              <input
+                value={formData.description || ""}
+                onChange={(e) => handleChange("description", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Description"
               />
             </div>
 
@@ -1052,27 +954,71 @@ if (payload.length === 0) {
                 placeholder="Model No"
               />
             </div>
-            <div>
+            {/* <div className="invisible">
               <label className="block text-xs text-gray-600  my-2  ">
                 Brand Class
               </label>
               <input
-                value={formData.resellerPrice || ""}
-                // onChange={(e) => handleChange("resellerPrice", e.target.value)}
+                value={formData.brandClass || ""}
+                onChange={(e) => handleChange("brandClass", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Brand Class"
               />
-            </div>
+            </div> */}
           </div>
 
-          <div className="">
+          <div className="w-full">
+            <div className="flex flex-col  justify-left items-left mb-4">
+              <div className="flex justify-center items-left gap-12 my-4">
+                {/* <label className="text-sm  mr-2">Make Inactive</label> */}
+                <label className="block text-sm text-gray-600   ">
+                  Make Inactive
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={makeInactive}
+                  onChange={(e) => setMakeInactive(e.target.checked)}
+                />
+              </div>
+              <div className="flex justify-center items-left gap-3 my-3">
+                <label className="block text-sm text-gray-600   ">
+                  Online Market place
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={onlineMarketplace}
+                  onChange={(e) => setOnlineMarketplace(e.target.checked)}
+                />
+              </div>
+              <div className="flex justify-center items-left gap-8 my-3">
+                <label className="block text-sm text-gray-600    ">
+                  Block from Order
+                </label>
+
+                <input
+                  type="checkbox"
+                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                  checked={blockFromOrder}
+                  onChange={(e) => setBlockFromOrder(e.target.checked)}
+                />
+              </div>
+            </div>
+          </div>
+          {/* <div className="invisible">
             <div className="mt-10">
               <label className="block text-xs text-gray-600  my-2  ">
                 EAN | UPC
               </label>
               <input
-                value={formData.exportPrice || ""}
-                // onChange={(e) => handleChange("exportPrice", e.target.value)}
+                value={formData.upc || ""}
+                onChange={(e) => handleChange("upc", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="EAN | UPC"
               />
@@ -1083,8 +1029,8 @@ if (payload.length === 0) {
                 Part Group
               </label>
               <input
-                value={formData.blockPrice || ""}
-                // onChange={(e) => handleChange("blockPrice", e.target.value)}
+                value={formData.partGroup || ""}
+                onChange={(e) => handleChange("partGroup", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Part Group"
               />
@@ -1094,13 +1040,13 @@ if (payload.length === 0) {
                 Vehicle Family
               </label>
               <input
-                value={formData.blockPrice || ""}
-                // onChange={(e) => handleChange("blockPrice", e.target.value)}
+                value={formData.vehicleFamily || ""}
+                onChange={(e) => handleChange("vehicleFamily", e.target.value)}
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
                 placeholder="Vehicle Family"
               />
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -1205,23 +1151,13 @@ if (payload.length === 0) {
             </button>
           </span>
         </Tooltip>
-            <button
-              className={`px-4 py-2 rounded text-white bg-blue-600 hover:bg-blue-700 `}
-    // ${
-    //   !formData.code
-    //     ? "bg-gray-400 cursor-not-allowed"
-    //     : "bg-blue-600 hover:bg-blue-700"
-    // }`
-  // }
-              onClick={saveLocationStockFromItemCreation}
-              // disabled={!formData.code}
-            >
-              Save Location Stock
-            </button>
 
         <button
           className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={() => setFormData(initialFormData)}
+          onClick={() => {
+            setFormData(initialFormData);
+            setIsEdit(false);
+          }}
         >
           Clear
         </button>
@@ -1247,7 +1183,7 @@ if (payload.length === 0) {
               </button>
 
               <button
-                onClick={()=>handleEditExistingItem(duplicateCode)}
+                onClick={() => handleEditExistingItem(duplicateCode)}
                 className="w-1/2 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
               >
                 Edit Item
