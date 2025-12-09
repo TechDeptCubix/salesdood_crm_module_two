@@ -380,6 +380,7 @@ const ProductListing = ({
               </div>
 
               <div className="flex items-center gap-2">
+                <button>Edit</button>
                 <ProductsActionsDropdown
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}

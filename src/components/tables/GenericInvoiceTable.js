@@ -581,9 +581,22 @@ const GenericInvoiceTable = ({
         }
         return item;
       });
+
       onItemsChange(updatedItems);
+
+      // If the edited field is the location, notify parent so FloatingItemInformation refetches
+      if (field === "location") {
+        // find the updated row to get its code and new location
+        const updatedRow = updatedItems.find((r) => r.id === id);
+        const newLoc = (updatedRow?.location || "").toString().trim();
+        const productCode = (updatedRow?.code || "").toString().trim();
+        if (productCode && newLoc) {  
+          // update the floating panel location
+          setCurrentLocation(newLoc);
+        }
+      }
     },
-    [items, onItemsChange]
+    [items, onItemsChange, setCurrentLocation]
   );
 
   const deleteSelectedItems = useCallback(() => {
@@ -1246,7 +1259,7 @@ const GenericInvoiceTable = ({
                 fontSize: "0.875rem",
                 "& .MuiDataGrid-cell": {
                   borderColor: "#e5e7eb",
-                  padding: 0, // Remove padding to let our custom cells handle it
+                  padding: 0, 
                   "&:focus, &:focus-within": {
                     outline: "none",
                   },

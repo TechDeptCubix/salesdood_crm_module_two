@@ -997,6 +997,21 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         return;
       }
     }
+    // Validation: prevent saving Sales Orders that include item codes ending with "-Q"
+    if (documentType === DOCUMENT_TYPES.SALES_ORDER) {
+      const invalidRow = items?.find((it) => {
+        const code = (it?.code || "").toString().trim();
+        return code !== "" && code.toUpperCase().endsWith("-Q");
+      });
+
+      if (invalidRow) {
+        alert(
+          "Cannot save Sales Order: item codes ending with '-Q' are not allowed.\n" +
+            "Please remove or fix these item codes before saving."
+        );
+        return;
+      }
+    }
 
     const fieldMap = config.fieldMappings;
     const documentRows = items
@@ -1369,7 +1384,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         </Tooltip>
       </div>
 
-      <ModeIndicator mode={mode} documentType={documentType} leadNumber="100" />
+      <ModeIndicator mode={mode} documentType={documentType} />
 
       <div className="w-full rounded-lg">
         <div className="lg:px-10">
@@ -1404,7 +1419,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Printer className="w-4 h-4" />
-                      Print
+                      View
                     </button>
                     <button
                       onClick={() => {
