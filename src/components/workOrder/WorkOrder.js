@@ -63,6 +63,7 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
 
   const transferredData = location?.state?.transferredData || null;
+  console.log("Transferred Data:", transferredData);
   const [fetchedSalesOrderData, setFetchedSalesOrderData] = useState(null);
 
   const handleParentTabChange = (event, newValue) => {
@@ -144,17 +145,21 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
         discountAmount: Number(masterData.disc_amt) || 0,
       });
 
-      // Auto-fill items from transferred data
+      // Auto-fill items from transferred data with unique IDs for DataGrid
       if (transferredData.items && transferredData.items.length > 0) {
-        const mappedItems = transferredData.items.map((item) => ({
-          code: item.code,
-          description: item.description,
+        const mappedItems = transferredData.items.map((item, index) => ({
+          id: Date.now() + index,
+          sino: index + 1,
+          code: item.so_icode,
+          description: item.idesc,
           qty: Number(item.qty) || 0,
           unit: item.unit || "PCS",
-          unitPrice: Number(item["Unit Price"]) || 0,
+          unitPrice: Number(item.so_fccost) || 0,
           lineTotal: Number(item.Amount) || 0,
           vatPercent: Number(item["vat%"]) || 5,
-          
+          location: item.locn || "",
+          discount: Number(item.discount) || 0,
+          fraction: item.fraction || "1",
         }));
         setItems(mappedItems);
       }

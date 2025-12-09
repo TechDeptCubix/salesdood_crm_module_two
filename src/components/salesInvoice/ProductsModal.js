@@ -475,6 +475,7 @@ const ProductListing = ({
           selectedProduct={selectedProduct}
           isVisible={stockSideBarOpen}
           onClose={() => setStockSidebarOpen(false)}
+          BASE_URL={BASE_URL}
         />
 
         <ReuseSidebar

@@ -3,13 +3,18 @@ import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 import { Tooltip } from "@mui/material";
 
-const ProductInfoSidebar = ({ selectedProduct, isVisible, onClose }) => {
+const ProductInfoSidebar = ({
+  selectedProduct,
+  isVisible,
+  onClose,
+  BASE_URL,
+}) => {
   const [branchData, setBranchData] = useState([]);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-  const API_PATHS =
-    JSON.parse(localStorage.getItem("apiPaths")) ||
-    "https://cubixweberp.com:213";
-  const API_BASE_URL = `${API_PATHS[0].API_CONFIG}/api/CRMStockList/${COMPANY_CODE}`;
+  // const API_PATHS =
+  //   JSON.parse(localStorage.getItem("apiPaths")) ||
+  //   "https://cubixweberp.com:213";
+  const API_BASE_URL = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}`;
 
   const { request, loading } = useApi();
   useEffect(() => {
