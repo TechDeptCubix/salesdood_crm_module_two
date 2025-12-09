@@ -8,3 +8,9 @@
         padding-top: 1rem;
     }
 }
+
+
+table > thead th {
+  border: 0 !important;
+  box-shadow: none !important;
+}

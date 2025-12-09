@@ -438,13 +438,13 @@ function UserRightsSetting() {
                                             <button className='ms-4 flex' onClick={() => setToggleViewOnOffList({ ...toggleViewOnOffList, All: true, On: false, Off: false })}>
                                                 {toggleViewOnOffList.All ?
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" strokeWidth="2" fill="none" />
                                                         <circle cx="12" cy="12" r="5" fill="#FFA500" />
                                                     </svg>
 
                                                     :
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#808080" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#808080" strokeWidth="2" fill="none" />
                                                     </svg>
 
                                                 }
@@ -453,13 +453,13 @@ function UserRightsSetting() {
                                             <button className='ms-4 flex' onClick={() => setToggleViewOnOffList({ ...toggleViewOnOffList, All: false, On: true, Off: false })}>
                                                 {toggleViewOnOffList.On ?
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" strokeWidth="2" fill="none" />
                                                         <circle cx="12" cy="12" r="5" fill="#FFA500" />
                                                     </svg>
 
                                                     :
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#808080" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#808080" strokeWidth="2" fill="none" />
                                                     </svg>
 
                                                 }
@@ -467,13 +467,13 @@ function UserRightsSetting() {
                                             <button className='ms-2 flex' onClick={() => setToggleViewOnOffList({ ...toggleViewOnOffList, All: false, On: false, Off: true })}>
                                                 {toggleViewOnOffList.Off ?
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#FFA500" strokeWidth="2" fill="none" />
                                                         <circle cx="12" cy="12" r="5" fill="#FFA500" />
                                                     </svg>
 
                                                     :
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="12" cy="12" r="9" stroke="#808080" stroke-width="2" fill="none" />
+                                                        <circle cx="12" cy="12" r="9" stroke="#808080" strokeWidth="2" fill="none" />
                                                     </svg>
 
                                                 }

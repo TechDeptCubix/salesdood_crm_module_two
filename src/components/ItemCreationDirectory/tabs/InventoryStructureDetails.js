@@ -12,6 +12,9 @@ const InventoryStructureDetails = ({
   setFormData,
   multiUnitsEntries,
   setMultiUnitsEntries,
+  locationStockEntries,
+  setLocationStockEntries,
+  isEdit,
 }) => {
   const [unitsList, setUnitsList] = useState([]);
 
@@ -24,7 +27,6 @@ const InventoryStructureDetails = ({
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
       const companyCode = localStorage.getItem("companyCode");
 
-      
       const url = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${COMPANY_CODE}/UNIT/-/-`;
 
       const response = await axios.get(url);
@@ -37,6 +39,11 @@ const InventoryStructureDetails = ({
 
   const updateEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, multiUnitsEntries: newEntries }));
+  };
+
+  const onlocationStockEntriesChange = (newEntries) => {
+    console.log("onlocationStockEntriesChange newEntries:", newEntries);
+    setFormData((prev) => ({ ...prev, locationStockEntries: newEntries }));
   };
   return (
     <div>
@@ -51,7 +58,8 @@ const InventoryStructureDetails = ({
             setMultiUnitsEntries={setMultiUnitsEntries}
             onEntriesChange={updateEntries}
             unitsListFromAPI={unitsList}
-           formData={formData}
+            formData={formData}
+            isEdit={isEdit}
           />
         </div>
 
@@ -59,7 +67,13 @@ const InventoryStructureDetails = ({
           <h2 className="text-lg font-semibold text-gray-800  pt-8 ">
             Location Stock
           </h2>
-          <LocationStockTable />
+          <LocationStockTable
+            formData={formData}
+            isEdit={isEdit}
+            onlocationStockEntriesChange={onlocationStockEntriesChange}
+            locationStockEntries={locationStockEntries}
+            setLocationStockEntries={setLocationStockEntries}
+          />
         </div>
       </div>
     </div>

@@ -1,14 +1,14 @@
 import Details from "./tabs/Details";
 import Settings from "./tabs/Settings";
+import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
+import { Category, Inventory } from "@mui/icons-material";
 import BasicInformation from "./tabs/BasicInformation";
 
 import React, { useEffect, useState } from "react";
-import { Tabs, Tab } from "@mui/material";
-import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
+import { Tabs, Tab, Tooltip } from "@mui/material";
 import { useLocation } from "react-router-dom";
 
 import axios from "axios";
-import { Inventory } from "@mui/icons-material";
 import InventoryStructureDetails from "./tabs/InventoryStructureDetails";
 import SpecoficationBarcode from "./tabs/SpecificationBarcode";
 import PackagingExport from "./tabs/PackagingExport";
@@ -47,6 +47,21 @@ const ItemCreation = () => {
   const [blockFromOrder, setBlockFromOrder] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [multiUnitsEntries, setMultiUnitsEntries] = useState([]);
+  const [bomEntries, setBomEntries] = useState([]);
+  const [locationStockEntries, setLocationStockEntries] = useState([]);
+  const [equivalentEntries, setEquivalentEntries] = useState([]);
+  const [saveEquivalentEntries, setSaveEquivalentEntries] = useState([]);
+  const [saveEquivalentMode, setSaveEquivalentMode] = useState([]);
+  const [alternateEntries, setAlternateEntries] = useState([]);
+  const [showCodeModal, setShowCodeModal] = useState(false);
+  const [duplicateCode, setDuplicateCode] = useState("");
+  const [fetchImageAllow, setFetchImageAllow] = useState(false);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
+  const [partTableData, setPartTableData] = useState([]);
+
+
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -81,6 +96,8 @@ const ItemCreation = () => {
     );
   };
 
+  
+
   useEffect(() => {
     const tabIndexFromChild = location.state?.tabIndex;
 
@@ -91,6 +108,15 @@ const ItemCreation = () => {
     }
 
     window.history.replaceState({}, document.title);
+
+
+    const itemCodeFromStockList = location.state;
+
+    handleEditExistingItem(itemCodeFromStockList)
+
+    // console.log('itemCodeFromStockList:',itemCodeFromStockList)
+
+
   }, [location.state]);
 
   const handleTabChange = (event, newValue) => {
@@ -104,10 +130,9 @@ const ItemCreation = () => {
     name3: "",
     name4: "",
     name5: "",
-    baseUnit: "",
-    classType: "",
-    description: "",
-    // multiUnitsEntries: [],
+
+    bomEntries: [],
+    locationStockEntries: [],
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -131,8 +156,7 @@ const ItemCreation = () => {
       ? localStorage.getItem("companyCode")
       : "-";
     return multiUnitsEntries.map((row) => ({
-      // CmpCode: company_code_from_local_storage,
-      CmpCode: COMPANY_CODE,
+      CmpCode: company_code_from_local_storage,
       mode: "ENTRY",
       CODE: formData.code,
       UNIT: row.units || "",
@@ -282,37 +306,249 @@ const ItemCreation = () => {
     },
   ];
 
-  const save = async () => {
-    console.log("Saved From Parent ", formData);
-    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+  // const save = async () => {
+  //   console.log("Saved From Parent ", formData);
+  //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  //     ? JSON.parse(localStorage.getItem("apiPaths"))
+  //     : "-";
 
-    const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-    const apiURL = `${apiBaseURL}/api/productregCRM`;
+  //   const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+  //   const apiURL = `${apiBaseURL}/api/productregCRM`;
+
+  //   try {
+  //     const response = await axios.post(apiURL, itemCreationPayload, {
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //     });
+
+  //     console.log("itemCreationPayload saved Response:", response.data);
+
+  //     setSnackbarMessage(
+  //       isEdit ? "Item updated successfully!" : "Item saved successfully!"
+  //     );
+  //     setSnackbarSeverity("success");
+  //     setSnackbarOpen(true);
+
+  //     const moreUnitsPayload = buildMultiUnitsPayload();
+
+  //     if (moreUnitsPayload.length > 0) {
+  //       const apiMultiURL = `${apiBaseURL}/api/CRMMoreUnitsReg`;
+  //       try {
+  //         const unitsResponse = await axios.post(
+  //           apiMultiURL,
+  //           moreUnitsPayload,
+  //           {
+  //             headers: { "Content-Type": "application/json" },
+  //           }
+  //         );
+
+  //         console.log("MULTI UNITS SAVED:", unitsResponse.data);
+  //       } catch (error) {
+  //         console.error("MULTI UNITS Saving API Error:", error);
+
+  //         setSnackbarMessage("Failed to save MULTI UNITS. Try again.");
+  //         setSnackbarSeverity("error");
+  //         setSnackbarOpen(true);
+  //       }
+  //     }
+  //     await saveGenequiPartTable();
+  //     await saveAlternatePartTable();
+  //     await saveBOMFromItemCreation();
+  //     await saveLocationStockFromItemCreation();
+  //   } catch (error) {
+  //     console.error("API Error:", error);
+
+  //     setSnackbarMessage("Failed to save item. Try again.");
+  //     setSnackbarSeverity("error");
+  //     setSnackbarOpen(true);
+  //   }
+  // };
+
+  //   const save = async () => {
+  //   console.log("Saved From Parent ", formData);
+
+  //   let apiPaths_from_local_storage = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  //   const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+  //   const apiURL = `${apiBaseURL}/api/productregCRM`;
+
+  //   try {
+  //     // 1️⃣ Save Main Item
+  //     const response = await axios.post(apiURL, itemCreationPayload, {
+  //       headers: { "Content-Type": "application/json" },
+  //     });
+
+  //     console.log("Main Item Saved:", response.data);
+
+  //     // 2️⃣ Save Multi Units
+  //     const moreUnitsPayload = buildMultiUnitsPayload();
+  //     if (moreUnitsPayload.length > 0) {
+  //       try {
+  //         const unitsResponse = await axios.post(
+  //           `${apiBaseURL}/api/CRMMoreUnitsReg`,
+  //           moreUnitsPayload,
+  //           { headers: { "Content-Type": "application/json" } }
+  //         );
+  //         console.log("MULTI UNITS SAVED:", unitsResponse.data);
+  //       } catch (error) {
+  //         throw new Error("Failed to save Multi Units");
+  //       }
+  //     }
+
+  //     // 3️⃣ Save Equivalent Parts
+  //     try {
+  //       await saveGenequiPartTable();
+  //     } catch (error) {
+  //       throw new Error("Failed to save Equivalent Parts");
+  //     }
+
+  //     // 4️⃣ Save Alternate Parts
+  //     try {
+  //       await saveAlternatePartTable();
+  //     } catch (error) {
+  //       throw new Error("Failed to save Alternate Parts");
+  //     }
+
+  //     // 5️⃣ Save BOM
+  //     try {
+  //       await saveBOMFromItemCreation();
+  //     } catch (error) {
+  //       throw new Error("Failed to save BOM Entries");
+  //     }
+
+  //     // 6️⃣ Save Location Stock
+  //     try {
+  //       await saveLocationStockFromItemCreation();
+  //     } catch (error) {
+  //       throw new Error("Failed to save Location Stock Entries");
+  //     }
+
+  //     // 🎉 SUCCESS ONLY IF NO CHILD SAVES FAILED
+  //     setSnackbarMessage(isEdit ? "Item updated successfully!" : "Item saved successfully!");
+  //     setSnackbarSeverity("success");
+  //     setSnackbarOpen(true);
+  //   } catch (error) {
+  //     console.error("SAVE ERROR:", error);
+
+  //     setSnackbarMessage(error.message || "Failed to save item. Try again.");
+  //     setSnackbarSeverity("error");
+  //     setSnackbarOpen(true);
+  //   }
+  // };
+
+  const save = async () => {
+    console.log("Saving item...", formData);
+
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const apiBaseURL = apiPaths[0]?.API_CONFIG;
 
     try {
-      const response = await axios.post(apiURL, itemCreationPayload, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      // 1️⃣ SAVE MAIN ITEM FIRST
+      const mainResponse = await axios.post(
+        `${apiBaseURL}/api/productregCRM`,
+        itemCreationPayload
+      );
 
-      console.log("itemCreationPayload saved Response:", response.data);
+      console.log("Main item saved:", mainResponse.data);
 
+      // 2️⃣ NOW SAVE CHILDREN IN ORDER — EACH ONE VERIFIED
       const moreUnitsPayload = buildMultiUnitsPayload();
 
+      // MULTI UNITS
       if (moreUnitsPayload.length > 0) {
-        const apiMultiURL = `${apiBaseURL}/api/CRMMoreUnitsReg`;
-        const unitsResponse = await axios.post(apiMultiURL, moreUnitsPayload, {
-          headers: { "Content-Type": "application/json" },
-        });
-
-        console.log("MULTI UNITS SAVED:", unitsResponse.data);
+        try {
+          await axios.post(
+            `${apiBaseURL}/api/CRMMoreUnitsReg`,
+            moreUnitsPayload
+          );
+        } catch (err) {
+          return showError("Saving Multi Units failed!");
+        }
       }
+
+      // GENERAL EQUIVALENT
+      try {
+        await saveGenequiPartTable();
+      } catch (err) {
+        return showError("Saving Equivalent Parts failed!");
+      }
+
+      // ALTERNATE PARTS
+      try {
+        await saveAlternatePartTable();
+      } catch (err) {
+        return showError("Saving Alternate Parts failed!");
+      }
+
+      // BOM
+      try {
+        await saveBOMFromItemCreation();
+      } catch (err) {
+        return showError("Saving BOM failed!");
+      }
+
+      // LOCATION STOCK
+      try {
+        await saveLocationStockFromItemCreation();
+      } catch (err) {
+        return showError("Saving Location Stock failed!");
+      }
+
+      // 3️⃣ ONLY NOW SHOW SUCCESS
+      showSuccess(
+        isEdit ? "Item updated successfully!" : "Item saved successfully!"
+      );
     } catch (error) {
-      console.error("API Error:", error);
+      console.error("Main Save Error:", error);
+      showError("Failed to save main item.");
     }
+  };
+
+  // SMALL HELPERS
+  const showError = (msg) => {
+    setSnackbarMessage(msg);
+    setSnackbarSeverity("error");
+    setSnackbarOpen(true);
+  };
+
+  const showSuccess = (msg) => {
+    setSnackbarMessage(msg);
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
+  };
+
+  const handleSaveEquivalent = async (entries) => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+    const payload = entries.map((entry) => ({
+      CmpCode: company_code_from_local_storage,
+      mode: "ADD",
+      code: "ITEM001",
+      s_code: entry.partNumber,
+      s_description: entry.oemBrand,
+      supplier: "",
+      type: "",
+    }));
+
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const apiBaseURL = apiPaths[0]?.API_CONFIG;
+
+    const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
+
+    const res = await axios.post(apiURL, payload, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    console.log("Saved from parent:", res.data);
+  };
+
+  const saveEquivalentPartTable = (entries, mode) => {
+    console.log("Entries:", entries);
+    console.log("Mode:", mode);
+    setSaveEquivalentEntries(entries);
+    setSaveEquivalentMode(mode);
+    // parent handles API call, validation, toast/snackbar etc.
   };
 
   const clear = () => {
@@ -322,7 +558,9 @@ const ItemCreation = () => {
 
   const handleChange = (field, value) => {
     if (field == "code") {
-      codeDupCheck(value);
+      if (formData.code.length > 0) {
+        codeDupCheck(value);
+      }
     }
     setFormData({ ...formData, [field]: value });
   };
@@ -340,6 +578,326 @@ const ItemCreation = () => {
       console.error("Error While Checking Duplicate Code!");
     }
   };
+
+  const handleCreateNewItem = () => {
+    setFormData({ ...formData, code: "" }); // clear field
+    setShowCodeModal(false);
+  };
+
+  const handleEditExistingItem = async (editItemCode) => {
+    try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+      const res = await axios.get(
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${editItemCode}/-`
+      );
+
+      // Load the item details into form
+      console.log("Item Data retrived", res.data[0]);
+      const item = res.data[0];
+
+      const mappedData = {
+        code: item.code || "",
+        oem: item.batch || "",
+        description: item.desc || "",
+        modelNo: item.modelno1 || "",
+
+        makeInactive: item.active === "A",
+        onlineMarketplace: item.VOLACTIVE === "A",
+        blockFromOrder: item.SPRICETYPE === "A",
+        // brandClass
+        // EAN
+        // PartGroup
+        // VehicleFamily yet to connect
+        group: item.group || "",
+        subGroup: item.sgroup || "",
+        category: item.categ || "",
+        subCategory: item.scateg || "",
+        openingQty: item.qty_open || "",
+        openingCost: item.cost_open || "",
+        baseUnit: item.unit || "",
+        baseBin: item.location || "",
+        minQty: item.qty_rorder || "",
+
+        classType: item.modelno3 || "",
+
+        volume: item.gweight || "",
+        weight: item.weight || "",
+        hsCode: item.class || "",
+        origin: item.store_no || "",
+        flashCommentType: item.desc2 || "",
+
+        retailPrice: item.price_unit || "",
+
+        resellerPrice: item.price2 || "",
+
+        exportPrice: item.priced || "",
+        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "",
+
+        dcp: item.cost_fifo || "",
+        lpCost: item.LPCOST || "0",
+        costAvg: item.cost_avg || "0",
+        balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
+
+        // packaging & Export details
+        ocGrossWeight: item.GrossWeight_OC || "0",
+        ocNetWeight: item.NetWeight_OC || "0",
+        ocCartonSize: item.CartonSize_OC || "0",
+        ocPcsBox: item.PcsBox_OC || "0",
+        ocLength: item.Length_OC || "0",
+        ocBreadth: item.Breadth_OC || "0",
+        ocHeight: item.Height_OC || "0",
+        ocCbm: item.CBM_Master_OC || "0",
+        // inner
+        icWeight: item.Weight_IC || "0",
+        icCartonSize: item.CartonSize_IC || "0",
+        icQtyBox: item.Qty_InnerBox_IC || "0",
+        icLength: item.Length_IC || "0",
+        icBreadth: item.Breadth_IC || "0",
+        icHeight: item.Height_IC || "0",
+        icCbm: item.CBM_InnerBox_IC || "0",
+        // barcode
+        desc1: item.desc1 || "",
+      };
+      console.log("Mapped Data:", mappedData);
+      setMakeInactive(mappedData.makeInactive);
+      setOnlineMarketplace(mappedData.onlineMarketplace);
+      setBlockFromOrder(mappedData.blockFromOrder);
+      setFormData(mappedData);
+      setIsEdit(true);
+    } catch (error) {
+      console.error("Error loading item details");
+    }
+    setFetchImageAllow(true);
+    setShowCodeModal(false);
+  };
+
+  useEffect(() => {
+    if (bomEntries.length > 1) {
+      console.log("bomEntries in ItemCreation:", bomEntries);
+    }
+  }, [bomEntries]);
+
+
+
+  const saveBOMFromItemCreation = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
+    let apiBaseURL = apiPaths[0]?.API_CONFIG;
+    const CmpCode = localStorage.getItem("companyCode");
+    const parentCode = formData.code;
+
+    const payload = formData?.bomEntries
+      .filter((r) => r.c_code?.trim() !== "")
+      .map((r) => ({
+        CmpCode: CmpCode,
+        mode: "ENTRY",
+        code: parentCode,
+        c_code: r.c_code,
+        c_description: r.c_description,
+        unit: r.unit,
+        qty: r.Qty,
+      }));
+
+    if (payload.length === 0) return; // skip
+
+    await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
+  };
+
+  useEffect(()=>{
+    console.log('formData.locationStockEntries ...:',formData.locationStockEntries)
+  },[formData])
+
+
+  const saveLocationStockFromItemCreation = async () => {
+    console.log('saveLocationStockFromItemCreation is called inn edit:')
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
+    let apiBaseURL = apiPaths[0]?.API_CONFIG;
+    const CmpCode = localStorage.getItem("companyCode");
+    const parentCode = formData.code;
+console.log('formData.locationStockEntries:',formData.locationStockEntries)
+    const payload = formData?.locationStockEntries
+      .filter((r) => r.LCODE?.trim() !== "")
+      .map((r) => ({
+        CMPCODE: CmpCode,
+        CODE: parentCode,
+        LCODE: r.LCODE,
+        OPEN_QTY: Number(r.OPEN_QTY),
+        BIN_LOC: r.BIN_LOC,
+        MINQTY: r.MINQTY,
+
+        // CMPCODE: "DOODDEMO",
+        // CODE: "10004525812MRAL7035",
+        // LCODE: "A",
+        // OPEN_QTY: 5,
+        // BIN_LOC: "ABCC2",
+        // MINQTY: 3,
+      }));
+
+
+
+      console.log('saveLocationStockFromItemCreation payload:',payload)
+    // if (payload.length === 0) return; // skip
+
+    // await axios.post(`${apiBaseURL}/api/CRMItemLocationStockReg`, payload);
+if (payload.length === 0) {
+    console.log("No location stock entries to save")
+    return;
+  }
+
+      try {
+    const response = await axios.post(
+      `${apiBaseURL}/api/CRMItemLocationStockReg`,
+      payload,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+// THIS IS THE MISSING PART
+    if (response.data.success === false || response.status >= 400) {
+      console.error("API returned error:", response.data);
+      throw new Error(response.data.message || "Location stock save failed");
+    }
+
+    console.log("Location stock saved successfully:", response.data);
+  } catch (err) {
+    // Now this will actually catch both network + API errors
+    console.error("Location Stock Save Failed:", err.response?.data || err.message);
+    throw err; // re-throw so parent catches it
+  }
+  };
+
+  const handlePartTableEntriesChange = (mode, entries) => {
+    setPartTableData((prev) => ({
+      ...prev,
+      [mode]: entries, // store entries per mode
+    }));
+  };
+
+  useEffect(() => {
+    console.log("PartTableData:", partTableData);
+    // saveGenequiPartTable()
+    // saveAlternatePartTable()
+  }, [partTableData]);
+
+  const saveGenequiPartTable = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    const genequidata = partTableData["GENEQUI"];
+    console.log("genequidata:", genequidata);
+
+    const mainCode = formData.code;
+    const mode = "GENEQUI";
+
+    const payload = genequidata?.map((entry) => ({
+      CmpCode: company_code_from_local_storage,
+      mode: mode,
+      code: mainCode || "",
+      s_code: entry.partNumber || "",
+      s_description: entry.oemBrand || "",
+      supplier: "",
+      type: "",
+    }));
+
+    try {
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
+      const response = await axios.post(apiURL, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = response.data;
+      console.log("Genuine Equivalents Saved!:", data);
+    } catch (error) {
+      console.error("Error whiloe saving Genuine!", error);
+    }
+  };
+
+  const saveAlternatePartTable = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    const alternatedata = partTableData["ALTERNATE"];
+    console.log("alternatedata:", alternatedata);
+
+    const mainCode = formData.code;
+    const mode = "ALTERNATE";
+
+    const payload = alternatedata?.map((entry) => ({
+      CmpCode: company_code_from_local_storage,
+      mode: mode,
+      code: mainCode || "",
+      s_code: entry.partNumber || "",
+      s_description: entry.oemBrand || "",
+      supplier: "",
+      type: "",
+    }));
+
+    try {
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
+      const response = await axios.post(apiURL, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = response.data;
+      console.log("alternatedata Saved!:", data);
+    } catch (error) {
+      console.error("Error whiloe saving alternatedata!", error);
+    }
+  };
+
+
+  useEffect(()=>{
+    if(formData.code>1){
+      fetchLocationStock()
+    }
+  },[isEdit])
+
+    const fetchLocationStock = async () => {
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode");
+
+      // const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/10004525812MRAL7035`;
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/${formData.code}`;
+      // https://cubixweberp.com:213/api/CRMItemLocation/DOODDEMO/10004525812MRAL7035
+
+      const response = await axios.get(url);
+      console.log("location stock response.data :", response.data);
+      formData.locationStockEntries(response.data || []);
+    } catch (err) {
+      console.error("Error fetching location stock:", err);
+    }
+  };
+
+
+    useEffect(() => {
+    // if (formData.locationStockEntries?.length > 1) {
+      console.log(
+        "formData.locationStockEntries in ItemCreation....:",
+        formData.locationStockEntries
+      );
+    // }
+  }, [formData.locationStockEntries]);
 
   return (
     <div className="mx-4">
@@ -401,7 +959,7 @@ const ItemCreation = () => {
 
             <div>
               <label className="block text-xs text-gray-600  my-2  ">
-                Code
+                Code <span className="text-red-500">*</span>
               </label>
               <input
                 value={formData.code || ""}
@@ -412,9 +970,7 @@ const ItemCreation = () => {
             </div>
 
             <div>
-              <label className="block text-xs text-gray-600  my-2  ">
-                OEM #
-              </label>
+              <label className="block text-xs text-gray-600  my-2  ">OEM</label>
               <input
                 value={formData.oem || ""}
                 onChange={(e) => handleChange("oem", e.target.value)}
@@ -584,7 +1140,18 @@ const ItemCreation = () => {
 
       <div className="">
         <div hidden={tabIndex !== 0}>
-          <BasicInformation formData={formData} setFormData={setFormData} />
+          <BasicInformation
+            formData={formData}
+            setFormData={setFormData}
+            equivalentEntries={equivalentEntries}
+            setEquivalentEntries={setEquivalentEntries}
+            handleSaveEquivalent={handleSaveEquivalent}
+            fetchImageAllow={fetchImageAllow}
+            setFetchImageAllow={setFetchImageAllow}
+            isEdit={isEdit}
+            saveEquivalentPartTable={saveEquivalentPartTable}
+            onEquivalentEntriesChange={handlePartTableEntriesChange}
+          />
         </div>
         <div hidden={tabIndex !== 1}>
           <InventoryStructureDetails
@@ -592,10 +1159,25 @@ const ItemCreation = () => {
             setFormData={setFormData}
             multiUnitsEntries={multiUnitsEntries}
             setMultiUnitsEntries={setMultiUnitsEntries}
+            locationStockEntries={locationStockEntries}
+            setLocationStockEntries={setLocationStockEntries}
+            isEdit={isEdit}
           />
         </div>
         <div hidden={tabIndex !== 2}>
-          <BillofMaterials formData={formData} setFormData={setFormData} />
+          <BillofMaterials
+            isEdit={isEdit}
+            formData={formData}
+            setFormData={setFormData}
+            bomEntries={bomEntries}
+            setBomEntries={setBomEntries}
+            onBOMChange={(entries) =>
+              setFormData((prev) => ({
+                ...prev,
+                bomEntries: entries,
+              }))
+            }
+          />
         </div>
         <div hidden={tabIndex !== 3}>
           <PackagingExport formData={formData} setFormData={setFormData} />
@@ -607,13 +1189,36 @@ const ItemCreation = () => {
 
       {/* Buttons */}
       <div className="flex justify-center space-x-3 pt-4">
-        <button
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-          // onClick={() => console.log("Saved Data:", formData)}
-          onClick={save}
-        >
-          Save
-        </button>
+        <Tooltip title={formData.code === "" ? "Please enter code" : ""} arrow>
+          <span>
+            <button
+              className={`px-4 py-2 rounded text-white 
+    ${
+      !formData.code
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-blue-600 hover:bg-blue-700"
+    }`}
+              onClick={save}
+              disabled={!formData.code}
+            >
+              {isEdit ? "Update Item" : "Save Item"}
+            </button>
+          </span>
+        </Tooltip>
+            <button
+              className={`px-4 py-2 rounded text-white bg-blue-600 hover:bg-blue-700 `}
+    // ${
+    //   !formData.code
+    //     ? "bg-gray-400 cursor-not-allowed"
+    //     : "bg-blue-600 hover:bg-blue-700"
+    // }`
+  // }
+              onClick={saveLocationStockFromItemCreation}
+              // disabled={!formData.code}
+            >
+              Save Location Stock
+            </button>
+
         <button
           className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
           onClick={() => setFormData(initialFormData)}
@@ -621,6 +1226,52 @@ const ItemCreation = () => {
           Clear
         </button>
       </div>
+      {showCodeModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-80">
+            <h3 className="text-lg font-semibold mb-3 text-gray-800">
+              Code Already Exists
+            </h3>
+
+            <p className="text-sm text-gray-600 mb-5">
+              The code <span className="font-semibold">{duplicateCode}</span>{" "}
+              already exists. What would you like to do?
+            </p>
+
+            <div className="flex justify-between gap-3">
+              <button
+                onClick={handleCreateNewItem}
+                className="w-1/2 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-700"
+              >
+                Create New Item
+              </button>
+
+              <button
+                onClick={()=>handleEditExistingItem(duplicateCode)}
+                className="w-1/2 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Edit Item
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbarOpen(false)}
+          severity={snackbarSeverity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

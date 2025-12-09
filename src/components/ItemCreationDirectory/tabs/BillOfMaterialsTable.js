@@ -3,19 +3,28 @@ import * as XLSX from "xlsx";
 import { Trash2 } from "lucide-react";
 import axios from "axios";
 
-const BillOfMaterialsTable = ({ onEntriesChange }) => {
+const BillOfMaterialsTable = ({
+  onEntriesChange,
+  formData,
+  setFormData,
+  onBomEntriesChange,
+  setBomEntries,
+  bomEntries,
+  isEdit
+}) => {
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-  
+  console.log('Bill of materials Table isEdit:',isEdit)
+  // console.log('Bill of materials Table formdata.code:',formData.code)
   const [selectAll, setSelectAll] = useState(false);
   const [entries, setEntries] = useState([]);
   const fileInputRef = useRef(null);
 
   // Load BOM data initially
-  useEffect(() => {
+useEffect(() => {
+  if (isEdit && formData.code && formData.code.length > 0) {
     fetchBOMData();
-  }, []);
-
+  }
+}, [isEdit, formData.code]);
   // Keep parent updated when entries change
   // useEffect(() => {
   //   onEntriesChange(entries);
@@ -26,6 +35,7 @@ const BillOfMaterialsTable = ({ onEntriesChange }) => {
       const response = await axios.get(
         `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/BOM/1000452582MRAL7035/-`
       );
+      console.log('response.data Retrieval of BOM:',response.data)
       setEntries(
         response.data.map((item) => ({
           ...item,
@@ -100,6 +110,110 @@ const BillOfMaterialsTable = ({ onEntriesChange }) => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  const saveBOM = async () => {
+    try {
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      setIsSaving(true);
+
+      // Create payload
+      const payload = entries
+        .filter((r) => r.c_code.trim() !== "") // ignore empty rows
+        .map((r) => ({
+          CmpCode: CmpCode,
+          mode: mode,
+          code: parentCode,
+          c_code: r.c_code,
+          c_description: r.c_description,
+          unit: r.unit,
+          qty: r.Qty,
+        }));
+
+      if (payload.length === 0) {
+        alert("No valid rows to save.");
+        setIsSaving(false);
+        return;
+      }
+
+      await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
+
+      alert("BOM saved successfully!");
+      fetchBOMData();
+    } catch (error) {
+      console.error("Error saving BOM:", error);
+      alert("Error saving BOM data.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const fetchProductData = useCallback(
+    async (query, searchByValue, location = "A") => {
+      // Convert empty string to "-"
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+      try {
+        setLoading(true);
+        const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (response) {
+          setProducts(response);
+        } else {
+          setProducts([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, request]
+  );
+  useEffect(() => {
+    fetchProductData(searchQuery, searchBy);
+  }, [searchQuery, searchBy]);
+
+  const handleProductSelect = (product) => {
+    console.log("Selected Product:", product);
+    if (activeRowIndex === null) return;
+
+    setEntries((prev) => {
+      const updated = [...prev];
+      updated[activeRowIndex] = {
+        ...updated[activeRowIndex],
+        c_code: product.id || "",
+        c_description: product.Description || "",
+        unit: product.Unit || "",
+        // Qty: product.QTY || updated[activeRowIndex].Qty || "",
+      };
+      return updated;
+    });
+
+    setCodeModalOpen(false);
+    setActiveRowIndex(null);
+  };
+
+  useEffect(() => {
+    if (onBomEntriesChange) {
+      onBomEntriesChange(entries);
+    }
+  }, [entries]);
+
+  useEffect(() => {
+    if (onEntriesChange) {
+      onEntriesChange(entries);
+    }
+  }, [entries]);
+
   return (
     <div className="mt-6">
       <div className="h-[400px] bg-white overflow-auto border rounded-md ">
@@ -146,6 +260,13 @@ const BillOfMaterialsTable = ({ onEntriesChange }) => {
 
                   <td className="border p-1">
                     <input
+                      onKeyDown={(e) => {
+                        if (e.key === "F2") {
+                          setActiveRowIndex(idx);
+                          setCodeModalOpen(true);
+                        }
+                      }}
+                      placeholder="Enter or press F2 to select Item"
                       value={row.c_code}
                       onChange={(e) =>
                         updateCell(idx, "c_code", e.target.value)
@@ -221,6 +342,14 @@ const BillOfMaterialsTable = ({ onEntriesChange }) => {
             Import
           </span>
         </label>
+
+        {/* <button
+          onClick={saveBOM}
+          disabled={isSaving}
+          className="px-4 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isSaving ? "Saving..." : "Save BOM"}
+        </button> */}
       </div>
     </div>
   );

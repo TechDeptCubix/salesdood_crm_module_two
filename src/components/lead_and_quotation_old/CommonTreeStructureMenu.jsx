@@ -750,10 +750,10 @@ function CommonTreetructure(props) {
 
                                     {transferType && transferType == "transfer_menu_role" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToRole()}>Transfer Menu To {roleId ? roleId : ""} Role
                                         <svg style={{ marginLeft: "10px" }} width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff">
-                                            <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                            <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                            <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+                                            <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
                                             <g id="SVGRepo_iconCarrier">
-                                                <path d="M2 10H14V6.43484C14 6.26397 14.2004 6.17179 14.3302 6.28299L21 12L14.3302 17.717C14.2004 17.8282 14 17.736 14 17.5652V14H2" stroke="#ffffff" stroke-width="2" />
+                                                <path d="M2 10H14V6.43484C14 6.26397 14.2004 6.17179 14.3302 6.28299L21 12L14.3302 17.717C14.2004 17.8282 14 17.736 14 17.5652V14H2" stroke="#ffffff" strokeWidth="2" />
                                             </g>
                                         </svg>
 
@@ -761,10 +761,10 @@ function CommonTreetructure(props) {
 
                                     {transferType && transferType == "transfer_menu_to_client_company_from_cubot" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToClientCompany()}>Transfer Menu To {clientCompanyId ? clientCompanyId : ""} Company
                                         <svg style={{ marginLeft: "10px" }} width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff">
-                                            <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                            <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                            <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+                                            <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
                                             <g id="SVGRepo_iconCarrier">
-                                                <path d="M2 10H14V6.43484C14 6.26397 14.2004 6.17179 14.3302 6.28299L21 12L14.3302 17.717C14.2004 17.8282 14 17.736 14 17.5652V14H2" stroke="#ffffff" stroke-width="2" />
+                                                <path d="M2 10H14V6.43484C14 6.26397 14.2004 6.17179 14.3302 6.28299L21 12L14.3302 17.717C14.2004 17.8282 14 17.736 14 17.5652V14H2" stroke="#ffffff" strokeWidth="2" />
                                             </g>
                                         </svg>
 
