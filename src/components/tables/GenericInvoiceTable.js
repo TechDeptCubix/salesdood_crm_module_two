@@ -33,6 +33,7 @@ const GenericInvoiceTable = ({
   setOtherCosts,
   salesmanOptions,
   setFocusedProductCode,
+  readOnly = false,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -590,7 +591,7 @@ const GenericInvoiceTable = ({
         const updatedRow = updatedItems.find((r) => r.id === id);
         const newLoc = (updatedRow?.location || "").toString().trim();
         const productCode = (updatedRow?.code || "").toString().trim();
-        if (productCode && newLoc) {  
+        if (productCode && newLoc) {
           // update the floating panel location
           setCurrentLocation(newLoc);
         }
@@ -1259,7 +1260,7 @@ const GenericInvoiceTable = ({
                 fontSize: "0.875rem",
                 "& .MuiDataGrid-cell": {
                   borderColor: "#e5e7eb",
-                  padding: 0, 
+                  padding: 0,
                   "&:focus, &:focus-within": {
                     outline: "none",
                   },

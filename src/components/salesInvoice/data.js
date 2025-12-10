@@ -59,7 +59,7 @@ export const stockData = [
     Bin: "",
     discount: "",
     cntrl: "",
-    
+
     // isIncluded: true,
   },
 ];
@@ -95,6 +95,28 @@ export const purchaseData = [
     remarks: "",
     dcp: "",
     isIncluded: true,
+  },
+];
+export const workOrderData = [
+  {
+    id: 1,
+    sino: 1,
+    code: "",
+    description: "",
+    location: "",
+    unit: "",
+    qty: 0,
+    unitPrice: 0,
+    "Discount%": 0,
+    amount: 0,
+    x: 0,
+    fraction: 1,
+    Qno: "",
+    oem: "",
+    vatEnabled: true,
+    vatPercent: 5,
+    vatAmount: 0,
+    total: 0,
   },
 ];
 

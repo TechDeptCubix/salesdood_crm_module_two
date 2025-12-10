@@ -2,19 +2,7 @@ import { TextField, Chip } from "@mui/material";
 import { X, CheckCircle, Clock } from "lucide-react";
 import React from "react";
 
-const WorkOrderGeneral = ({
-  workOrderData: WorkOrderData,
-  setWorkOrderData,
-}) => {
-  const dummyCustomer = {
-    name: "Future Image Electro Mechanical Est",
-    telephone: "+971 50 123 4567",
-    creditLimit: 50000,
-    availableLimit: 32000,
-    trn: "10023456789",
-    account: "12345678945",
-  };
-
+const WorkOrderGeneral = ({ WorkOrderData, setWorkOrderData }) => {
   const status = {
     approval: "Approved",
     currentStatus: "Normal",
@@ -84,7 +72,7 @@ const WorkOrderGeneral = ({
               variant="outlined"
               size="small"
               fullWidth
-              value={WorkOrderData?.quotationNo || "123465"}
+              value={WorkOrderData?.quotationNo || "-"}
               onChange={(e) =>
                 setWorkOrderData({
                   ...WorkOrderData,
@@ -108,7 +96,7 @@ const WorkOrderGeneral = ({
               variant="outlined"
               size="small"
               fullWidth
-              value={WorkOrderData?.leadNo || "123465"}
+              value={WorkOrderData?.leadNo || "-"}
               onChange={(e) =>
                 setWorkOrderData({
                   ...WorkOrderData,
@@ -270,16 +258,16 @@ const WorkOrderGeneral = ({
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <h4
-                  title={dummyCustomer?.name}
+                  title={WorkOrderData?.customerName}
                   className="font-semibold text-sm text-teal-700 "
                 >
-                  {dummyCustomer?.name}
+                  {WorkOrderData?.customerName}{" "}
                 </h4>
               </div>
               <div className="flex items-center gap-1 px-2 py-1 bg-blue-600 rounded-full font-medium flex-shrink-0">
-                <span className="text-white text-xs">Tel:</span>
+                <span className="text-white text-xs">Ac Dr:</span>
                 <span className="text-blue-600 bg-white px-2 py-0.5 rounded-full text-xs font-semibold">
-                  {dummyCustomer.telephone || 0}
+                  {WorkOrderData?.customerAccount || 0}
                 </span>
               </div>
             </div>
@@ -287,25 +275,25 @@ const WorkOrderGeneral = ({
               <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-yellow-500 text-xs font-medium">
                 <span className="text-white">Cr Limit:</span>
                 <span className="font-semibold text-white">
-                  {dummyCustomer.creditLimit}
+                  {WorkOrderData?.creditLimit}
                 </span>
               </div>
 
               <div
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium ${
-                  dummyCustomer.availableLimit >= 0
+                  WorkOrderData?.availableLimit >= 0
                     ? "bg-green-600 text-white"
                     : "bg-red-600 text-white"
                 }`}
               >
                 <span>Avl Limit:</span>
                 <span className="font-semibold">
-                  {dummyCustomer.availableLimit || 0}
+                  {WorkOrderData?.availableLimit || 0}
                 </span>
               </div>
             </div>
           </div>
-          <button
+          {/* <button
             onClick={() => {
               //   dummyCustomer(null);
             }}
@@ -313,7 +301,7 @@ const WorkOrderGeneral = ({
             title="Remove Selected customer"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </button> */}
         </div>
         <div className=" flex items-center gap-3 mt-3">
           <TextField

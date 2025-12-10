@@ -150,12 +150,16 @@ const useDocumentList = (config) => {
   // Handle view navigation
   const handleView = () => {
     if (selectedRowData && selectedRowData[docNoField]) {
-      navigate(editRoute, {
-        state: {
-          [docNoField.toLowerCase()]: selectedRowData[docNoField],
-          mode: "view",
-        },
-      });
+      const stateToPass = {
+        docNo: selectedRowData[docNoField],
+        mode: "view",
+      };
+
+      console.log("Navigating with state:", stateToPass);
+
+      navigate(editRoute, { state: stateToPass });
+    } else {
+      console.warn("No row selected or missing doc number field.");
     }
   };
 
