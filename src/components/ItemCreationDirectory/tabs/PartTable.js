@@ -23,7 +23,9 @@ const PartTable = ({ mode, title, mainCode, isEdit ,onEntriesChange}) => {
   const { request } = useApi();
 
   useEffect(() => {
-    fetchPartTableData();
+    if (mainCode.length > 0) {
+      fetchPartTableData();
+    }
   }, [isEdit]);
 
   const fetchPartTableData = async () => {
