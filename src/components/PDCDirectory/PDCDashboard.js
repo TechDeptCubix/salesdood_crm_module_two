@@ -69,8 +69,9 @@ const PDCDashboard = () => {
   }, []);
 
   const fetchDefaultPDCAccount = async () => {
+     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/PD/-/MAIN/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/PD/-/${department}/-`;
     try {
       const response = await axios.get(url);
       setDefaultPDCAccountData(response.data || []);

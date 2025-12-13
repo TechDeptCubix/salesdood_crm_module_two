@@ -21,7 +21,7 @@ const LocationStockTable = ({
     if (formData.code && formData.code.length > 0) {
       fetchLocationStock();
     }
-  }, [formData.code]);
+  }, [formData]);
 
   const fetchLocationStock = async () => {
     try {
@@ -56,14 +56,14 @@ const LocationStockTable = ({
         ...updated[index],
         [key]: value,
       };
-      console.log("locationStockData:", locationStockData);
+      console.log("locationStockData:", updated);
+      // If parent needs updated values
+      if (onlocationStockEntriesChange) {
+        onlocationStockEntriesChange(updated);
+      }
       return updated;
     });
 
-    // If parent needs updated values
-    if (onlocationStockEntriesChange) {
-      onlocationStockEntriesChange(locationStockData);
-    }
   };
 
   return (

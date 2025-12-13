@@ -3,10 +3,10 @@ import { Plus } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import PartTable from "./PartTable";
-import ic_no_data from "../../../utils/ic_no_data_to_show.svg";
 import axios from "axios";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
+import ic_no_data from "../../../utils/ic_no_data_to_show.svg";
 import ic_timeline_circle_indicator from "../../../utils/ic_timeline_icon.svg";
 import { format, set } from "date-fns";
 import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
@@ -118,8 +118,9 @@ const BasicInformation = ({
 
   const fetchTransactionLogsData = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     let companyCode = localStorage.getItem("companyCode") || "-";
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/PRODUCT/MAIN/${formData.code}`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/PRODUCT/${department}/${formData.code}`;
     try {
       const response = await axios.get(url);
 

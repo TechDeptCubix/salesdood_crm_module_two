@@ -105,6 +105,8 @@ import DistributionDashboard from "./components/distributionDashboard/Distributi
 import ProductionDashboard from "./components/productionDashboard/ProductionDashboard.js";
 import SampleIssue from "./components/sampleIssue/SampleIssue.js";
 import SalespersonCreation from "./components/SalespersonCreationDirectory/SalespersonCreation.js";
+import CoordinatorCreation from "./components/CoordinatorCreationDirectory/CoordinatorCreation.js";
+import FinanceDashboard from "./components/FinanceDashboardDirectory/FinanceDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -320,6 +322,8 @@ function AppContent() {
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
                   <Route path="salespersonCreation" element={<SalespersonCreation />} />
+                  <Route path="coordinatorCreation" element={<CoordinatorCreation />} />
+                  <Route path="financeDashboard" element={<FinanceDashboard />} />
                 </Route>
               </Route>
 
