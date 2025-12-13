@@ -14,7 +14,7 @@ const TimelineTab = ({
 
   const getIconAndColors = (type) => {
     switch (type) {
-      case "success":
+      case "created":
         return {
           bgColor: "bg-green-50",
           iconColor: "text-green-600",
@@ -103,7 +103,7 @@ const TimelineTab = ({
             {modificationLogs.map((item, index) => {
               const { date, time } = formatDateTime(item.create_date);
               const { borderColor, statusBg, statusText, lineColor } =
-                getIconAndColors("info");
+                getIconAndColors();
 
               return (
                 <div

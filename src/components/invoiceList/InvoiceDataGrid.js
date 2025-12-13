@@ -372,6 +372,7 @@ const InvoiceDataGrid = ({
                     selectedRowData["SR_NO"] ||
                     selectedRowData["PO NO"] ||
                     selectedRowData["SRVNO"] ||
+                    selectedRowData["DEMNO"] ||
                     "N/A"}
                 </div>
                 <div

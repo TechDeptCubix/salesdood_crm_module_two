@@ -105,6 +105,9 @@ import DistributionDashboard from "./components/distributionDashboard/Distributi
 import ProductionDashboard from "./components/productionDashboard/ProductionDashboard.js";
 import SampleIssue from "./components/sampleIssue/SampleIssue.js";
 import SalespersonCreation from "./components/SalespersonCreationDirectory/SalespersonCreation.js";
+import SampleIssueList from "./components/sampleIssue/SampleIssueList.js";
+import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
+import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -161,7 +164,7 @@ function AppContent() {
                     path="workOrderListViewFull"
                     element={<WorkOrderApprovalListViewFull />}
                   />
-                  <Route path="quotationPage" elemen  t={<QuotationPage />} />
+                  <Route path="quotationPage" elemen t={<QuotationPage />} />
                   <Route path="stockList" element={<StockList />} />
                   <Route path="quoteLead" element={<QuotationComponent />} />
                   <Route
@@ -221,7 +224,15 @@ function AppContent() {
                     path="/purchase_order_list"
                     element={<PurchaseOrderList />}
                   />
-                  {/* Distribution Dashboard */}
+                  <Route
+                    path="/sample_issue_list"
+                    element={<SampleIssueList />}
+                  />
+                  <Route
+                    path="/sample_return_list"
+                    element={<SampleReturnList />}
+                  />{" "}
+                  <Route path="/sample_return" element={<SampleReturn />} />
                   <Route
                     path="/distribution_dashboard"
                     element={<DistributionDashboard />}
@@ -319,7 +330,10 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-                  <Route path="salespersonCreation" element={<SalespersonCreation />} />
+                  <Route
+                    path="salespersonCreation"
+                    element={<SalespersonCreation />}
+                  />
                 </Route>
               </Route>
 

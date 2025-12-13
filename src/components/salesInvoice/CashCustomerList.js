@@ -1,11 +1,12 @@
-import { Search, Edit, Trash2 } from "lucide-react";
+import { Search, Edit, Trash2, Clock, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 import EditCashCustomerList from "./EditCashCustomerList";
 import { countries } from "./data";
 import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
+import AccountTimelineDrawer from "./CashAccountTimeline";
 
-// Added 'type' prop here. Default is 'customer', pass 'supplier' to switch modes.
+// Main Component
 const CashCustomerList = ({
   handleCustomerSelect,
   customer = {},
@@ -15,8 +16,9 @@ const CashCustomerList = ({
   const [customers, setCustomers] = useState([]);
   const [activeTab, setActiveTab] = useState("list");
   const [editingCustomer, setEditingCustomer] = useState(null);
+  const [isTimelineOpen, setIsTimelineOpen] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState(null);
 
-  // Determine mode
   const isSupplier = type === "supplier";
   const entityLabel = isSupplier ? "Supplier" : "Customer";
 
@@ -59,9 +61,7 @@ const CashCustomerList = ({
   const { request, loading } = useApi();
 
   const fetchCustomerList = async (freetext = "-") => {
-    // CHANGE: Dynamically select the endpoint based on type
     const listEndpoint = isSupplier ? "WALKINLISTSUPP" : "WALKINLIST";
-
     const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/${listEndpoint}/${DEPARTMENT_NO}/ALL/-/${freetext}`;
 
     try {
@@ -78,13 +78,49 @@ const CashCustomerList = ({
     }
   };
 
+  const handleStatusUpdate = async (item) => {
+    try {
+      const payload = [
+        {
+          cmpcode: COMPANY_CODE,
+          doc_no: item.AutoId.toString(),
+          status: "REQUESTED",
+          evaluationcomments: "Requesting For Credit Creation",
+          userid: CURRENT_USER?.user,
+          deptno: DEPARTMENT_NO,
+          doctype: "CUSTCREATIONREQ",
+        },
+      ];
+
+      const url = `${BASE_URL}/api/CRMDocStatusUpdate`;
+
+      await request({
+        url,
+        method: "POST",
+        data: payload,
+        config: { headers: { "Content-Type": "application/json" } },
+      });
+
+      alert("Request submitted.");
+      fetchCustomerList(searchTerm.trim() === "" ? "-" : searchTerm.trim());
+    } catch (error) {
+      console.error("Error updating status:", error);
+      alert("Failed to update status.");
+    }
+  };
+
+  const handleShowTimeline = (e, item) => {
+    e.stopPropagation();
+    setSelectedAccountId(item.AutoId);
+    setIsTimelineOpen(true);
+  };
+
   const { selectedIndex, rowRefs } = useKeyboardNavigation({
     list: customers,
     onEnter: handleCustomerSelect,
     isActive: activeTab === "list" && !loading,
   });
 
-  // Debounce search
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       const freetext = searchTerm.trim() === "" ? "-" : searchTerm.trim();
@@ -92,8 +128,7 @@ const CashCustomerList = ({
     }, 300);
 
     return () => clearTimeout(delayDebounce);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, type]); // Added type dependency so it refreshes if prop changes
+  }, [searchTerm, type]);
 
   const parsePhoneNumber = (fullNumber) => {
     if (!fullNumber) return { code: "+971", number: "" };
@@ -118,8 +153,6 @@ const CashCustomerList = ({
   const handleEdit = async (customer) => {
     try {
       const autoid = customer?.AutoId;
-      // Note: Assuming Single_BillInfoWalkin works for suppliers too.
-      // If not, you may need to change this URL dynamically as well.
       const url = `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfoWalkin/-/${autoid}`;
       const response = await request({
         url,
@@ -265,7 +298,6 @@ const CashCustomerList = ({
         RetnStat: "-",
         UserTrn: "-",
         UseForDel: "-",
-        // CHANGE: "s" for supplier, "c" for customer
         custtype: isSupplier ? "s" : "c",
         autoid: editingCustomer?.AutoId,
         patron: "-",
@@ -337,6 +369,15 @@ const CashCustomerList = ({
 
   return (
     <div className="bg-gray-50">
+      {/* Timeline Drawer */}
+      <AccountTimelineDrawer
+        isOpen={isTimelineOpen}
+        onClose={() => setIsTimelineOpen(false)}
+        accountId={selectedAccountId}
+        entityLabel={entityLabel}
+        DEPARTMENT={DEPARTMENT_NO}
+      />
+
       {/* Tab Navigation */}
       <div className="bg-white border-b border-gray-200">
         <nav className="flex lg:flex-row flex-col items-center justify-between px-6">
@@ -386,23 +427,26 @@ const CashCustomerList = ({
         <div className="lg:p-6 p-2">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full table-fixed">
                 <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
                   <tr>
-                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="w-1/12 px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                       AutoId
                     </th>
-                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="w-3/12 px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                       Description
                     </th>
-                    <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="w-2/12 px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                       Phone
                     </th>
-                    <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <th className="w-2/12 px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
                       Balance
                     </th>
-                    <th className="px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                    <th className="w-2/12 px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase">
                       Actions
+                    </th>
+                    <th className="w-2/12 px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                      Status
                     </th>
                   </tr>
                 </thead>
@@ -410,11 +454,11 @@ const CashCustomerList = ({
             </div>
 
             <div className="max-h-96 overflow-y-auto scrollbar-thin">
-              <table className="w-full">
+              <table className="w-full table-fixed">
                 <tbody className="divide-y divide-gray-200">
                   {loading ? (
                     <tr>
-                      <td colSpan="5" className="py-12 text-center">
+                      <td colSpan="6" className="py-12 text-center">
                         <div className="flex flex-col items-center justify-center">
                           <svg
                             className="animate-spin h-8 w-8 text-blue-500 mb-3"
@@ -444,7 +488,7 @@ const CashCustomerList = ({
                     </tr>
                   ) : customers?.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="py-12 text-center">
+                      <td colSpan="6" className="py-12 text-center">
                         <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
                         <p className="text-lg font-medium text-gray-900 mb-1">
                           No cash {entityLabel.toLowerCase()}s found
@@ -464,17 +508,17 @@ const CashCustomerList = ({
                           index === selectedIndex ? "bg-gray-100" : ""
                         }`}
                       >
-                        <td className="px-5 py-3 text-sm  font-medium text-gray-900 cursor-pointer">
+                        <td className="w-1/12 px-5 py-3 text-sm font-medium text-gray-900 cursor-pointer">
                           {item.AutoId}
                         </td>
-                        <td className="px-5 py-3 text-sm text-center text-gray-700 cursor-pointer">
+                        <td className="w-3/12 px-5 py-3 text-sm text-left text-gray-700 cursor-pointer">
                           {item.DESCRIPTION}
                         </td>
-                        <td className="px-5 py-3 text-sm text-left text-gray-700  cursor-pointer">
+                        <td className="w-2/12 px-5 py-3 text-sm text-left text-gray-700 cursor-pointer">
                           {item.Contact_No}
                         </td>
                         <td
-                          className={`px-5 py-3 text-sm text-right font-medium cursor-pointer ${
+                          className={`w-2/12 px-5 py-3 text-sm text-right font-medium cursor-pointer ${
                             item.BALANCE > 0
                               ? "text-green-600"
                               : item.BALANCE < 0
@@ -484,29 +528,51 @@ const CashCustomerList = ({
                         >
                           {formatBalance(item.BALANCE)}
                         </td>
-                        <td className="px-5 py-3 text-center">
+                        <td className="w-2/12 px-5 py-3 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleEdit(item);
                               }}
-                              className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
+                              className="px-2 py-2 text-xs flex items-center gap-1 font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                               title={`Edit ${entityLabel}`}
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-3 h-3" /> Edit
                             </button>
-                            {/* <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(item);
-                              }}
-                              className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-                              title={`Delete ${entityLabel}`}
+                            <button
+                              onClick={(e) => handleShowTimeline(e, item)}
+                              className="px-2 py-2 text-xs flex items-center gap-1 font-medium bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                              title="View Timeline"
                             >
-                              <Trash2 className="w-4 h-4" />
-                            </button> */}
+                              <Clock className="w-3 h-3" /> Timeline
+                            </button>
                           </div>
+                        </td>
+                        <td className="w-2/12 px-5 py-3 text-center">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStatusUpdate(item);
+                            }}
+                            disabled={
+                              item.Status === "ACCEPTED" ||
+                              item.Status === "REQUESTED"
+                            }
+                            className={`px-3 py-1 text-xs rounded-lg font-medium transition 
+                        ${
+                          item.Status === "-"
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : item.Status === "REJECTED"
+                            ? "bg-red-600 text-white hover:bg-red-700"
+                            : "bg-gray-300 text-gray-600 cursor-not-allowed"
+                        }`}
+                          >
+                            {item.Status === "-" && "Request to Credit"}
+                            {item.Status === "REQUESTED" && "Requested"}
+                            {item.Status === "ACCEPTED" && "ACCEPTED"}
+                            {item.Status === "REJECTED" && "Request Again"}
+                          </button>
                         </td>
                       </tr>
                     ))

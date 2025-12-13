@@ -15,7 +15,7 @@ const WorkOrderGeneral = ({ WorkOrderData, setWorkOrderData }) => {
           <div className="flex items-center gap-2">
             <span className="text-xs text-gray-500">WO No:</span>
             <span className="text-red-600 font-bold text-base leading-tight">
-              {WorkOrderData?.documentNo || "123465"}
+              {WorkOrderData?.documentNo || "-"}
             </span>
           </div>
           <TextField

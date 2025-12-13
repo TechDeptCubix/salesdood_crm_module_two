@@ -256,11 +256,16 @@ const generateTableRows = (data, config, includeCode) => {
       row.push(unitCost.toFixed(2));
       row.push(amount.toFixed(2));
 
-      if (config.showVAT) {
+      // UPDATED: Only add VAT columns if showVAT is true AND deliv_site is "VAT Applied"
+      if (config.showVAT && item.deliv_site === "VAT Applied") {
         const vatAmount = amount * 0.05; // 5% VAT
         const totalAmount = amount + vatAmount;
         row.push(vatAmount.toFixed(2));
         row.push(totalAmount.toFixed(2));
+      } else if (config.showVAT) {
+        // If showVAT but deliv_site is not "VAT Applied", push empty/zero values
+        row.push("0.00");
+        row.push(amount.toFixed(2)); // Total without VAT
       }
     }
 
@@ -396,7 +401,6 @@ const PurchaseOrderTemplate = (
   // Map: consignee for attention line
   doc.text(`Attention : ${firstItem.consignee}`, margin, yPosition);
   yPosition += 5;
-
 
   // Table Section
   const leftMargin = 15;
@@ -565,7 +569,6 @@ const PurchaseOrderTemplate = (
   // Footer - Signatures
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  // Map: tranship for prepared by
   doc.text(firstItem.tranship || "ADMIN", 15, currentY);
   doc.text("PREPARED BY", pageWidth / 2, currentY, { align: "center" });
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, { align: "right" });

@@ -31,6 +31,8 @@ const ModificationCommentModal = ({
       ? "PINV"
       : documentType === "PURCHASEORDER"
       ? "PORD"
+      : documentType === "WORKORDER"
+      ? "WO"
       : "DELIVERYORDER";
   };
 

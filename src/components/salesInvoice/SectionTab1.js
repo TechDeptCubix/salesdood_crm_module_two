@@ -253,12 +253,15 @@ const SectionTab1 = ({
   };
 
   useEffect(() => {
-    // Set VAT status to "VAT Applied" whenever payment type changes
+    // Set default VAT status based on company code
+    const defaultVatStatus =
+      COMPANY_CODE === "SHENGEE" ? "0% VAT" : "VAT Applied";
+
     setInvoiceData((prev) => ({
       ...prev,
-      vatStatus: "VAT Applied",
+      vatStatus: defaultVatStatus,
     }));
-  }, [invoiceData.paymentType]);
+  }, [invoiceData.paymentType, COMPANY_CODE]);
 
   const handleAddCustomer = () => {
     setLastSearchQuery(searchQuery);
@@ -594,7 +597,10 @@ const SectionTab1 = ({
                 fullWidth
                 variant="filled"
                 label="VAT Status"
-                value={invoiceData.vatStatus || "VAT Applied"}
+                value={
+                  invoiceData.vatStatus ||
+                  (COMPANY_CODE === "SHENGEE" ? "0% VAT" : "VAT Applied")
+                }
                 onChange={(e) =>
                   setInvoiceData({ ...invoiceData, vatStatus: e.target.value })
                 }
