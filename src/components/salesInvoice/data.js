@@ -95,6 +95,7 @@ export const purchaseData = [
     remarks: "",
     dcp: "",
     isIncluded: true,
+    soUid: "",
   },
 ];
 export const workOrderData = [
@@ -117,6 +118,7 @@ export const workOrderData = [
     vatPercent: 5,
     vatAmount: 0,
     total: 0,
+    soUid: "",
   },
 ];
 

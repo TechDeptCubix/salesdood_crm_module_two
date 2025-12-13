@@ -66,6 +66,8 @@ const DocumentHeader = ({
     QUOTATION: "from-purple-500 via-violet-600 to-fuchsia-700",
     SALES_RETURN: "from-red-500 via-orange-600 to-orange-600",
     PURCHASE_ORDER: "from-lime-500 via-emerald-600 to-green-700",
+    SAMPLE_ISSUE: "from-sky-500 via-blue-600 to-indigo-700",
+    SAMPLAE_RETURN: " from-pink-500 via-rose-600 to-red-600",
   };
 
   const gradientClass =
@@ -105,6 +107,8 @@ const DocumentHeader = ({
           ? "PINV"
           : documentType === "PURCHASE_ORDER"
           ? "PORD"
+          : documentType === "SAMPLE_ISSUE"
+          ? "PORD"
           : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
@@ -116,6 +120,8 @@ const DocumentHeader = ({
           : documentType === "PURCHASE_INVOICE"
           ? "SRVNO"
           : documentType === "PURCHASE_ORDER"
+          ? "PO NO"
+          : documentType === "SAMPLE_ISSUE"
           ? "PO NO"
           : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;

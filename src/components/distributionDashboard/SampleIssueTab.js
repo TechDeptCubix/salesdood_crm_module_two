@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { RefreshCw, CheckCircle, XCircle } from "lucide-react";
+import QuotationDrawer from "./QuotationDrawer";
 
 // Helper function to format the date from the API response
 const formatDate = (isoDateString) => {
   if (!isoDateString) return "";
   try {
     const date = new Date(isoDateString);
-    // Format to DD/MM/YYYY
     return date.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "2-digit",
@@ -18,21 +18,18 @@ const formatDate = (isoDateString) => {
   }
 };
 
-const SampleIssueTab = ({
-  BASE_URL,
-  COMPANYCODE,
-  DEPARTMENT,
-}) => {
+const SampleIssueTab = ({ BASE_URL, COMPANYCODE, DEPARTMENT }) => {
   const [approvedRequests, setApprovedRequests] = useState([]);
-  const [selectedRequests, setSelectedRequests] = useState([]);
+  const [selectedRequest, setSelectedRequest] = useState(null); // Single select
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [quotationDrawerOpen, setQuotationDrawerOpen] = useState(false);
 
-  // Function to fetch data from the API
+  // Fetch data from the API
   const fetchApprovedRequests = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    const apiEndpoint = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANYCODE}/SAMPLEISSUELIST/-/-/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
+    const apiEndpoint = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANYCODE}/SAMPLEISSUEMASTER/-/-/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await fetch(apiEndpoint);
@@ -41,51 +38,45 @@ const SampleIssueTab = ({
       }
       const data = await response.json();
 
-      // Map the API response fields to the structure used in the component
-      const formattedData = data.map((item) => ({
-        proposalNo: item.Proposal_No
-          ? String(Math.floor(item.Proposal_No))
-          : "",
-        date: formatDate(item.Date),
-        code: item.Code ? item.Code.trim() : "",
-        description: item.Description ? item.Description.trim() : "",
-        sampleQty: Math.floor(item.Sample_Qty ?? 0),
-        customer: item.Customer ? item.Customer.trim() : "",
-        salespersonId: item.SalesPersonID || "",
-        salesperson: item.Salesperson || "",
-        salespersonAcc: item.Salesperson_Acc || "",
-        quotSlNo: item.quot_slNo ? String(Math.floor(item.quot_slNo)) : "",
-      }));
-
-      setApprovedRequests(formattedData);
+      setApprovedRequests(data);
     } catch (e) {
       console.error("Could not fetch approved requests:", e);
       setError("Failed to load data. Please try again.");
     } finally {
       setIsLoading(false);
     }
-  }, []); // Dependencies are empty since constants are assumed to be stable
+  }, []);
 
-  // Fetch data on component mount
   useEffect(() => {
     fetchApprovedRequests();
   }, [fetchApprovedRequests]);
 
-  const toggleSelection = (proposalNo) => {
-    setSelectedRequests((prev) =>
-      prev.includes(proposalNo)
-        ? prev.filter((id) => id !== proposalNo)
-        : [...prev, proposalNo]
-    );
+  // Single select - clicking a row selects/deselects it
+  const handleRowClick = (proposalNo) => {
+    setSelectedRequest(selectedRequest === proposalNo ? null : proposalNo);
+    // if (selectedRequest) {
+    setQuotationDrawerOpen(true);
+    // }
   };
 
   const handleRefresh = () => {
-    setSelectedRequests([]); // Clear selections on refresh
+    setSelectedRequest(null); // Clear selection
     fetchApprovedRequests();
   };
 
+  // Open quotation drawer
+  const handleOpenQuotations = () => {
+    if (selectedRequest) {
+      setQuotationDrawerOpen(true);
+    }
+  };
+
+  const getSelectedRequestData = () => {
+    return approvedRequests.find((req) => req.Proposal_No === selectedRequest);
+  };
+
   return (
-    <div className=" rounded-xl overflow-hidden flex flex-col p-3 ">
+    <div className="rounded-xl overflow-hidden flex flex-col p-3">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold text-slate-800">
@@ -112,21 +103,21 @@ const SampleIssueTab = ({
 
         <div className="flex items-center gap-3">
           <button
-            disabled={selectedRequests.length === 0}
+            onClick={handleOpenQuotations}
+            disabled={!selectedRequest}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedRequests.length > 0
+              selectedRequest
                 ? "bg-cyan-600 hover:bg-cyan-700 text-white shadow-sm"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >
             <CheckCircle className="w-4 h-4" />
-            Sample Issue
+            View Items
           </button>
         </div>
       </div>
 
-      {/* --- */}
-
+      {/* Table */}
       <div className="flex-1 overflow-x-auto overflow-y-auto border border-gray-200 rounded-lg mt-4 bg-white">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
@@ -142,124 +133,84 @@ const SampleIssueTab = ({
           </div>
         ) : (
           <div className="min-w-max">
-            <div className="grid grid-cols-[60px_100px_100px_120px_0.5fr_80px_200px_100px_100px_120px_100px] gap-3 px-4 py-3 bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
-                Select
-              </div>
+            {/* Table Header */}
+            <div className="grid grid-cols-[120px_120px_0.6fr_150px_150px_150px_150px] gap-3 px-4 py-3 bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
               <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
                 Proposal No
               </div>
+
               <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
                 Date
               </div>
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
-                Code
-              </div>
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
-                Description
-              </div>
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider text-center">
-                Sample Qty
-              </div>
+
               <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
                 Customer
               </div>
+
+              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
+                Customer Acc
+              </div>
+
               <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
                 Salesperson ID
               </div>
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
-                Salesperson
-              </div>
+
               <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
                 Salesperson Acc
               </div>
-              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider">
-                Quot SlNo
+
+              <div className="text-[12px] font-semibold text-slate-600 uppercase tracking-wider text-center">
+                Total Sample Qty
               </div>
             </div>
 
             {/* Table Body */}
-            <div className="divide-y divide-gray-100">
-              {approvedRequests.length > 0 ? (
+            <div>
+              {approvedRequests?.length > 0 ? (
                 approvedRequests.map((row, index) => (
                   <div
-                    key={`${row.proposalNo}-${index}`}
-                    className={`grid grid-cols-[60px_100px_100px_120px_0.5fr_80px_200px_100px_100px_120px_100px] gap-3 px-4 py-3 items-center hover:bg-slate-50/50 transition-colors border-l-2 ${
-                      selectedRequests.includes(row.proposalNo)
-                        ? "bg-blue-50 border-l-blue-500"
-                        : "border-l-transparent"
+                    key={`${row.Proposal_No}-${index}`}
+                    onClick={() => handleRowClick(row.Proposal_No)}
+                    className={`grid grid-cols-[120px_120px_0.6fr_150px_150px_150px_150px] gap-3 px-4 py-3 items-center hover:bg-slate-50/50 transition-all cursor-pointer border-l-2 ${
+                      selectedRequest === row.Proposal_No
+                        ? "bg-cyan-50 border-l-cyan-500 shadow-sm"
+                        : "border-l-transparent hover:border-l-cyan-300"
                     }`}
                   >
-                    {/* Select Checkbox */}
-                    <div className="flex justify-center">
-                      <button
-                        onClick={() => toggleSelection(row.proposalNo)}
-                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                          selectedRequests.includes(row.proposalNo)
-                            ? "bg-red-500 border-red-500"
-                            : "bg-white border-gray-300 hover:border-red-400"
-                        }`}
-                      >
-                        {selectedRequests.includes(row.proposalNo) && (
-                          <XCircle className="w-4 h-4 text-white" />
-                        )}
-                      </button>
-                    </div>
-
                     {/* Proposal No */}
                     <div className="text-sm font-bold text-slate-700">
-                      {row.proposalNo}
+                      {row.Proposal_No}
                     </div>
 
                     {/* Date */}
                     <div className="text-sm text-slate-500 whitespace-nowrap">
-                      {row.date}
-                    </div>
-
-                    {/* Code */}
-                    <div className="text-sm text-slate-600 font-medium">
-                      {row.code}
-                    </div>
-
-                    {/* Description */}
-                    <div
-                      className="text-sm text-slate-700 whitespace-normal break-words"
-                      title={row.description}
-                    >
-                      {row.description}
-                    </div>
-
-                    {/* Sample Qty */}
-                    <div className="text-sm text-slate-800 font-semibold text-center">
-                      {row.sampleQty}
+                      {row.Date ? formatDate(row.Date) : ""}
                     </div>
 
                     {/* Customer */}
                     <div
                       className="text-sm text-slate-700 font-medium truncate"
-                      title={row.customer}
+                      title={row.Customer}
                     >
-                      {row.customer}
+                      {row.Customer}
                     </div>
+
+                    {/* Customer Account */}
+                    <div className="text-sm text-slate-600">{row.Cust_acc}</div>
 
                     {/* Salesperson ID */}
-                    <div className="text-sm text-slate-600 ">
-                      {row.salespersonId}
+                    <div className="text-sm text-slate-600">
+                      {row.Salesperson}
                     </div>
 
-                    {/* Salesperson */}
-                    <div className="text-sm text-slate-600 ">
-                      {row.salesperson}
+                    {/* Salesperson Name */}
+                    <div className="text-sm text-slate-600">
+                      {row.Salesperson_Acc}
                     </div>
 
-                    {/* Salesperson Acc */}
-                    <div className="text-sm text-slate-600 ">
-                      {row.salespersonAcc}
-                    </div>
-
-                    {/* Quot SlNo */}
-                    <div className="text-sm text-slate-600 ">
-                      {row.quotSlNo}
+                    {/* Total Sample Qty */}
+                    <div className="text-sm text-slate-800 font-semibold text-center">
+                      {row.Total_Sample_Qty}
                     </div>
                   </div>
                 ))
@@ -274,6 +225,17 @@ const SampleIssueTab = ({
           </div>
         )}
       </div>
+
+      {/* Quotation Drawer */}
+      <QuotationDrawer
+        drawerOpen={quotationDrawerOpen}
+        handleCloseDrawer={() => setQuotationDrawerOpen(false)}
+        proposalNumber={selectedRequest}
+        BASE_URL={BASE_URL}
+        COMPANY_CODE={COMPANYCODE}
+        DEPARTMENT={DEPARTMENT}
+        sampleIssueData={getSelectedRequestData()}
+      />
     </div>
   );
 };

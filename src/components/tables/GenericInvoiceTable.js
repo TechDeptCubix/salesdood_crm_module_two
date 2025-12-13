@@ -1333,7 +1333,12 @@ const GenericInvoiceTable = ({
   const renderVatToggle = useCallback(
     (params, field) => {
       const rowId = params.row.id;
-      const isChecked = params.value !== false; // Default to true
+      const isChecked = params.value !== false;
+
+      // Check if VAT is applied at document level
+      const isVatApplied = documentData?.vatStatus === "VAT Applied";
+
+      const effectiveVatStatus = isVatApplied ? isChecked : false;
 
       return (
         <div
@@ -1344,7 +1349,10 @@ const GenericInvoiceTable = ({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              updateItem(params.row.id, field, !isChecked);
+              // Only allow toggle if VAT is applied at document level
+              if (isVatApplied) {
+                updateItem(params.row.id, field, !isChecked);
+              }
             }}
             onFocus={(e) => {
               e.stopPropagation();
@@ -1376,16 +1384,22 @@ const GenericInvoiceTable = ({
                 navigateToNextCell(rowId, field);
               }
             }}
+            disabled={!isVatApplied}
             className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-              isChecked ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-700"
+              effectiveVatStatus
+                ? "bg-blue-500 text-white"
+                : "bg-gray-300 text-gray-700"
+            } ${
+              !isVatApplied ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
             }`}
+            title={!isVatApplied ? "VAT must be applied at document level" : ""}
           >
-            {isChecked ? "5%" : "0%"}
+            {effectiveVatStatus ? "5%" : "0%"}
           </button>
         </div>
       );
     },
-    [updateItem, navigateToNextCell, navigateWithArrowKeys]
+    [updateItem, navigateToNextCell, navigateWithArrowKeys, documentData]
   );
 
   const columns = useMemo(() => {

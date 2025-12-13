@@ -68,7 +68,6 @@ const ConfigCard = ({
   };
 
   const handleOpenModal = async () => {
-    // Skip validation if documentType is SALESRETURN
     if (
       documentType !== "SALESRETURN" &&
       invoiceData.paymentType === "credit" &&
