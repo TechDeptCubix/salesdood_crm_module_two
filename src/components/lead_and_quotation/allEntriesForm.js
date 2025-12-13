@@ -15,8 +15,10 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
+  const currencyRef = useRef(null);
+
   let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-" // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
 
 
   const [f2CustomerSearch, setF2CustomerSearch] = useState(false)
@@ -375,8 +377,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       // lead: customer.Custname,
       phone: customer.phone?.trim(),
       salesperson: salesmanNameToPutInForm,
-      email:customer.email?.trim(),
-      streetAddress:customer.address1?.trim(),
+      email: customer.email?.trim(),
+      streetAddress: customer.address1?.trim(),
     });
   };
 
@@ -429,9 +431,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const handleChange = (e) => {
 
-    console.log("handleChange in entry form input value", e.target.value);
+    
 
     const { name, value, type, files } = e.target;
+
+    console.log("handleChange in entry form input value name", e.target.value, name);
+    
+    if (name === "probability" && currencyRef.current) {
+      // We use setTimeout to ensure that MUI's Select internal state 
+      // (menu closing) is finished before attempting to move focus.
+      setTimeout(() => {
+        currencyRef.current.focus();
+      }, 0); 
+    }
 
     if (name === "lead") {
       console.log("value of lead name only", value);
@@ -563,6 +575,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const handleSubmit = (e) => {
+
     console.log("e", e.target.value);
     e.preventDefault();
     console.log("isSubmittingForm:", isSubmittingForm);
@@ -968,12 +981,58 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     callSalesPersonListAPI();
   }, []);
 
+
+  const handleKeyDown = (e, currentField) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      const fieldOrder = [
+        'organization',
+        'email',
+        'phone',
+        'alternatePhone',
+        'lead',
+        'status',
+        'title',
+        'notes',
+        'leadSource',
+        'salesperson',
+        'campaignId',
+        'departmentNo',
+        'probability',
+        'currency',
+        'bookedAmount',
+        'country',
+        'territory',
+        'streetAddress',
+        'city',
+        'apartment',
+        'area',
+        'location'
+      ];
+
+      const currentIndex = fieldOrder.indexOf(currentField);
+
+      if (currentIndex !== -1 && currentIndex < fieldOrder.length - 1) {
+        const nextField = fieldOrder[currentIndex + 1];
+        const nextElement = document.querySelector(`input[name="${nextField}"], div[id="${nextField}"]`);
+        if (nextElement) {
+          nextElement.focus();
+          if (nextElement.tagName === 'DIV') {
+            nextElement.click();
+          }
+        }
+      }
+    }
+  };
+
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
-      <form className="bg-white rounded-lg px-4 pt-2 w-full  shadow">
+      <form onSubmit={(e) => e.preventDefault()} className="bg-white rounded-lg px-4 pt-2 w-full  shadow">
         <div className="flex   justify-between items-center">
           <div></div>
           <button
+            type="button"
             onClick={(e) => cancelForm(e)}
             className="text-gray-700 bg-gray-200 hover:bg-gray-300 px-4 py-2 my-2 rounded w-40 transition"
           >
@@ -1062,9 +1121,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               value={formData.organization}
               onChange={(e) => {
                 handleChange(e);
-                setShowDropdown(true); // Show dropdown when typing
+                setShowDropdown(true);
               }}
-              // placeholder="Enter lead Organization"
+              onKeyDown={(e) => handleKeyDown(e, "organization")}
               placeholder="Enter Customer Organization"
               fullWidth
               variant="standard"
@@ -1072,20 +1131,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               autoComplete="off"
               color="red-500"
               error={!formData.organization}
-              // error={
-              //   formData.organization && !nameRegex.test(formData.organization)
-              // }
-              // helperText={
-              //   formData.organization && !nameRegex.test(formData.organization)
-              //     ? "Organization Name must contain 2-50 characters long"
-              //     : ""
-              // }
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
@@ -1095,26 +1146,18 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               formData.organization?.length > 0 && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300">
                   {console.log("organizationList:", organizationList)}
-                  {organizationList
-                    // ?.filter((product) => product.Code) // Filter matching products
-                    .map((organization, index) => (
-                      <div
-                        onClick={() => {
-                          selectCustomerOrganization(organization);
-                          setShowDropdown(false);
-                        }}
-                        key={index}
-                        className="px-1 py-0.5 border bg-white hover:bg-gray-200"
-                      >
-                        <p className="font-normal">{organization.Custname}</p>
-                        {/* <p className="text-xs text-gray-500">
-                                {product.Description}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {product.Imagepath}
-                              </p> */}
-                      </div>
-                    ))}
+                  {organizationList.map((organization, index) => (
+                    <div
+                      onClick={() => {
+                        selectCustomerOrganization(organization);
+                        setShowDropdown(false);
+                      }}
+                      key={index}
+                      className="px-1 py-0.5 border bg-white hover:bg-gray-200"
+                    >
+                      <p className="font-normal">{organization.Custname}</p>
+                    </div>
+                  ))}
                 </div>
               )}
           </div>
@@ -1126,6 +1169,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               type="email"
               value={formData.email}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "email")}
               placeholder="Enter lead Email"
               fullWidth
               required
@@ -1155,24 +1199,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
+                onKeyDown={(e) => handleKeyDown(e, "phone")}
                 placeholder="Enter lead Phone Number"
                 fullWidth
                 required
                 variant="standard"
                 id="standard"
                 error={!formData.phone}
-                // error={formData.phone && !/^\d{10}$/.test(formData.phone)} // Only 10 digits allowed
-                // helperText={
-                //   formData.phone && !/^\d{10}$/.test(formData.phone)
-                //     ? "Phone number must be 10 digits"
-                //     : ""
-                // }
                 sx={{
                   "& .MuiInputLabel-root": {
                     fontFamily: "Figtree, sans-serif",
                   },
                   "& .MuiInputBase-input:focus": {
-                    boxShadow: "none !important", // Removes any shadow applied
+                    boxShadow: "none !important",
                   },
                   width: "100%",
                 }}
@@ -1204,22 +1243,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 type="number"
                 value={formData.alternatePhone}
                 onChange={handleChange}
+                onKeyDown={(e) => handleKeyDown(e, "alternatePhone")}
                 placeholder="Enter Alt Phone Number"
                 fullWidth
                 variant="standard"
                 id="standard"
-                // error={formData.alternatePhone && !/^\d{10}$/.test(formData.alternatePhone)} // Only 10 digits allowed
-                // helperText={
-                //   formData.alternatePhone && !/^\d{10}$/.test(formData.alternatePhone)
-                //     ? "Phone number must be 10 digits"
-                //     : ""
-                // }
                 sx={{
                   "& .MuiInputLabel-root": {
                     fontFamily: "Figtree, sans-serif",
                   },
                   "& .MuiInputBase-input:focus": {
-                    boxShadow: "none !important", // Removes any shadow applied
+                    boxShadow: "none !important",
                   },
                   width: "100%",
                 }}
@@ -1246,26 +1280,18 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             <TextField
               label="Contact Person"
               name="lead"
-              // value={formData.name}
               value={formData.lead}
-              // onChange={handleChange}
-
               onChange={(e) => {
                 handleChange(e);
-                setShowNameListDropdown(true); // Show dropdown when typing
+                setShowNameListDropdown(true);
               }}
+              onKeyDown={(e) => handleKeyDown(e, "lead")}
               placeholder="Enter Contact Name"
               fullWidth
               required
               variant="standard"
               id="standard"
               error={!formData.lead}
-              // error={formData.lead && !nameRegex.test(formData.lead)}
-              // helperText={
-              //   formData.lead && !nameRegex.test(formData.lead)
-              //     ? "Name must contain only letters and be 2-50 characters long"
-              //     : ""
-              // }
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
@@ -1275,33 +1301,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             />
-            {/* {organizationList &&
-              showNameListDropdown &&
-              formData.organization?.length > 0 && (
-                <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300">
-                  // {/* {console.log("organizationList:", organizationList)} 
-                  {organizationList
-                    // ?.filter((product) => product.Code) // Filter matching products
-                    .map((organization, index) => (
-                      <div
-                        onClick={() => {
-                          selectCustomerName(organization);
-                          setShowNameListDropdown(false);
-                        }}
-                        key={index}
-                        className="px-1 py-0.5 border bg-white hover:bg-gray-200"
-                      >
-                        <p className="font-normal">{organization.Custname}</p>
-                        {/* <p className="text-xs text-gray-500">
-                                {product.Description}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {product.Imagepath}
-                              </p> 
-                      </div>
-                    ))}
-                </div>
-              )} */}
           </div>
 
           <div className="mb-0">
@@ -1311,23 +1310,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="status"
               value={formData.status}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "status")}
               fullWidth
               required
               variant="standard"
-              id="standard"
+              id="status"
               error={!formData.status}
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
-              {/* <MenuItem value="" disabled>
-                Select Status
-              </MenuItem> */}
               <MenuItem value="newLead">
                 <button className="w-full bg-orange-400 text-white px-4 py-0 rounded">
                   New Lead
@@ -1366,17 +1363,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="title"
               value={formData.title}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "title")}
               placeholder="Enter lead Title"
               fullWidth
               variant="standard"
               id="standard"
-
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
@@ -1388,17 +1385,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="notes"
               value={formData.notes}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "notes")}
               placeholder="Enter lead Notes"
               fullWidth
               variant="standard"
               id="standard"
-
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
@@ -1411,15 +1408,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="leadSource"
               value={formData.leadSource}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "leadSource")}
               fullWidth
               variant="standard"
-              id="standard"
+              id="leadSource"
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1436,55 +1434,38 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
-            {/* <TextField
-              select
-              label="Coordinator"
-              name="coordinator"
-              value={formData.coordinator}
-              onChange={handleChange}
-              fullWidth
-              variant="standard"
-              id="standard"
-              sx={{
-                "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-                },
-                "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
-                },
-              }}
-            >
-              <MenuItem value="" disabled>
-                Select Coordinator
-              </MenuItem>
-
-              {coordinatorList?.map((item) => {
-                return <MenuItem value={item.EMP_ID}>{item.NAME}</MenuItem>;
-              })}
-            </TextField> */}
             <p>Coordinator</p>
-            <h4>{(accessgroupFromLocal == "COORDINATOR" || accessgroupFromLocal == "ADMIN") ? userName : "GENERAL"}</h4>
+            <h4>
+              {accessgroupFromLocal == "COORDINATOR" ||
+                accessgroupFromLocal == "ADMIN"
+                ? userName
+                : "GENERAL"}
+            </h4>
           </div>
 
           <div className="mb-0">
             <TextField
-              disabled={accessgroupFromLocal != "ADMIN" && accessgroupFromLocal != "COORDINATOR"}
+              disabled={
+                accessgroupFromLocal != "ADMIN" &&
+                accessgroupFromLocal != "COORDINATOR"
+              }
               select
               label="Sales Person"
               name="salesperson"
               value={formData.salesperson}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "salesperson")}
               fullWidth
               required
               variant="standard"
-              id="standard"
+              id="salesperson"
               error={!formData.salesperson}
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1493,19 +1474,20 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               </MenuItem>
 
               {salespersonList?.map((item) => {
-                return <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>;
+                return (
+                  <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
+                );
               })}
             </TextField>
           </div>
 
           <div className="mb-0">
-
             <TextField
               label="Project/Campaign"
               name="campaignId"
-              // value={formData.name}
               value={formData.campaignId}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "campaignId")}
               placeholder="Project or Campaign"
               fullWidth
               required
@@ -1521,7 +1503,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             />
-
           </div>
 
           <div className="mb-0">
@@ -1532,15 +1513,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="departmentNo"
               value={formData.departmentNo}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "departmentNo")}
               fullWidth
               variant="standard"
-              id="standard"
+              id="departmentNo"
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1558,30 +1540,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             </TextField>
           </div>
 
-          {/* <div className="mb-0">
-            <TextField
-              label="Lead Probability (%)"
-              name="probability"
-              type="number"
-              value={formData.probability || ""}
-              onChange={handleChange}
-              fullWidth
-              variant="standard"
-              id="leadProbability"
-              InputProps={{
-                inputProps: { min: 0, max: 100 }, // Restricts input to between 0 and 100
-              }}
-              sx={{
-                "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Apply Figtree font for the label
-                },
-                "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
-                },
-              }}
-            />
-          </div> */}
-
           <div className="mb-0">
             <FormControl fullWidth variant="standard">
               <InputLabel id="leadProbability-label">
@@ -1589,10 +1547,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               </InputLabel>
               <Select
                 labelId="leadProbability-label"
-                id="leadProbability"
+                id="probability"
                 name="probability"
                 value={formData.probability || ""}
                 onChange={handleChange}
+                onKeyDown={(e) => handleKeyDown(e, "probability")}
               >
                 {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((value) => (
                   <MenuItem key={value} value={value}>
@@ -1604,14 +1563,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-4 flex items-center space-x-4">
-            {/* Currency Selector */}
             <TextField
+            inputRef={currencyRef} 
               select
               label="Currency"
               name="currency"
-              value={formData.currency || ""} // Separate state for currency
+              value={formData.currency || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "currency")}
               variant="standard"
+              id="currency"
               sx={{
                 width: "100px",
                 "& .MuiInputLabel-root": {
@@ -1619,7 +1580,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                   fontSize: "13px",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1632,30 +1593,29 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="AUD">AUD</MenuItem>
             </TextField>
 
-            {/* Booked Amount */}
             <TextField
               label="Booked Amount"
               name="bookedAmount"
               type="number"
-              value={formData.bookedAmount || ""} // Separate state for booked amount
+              value={formData.bookedAmount || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "bookedAmount")}
               fullWidth
               variant="standard"
               InputProps={{
-                inputProps: { min: 0 }, // Prevent negative amounts
+                inputProps: { min: 0 },
               }}
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
           </div>
 
-          {/* Country Field */}
           <div className="mb-0">
             <TextField
               select
@@ -1663,6 +1623,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="country"
               value={formData.country || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "country")}
               fullWidth
               variant="standard"
               id="country"
@@ -1671,7 +1632,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1687,14 +1648,14 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             </TextField>
           </div>
 
-          {/* Territory Field */}
           <div className="mb-0">
             <TextField
               select
-              label={territoryLabel} // Dynamically updated label
+              label={territoryLabel}
               name="territory"
               value={formData.territory}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "territory")}
               fullWidth
               variant="standard"
               id="territory"
@@ -1703,7 +1664,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             >
@@ -1718,70 +1679,69 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             </TextField>
           </div>
 
-          {/* Street Address Field */}
           <div className="mb-0">
             <TextField
               label="Street Address"
               name="streetAddress"
               value={formData.streetAddress || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "streetAddress")}
               fullWidth
               variant="standard"
-              id="streetAddress"
+              id="standard"
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
           </div>
 
-          {/* City Field */}
           <div className="mb-0">
             <TextField
               label="City"
               name="city"
               value={formData.city || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "city")}
               fullWidth
               variant="standard"
-              id="city"
+              id="standard"
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
           </div>
 
-          {/* Apartment Field */}
           <div className="mb-0">
             <TextField
               label="Apartment (Optional)"
               name="apartment"
               value={formData.apartment || ""}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "apartment")}
               fullWidth
               variant="standard"
-              id="apartment"
+              id="standard"
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
           </div>
 
-          {/* Area Name */}
           <div className="mb-0">
             <TextField
               label="Area Name"
@@ -1789,16 +1749,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               type="text"
               value={formData.area}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "area")}
               placeholder="Enter lead Area name"
               fullWidth
               variant="standard"
               id="standard"
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
@@ -1811,22 +1772,22 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               type="text"
               value={formData.location}
               onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "location")}
               placeholder="Enter lead Location"
               fullWidth
               variant="standard"
               id="standard"
               sx={{
                 "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                  fontFamily: "Figtree, sans-serif",
                 },
                 "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important", // Removes any shadow applied
+                  boxShadow: "none !important",
                 },
               }}
             />
           </div>
 
-          {/* Priority Selection */}
           <div className=" flex gap-4 items-center justify-left mt-4 ">
             <label className="block font-normal text-base text-black text-opacity-60">
               Priority
@@ -1837,8 +1798,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                   key={`${level}-${index}`}
                   type="button"
                   className={`text-2xl transition-all duration-300 ease-in-out ${formData.priority >= level
-                    ? "text-yellow-500 transform scale-110"
-                    : "text-gray-400 transform scale-100"
+                      ? "text-yellow-500 transform scale-110"
+                      : "text-gray-400 transform scale-100"
                     } hover:scale-125 hover:text-yellow-500`}
                   onClick={() => handlePriorityClick(level)}
                 >
@@ -1885,7 +1846,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
         <div className="flex justify-center pt-3 pb-0  gap-4 ">
           <button
-            type="submit"
+            type="button"
             className={`text-white px-4 py-2 my-2 rounded w-40 ${formData.organization &&
               formData.lead &&
               formData.email && emailRegex.test(formData.email) &&

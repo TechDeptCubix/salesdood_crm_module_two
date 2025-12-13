@@ -358,6 +358,8 @@ const QuotationPDF_2_cubix = ({
 }) => {
 
 
+    console.log('selectedLead in pdf_2: productsInQuotationFromAPI >>', selectedLead, productsInQuotationFromAPI)
+    
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
 
     const [isVatpresent, setIsVatpresent] = useState(null)
@@ -432,16 +434,13 @@ const QuotationPDF_2_cubix = ({
 
     }, [productsInQuotationFromAPI])
 
-    console.log('selectedLead in pdf_2: productsInQuotationFromAPI >>', selectedLead, productsInQuotationFromAPI)
+   
 
     // {
     //  return console.log('selectedLead in pdf:',selectedLead)
     //  return console.log('leadProducts in pdf:',leadProducts)
 
-    const consoleImage = (index, item) => {
-        console.log("is base 64>+++", index, item.itemImageBase64, item.itemImageBase64.includes("data:image/"));
-
-    }
+    
     return (
         <Document>
             <Page size="A4" style={styles.page}>

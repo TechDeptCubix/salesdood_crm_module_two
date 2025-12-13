@@ -10,11 +10,22 @@ import BreadcrumbNav from "./BreadCrumbNav";
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
 
+import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
+
+import { motion } from 'motion/react';
+import ic_no_logo from "../../img/ic_no_module_image.png"
+
+
 const ProtectedRouteLogin = () => {
 
+  const prevRoute = sessionStorage.getItem("previousRoute");
   const [isModulePanelExpanded, setIsModulePanelExpanded] = useState(false)
 
   const navigate = useNavigate();
+
+
+
+  const menu_list = getAllMenuModulePathAndLogo();
 
   const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] = useState(null)
   const { data: datagetAllMenuOfThisRole, loading: loadinggetAllMenuOfThisRole, error: errorgetAllMenuOfThisRole, get: getAllMenuOfThisRole } = useApi()
@@ -56,7 +67,7 @@ const ProtectedRouteLogin = () => {
 
     setCurrentPathName(location.pathname);
 
-    
+
 
   }, [location]);
 
@@ -159,34 +170,153 @@ const ProtectedRouteLogin = () => {
   }, [datagetAllMenuOfThisRole])
 
 
-  return token ? (
-    <div style={{ display: "flex", flexDirection: "column", height:"100vh" }}>
+  const [currentSubmodules, setCurrentSubmodules] = useState([]);
+  useEffect(() => {
+    if (groupedModuleSubmoduleMain && currentSelectedMouleObject?.MODULEID) {
+      const matchedModule = groupedModuleSubmoduleMain.find(
+        (item) => item.MODULEID === currentSelectedMouleObject.MODULEID
+      );
+      setCurrentSubmodules(matchedModule?.SUBMODULES || []);
+    }
+  }, [groupedModuleSubmoduleMain, currentSelectedMouleObject]);
 
-      <div style={{position:"sticky", top:"0px", zIndex:1}}>
+
+  return token ? (
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+
+      <div style={{ position: "sticky", top: "0px", zIndex: 1 }}>
         <Header />
       </div>
 
-      
-        <div style={{ flexGrow: 1 , overflowY:"scroll", width:"100vw"}} className="flex w-full ">
 
-          <div  style={{ minWidth: "7%",flexShrink:1, overflowY:"scroll", paddingTop:"10px", paddingBottom:"10px", backgroundColor:"#ffffff"}}>
-            <Sidebar setIsModulePanelExpanded={setIsModulePanelExpanded} isModulePanelExpanded={isModulePanelExpanded} setCurrentHoveredLink={setCurrentHoveredLink} setCurrentHoveredLinkPositon={setCurrentHoveredLinkPositon} setCurrentSelectedMouleObject={setCurrentSelectedMouleObject} currentSelectedMouleObject={currentSelectedMouleObject} groupedModuleSubmoduleMain={groupedModuleSubmoduleMain} />
-          </div>
+      <div style={{ flexGrow: 1, overflowY: "scroll", width: "100vw" }} className="flex w-full ">
 
-          {/* flexShrink means allow shrinking also like filling up extra space */}
-
-          <div style={{ flex:1,overflowY:"scroll" }} >
-            <BreadcrumbNav pathArray={pathArray} currentPathName={currentPathName} />
-            <Outlet context={{ currentSelectedMouleObject, groupedModuleSubmoduleMain , loadinggetAllMenuOfThisRole}} />
-          </div>
-
-
-
-
-
-
+        <div style={{ minWidth: "7%", flexShrink: 1, overflowY: "scroll", paddingTop: "10px", paddingBottom: "10px", backgroundColor: "#ffffff" }}>
+          <Sidebar setIsModulePanelExpanded={setIsModulePanelExpanded} isModulePanelExpanded={isModulePanelExpanded} setCurrentHoveredLink={setCurrentHoveredLink} setCurrentHoveredLinkPositon={setCurrentHoveredLinkPositon} setCurrentSelectedMouleObject={setCurrentSelectedMouleObject} currentSelectedMouleObject={currentSelectedMouleObject} groupedModuleSubmoduleMain={groupedModuleSubmoduleMain} />
         </div>
-      
+
+        {/* flexShrink means allow shrinking also like filling up extra space */}
+
+        <div style={{ flex: 1, overflowY: "scroll" }} >
+          <BreadcrumbNav pathArray={pathArray} currentPathName={currentPathName} />
+
+          <div className="flex" style={{ overflowX: "scroll" }}>
+            {location.pathname != "/home" && groupedModuleSubmoduleMain?.filter((itemFilly) => itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID)[0]?.SUBMODULES?.map((submodule, index) => (
+
+
+              <div className="flex">
+
+                {currentSubmodules?.map((submoduleItem, subIndex) => (
+
+                  submoduleItem.SUBMODULEID == submodule.SUBMODULEID &&
+                  submoduleItem.MENUS.map((itemMenu) => {
+
+                    return (
+                      <div
+                        key={itemMenu.MENUID}
+                        onClick={() => {
+                          const matchedMenu = menu_list.find(
+                            (itemURLFilly) =>
+                              itemURLFilly.menu_id.trim()?.toUpperCase() ===
+                              itemMenu.MENUID?.trim()?.toUpperCase()
+                          );
+
+                          matchedMenu
+                            ? navigate(matchedMenu.url_path)
+                            : alert("No menu found");
+                        }}
+                        className={(menu_list.filter(
+                          (itemURLFilly) => itemURLFilly.url_path.trim()?.toUpperCase() === prevRoute.trim()?.toUpperCase()
+
+                        )[0]?.menu_id == itemMenu.MENUID) ? "p-2 flex items-center justify-between bg-gray-300 hover:cursor-pointer group"
+                          : "p-2 flex items-center justify-between hover:bg-gray-300 hover:cursor-pointer transition-colors duration-200 group"}
+                      >
+
+
+                        <span style={{ display: "flex", alignItems: "center" }}>
+                          {menu_list.filter((itemFilly) => itemFilly.menu_id?.trim()?.toUpperCase() == itemMenu.MENUID?.trim()?.toUpperCase())?.length == 1 ?
+                            <img style={{ width: "20px", height: "20px" }} src={menu_list.filter((itemFilly) => itemFilly.menu_id?.trim()?.toUpperCase() == itemMenu.MENUID?.trim()?.toUpperCase())[0].image} /> :
+                            <img style={{ width: "20px", height: "20px" }} src={ic_no_logo} />
+                          }
+                          <span style={{ whiteSpace: "nowrap" }} className="text-sm text-muted-foreground">
+                            {itemMenu.MENUNAME}
+                            {console.log("currentSelectedMouleObject?.MODULEID, submoduleItem , itemMenu screen", currentSelectedMouleObject?.MODULEID, submoduleItem, itemMenu)}
+                          </span>
+                        </span>
+
+
+                        {
+                          (menu_list.filter(
+                            (itemURLFilly) => itemURLFilly.url_path.trim()?.toUpperCase() === prevRoute.trim()?.toUpperCase()
+
+                          )[0]?.menu_id == itemMenu.MENUID) ? <svg
+                            style={{ marginLeft: "18px" }}
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="
+                            w-4 h-4
+                            lucide lucide-arrow-up-right
+                          "
+                          >
+                            <line x1="7" y1="17" x2="17" y2="7" />
+                            <polyline points="7 7 17 7 17 17" />
+                          </svg>
+                            :
+
+                            <svg
+                              style={{ marginLeft: "18px" }}
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="
+                            w-4 h-4
+                            opacity-0
+                            group-hover:opacity-100
+                            transition-opacity duration-200
+                            lucide lucide-arrow-up-right
+                          "
+                            >
+                              <line x1="7" y1="17" x2="17" y2="7" />
+                              <polyline points="7 7 17 7 17 17" />
+                            </svg>
+                        }
+
+
+                      </div>
+                    )
+                  })
+
+
+                ))}
+
+              </div>
+
+
+            ))}
+
+          </div>
+
+
+
+          <Outlet context={{ currentSelectedMouleObject, groupedModuleSubmoduleMain, loadinggetAllMenuOfThisRole }} />
+        </div>
+
+
+
+
+
+
+      </div>
+
 
 
     </div>

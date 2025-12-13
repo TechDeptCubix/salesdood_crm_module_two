@@ -45,6 +45,7 @@ const SalesTab = ({
   setLpoNoState,
   projectname,
   setprojectname,
+  setSelectedCustomerObject
 }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
@@ -388,6 +389,7 @@ const SalesTab = ({
     if (mode === "quotation") {
       setTypedAccountFromChild(customer.account?.trim());
       setTypedCustomerNameFromChild(customer.Custname?.trim());
+      setSelectedCustomerObject(customer)
     }
   };
 
