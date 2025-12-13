@@ -5,7 +5,7 @@ import BasicInformation from "./tabs/BasicInformation";
 import React, { useEffect, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
 import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
-import { useLocation } from "react-router-dom";
+import { data, useLocation } from "react-router-dom";
 
 import axios from "axios";
 import { Category, Inventory } from "@mui/icons-material";
@@ -334,6 +334,35 @@ const ItemCreation = () => {
     },
   ];
 
+  useEffect(() => {
+    if (formData.code && formData.code.length > 0) {
+      fetchLocationStock();
+    }
+  }, [isEdit]);
+
+  const fetchLocationStock = async () => {
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode");
+
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMItemLocation/${companyCode}/${formData.code}`;
+
+      const response = await axios.get(url);
+      console.log("location stock response.data :", response.data);
+      const data = response.data;
+      setFormData((prev) => ({
+        ...prev,
+        locationStockEntries: data,
+      }));
+    } catch (err) {
+      console.error("Error fetching location stock:", err);
+    }
+  };
+
+  useEffect(() => {
+    console.log("formData:", formData);
+  }, [formData]);
+
   // const save = async () => {
   //   console.log("Saved From Parent ", formData);
   //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
@@ -448,6 +477,7 @@ const ItemCreation = () => {
       try {
         await saveLocationStockFromItemCreation();
       } catch (err) {
+        console.error("Error while saving location stock!", err);
         return showError("Saving Location Stock failed!");
       }
 
@@ -691,8 +721,12 @@ const ItemCreation = () => {
     const CmpCode = localStorage.getItem("companyCode");
     const parentCode = formData.code;
 
-    const payload = formData?.locationStockEntries
-      .filter((r) => r.c_code?.trim() !== "")
+    console.log(
+      "formData?.locationStockEntries:",
+      formData?.locationStockEntries
+    );
+    const payload = formData.locationStockEntries
+      ?.filter((r) => r.c_code?.trim() !== "")
       .map((r) => ({
         CMPCODE: CmpCode,
         CODE: parentCode,
@@ -710,6 +744,8 @@ const ItemCreation = () => {
       }));
 
     if (payload.length === 0) return; // skip
+
+    console.log("Payload of location Stock:", payload);
 
     await axios.post(`${apiBaseURL}/api/CRMItemLocationStockReg`, payload);
   };

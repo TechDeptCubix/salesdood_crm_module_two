@@ -6,9 +6,11 @@ import StatementTable from "./StatementTable";
 import OutstandingTable from "./OutstandingTable";
 import AgeingTable from "./AgeingTable";
 import GroupStatementTable from "./GroupStatementTable";
+import { useLocation } from "react-router-dom";
 
 const Statements = () => {
   const [fromDate, setFromDate] = useState(null);
+  const [soNumber, setSONumber] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [value, setValue] = useState(0);
   const [statementDataMain, setStatementDataMain] = useState(null);
@@ -25,6 +27,18 @@ const Statements = () => {
     console.log("IsGroup: in statement parent", isGroup);
     // console.log('setIsGroup: in statement parent',setIsGroup)
   }, [isGroup]);
+
+  const location = useLocation()
+
+
+useEffect(() => {
+  const soNo = location.state?.soNo;
+  console.log("soNo:", soNo);
+  setSONumber(soNo)
+  if(soNo){
+    // 
+  }
+}, [location.state]);
 
   function CustomTabPanel(props) {
     const { children, value, index, ...other } = props;

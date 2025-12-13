@@ -50,7 +50,7 @@ const ProtectedRouteLogin = () => {
   }
 
   useEffect(() => {
-    console.log("loc", location.pathname); // e.g., "/dashboard/settings"
+    console.log("loc", location.pathname); 
     setCurrentPathName(location.pathname);
     getRoleOfUser();
   }, []);

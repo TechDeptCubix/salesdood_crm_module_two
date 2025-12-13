@@ -270,6 +270,21 @@ const menu_list = [
     url_path: "/itemCreation",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Salesperson_Creation",
+    url_path: "/salespersonCreation",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Coordinator_Creation",
+    url_path: "/coordinatorCreation",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Finance_Approval",
+    url_path: "/financeDashboard",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

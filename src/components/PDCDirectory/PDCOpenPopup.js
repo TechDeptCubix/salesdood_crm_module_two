@@ -350,7 +350,7 @@ const recalculateRow = (row) => {
       : "-";
 
     // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/ACCOPENING/-/-/${data.accountNo}/${currentSelectedDepartment}/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/ACCOPENING/-/-/${data.accountNo}/MAIN/-/-`;
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/ACCOPENING/-/-/${data.accountNo}/${currentSelectedDepartment}/-/-`;
 
     try {
       const response = await axios.get(url);

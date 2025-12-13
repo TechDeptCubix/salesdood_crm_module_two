@@ -160,6 +160,13 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
       },
     });
   };
+  const handleOpenWO = (woNo) => {
+    const stateToPass = {
+      docNo: woNo,
+      mode: "edit",
+    };
+    navigate("/work_order", { state: stateToPass });
+  };
   return (
     <div className="flex-1 overflow-hidden p-3 gap-3 grid grid-cols-12">
       <div className="col-span-8 bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
@@ -428,9 +435,9 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                 workOrders.map((order, index) => (
                   <div
                     key={index}
-                    className="bg-orange-50 rounded-lg p-3 border border-orange-200 mb-2 shadow-sm"
+                    onClick={() => handleOpenWO(order.woNo)}
+                    className="bg-orange-50 rounded-lg p-3 border border-orange-200 mb-2 shadow-sm cursor-pointer"
                   >
-                    {/* Customer + Status + Amount */}
                     <div className="flex justify-between items-center mb-2">
                       <div className="flex items-center gap-2">
                         <p
