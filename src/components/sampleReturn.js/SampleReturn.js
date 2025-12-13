@@ -4,6 +4,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import {
   DOCUMENT_TYPES,
   fetchDocumentNumber,
+  fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
   theme,
@@ -155,6 +156,87 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
 
   const totals = calculateTotals();
 
+  const handleTransfer = async (docType, selectedRows) => {
+    setIsTransferModalOpen(false);
+    console.log("Selected rows from Parent component", selectedRows);
+    const docNos = selectedRows
+      .map((row) => {
+        return row.ISSUE_NO;
+      })
+      .join(",");
+    console.log("Doc number transfered", docNos);
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      console.log("Master Transfer Response:", masterData);
+
+      if (masterData && masterData.length > 0) {
+        const totalDiscount = masterData?.reduce(
+          (acc, row) => acc + (row.so_disc || 0),
+          0
+        );
+        const main = masterData[0];
+        setDocumentData((prev) => ({
+          ...prev,
+          proposalNo: main.so_no || "",
+          customer: main?.customer || "",
+          customerAcc: main?.cust_acc || "",
+          salesperson: main?.salesperson || "",
+          salespersonId: main?.salespersonId || "",
+          salespersonAcc: main?.salespersonAcc || "",
+          salespersonAccDesc: main?.salesPersonAccDesc || "",
+          date: main?.date || todayDate,
+          cordinatorid: main?.cordinatorId || "",
+          cordinatorName: main?.cordinatorName || "",
+        }));
+
+        setDiscountAmount(totalDiscount);
+      }
+
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      console.log("Detail Transfer Response:", detailData);
+      // Item mapping for transfered data
+      if (detailData && detailData.length > 0) {
+        const items = detailData.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          description: row.idesc,
+          location: row.po_locn || row.locn,
+          unit: row.unit?.trim(),
+          qty: row.po_qty || row.so_qty,
+          unitCost: row.cost_unit || row.so_fccost,
+          UnitCost: String(Number(row.cost_unit) || 0),
+          discount: row.po_fdisc || row.so_disc || row.so_fdisc,
+          fraction: row.fraction,
+        }));
+
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
+        setItems(items);
+        setInitialRowUnitOptions(initialRowUnitOptions);
+      }
+    } catch (err) {
+      console.error("Error fetching transfer data:", err);
+    }
+  };
   // Auto-fill from transferred data (QuotationDrawer state)
   useEffect(() => {
     if (transferredData?.proposalNumber && transferredData?.sampleIssueData) {
@@ -626,6 +708,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
+              onTransfer={handleTransfer}
             />
 
             <SummaryTotalCard
