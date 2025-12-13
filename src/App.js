@@ -333,12 +333,24 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-                  <Route path="salespersonCreation" element={<SalespersonCreation />} />
-                  <Route path="coordinatorCreation" element={<CoordinatorCreation />} />
-                  <Route path="financeDashboard" element={<FinanceDashboard />} />
-
+                  <Route
+                    path="salespersonCreation"
+                    element={<SalespersonCreation />}
+                  />
+                  <Route
+                    path="coordinatorCreation"
+                    element={<CoordinatorCreation />}
+                  />
+                  <Route
+                    path="financeDashboard"
+                    element={<FinanceDashboard />}
+                  />
                   {/* jinu latest path dec 13 */}
-                  <Route path="purchase_analysis_report" element={<PurchaseAnalysisReport />} />
+                  <Route
+                    path="purchase_analysis_report"
+                    element={<PurchaseAnalysisReport />}
+                  />
+                  {/* Test Line  */}
                 </Route>
               </Route>
 
