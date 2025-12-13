@@ -338,7 +338,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
         <button onClick={() => setShowAllModulesOfCubix(prev => !prev)} class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700">
           <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
           </svg>
           Select Modules
         </button>
@@ -378,7 +378,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                         <button onClick={() => allotModulesToCompany(item?.MODULEID)} class="flex items-center gap-2 px-4 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700">
 
                           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                           </svg>
                           Allot
                         </button>
@@ -434,7 +434,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                                 <button title="remove this module" onClick={() => removeModulesOfACompany(item?.MODULEID)} class="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
 
                                   <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
                                       d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m2 0a2 2 0 00-2-2H9a2 2 0 00-2 2m12 0H5" />
                                   </svg>
 
@@ -442,7 +442,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
                                   <div class="w-6 h-6 flex items-center justify-center bg-green-500 rounded-full text-white">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                                     </svg>
                                   </div>
                                 </div>
@@ -477,7 +477,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                           <div className='w-1/2 shadow px-4 py-2'>
                             <button className='bg-blue-100 text-blue-700 font-semibold rounded p-2 flex items-center' onClick={() => callGetTemplateOfAModule()}>Select Module Template
                               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                               </svg>
                             </button>
 
@@ -526,7 +526,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                                                 <div className='flex items-center'>
                                                   <div className="me-2 w-5 h-5 flex items-center justify-center border border-gray-300 rounded bg-white hover:bg-gray-100 cursor-pointer">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                                                     </svg>
                                                   </div>
                                                   {
@@ -579,18 +579,18 @@ const ModuleListOfCompanyAdmin = (props) => {
                                       <div className='flex items-center'>
 
                                         {selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID == item?.SUBMODULEID) >= 0 ? <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <circle cx="12" cy="12" r="9" stroke-width="2" />
+                                          <circle cx="12" cy="12" r="9" strokeWidth="2" />
                                           <circle cx="12" cy="12" r="5" fill="currentColor" />
                                         </svg>
                                           : <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <circle cx="12" cy="12" r="9" stroke-width="2" />
+                                            <circle cx="12" cy="12" r="9" strokeWidth="2" />
                                           </svg>
                                         }
 
                                         <div className='flex ms-2 items-center' onClick={() => clickedOnCheckMarkSubModule(item)}>
                                           <div className="me-2 w-5 h-5 flex items-center justify-center border border-gray-300 rounded bg-white hover:bg-gray-100 cursor-pointer">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                                             </svg>
                                           </div>
                                           {

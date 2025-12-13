@@ -115,6 +115,8 @@ const SalesOrderList = () => {
               f5Mode={"SOSETTLEMENT"}
               modalType={"close"}
               setModalType={setModalType}
+              showApproveReject={true}
+              reviewMode="SALESORDER"
             />
           </div>
         </div>

@@ -390,7 +390,7 @@ const DepartmentTab = (props) => {
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.deptloc}</td>
                                         <td>
                                             <div className="flex">
-                                                <button onClick={() => { setCompanyData(item); setCurrentDepartmentToBeEdited(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit">
+                                                <button onClick={() => { setCompanyData(item); setCurrentDepartmentToBeEdited(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
                                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                                                 </svg>
@@ -399,7 +399,7 @@ const DepartmentTab = (props) => {
 
                                                 <button onClick={() => { setShowDeleteDepartmentPopup(prev => !prev); setCompanyData(item); setCurrentDepartmentToBeEdited(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-red-600 hover:text-red-900">
 
-                                                    <svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash">
+                                                    <svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-trash">
                                                         <polyline points="3 6 5 6 21 6" />
                                                         <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                                                         <path d="M10 11v6" />

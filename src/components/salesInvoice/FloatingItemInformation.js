@@ -15,6 +15,7 @@ const FloatingItemInformation = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { request } = useApi();
+  
 
   useEffect(() => {
     const fetchItemInfo = async () => {

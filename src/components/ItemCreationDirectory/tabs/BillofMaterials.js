@@ -6,7 +6,8 @@ const BillofMaterials = ({
   setFormData,
   bomEntries,
   setBomEntries,
-  onBOMChange
+  onBOMChange,
+  isEdit
 }) => {
   const updateBomEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, bomEntries: newEntries }));
@@ -14,6 +15,7 @@ const BillofMaterials = ({
   return (
     <div>
       <BillOfMaterialsTable
+      isEdit={isEdit}
         formData={formData}
         setFormData={setFormData}
         bomEntries={bomEntries}

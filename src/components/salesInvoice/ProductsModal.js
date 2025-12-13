@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { PencilLine } from "lucide-react";
+
 import {
   Search,
   Package,
@@ -333,6 +336,14 @@ const ProductListing = ({
     }
   };
 
+  const navigate = useNavigate();
+  const handleNavigateEdit = (selectedProduct) => {
+    console.log("selectedProduct:", selectedProduct);
+    if (selectedProduct?.Code) {
+      navigate("/itemCreation", { state: selectedProduct?.Code });
+    }
+  };
+
   return (
     <div className="w-full bg-gray-50 flex flex-col min-h-screen">
       {sidebarOpen && (
@@ -380,6 +391,19 @@ const ProductListing = ({
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  disabled={!selectedProduct?.Code}
+                  onClick={() => handleNavigateEdit(selectedProduct)}
+                  className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
+    ${
+      selectedProduct?.Code
+        ? "bg-blue-600 hover:bg-blue-700 text-white"
+        : "bg-gray-300 cursor-not-allowed text-gray-500"
+    }`}
+                >
+                  <PencilLine className="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
                 <ProductsActionsDropdown
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}
@@ -465,12 +489,16 @@ const ProductListing = ({
         </div>
 
         {/* Bottom Info Tables */}
-        <ProductsModalBottomTables selectedProduct={selectedProduct} />
+        <ProductsModalBottomTables
+          selectedProduct={selectedProduct}
+          BASE_URL={BASE_URL}
+        />
 
         <ProductInfoSidebar
           selectedProduct={selectedProduct}
           isVisible={stockSideBarOpen}
           onClose={() => setStockSidebarOpen(false)}
+          BASE_URL={BASE_URL}
         />
 
         <ReuseSidebar

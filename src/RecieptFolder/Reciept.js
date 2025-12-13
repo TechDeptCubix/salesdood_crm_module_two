@@ -1126,7 +1126,7 @@ const Reciept = () => {
         </div>
 
         {/* <div className="flex justify-center items-center grid grid-cols-2 gap-4 divide-x-4 divide-gray-200 max-w-6xl"> */}
-        <div className="bg-white text-black border border-[#CCC5B7] px-4 rounded-lg flex justify-center items-center grid grid-cols-2 gap-4 divide-x-2 divide-white max-w-7xl  mx-auto mt-2">
+        <div className="bg-white text-black border border-[#CCC5B7] p-4 rounded-lg flex justify-center items-center grid grid-cols-2 gap-4 divide-x-2 divide-white max-w-7xl  mx-auto mt-2">
           <div className="grid grid-cols-3 gap-2  ">
             <div className="w-40 mr-4 flex justify-left items-center border border-gray-300 rounded mt-6 mb-1">
               <label className="px-4 text-sm font-medium flex items-center gap-1">

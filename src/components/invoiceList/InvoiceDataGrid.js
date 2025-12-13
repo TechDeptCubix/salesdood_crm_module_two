@@ -4,11 +4,21 @@ import {
   gridPaginatedVisibleSortedGridRowIdsSelector,
 } from "@mui/x-data-grid";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Package, Edit, Eye, X, GripHorizontal, FileText } from "lucide-react";
+import {
+  Package,
+  Edit,
+  Eye,
+  X,
+  GripHorizontal,
+  FileText,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
 import Modal from "../common/CommonModal";
 import dayjs from "dayjs";
 import CloseDocumentModal from "./CloseDocumentModal";
 import DocumentManagerModal from "./DocumentManagerModal";
+import { DOCUMENT_TYPES } from "../config/DocumentConfig";
 
 const InvoiceDataGrid = ({
   setColumnVisibilityModel,
@@ -35,6 +45,8 @@ const InvoiceDataGrid = ({
   f5Mode,
   modalType = "close",
   setModalType,
+  showApproveReject = false,
+  reviewMode = "SALESORDER",
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -46,6 +58,13 @@ const InvoiceDataGrid = ({
   const [isF5ModalOpen, setIsF5ModalOpen] = useState(false);
   const [f5InputValue, setF5InputValue] = useState("");
   const [f5Loading, setF5Loading] = useState(false);
+
+  // New states for approve/reject modal
+  const [isApproveRejectModalOpen, setIsApproveRejectModalOpen] =
+    useState(false);
+  const [approvalStatus, setApprovalStatus] = useState(""); // "approve" or "reject"
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [approvalLoading, setApprovalLoading] = useState(false);
 
   const calculateInitialPosition = useCallback(() => {
     if (containerRef.current && actionBarRef.current) {
@@ -176,10 +195,6 @@ const InvoiceDataGrid = ({
     ).toUpperCase();
     const billStatus = (rowData["Bill Status"] || "").toUpperCase();
 
-    // console.log("Row Data", rowData);
-    // console.log("Bill status", billStatus);
-    // console.log("Status", status);
-
     if (
       ["Y", "INVOICED", "CLOSED"].includes(status) ||
       billStatus === "INVOICED"
@@ -253,6 +268,63 @@ const InvoiceDataGrid = ({
       alert("Failed to process action: " + error.message);
     } finally {
       setF5Loading(false);
+    }
+  };
+
+  // Handle approve/reject button click
+  const handleApproveRejectClick = (status) => {
+    setApprovalStatus(status);
+    setRejectionReason("");
+    setIsApproveRejectModalOpen(true);
+  };
+
+  const handleApprovalSubmit = async () => {
+    if (approvalStatus === "reject" && !rejectionReason.trim()) {
+      alert("Please provide a reason for rejection");
+      return;
+    }
+
+    setApprovalLoading(true);
+    try {
+      const payload = [
+        {
+          CmpCode: config.COMPANY_CODE,
+          mode: reviewMode,
+          DocNo: selectedRowData["SO NO"] || selectedRowData["PO NO"],
+          DeptNO: config.DEPARTMENT_NO,
+          Status: approvalStatus === "approve" ? "Approved" : "Rejected",
+          Comments: approvalStatus === "reject" ? rejectionReason : "Approved",
+          UserID: config?.CURRENT_USER,
+          created_on: dayjs().format("YYYY-MM-DD"),
+        },
+      ];
+
+      const response = await fetch(`${config.BASE_URL}/api/ProposalStatus`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to process approval");
+      }
+
+      const result = await response.json();
+      console.log("Approval Result:", result);
+      alert(
+        `${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order ${
+          approvalStatus === "approve" ? "Approved" : "Rejected"
+        } successfully!`
+      );
+      setIsApproveRejectModalOpen(false);
+      setRejectionReason("");
+
+      await refreshDocumentList();
+    } catch (error) {
+      console.error("Error processing approval:", error);
+      alert("Failed to process approval: " + error.message);
+    } finally {
+      setApprovalLoading(false);
     }
   };
 
@@ -331,6 +403,17 @@ const InvoiceDataGrid = ({
                   title="Quick Action (F5)"
                 >
                   <span className="text-xs font-bold">F5</span>
+                </button>
+              )}
+
+              {showApproveReject && (
+                <button
+                  onClick={() => handleApproveRejectClick("approve")}
+                  className="px-2 sm:px-3 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                  title="Approve/Reject"
+                >
+                  <CheckCircle size={14} />
+                  <span className="hidden md:inline">Review</span>
                 </button>
               )}
 
@@ -488,6 +571,8 @@ const InvoiceDataGrid = ({
           </div>
         </div>
       </div>
+
+      {/* F5 Modal */}
       <Modal
         isOpen={isF5ModalOpen}
         onClose={() => setIsF5ModalOpen(false)}
@@ -517,6 +602,91 @@ const InvoiceDataGrid = ({
             config={config}
           />
         )}
+      </Modal>
+
+      {/* Approve/Reject Modal */}
+      <Modal
+        isOpen={isApproveRejectModalOpen}
+        onClose={() => setIsApproveRejectModalOpen(false)}
+        title={`${approvalStatus === "approve" ? "Approve" : "Reject"} ${
+          reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"
+        } Order`}
+      >
+        <div className="space-y-4 p-2 px-4">
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">{`${
+              reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"
+            } Order Number:`}</p>
+            <p className="font-semibold text-gray-900">
+              {selectedRowData?.["SO NO"] || selectedRowData["PO NO"] || "N/A"}
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              onClick={() => setApprovalStatus("approve")}
+              className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${
+                approvalStatus === "approve"
+                  ? "border-green-500 bg-green-50 text-green-700"
+                  : "border-gray-300 bg-white text-gray-700 hover:border-green-300"
+              }`}
+            >
+              <CheckCircle className="inline-block mr-2" size={18} />
+              Approve
+            </button>
+            <button
+              onClick={() => setApprovalStatus("reject")}
+              className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${
+                approvalStatus === "reject"
+                  ? "border-red-500 bg-red-50 text-red-700"
+                  : "border-gray-300 bg-white text-gray-700 hover:border-red-300"
+              }`}
+            >
+              <XCircle className="inline-block mr-2" size={18} />
+              Reject
+            </button>
+          </div>
+
+          {approvalStatus === "reject" && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Reason for Rejection <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Please provide a reason for rejecting this sales order..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                rows={4}
+              />
+            </div>
+          )}
+
+          <div className="flex gap-2 justify-end pt-2">
+            <button
+              onClick={() => setIsApproveRejectModalOpen(false)}
+              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              disabled={approvalLoading}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleApprovalSubmit}
+              disabled={approvalLoading || !approvalStatus}
+              className={`px-4 py-2 rounded-lg text-white transition-colors ${
+                approvalStatus === "approve"
+                  ? "bg-green-600 hover:bg-green-700"
+                  : "bg-red-600 hover:bg-red-700"
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              {approvalLoading
+                ? "Processing..."
+                : `${
+                    approvalStatus === "approve" ? "Approve" : "Reject"
+                  } Order`}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

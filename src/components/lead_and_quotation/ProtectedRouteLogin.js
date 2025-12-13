@@ -2,12 +2,12 @@ import { Navigate, Outlet } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./sidebar";
 import { CURRENT_USER_LOGIN_STATUS } from "../../utils/constants";
-import { useLocation } from 'react-router-dom';
+import { useLocation } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 
 import useApi from "../../utils/useApi";
 import BreadcrumbNav from "./BreadCrumbNav";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
 
 import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
@@ -37,8 +37,7 @@ const ProtectedRouteLogin = () => {
 
   const location = useLocation();
 
-  const [currentPathName, setCurrentPathName] = useState(null)
-
+  const [currentPathName, setCurrentPathName] = useState(null);
 
   let token = false;
 
@@ -52,18 +51,19 @@ const ProtectedRouteLogin = () => {
 
   useEffect(() => {
     console.log("loc", location.pathname); // e.g., "/dashboard/settings"
-    setCurrentPathName(location.pathname)
-    getRoleOfUser()
-  }, [])
+    setCurrentPathName(location.pathname);
+    getRoleOfUser();
+  }, []);
 
   useEffect(() => {
-
-    console.log("currentSelectedMouleObject []", currentSelectedMouleObject)
-
-  }, [currentSelectedMouleObject])
+    console.log("currentSelectedMouleObject []", currentSelectedMouleObject);
+  }, [currentSelectedMouleObject]);
 
   useEffect(() => {
-    console.log("inside useEffect [location] ProtectedRouteMachine", location.pathname);
+    console.log(
+      "inside useEffect [location] ProtectedRouteMachine",
+      location.pathname
+    );
 
     setCurrentPathName(location.pathname);
 
@@ -72,82 +72,70 @@ const ProtectedRouteLogin = () => {
   }, [location]);
 
   useEffect(() => {
-
-    console.log("currentHoveredLinkPositon ", currentHoveredLinkPositon)
+    console.log("currentHoveredLinkPositon ", currentHoveredLinkPositon);
     const rect = currentHoveredLinkPositon?.target.getBoundingClientRect();
-    console.log("currentHoveredLinkPositon rect>>>>>>>", rect)
-
-  }, [currentHoveredLinkPositon])
-
+    console.log("currentHoveredLinkPositon rect>>>>>>>", rect);
+  }, [currentHoveredLinkPositon]);
 
   useEffect(() => {
-
     if (currentPathName) {
-      const pathArraySplit = location.pathname?.split("/")
-      console.log("pathArray ", pathArraySplit)
-      setPathArray(pathArraySplit)
+      const pathArraySplit = location.pathname?.split("/");
+      console.log("pathArray ", pathArraySplit);
+      setPathArray(pathArraySplit);
     }
-
-
-  }, [currentPathName])
-
+  }, [currentPathName]);
 
   const breadcrumbs = [
-    { label: 'page1', path: '/page1' },
-    { label: 'page2', path: '/page1/page2' },
-    { label: 'page3', path: '/page1/page2/page3' }, // current page
+    { label: "page1", path: "/page1" },
+    { label: "page2", path: "/page1/page2" },
+    { label: "page3", path: "/page1/page2/page3" }, // current page
   ];
 
-
   const getRoleOfUser = () => {
-
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
 
     const userAccessGroup = currentUserObject[0].accessgrp;
 
-    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase())
-  }
+    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
+  };
 
   useEffect(() => {
     if (current_role_of_logged_in_user) {
-      let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${current_role_of_logged_in_user}/MAINMENU/-`
+      let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${current_role_of_logged_in_user}/MAINMENU/-`;
 
-      console.log("apiurl current_role_of_logged_in_user", apiurl)
+      console.log("apiurl current_role_of_logged_in_user", apiurl);
 
-      getAllMenuOfThisRole(apiurl)
+      getAllMenuOfThisRole(apiurl);
     }
-
-  }, [current_role_of_logged_in_user])
-
+  }, [current_role_of_logged_in_user]);
 
   useEffect(() => {
-
     if (datagetAllMenuOfThisRole) {
-
-      console.log("datagetAllMenuOfThisRole ", datagetAllMenuOfThisRole)
-
+      console.log("datagetAllMenuOfThisRole ", datagetAllMenuOfThisRole);
 
       const grouped = [];
 
-      datagetAllMenuOfThisRole.forEach(item => {
+      datagetAllMenuOfThisRole.forEach((item) => {
         // Find or create module
-        let module = grouped.find(m => m.MODULEID === item.MODULEID);
+        let module = grouped.find((m) => m.MODULEID === item.MODULEID);
         if (!module) {
           module = {
             MODULEID: item.MODULEID,
             MODULENAME: item.MODULENAME,
-            SUBMODULES: []
+            SUBMODULES: [],
           };
           grouped.push(module);
         }
 
         // Find or create submodule
-        let submodule = module.SUBMODULES.find(sm => sm.SUBMODULEID === item.SUBMODULEID);
+        let submodule = module.SUBMODULES.find(
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID
+        );
         if (!submodule) {
           submodule = {
             SUBMODULEID: item.SUBMODULEID,
             SUBMODULENAME: item.SUBMODULENAME,
-            MENUS: []
+            MENUS: [],
           };
           module.SUBMODULES.push(submodule);
         }
@@ -157,18 +145,15 @@ const ProtectedRouteLogin = () => {
           MENUID: item.MENUID,
           MENUNAME: item.MENUNAME,
           IMAGEPATH: item.IMAGEPATH,
-          ORDER: item.ORDER
+          ORDER: item.ORDER,
         });
       });
 
       console.log("json after grouping ", JSON.stringify(grouped, null, 2));
 
-      setGroupedModuleSubmoduleMain(grouped)
-
+      setGroupedModuleSubmoduleMain(grouped);
     }
-
-  }, [datagetAllMenuOfThisRole])
-
+  }, [datagetAllMenuOfThisRole]);
 
   const [currentSubmodules, setCurrentSubmodules] = useState([]);
   useEffect(() => {
@@ -318,8 +303,23 @@ const ProtectedRouteLogin = () => {
       </div>
 
 
+      {/* flexShrink means allow shrinking also like filling up extra space */}
 
+      <div style={{ flex: 1, overflowY: "scroll" }}>
+        <BreadcrumbNav
+          pathArray={pathArray}
+          currentPathName={currentPathName}
+        />
+        <Outlet
+          context={{
+            currentSelectedMouleObject,
+            groupedModuleSubmoduleMain,
+            loadinggetAllMenuOfThisRole,
+          }}
+        />
+      </div>
     </div>
+
   ) : (
     <Navigate to="/" />
   );

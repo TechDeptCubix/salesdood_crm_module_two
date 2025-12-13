@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 
-const ProductsModalBottomTables = ({ selectedProduct }) => {
+const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
   const [alternatives, setAlternatives] = useState([]);
   const [itemStatsData, setItemStatsData] = useState([]);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-  const API_PATHS =
-    JSON.parse(localStorage.getItem("apiPaths")) ||
-    "https://cubixweberp.com:213";
-  const API_BASE_URL = `${API_PATHS[0].API_CONFIG}/api/CRMStockList/${COMPANY_CODE}`;
+  // const API_PATHS =
+  //   JSON.parse(localStorage.getItem("apiPaths")) ||
+  //   "https://cubixweberp.com:213";
+  const API_BASE_URL = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}`;
 
   const { request, loading } = useApi();
 

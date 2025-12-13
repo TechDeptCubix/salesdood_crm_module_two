@@ -36,7 +36,6 @@ const ItemListDrawerSalesOrder = ({
   const fetchSalesOrderItems = async (soNo) => {
     setLoadingItems(true);
     try {
-      // Use DocumentConfig SALES_ORDER detail endpoint
       const response = await fetch(
         `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/SORD/${soNo}/${DEPARTMENT}`
       );
@@ -53,8 +52,10 @@ const ItemListDrawerSalesOrder = ({
       const initialChecked = {};
       itemsData.forEach((item, index) => {
         const itemKey = `so_${index}`;
-        initialQuantities[itemKey] = Number(item.so_qty || 0);
-        initialChecked[itemKey] = true; // Select all by default
+        initialQuantities[itemKey] = Number(
+          item.Ord_Pend_Qty || item.so_qty || 0
+        );
+        initialChecked[itemKey] = false; // Select all by default
       });
       setItemQuantities(initialQuantities);
       setCheckedItems(initialChecked);
@@ -67,7 +68,10 @@ const ItemListDrawerSalesOrder = ({
   };
 
   const handleQuantityChange = (itemKey, newQty) => {
-    const maxQty = Number(soItems[parseInt(itemKey.split("_")[1])].qty || 0);
+    const itemIndex = parseInt(itemKey.split("_")[1]);
+    const maxQty = Number(
+      soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0
+    );
     if (newQty > maxQty) return;
     setItemQuantities((prev) => ({
       ...prev,
@@ -94,8 +98,8 @@ const ItemListDrawerSalesOrder = ({
     const searchLower = itemSearchTerm.toLowerCase();
     return (
       item.so_icode?.toLowerCase().includes(searchLower) ||
-      false ||
       item.idesc?.toLowerCase().includes(searchLower) ||
+      item.Item_Description?.toLowerCase().includes(searchLower) ||
       false
     );
   });
@@ -107,7 +111,9 @@ const ItemListDrawerSalesOrder = ({
         if (checkedItems[itemKey]) {
           return {
             ...item,
-            qty: itemQuantities[itemKey] || Number(item.qty || 0),
+            qty:
+              itemQuantities[itemKey] ||
+              Number(item.Ord_Pend_Qty || item.so_qty || 0),
           };
         }
         return null;
@@ -118,7 +124,7 @@ const ItemListDrawerSalesOrder = ({
   const handleTransfer = () => {
     const selectedItems = getSelectedItems();
     if (selectedItems.length > 0) {
-      onTransferItems(soItems[0], selectedItems); // Pass master data and items
+      onTransferItems(soItems[0], selectedItems);
       handleCloseDrawer();
     }
   };
@@ -128,10 +134,6 @@ const ItemListDrawerSalesOrder = ({
   const isAllSelected = () => Object.values(checkedItems).every((val) => val);
   const isSomeSelected = () =>
     Object.values(checkedItems).some((val) => val) && !isAllSelected();
-
-  const calculateLineTotal = (unitPrice, qty) => {
-    return ((Number(unitPrice) || 0) * (Number(qty) || 0)).toFixed(2);
-  };
 
   return (
     <Drawer
@@ -237,13 +239,13 @@ const ItemListDrawerSalesOrder = ({
           ) : filteredItems.length > 0 ? (
             <div className="space-y-3">
               {filteredItems.map((item, index) => {
-                const itemKey = `so_${soItems.indexOf(item)}`;
+                const originalIndex = soItems.indexOf(item);
+                const itemKey = `so_${originalIndex}`;
                 const currentQty =
-                  itemQuantities[itemKey] || Number(item.so_qty || 0);
-                const originalQty = Number(item.so_qty || 0);
-                const lineTotal = calculateLineTotal(
-                  item.so_fccost,
-                  currentQty
+                  itemQuantities[itemKey] ||
+                  Number(item.Ord_Pend_Qty || item.so_qty || 0);
+                const originalQty = Number(
+                  item.Ord_Pend_Qty || item.so_qty || 0
                 );
                 const isChecked = checkedItems[itemKey] || false;
 
@@ -273,21 +275,13 @@ const ItemListDrawerSalesOrder = ({
                           </span>
                         </div>
                         <h4 className="text-sm font-medium text-gray-900 line-clamp-2">
-                          {item.idesc || "-"}
+                          {item.Item_Description || item.idesc || "-"}
                         </h4>
                       </div>
                     </div>
 
                     {/* Item Details Grid */}
-                    <div className="grid grid-cols-4 gap-3">
-                      <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
-                          Unit Price
-                        </p>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {Number(item.so_fccost || 0).toFixed(2)}
-                        </p>
-                      </div>
+                    <div className="grid grid-cols-3 gap-3">
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
                           <span className="inline-flex items-center gap-1">
@@ -296,6 +290,17 @@ const ItemListDrawerSalesOrder = ({
                           </span>
                         </p>
                         <p className="text-sm font-semibold text-blue-600">
+                          {Number(item.so_qty || 0).toFixed(2)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          <span className="inline-flex items-center gap-1">
+                            Pending Qty
+                            <span className="inline-block w-2 h-2 bg-purple-500 rounded-full"></span>
+                          </span>
+                        </p>
+                        <p className="text-sm font-semibold text-purple-600">
                           {originalQty.toFixed(2)}
                         </p>
                       </div>
@@ -311,7 +316,6 @@ const ItemListDrawerSalesOrder = ({
                             type="number"
                             min="0"
                             max={originalQty}
-                            // step="0.01"
                             value={currentQty}
                             onChange={(e) => {
                               const value = parseFloat(e.target.value) || 0;
@@ -322,7 +326,6 @@ const ItemListDrawerSalesOrder = ({
                             className="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
                             placeholder="0"
                           />
-
                           <button
                             onClick={() =>
                               handleQuantityChange(itemKey, originalQty)
@@ -332,29 +335,6 @@ const ItemListDrawerSalesOrder = ({
                           >
                             Max
                           </button>
-                        </div>
-                      </div>
-                      <div className="flex flex-col justify-center items-end">
-                        <span className="text-xs font-medium text-gray-600">
-                          Line Total
-                        </span>
-                        <div className="text-right">
-                          <p
-                            className={`text-base font-bold ${
-                              currentQty > 0
-                                ? "text-orange-600"
-                                : "text-gray-400"
-                            }`}
-                          >
-                            {lineTotal}
-                          </p>
-                          {currentQty !== originalQty && originalQty > 0 && (
-                            <p className="text-xs text-gray-500 line-through">
-                              Original:{" "}
-                              {/* {calculateLineTotal(item.so_fccost, originalQty)} */}
-                              {item.line_total?.toFixed(2) || "0.00"}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>

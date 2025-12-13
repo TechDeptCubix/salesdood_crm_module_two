@@ -114,6 +114,8 @@ const PurchaseOrderList = () => {
               modalType={"close"}
               setModalType={setModalType}
               f5Mode={"POSETTLEMENT"}
+              showApproveReject={true}
+              reviewMode="PURCHASEORDER"
             />
           </div>
         </div>

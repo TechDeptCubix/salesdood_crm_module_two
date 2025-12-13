@@ -192,15 +192,6 @@ const PurchaseOrderGeneral = ({
       </div>
 
       <div className="lg:col-span-4 col-span-1 flex flex-col gap-4">
-        {/* <div className="flex gap-4 invisible">
-          <TextField
-            label=""
-            fullWidth
-            size="small"
-            variant="outlined"
-            className=""
-          />
-        </div>{" "} */}
         <Autocomplete
           ref={autocompleteRef}
           value={selectedSupplier}

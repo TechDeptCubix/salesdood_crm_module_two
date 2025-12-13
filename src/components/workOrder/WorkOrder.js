@@ -11,7 +11,7 @@ import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { HelpOutline } from "@mui/icons-material";
-import { purchaseData } from "../salesInvoice/data";
+import { purchaseData, workOrderData } from "../salesInvoice/data";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import { Loader, Printer, Save } from "lucide-react";
@@ -23,6 +23,7 @@ import {
 } from "../config/PurchaseOrderTableConfig";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
 import ConfigCard from "../salesInvoice/ConfigCard";
+import WorkOrderTable from "./WorkOrdertable";
 
 const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const location = useLocation();
@@ -49,7 +50,7 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
-  const [items, setItems] = useState(purchaseData);
+  const [items, setItems] = useState(workOrderData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
@@ -63,13 +64,51 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
 
   const transferredData = location?.state?.transferredData || null;
+  console.log("Transferred Data:", transferredData);
   const [fetchedSalesOrderData, setFetchedSalesOrderData] = useState(null);
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
   };
 
-  const [documentData, setDocumentData] = useState({});
+  const [documentData, setDocumentData] = useState({
+    documentNo: "",
+    purchaseDate: new Date().toISOString().split("T")[0],
+    soNo: "",
+    soDate: "",
+    quotationNo: "",
+    leadNo: "",
+    customerAccount: "",
+    customerRef: "",
+    customerName: "",
+    tel: "",
+    trn: "",
+    creditLimit: 0,
+    availableLimit: 0,
+    paymentTerms: "",
+    terms: "",
+    delivery: "",
+    lpo: "",
+    remarks: "",
+    areaCode: "",
+    shipment: "",
+    origin: "",
+    currency: "AED",
+    currencyRate: 1,
+    discountAmount: 0,
+    roundOff: 0,
+    taxableAmount: 0,
+    vatAmount: 0,
+    grossAmount: 0,
+    netAmount: 0,
+    bcAmt: 0,
+    vatStatus: "VAT Applied",
+    vatPercent: 5,
+    approval: "Pending",
+    currentStatus: "Normal",
+    salesPerson: "",
+    salesPersonId: "",
+  });
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
 
@@ -130,38 +169,46 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
     if (transferredData?.master) {
       const masterData = transferredData.master;
 
-      // Auto-fill document data
-      setDocumentData({
-        ...documentData,
+      // Use a function to avoid stale closure
+      setDocumentData((prev) => ({
+        ...prev,
         customerAccount: masterData.cust_acc,
-        customerRef: masterData.custref,
+        customerRef: masterData.accdesc,
+        customerName: masterData.accdesc,
         paymentTerms: masterData.payment,
         salesPerson: masterData.sale_man,
         soNo: masterData.so_no,
+        quotationNo: masterData.qtn_no,
         soDate: masterData.so_date,
         currency: masterData.fc,
         currencyRate: Number(masterData.rate) || 1,
         discountAmount: Number(masterData.disc_amt) || 0,
-      });
+        areaCode: masterData.area_code,
+        shipment: masterData.shipment,
+      }));
 
-      // Auto-fill items from transferred data
+      // Auto-fill items from transferred data with unique IDs for DataGrid
       if (transferredData.items && transferredData.items.length > 0) {
-        const mappedItems = transferredData.items.map((item) => ({
-          code: item.code,
-          description: item.description,
+        const mappedItems = transferredData.items.map((item, index) => ({
+          id: Date.now() + index,
+          sino: index + 1,
+          code: item.so_icode,
+          description: item.idesc,
           qty: Number(item.qty) || 0,
           unit: item.unit || "PCS",
-          unitPrice: Number(item["Unit Price"]) || 0,
+          unitPrice: Number(item.so_fccost) || 0,
           lineTotal: Number(item.Amount) || 0,
           vatPercent: Number(item["vat%"]) || 5,
-          
+          location: item.locn || "",
+          discount: Number(item.discount) || 0,
+          fraction: item.fraction || "1",
         }));
         setItems(mappedItems);
       }
 
       setFetchedSalesOrderData(masterData);
     }
-  }, []);
+  }, [transferredData]);
 
   // Populate supplier data when fetchedSalesOrderData changes
   useEffect(() => {
@@ -244,7 +291,7 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
                 </Box>
                 <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
                   <WorkOrderGeneral
-                    workOrderData={documentData}
+                    WorkOrderData={documentData}
                     setWorkOrderData={setDocumentData}
                   />
                 </TabPanel>
@@ -265,7 +312,7 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
           </div>
         </div>
         <main className="w-full mt-4 relative">
-          <PurchaseOrderTable
+          <WorkOrderTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
@@ -301,7 +348,6 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
               // fetchDocumentDetail={fetchDocumentDetail}
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
-
               // onTransfer={handltr}
             />
 

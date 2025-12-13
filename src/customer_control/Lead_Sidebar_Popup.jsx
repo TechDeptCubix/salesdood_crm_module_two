@@ -11,7 +11,7 @@ function Lead_Sidebar_Popup() {
             <ul class="space-y-4">
                 <li onClick={() => navigate("/leads")} class="flex items-center space-x-3">
 
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ec4899" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
   <path d="M3 4h18l-7 8v6l-4-3v-3l-7-8z" />
 </svg>
 
@@ -19,7 +19,7 @@ function Lead_Sidebar_Popup() {
                     <span class="text-gray-800 font-medium">Leads</span>
                 </li>
                 <li onClick={() => navigate("/qualifiedLeadsTable")} class="flex items-center space-x-3">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ec4899" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
   <circle cx="12" cy="12" r="10" />
   <path d="M8 12.5l3 3 5-7" />
 </svg>
@@ -35,9 +35,9 @@ function Lead_Sidebar_Popup() {
   height="20"
   fill="none"
   stroke="#ec4899"
-  stroke-width="4"
-  stroke-linecap="round"
-  stroke-linejoin="round"
+  strokeWidth="4"
+  strokeLinecap="round"
+  strokeLinejoin="round"
 >
   <path d="M38.604,27.056c-0.036-0.18-0.1-0.34-0.18-0.488c0.039-0.032,0.076-0.066,0.113-0.104c1.006-1.012,1.434-3.493,1.062-4.742
     c-0.166-0.56-0.56-0.938-0.979-1.249c0.274-0.222,0.522-0.501,0.654-0.89c0.602-1.769,1.021-5.718-1.53-6.628
