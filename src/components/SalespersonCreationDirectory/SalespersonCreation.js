@@ -4,6 +4,9 @@ import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import SalespersonView from "./SalespersonView";
 import { useLocation } from "react-router-dom";
+import CreditCustomerList from "../common/CreditCustomerList";
+import Modal from "../common/CommonModal";
+import { Tooltip } from "@mui/material";
 
 const SalespersonCreation = () => {
   const initialSalespersonFormData = {
@@ -20,6 +23,11 @@ const SalespersonCreation = () => {
   const [locationList, setLocationList] = useState([]);
   const [isEdit, setIsEdit] = useState(false);
   const [reloadList, setReloadList] = useState(false);
+  const [crPCModalOpen, setCrPCModalOpen] = useState(false);
+  const [selectedAccount, setSelectedAccount] = useState("");
+  const [selectedAccountDesc, setSelectedAccountDesc] = useState("");
+  const [selectedAccountBal, setSelectedAccountBal] = useState("");
+  const [accounts, setAccounts] = useState([]);
 
   const [snack, setSnack] = useState({
     open: false,
@@ -55,6 +63,7 @@ const SalespersonCreation = () => {
   // Fetch Location List
   const fetchLocations = async () => {
     try {
+      let department = localStorage.getItem("currentSelectedDepartment") || "-";
       let company_code_from_local_storage = localStorage.getItem("companyCode")
         ? localStorage.getItem("companyCode")
         : "-";
@@ -64,7 +73,7 @@ const SalespersonCreation = () => {
         : "-";
 
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-      const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/LOCATONLIST_ALL/MAIN/-`;
+      const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/LOCATONLIST_ALL/${department}/-`;
       const response = await axios.get(apiURL);
       const data = response.data;
       // console.log("Location List:", data);
@@ -87,8 +96,6 @@ const SalespersonCreation = () => {
       fetchEditSalespersonSingle(editSpCode);
     }
   }, [location.state]);
-
-
 
   const fetchEditSalespersonSingle = async (editSpCode) => {
     if (!editSpCode) return;
@@ -137,8 +144,6 @@ const SalespersonCreation = () => {
 
   const saveSalesperson = async () => {
     try {
-      
-
       let company_code_from_local_storage = localStorage.getItem("companyCode")
         ? localStorage.getItem("companyCode")
         : "-";
@@ -148,7 +153,6 @@ const SalespersonCreation = () => {
         : "-";
 
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-
 
       const payload = [
         {
@@ -193,6 +197,32 @@ const SalespersonCreation = () => {
   const isFormEmpty =
     !formData.salespersonID || !formData.name || !formData.mobileNo;
 
+  const fetchAccountList = async (valueToAPI) => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
+
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+
+    try {
+      const response = await axios.get(apiUrl);
+      setAccounts(response.data || []);
+    } catch (err) {
+      console.error("Error while fetching voucher accounts", err);
+    }
+  };
+
+  const handleCustomerSelect = (data) => {
+    setSelectedAccount(data.ACCOUNT);
+    setSelectedAccountDesc(data.DESCRIPTION);
+    setSelectedAccountBal(data.BALANCE);
+    // console.log("data:", data);
+    setFormData((prev) => ({
+      ...prev,
+      account: data.ACCOUNT,
+    }));
+    setCrPCModalOpen(false);
+  };
   return (
     <div className="mx-4">
       <h2 className="text-xl text-gray-800">Salesperson Creation Dashboard</h2>
@@ -267,15 +297,38 @@ const SalespersonCreation = () => {
         </div>
 
         {/* Account */}
-        <div>
-          <label className="block text-xs text-gray-600 my-2">Account</label>
-          <input
-            value={formData.account || ""}
-            onChange={(e) => handleChange("account", e.target.value)}
-            className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded border bg-gray-100 border-gray-200"
-            placeholder="Account"
-          />
-        </div>
+        <Tooltip title={formData.account > 0 ? "" : "Press F2"} arrow>
+          <div className="relative ">
+            <label className="block text-xs text-gray-600 my-2">Account</label>
+            <input
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  fetchAccountList("CASH");
+                  // setSelectedRowIndex(index);
+                  setCrPCModalOpen(true);
+                  // setDropdownOpenIndex(null);
+                }
+              }}
+              value={formData.account || ""}
+              // onChange={(e) => handleChange("account", e.target.value)}
+              className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded border bg-gray-100 border-gray-200"
+              placeholder="Account"
+            />
+            {formData.account && (
+              <button
+                onClick={() =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    account: "",
+                  }))
+                }
+                className="absolute right-1 top-[46px] text-white hover:text-gray-300 bg-gray-500 px-1 rounded text-sm"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </Tooltip>
 
         {/* Email */}
         <div>
@@ -358,6 +411,22 @@ const SalespersonCreation = () => {
           {snack.message}
         </MuiAlert>
       </Snackbar>
+      {crPCModalOpen && (
+        <Modal
+          isOpen={crPCModalOpen}
+          onClose={() => setCrPCModalOpen(false)}
+          title={"Ledger List"}
+          size="xxl"
+          header={true}
+        >
+          <CreditCustomerList
+            defaultType="Cash"
+            handleCustomerSelect={handleCustomerSelect}
+          />
+          {/* <ProductListing/> */}
+        </Modal>
+        // <PettyCashAccountPopup setCrPCModalOpen={setCrPCModalOpen} />
+      )}
     </div>
   );
 };

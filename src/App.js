@@ -105,6 +105,8 @@ import DistributionDashboard from "./components/distributionDashboard/Distributi
 import ProductionDashboard from "./components/productionDashboard/ProductionDashboard.js";
 import SampleIssue from "./components/sampleIssue/SampleIssue.js";
 import SalespersonCreation from "./components/SalespersonCreationDirectory/SalespersonCreation.js";
+import CoordinatorCreation from "./components/CoordinatorCreationDirectory/CoordinatorCreation.js";
+import FinanceDashboard from "./components/FinanceDashboardDirectory/FinanceDashboard.js";
 import SampleIssueList from "./components/sampleIssue/SampleIssueList.js";
 import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
@@ -331,10 +333,24 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-                  <Route path="salespersonCreation" element={<SalespersonCreation />} />
-
+                  <Route
+                    path="salespersonCreation"
+                    element={<SalespersonCreation />}
+                  />
+                  <Route
+                    path="coordinatorCreation"
+                    element={<CoordinatorCreation />}
+                  />
+                  <Route
+                    path="financeDashboard"
+                    element={<FinanceDashboard />}
+                  />
                   {/* jinu latest path dec 13 */}
-                  <Route path="purchase_analysis_report" element={<PurchaseAnalysisReport />} />
+                  <Route
+                    path="purchase_analysis_report"
+                    element={<PurchaseAnalysisReport />}
+                  />
+                  {/* Test Line  */}
                 </Route>
               </Route>
 
