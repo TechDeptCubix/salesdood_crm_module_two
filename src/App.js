@@ -108,6 +108,7 @@ import SalespersonCreation from "./components/SalespersonCreationDirectory/Sales
 import SampleIssueList from "./components/sampleIssue/SampleIssueList.js";
 import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
+import PurchaseAnalysisReport from "./reports/purchase_analysis_report/PurchaseAnalysisReport.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -330,10 +331,10 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-                  <Route
-                    path="salespersonCreation"
-                    element={<SalespersonCreation />}
-                  />
+                  <Route path="salespersonCreation" element={<SalespersonCreation />} />
+
+                  {/* jinu latest path dec 13 */}
+                  <Route path="purchase_analysis_report" element={<PurchaseAnalysisReport />} />
                 </Route>
               </Route>
 

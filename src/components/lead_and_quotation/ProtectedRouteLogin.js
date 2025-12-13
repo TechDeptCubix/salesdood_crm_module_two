@@ -23,7 +23,7 @@ const ProtectedRouteLogin = () => {
 
   const navigate = useNavigate();
 
-
+  const COMPANY_CODE = localStorage.getItem("companyCode");
 
   const menu_list = getAllMenuModulePathAndLogo();
 
@@ -295,29 +295,12 @@ const ProtectedRouteLogin = () => {
           <Outlet context={{ currentSelectedMouleObject, groupedModuleSubmoduleMain, loadinggetAllMenuOfThisRole }} />
         </div>
 
-
-
-
-
-
       </div>
 
 
       {/* flexShrink means allow shrinking also like filling up extra space */}
 
-      <div style={{ flex: 1, overflowY: "scroll" }}>
-        <BreadcrumbNav
-          pathArray={pathArray}
-          currentPathName={currentPathName}
-        />
-        <Outlet
-          context={{
-            currentSelectedMouleObject,
-            groupedModuleSubmoduleMain,
-            loadinggetAllMenuOfThisRole,
-          }}
-        />
-      </div>
+    
     </div>
 
   ) : (
