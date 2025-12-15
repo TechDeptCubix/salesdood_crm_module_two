@@ -181,6 +181,8 @@ const ConfigCard = ({
       order.SONO ||
       order.PONO ||
       order.DONO ||
+      order.ISSUE_NO ||
+      order.lead_id ||
       order.id || // fallback if given
       null
     );
