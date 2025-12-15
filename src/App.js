@@ -111,6 +111,7 @@ import SampleIssueList from "./components/sampleIssue/SampleIssueList.js";
 import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
 import PurchaseAnalysisReport from "./reports/purchase_analysis_report/PurchaseAnalysisReport.js";
+import StockLedgerMovement from "./components/StockLedgerMovementDirectory/StockLedgerMovement.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -349,6 +350,10 @@ function AppContent() {
                   <Route
                     path="purchase_analysis_report"
                     element={<PurchaseAnalysisReport />}
+                  />
+                  <Route
+                    path="stockLedger"
+                    element={<StockLedgerMovement />}
                   />
                   {/* Test Line  */}
                 </Route>

@@ -14,7 +14,7 @@ const PDCIssuedPrint = ({ pdcIssuedPrintDataFromAPI, setIsPDCIssuedPrint , isPDC
     <Modal
       isOpen={isPDCIssuedPrint}
       onClose={() => setIsPDCIssuedPrint(false)}
-      title={"PDC Issued"}
+      title={"PDC Issuedd"}
       size="xxl"
       header={true}
     >
