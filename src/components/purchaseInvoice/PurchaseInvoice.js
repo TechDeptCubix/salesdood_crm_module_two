@@ -106,6 +106,10 @@ const PurchaseInvoice = ({
     invNumber: "",
     vatAcc: "",
   });
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   const fetchDocumentDetail = async (documentNo) => {
     try {
@@ -207,7 +211,7 @@ const PurchaseInvoice = ({
             vatEnabled: r.vatEnabled !== false,
             vatPercent:
               r.vatPercent ??
-              (documentData.vatStatus === "VAT Applied" ? 5 : 0),
+              (documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0),
             vatAmount: Number(r.vatamt ?? 0),
             total: amount + (Number(r.vatamt ?? 0) || 0),
             mastInfo: r.mastInfo || "",
@@ -337,7 +341,7 @@ const PurchaseInvoice = ({
 
   // VAT calculation
   const getVatPercent = (documentData) =>
-    documentData.vatStatus === "VAT Applied" ? 5 : 0;
+    documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;

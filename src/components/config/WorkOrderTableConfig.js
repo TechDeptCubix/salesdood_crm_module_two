@@ -103,13 +103,18 @@ export const getWorkOrderBaseColumn = (
   return baseConfig;
 };
 
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
 // 4. Calculations
 export const calculateWorkOrderRow = (item, workOrderData) => {
   const qty = Number(item.qty) || 0;
   const unitPrice = Number(item.unitPrice) || 0;
   const discountPercent = Number(item.discountPercent) || 0;
 
-  const vatPercent = workOrderData?.vatStatus === "VAT Applied" ? 5 : 0;
+  const vatPercent = workOrderData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const gross = qty * unitPrice;
   const discountAmt = gross * (discountPercent / 100);
@@ -128,7 +133,7 @@ export const calculateWorkOrderRow = (item, workOrderData) => {
 };
 
 export const getWorkOrderVatPercent = (data) => {
-  return data?.vatStatus === "VAT Applied" ? 5 : 0;
+  return data?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 };
 
 // 5. Required Fields
@@ -156,7 +161,7 @@ export const newWorkOrderItem = (id, sino, defaultLocation) => ({
   fraction: 0,
   qno: "",
   oem: "",
-  vatPercent: 5,
+  vatPercent: VATPERCENTAGE,
   vatAmount: 0,
   total: 0,
   isIncluded: true,

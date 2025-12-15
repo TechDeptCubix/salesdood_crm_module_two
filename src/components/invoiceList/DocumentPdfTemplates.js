@@ -184,6 +184,11 @@ const getDocumentConfig = (docType) => {
   return configs[docType] || configs.delivery_order;
 };
 
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
 const drawHeader = (doc, pageWidth, headerImage) => {
   if (!headerImage) return 0;
 
@@ -258,7 +263,9 @@ const generateTableRows = (data, config, includeCode) => {
 
       // UPDATED: Only add VAT columns if showVAT is true AND deliv_site is "VAT Applied"
       if (config.showVAT && item.deliv_site === "VAT Applied") {
-        const vatAmount = amount * 0.05; // 5% VAT
+        const vatPercent = Number(VATPERCENTAGE) || 0; // e.g. 5 or 10
+        const vatRate = vatPercent / 100; // 0.05 or 0.10
+        const vatAmount = Math.round(Number(amount || 0) * vatRate * 100) / 100;
         const totalAmount = amount + vatAmount;
         row.push(vatAmount.toFixed(2));
         row.push(totalAmount.toFixed(2));
@@ -485,7 +492,7 @@ const PurchaseOrderTemplate = (
   const taxableAmount = grossAmount - discount;
 
   // VAT calculation (5% standard)
-  const vatRate = firstItem.po_doc === "VAT Applied" ? 5 : 0;
+  const vatRate = firstItem.po_doc === "VAT Applied" ? VATPERCENTAGE : 0;
   const vatAmount = taxableAmount * (vatRate / 100);
 
   // Round off value if present
@@ -1365,7 +1372,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     const discount = firstItem.discount || 0;
     const taxableAmount = grossAmount - discount;
-    const vatRate = firstItem.deliv_site === "VAT Applied" ? 5 : 0;
+    const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
     const vatAmount = taxableAmount * (vatRate / 100);
     const grandTotal = taxableAmount + vatAmount;
 
@@ -1660,7 +1667,7 @@ const GenericWithHeaderLayoutPrint = (
 
     const discount = firstItem.discount || 0;
     const taxableAmount = grossAmount - discount;
-    const vatRate = firstItem.deliv_site === "VAT Applied" ? 5 : 0;
+    const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
     const vatAmount = taxableAmount * (vatRate / 100);
     const grandTotal = taxableAmount + vatAmount;
 

@@ -9,6 +9,11 @@ const SalesInvoiceDetailedLayoutPrint = (
   REPORT_FOOTER_IMAGE,
   REPORT_HEADER_IMAGE
 ) => {
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   if (!invoiceData || invoiceData.length === 0) return;
 
   const firstItem = invoiceData[0];
@@ -161,7 +166,7 @@ const SalesInvoiceDetailedLayoutPrint = (
     const unitPrice = item.funit_pric || 0;
     const qty = item.tr_qty || 0;
     const totalExcl = unitPrice * qty;
-    const vatPercent = (item.w || 0.05) * 100;
+    const vatPercent = VATPERCENTAGE || 0;
     const vatAmount = totalExcl * (item.w || 0.05);
     const totalIncl = totalExcl + vatAmount;
 

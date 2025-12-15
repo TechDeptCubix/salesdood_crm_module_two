@@ -68,6 +68,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
 
   // console.log("User Access", USER_ACCESS);
@@ -753,7 +754,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   // VAT calculation
   const getVatPercent = (documentData) =>
-    documentData.vatStatus === "VAT Applied" ? 5 : 0;
+    documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
     const round = (v) => Math.round(Number(v) * 100) / 100;
