@@ -70,6 +70,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
   };
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   const [documentData, setDocumentData] = useState({
     purchaseType: config.defaultValues.purchaseType || "Local",
@@ -181,7 +182,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         unitCost: Number(row.po_fccost) || 0,
         amount: Number(row.po_amount) || 0,
         vatEnabled: row.vat !== false,
-        vatPercent: row.vatpercent || (header.po_doc === "VAT Applied" ? 5 : 0),
+        vatPercent:
+          row.vatpercent ||
+          (header.po_doc === "VAT Applied" ? VATPERCENTAGE : 0),
         vatAmount: Number(row.vatamt) || 0,
         total: Number(row.po_amount) + (Number(row.vatamt) || 0),
         remarks: row.ALIAS || "",
@@ -237,7 +240,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   }, [mode, initializeDocument, documentData.paymentMode]);
 
   const getVatPercent = (documentData) =>
-    documentData.vatStatus === "VAT Applied" ? 5 : 0;
+    documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;

@@ -381,6 +381,7 @@ const InvoiceDataGrid = ({
                     selectedRowData?.CUSTOMER ||
                     selectedRowData?.CUST_ACC ||
                     selectedRowData?.SUPPLIER ||
+                    selectedRowData?.SALESPERSON ||
                     `${docLabel} Selected`
                   }
                 >
@@ -390,6 +391,7 @@ const InvoiceDataGrid = ({
                       : `${docLabel} Selected`
                     : selectedRowData?.CUST_ACC ||
                       selectedRowData?.SUPPLIER ||
+                      selectedRowData?.SALESPERSON ||
                       `${docLabel} Selected`}
                 </div>
               </div>

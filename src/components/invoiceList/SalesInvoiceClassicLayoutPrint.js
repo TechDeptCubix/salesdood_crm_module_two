@@ -1,6 +1,11 @@
 import autoTable from "jspdf-autotable";
 
 const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   if (!invoiceData || invoiceData.length === 0) return;
 
   const firstItem = invoiceData[0];
@@ -76,8 +81,14 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
     const unitPrice = item.funit_pric || 0;
     const qty = item.tr_qty || 0;
     const totalExcl = unitPrice * qty;
-    const vatPercent = (item.w || 0.05) * 100;
-    const vatAmount = totalExcl * (item.w || 0.05);
+
+    // VAT percentage from API (5, 10, etc.)
+    const vatPercent = VATPERCENTAGE || 0;
+
+    // Convert percentage to decimal
+    const vatRate = vatPercent / 100;
+
+    const vatAmount = totalExcl * vatRate;
     const totalIncl = totalExcl + vatAmount;
 
     return [
@@ -85,7 +96,7 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
       item.idesc || item.tr_desc || "",
       qty.toFixed(0),
       unitPrice.toFixed(2),
-      vatPercent.toFixed(0) + "%",
+      `${vatPercent}%`,
       totalIncl.toFixed(2),
     ];
   });

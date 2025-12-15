@@ -1,3 +1,8 @@
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
 export const defaultColumnsOrder = [
   "Slno",
   "Code",
@@ -186,7 +191,8 @@ export const calculateRowValues = (item, purchaseData, context = {}) => {
   const discountPercent = Number(item["Discount%"]) || 0;
 
   // Get document-level VAT status (5% or 0%)
-  const documentVatPercent = purchaseData?.vatStatus === "VAT Applied" ? 5 : 0;
+  const documentVatPercent =
+    purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   // Line-level VAT: Check if VAT is enabled for this specific line
   const lineVatEnabled = item.vatEnabled !== false;
@@ -286,7 +292,7 @@ export const calculateRowValues = (item, purchaseData, context = {}) => {
 };
 
 export const getVatPercent = (purchaseData) => {
-  return purchaseData?.vatStatus === "VAT Applied" ? 5 : 0;
+  return purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 };
 
 export const requiredFields = [
@@ -314,7 +320,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   cntrl: 0,
   fraction: 0,
   vatEnabled: true, // Default VAT enabled (will use document VAT %)
-  vatPercent: 5,
+  vatPercent: VATPERCENTAGE,
   vatAmount: 0,
   mastInfo: "",
   pono: "",

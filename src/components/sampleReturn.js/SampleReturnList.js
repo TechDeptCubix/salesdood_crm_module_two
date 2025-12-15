@@ -39,12 +39,12 @@ const SampleReturnList = () => {
     p1Value,
     p2Value: "-",
     docNoField: "DEMNO",
-    editRoute: "/sampleIssue",
+    editRoute: "/sample_return",
     screenCode: "SRETURNCOUNT",
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "SampleIssueList");
+    exportToCSV(columns, rows, "SampleReturnList");
   };
 
   return (
@@ -75,11 +75,11 @@ const SampleReturnList = () => {
         <div className="grid grid-cols-12 gap-4">
           {showSidebar && (
             <InvoiceActivityLogs
-              invoiceId={selectedRowData["PO NO"]}
+              invoiceId={selectedRowData["DEMNO"]}
               COMPANY_CODE={config.COMPANY_CODE}
               BASE_URL={config.BASE_URL}
-              modificationType={"DM-ITIMELINE"}
-              printType={"DMIPRINTIMELINE"}
+              modificationType={"DRTIMELINE"}
+              printType={"DRTPRINTIMELINE"}
               DEPARTMENT={config.DEPARTMENT_NO}
             />
           )}
