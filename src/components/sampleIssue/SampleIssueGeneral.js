@@ -17,10 +17,18 @@ const SampleIssueGeneral = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  type = "SAMPLEISSUE",
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
   const [coordinatorList, setCoordinatorList] = useState([]);
+  const isSampleIssue = type === "SAMPLERETURN";
+
+  const displayDrAccount = isSampleIssue ? crAccount : drAccount;
+  const displayDrDesc = isSampleIssue ? crDesc : drDesc;
+
+  const displayCrAccount = isSampleIssue ? drAccount : crAccount;
+  const displayCrDesc = isSampleIssue ? drDesc : crDesc;
 
   const fetchList = async (url, setter) => {
     try {
@@ -87,16 +95,21 @@ const SampleIssueGeneral = ({
               fullWidth
               size="small"
               label="Dr Account"
-              value={drAccount}
-              onChange={(e) => setDrAccount(e.target.value)}
+              value={displayDrAccount}
+              slotProps={{
+                input: { readOnly: true },
+              }}
             />
+
             <TextField
               fullWidth
               size="small"
               label="DR Description"
-              value={drDesc}
-              onChange={(e) => setDrDesc(e.target.value)}
+              value={displayDrDesc}
               sx={{ mt: 1 }}
+              slotProps={{
+                input: { readOnly: true },
+              }}
             />
           </Grid>
 
@@ -106,16 +119,21 @@ const SampleIssueGeneral = ({
               fullWidth
               size="small"
               label="Cr Account"
-              value={crAccount}
-              onChange={(e) => setCrAccount(e.target.value)}
+              value={displayCrAccount}
+              slotProps={{
+                input: { readOnly: true },
+              }}
             />
+
             <TextField
               fullWidth
               size="small"
               label="CR Description"
-              value={crDesc}
-              onChange={(e) => setCrDesc(e.target.value)}
+              value={displayCrDesc}
               sx={{ mt: 1 }}
+              slotProps={{
+                input: { readOnly: true },
+              }}
             />
           </Grid>
         </Grid>
@@ -129,6 +147,11 @@ const SampleIssueGeneral = ({
             variant="outlined"
             size="small"
             fullWidth
+            slotProps={{
+              input: {
+                readOnly: true,
+              },
+            }}
             value={WorkOrderData?.salespersonId || ""}
             onChange={(e) =>
               setWorkOrderData({
@@ -185,7 +208,6 @@ const SampleIssueGeneral = ({
         </div>
       </div>
 
-      {/* Customer Section as MUI Fields */}
       <div className="lg:col-span-4 col-span-2">
         <Grid container spacing={1}>
           <Grid item xs={6}>
