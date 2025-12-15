@@ -39,12 +39,12 @@ const SampleReturnList = () => {
     p1Value,
     p2Value: "-",
     docNoField: "DEMNO",
-    editRoute: "/sampleIssue",
+    editRoute: "/sample_return",
     screenCode: "SRETURNCOUNT",
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "SampleIssueList");
+    exportToCSV(columns, rows, "SampleReturnList");
   };
 
   return (

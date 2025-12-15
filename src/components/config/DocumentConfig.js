@@ -409,7 +409,7 @@ export const documentConfigs = {
     apiEndpoints: {
       save: "/api/SampleIssueCRM",
       detail: (companyCode, woNo, department) =>
-        `/api/DocumentEditDetails/${companyCode}/WORD/${woNo}/${department}`,
+        `/api/DocumentEditDetails/${companyCode}/SAMPLEISSUE/${woNo}/${department}`,
       invoiceDetail: (companyCode, orderNo, department) =>
         `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
       transfer: {
@@ -453,6 +453,57 @@ export const documentConfigs = {
       showPaymentModes: false,
       showCashCheckBox: false,
       showTransferModule: false,
+    },
+  },
+  [DOCUMENT_TYPES.SAMPLE_RETURN]: {
+    title: "Work Order",
+    apiEndpoints: {
+      save: "/api/SampleIssueCRM",
+      detail: (companyCode, woNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/SAMPLERETURN/${woNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "CUST_COLLECT",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: false,
+      showPaymentModes: false,
+      showCashCheckBox: false,
+      showTransferModule: true,
     },
   },
 };

@@ -4,6 +4,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import {
   DOCUMENT_TYPES,
   fetchDocumentNumber,
+  fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
   theme,
@@ -11,7 +12,7 @@ import {
 } from "../config/DocumentConfig";
 import { HelpOutline } from "@mui/icons-material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save } from "lucide-react";
+import { Loader, Printer, Save, View } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
@@ -25,6 +26,7 @@ import ConfigCard from "../salesInvoice/ConfigCard";
 import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import SampleIssueTable from "../sampleIssue/SampleIssueTable";
+import ModeIndicator from "../salesInvoice/ModeIndicator";
 
 const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   const location = useLocation();
@@ -94,8 +96,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
     grossAmount: 0,
     netAmount: 0,
     bcAmt: 0,
-    vatStatus: "VAT Applied",
-    vatPercent: 5,
+    vatStatus: "",
+    vatPercent: 0,
     approval: "Pending",
     currentStatus: "Normal",
     cordinatorid: "",
@@ -155,60 +157,6 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
 
   const totals = calculateTotals();
 
-  // Auto-fill from transferred data (QuotationDrawer state)
-  useEffect(() => {
-    if (transferredData?.proposalNumber && transferredData?.sampleIssueData) {
-      const { proposalNumber, sampleIssueData, selectedItems } =
-        transferredData;
-
-      // Auto-fill documentData with sample issue data
-      setDocumentData((prev) => ({
-        ...prev,
-        proposalNo: proposalNumber || "",
-        customer: sampleIssueData?.customer || "",
-        customerAcc: sampleIssueData?.cust_acc || "",
-        salesperson: sampleIssueData?.salesperson || "",
-        salespersonId: sampleIssueData?.salespersonId || "",
-        salespersonAcc: sampleIssueData?.salespersonAcc || "",
-        salespersonAccDesc: sampleIssueData?.salesPersonAccDesc || "",
-        date: sampleIssueData?.date || todayDate,
-        cordinatorid: sampleIssueData?.cordinatorId || "",
-        cordinatorName: sampleIssueData?.cordinatorName || "",
-      }));
-
-      // Auto-fill Dr Account with salespersonAcc
-      setDrAccount(sampleIssueData?.salespersonAcc || "");
-      setDrDesc(sampleIssueData?.salesPersonAccDesc || "");
-
-      // Auto-fill items from selected quotation items
-      if (selectedItems && selectedItems.length > 0) {
-        const mappedItems = selectedItems.map((item, index) => ({
-          id: Date.now() + index,
-          sino: index + 1,
-          code: item.Code || "",
-          description: item.Description || "",
-          qty: Number(item.Sample_Qty) || 0,
-          unit: item.Unit || "PCS",
-          unitPrice: Number(item.unitPrice) || 0,
-          discountPercent: Number(item.discountPercent) || 0,
-          amount: Number(item.amount) || 0,
-          fraction: item.fraction || "1",
-          vatPercent: Number(item.vatPercent) || 5,
-          vatAmount: Number(item.vatAmount) || 0,
-          total: Number(item.total) || 0,
-          location: item.locn || "A",
-          oem: item.oem || "",
-          status: item.Status || "",
-          cntrl: item.soUid || "",
-        }));
-
-        setItems(mappedItems);
-      }
-
-      console.log("Auto-filled documentData and items from transfer state");
-    }
-  }, [transferredData, todayDate]);
-
   const fetchGLSettings = useCallback(async () => {
     const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/MAIN/-`;
 
@@ -234,14 +182,16 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   }, [BASE_URL, COMPANY_CODE]);
 
   useEffect(() => {
-    fetchGLSettings();
-  }, [fetchGLSettings]);
-
-  useEffect(() => {
-    if (documentData.salespersonAcc) {
-      setDrAccount(documentData.salespersonAcc);
+    if (mode === "new") {
+      fetchGLSettings();
     }
-  }, [documentData.salespersonAcc]);
+  }, [mode, fetchGLSettings]);
+
+  // useEffect(() => {
+  //   if (documentData.salespersonAcc) {
+  //     setDrAccount(documentData.salespersonAcc);
+  //   }
+  // }, [documentData.salespersonAcc]);
 
   const handleSave = async () => {
     try {
@@ -253,7 +203,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       );
 
       if (filteredItems.length === 0) {
-        alert("Please add at least one item to the sample issue");
+        alert("Please add at least one item to the sample return");
         setIsSaving(false);
         return;
       }
@@ -303,7 +253,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         oem: item.oem || "",
         Bin: "",
         rcvd_mode1: "",
-        rcvd_mode1_acc: crAccount || "",
+        rcvd_mode1_acc: documentData.customerAcc || "",
         rcvd_mode1_amt: 0,
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
@@ -320,7 +270,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         modeop: mode === "edit" ? "EDIT" : "SAVE",
         cashcustomer: "",
         inv_no: documentData.documentNo || "",
-        cust_acc: documentData.customerAcc || "",
+        cust_acc: drAccount || "",
         inv_total: totals.netAmount || "0",
         inv_cost: "0",
         jv_num: "0",
@@ -331,8 +281,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         do_no: "0",
         due_date: documentData.date || todayDate,
         area_code: documentData.areaCode || "",
-        type: "I",
-        do_data: "",
+        type: "R",
+        do_data: documentData.cordinatorid || "",
         q_no: "0",
         inv_type: "",
         user_id: CURRENT_USER,
@@ -374,7 +324,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         commp: "0",
         type_no: documentData.customerAcc || "",
         paid_amt: "0",
-        client_pd: documentData.vatStatus || "VAT Applied",
+        client_pd: documentData.vatStatus || "",
         tel: documentData.tel || "",
         custref: documentData.customer || "",
         terms: "0",
@@ -410,7 +360,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         lpo_date: documentData.date || todayDate,
         vehicleno: "",
         drivername: "",
-        deliv_site: "VAT Applied",
+        deliv_site: "",
         head1: "",
         cap: "DM-R",
         salesacc: crAccount || "",
@@ -436,27 +386,178 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       // Handle success response
       if (response && response.result === "Saved") {
         const issueNumber = response.invoiceNo;
-        alert(`Sample Issue #${issueNumber} saved successfully!`);
+        alert(`Sample Return #${issueNumber} saved successfully!`);
 
-        navigate("/sample_issue_list");
+        navigate("/sample_return_list");
       } else if (response && response.result) {
-        alert(`Sample Issue saved successfully!`);
-        navigate("/sample_issue_list");
+        alert(`Sample Return saved successfully!`);
+        navigate("/sample_return_list");
       } else {
         alert(
-          `Failed to save Sample Issue: ${response?.message || "Unknown error"}`
+          `Failed to save Sample Return: ${
+            response?.message || "Unknown error"
+          }`
         );
       }
     } catch (error) {
-      console.error("Error saving Sample Issue:", error);
-      alert("Error saving Sample Issue: " + error.message);
+      console.error("Error saving Sample Return:", error);
+      alert("Error saving Sample Return: " + error.message);
     } finally {
       setIsSaving(false);
     }
   };
+  const handleTransfer = async (docType, selectedRows) => {
+    setIsTransferModalOpen(false);
+    console.log("Selected rows from Parent component", selectedRows);
+    const docNos = selectedRows
+      .map((row) => {
+        return row.ISSUE_NO;
+      })
+      .join(",");
+    console.log("Doc number transfered", docNos);
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
 
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      console.log("Master Transfer Response:", masterData);
+
+      if (masterData && masterData.length > 0) {
+        const totalDiscount = masterData?.reduce(
+          (acc, row) => acc + (row.so_disc || 0),
+          0
+        );
+        const main = masterData[0];
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: String(
+            main[config.fieldMappings.documentNo] || main.inv_no || ""
+          ),
+          proposalNo: main.lpo_no || main.Expr3 || "",
+          customer: main.custref || "",
+          customerAcc: main.type_no || "",
+          salesperson: main.sale_man || "",
+          salespersonId: main.sale_man || "",
+          salespersonAcc: main.salesacc || "",
+          salespersonAccDesc: main.salesAccDesc || "",
+          date: main.inv_date ? main.inv_date.slice(0, 10) : todayDate,
+          vatStatus: main.deliv_site || prev.vatStatus,
+          cordinatorid: main.do_data || "",
+          cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+        }));
+
+        setDrAccount(main.cust_acc || "");
+        setDrDesc(main.DrAccDesc || "");
+        setCrAccount(main.salesacc || "");
+        setCrDesc(main.salesAccDesc || "");
+        setDiscountAmount(main.disc_amt || 0);
+        setRoundOff(main.e || 0);
+      }
+
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      console.log("Detail Transfer Response:", detailData);
+      // Item mapping for transfered data
+      if (detailData && detailData.length > 0) {
+        const items = detailData.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          description: row.idesc,
+          location: row.po_locn || row.locn,
+          unit: row.unit?.trim(),
+          qty: row.tr_qty2 || row.so_qty || 0,
+          unitCost: row.cost_unit || row.so_fccost,
+          UnitCost: String(Number(row.cost_unit) || 0),
+          discount: row.po_fdisc || row.so_disc || row.so_fdisc,
+          fraction: row.fraction,
+        }));
+
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
+        setItems(items);
+        setInitialRowUnitOptions(initialRowUnitOptions);
+      }
+    } catch (err) {
+      console.error("Error fetching transfer data:", err);
+    }
+  };
   const handlePrint = () => {};
+  const fetchDocumentDetail = async (documentNo) => {
+    try {
+      const url = config.apiEndpoints.detail(
+        COMPANY_CODE,
+        documentNo,
+        DEPARTMENT
+      );
+      const fullUrl = `${BASE_URL}${url}`;
+      const response = await request({ url: fullUrl, method: "GET" });
 
+      if (response && response.length > 0) {
+        const main = response[0];
+        console.log("Fetched Sample Return detail:", main);
+
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: String(
+            main[config.fieldMappings.documentNo] || main.inv_no || ""
+          ),
+          proposalNo: main.lpo_no || main.Expr3 || "",
+          customer: main.custref || "",
+          customerAcc: main.type_no || "",
+          salesperson: main.sale_man || "",
+          salespersonId: main.sale_man || "",
+          salespersonAcc: main.salesacc || "",
+          salespersonAccDesc: main.salesAccDesc || "",
+          date: main.inv_date ? main.inv_date.slice(0, 10) : todayDate,
+          vatStatus: main.deliv_site || prev.vatStatus,
+          cordinatorid: main.do_data || "",
+          cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+        }));
+
+        setDrAccount(main.cust_acc || "");
+        setDrDesc(main.DrAccDesc || "");
+        setCrAccount(main.salesacc || "");
+        setCrDesc(main.salesAccDesc || main.ccno || "");
+        setDiscountAmount(main.disc_amt || 0);
+        setRoundOff(main.e || 0);
+
+        const mappedItems = response.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.do_icode || "",
+          description: row.idesc || "",
+          location: row.locn || currentLocation || "MAIN SHOP",
+          unit: row.unit || row.punit || "",
+          qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
+          unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,
+          discount: row.discount || 0,
+          fraction: row.fraction != null ? String(row.fraction) : "1",
+          "vat%": row.bcdisc || 0,
+          cntrl: row.soGuid || row.it_slno || "",
+          amount: row.line_total || row.fline_tota || 0,
+        }));
+
+        setItems(mappedItems);
+      }
+    } catch (err) {
+      console.error("Failed to fetch Sample return detail:", err);
+    }
+  };
   const initializeDocument = useCallback(async () => {
     try {
       const { voucherType, documentNo } = await fetchDocumentNumber(
@@ -487,6 +588,15 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   ]);
 
   useEffect(() => {
+    if (documentNoFromState && request) {
+      fetchDocumentDetail(documentNoFromState);
+    } else {
+      // keep existing behavior for new mode
+      setDocumentData((prev) => ({ ...prev, date: todayDate }));
+    }
+  }, [documentNoFromState]);
+
+  useEffect(() => {
     if (mode === "new") {
       initializeDocument();
     }
@@ -497,11 +607,6 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">Sample Return</h1>
-          {documentData.proposalNo && (
-            <span className="text-sm text-gray-600">
-              Proposal: {documentData.proposalNo}
-            </span>
-          )}
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -513,6 +618,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           </IconButton>
         </Tooltip>
       </div>
+      <ModeIndicator mode={mode} documentType={documentType} />
       <div className="w-full rounded-lg">
         <div className="lg:px-10">
           <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-4">
@@ -533,11 +639,13 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
                     <button
-                      disabled={mode === "view"}
+                      onClick={() => {
+                        navigate("/sample_issue_list");
+                      }}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Printer className="w-4 h-4" />
-                      Print
+                      <View className="w-4 h-4" />
+                      View
                     </button>
                     <button
                       onClick={() => {
@@ -579,6 +687,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
                     BASE_URL={BASE_URL}
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
+                    type="SAMPLERETURN"
                   />
                 </TabPanel>
 
@@ -626,6 +735,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
+              onTransfer={handleTransfer}
             />
 
             <SummaryTotalCard

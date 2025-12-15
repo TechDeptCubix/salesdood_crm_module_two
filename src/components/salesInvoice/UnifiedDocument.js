@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer } from "lucide-react";
+import { Save, Printer, View } from "lucide-react";
 import {
   Box,
   createTheme,
@@ -287,7 +287,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           sino: idx + 1,
           code: row.code || row.do_icode || row.so_icode,
           description: row.idesc,
-          location: row.locn,
+          location: row.locn || "A",
           unit: row.unit,
           qty: row.tr_qty2 || row.do_qty || row.so_qty,
           unitPrice: row.funit_pric || row.do_fprice || row.so_fccost || 0,
@@ -400,7 +400,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         sino: idx + 1,
         code: row.code || row.so_icode || row.do_icode || "",
         description: row.idesc || row.description || "",
-        location: row.locn || row.DEPTNO || row.location || "",
+        location: row.locn || row.location || "A",
         unit: (row.unit || row.Unit || "").trim() || "",
         qty: row.so_qty || row.tr_qty || row.qty || 0,
         unitPrice:
@@ -466,7 +466,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     console.log("Selected rows from Parent component", selectedRows);
     const docNos = selectedRows
       .map((row) => {
-        return row.QUOTNO || row.inv_no || row.ORDNO || row.do_no || row.DONO;
+        return (
+          row.QUOTNO ||
+          row.inv_no ||
+          row.ORDNO ||
+          row.do_no ||
+          row.DONO ||
+          row.lead_id
+        );
       })
       .join(",");
     console.log("Doc number transfered", docNos);
@@ -547,7 +554,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             sino: idx + 1,
             code: row.so_icode || row.do_icode,
             description: row.idesc,
-            location: row.DEPTNO,
+            location: row.locn || "A",
             unit: row.unit?.trim(),
             qty: row.so_qty || row.Do_qty,
             unitPrice: row.so_cost || row.do_fprice || 0,
@@ -1355,6 +1362,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         ? "/quotationList"
         : documentType === DOCUMENT_TYPES.SALES_RETURN
         ? "/salesreturnList"
+        : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
+        ? "/document_list"
         : "/document_list";
 
     navigate(listRoute);
@@ -1414,11 +1423,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                   <div className="lg:flex hidden items-center gap-3">
                     <button
                       onClick={handlePrint}
-                      disabled={mode === "view"}
-                      title={mode === "view" ? "Disabled in view mode" : ""}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Printer className="w-4 h-4" />
+                      <View className="w-4 h-4" />
                       View
                     </button>
                     <button

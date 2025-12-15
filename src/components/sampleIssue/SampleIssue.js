@@ -4,6 +4,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import {
   DOCUMENT_TYPES,
   fetchDocumentNumber,
+  fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
   theme,
@@ -11,7 +12,7 @@ import {
 } from "../config/DocumentConfig";
 import { HelpOutline } from "@mui/icons-material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save } from "lucide-react";
+import { Loader, Printer, Save, View } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
@@ -25,6 +26,7 @@ import ConfigCard from "../salesInvoice/ConfigCard";
 import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import SampleIssueTable from "./SampleIssueTable";
+import ModeIndicator from "../salesInvoice/ModeIndicator";
 
 const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   const location = useLocation();
@@ -94,8 +96,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     grossAmount: 0,
     netAmount: 0,
     bcAmt: 0,
-    vatStatus: "VAT Applied",
-    vatPercent: 5,
+    vatStatus: "",
+    vatPercent: 0,
     approval: "Pending",
     currentStatus: "Normal",
     cordinatorid: "",
@@ -234,14 +236,16 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   }, [BASE_URL, COMPANY_CODE]);
 
   useEffect(() => {
-    fetchGLSettings();
-  }, [fetchGLSettings]);
-
-  useEffect(() => {
-    if (documentData.salespersonAcc) {
-      setDrAccount(documentData.salespersonAcc);
+    if (mode === "new") {
+      fetchGLSettings();
     }
-  }, [documentData.salespersonAcc]);
+  }, [mode, fetchGLSettings]);
+
+  // useEffect(() => {
+  //   if (documentData.salespersonAcc) {
+  //     setDrAccount(documentData.salespersonAcc);
+  //   }
+  // }, [documentData.salespersonAcc]);
 
   const handleSave = async () => {
     try {
@@ -303,7 +307,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         oem: item.oem || "",
         Bin: "",
         rcvd_mode1: "",
-        rcvd_mode1_acc: crAccount || "",
+        rcvd_mode1_acc: documentData.customerAcc || "",
         rcvd_mode1_amt: 0,
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
@@ -320,7 +324,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         modeop: mode === "edit" ? "EDIT" : "SAVE",
         cashcustomer: "",
         inv_no: documentData.documentNo || "",
-        cust_acc: documentData.customerAcc || "",
+        cust_acc: drAccount || "",
         inv_total: totals.netAmount || "0",
         inv_cost: "0",
         jv_num: "0",
@@ -332,7 +336,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         due_date: documentData.date || todayDate,
         area_code: documentData.areaCode || "",
         type: "I",
-        do_data: "",
+        do_data: documentData.cordinatorid || "",
         q_no: "0",
         inv_type: "",
         user_id: CURRENT_USER,
@@ -374,7 +378,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         commp: "0",
         type_no: documentData.customerAcc || "",
         paid_amt: "0",
-        client_pd: documentData.vatStatus || "VAT Applied",
+        client_pd: documentData.vatStatus || "",
         tel: documentData.tel || "",
         custref: documentData.customer || "",
         terms: "0",
@@ -410,7 +414,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         lpo_date: documentData.date || todayDate,
         vehicleno: "",
         drivername: "",
-        deliv_site: "VAT Applied",
+        deliv_site: "",
         head1: "",
         cap: "DM-I",
         salesacc: crAccount || "",
@@ -456,7 +460,67 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   };
 
   const handlePrint = () => {};
+  const fetchDocumentDetail = async (documentNo) => {
+    try {
+      const url = config.apiEndpoints.detail(
+        COMPANY_CODE,
+        documentNo,
+        DEPARTMENT
+      );
+      const fullUrl = `${BASE_URL}${url}`;
+      const response = await request({ url: fullUrl, method: "GET" });
 
+      if (response && response.length > 0) {
+        const main = response[0];
+        console.log("Fetched Sample Issue detail:", main);
+
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: String(
+            main[config.fieldMappings.documentNo] || main.inv_no || ""
+          ),
+          proposalNo: main.lpo_no || main.Expr3 || "",
+          customer: main.custref || "",
+          customerAcc: main.type_no || "",
+          salesperson: main.sale_man || "",
+          salespersonId: main.sale_man || "",
+          salespersonAcc: main.salesacc || "",
+          salespersonAccDesc: main.salesAccDesc || "",
+          date: main.inv_date ? main.inv_date.slice(0, 10) : todayDate,
+          vatStatus: main.deliv_site || prev.vatStatus,
+          cordinatorid: main.do_data || "",
+          cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+        }));
+
+        setDrAccount(main.cust_acc || "");
+        setDrDesc(main.DrAccDesc || "");
+        setCrAccount(main.salesacc || "");
+        setCrDesc(main.salesAccDesc || "");
+        setDiscountAmount(main.disc_amt || 0);
+        setRoundOff(main.e || 0);
+
+        const mappedItems = response.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.do_icode || "",
+          description: row.idesc || "",
+          location: row.locn || currentLocation || "MAIN SHOP",
+          unit: row.unit || row.punit || "",
+          qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
+          unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,
+          discount: row.discount || 0,
+          fraction: row.fraction != null ? String(row.fraction) : "1",
+          "vat%": row.bcdisc || 0,
+          cntrl: row.soGuid || row.it_slno || "",
+          amount: row.line_total || row.fline_tota || 0,
+        }));
+
+        setItems(mappedItems);
+      }
+    } catch (err) {
+      console.error("Failed to fetch Sample Issue detail:", err);
+    }
+  };
   const initializeDocument = useCallback(async () => {
     try {
       const { voucherType, documentNo } = await fetchDocumentNumber(
@@ -487,6 +551,15 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   ]);
 
   useEffect(() => {
+    if (documentNoFromState && request) {
+      fetchDocumentDetail(documentNoFromState);
+    } else {
+      // keep existing behavior for new mode
+      setDocumentData((prev) => ({ ...prev, date: todayDate }));
+    }
+  }, [documentNoFromState]);
+
+  useEffect(() => {
     if (mode === "new") {
       initializeDocument();
     }
@@ -497,11 +570,6 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">Sample Issue</h1>
-          {documentData.proposalNo && (
-            <span className="text-sm text-gray-600">
-              Proposal: {documentData.proposalNo}
-            </span>
-          )}
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -513,6 +581,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
           </IconButton>
         </Tooltip>
       </div>
+      <ModeIndicator mode={mode} documentType={documentType} />
       <div className="w-full rounded-lg">
         <div className="lg:px-10">
           <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-4">
@@ -533,11 +602,13 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
                     <button
-                      disabled={mode === "view"}
+                      onClick={() => {
+                        navigate("/sample_issue_list");
+                      }}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Printer className="w-4 h-4" />
-                      Print
+                      <View className="w-4 h-4" />
+                      View
                     </button>
                     <button
                       onClick={() => {
@@ -579,6 +650,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                     BASE_URL={BASE_URL}
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
+                    type="SAMPLEISSUE"
                   />
                 </TabPanel>
 

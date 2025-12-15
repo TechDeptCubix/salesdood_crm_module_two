@@ -33,6 +33,10 @@ const ModificationCommentModal = ({
       ? "PORD"
       : documentType === "WORKORDER"
       ? "WO"
+      : documentType === "SAMPLEISSUE"
+      ? "DEMOISSUE"
+      : documentType === "SAMPLERETURN"
+      ? "DEMORETURN"
       : "DELIVERYORDER";
   };
 
