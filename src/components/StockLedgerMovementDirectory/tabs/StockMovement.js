@@ -426,10 +426,12 @@ const StockMovement = ({ issueStoreAccounts }) => {
   return (
     <div className="flex justify-center items-start">
       <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
-        <div className="space-y-8">
+        <div className="space-y-4">
           {/* Dr A/C */}
 
-          <FormControl className="bg-red-100 flex items-center justify-between">
+          <div className="flex">
+
+          <FormControl className="flex items-center justify-between">
             {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
             <RadioGroup
               row
@@ -480,14 +482,29 @@ const StockMovement = ({ issueStoreAccounts }) => {
                               }
                               label={`Groupwise`}
                             />
+
+                            </RadioGroup>
+                            </FormControl>
+
+                                    <FormControl className="flex items-center justify-between">
+            {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
+            <RadioGroup
+              row
+              aria-labelledby="demo-row-radio-buttons-group-label"
+              name="row-radio-buttons-group"
+              value={selectedItemType}
+              onChange={handleTypeChange}
+            >
                             <FormControlLabel
                               value="service"
                               control={
                                 <Radio
                                   sx={{
                                     color: "#BD1528",
+                                    fontSize:12,
                                     "&.Mui-checked": {
                                       color: "#BD1528",
+
                                     },
                                   }}
                                 />
@@ -506,7 +523,7 @@ const StockMovement = ({ issueStoreAccounts }) => {
                                   }}
                                 />
                               }
-                              label={`Itemwise Analysis (Qty)`}
+                              label={`Itemwise Analysis`}
                             />
                             <FormControlLabel
                               value="service"
@@ -524,6 +541,8 @@ const StockMovement = ({ issueStoreAccounts }) => {
                             />
             </RadioGroup>
           </FormControl>
+            
+          </div>
 
           <div className="flex justify-left items-center gap-1 ">
             <div className="flex-1">
