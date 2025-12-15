@@ -58,9 +58,9 @@ const FinanceDashboard = () => {
   };
   return (
     <div className="mx-4">
-      <h2 className="text-xl text-gray-800 mb-4">Finance Approval Dashboard</h2>
+      <h2 className="text-xl text-gray-800 my-4">Finance Approval Dashboard</h2>
 
-      <div className=" border-b  p-2">
+      <div className=" border-b  p-1">
         <div className="rounded-md">
           <Tabs
             value={tabIndex}

@@ -88,10 +88,11 @@ const CustomerCreationRequest = () => {
     if (!searchTerm.trim()) {
       setFilteredRows(tableRows);
     } else {
+      console.log('tableRows:',tableRows)
       const filtered = tableRows?.filter(
         (rec) =>
-          rec.autoid?.includes(searchTerm) ||
-          rec.accdesc?.toLowerCase().includes(searchTerm.toLowerCase())
+          String(rec.autoid).includes(searchTerm) ||
+          rec?.accdesc?.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredRows(filtered);
     }
@@ -149,6 +150,7 @@ const CustomerCreationRequest = () => {
         severity: "success",
       });
       setIsApproveRejectModalOpen(false);
+      // navigate('/')
     } catch (error) {
       console.error("Error processing approval:", error);
       //   alert("Failed to process approval: " + error.message);
@@ -229,8 +231,8 @@ const CustomerCreationRequest = () => {
 
         <div className="flex justify-end items-center">
           <input
-            type="text"
-            placeholder="Search by Account or Description"
+            // type="text"
+            placeholder="Search by ID or Name"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-[300px]  px-3 py-2 shadow-sm text-sm rounded-md bg-white border border-gray-300 placeholder-gray-400 focus:outline-none focus:border-gray-400"
@@ -266,20 +268,20 @@ const CustomerCreationRequest = () => {
           <thead className="bg-gray-100 text-sm sticky top-0 z-20 shadow-sm">
             <tr>
               {[
-                "autoid",
-                "accdesc",
-                "address1",
-                "address2",
-                "address3",
-                "area_code",
-                "country",
+                "Auto ID",
+                "Name",
+                "Territory",
+                "City",
+                "Street",
+                "Area Code",
+                "Country",
                 "Contact",
-                "Primary_Phone",
-                "Alt_Phone",
+                "Primary Phone",
+                "Alternate Phone",
                 "Email",
                 "Comment",
-                "climit",
-                "sale_man",
+                "C.Limit",
+                "Salesman",
                 "TRN",
                 "Patron Type",
                 "Action",

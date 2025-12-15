@@ -10,27 +10,33 @@ import {
 } from "@react-pdf/renderer";
 import dayjs from "dayjs";
 
-// import salesDood2 from "../utils/salesDood2.png";
 import salesDood2 from "../../utils/salesDood2.png";
 
 import axios from "axios";
 
+
+
+// Font.register({
+//   family: "Manrope",
+//   fonts: [
+//     {
+//       src: "/fonts/Manrope/Manrope-Regular.ttf",
+//       fontWeight: "normal",
+//     },
+//     {
+//       src: "/fonts/Manrope/Manrope-Medium.ttf",
+//       fontWeight: 500,
+//     },
+//     {
+//       src: "/fonts/Manrope/Manrope-Bold.ttf",
+//       fontWeight: "bold",
+//     },
+//   ],
+// });
+
 Font.register({
   family: "Manrope",
-  fonts: [
-    {
-      src: "/fonts/Manrope-Regular.ttf", // Regular weight
-      fontWeight: "normal",
-    },
-    {
-      src: "/fonts/Manrope-Bold.ttf", // Bold weight
-      fontWeight: "bold",
-    },
-    {
-      src: "/fonts/Manrope-Medium.ttf", // Medium weight
-      fontWeight: 500,
-    },
-  ],
+  src: "/fonts/Manrope/Manrope-Regular.ttf",
 });
 
 const styles = StyleSheet.create({
@@ -144,20 +150,18 @@ const styles = StyleSheet.create({
   },
 });
 
-
-  const columnWidths = {
-    BANK: 1.2,
-    CHQDATE: 1.5,
-    CHQNO: 1.2,
-    CNAME: 2,
-    DEPTNO: 1,
-    JVTYPE: 1,
-    PDC_ACC: 1.3,
-    TR_SLNO: 1,
-    TYPE_NO: 1,
-    AMOUNT: 1,
-  };
-
+const columnWidths = {
+  BANK: 1.2,
+  CHQDATE: 1.5,
+  CHQNO: 1.2,
+  CNAME: 2,
+  DEPTNO: 1,
+  JVTYPE: 1,
+  PDC_ACC: 1.3,
+  TR_SLNO: 1,
+  TYPE_NO: 1,
+  AMOUNT: 1,
+};
 
 const PDCIssuedDocument = ({
   voucherAccountData,
@@ -165,8 +169,6 @@ const PDCIssuedDocument = ({
   voucherTypeFromAPI,
   voucherDateFromAPI,
   pdcIssuedPrintDataFromAPI,
-
-  
 }) => {
   console.log("pdcIssuedPrintDataFromAPI:", pdcIssuedPrintDataFromAPI);
   console.log("🚀 ~ VoucherDocument ~ voucherDateFromAPI:", voucherDateFromAPI);
@@ -218,16 +220,39 @@ const PDCIssuedDocument = ({
 
         {/* Transactions Header */}
         <View style={styles.headerRow}>
-          <Text style={[ styles.boldText, { flex: columnWidths.BANK }]}>BANK</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.CHQDATE }]}>CHQ DATE</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.CHQNO }]}>CHQ NO</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.CNAME }]}>C NAME</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.DEPTNO }]}>DEPT NO</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.JVTYPE }]}>JV TYPE</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.PDC_ACC }]}>PDC ACC</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.TR_SLNO }]}>TR SLNO</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.TYPE_NO }]}>TYPE NO</Text>
-          <Text style={[ styles.boldText, { flex: columnWidths.AMOUNT, textAlign: "right" }]}>
+          <Text style={[styles.boldText, { flex: columnWidths.BANK }]}>
+            BANK
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.CHQDATE }]}>
+            CHQ DATE
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.CHQNO }]}>
+            CHQ NO
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.CNAME }]}>
+            C NAME
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.DEPTNO }]}>
+            DEPT NO
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.JVTYPE }]}>
+            JV TYPE
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.PDC_ACC }]}>
+            PDC ACC
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.TR_SLNO }]}>
+            TR SLNO
+          </Text>
+          <Text style={[styles.boldText, { flex: columnWidths.TYPE_NO }]}>
+            TYPE NO
+          </Text>
+          <Text
+            style={[
+              styles.boldText,
+              { flex: columnWidths.AMOUNT, textAlign: "right" },
+            ]}
+          >
             AMOUNT
           </Text>
         </View>
@@ -235,15 +260,33 @@ const PDCIssuedDocument = ({
         {/* Table Body */}
         {pdcIssuedPrintDataFromAPI?.map((t, i) => (
           <View key={i} style={styles.transactionRow}>
-            <Text style={[styles.cell, { flex: columnWidths.BANK }]}>{t.BANK || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.CHQDATE }]}>{t.CHQDATE.split('T')[0] || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.CHQNO }]}>{t.CHQNO || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.CNAME }]}>{t.CNAME || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.DEPTNO }]}>{t.DEPTNO || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.JVTYPE }]}>{t.JVTYPE || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.PDC_ACC }]}>{t.PDC_ACC || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.TR_SLNO }]}>{t.TR_SLNO || "-"}</Text>
-            <Text style={[styles.cell, { flex: columnWidths.TYPE_NO }]}>{t.TYPE_NO || "-"}</Text>
+            <Text style={[styles.cell, { flex: columnWidths.BANK }]}>
+              {t.BANK || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.CHQDATE }]}>
+              {t.CHQDATE.split("T")[0] || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.CHQNO }]}>
+              {t.CHQNO || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.CNAME }]}>
+              {t.CNAME || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.DEPTNO }]}>
+              {t.DEPTNO || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.JVTYPE }]}>
+              {t.JVTYPE || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.PDC_ACC }]}>
+              {t.PDC_ACC || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.TR_SLNO }]}>
+              {t.TR_SLNO || "-"}
+            </Text>
+            <Text style={[styles.cell, { flex: columnWidths.TYPE_NO }]}>
+              {t.TYPE_NO || "-"}
+            </Text>
             <Text
               style={[
                 styles.cell,
