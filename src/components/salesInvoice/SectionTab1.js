@@ -220,7 +220,7 @@ const SectionTab1 = ({
       });
     }
   };
-  const handleCustomerSelect = (customer) => {
+  const   handleCustomerSelect = (customer) => {
     const isCashCustomer = invoiceData.paymentType === "cash";
     const accountIdentifier = isCashCustomer
       ? customer.AutoId

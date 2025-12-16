@@ -57,7 +57,6 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
-  const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [items, setItems] = useState(workOrderData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);

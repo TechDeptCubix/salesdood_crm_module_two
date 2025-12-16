@@ -21,7 +21,6 @@ const DistributionDashboard = () => {
   // const handleTransferFromDO = (transferData) => {
   //   console.log("Transfer Data from DO:", transferData);
 
-    
   // };
 
   const tabs = [

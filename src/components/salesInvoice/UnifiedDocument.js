@@ -180,6 +180,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const { request: requestAccountData } = useApi();
 
+  const transferredData = location?.state?.transferredData || null;
+  console.log("Transferred Data from Distribution Dashboard:", transferredData);
+
   //  transfer from DO when coming from InvoiceGenerationTab
   useEffect(() => {
     const transferData = location?.state?.transferData;
@@ -781,6 +784,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     );
 
     let vatCalc;
+    const vatRate = (Number(VATPERCENTAGE) || 0) / 100;
 
     // AUTO VAT: calculate from discounted taxable
     if (autoVatIsOn) {
@@ -788,7 +792,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         documentData.vatStatus === "VAT Exempted" ||
         documentData.vatStatus === "0% VAT"
           ? 0
-          : round(taxableBeforeVat * 0.05);
+          : round(taxableBeforeVat * vatRate);
     } else {
       // manual or row total
       vatCalc = round(rowVatSum);

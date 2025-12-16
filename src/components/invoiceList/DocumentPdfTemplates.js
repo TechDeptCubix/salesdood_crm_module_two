@@ -184,16 +184,11 @@ const getDocumentConfig = (docType) => {
   return configs[docType] || configs.delivery_order;
 };
 
-const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-  ? JSON.parse(localStorage.getItem("currentUser"))
-  : "";
-const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
-
 const drawHeader = (doc, pageWidth, headerImage) => {
   if (!headerImage) return 0;
 
   const padding = 5;
-  const headerHeight = 30;
+  const headerHeight = 35;
   const imgWidth = pageWidth - padding * 2;
   const imgHeight = headerHeight - padding * 2;
 
@@ -232,7 +227,7 @@ const drawFooter = (doc, pageWidth, pageHeight, footerImage) => {
 };
 
 // Generic function to generate table rows
-const generateTableRows = (data, config, includeCode) => {
+const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
   return data?.map((item, index) => {
     const row = [(index + 1).toString()];
 
@@ -313,7 +308,8 @@ const PurchaseOrderTemplate = (
   data,
   COMPANY_NAME,
   REPORT_HEADER_IMAGE = null,
-  REPORT_FOOTER_IMAGE = null
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -1216,7 +1212,8 @@ const GenericWithoutHeaderLayoutPrint = (
   config,
   includeCode = false,
   REPORT_HEADER_IMAGE = null,
-  REPORT_FOOTER_IMAGE = null
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -1313,7 +1310,7 @@ const GenericWithoutHeaderLayoutPrint = (
   });
 
   const tableHead = [columns.map((col) => col.header)];
-  const tableBody = generateTableRows(data, config, includeCode);
+  const tableBody = generateTableRows(data, config, includeCode, VATPERCENTAGE);
 
   const tableStartY = yPosition;
   const footerHeight = 20;
@@ -1494,7 +1491,8 @@ const GenericWithHeaderLayoutPrint = (
   data,
   COMPANY_NAME,
   config,
-  includeCode = false
+  includeCode = false,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -1793,7 +1791,8 @@ const SalesReturnTemplate = (
   config,
   REPORT_HEADER_IMAGE = null,
   REPORT_FOOTER_IMAGE = null,
-  includeCode = true
+  includeCode = true,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -2180,7 +2179,8 @@ const generatePurchaseInvoicePDF = (
   COMPANY_NAME,
   otherCosts = [],
   REPORT_HEADER_IMAGE = null,
-  REPORT_FOOTER_IMAGE = null
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
 
@@ -2241,7 +2241,8 @@ const generatePDF = (
   docType = "delivery_order", //  "sales_order", "delivery_order", "quotation"
   REPORT_HEADER_IMAGE = null,
   REPORT_FOOTER_IMAGE = null,
-  otherCosts = []
+  otherCosts = [],
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
 
@@ -2257,7 +2258,8 @@ const generatePDF = (
       COMPANY_NAME,
       otherCosts,
       REPORT_HEADER_IMAGE,
-      REPORT_FOOTER_IMAGE
+      REPORT_FOOTER_IMAGE,
+      VATPERCENTAGE
     );
     return;
   }
@@ -2272,7 +2274,8 @@ const generatePDF = (
           data,
           COMPANY_NAME,
           REPORT_HEADER_IMAGE,
-          REPORT_FOOTER_IMAGE
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE
         );
         return;
       default:
@@ -2283,7 +2286,8 @@ const generatePDF = (
           data,
           COMPANY_NAME,
           REPORT_HEADER_IMAGE,
-          REPORT_FOOTER_IMAGE
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE
         );
         return;
     }
@@ -2297,7 +2301,8 @@ const generatePDF = (
       COMPANY_NAME,
       config,
       REPORT_HEADER_IMAGE,
-      REPORT_FOOTER_IMAGE
+      REPORT_FOOTER_IMAGE,
+      VATPERCENTAGE
     );
     return;
   }
@@ -2328,7 +2333,8 @@ const generatePDF = (
         config,
         false,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
       break;
 
@@ -2340,7 +2346,8 @@ const generatePDF = (
         data,
         COMPANY_NAME,
         config,
-        false
+        false,
+        VATPERCENTAGE
       );
       break;
 
@@ -2354,7 +2361,8 @@ const generatePDF = (
         config,
         true,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
       break;
 
@@ -2366,7 +2374,8 @@ const generatePDF = (
         data,
         COMPANY_NAME,
         config,
-        true
+        true,
+        VATPERCENTAGE
       );
       break;
 
@@ -2380,7 +2389,8 @@ const generatePDF = (
         config,
         false,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
   }
 };

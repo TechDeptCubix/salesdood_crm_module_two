@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, Loader } from "lucide-react";
+import { Save, Printer, Loader, View } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
@@ -781,11 +781,10 @@ const PurchaseInvoice = ({
                   <div className="lg:flex hidden items-center gap-3">
                     <button
                       onClick={handlePrint}
-                      disabled={mode === "view"}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Printer className="w-4 h-4" />
-                      Print
+                      <View className="w-4 h-4" />
+                      View
                     </button>
                     <button
                       onClick={() => {
