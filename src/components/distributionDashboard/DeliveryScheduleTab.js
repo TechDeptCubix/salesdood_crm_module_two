@@ -2,6 +2,7 @@ import { Minus, Plus, Search } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ItemListDrawerSalesOrder from "./ItemListDrawerSalesOrder";
+import ItemListDrawerDeliveryOrder from "./ItemListDrawerDeliveryOrder";
 
 const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -16,6 +17,8 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   const [workOrderItemDrawerOpen, setWorkOrderItemDrawerOpen] = useState(false);
   const [selectedSOForWO, setSelectedSOForWO] = useState(null);
   const [fetchingSalesOrderData, setFetchingSalesOrderData] = useState(false);
+  const [selectedSOForDO, setSelectedSOForDO] = useState(null);
+  const [deliveryItemDrawerOpen, setDeliveryItemDrawerOpen] = useState(false);
 
   const navigate = useNavigate();
   // pending sales orders
@@ -151,6 +154,23 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
   };
   const handleTransferToWorkOrder = (masterData, selectedItems) => {
     navigate("/work_order", {
+      state: {
+        transferredData: {
+          master: masterData,
+          items: selectedItems,
+        },
+        mode: "new",
+      },
+    });
+  };
+  const handleNewDeliveryOrder = () => {
+    if (selectedOrder) {
+      setSelectedSOForDO(selectedOrder);
+      setDeliveryItemDrawerOpen(true);
+    }
+  };
+  const handleTransferToDeliveryOrder = (masterData, selectedItems) => {
+    navigate("/delivery_order", {
       state: {
         transferredData: {
           master: masterData,
@@ -333,7 +353,11 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                 </>
               )}
             </h2>
-            <button className="flex items-center gap-1 px-2 py-1 bg-green-600 text-white rounded text-xs font-medium hover:bg-green-700 transition-all">
+            <button
+              onClick={handleNewDeliveryOrder}
+              disabled={!selectedOrder}
+              className="flex items-center gap-1 px-2 py-1 bg-green-600 text-white rounded text-xs font-medium hover:bg-green-700 transition-all"
+            >
               <Plus size={12} /> New
             </button>
           </div>
@@ -503,6 +527,15 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
         handleCloseDrawer={() => setWorkOrderItemDrawerOpen(false)}
         onTransferItems={handleTransferToWorkOrder}
         fetchingSalesOrderData={fetchingSalesOrderData}
+        BASE_URL={BASE_URL}
+        COMPANY_CODE={COMPANY_CODE}
+        DEPARTMENT={DEPARTMENT}
+      />
+      <ItemListDrawerDeliveryOrder
+        selectedOrder={selectedSOForDO}
+        drawerOpen={deliveryItemDrawerOpen}
+        handleCloseDrawer={() => setDeliveryItemDrawerOpen(false)}
+        onTransferItems={handleTransferToDeliveryOrder}
         BASE_URL={BASE_URL}
         COMPANY_CODE={COMPANY_CODE}
         DEPARTMENT={DEPARTMENT}

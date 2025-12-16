@@ -119,7 +119,7 @@ const RecieptDetails = ({
 
     fetchCommissionAccounts();
   }, []);
-  
+
   return (
     <div>
       {recieptSection ? (

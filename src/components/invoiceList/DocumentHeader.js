@@ -38,6 +38,10 @@ const DocumentHeader = ({
   const [selectedTemplate, setSelectedTemplate] = useState("");
   const [loadingPrintData, setLoadingPrintData] = useState(false);
   const [error, setError] = useState(null);
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -184,7 +188,8 @@ const DocumentHeader = ({
         printType,
         config.REPORT_HEADER_IMAGE,
         config.REPORT_FOOTER_IMAGE,
-        otherCosts
+        otherCosts,
+        VATPERCENTAGE
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);

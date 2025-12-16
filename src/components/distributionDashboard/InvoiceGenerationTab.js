@@ -109,7 +109,7 @@ const InvoiceDetailsModal = ({
           mode: "new",
           transferredFromDO: true,
           transferData: transferData,
-          shouldFetchTransfer: true, // Add this flag
+          shouldFetchTransfer: true,
         },
       });
     }

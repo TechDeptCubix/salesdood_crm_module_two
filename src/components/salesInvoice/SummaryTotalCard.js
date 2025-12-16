@@ -1,4 +1,4 @@
-import { Edit3, Loader, Printer, Save } from "lucide-react";
+import { Edit3, Loader, Printer, Save, View } from "lucide-react";
 import React, { useState } from "react";
 import RecieptDetails from "./RecieptDetails";
 
@@ -276,15 +276,13 @@ const SummaryTotalCard = ({
                 </div>
               </div>
             )}
-            <button
+            {/* <button
               onClick={handlePrint}
-              disabled={mode === "view"}
-              title={mode === "view" ? "Disabled in view mode" : ""}
               className="flex items-center gap-2 px-5 py-2.5  border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:bg-text-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Printer className="w-4 h-4" />
+              <View className="w-4 h-4" />
               View
-            </button>
+            </button> */}
             <button
               onClick={() => {
                 if (mode === "edit") {

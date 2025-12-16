@@ -41,7 +41,6 @@ const ModificationCommentModal = ({
   };
 
   const isValidComment = (text) => {
-    // Trim whitespace and check length > 1 and not just a single dot
     const trimmed = text.trim();
     if (!trimmed || trimmed === "." || trimmed.length < 2) {
       return false;

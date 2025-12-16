@@ -45,6 +45,11 @@ const GenericInvoiceTable = ({
   const [departmentLocation, setDepartmentLocation] = useState(
     localStorage.getItem("departmentdepartmentLocation") || "A"
   );
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   // Destructure config with defaults
   const {
     columnFieldMap,
@@ -1394,7 +1399,7 @@ const GenericInvoiceTable = ({
             }`}
             title={!isVatApplied ? "VAT must be applied at document level" : ""}
           >
-            {effectiveVatStatus ? "5%" : "0%"}
+            {effectiveVatStatus ? `${VATPERCENTAGE}%` : "0%"}{" "}
           </button>
         </div>
       );
