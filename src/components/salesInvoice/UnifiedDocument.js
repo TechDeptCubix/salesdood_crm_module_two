@@ -36,7 +36,7 @@ import {
 import ModificationCommentModal from "./ModificationCommentModal";
 import SalesInvoiceTable from "./SalesInvoiceTable";
 import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
-
+import ItemRequestModal from "./ItemRequestModal";
 const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,6 +57,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [transferInvNo, setTransferInvNo] = useState("");
   const [focusedProductCode, setFocusedProductCode] = useState(null);
+  const [isItemRequestModalOpen, setIsItemRequestModalOpen] = useState(false);
+  const [qItemsForRequest, setQItemsForRequest] = useState([]);
 
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
@@ -230,7 +232,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentNo: String(main[fieldMap.documentNo]),
           customer: main[fieldMap.customerRef] || main[fieldMap.customerAcc],
           salesman: main.sale_man,
-          lpo_no: main.lpo_no || main.so_ref || main.jv_num,
+          lpo_no: main.lpo_no || main.jv_num,
           do_no: main.do_no,
           areacode: main.area_code,
           duedate: main.due_date,
@@ -363,8 +365,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           remarks: main.comments || "",
           governor: main.governor,
         }));
-
-        // set account (will trigger account data fetch effect)
         handleAccountSelect(
           main.cashcred === "C" ? main.type_no : main.cust_acc,
           main.cashcred === "C" ? "cash" : "credit"
@@ -396,9 +396,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           shipping_amt: main.shipping_amt || 0,
         }));
       }
-
-      // 2) map selectedItemRows into your items format and set them in the document
-      // selectedItemRows are expected to have keys like code, idesc, locn, unit, so_qty, so_cost etc.
       const mappedItems = (selectedItemRows || []).map((row, idx) => ({
         id: Date.now() + idx,
         sino: idx + 1,
@@ -508,23 +505,26 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
         setDocumentData((prev) => ({
           ...prev,
-          customer: main.cust_acc,
-          salesman: main.sale_man?.trim(),
+          customer: main.cust_acc || main.lead_account,
+          salesman: main.sale_man?.trim() || main.lead_salesperson,
           so_ref: main.so_ref,
-          areacode: main.area_code,
+          areacode: main.area_code || main.lead_area,
           duedate: main.due_date?.slice(0, 10),
           terms: "0",
           date: main.so_date?.slice(0, 10),
           paymentType: main.cashcred === "C" ? "cash" : "credit",
-          currency: main.fc,
-          currencyRate: main.so_fcrate || 1,
+          currency: main.fc || main.lead_currencycode,
+          currencyRate: main.so_fcrate || main.lead_currencyrate || 1,
           remarks: main.comments || "",
+          jv_num: docType,
         }));
 
         setDiscountAmount(totalDiscount);
         setAccountType(main.cashcred === "C" ? "cash" : "credit");
         handleAccountSelect(
-          main.cashcred === "C" ? main.type_no : main.cust_acc,
+          main.cashcred === "C"
+            ? main.type_no
+            : main.cust_acc || main.lead_account,
           main.cashcred === "C" ? "cash" : "credit"
         );
       }
@@ -556,15 +556,15 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           return {
             id: idx + 1,
             sino: idx + 1,
-            code: row.so_icode || row.do_icode,
-            description: row.idesc,
+            code: row.so_icode || row.do_icode || row.prod_code,
+            description: row.idesc || row.prod_Description,
             location: row.locn || "A",
-            unit: row.unit?.trim(),
-            qty: row.so_qty || row.Do_qty,
-            unitPrice: row.so_cost || row.do_fprice || 0,
+            unit: row.unit?.trim() || row.prod_Unit,
+            qty: row.so_qty || row.Do_qty || row.prod_Qty,
+            unitPrice: row.so_cost || row.do_fprice || row.prod_Price || 0,
             discount: row.so_disc,
             fraction: row.frac != null ? String(row.frac) : "1",
-            cntrl: row.doguid || row.soUid || "",
+            cntrl: row.doguid || row.soUid || row.uid || "",
             dono: row.do_no || "0",
             sono,
             quotno,
@@ -664,6 +664,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         COMPANY_CODE,
         DEPARTMENT
       );
+      console.log("Document Type in initialize document", documentType);
+      console.log("Vouchur typeeeeeeeeeeee", voucherType, documentNo);
 
       if (documentNo) {
         setDocumentData((prev) => ({
@@ -672,6 +674,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           voucherType,
         }));
       }
+      console.log("Document Type in initialize document", documentType);
       console.log("Voucher Type:", voucherType);
     } catch (err) {
       console.error("Failed to fetch document number:", err);
@@ -1011,17 +1014,47 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     }
     // Validation: prevent saving Sales Orders that include item codes ending with "-Q"
     if (documentType === DOCUMENT_TYPES.SALES_ORDER) {
-      const invalidRow = items?.find((it) => {
+      const qItems = items.filter((it) => {
         const code = (it?.code || "").toString().trim();
         return code !== "" && code.toUpperCase().endsWith("-Q");
       });
 
-      if (invalidRow) {
-        alert(
-          "Cannot save Sales Order: item codes ending with '-Q' are not allowed.\n" +
-            "Please remove or fix these item codes before saving."
+      if (qItems.length > 0) {
+        const shouldRequest = window.confirm(
+          `Found ${qItems.length} item(s) ending with "-Q". These items require customer approval.\n\n` +
+            "Would you like to submit an item request?\n\n" +
+            "• Click OK to create a request\n" +
+            "• Click Cancel to remove these items and continue"
         );
-        return;
+
+        if (shouldRequest) {
+          // Open the Item Request Modal
+          setQItemsForRequest(qItems);
+          setIsItemRequestModalOpen(true);
+          return; // Stop save process, wait for user to submit request
+        } else {
+          // Remove -Q items and continue with save
+          const filteredItems = items.filter((it) => {
+            const code = (it?.code || "").toString().trim();
+            return code === "" || !code.toUpperCase().endsWith("-Q");
+          });
+
+          setItems(filteredItems);
+          console.log(
+            `Removed ${qItems.length} item(s) ending with "-Q" from the document.`
+          );
+
+          // Check if there are any valid items left to save
+          const hasValidItems = filteredItems.some((it) => {
+            const code = (it?.code || "").toString().trim();
+            return code !== "";
+          });
+
+          if (!hasValidItems) {
+            alert("No valid items to save after removing -Q items.");
+            return;
+          }
+        }
       }
     }
 
@@ -1255,7 +1288,74 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       alert(`Error saving ${config.title}.`);
     }
   };
+  const handleItemRequestSubmit = async (requestedItems) => {
+    try {
+      // Prepare request payload
+      const requestPayload = requestedItems.map((item) => ({
+        itemCode: item.code,
+        description: item.description,
+        unit: item.unit,
+        requestedQty: item.requestedQty,
+        originalQty: item.qty,
+        notes: item.notes,
+        customer: accountData?.account || documentData?.customer,
+        customerName: accountData?.accdesc || "",
+        requestedBy: CURRENT_USER,
+        requestDate: todayDate,
+        status: "PENDING",
+        companyCode: COMPANY_CODE,
+        department: DEPARTMENT,
+      }));
 
+      console.log("Submitting Item Request:", requestPayload);
+
+      // API call to save request
+      const response = await fetch(`${BASE_URL}/api/ItemRequest/Save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestPayload),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        alert(
+          `Item request submitted successfully! Request ID: ${
+            result?.requestId || "N/A"
+          }`
+        );
+
+        // Remove -Q items from the current items list
+        const filteredItems = items.filter((it) => {
+          const code = (it?.code || "").toString().trim();
+          return code === "" || !code.toUpperCase().endsWith("-Q");
+        });
+
+        setItems(filteredItems);
+        setIsItemRequestModalOpen(false);
+        setQItemsForRequest([]);
+
+        // Check if there are any valid items left to save
+        const hasValidItems = filteredItems.some((it) => {
+          const code = (it?.code || "").toString().trim();
+          return code !== "";
+        });
+
+        if (hasValidItems) {
+          // Continue with save for remaining items
+          // The handleSave will be called again but without -Q items
+          setTimeout(() => handleSave(), 500);
+        } else {
+          alert("All items were -Q items. Sales Order not saved.");
+        }
+      } else {
+        const errorText = await response.text();
+        alert(`Failed to submit item request: ${errorText}`);
+      }
+    } catch (error) {
+      console.error("Error submitting item request:", error);
+      alert("Error submitting item request. Please try again.");
+    }
+  };
   // Clear all fields
   const clearAllFields = () => {
     setDocumentData({
@@ -1617,6 +1717,23 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           CURRENT_USER={CURRENT_USER}
           BASE_URL={BASE_URL}
           setIsModificationModalOpen={setIsModificationModalOpen}
+        />
+      </Modal>
+      <Modal
+        isOpen={isItemRequestModalOpen}
+        onClose={() => setIsItemRequestModalOpen(false)}
+        size="xxl"
+        header={true}
+        title="Item Request Modal"
+        showFullScreen={false}
+      >
+        <ItemRequestModal
+          isOpen={isItemRequestModalOpen}
+          onClose={() => setIsItemRequestModalOpen(false)}
+          qItems={qItemsForRequest}
+          onSubmitRequest={handleItemRequestSubmit}
+          documentData={documentData}
+          accountData={accountData}
         />
       </Modal>
     </div>

@@ -558,61 +558,81 @@ export const fetchDocumentNumber = async (
   DEPARTMENT
 ) => {
   try {
-    // First API call to check serial flag
     const countRes = await fetch(
       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`
     );
     const countData = await countRes.json();
-    const invSerial = countData[0]?.inv_serial;
 
-    // voucherType based on documentType + customerType
-    let voucherType = "";
+    const invSerial = countData?.[0]?.inv_serial === true;
+
+    console.log("inv_serial value:", invSerial);
+    console.log("Requested documentType:", documentType);
+
+    let voucherType = null;
 
     switch (documentType) {
       case DOCUMENT_TYPES.SALES_INVOICE:
-        if (!invSerial) return { voucherType: null, documentNo: null };
-        voucherType = customerType === "cash" ? "IS-CA" : "IS-CR";
+        if (invSerial) {
+          voucherType = customerType === "cash" ? "IS-CA" : "IS-CR";
+        } else {
+          // If inv_serial is FALSE, use the default "IS"
+          voucherType = "IS";
+        }
         break;
+
       case DOCUMENT_TYPES.DELIVERY_ORDER:
         voucherType = "DO";
         break;
+
       case DOCUMENT_TYPES.SALES_ORDER:
         voucherType = "SO";
         break;
+
       case DOCUMENT_TYPES.QUOTATION:
         voucherType = "QT";
         break;
+
       case DOCUMENT_TYPES.SALES_RETURN:
         voucherType = "SR";
         break;
+
       case DOCUMENT_TYPES.PURCHASE_INVOICE:
         voucherType = "IR";
         break;
+
       case DOCUMENT_TYPES.PURCHASE_ORDER:
         voucherType = "PO";
         break;
+
       case DOCUMENT_TYPES.WORK_ORDER:
         voucherType = "EST";
         break;
+
       case DOCUMENT_TYPES.SAMPLE_ISSUE:
         voucherType = "DM-I";
         break;
+
       case DOCUMENT_TYPES.SAMPLE_RETURN:
         voucherType = "DM-R";
         break;
+
       default:
         voucherType = null;
-        break;
     }
 
-    if (!voucherType) return { voucherType: null, documentNo: null };
+    if (!voucherType) {
+      console.warn("No voucherType resolved");
+      return { voucherType: null, documentNo: null };
+    }
 
-    // Second call to get NEXT_NO using the voucherType
+    console.log("Final voucherType:", voucherType);
+
     const voucherRes = await fetch(
       `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${voucherType}/-`
     );
+
     const voucherData = await voucherRes.json();
-    const documentNo = voucherData[0]?.NEXT_NO || null;
+    const documentNo = voucherData?.[0]?.NEXT_NO ?? null;
 
     return { voucherType, documentNo };
   } catch (err) {
@@ -620,6 +640,7 @@ export const fetchDocumentNumber = async (
     return { voucherType: null, documentNo: null };
   }
 };
+
 export const theme = createTheme({
   typography: {
     fontFamily: `'Figtree', sans-serif`,

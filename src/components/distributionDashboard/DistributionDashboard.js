@@ -27,7 +27,7 @@ const DistributionDashboard = () => {
     { icon: Truck, label: "Delivery Schedule" },
     { icon: FileText, label: "Invoice Generation" },
     { icon: Package, label: "Sample Issue" },
-    { icon: ClipboardList, label: "Item Creation" },
+    { icon: ClipboardList, label: "Item Creation Request" },
   ];
 
   const renderTabContent = () => {

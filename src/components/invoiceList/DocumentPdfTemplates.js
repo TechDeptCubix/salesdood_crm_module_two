@@ -249,27 +249,27 @@ const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
     const qty = item.tr_qty || item.so_qty || 0;
     row.push(qty.toFixed(2));
 
-    if (config.showPricing) {
-      const unitCost = item.unit_cost || item.unit_ppric || item.rate || 0;
-      const amount = qty * unitCost;
+    // if (config.showPricing) {
+    const unitCost = item.unit_cost || item.unit_ppric || item.rate || 0;
+    const amount = qty * unitCost;
 
-      row.push(unitCost.toFixed(2));
-      row.push(amount.toFixed(2));
+    row.push(unitCost.toFixed(2));
+    row.push(amount.toFixed(2));
 
-      // UPDATED: Only add VAT columns if showVAT is true AND deliv_site is "VAT Applied"
-      if (config.showVAT && item.deliv_site === "VAT Applied") {
-        const vatPercent = Number(VATPERCENTAGE) || 0; // e.g. 5 or 10
-        const vatRate = vatPercent / 100; // 0.05 or 0.10
-        const vatAmount = Math.round(Number(amount || 0) * vatRate * 100) / 100;
-        const totalAmount = amount + vatAmount;
-        row.push(vatAmount.toFixed(2));
-        row.push(totalAmount.toFixed(2));
-      } else if (config.showVAT) {
-        // If showVAT but deliv_site is not "VAT Applied", push empty/zero values
-        row.push("0.00");
-        row.push(amount.toFixed(2)); // Total without VAT
-      }
+    // UPDATED: Only add VAT columns if showVAT is true AND deliv_site is "VAT Applied"
+    if (config.showVAT && item.deliv_site === "VAT Applied") {
+      const vatPercent = Number(VATPERCENTAGE) || 0; // e.g. 5 or 10
+      const vatRate = vatPercent / 100; // 0.05 or 0.10
+      const vatAmount = Math.round(Number(amount || 0) * vatRate * 100) / 100;
+      const totalAmount = amount + vatAmount;
+      row.push(vatAmount.toFixed(2));
+      row.push(totalAmount.toFixed(2));
+    } else if (config.showVAT) {
+      // If showVAT but deliv_site is not "VAT Applied", push empty/zero values
+      row.push("0.00");
+      row.push(amount.toFixed(2)); // Total without VAT
     }
+    // }
 
     return row;
   });
@@ -596,7 +596,8 @@ const PurchaseInvoiceStandard = (
   data,
   COMPANY_NAME,
   REPORT_HEADER_IMAGE = null,
-  REPORT_FOOTER_IMAGE = null
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -678,6 +679,7 @@ const PurchaseInvoiceStandard = (
       halign: col.align,
     };
   });
+  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const tableHead = [columns.map((col) => col.header)];
   const tableBody = generatePurchaseTableRows(data, false);
@@ -726,7 +728,7 @@ const PurchaseInvoiceStandard = (
 
   const discount = Number(firstItem.discount || 0);
   const taxableAmount = grossAmount - discount;
-  const vatAmount = Number(firstItem.vatamt || 0);
+  const vatAmount = vatRate > 0 ? taxableAmount * (vatRate / 100) : 0;
   const roundOff = Number(firstItem.rdoff || 0);
   const grandTotal = taxableAmount + vatAmount + roundOff;
 
@@ -792,7 +794,8 @@ const PurchaseInvoiceStandard = (
   doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
   rightY += 3.5;
 
-  doc.text("VAT (5%):", rightLabelX, rightY);
+  // Update the label
+  doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
   rightY += 0.5;
   doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
@@ -833,7 +836,8 @@ const PurchaseInvoiceWithOtherCosts = (
   COMPANY_NAME,
   otherCosts = [],
   REPORT_HEADER_IMAGE = null,
-  REPORT_FOOTER_IMAGE = null
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -1112,7 +1116,8 @@ const PurchaseInvoiceWithOtherCosts = (
 
   const discount = Number(firstItem.discount || 0);
   const taxableAmount = grossAmount - discount;
-  const vatAmount = Number(firstItem.vatamt || 0);
+  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatAmount = vatRate > 0 ? taxableAmount * (vatRate / 100) : 0;
   const roundOff = Number(firstItem.rdoff || 0);
   const grandTotal = taxableAmount + vatAmount + roundOff;
 
@@ -1168,7 +1173,7 @@ const PurchaseInvoiceWithOtherCosts = (
   doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
   rightY += 4;
 
-  doc.text("VAT (5%):", rightLabelX, rightY);
+  doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
   rightY += 0.5;
   doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
@@ -2015,7 +2020,8 @@ const SalesReturnTemplate = (
 
   const discount = firstItem.disc_amt || 0;
   const taxableAmount = grossAmount - discount;
-  const vatAmount = taxableAmount * 0.05;
+  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatAmount = vatRate > 0 ? taxableAmount * (vatRate / 100) : 0;
   const grandTotal = taxableAmount + vatAmount;
 
   // ==== Modern Totals Section ====
@@ -2090,7 +2096,7 @@ const SalesReturnTemplate = (
   // VAT
   doc.setFont(undefined, "normal");
   doc.setTextColor(100, 100, 100);
-  doc.text("VAT (5%)", rightLabelX, rightY);
+  doc.text(`VAT (${vatRate}%)`, rightLabelX, rightY);
   doc.setFont(undefined, "bold");
   doc.setTextColor(30, 30, 30);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
@@ -2194,7 +2200,8 @@ const generatePurchaseInvoicePDF = (
         data,
         COMPANY_NAME,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
       break;
 
@@ -2208,7 +2215,8 @@ const generatePurchaseInvoicePDF = (
         COMPANY_NAME,
         otherCosts,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
       break;
 
@@ -2221,7 +2229,8 @@ const generatePurchaseInvoicePDF = (
         data,
         COMPANY_NAME,
         REPORT_HEADER_IMAGE,
-        REPORT_FOOTER_IMAGE
+        REPORT_FOOTER_IMAGE,
+        VATPERCENTAGE
       );
   }
 };
