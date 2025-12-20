@@ -1,35 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FaCode,
-  FaUser,
-  FaBuilding,
-  FaHashtag,
-  FaIdBadge,
-} from "react-icons/fa";
-import { FaArrowLeft, FaEdit } from "react-icons/fa";
+import { FaUser, FaBuilding, FaHashtag } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { FaEye, FaPlus } from "react-icons/fa";
-import {
-  Tabs,
-  Tab,
-  TextField,
-  Checkbox,
-  FormControlLabel,
-  Select,
-  MenuItem,
-  Typography,
-  Button,
-  RadioGroup,
-  Radio,
-  Table,
-  TableHead,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@mui/material";
+import { Tab } from "@mui/material";
+import Snackbar from "@mui/material/Snackbar";
+import MuiAlert from "@mui/material/Alert";
 import DetailsTab from "./Tabs/DetailsTab";
 import FinancialTab from "./Tabs/FinancialTab";
 import DocumentTab from "./Tabs/DocumentTab";
-import { FaInfoCircle, FaMoneyCheckAlt, FaFileAlt } from "react-icons/fa";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -88,6 +66,9 @@ const CustomerCreation = () => {
   const [sendAccountNameEdit, setSendAccountNameEdit] = useState("");
   const [selectedPrefix, setSelectedPrefix] = useState("");
   const location = useLocation();
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMsg, setSnackbarMsg] = useState("");
+  const [snackbarType, setSnackbarType] = useState("success");
 
   // useEffect(() => {
   //   if (sendAccountNoEdit) {
@@ -311,9 +292,6 @@ const CustomerCreation = () => {
     fetchAccountCutomerNewNum(selectedAccountNo);
   };
 
-
-  
-
   const onCustomerSaveAll = async () => {
     if (docTabRef.current) {
       docTabRef?.current.saveDocuments();
@@ -400,14 +378,20 @@ const CustomerCreation = () => {
         },
       });
       console.log("🚀 ~ saved Customer:", response);
-    const autoId = response.data.autoid;
-    console.log("🚀 Customer saved, now saving docs with:", autoId);
+      const autoId = response.data.autoid;
+      console.log("🚀 Customer saved, now saving docs with:", autoId);
+      setSnackbarMsg("Customer saved successfully");
+      setSnackbarType("success");
+      setSnackbarOpen(true);
 
-    if (docTabRef.current) {
-      docTabRef.current.saveDocuments(autoId);
-    }
+      if (docTabRef.current) {
+        docTabRef.current.saveDocuments(autoId);
+      }
     } catch (err) {
       console.error("Error while saving Customer", err);
+      setSnackbarMsg(err?.response?.data?.message || "Failed to save customer");
+      setSnackbarType("error");
+      setSnackbarOpen(true);
     }
   };
 
@@ -773,7 +757,6 @@ const CustomerCreation = () => {
               accountNo={sendAccountNo}
               ref={docTabRef}
               accountNoEdit={sendAccountNoEdit}
-              
             />
           </AccordionDetails>
         </Accordion>
@@ -791,6 +774,22 @@ const CustomerCreation = () => {
           </button>
         </div>
       )}
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <MuiAlert
+          elevation={6}
+          variant="filled"
+          severity={snackbarType}
+          onClose={() => setSnackbarOpen(false)}
+        >
+          {snackbarMsg}
+        </MuiAlert>
+      </Snackbar>
     </div>
   );
 };

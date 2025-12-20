@@ -112,6 +112,7 @@ import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
 import PurchaseAnalysisReport from "./reports/purchase_analysis_report/PurchaseAnalysisReport.js";
 import StockLedgerMovement from "./components/StockLedgerMovementDirectory/StockLedgerMovement.js";
+import DeliveryOrderReports from "./components/DeliveryOrderReportsDirectory/DeliveryOrderReports.js";
 import VATReport from "./reports/vat_report/VATReport.js";
 import StockReport from "./reports/stock_report/StockReport.js";
 
@@ -353,18 +354,13 @@ function AppContent() {
                     path="purchase_analysis_report"
                     element={<PurchaseAnalysisReport />}
                   />
+                  <Route path="stockLedger" element={<StockLedgerMovement />} />
                   <Route
-                    path="stockLedger"
-                    element={<StockLedgerMovement />}
+                    path="deliveryOrderReports"
+                    element={<DeliveryOrderReports />}
                   />
-                  <Route
-                    path="vat_report"
-                    element={<VATReport />}
-                  />
-                   <Route
-                    path="stock_report"
-                    element={<StockReport/>}
-                  />
+                  <Route path="vat_report" element={<VATReport />} />
+                  <Route path="stock_report" element={<StockReport />} />
                   {/* Test Line  */}
                 </Route>
               </Route>

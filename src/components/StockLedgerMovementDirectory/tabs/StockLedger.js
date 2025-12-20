@@ -1,133 +1,69 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Snackbar, Alert } from "@mui/material";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Banknote,
-  Building,
-  Calendar,
-  FileText,
-  Printer,
-  Download,
-  Receipt,
-  CheckCircle,
-  RefreshCw,
-  ArrowRightLeft,
-} from "lucide-react";
+
+import { Building, Calendar, Printer, RefreshCw } from "lucide-react";
 import { Tooltip } from "@mui/material";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaWhatsapp,
-  FaExchangeAlt,
-  FaStickyNote,
-  FaGlobe,
-  FaCity,
-  FaMapMarkerAlt,
-  FaBuilding,
-  FaLocationArrow,
-  FaTruck,
-  FaUserTie,
-} from "react-icons/fa";
+
 import axios from "axios";
-// import PDCOpenPopup from "./PDCOpenPopup";
-// import PDCF2Popup from "./PDCF2Popup";
-// import PDCIssuedPrint from "./PDCIssuedPrint";
+import Modal from "../../common/CommonModal";
+import ProductListing from "../../salesInvoice/ProductsModal";
+import useApi from "../../../hooks/useApi";
+import StockLedgerPrint from "./StockLedgerPrint";
 
 const StockLedger = ({ issueStoreAccounts }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-
+  const { request } = useApi();
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
-  const [selectedToggle, setSelectedToggle] = useState([]);
-  //   const [transferDate, setTransferDate] = useState(today);
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
-  const [openPDC, setOpenPDC] = useState(false);
-  const [pdcDrModalOpen, setPdcDrModalOpen] = useState(false);
-  const [salesmanList, setSalesmanList] = useState([]);
-  const [crAccount, setCrAccount] = useState("");
-  const [crAccountDesc, setCrAccountDesc] = useState("");
-  const [drAccount, setDrAccount] = useState("");
-  const [drAccountDesc, setDrAccountDesc] = useState("");
-  const [pdcIssuedList, setPDCIssuedList] = useState([]);
-  const [sumOfAmounts, setSumOfAmounts] = useState(0);
-  const [totalAmounts, setTotalAmounts] = useState(0);
-  const [isApplyFilter, setIsApplyFilter] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState(today);
-  const [selectedEntries, setSelectedEntries] = useState([]);
-  const [banks, setBanks] = useState([]);
-  const [bankName, setBankName] = useState("");
+  const [stockLedgerList, setStockLedgerList] = useState([]);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMsg, setSnackbarMsg] = useState("");
   const [snackbarType, setSnackbarType] = useState("success");
-  const [accountsF2, setAccountsF2] = useState("success");
   const [loading, setLoading] = useState(false);
-  const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
-  const [includeChecked, setIncludeChecked] = useState(false);
-  useEffect(() => {
-    if (issueStoreAccounts.length > 0) {
-      // Find Credit and Debit accounts based on Scrn_code
-      const creditAcc = issueStoreAccounts.find(
-        (item) => item.Scrn_code === "PDC-ISS-C"
-      );
-      const debitAcc = issueStoreAccounts.find(
-        (item) => item.Scrn_code === "PDC-ISS-D"
-      );
-      console.log("creditAcc::", creditAcc);
-      setCrAccount(creditAcc?.ACCOUNT || "");
-      setCrAccountDesc(creditAcc?.accdesc || "");
-      setDrAccount(debitAcc?.ACCOUNT || "");
-      setDrAccountDesc(debitAcc?.accdesc || "");
-      fetchIssuedPendingList(debitAcc?.ACCOUNT);
-    }
-  }, [issueStoreAccounts]);
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [products, setProducts] = useState([]);
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+  const [activeRowIndex, setActiveRowIndex] = useState(null);
+  const [codeFrom, setCodeFrom] = useState("");
+  const [codeTo, setCodeTo] = useState("");
 
-  console.log("issueStoreAccounts:", issueStoreAccounts);
-  console.log("Credit Account:", crAccount);
-  console.log("Debit Account:", drAccount);
+  const [group, setGroup] = useState("");
+  const [subGroup, setSubGroup] = useState("");
+  const [category, setCategory] = useState("");
+  const [subCategory, setSubCategory] = useState("");
+  const [location, setLocation] = useState("");
+
+  const [groupList, setGroupList] = useState([]);
+  const [subGroupList, setSubGroupList] = useState([]);
+  const [categoryList, setCategoryList] = useState([]);
+  const [subCategoryList, setSubCategoryList] = useState([]);
+  const [locationList, setLocationList] = useState([]);
+
+  const [includeWZChecked, setIncludeWZChecked] = useState(false);
+  const [includeWCChecked, setIncludeWCChecked] = useState(false);
+  const [isPrintDisabled, setIsPrintDisabled] = useState(true);
+
+  const [stockLedgerPrint, setStockLedgerPrint] = useState(false);
 
   useEffect(() => {
     fetchCompanyInfo();
-    fetchBanks();
+    fetchLocations();
+    fetchMasterList("GROUP", setGroupList);
+    fetchMasterList("SUBGROUP", setSubGroupList);
+    fetchMasterList("CATEGORY", setCategoryList);
+    fetchMasterList("SUBCATEGORY", setSubCategoryList);
   }, []);
+  const isApplyDisabled = !codeFrom?.trim() || !codeTo?.trim();
 
-  const fetchIssuedPendingList = async (drAcc) => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
-
-    let url = `${
-      apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
-      bankName ? bankName : "-"
-    }/${drAcc}/-/-/-`;
-    try {
-      const response = await axios.get(url);
-      const data = response.data;
-
-      console.log("response data in issued:", data);
-      setPDCIssuedList(data || []);
-
-      const totalSumAmounts = (data || []).reduce((sum, item) => {
-        return sum + Number(item.AMOUNT || 0);
-      }, 0);
-      // console.log('totalSumAmounts:',totalSumAmounts)
-      setTotalAmounts(totalSumAmounts);
-    } catch (err) {
-      console.error("Error while loading Voucher Type List:", err);
+  useEffect(() => {
+    if (codeFrom !== "") {
+      setCodeTo(codeFrom);
     }
-  };
-
-  const roles = [
-    { id: "value-1", label: "PDC Received" },
-    { id: "value-2", label: "PDC Issued" },
-    { id: "value-3", label: "PDC Received As On Date" },
-    { id: "value-4", label: "PDC Issued As On Date" },
-  ];
+  }, [codeFrom]);
 
   const fetchCompanyInfo = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -144,7 +80,6 @@ const StockLedger = ({ issueStoreAccounts }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
 
     try {
@@ -152,264 +87,171 @@ const StockLedger = ({ issueStoreAccounts }) => {
       const data = response.data;
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
-      setStartDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"))
+      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
   };
 
-  const fetchBanks = async () => {
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
-
-    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
-
-    try {
-      const res = await axios.get(apiUrl);
-      setBanks(res.data || []);
-    } catch (error) {
-      console.error("Error fetching bank list:", error);
-    }
-  };
-
-  const handleSelectToggle = (index, checked) => {
-    console.log("index:", index);
-    console.log("checked:", checked);
-
-    setSelectedToggle((prev) => {
-      const updated = [...prev];
-      updated[index] = checked;
-
-      // selectedEntries
-
-      const total = pdcIssuedList.reduce((sum, item, i) => {
-        if (updated[i]) {
-          return sum + Number(item.AMOUNT || 0);
-        }
-        return sum;
-      }, 0);
-
-      setSumOfAmounts(total);
-
-      const selectedItems = pdcIssuedList.filter((_, i) => updated[i]);
-      setSelectedEntries(selectedItems);
-      console.log("selectedItems:", selectedItems);
-
-      return updated;
-    });
-  };
-
-  const onTransfer = async () => {
-    if (selectedEntries.length === 0) {
-      alert("Please Select Atleast one account to transfer");
-      return;
-    }
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
-
-    let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
-    )
-      ? localStorage.getItem("currentSelectedDepartment")
-      : "-";
-
-    let currentUser_from_local_storage = localStorage.getItem("currentUser")
-      ? JSON.parse(localStorage.getItem("currentUser"))
-      : [];
-
-    const currentUser = currentUser_from_local_storage?.[0].accessgrp || {};
-    let user_id = currentUser || "-";
-
-    // console.log(
-    //   "currentUser_from_local_storage:",
-    //   currentUser_from_local_storage
-    // );
-    // console.log("user_id:", user_id);
-
-    const transferPayload = selectedEntries.map((item) => ({
-      // cmpcode: company_code_from_local_storage,
-      cmpcode: COMPANY_CODE,
-      operation: "ENTRY",
-      JVTYPE: "CB",
-      TYPE_NO: item.TYPE_NO || "",
-      //   JVDATE: transferDate || "",
-      CUST_ACC: drAccount || "",
-      ACCDESC: drAccountDesc || "",
-      AMOUNT: item.AMOUNT || "",
-      DESCRIPT: item.CNAME || "",
-      DEPTNO: currentSelectedDepartment || "",
-      COMMENTS: "",
-      USERID: user_id || "",
-      job_code: item.COSTCODE || "",
-      sman_code: "",
-      costc: item.JVTYPE || "",
-      chqno: item.CHQNO || "",
-      chqdate: item.CHQDATE ? item.CHQDATE.split("T")[0] : "",
-      rate: "1",
-      pdcstatus: "",
-      pdc_acc: item.PDC_ACC || "",
-      reason: "",
-      account: crAccount || "",
-      jvnum: item.DEPTNO || "",
-      ref: item.TYPE_NO || "",
-      entry_ref: item.CNAME || "",
-      type: "D",
-      curno: "",
-      curamount: "0",
-      user_id: user_id || "",
-      accountype: "0",
-      depn_p: "0",
-      status1: "",
-      status: "",
-      appl_amt1: "0",
-      appl_amt: "0",
-      bank: item.BANK || "",
-      due_date: null,
-      doc_date: null,
-      month: "1",
-      lpono: "",
-      chqprn: "",
-      inv_amt: "0",
-      inv_fcamt: "0",
-      inv_fc: "",
-      ccno: "",
-      ttref: item.TR_SLNO || "",
-      appl_cramt: "0",
-      appl_crop: "0",
-      appl_dramt: "0",
-      pgroup: "",
-      upd: "",
-      v_amt: "0",
-      COSTCODE: item.COSTCODE || "",
-    }));
-    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-    const config = {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    };
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMPDCReg`;
-
-    try {
-      const response = await axios.post(apiURL, transferPayload, config);
-      const data = response.data;
-      console.log("transfer data:", data);
-      if (data?.result === "Saved") {
-        setSnackbarMsg(`Transfer Saved Successfully (VNo: ${data.vno})`);
-        setSnackbarType("success");
-      } else {
-        setSnackbarMsg("Transfer failed — please try again.");
-        setSnackbarType("error");
-      }
-      setSnackbarOpen(true);
-      setTimeout(() => {
-        window.location.reload();
-      }, 300);
-    } catch (error) {
-      console.error("Error while Selected Accounts Transfer", error);
-      setSnackbarMsg("Error while transferring accounts!");
-      setSnackbarType("error");
-      setSnackbarOpen(true);
-    }
-  };
-
-  const fetchAccountList = async (valueToAPI) => {
-    setLoading(true);
+  const fetchMasterList = async (type, setter) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
-    let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
+    // let url = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${companyCode}/GROUP/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${COMPANY_CODE}/${type}/-/-`;
 
     try {
-      const response = await axios.get(apiUrl);
-      setAccountsF2(response.data || []);
-      console.log("response.data:", response.data);
+      const response = await axios.get(url);
+      console.log("responseeee:", response.data);
+      setter(response.data || []);
     } catch (err) {
-      console.error("Error while fetching voucher accounts", err);
+      console.error("Error while loading Voucher Type List:", err);
+    }
+  };
+  const fetchLocations = async () => {
+    try {
+      let department = localStorage.getItem("currentSelectedDepartment") || "-";
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/LOCATONLIST_ALL/${department}/-`;
+      const response = await axios.get(apiURL);
+      const data = response.data;
+      // console.log("Location List:", data);
+      setLocationList(data);
+    } catch (error) {
+      console.error("Error while fetching location list!", error);
+    }
+  };
+
+  const fetchStockLedgerList = async (drAcc) => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let url = `${
+      apiPaths[0]?.API_CONFIG
+    }/api/CRMStockLedger/${COMPANY_CODE}/STOCKLEDGER/${codeFrom.trim()}/${codeTo.trim()}/${fromDate}/${toDate}/${
+      group?.trim() ? group.trim() : "-"
+    }/${subGroup?.trim() ? subGroup.trim() : "-"}/${
+      category?.trim() ? category.trim() : "-"
+    }/${subCategory?.trim() ? subCategory.trim() : "-"}/${
+      location?.trim() ? location.trim() : "-"
+    }/${includeWZChecked ? "Y" : "N"}/${includeWCChecked ? "Y" : "N"}`;
+
+    try {
+      setLoading(true);
+      const response = await axios.get(url);
+      const data = response.data;
+
+      console.log("response data in stock ledger:", data);
+
+      setStockLedgerList(data || []);
+    } catch (err) {
+      console.error("Error while loading stock ledger:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleExport = () => {
-    // Define columns with field (data key) and headerName (CSV header)
-    const columns = [
-      { field: "AMOUNT", headerName: "Amount" },
-      { field: "CHQNO", headerName: "Chq No" },
-      { field: "CHQDATE", headerName: "Chq Date" },
-      { field: "BANK", headerName: "Bank" },
-      { field: "PDC_ACC", headerName: "Account" },
-      { field: "CNAME", headerName: "Name" },
-      { field: "JVTYPE", headerName: "JVType" },
-      { field: "DEPTNO", headerName: "Dept No" },
-      { field: "duedays", headerName: "Due Days" },
-      { field: "TR_SLNO", headerName: "TR Sl No" },
-      { field: "TYPE_NO", headerName: "Type No" },
-      { field: "COSTCODE", headerName: "Cost Code" },
-    ];
+  // useEffect(() => {
+  //   if (stockLedgerList.length !== 0) {
+  //     setIsPrintDisabled(false);
+  //   }
+  // }, [stockLedgerList]);
 
-    exportToCSV(columns, pdcIssuedList, "PDC_Issued_List");
-  };
+  useEffect(() => {
+    setIsPrintDisabled(stockLedgerList.length === 0);
+  }, [stockLedgerList]);
 
-  const exportToCSV = (columns, exportData, exportFileName = "export") => {
-    if (!columns || !exportData || exportData.length === 0) return;
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-    // Create header row
-    const headerRow = columns.map((col) => col.headerName);
+  const BASE_URL = apiPaths_from_local_storage[0].API_CONFIG;
+  const fetchProductData = useCallback(
+    async (query, searchByValue, location = "A") => {
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
-    // Create data rows
-    const dataRows = exportData?.map((row) =>
-      columns.map((col) => {
-        let value = row[col.field] ?? "";
-
-        // Special formatting for date
-        if (col.field === "CHQDATE" && value) {
-          value = dayjs(value).format("DD/MM/YYYY");
+      try {
+        if (!loading) setLoading(true);
+        const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (response) {
+          setProducts(response);
+        } else {
+          setProducts([]);
         }
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, request]
+  );
+  useEffect(() => {
+    if (!searchQuery && searchBy === "UNIVERSAL") return;
+    fetchProductData(searchQuery, searchBy);
+  }, [searchQuery, searchBy, fetchProductData]);
 
-        return `"${String(value).replace(/"/g, '""')}"`;
-      })
-    );
+  const handleProductSelect = (product) => {
+    console.log("Selected Product:", product);
+    setCodeModalOpen(false);
+    if (activeRowIndex === null) return;
 
-    // Combine header + data
-    const csvContent = [headerRow, ...dataRows]
-      .map((row) => row.join(","))
-      .join("\n");
+    if (activeRowIndex === 1) {
+      setCodeFrom(product.id || "-");
+    } else if (activeRowIndex === 2) {
+      setCodeTo(product.id || "-");
+    }
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `${exportFileName}.csv`);
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    setActiveRowIndex(null);
   };
 
-  const handleIncludeChange = (e) => {
-    const checked = e.target.checked;
-    setIncludeChecked(checked);
-
-    // Call API when checked
-    // if (checked) {
-    //   fetchPDCReportList(selectedMod, startDate, endDate);
-    // }
+  const handleIncludeWZChange = (e) => {
+    setIncludeWZChecked(e.target.checked);
   };
+
+  const handleIncludeWCChange = (e) => {
+    setIncludeWCChecked(e.target.checked);
+  };
+
+  const totalQtyReceived = stockLedgerList?.reduce(
+    (acc, row) => acc + Number(row.QTY_RCVD || 0),
+    0
+  );
+
+  const totalQtyIssued = stockLedgerList?.reduce(
+    (acc, row) => acc + Number(row.QTY_ISSD || 0),
+    0
+  );
+
+  // const balanceQty = totalQtyReceived - totalQtyIssued;
+
+  // useEffect(()=>{
+  //   console.log('group:',group)
+  //   console.log('subGroup:',subGroup)
+  //   console.log('category:',category)
+  //   console.log('subCategory:',subCategory)
+  //   console.log('location:',location)
+  // },[group,subGroup,category,subCategory,location])
 
   return (
     <div className="flex justify-center items-start">
-      <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
+      <div className="w-[25vw] h-[70vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
         <div className="space-y-8">
           {/* Dr A/C */}
           <div className="flex justify-left items-center gap-1 ">
@@ -419,34 +261,40 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 Code From
               </label>
               <input
-                value={drAccount}
-                onChange={(e) => setDrAccount(e.target.value)}
-                placeholder="Code From"
+                readOnly
+                value={codeFrom}
+                onChange={(e) => setCodeFrom(e.target.value)}
+                placeholder="Press F2 to choose code"
                 className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200 bg-gray-100"
                 onKeyDown={(e) => {
                   if (e.key === "F2") {
-                    fetchAccountList("ALL");
-                    // setSelectedRowIndex(index);
-                    setPdcDrModalOpen(true);
-                    // setDropdownOpenIndex(null);
+                    setActiveRowIndex(1);
+                    setCodeModalOpen(true);
                   }
                 }}
               />
             </div>
             {/* PDC Account */}
-            <Tooltip title={drAccountDesc} arrow>
+            <Tooltip title={codeTo} arrow>
               <div className="flex-1">
                 <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
                   Code To
                 </label>
                 <input
-                  value={drAccountDesc}
-                  placeholder="Code To"
+                  readOnly
+                  value={codeTo}
+                  placeholder="Press F2 to choose code"
                   className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
+                  onKeyDown={(e) => {
+                    if (e.key === "F2") {
+                      setActiveRowIndex(2);
+                      setCodeModalOpen(true);
+                    }
+                  }}
                 />
               </div>
             </Tooltip>
@@ -526,8 +374,9 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 type="checkbox"
                 className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
         focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                //   checked={includeChecked}
-                //   onChange={handleIncludeChange}
+                name="includeWZ"
+                checked={includeWZChecked}
+                onChange={handleIncludeWZChange}
               />
             </div>
 
@@ -540,8 +389,9 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 type="checkbox"
                 className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
         focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                //   checked={includeChecked}
-                //   onChange={handleIncludeChange}
+                name="includeWC"
+                checked={includeWCChecked}
+                onChange={handleIncludeWCChange}
               />
             </div>
           </div>
@@ -552,22 +402,20 @@ const StockLedger = ({ issueStoreAccounts }) => {
               Location
             </label>
             <select
-              value={bankName}
-              onChange={(e) => setBankName(e.target.value)}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
               className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
             >
               <option value="">Select Location...</option>
-              {banks.map((bank) => (
-                <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                  {bank.Bank_Name}
+              {locationList.map((item, index) => (
+                <option key={index} value={item.loc_code}>
+                  {item.DESC}
                 </option>
               ))}
             </select>
           </div>
-
-          
 
           <div className="flex justify-left items-center gap-1 ">
             <div className="flex-1">
@@ -576,16 +424,16 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 Group
               </label>
               <select
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
+                value={group}
+                onChange={(e) => setGroup(e.target.value)}
                 className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
               >
                 <option value="">Select Group...</option>
-                {banks.map((bank) => (
-                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                    {bank.Bank_Name}
+                {groupList?.map((group, index) => (
+                  <option key={index} value={group["GRP CODE"]}>
+                    {group.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -596,16 +444,16 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 Sub Group
               </label>
               <select
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
+                value={subGroup}
+                onChange={(e) => setSubGroup(e.target.value)}
                 className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
               >
                 <option value="">Select Sub Group...</option>
-                {banks.map((bank) => (
-                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                    {bank.Bank_Name}
+                {subGroupList?.map((group, index) => (
+                  <option key={index} value={group["GRP CODE"]}>
+                    {group.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -619,16 +467,16 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 Category
               </label>
               <select
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
               >
                 <option value="">Select Category...</option>
-                {banks.map((bank) => (
-                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                    {bank.Bank_Name}
+                {categoryList?.map((group, index) => (
+                  <option key={index} value={group["GRP CODE"]}>
+                    {group.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -639,43 +487,50 @@ const StockLedger = ({ issueStoreAccounts }) => {
                 Sub Category
               </label>
               <select
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
+                value={subCategory}
+                onChange={(e) => setSubCategory(e.target.value)}
                 className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
               >
                 <option value="">Select Sub Category...</option>
-                {banks.map((bank) => (
-                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                    {bank.Bank_Name}
+                {subCategoryList?.map((group, index) => (
+                  <option key={index} value={group["GRP CODE"]}>
+                    {group.DESCRIPTION}
                   </option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Action Buttons: Print & Export */}
           <div className="flex gap-3 py-2">
             <button
-              onClick={() => fetchIssuedPendingList(drAccount)}
-              className="flex-1 flex items-center justify-center gap-2 
-               bg-indigo-500 text-white 
-               font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
-               transform hover:scale-[1.02] active:scale-100 
-               transition-all duration-200 text-sm"
+              onClick={fetchStockLedgerList}
+              disabled={isApplyDisabled || loading}
+              className={`flex-1 flex items-center justify-center gap-2 
+    font-medium px-4 py-2.5 rounded-lg text-sm
+    transition-all duration-200
+    ${
+      isApplyDisabled || loading
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-indigo-500 text-white shadow hover:shadow-md hover:scale-[1.02] active:scale-100"
+    }`}
             >
               <RefreshCw className="w-4 h-4" />
-              Apply
+              {loading ? "Loading..." : "Apply"}
             </button>
 
             <button
-              onClick={() => setIsPDCIssuedPrint(true)}
-              className="flex-1 flex items-center justify-center gap-2 
-                         bg-teal-500 text-white 
-                         font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
-                         transform hover:scale-[1.02] active:scale-100 
-                         transition-all duration-200 text-sm"
+              onClick={() => setStockLedgerPrint(true)}
+              disabled={isPrintDisabled}
+              className={`flex-1 flex items-center justify-center gap-2 
+    font-medium px-4 py-2.5 rounded-lg text-sm
+    transition-all duration-200
+    ${
+      isPrintDisabled
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-teal-500 text-white shadow hover:shadow-md hover:scale-[1.02] active:scale-100"
+    }`}
             >
               <Printer className="w-4 h-4" />
               Print
@@ -683,171 +538,147 @@ const StockLedger = ({ issueStoreAccounts }) => {
           </div>
         </div>
       </div>
-      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md  scrollbar-auto-hide">
-        <div className="overflow-auto w-[70vw] scrollbar-auto-hide">
-          <table className="relative  text-xs border-collapse">
-            <thead>
+
+   
+      {loading && (
+        <div className="flex justify-center items-center h-40">
+          <div className="h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      )}
+      <div className="w-[1200px] overflow-auto h-[70vh] shadow-md  scrollbar-auto-hide">
+        <div className="w-[70vw]">
+          <table className="  text-xs border-collapse">
+            <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 z-10">
-                  Select
+                  DEPT
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Amount
+                  TYPE
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Chq No
+                  DATE
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Chq Date
+                  INV
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Bank
+                  CUSTOMER
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Account
+                  CODE
                 </th>
-                {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Inv Date
-                </th> */}
+
                 <th className="bg-gray-100 w-60 font-normal sticky top-0 border px-2 py-1">
-                  Name
+                  DESCRIPTION
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  JVType
+                  QTY RCVD
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Dept No
+                  QTY ISSD
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Due Days
+                  PRICE
                 </th>
 
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  TR Sl No
-                </th>
-                {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  TT Ref
-                </th> */}
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Type No
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Cost Code
+                  SALESMAN
                 </th>
               </tr>
             </thead>
             <tbody>
-              {pdcIssuedList?.length > 0 ? (
-                pdcIssuedList.map((acc, index) => (
+              {stockLedgerList?.length > 0 ? (
+                stockLedgerList.map((acc, index) => (
                   <tr key={acc?.INV || index} className="text-xs">
-                    <td className="border w-[100] text-center bg-white">
-                      <label className="relative inline-block w-[3.5em] h-[2.1em]">
-                        <input
-                          type="checkbox"
-                          className="peer sr-only"
-                          checked={!!selectedToggle[index]}
-                          onChange={(e) =>
-                            handleSelectToggle(index, e.target.checked)
-                          }
-                        />
-                        <span
-                          className="
-                                      absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                                      after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
-                                      after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                                      after:transition-all after:duration-300 after:ease-in-out
-                                      after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                                      peer-checked:bg-blue-500
-                                      peer-checked:after:translate-x-[1.5em]
-                                      peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                                      peer-active:after:w-[3em]
-                                      peer-checked:peer-active:after:translate-x-[0.5em]
-                                    "
-                        ></span>
-                      </label>
-                    </td>
-
-                    {/* <td className="border w-24 bg-white">
-                    <input
-                      type="number"
-                      value={acc.AMOUNT || ""}
-                      //   onChange={(e) =>
-                      //     handleAmountChange(index, e.target.value)
-                      //   }
-                      className="w-full border-none text-right rounded text-sm"
-                    />
-                  </td>
-                  <td className="border w-24 bg-white">
-                    <input
-                      type="number"
-                      value={acc.CHQNO || ""}
-                      //   onChange={(e) =>
-                      //     handleAmountChange(index, e.target.value)
-                      //   }
-                      className="w-full border-none text-right rounded text-sm"
-                    />
-                  </td> */}
-
                     <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.AMOUNT ?? "-"}
+                      {acc?.DEPT ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.CHQNO ?? "-"}
+                      {acc?.TYPE ?? "-"}
                     </td>
 
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.CHQDATE
-                        ? dayjs(acc.CHQDATE).format("DD/MM/YYYY")
-                        : "-"}
+                      {acc?.DATE ? dayjs(acc.DATE).format("DD/MM/YYYY") : "-"}
                     </td>
 
                     <td className="border bg-white px-2 py-1 text-left">
-                      {acc?.BANK ?? "-"}
+                      {acc?.INV ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.PDC_ACC ?? "-"}
+                      {acc?.CUSTOMER ?? "-"}
                     </td>
-                    {/* <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.INVDATE
-                        ? dayjs(acc.INVDATE).format("DD/MM/YYYY")
-                        : "-"}
-                    </td> */}
-                    <td className="border w-60 bg-white px-2 py-1 text-left">
-                      {acc?.CNAME ?? "-"}
+
+                    <td className="border bg-white px-2 py-1 text-left">
+                      {acc?.CODE ?? "-"}
                     </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.JVTYPE ?? "-"}
+                    <td className="border bg-white px-2 py-1 text-center text-xs">
+                      {acc?.DESCRIPTION ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.DEPTNO ?? "-"}
+                      {acc?.QTY_RCVD ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.duedays ?? "-"}
+                      {acc?.QTY_ISSD ?? "-"}
                     </td>
 
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TR_SLNO ?? "-"}
+                      {acc?.PRICE ?? "-"}
                     </td>
-                    {/* <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TTREF ?? "-"}
-                    </td> */}
+
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TYPE_NO ?? "-"}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.COSTCODE ? acc?.COSTCODE : "-"}
+                      {acc?.SALESMAN ?? "-"}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan={9} className="text-center py-4 text-gray-500">
-                    No outstanding data available
+                    {/* No outstanding data available */}
                   </td>
                 </tr>
               )}
+              {stockLedgerList?.length > 0 ? (
+                <tr className="bg-gray-100 sticky bottom-0 z-10 pb-4">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td className="text-sm w-40 px-1 pb-4 text-right">
+                    <span className="text-xs">Total QTY_RCVD : </span>
+                    <span className="text-xs font-semibold">
+                      {totalQtyReceived.toFixed(2)}
+                    </span>
+                  </td>
+
+                  <td className="text-sm w-40 px-2 pb-4 text-right">
+                    <span className="text-xs">Total QTY_ISSD : </span>
+                    <span className="text-xs font-semibold">
+                      {totalQtyIssued.toFixed(2)}
+                    </span>
+                  </td>
+
+                  <td className="text-sm w-40 px-1 py-1 text-right">
+                    <span className="text-xs">Balance : </span>
+                    <span className="font-semibold">
+                      {/* {balanceQty.toFixed(2)} */}
+                    </span>
+                  </td>
+                  <td></td>
+                </tr>
+              ) : (
+                ""
+              )}
             </tbody>
           </table>
+           {!loading && stockLedgerList.length === 0 && (
+              <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">
+                No stock ledger data found
+              </div>
+            )}
         </div>
       </div>
       {/* {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}
@@ -869,15 +700,34 @@ const StockLedger = ({ issueStoreAccounts }) => {
         </Alert>
       </Snackbar>
 
-      {/* {isPDCIssuedPrint && (
+      {stockLedgerPrint && (
         <div className="m-6">
-          <PDCIssuedPrint
-            pdcIssuedPrintDataFromAPI={pdcIssuedList}
-            setIsPDCIssuedPrint={setIsPDCIssuedPrint}
-            isPDCIssuedPrint={isPDCIssuedPrint}
+          <StockLedgerPrint
+            pdcIssuedPrintDataFromAPI={stockLedgerList}
+            setStockLedgerPrint={setStockLedgerPrint}
+            isStockLedgerPrint={stockLedgerPrint}
           />
         </div>
-      )} */}
+      )}
+
+      {codeModalOpen && (
+        <Modal
+          isOpen={codeModalOpen}
+          onClose={() => setCodeModalOpen(false)}
+          title={"Select Item Code"}
+          size="xxl"
+          header={true}
+        >
+          <ProductListing
+            modalSuggestions={products}
+            loading={loading}
+            searchBy={searchBy}
+            setSearchBy={setSearchBy}
+            onSearchQueryChange={setSearchQuery}
+            handleProductSelect={handleProductSelect}
+          />
+        </Modal>
+      )}
     </div>
   );
 };
