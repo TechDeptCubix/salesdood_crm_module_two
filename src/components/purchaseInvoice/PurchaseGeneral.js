@@ -71,7 +71,7 @@ const PurchaseGeneral = ({
 
   const fetchCashSuppliers = async (query = "-") => {
     const safeQuery = encodeURIComponent(query);
-    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/WALKINLISTSUPP/${DEPARTMENT_NO}/ALL/-/${safeQuery}`;
+    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/WALKINLISTSUPP/${DEPARTMENT_NO}/supplier/-/${safeQuery}`;
     try {
       const response = await request({
         url: url,

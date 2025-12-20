@@ -300,7 +300,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
-          cntrl: row.soGuid || "",
+          cntrl: row.soGuid || row.soUid || "",
           dono: row.do_no1 || "",
         }));
 

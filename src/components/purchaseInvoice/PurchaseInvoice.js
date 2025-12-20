@@ -20,6 +20,7 @@ import {
   MODIFICATION_TYPES,
   tooltipContent,
   theme,
+  fetchUnitOptionsForItems,
 } from "../config/DocumentConfig";
 import { purchaseData } from "../salesInvoice/data";
 import { getTodayDate } from "../../utils/constants";
@@ -395,7 +396,96 @@ const PurchaseInvoice = ({
       bcAmt: bcAmt.toFixed(2),
     };
   };
+  const handleTransfer = async (docType, selectedRows) => {
+    setIsTransferModalOpen(false);
+    console.log("Selected rows from Parent component", selectedRows);
+    const docNos = selectedRows
+      .map((row) => {
+        return (
+          row.QUOTNO ||
+          row.inv_no ||
+          row.ORDNO ||
+          row.do_no ||
+          row.SONO ||
+          row.PONO
+        );
+      })
+      .join(",");
+    console.log("Doc number transfered", docNos);
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType
+    )}`;
 
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      console.log("Master Transfer Response:", masterData);
+
+      if (masterData && masterData.length > 0) {
+        const totalDiscount = masterData?.reduce(
+          (acc, row) => acc + (row.so_disc || 0),
+          0
+        );
+        const main = masterData[0];
+
+        setDocumentData((prev) => ({
+          ...prev,
+          supplier: main.cust_acc,
+          salesman: main.sale_man?.trim(),
+          so_ref: main.so_ref,
+          areacode: main.area_code,
+          duedate: main.due_date?.slice(0, 10),
+          terms: "0",
+          date: main.so_date?.slice(0, 10),
+          paymentType: "credit",
+          currency: main.fc,
+          currencyRate: main.so_fcrate || 1,
+          remarks: main.comments || "",
+        }));
+
+        setDiscountAmount(totalDiscount);
+      }
+
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      console.log("Detail Transfer Response:", detailData);
+      // Item mapping for transfered data
+      if (detailData && detailData.length > 0) {
+        const items = detailData.map((row, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          description: row.idesc,
+          location: row.po_locn || row.locn,
+          unit: row.unit?.trim(),
+          qty: row.po_qty || row.so_qty,
+          unitCost: row.cost_unit || row.so_fccost,
+          UnitCost: String(Number(row.cost_unit) || 0),
+          discount: row.po_fdisc || row.so_disc || row.so_fdisc,
+          fraction: row.fraction,
+        }));
+
+        const initialRowUnitOptions = await fetchUnitOptionsForItems(
+          items,
+          BASE_URL,
+          COMPANY_CODE
+        );
+        setItems(items);
+        setInitialRowUnitOptions(initialRowUnitOptions);
+      }
+    } catch (err) {
+      console.error("Error fetching transfer data:", err);
+    }
+  };
   const totals = calculateTotals();
 
   const handleSave = async () => {
@@ -898,7 +988,7 @@ const PurchaseInvoice = ({
               fetchDocumentDetail={fetchDocumentDetail}
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
-              // onTransfer={handltr}
+              onTransfer={handleTransfer}
             />
 
             <SummaryTotalCard
