@@ -60,7 +60,6 @@ const CoordinatorCreation = () => {
     }
   };
 
-  // Fetch Location List
   const fetchLocations = async () => {
     try {
 

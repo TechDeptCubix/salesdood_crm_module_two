@@ -1,42 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FaCode,
-  FaUser,
-  FaBuilding,
-  FaHashtag,
-  FaIdBadge,
-} from "react-icons/fa";
+import { FaUser, FaBuilding, FaHashtag } from "react-icons/fa";
 import { FaArrowLeft, FaEdit } from "react-icons/fa";
-import { FaEye, FaPlus } from "react-icons/fa";
-import {
-  Tabs,
-  Tab,
-  TextField,
-  Checkbox,
-  FormControlLabel,
-  Select,
-  MenuItem,
-  Typography,
-  Button,
-  RadioGroup,
-  Radio,
-  Table,
-  TableHead,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@mui/material";
+import { FaPlus } from "react-icons/fa";
+import { Tab } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-import { FaInfoCircle, FaMoneyCheckAlt, FaFileAlt } from "react-icons/fa";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import DetailsTab from "../../CustomerCreation/Tabs/DetailsTab";
 import FinancialTab from "../../CustomerCreation/Tabs/FinancialTab";
 import DocumentTab from "../../CustomerCreation/Tabs/DocumentTab";
+import Snackbar from "@mui/material/Snackbar";
+import MuiAlert from "@mui/material/Alert";
 
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
@@ -88,6 +66,9 @@ const SupplierCreation = () => {
   const [sendAccountNameEdit, setSendAccountNameEdit] = useState("");
   const [selectedPrefix, setSelectedPrefix] = useState("");
   const location = useLocation();
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMsg, setSnackbarMsg] = useState("");
+  const [snackbarType, setSnackbarType] = useState("success");
 
   // useEffect(() => {
   //   if (sendAccountNoEdit) {
@@ -195,7 +176,7 @@ const SupplierCreation = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-   
+
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/MAIN/SUPPLIERS/-/-`;
 
     try {
@@ -252,7 +233,7 @@ const SupplierCreation = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    
+
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`;
 
     try {
@@ -269,7 +250,7 @@ const SupplierCreation = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    
+
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${selectedAccountNo}/-/-/-`;
 
     try {
@@ -309,8 +290,6 @@ const SupplierCreation = () => {
 
     fetchAccountCutomerNewNum(selectedAccountNo);
   };
-
-
 
   const onSupplierSaveAll = async () => {
     if (docTabRef.current) {
@@ -398,14 +377,19 @@ const SupplierCreation = () => {
         },
       });
       console.log("🚀 ~ saved Customer:", response);
-    const autoId = response.data.autoid;
-    console.log("🚀 Customer saved, now saving docs with:", autoId);
-
-    if (docTabRef.current) {
-      docTabRef.current.saveDocuments(autoId);
-    }
+      const autoId = response.data.autoid;
+      console.log("🚀 Customer saved, now saving docs with:", autoId);
+      setSnackbarMsg("Supplier saved successfully");
+      setSnackbarType("success");
+      setSnackbarOpen(true);
+      if (docTabRef.current) {
+        docTabRef.current.saveDocuments(autoId);
+      }
     } catch (err) {
       console.error("Error while saving Customer", err);
+      setSnackbarMsg(err?.response?.data?.message || "Failed to save supplier");
+      setSnackbarType("error");
+      setSnackbarOpen(true);
     }
   };
 
@@ -718,27 +702,25 @@ const SupplierCreation = () => {
 
       <div className="mt-4">
         {/* {tabIndex === 0 && ( */}
-           {/* <DetailsTab onDetailsChange={setDetailsData} /> */}
-          <div className="space-y-6">
-            <DetailsTab
-              onDetailsChange={setDetailsData}
-              accountNoEdit={sendAccountNoEdit}
-              selectedAccountNo={sendAccountNo}
-            />
-            <FinancialTab
-              onFinancialChange={setFinancialData}
-              data={financialObject}
-              accountNoEdit={sendAccountNoEdit}
-            />
-          </div>
-          
+        {/* <DetailsTab onDetailsChange={setDetailsData} /> */}
+        <div className="space-y-6">
+          <DetailsTab
+            onDetailsChange={setDetailsData}
+            accountNoEdit={sendAccountNoEdit}
+            selectedAccountNo={sendAccountNo}
+          />
+          <FinancialTab
+            onFinancialChange={setFinancialData}
+            data={financialObject}
+            accountNoEdit={sendAccountNoEdit}
+          />
+        </div>
+
         {/* // )}
         //        {tabIndex === 1 && (
         //   <DocumentTab accountNo={sendAccountNo} ref={docTabRef} />
         // )} */}
       </div>
-
-
 
       {sendAccountNoEdit && (
         <div className="flex justify-center items-center mt-8">
@@ -752,8 +734,7 @@ const SupplierCreation = () => {
         </div>
       )}
 
-
-     <div className="mt-4 bg-white shadow-md rounded-lg p-2">
+      <div className="mt-4 bg-white shadow-md rounded-lg p-2">
         <Accordion
           sx={{
             boxShadow: "none",
@@ -775,15 +756,11 @@ const SupplierCreation = () => {
               accountNo={sendAccountNo}
               ref={docTabRef}
               accountNoEdit={sendAccountNoEdit}
-              
             />
           </AccordionDetails>
         </Accordion>
       </div>
 
-
-
- 
       {/* {tabIndex !== 1 && ( */}
       {!sendAccountNoEdit && (
         <div className="flex justify-center items-center mt-8">
@@ -796,6 +773,22 @@ const SupplierCreation = () => {
           </button>
         </div>
       )}
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <MuiAlert
+          elevation={6}
+          variant="filled"
+          severity={snackbarType}
+          onClose={() => setSnackbarOpen(false)}
+        >
+          {snackbarMsg}
+        </MuiAlert>
+      </Snackbar>
     </div>
   );
 };
