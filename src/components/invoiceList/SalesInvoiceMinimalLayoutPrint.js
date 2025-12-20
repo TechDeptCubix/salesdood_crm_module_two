@@ -4,7 +4,7 @@ const SalesInvoiceMinimalLayoutPrint = (
   doc,
   pageWidth,
   pageHeight,
-  invoiceData
+  invoiceData,COMPANY_NAME
 ) => {
   const firstItem = invoiceData[0];
   let yPosition = 25;
@@ -41,7 +41,7 @@ const SalesInvoiceMinimalLayoutPrint = (
   doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);
   doc.setFont(undefined, "bold");
-  doc.text("Cubix IT Solutions", margin, yPosition);
+  doc.text(COMPANY_NAME, margin, yPosition);
   doc.text(firstItem.custref || "Client", pageWidth / 2, yPosition);
 
   doc.setFont(undefined, "normal");

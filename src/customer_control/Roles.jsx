@@ -229,8 +229,8 @@ const Roles = () => {
   const removeRoles = async () => {
     let arrayToPass = selectedRolesToRemove?.map((item) => {
       return {
-        CMPCODE: "DOODDEMO", // HERE ID OF ROLES OF CLIENTCOMPCODE
-        COMPID: "DOODDEMO", // HERE ID OF ROLES OF CLIENTCOMPCODE
+        CMPCODE: COMPANY_CODE, // HERE ID OF ROLES OF CLIENTCOMPCODE
+        COMPID: COMPANY_CODE, // HERE ID OF ROLES OF CLIENTCOMPCODE
         ROLE: item,
         MODE: "DELETE",
       };

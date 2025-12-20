@@ -251,7 +251,7 @@ const NoCodeWithHeaderLayoutPrint = (
   yPosition += 10;
 
   doc.text("RECEIVED BY", 15, yPosition);
-  doc.text(firstItem.sale_man || "SUN0020", pageWidth / 2, yPosition, {
+  doc.text(firstItem.sale_man || "-", pageWidth / 2, yPosition, {
     align: "center",
   });
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, yPosition, {

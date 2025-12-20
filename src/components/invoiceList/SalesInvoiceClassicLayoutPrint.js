@@ -1,6 +1,12 @@
 import autoTable from "jspdf-autotable";
 
-const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
+const ClassicLayoutPrint = (
+  doc,
+  pageWidth,
+  pageHeight,
+  invoiceData,
+  COMPANY_NAME
+) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
@@ -21,7 +27,7 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
   // Company Info & Invoice Details
   doc.setFontSize(10);
   doc.setFont(undefined, "bold");
-  doc.text("Cubix IT Solutions L.L.C", margin, yPosition);
+  doc.text(COMPANY_NAME, margin, yPosition);
 
   doc.setFont(undefined, "normal");
   doc.setFontSize(9);
@@ -33,7 +39,6 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
 
   yPosition += 5;
   doc.setFont(undefined, "normal");
-  doc.text("129, Al Nazriya Building", margin, yPosition);
   doc.text("Date:", pageWidth - 60, yPosition);
   doc.setFont(undefined, "bold");
   const invDate = firstItem.inv_date
@@ -43,7 +48,6 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
 
   yPosition += 5;
   doc.setFont(undefined, "normal");
-  doc.text("Al Qusais, Dubai, UAE", margin, yPosition);
   doc.text("LPO No:", pageWidth - 60, yPosition);
   doc.setFont(undefined, "bold");
   doc.text(String(firstItem.lpo_no || "-"), pageWidth - margin, yPosition, {
@@ -52,7 +56,7 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
 
   yPosition += 5;
   doc.setFont(undefined, "normal");
-  doc.text("TRN: 100599420500003", margin, yPosition);
+  doc.text(`TRN: ${firstItem.governor}`, margin, yPosition);
 
   yPosition += 10;
 
@@ -69,7 +73,7 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
     yPosition
   );
   yPosition += 5;
-  doc.text(`TRN: 100466681200003`, margin, yPosition);
+  doc.text(`TRN: ${firstItem.governor}`, margin, yPosition);
 
   yPosition += 10;
 
@@ -129,12 +133,21 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0
   );
+
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * (firstItem.w || 0.05);
+
+  // 🔹 VAT percentage (5 / 10 / 15)
+  const vatPercent = Number(VATPERCENTAGE || 0);
+  const vatRate = vatPercent / 100;
+
+  // 🔹 VAT calculation
+  const vatAmount = taxableAmount * vatRate;
+
   const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
 
   const totalsX = pageWidth - 70;
+
   doc.setFont(undefined, "normal");
   doc.text("Subtotal:", totalsX, yPosition);
   doc.text(subtotal.toFixed(2), pageWidth - margin, yPosition, {
@@ -142,16 +155,19 @@ const ClassicLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
   });
   yPosition += 5;
 
-  doc.text("VAT (5%):", totalsX, yPosition);
-  doc.text(vatAmount.toFixed(2), pageWidth - margin, yPosition, {
-    align: "right",
-  });
-  yPosition += 7;
+  // 🔹 Show VAT only if > 0
+  if (vatPercent > 0) {
+    doc.text(`VAT (${vatPercent}%):`, totalsX, yPosition);
+    doc.text(vatAmount.toFixed(2), pageWidth - margin, yPosition, {
+      align: "right",
+    });
+    yPosition += 5;
+  }
 
   doc.setFont(undefined, "bold");
   doc.setFontSize(11);
   doc.text("Total:", totalsX, yPosition);
-  doc.text(grandTotal.toFixed(2) + " AED", pageWidth - margin, yPosition, {
+  doc.text(`${grandTotal.toFixed(2)} AED`, pageWidth - margin, yPosition, {
     align: "right",
   });
 };

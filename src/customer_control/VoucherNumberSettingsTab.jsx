@@ -84,7 +84,7 @@ function VoucherNumberSettingsTab() {
                 datagetCommonNumber?.map((item) => {
 
                     return {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mod: "M",
                         vrtype: item["V.TYPE"],
                         vrdesc: item["V.DESCRIPTION"],
@@ -109,7 +109,7 @@ function VoucherNumberSettingsTab() {
         } else {
 
             let arrayToSend = [{
-                CmpCode: "DOODDEMO",
+                CmpCode: COMPANY_CODE,
                 mod: "M",
                 vrtype: objectFromClick["V.TYPE"],
                 vrdesc: objectFromClick["V.DESCRIPTION"],

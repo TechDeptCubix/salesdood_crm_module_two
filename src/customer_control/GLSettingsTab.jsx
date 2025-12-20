@@ -81,7 +81,7 @@ function GLSettingsTab() {
 
         let arraytoPass = [
             {
-                CmpCode: "DOODDEMO",
+                CmpCode: COMPANY_CODE,
                 mod: "M",
                 glcode: currentEditingAccountGL.SCRN_CODE,
                 gldesc: currentEditingAccountGL.DESCRIPTION,

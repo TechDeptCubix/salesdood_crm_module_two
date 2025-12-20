@@ -84,7 +84,7 @@ function LocationRightsSetting() {
 
         let arraytoPass = (updatedDepartmentRights?.filter((itemFil) => itemFil.AccessStatus == "T")?.map((item) => {
                 return {
-                    CMPCODE: "DOODDEMO",
+                    CMPCODE: COMPANY_CODE,
                     MODE: "LOCACCESS",
                     username: user_name,
                     loc_code: item.loc_code,

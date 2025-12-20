@@ -148,7 +148,7 @@ const DepartmentTab = (props) => {
 
                 let arrayToPass = [
                     {
-                        compcode: "DOODDEMO",
+                        compcode: COMPANY_CODE,
                         mod: currentDepartmentToBeEdited ? "M" : "I",
                         deptno: companyData.deptno,
                         deptnodesc: companyData.deptnodesc,
@@ -193,7 +193,7 @@ const DepartmentTab = (props) => {
 
         let arrayToPass = [
             {
-                compcode: "DOODDEMO",
+                compcode: COMPANY_CODE,
                 mod: "D",
                 deptno: companyData.deptno,
                 deptnodesc: companyData.deptnodesc,

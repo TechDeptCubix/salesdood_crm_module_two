@@ -38,7 +38,16 @@ const styles = StyleSheet.create({
 // === COLUMN DEFINITIONS FOR DIFFERENT MODES ===
 
 // Mode 1: Invoice wise Profit (13 columns) - Total width 100%
-const INVOICE_PROF_MAP = [
+const PURCHASE_SUPPLIER_MAP = [
+    { label: 'ACCOUNT', key: 'ACCOUNT', width: '20%' },
+    { label: 'AMOUNT', key: 'AMOUNT', width: '15%' },
+    { label: 'EXCL_VAT_AMOUNT', key: 'EXCL_VAT_AMOUNT', width: '15%' },
+    { label: 'SUPPLIER', key: 'SUPPLIER', width: '30%' },
+    { label: 'VATAMT', key: 'VATAMT', width: '20%' },
+]; 
+
+
+const PURCHASELIST_MAP = [
     { label: 'DEPT NO', key: 'DEPTNO', width: '8%' },
     { label: 'INV NO', key: 'INV NO', width: '8%' },
     { label: 'DATE', key: 'DATE', width: '6%' },
@@ -54,8 +63,10 @@ const INVOICE_PROF_MAP = [
     { label: 'VAT AMT', key: 'VAT AMT', width: '10%', isNumeric: true }, // Extra width here for better fit
 ]; // Total: 8+8+6+10+10+9+7+6+7+7+7+5+10 = 100%
 
+
+
 // Mode 2: Item wise Profit (20+ columns) - Requires very narrow columns
-const ITEM_PROF_MAP = [
+const PURCHASE_LOCAL_MAP = [
     { label: 'DEPT NO', key: 'DEPTNO', width: '4.5%' },
     { label: 'INV NO', key: 'INV NO', width: '4.5%' },
     { label: 'DATE', key: 'DATE', width: '4%' },
@@ -80,7 +91,7 @@ const ITEM_PROF_MAP = [
 ]; // Total: 4.5*2 + 4 + 6 + 8 + 4*4 + 5*5 + 3 + 5.5*2 = 100%
 
 
-const CATEGORY_PROF_MAP = [
+const PURCHASE_IMPORT_MAP = [
     // Keys must match API exactly (including spaces and case if case-sensitive)
     { label: 'CATEGORY', key: 'CATEGORY', width: '35%' },
     { label: 'TOTAL QTY', key: 'TOTAL QTY', width: '10%', isNumeric: true },
@@ -91,7 +102,7 @@ const CATEGORY_PROF_MAP = [
 ];
 
 
-const SALESMAN_PROF_MAP = [
+const PURCHASE_ITEMWISE_MAP = [
     // Keys must match API exactly (including spaces)
     { label: 'SALESMAN', key: 'SALES MAN', width: '15%' }, // Non-numeric, descriptive column
     { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
@@ -104,7 +115,68 @@ const SALESMAN_PROF_MAP = [
 ];
 
 
-const DEPT_PROF_MAP = [
+const PURCHASERETURNLIST_MAP = [
+    { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
+    { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
+    { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
+    { label: 'NET SALES', key: 'NET SALES', width: '12%', isNumeric: true },
+    { label: 'COST', key: 'COST', width: '10%', isNumeric: true },
+    { label: 'PROFIT', key: 'PROFIT', width: '12%', isNumeric: true },
+    { label: '% AGE', key: '%AGE', width: '12%', isNumeric: false }, // Excluded from total sum
+    { label: 'VAT AMT', key: 'VAT AMT', width: '19%', isNumeric: true },
+];
+
+
+const PURCHASERETURN_ITEMWISE_MAP = [
+    { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
+    { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
+    { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
+    { label: 'NET SALES', key: 'NET SALES', width: '12%', isNumeric: true },
+    { label: 'COST', key: 'COST', width: '10%', isNumeric: true },
+    { label: 'PROFIT', key: 'PROFIT', width: '12%', isNumeric: true },
+    { label: '% AGE', key: '%AGE', width: '12%', isNumeric: false }, // Excluded from total sum
+    { label: 'VAT AMT', key: 'VAT AMT', width: '19%', isNumeric: true },
+];
+
+
+const PURCHASEREGISTER_MAP = [
+    { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
+    { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
+    { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
+    { label: 'NET SALES', key: 'NET SALES', width: '12%', isNumeric: true },
+    { label: 'COST', key: 'COST', width: '10%', isNumeric: true },
+    { label: 'PROFIT', key: 'PROFIT', width: '12%', isNumeric: true },
+    { label: '% AGE', key: '%AGE', width: '12%', isNumeric: false }, // Excluded from total sum
+    { label: 'VAT AMT', key: 'VAT AMT', width: '19%', isNumeric: true },
+];
+
+
+const PURCHASE_MONTH_MAP = [
+    { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
+    { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
+    { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
+    { label: 'NET SALES', key: 'NET SALES', width: '12%', isNumeric: true },
+    { label: 'COST', key: 'COST', width: '10%', isNumeric: true },
+    { label: 'PROFIT', key: 'PROFIT', width: '12%', isNumeric: true },
+    { label: '% AGE', key: '%AGE', width: '12%', isNumeric: false }, // Excluded from total sum
+    { label: 'VAT AMT', key: 'VAT AMT', width: '19%', isNumeric: true },
+];
+
+
+
+const PURCHASE_ITEMWISE_SUMMARY_MAP = [
+    { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
+    { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
+    { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
+    { label: 'NET SALES', key: 'NET SALES', width: '12%', isNumeric: true },
+    { label: 'COST', key: 'COST', width: '10%', isNumeric: true },
+    { label: 'PROFIT', key: 'PROFIT', width: '12%', isNumeric: true },
+    { label: '% AGE', key: '%AGE', width: '12%', isNumeric: false }, // Excluded from total sum
+    { label: 'VAT AMT', key: 'VAT AMT', width: '19%', isNumeric: true },
+];
+
+
+const PURCHASE_GROUP_MONTH_MAP = [
     { label: 'DEPT NO', key: 'DEPTNO', width: '15%' }, // Non-numeric, descriptive column
     { label: 'GROSS SALE', key: 'GROSS SALE', width: '12%', isNumeric: true },
     { label: 'DISC', key: 'DISC', width: '8%', isNumeric: true },
@@ -155,6 +227,8 @@ const TableFooter = ({ grandColumnTotals, headerMap }) => {
     return (
         <View style={[styles.tableRow, styles.footerRow]} fixed>
             {/* Iterate over the ENTIRE headerMap to maintain column order */}
+
+            {console.log("headerMap in pdf", headerMap)}
             {headerMap.map((col, index) => {
 
                 // === If it is a Numeric Column (Render Total) ===
@@ -211,28 +285,51 @@ const TableFooter = ({ grandColumnTotals, headerMap }) => {
 
 const PurchaseAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails, currentSelectedModeObject }) => {
 
+
+    console.log("rows PurchaseAnalysisReportPDF", rows)
     // 🚨 1. SELECT THE CORRECT COLUMN MAP based on the mode
     let HEADER_MAP = [];
-    if (currentSelectedModeObject?.value === 'INVPROF' || currentSelectedModeObject?.value === 'INVPROF') {
-        HEADER_MAP = INVOICE_PROF_MAP;
-    } else if (currentSelectedModeObject?.value === 'ITMPROF' || currentSelectedModeObject?.value === 'ITMPROF') {
-        HEADER_MAP = ITEM_PROF_MAP;
-    } else if (currentSelectedModeObject?.value === 'GROUPPROF' || currentSelectedModeObject?.value === 'GROUPPROF') {
-        HEADER_MAP = CATEGORY_PROF_MAP
+    if (currentSelectedModeObject?.value === 'PURCHASE_SUPPLIER') {
+        HEADER_MAP = PURCHASE_SUPPLIER_MAP;
+    } else if (currentSelectedModeObject?.value === 'PURCHASELIST') {
+        HEADER_MAP = PURCHASELIST_MAP;
+    } else if (currentSelectedModeObject?.value === 'PURCHASE_LOCAL') {
+        HEADER_MAP = PURCHASE_LOCAL_MAP
     }
-    else if (currentSelectedModeObject?.value === 'CATPROF' || currentSelectedModeObject?.value === 'CATPROF') {
-        HEADER_MAP = CATEGORY_PROF_MAP // because same fields are coming api
-    }
-
-    else if (currentSelectedModeObject?.value === 'INVPROF_SALESMAN' || currentSelectedModeObject?.value === 'INVPROF_SALESMAN') {
-        HEADER_MAP = SALESMAN_PROF_MAP
+    else if (currentSelectedModeObject?.value === 'PURCHASE_IMPORT') {
+        HEADER_MAP = PURCHASE_IMPORT_MAP // because same fields are coming api
     }
 
-    else if (currentSelectedModeObject?.value === 'INVPROF_DEPT' || currentSelectedModeObject?.value === 'INVPROF_DEPT') {
-        HEADER_MAP =     DEPT_PROF_MAP
-
+    else if (currentSelectedModeObject?.value === 'PURCHASE_ITEMWISE') {
+        HEADER_MAP = PURCHASE_ITEMWISE_MAP
     }
 
+    else if (currentSelectedModeObject?.value === 'PURCHASERETURNLIST') {
+        HEADER_MAP = PURCHASERETURNLIST_MAP
+    }
+
+
+    else if (currentSelectedModeObject?.value === 'PURCHASERETURN_ITEMWISE') {
+        HEADER_MAP = PURCHASERETURN_ITEMWISE_MAP
+    }
+
+
+    else if (currentSelectedModeObject?.value === 'PURCHASEREGISTER') {
+        HEADER_MAP = PURCHASEREGISTER_MAP
+    }
+
+
+    else if (currentSelectedModeObject?.value === 'PURCHASE_MONTH') {
+        HEADER_MAP = PURCHASE_MONTH_MAP
+    }
+
+    else if (currentSelectedModeObject?.value === 'PURCHASE_ITEMWISE_SUMMARY') {
+        HEADER_MAP = PURCHASE_ITEMWISE_SUMMARY_MAP
+    }
+
+    else if (currentSelectedModeObject?.value === 'PURCHASE_GROUP_MONTH') {
+        HEADER_MAP = PURCHASE_GROUP_MONTH_MAP
+    }
 
 
     // Add logic for other modes like 'GROUPPROF', 'CATPROF', etc. here if they have unique keys.
@@ -243,7 +340,7 @@ const PurchaseAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails, cur
             <Document>
                 <Page size="A4" style={styles.page} orientation="landscape">
                     <Text style={{ textAlign: 'center', marginTop: 50 }}>
-                        No data available for this report mode.
+                        No data available for this report mode......
                     </Text>
                 </Page>
             </Document>
@@ -259,7 +356,7 @@ const PurchaseAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails, cur
                 <View style={styles.clientHeader} fixed>
 
                     <Text style={styles.reportTitle}>
-                        Invoice Profit Analysis Report
+                        Purchase Analysis Report
                     </Text>
 
                 </View>

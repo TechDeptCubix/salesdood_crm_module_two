@@ -45,7 +45,7 @@ const formatNumber = (val) => Number(val || 0).toLocaleString(undefined, { minim
 
 // The keys in your data are likely 'PROFIT', 'COST', 'QTY', 'VAT_AMT', etc.
 // Ensure this utility function covers all numeric keys you want to total.
-const isNumericHeader = (header) => ['AMT', 'COMMISSION', 'RETURN', 'VAT', 'TOTAL', 'PROFIT', 'COST', 'QTY', 'AMOUNT', 'SRNO', 'VAT_AMT','VAT AMT', 'TOTAL_AMT', 'GROSS SALE', 'DISC', 'NET SALES'].some(s => header.toUpperCase().includes(s));
+const isNumericHeader = (header) => ['AMT', 'COMMISSION', 'RETURN', 'VAT', 'TOTAL', 'PROFIT', 'COST', 'QTY', 'AMOUNT', 'SRNO', 'VAT_AMT','VATAMT','VAT AMT', 'TOTAL_AMT', 'GROSS SALE', 'DISC', 'NET SALES', 'EXCL_VAT_AMOUNT'].some(s => header.toUpperCase().includes(s));
 
 
 // --- Helper Functions (Stubs for the original dynamic logic) ---
@@ -147,33 +147,28 @@ const PurchaseAnalysisReport = () => {
 
 
     const salesModes = [
-        { label: 'Purchase List', value: 'INVPROF' },
+        { label: 'Purchase Supplier', value: 'PURCHASE_SUPPLIER' },
+        { label: 'Purchase List', value: 'PURCHASELIST' },
 
-        { label: 'Purchase Local', value: 'ITMPROF' },
+        { label: 'Purchase Local', value: 'PURCHASE_LOCAL' },
 
-        { label: 'Purchase Import', value: 'GROUPPROF' },
+        { label: 'Purchase Import', value: 'PURCHASE_IMPORT' },
 
-        { label: 'FOC items', value: 'CATPROF' },
+        { label: 'Itemwise Purchase', value: 'PURCHASE_ITEMWISE' },
 
-        { label: 'Itemwise Purchase', value: 'INVPROF_SALESMAN' },
+        { label: 'Purchase Return List', value: 'PURCHASERETURNLIST' },
 
-        { label: 'Purchase Requisition', value: 'INVPROF_DEPT' },
+        { label: 'Itemwise Purchase Return', value: 'PURCHASERETURN_ITEMWISE' },
 
-        { label: 'Purchase Return List', value: 'SGROUPPROF' },
-
-        { label: 'Itemwise Purchase Return', value: 'SCATPROF' },
-
-        { label: 'Purchase Register', value: 'ITMPROF_SUMM' },
+        { label: 'Purchase Register', value: 'PURCHASEREGISTER' },
 
 
-        { label: 'Monthwise Purchase', value: 'CUST_PROF' },
+        { label: 'Monthwise Purchase', value: 'PURCHASE_MONTH' },
 
-        { label: 'Itemwise Summary', value: 'ITMCUSTPROF_SUMM' },
+        { label: 'Itemwise Summary', value: 'PURCHASE_ITEMWISE_SUMMARY' },
 
-        { label: 'Monthwise Group', value: 'ITMCUSTPROF_SUMM' },
+        { label: 'Monthwise Group', value: 'PURCHASE_GROUP_MONTH' },
 
-        { label: 'Supplierwise Purchase', value: 'ITMCUSTPROF_SUMM' },
-        { label: 'NonStock Purchase', value: 'ITMCUSTPROF_SUMM' },
 
 
     ];
@@ -260,7 +255,7 @@ const PurchaseAnalysisReport = () => {
 
         getSalesmanList(`${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${departmentToPassToAPI}`)
 
-        handleChipClick({ label: 'Invoice wise Profit', value: 'INVPROF' })
+        handleChipClick({ label: 'Purchase Supplier', value: 'PURCHASE_SUPPLIER' })
     }, []);
 
     const handleChipClick = (chip) => {
@@ -310,7 +305,9 @@ const PurchaseAnalysisReport = () => {
             }
 
 
-            let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMInvoiceProfitAnalysis/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateFrom}/${dateTo}/${currentSelectedGroup}/${currentSelectedSubGroup}/${currentSelectedCategory}/${currentSelectedSubCategory}/-/-/${ret_status_for_api}/${currentSelectedDepartment}/${customer_account_to_api}/-/${fifo_status_for_api}`
+            //let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMPurchaseAnalysisrep/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateFrom}/${dateTo}/${currentSelectedGroup}/${currentSelectedSubGroup}/${currentSelectedCategory}/${currentSelectedSubCategory}/-/-/${ret_status_for_api}/${currentSelectedDepartment}/${customer_account_to_api}/-/${fifo_status_for_api}`
+
+            let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMPurchaseAnalysisrep/${COMPANY_CODE}/${mode_to_pass_to_api}/-/-/${dateFrom}/${dateTo}/-/${currentSelectedCategory}/${currentSelectedGroup}/${currentSelectedDepartment}/${currentSelectedSubGroup}/${currentSelectedSubCategory}`
 
             getSalesOrderReportAPI(apiUrl)
         }
@@ -438,6 +435,8 @@ const PurchaseAnalysisReport = () => {
 
     // Calculate totals only on the raw report data or final filtered data (Kept for PDF download logic)
     const grandColumnTotals = useMemo(() => {
+
+        console.log("calculateGrandTotals(reportData)", calculateGrandTotals(reportData))
         return calculateGrandTotals(reportData);
     }, [reportData]);
 

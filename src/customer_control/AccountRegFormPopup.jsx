@@ -271,7 +271,7 @@ function AccountRegFormPopup(props) {
 
                 let arraytoPass = [
                     {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mode: "I",
                         account: accNumberArray.map((item) => item).join(""),
                         accdesc: objectDetails.account_description,
@@ -400,7 +400,7 @@ function AccountRegFormPopup(props) {
 
                 let arraytoPass = [
                     {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mode: modeTopass,
                         account: accNumberArray.map((item) => item).join(""),
                         accdesc: objectDetails.account_description,

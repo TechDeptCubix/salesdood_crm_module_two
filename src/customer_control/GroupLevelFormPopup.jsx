@@ -154,7 +154,7 @@ function GroupLevelFormPopup(props) {
             if (res.data[0]?.Column1 != 1) {
                 let arraytoPass = [
                     {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mode: modeTopass,
                         ACCTYPE: accNumberArray.map((item) => item).join(""),
                         GROUPDES: accGroupDescription,
@@ -179,7 +179,7 @@ function GroupLevelFormPopup(props) {
 
                 let arraytoPass = [
                     {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mode: modeTopass,
                         ACCTYPE: accNumberArray.map((item) => item).join(""),
                         GROUPDES: accGroupDescription,

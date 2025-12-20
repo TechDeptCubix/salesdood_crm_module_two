@@ -32,7 +32,7 @@ const CustomerDetailsTab = ({ selectedLead , subject ,setCustomerSubject , custo
       />
       <TextField
         label="Customer Reference Number"
-        value="32053"
+        value=""
         size="small"
         variant="standard"
       />

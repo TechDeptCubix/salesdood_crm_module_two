@@ -5,6 +5,7 @@ import addProduct from "../../utils/addProducts.png";
 import deleteIcon from "../../utils/delete.png";
 import Tooltip from "@mui/material/Tooltip";
 import notAllowedSymbol from "../../utils/notAllowedSymbol.svg";
+import { TextField, Autocomplete } from "@mui/material";
 
 const ProductsInfo = ({
   productEntryInAllEntries,
@@ -16,8 +17,13 @@ const ProductsInfo = ({
   selectProduct,
   currentProductEntryRowId,
   productData,
-  setCurrentF2ItemForSearchPopup
+  setCurrentF2ItemForSearchPopup,
+  rowInputRefs
 }) => {
+
+  const qtyInputRefs = useRef({});
+  const priceInputRefs = useRef({}); // Add this near your other refs
+
   const [selectedRows, setSelectedRows] = useState([]);
 
   const [isSelectedItemCodeCorrect, setIsSelectedItemCodeCorrect] =
@@ -73,7 +79,7 @@ const ProductsInfo = ({
     };
   }, []);
 
-  
+
   const getStyleOfChip = () => {
     return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset"
   }
@@ -94,7 +100,7 @@ const ProductsInfo = ({
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-thin">Products Of Interest</h2>
         <div className="flex gap-2">
-          <button className="p-2" onClick={(e) => handleAddRow(e)}>
+          <button type="button" className="p-2" onClick={(e) => handleAddRow(e)}>
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
           {/* <button
@@ -144,6 +150,7 @@ const ProductsInfo = ({
 
           <tbody>
             {productEntries?.map((row, index) => (
+
               <tr key={index} className="text-sm">
 
                 {console.log("productEntries in tabel: currentProductEntryRowId", productEntries, currentProductEntryRowId)}
@@ -159,74 +166,195 @@ const ProductsInfo = ({
 
                 <td className=" border relative w-[150px]">
                   {/* <Tooltip title={row.itemCode} arrow> */}
-                    <input
+                  {/* <input
+                    ref={rowInputRefs.current[row.id]}
                     autoComplete="off"
-                      onFocus={(e) => { setCurrentF2ItemForSearchPopup(row); setShowDropdown(true) }}
-                      type="text"
-                      name="itemcode"
-                      id={row.Lead_ID || row.id}
-                      value={row.Prod_code || row.itemCode}
-                      onChange={(e) =>
-                        handleInputChange(row.id, "itemCode", e.target.value)
-                      }
-                      placeholder="Enter Item Code"
-                      // list={`itemCodes-${row.id}`} // Unique list for each row
-                      className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
-                        ? row.isSelectedItemCodeCorrect
-                          ? "bg-transparent"
-                          : "bg-red-400"
-                        : "bg-transparent"
-                        }  `}
-                    // onFocus={() => setShowDropdown(true)}
-                    // onBlur={() => console.log('clicked outside input')}
-                    />
+                    onFocus={(e) => { setCurrentF2ItemForSearchPopup(row); setShowDropdown(true) }}
+                    type="text"
+                    name="itemcode"
+                    id={row.Lead_ID || row.id}
+                    value={row.Prod_code || row.itemCode}
+                    onChange={(e) =>
+                      handleInputChange(row.id, "itemCode", e.target.value)
+                    }
+                    
+                    placeholder="Enter Item Code"
+                    // list={`itemCodes-${row.id}`} // Unique list for each row
+                    className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
+                      ? row.isSelectedItemCodeCorrect
+                        ? "bg-transparent"
+                        : "bg-red-400"
+                      : "bg-transparent"
+                      }  `}
+                  // onFocus={() => setShowDropdown(true)}
+                  // onBlur={() => console.log('clicked outside input')}
+                  />
 
-                    {currentProductEntryRowId === row.id &&
-                      showDropdown &&
-                      productData &&
-                      row.itemCode?.length > 0 && (
-                        <div
-                          ref={dropdownRef}
-                          style={{ width: "60rem" }}
-                          className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300"
-                        >
-                          {productData
-                            ?.filter((product) => product.Code) // Filter matching products
-                            ?.map((product, index) => (
-                              <div
-                                onClick={() => selectProduct(product.Code)}
-                                key={index}
-                                className="px-1 py-0.5 border bg-white hover:bg-gray-200"
-                              >
-                                <p className="font-semibold">{product.Code}</p>
-                                <p className="text-xs text-gray-500">
-                                  {product.Description}
-                                </p>
-                                <div>
-                                    <span className={getStyleOfChip()}>
-                                      Group: {product.Group}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Subgroup: {product.Sgroup}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Stock: {product.Stock}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Ord Pending: {product.Ord_Pend}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      PO Pending: {product.Po_Pend}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Selprice: {product.SelPrice}
-                                    </span>
-                                  </div>
+                  {currentProductEntryRowId === row.id &&
+                    showDropdown &&
+                    productData &&
+                    row.itemCode?.length > 0 && (
+                      <div
+                        ref={dropdownRef}
+                        style={{ width: "60rem" }}
+                        className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300"
+                      >
+                        {productData
+                          ?.filter((product) => product.Code) // Filter matching products
+                          ?.map((product, index) => (
+                            <div
+                              onClick={() => selectProduct(product.Code)}
+                              key={index}
+                              className="px-1 py-0.5 border bg-white hover:bg-gray-200"
+                            >
+                              <p className="font-semibold">{product.Code}</p>
+                              <p className="text-xs text-gray-500">
+                                {product.Description}
+                              </p>
+                              <div>
+                                <span className={getStyleOfChip()}>
+                                  Group: {product.Group}
+                                </span>
+                                <span className={getStyleOfChip()}>
+                                  Subgroup: {product.Sgroup}
+                                </span>
+                                <span className={getStyleOfChip()}>
+                                  Stock: {product.Stock}
+                                </span>
+                                <span className={getStyleOfChip()}>
+                                  Ord Pending: {product.Ord_Pend}
+                                </span>
+                                <span className={getStyleOfChip()}>
+                                  PO Pending: {product.Po_Pend}
+                                </span>
+                                <span className={getStyleOfChip()}>
+                                  Selprice: {product.SelPrice}
+                                </span>
                               </div>
-                            ))}
+                            </div>
+                          ))}
+                      </div>
+                    )} */}
+
+                  <Autocomplete
+                    // 1. DATA SOURCE
+                    // Use productData, filtered by the parent component or search logic
+                    options={productData || []}
+
+                    // 2. KEY VALUE & LABEL
+                    // Use 'Code' as the unique key and label for the options
+                    getOptionLabel={(option) => option.Code || ''}
+
+                    inputValue={row.Prod_code || row.itemCode}
+
+                    // Since we are fetching from API, the API already filtered the results.
+                    // MUI's internal filter often hides API results if they don't match exactly.
+                    filterOptions={(x) => x}
+
+                    // 4. VALUE HANDLING (What happens when an option is selected)
+                    onChange={(event, newValue) => {
+                      // newValue is the selected product object (or null if cleared)
+                      if (newValue && newValue.Code) {
+                        // Use your existing logic to update the row with the selected product
+                        selectProduct(newValue.Code);
+                      } else {
+                        // If cleared, reset the item code
+                        handleInputChange(row.id, "itemCode", event.target.value);
+                      }
+                    }}
+
+                    // 5. INPUT TEXT HANDLING (As the user types)
+                    onInputChange={(event, newInputValue, reason) => {
+                      if (reason === 'input') {
+                        // Update the itemCode state in the parent form as the user types
+                        handleInputChange(row.id, "itemCode", newInputValue);
+                      }
+                    }}
+
+                    // 6. DEFAULT VALUE
+                    // Ensure the Autocomplete displays the current row's item code
+                    value={row.Prod_code || row.itemCode || null}
+
+                    slotProps={{
+                      paper: {
+                        sx: {
+                          width: '600px', // Set this to the width of roughly 3 columns
+                          marginLeft: 0,   // Adjust alignment if necessary
+                          boxShadow: 3
+                        }
+                      }
+                    }}
+
+                    // 7. CUSTOM RENDERING (for the dropdown list items)
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.Code}>
+                        <div className="px-1 py-0.5 w-full">
+                          <p className="font-semibold">{option.Code}</p>
+                          <p className="text-xs text-gray-500">{option.Description}</p>
+                          <div>
+                            <span className={getStyleOfChip()}>Group: {option.Group}</span>
+                            {/* Add other product details here */}
+                            <span className={getStyleOfChip()}>Stock: {option.Stock}</span>
+                            <span className={getStyleOfChip()}>Subgroup: {option.Sgroup}</span>
+                            <span className={getStyleOfChip()}>Ord pending: {option.Ord_Pend}</span>
+                            <span className={getStyleOfChip()}>PO Pending: {option.Po_Pend}</span>
+                            <span className={getStyleOfChip()}>Selprice: {option.SelPrice}</span>
+                          </div>
                         </div>
-                      )}
-                  {/* </Tooltip> */}
+                      </li>
+                    )}
+
+                    // 8. RENDER INPUT FIELD (where you attach the ref and styling)
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        // ⭐️ CRITICAL FIX: Attach the focus ref here
+                        inputRef={rowInputRefs.current[row.id]}
+
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            // Prevent standard form submission behavior
+                            e.preventDefault();
+
+                            // Move focus to the Quantity input of the same row
+                            if (qtyInputRefs.current[row.id]) {
+                              qtyInputRefs.current[row.id].focus();
+                              qtyInputRefs.current[row.id].select(); // Optional: Select text for quick editing
+                            }
+                          }
+                        }}
+
+                        name="itemcode"
+                        placeholder="Enter Item Code"
+                        size="small"
+
+                        // Apply your custom styling and error state
+                        InputProps={{
+                          ...params.InputProps,
+                          // Hide MUI's default clear button and dropdown arrow if you prefer a cleaner look
+                          endAdornment: null,
+                          classes: {
+                            input: `w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
+                              ? row.isSelectedItemCodeCorrect
+                                ? "bg-transparent"
+                                : "bg-red-400"
+                              : "bg-transparent"
+                              }  `
+                          },
+                        }}
+                      />
+                    )}
+
+                    // 9. BEHAVIOR TWEAKS
+                    selectOnFocus
+                    clearOnBlur={false}
+                    // Disable free solo if you only want selection from the list
+                    freeSolo={true}
+
+                    // This prop will manage the state for your `currentProductEntryRowId`
+                    onFocus={() => { setCurrentF2ItemForSearchPopup(row); }}
+                  />
+
                 </td>
 
                 <Tooltip
@@ -323,27 +451,53 @@ const ProductsInfo = ({
                 </td>
                 <td className=" border w-[40px]">
                   <input
-                    type="text"
+                    ref={(el) => (qtyInputRefs.current[row.id] = el)}
+                    type="number"
                     value={row.Prod_Qty || row.itemQuantity}
                     onChange={(e) =>
                       handleInputChange(row.id, "itemQuantity", e.target.value)
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault(); // Stop form submission
+                        // Jump to the Price field of the SAME row
+                        if (priceInputRefs.current[row.id]) {
+                          priceInputRefs.current[row.id].focus();
+                          priceInputRefs.current[row.id].select();
+                        }
+                      }
+                    }}
                   />
                 </td>
                 <td className=" border w-[40px]">
                   <input
-                    type="text"
+                    type="number"
+                    ref={(el) => (priceInputRefs.current[row.id] = el)}
                     value={row.Prod_Price || row.itemPrice}
                     onChange={(e) =>
                       handleInputChange(row.id, "itemPrice", e.target.value)
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault(); // Prevent default form behavior
+                        
+                        // 1. Call the function to add a new row
+                        handleAddRow(e); 
+                        
+                        // Note: The focus jump to the NEW row's Autocomplete 
+                        // is likely already handled by a useEffect in your 
+                        // allEntriesForm.js that watches the productEntries length.
+                      }
+                    }}
                   />
                 </td>
                 <td className=" border w-[30px] text-center">
                   <input
-                    type="text"
+                    type="number"
                     value={
                       row.itemQuantity == ""
                         ? "-/-"
@@ -359,7 +513,7 @@ const ProductsInfo = ({
           </tbody>
         </table>
         <div className="text-right gap-2">
-          <button className="p-2" onClick={(e) => handleAddRow(e)}>
+          <button type="button" className="p-2" onClick={(e) => handleAddRow(e)}>
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
         </div>
