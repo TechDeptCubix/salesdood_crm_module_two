@@ -41,6 +41,11 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const todayDate = getTodayDate();
   const documentNoFromState = location?.state?.docNo || null;
@@ -52,7 +57,6 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
-  const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [items, setItems] = useState(workOrderData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
@@ -106,7 +110,7 @@ const WorkOrder = ({ documentType = DOCUMENT_TYPES.WORK_ORDER }) => {
     netAmount: 0,
     bcAmt: 0,
     vatStatus: "VAT Applied",
-    vatPercent: 5,
+    vatPercent: VATPERCENTAGE,
     approval: "Pending",
     currentStatus: "Normal",
     salesPerson: "",

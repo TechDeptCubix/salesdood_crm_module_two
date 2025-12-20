@@ -253,9 +253,9 @@ const SectionTab1 = ({
   };
 
   useEffect(() => {
-    // Set default VAT status based on company code
+    // Default VAT status based on company code
     const defaultVatStatus =
-      COMPANY_CODE === "SHENGEE" ? "0% VAT" : "VAT Applied";
+      COMPANY_CODE === "SHENGEE" ? "0% VAT" : invoiceData.vatStatus;
 
     setInvoiceData((prev) => ({
       ...prev,
@@ -599,7 +599,7 @@ const SectionTab1 = ({
                 label="VAT Status"
                 value={
                   invoiceData.vatStatus ||
-                  (COMPANY_CODE === "SHENGEE" ? "0% VAT" : "VAT Applied")
+                  (COMPANY_CODE === "SHENGEE" ? "0% VAT" : "")
                 }
                 onChange={(e) =>
                   setInvoiceData({ ...invoiceData, vatStatus: e.target.value })

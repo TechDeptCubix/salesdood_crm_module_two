@@ -21,14 +21,13 @@ const DistributionDashboard = () => {
   // const handleTransferFromDO = (transferData) => {
   //   console.log("Transfer Data from DO:", transferData);
 
-    
   // };
 
   const tabs = [
     { icon: Truck, label: "Delivery Schedule" },
     { icon: FileText, label: "Invoice Generation" },
     { icon: Package, label: "Sample Issue" },
-    { icon: ClipboardList, label: "Item Creation" },
+    { icon: ClipboardList, label: "Item Creation Request" },
   ];
 
   const renderTabContent = () => {
@@ -59,7 +58,9 @@ const DistributionDashboard = () => {
           />
         );
       case 3:
-        return <ItemCreationTab />;
+        return (
+          <ItemCreationTab BASE_URL={BASE_URL} COMPANY_CODE={COMPANY_CODE} />
+        );
       default:
         return null;
     }

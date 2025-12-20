@@ -3,7 +3,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save } from "lucide-react";
+import { Loader, Printer, Save, View } from "lucide-react";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
@@ -70,6 +70,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
   };
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   const [documentData, setDocumentData] = useState({
     purchaseType: config.defaultValues.purchaseType || "Local",
@@ -181,7 +182,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         unitCost: Number(row.po_fccost) || 0,
         amount: Number(row.po_amount) || 0,
         vatEnabled: row.vat !== false,
-        vatPercent: row.vatpercent || (header.po_doc === "VAT Applied" ? 5 : 0),
+        vatPercent:
+          row.vatpercent ||
+          (header.po_doc === "VAT Applied" ? VATPERCENTAGE : 0),
         vatAmount: Number(row.vatamt) || 0,
         total: Number(row.po_amount) + (Number(row.vatamt) || 0),
         remarks: row.ALIAS || "",
@@ -237,7 +240,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   }, [mode, initializeDocument, documentData.paymentMode]);
 
   const getVatPercent = (documentData) =>
-    documentData.vatStatus === "VAT Applied" ? 5 : 0;
+    documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
@@ -667,11 +670,13 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                   <div className="lg:flex hidden items-center gap-3">
                     <button
                       //   onClick={handlePrint}
-                      disabled={mode === "view"}
+                      onClick={() => {
+                        navigate("/purchase_order_list");
+                      }}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Printer className="w-4 h-4" />
-                      Print
+                      <View className="w-4 h-4" />
+                      View
                     </button>
                     <button
                       onClick={() => {

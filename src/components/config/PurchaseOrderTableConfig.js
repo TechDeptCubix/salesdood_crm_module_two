@@ -1,3 +1,8 @@
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
 export const defaultColumnsOrder = [
   "Slno",
   "Code",
@@ -138,7 +143,8 @@ export const calculateRowValues = (item, purchaseData) => {
   const unitCost = Number(item.unitCost) || 0;
   const discountPercent = Number(item["Discount%"]) || 0;
 
-  const documentVatPercent = purchaseData?.vatStatus === "VAT Applied" ? 5 : 0;
+  const documentVatPercent =
+    purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const lineVatEnabled = item.vatEnabled !== false;
   const vatPercent = lineVatEnabled ? documentVatPercent : 0;
@@ -165,7 +171,7 @@ export const calculateRowValues = (item, purchaseData) => {
 };
 
 export const getVatPercent = (purchaseData) => {
-  return purchaseData?.vatStatus === "VAT Applied" ? 5 : 0;
+  return purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 };
 
 export const requiredFields = [
@@ -189,7 +195,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   amount: 0,
   fraction: 0,
   vatEnabled: true,
-  vatPercent: 5,
+  vatPercent: VATPERCENTAGE,
   vatAmount: 0,
   total: 0,
   "Discount%": 0,

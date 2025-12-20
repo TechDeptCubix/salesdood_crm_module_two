@@ -99,11 +99,11 @@ const StockMovement = ({ issueStoreAccounts }) => {
   // console.log("Credit Account:", crAccount);
   // console.log("Debit Account:", drAccount);
 
-    const [selectedItemType, setSelectedItemType] = useState("inventory");
-  
-    const handleTypeChange = (event) => {
-      setSelectedItemType(event.target.value);
-    };
+  const [selectedItemType, setSelectedItemType] = useState("inventory");
+
+  const handleTypeChange = (event) => {
+    setSelectedItemType(event.target.value);
+  };
 
   useEffect(() => {
     fetchCompanyInfo();
@@ -426,104 +426,138 @@ const StockMovement = ({ issueStoreAccounts }) => {
   return (
     <div className="flex justify-center items-start">
       <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
-        <div className="space-y-8">
+        <div className="space-y-4">
           {/* Dr A/C */}
 
-          <FormControl className="bg-red-100 flex items-center justify-between">
-            {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
-            <RadioGroup
-              row
-              aria-labelledby="demo-row-radio-buttons-group-label"
-              name="row-radio-buttons-group"
-              value={selectedItemType}
-              onChange={handleTypeChange}
-            >
-               <FormControlLabel
-                              value="inventory"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Quantity Movement`}
-                            />
-                            <FormControlLabel
-                              value="service"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Fast Moving`}
-                            />
-                            <FormControlLabel
-                              value="service"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Groupwise`}
-                            />
-                            <FormControlLabel
-                              value="service"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Slow Moving`}
-                            />
-                            <FormControlLabel
-                              value="service"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Itemwise Analysis (Qty)`}
-                            />
-                            <FormControlLabel
-                              value="service"
-                              control={
-                                <Radio
-                                  sx={{
-                                    color: "#BD1528",
-                                    "&.Mui-checked": {
-                                      color: "#BD1528",
-                                    },
-                                  }}
-                                />
-                              }
-                              label={`Non Moving`}
-                            />
-            </RadioGroup>
-          </FormControl>
+          <div className="flex">
+            <FormControl className="flex items-center justify-between">
+              {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
+              <RadioGroup
+                row
+                aria-labelledby="demo-row-radio-buttons-group-label"
+                name="row-radio-buttons-group"
+                value={selectedItemType}
+                onChange={handleTypeChange}
+              >
+                <FormControlLabel
+                  value="inventory"
+                  control={
+                    <Radio
+                      sx={{
+                        fontSize: "6px",
+                        color: "#BD1528",
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                         "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Quantity Movement`}
+                />
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#BD1528",
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                         "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Fast Moving`}
+                />
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#BD1528",
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                         "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Groupwise`}
+                />
+              </RadioGroup>
+            </FormControl>
+
+            <FormControl className="flex items-center justify-between">
+              {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
+              <RadioGroup
+                row
+                aria-labelledby="demo-row-radio-buttons-group-label"
+                name="row-radio-buttons-group"
+                value={selectedItemType}
+                onChange={handleTypeChange}
+              >
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#BD1528",
+                    
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                        "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Slow Moving`}
+                />
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#BD1528",
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                         "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Itemwise Analysis`}
+                />
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#BD1528",
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                         "& .MuiSvgIcon-root": {
+                          fontSize: 24,
+                        },
+                      }}
+                    />
+                  }
+                  label={`Non Moving`}
+                />
+              </RadioGroup>
+            </FormControl>
+          </div>
 
           <div className="flex justify-left items-center gap-1 ">
             <div className="flex-1">
@@ -664,8 +698,6 @@ const StockMovement = ({ issueStoreAccounts }) => {
                 //   onChange={handleIncludeChange}
               />
             </div>
-
-            
           </div>
 
           <div className="flex justify-left items-center gap-1 ">

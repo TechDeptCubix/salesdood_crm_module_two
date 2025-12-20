@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import { Snackbar, Alert } from "@mui/material";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -15,7 +14,6 @@ import {
   RefreshCw,
   ArrowRightLeft,
 } from "lucide-react";
-import { Tooltip } from "@mui/material";
 import {
   FaPhoneAlt,
   FaEnvelope,
@@ -31,18 +29,31 @@ import {
   FaUserTie,
 } from "react-icons/fa";
 import axios from "axios";
+import {
+  Tooltip,
+  TextField,
+  Button,
+  Snackbar,
+  Alert,
+  Radio,
+  RadioGroup,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+} from "@mui/material";
 // import PDCOpenPopup from "./PDCOpenPopup";
 // import PDCF2Popup from "./PDCF2Popup";
 // import PDCIssuedPrint from "./PDCIssuedPrint";
 
 const StockAgeing = ({ issueStoreAccounts }) => {
-
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
   const [selectedToggle, setSelectedToggle] = useState([]);
-  const [transferDate, setTransferDate] = useState(today);
+  //   const [transferDate, setTransferDate] = useState(today);
+  const [fromDate, setFromDate] = useState(today);
+  const [toDate, setToDate] = useState(today);
   const [openPDC, setOpenPDC] = useState(false);
   const [pdcDrModalOpen, setPdcDrModalOpen] = useState(false);
   const [salesmanList, setSalesmanList] = useState([]);
@@ -64,8 +75,8 @@ const StockAgeing = ({ issueStoreAccounts }) => {
   const [snackbarType, setSnackbarType] = useState("success");
   const [accountsF2, setAccountsF2] = useState("success");
   const [loading, setLoading] = useState(false);
-   const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
-
+  const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
+  const [includeChecked, setIncludeChecked] = useState(false);
   useEffect(() => {
     if (issueStoreAccounts?.length > 0) {
       // Find Credit and Debit accounts based on Scrn_code
@@ -84,9 +95,15 @@ const StockAgeing = ({ issueStoreAccounts }) => {
     }
   }, [issueStoreAccounts]);
 
-  console.log("issueStoreAccounts:", issueStoreAccounts);
-  console.log("Credit Account:", crAccount);
-  console.log("Debit Account:", drAccount);
+  // console.log("issueStoreAccounts:", issueStoreAccounts);
+  // console.log("Credit Account:", crAccount);
+  // console.log("Debit Account:", drAccount);
+
+    const [selectedItemType, setSelectedItemType] = useState("inventory");
+  
+    const handleTypeChange = (event) => {
+      setSelectedItemType(event.target.value);
+    };
 
   useEffect(() => {
     fetchCompanyInfo();
@@ -99,7 +116,6 @@ const StockAgeing = ({ issueStoreAccounts }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-    
     let url = `${
       apiPaths[0]?.API_CONFIG
     }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
@@ -159,24 +175,24 @@ const StockAgeing = ({ issueStoreAccounts }) => {
     }
   };
 
-    const fetchBanks = async () => {
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
-  
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
-  
-      try {
-        const res = await axios.get(apiUrl);
-        setBanks(res.data || []);
-      } catch (error) {
-        console.error("Error fetching bank list:", error);
-      }
-    };
+  const fetchBanks = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
+
+    try {
+      const res = await axios.get(apiUrl);
+      setBanks(res.data || []);
+    } catch (error) {
+      console.error("Error fetching bank list:", error);
+    }
+  };
 
   const handleSelectToggle = (index, checked) => {
     console.log("index:", index);
@@ -239,7 +255,7 @@ const StockAgeing = ({ issueStoreAccounts }) => {
       operation: "ENTRY",
       JVTYPE: "CB",
       TYPE_NO: item.TYPE_NO || "",
-      JVDATE: transferDate || "",
+      //   JVDATE: transferDate || "",
       CUST_ACC: drAccount || "",
       ACCDESC: drAccountDesc || "",
       AMOUNT: item.AMOUNT || "",
@@ -322,7 +338,7 @@ const StockAgeing = ({ issueStoreAccounts }) => {
     }
   };
 
-    const fetchAccountList = async (valueToAPI) => {
+  const fetchAccountList = async (valueToAPI) => {
     setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
@@ -333,15 +349,13 @@ const StockAgeing = ({ issueStoreAccounts }) => {
     try {
       const response = await axios.get(apiUrl);
       setAccountsF2(response.data || []);
-      console.log('response.data:',response.data)
+      console.log("response.data:", response.data);
     } catch (err) {
       console.error("Error while fetching voucher accounts", err);
-    } 
-    finally {
+    } finally {
       setLoading(false);
     }
   };
-
 
   const handleExport = () => {
     // Define columns with field (data key) and headerName (CSV header)
@@ -363,58 +377,121 @@ const StockAgeing = ({ issueStoreAccounts }) => {
     exportToCSV(columns, pdcIssuedList, "PDC_Issued_List");
   };
 
-
   const exportToCSV = (columns, exportData, exportFileName = "export") => {
-      if (!columns || !exportData || exportData.length === 0) return;
-  
-      // Create header row
-      const headerRow = columns.map((col) => col.headerName);
-  
-      // Create data rows
-      const dataRows = exportData?.map((row) =>
-        columns.map((col) => {
-          let value = row[col.field] ?? "";
-  
-          // Special formatting for date
-          if (col.field === "CHQDATE" && value) {
-            value = dayjs(value).format("DD/MM/YYYY");
-          }
-  
-          return `"${String(value).replace(/"/g, '""')}"`;
-        })
-      );
-  
-      // Combine header + data
-      const csvContent = [headerRow, ...dataRows]
-        .map((row) => row.join(","))
-        .join("\n");
-  
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${exportFileName}.csv`);
-      link.style.visibility = "hidden";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    };
+    if (!columns || !exportData || exportData.length === 0) return;
+
+    // Create header row
+    const headerRow = columns.map((col) => col.headerName);
+
+    // Create data rows
+    const dataRows = exportData?.map((row) =>
+      columns.map((col) => {
+        let value = row[col.field] ?? "";
+
+        // Special formatting for date
+        if (col.field === "CHQDATE" && value) {
+          value = dayjs(value).format("DD/MM/YYYY");
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
+      })
+    );
+
+    // Combine header + data
+    const csvContent = [headerRow, ...dataRows]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${exportFileName}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleIncludeChange = (e) => {
+    const checked = e.target.checked;
+    setIncludeChecked(checked);
+
+    // Call API when checked
+    // if (checked) {
+    //   fetchPDCReportList(selectedMod, startDate, endDate);
+    // }
+  };
 
   return (
     <div className="flex justify-center items-start">
       <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* Dr A/C */}
+
+    <div className="flex gap-4">
+      <TextField
+        // label="Value 1"
+        variant="standard"
+        defaultValue={30}
+        type="number"
+      />
+
+      <TextField
+        // label="Value 2"
+        variant="standard"
+        defaultValue={60}
+        type="number"
+      />
+
+      <TextField
+        // label="Value 3"
+        variant="standard"
+        defaultValue={90}
+        type="number"
+      />
+    </div>
+
+      <div className="flex items-center ">
+            <div className="flex items-center w-full">
+              <label className="text-xs font-semibold mr-2">
+                (+) Only
+              </label>
+
+              <input
+                type="checkbox"
+                className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                //   checked={includeChecked}
+                //   onChange={handleIncludeChange}
+              />
+            </div>
+
+            <div className="flex items-center  w-full">
+              <label className="text-xs font-semibold mr-2">
+               Cost As on
+              </label>
+
+              <input
+                type="checkbox"
+                className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                //   checked={includeChecked}
+                //   onChange={handleIncludeChange}
+              />
+            </div>
+          </div>
+
           <div className="flex justify-left items-center gap-1 ">
-            <div className="w-[160px]">
+            <div className="flex-1">
               <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                <ArrowDownLeft className="w-4 h-4 mr-2 text-gray-600" />
-                PDC Account
+                {/* <ArrowDownLeft className="w-4 h-4 mr-2 text-gray-600" /> */}
+                Code From
               </label>
               <input
                 value={drAccount}
                 onChange={(e) => setDrAccount(e.target.value)}
-                placeholder="Enter Dr A/C..."
+                placeholder="Code From"
                 className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200 bg-gray-100"
@@ -432,13 +509,12 @@ const StockAgeing = ({ issueStoreAccounts }) => {
             <Tooltip title={drAccountDesc} arrow>
               <div className="flex-1">
                 <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                  {/* <Receipt className="w-4 h-4 mr-2 text-gray-600" /> */}( Dr
-                  )
+                  Code To
                 </label>
                 <input
                   value={drAccountDesc}
-                  placeholder="Enter PDC Account..."
-                  className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100  border-none  rounded-lg 
+                  placeholder="Code To"
+                  className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
                 />
@@ -447,8 +523,8 @@ const StockAgeing = ({ issueStoreAccounts }) => {
           </div>
 
           {/* Cr A/C */}
-          <div className="flex justify-left items-center gap-1 ">
-            <div className="w-[160px]">
+          <div className="flex justify-center items-center gap-1 ">
+            {/* <div className="">
               <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
                 <ArrowUpRight className="w-4 h-4 mr-2 text-gray-600" />
                 Bank
@@ -461,24 +537,36 @@ const StockAgeing = ({ issueStoreAccounts }) => {
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
               />
+            </div> */}
+            <div className=" w-full">
+              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+                <Calendar className="w-4 h-4 mr-2 text-gray-600" />
+                From Date
+              </label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
+                   focus:ring-2 focus:ring-purple-500 focus:border-blue-500 
+                   transition-all duration-200"
+              />
             </div>
 
-            {/* Bank */}
-            <Tooltip title={crAccountDesc} arrow>
-              <div className="flex-1">
-                <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                  {/* <Building className="w-4 h-4 mr-2 text-gray-600" /> */}(
-                  Cr )
-                </label>
-                <input
-                  value={crAccountDesc}
-                  placeholder="Enter Bank Name..."
-                  className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
-                   placeholder-gray-400 transition-all duration-200"
-                />
-              </div>
-            </Tooltip>
+            <div className="w-full">
+              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+                <Calendar className="w-4 h-4 mr-2 text-gray-600" />
+                To Date
+              </label>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
+                   focus:ring-2 focus:ring-purple-500 focus:border-blue-500 
+                   transition-all duration-200"
+              />
+            </div>
           </div>
 
           {/* Manage Opening PDC Button */}
@@ -498,42 +586,147 @@ const StockAgeing = ({ issueStoreAccounts }) => {
             </button>
           </div> */}
 
-          {/* Transfer Date */}
-          <div className="flex justify-center items-center gap-1">
-            <div>
-              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                <Calendar className="w-4 h-4 mr-2 text-gray-600" />
-                Transfer Date
+          <div className="flex-1">
+            <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+              {/* <Building className="w-4 h-4 mr-2 text-gray-600" /> */}
+              Location
+            </label>
+            <select
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                   placeholder-gray-400 transition-all duration-200"
+            >
+              <option value="">Select Location...</option>
+              {banks.map((bank) => (
+                <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                  {bank.Bank_Name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center ">
+            <div className="flex items-center justify-center w-full">
+              <label className="text-xs font-semibold mr-2">
+                Qty Without Zero Qty
               </label>
+
               <input
-                type="date"
-                value={transferDate}
-                onChange={(e) => setTransferDate(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-blue-500 
-                   transition-all duration-200"
+                type="checkbox"
+                className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
+        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                //   checked={includeChecked}
+                //   onChange={handleIncludeChange}
               />
             </div>
 
-            {/* Reference */}
+            
+          </div>
+
+          <div className="flex justify-left items-center gap-1 ">
             <div className="flex-1">
               <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                <FileText className="w-4 h-4 mr-2 text-gray-600" />
-                Reference
+                <Building className="w-4 h-4 mr-2 text-gray-600" />
+                Group
               </label>
-              <input
-                placeholder="Enter Reference..."
-                className="w-full px-3 py-2.5 text-xs bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-gray-500 
+              <select
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
-              />
+              >
+                <option value="">Select Group...</option>
+                {banks.map((bank) => (
+                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                    {bank.Bank_Name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+                <Building className="w-4 h-4 mr-2 text-gray-600" />
+                Sub Group
+              </label>
+              <select
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                   placeholder-gray-400 transition-all duration-200"
+              >
+                <option value="">Select Sub Group...</option>
+                {banks.map((bank) => (
+                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                    {bank.Bank_Name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-left items-center gap-1 ">
+            <div className="flex-1">
+              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+                <Building className="w-4 h-4 mr-2 text-gray-600" />
+                Category
+              </label>
+              <select
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                   placeholder-gray-400 transition-all duration-200"
+              >
+                <option value="">Select Category...</option>
+                {banks.map((bank) => (
+                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                    {bank.Bank_Name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
+                <Building className="w-4 h-4 mr-2 text-gray-600" />
+                Sub Category
+              </label>
+              <select
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                   placeholder-gray-400 transition-all duration-200"
+              >
+                <option value="">Select Sub Category...</option>
+                {banks.map((bank) => (
+                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                    {bank.Bank_Name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           {/* Action Buttons: Print & Export */}
           <div className="flex gap-3 py-2">
             <button
-            onClick={() => setIsPDCIssuedPrint(true)}
+              onClick={() => fetchIssuedPendingList(drAccount)}
+              className="flex-1 flex items-center justify-center gap-2 
+               bg-indigo-500 text-white 
+               font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
+               transform hover:scale-[1.02] active:scale-100 
+               transition-all duration-200 text-sm"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Apply
+            </button>
+
+            <button
+              onClick={() => setIsPDCIssuedPrint(true)}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-teal-500 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -543,176 +736,6 @@ const StockAgeing = ({ issueStoreAccounts }) => {
               <Printer className="w-4 h-4" />
               Print
             </button>
-
-            <button
-             onClick={handleExport}
-              className="flex-1 flex items-center justify-center gap-2 
-                         bg-cyan-600 text-white 
-                         font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
-                         transform hover:scale-[1.02] active:scale-100 
-                         transition-all duration-200 text-sm"
-            >
-              <Download className="w-4 h-4" />
-              Export
-            </button>
-          </div>
-          <div className="flex">
-            <div className="flex-1">
-              <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                <Building className="w-4 h-4 mr-2 text-gray-600" />
-                Bank
-              </label>
-              <select
-                  value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
-                  className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
-                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                   placeholder-gray-400 transition-all duration-200"
-                >
-                  <option value="">Select Bank...</option>
-                  {banks.map((bank) => (
-                    <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                      {bank.Bank_Name}
-                    </option>
-                  ))}
-                </select>
-            </div>
-            <div className="hidden flex items-center gap-3 mt-6 ml-4">
-              <label className="text-xs font-semibold ">Apply Filter</label>
-              <label className="relative inline-block w-[3.5em] h-[1.95em]">
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  checked={isApplyFilter}
-                  onChange={(e) => setIsApplyFilter(e.target.checked)}
-                />
-                <span
-                  className="
-                                      absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                                      after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
-                                      after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                                      after:transition-all after:duration-300 after:ease-in-out
-                                      after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                                      peer-checked:bg-blue-500
-                                      peer-checked:after:translate-x-[1.5em]
-                                      peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                                      peer-active:after:w-[3em]
-                                      peer-checked:peer-active:after:translate-x-[0.5em]
-                                    "
-                ></span>
-              </label>
-            </div>
-          </div>
-
-          {isApplyFilter && (
-            <div className="flex justify-center items-center gap-1">
-              <div className="flex-1">
-                <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                  <Calendar className="w-4 h-4 mr-2 text-gray-600" />
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-blue-500 
-                   transition-all duration-200"
-                />
-              </div>
-              <div className="flex-1">
-                <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                  <Calendar className="w-4 h-4 mr-2 text-gray-600" />
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-blue-500 
-                   transition-all duration-200"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* PDC to TRFR */}
-          <div>
-            <label className="flex items-center font-semibold text-gray-700 mb-1.5">
-              <Banknote className="w-4 h-4 mr-2 text-gray-700" />
-              <span className="text-xs">PDC to TRFR:</span>
-              <span className="ml-2 text-md font-bold text-green-600">
-                {sumOfAmounts.toFixed(2)}
-              </span>
-            </label>
-            {/* < className="w-4 h-4 mr-2 text-gray-600" /> */}
-
-            {/* <input
-              value={sumOfAmounts}
-              placeholder="Enter PDC to TRFR..."
-              className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-orange-500 
-                   placeholder-gray-400 transition-all duration-200"
-            /> */}
-          </div>
-
-          {/* PDC Issued */}
-          <div>
-            <label className="flex items-center font-semibold text-gray-700 mb-1.5">
-              <CheckCircle className="w-4 h-4 mr-2 text-gray-700" />
-              <span className="text-xs">PDC Issued:</span>
-              <span className="ml-2 text-md font-bold text-red-600">
-                {totalAmounts.toFixed(2)}
-              </span>
-            </label>
-
-            {/* <input
-            value={totalAmounts}
-              placeholder="Enter PDC Issued..."
-              className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
-                   focus:ring-2 focus:ring-purple-500 focus:border-green-500 
-                   placeholder-gray-400 transition-all duration-200"
-            /> */}
-          </div>
-
-          <div className="flex gap-3 py-2">
-            <button
-            onClick={()=>fetchIssuedPendingList(drAccount)}
-              className="flex-1 flex items-center justify-center gap-2 
-               bg-indigo-500 text-white 
-               font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
-               transform hover:scale-[1.02] active:scale-100 
-               transition-all duration-200 text-sm"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
-            </button>
-
-            <Tooltip
-              title={
-                selectedEntries.length === 0
-                  ? "Select entries to enable transfer"
-                  : "Transfer selected entries"
-              }
-              arrow
-              placement="top"
-            >
-              <button
-                onClick={onTransfer}
-                disabled={selectedEntries.length === 0}
-                className={`flex-1 flex items-center justify-center gap-2 
-        font-medium px-4 py-2.5 rounded-lg shadow transition-all duration-200 text-sm
-        ${
-          selectedEntries.length === 0
-            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-            : "bg-emerald-700 text-white hover:shadow-md transform hover:scale-[1.02] active:scale-100"
-        }`}
-              >
-                <ArrowRightLeft className="w-4 h-4" />
-                Transfer
-              </button>
-            </Tooltip>
           </div>
         </div>
       </div>
@@ -883,9 +906,9 @@ const StockAgeing = ({ issueStoreAccounts }) => {
           </table>
         </div>
       </div>
-      {/* {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />} */}
-      {/* {pdcDrModalOpen && <PDCF2Popup setPdcDrModalOpen={setPdcDrModalOpen}  accounts={accountsF2}/>} */}
-     
+      {/* {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}
+      {pdcDrModalOpen && <PDCF2Popup setPdcDrModalOpen={setPdcDrModalOpen}  accounts={accountsF2}/>} */}
+
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={4000}

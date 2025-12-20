@@ -60,6 +60,10 @@ const OtherCostSection = ({
 
     fetchCurrencyList();
   }, []);
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   // Create new row
   const createNewRow = useCallback(() => {
@@ -70,7 +74,7 @@ const OtherCostSection = ({
       ref: "",
       amount: "0.00",
       vat5Enabled: false,
-      vatPercent: 5,
+      vatPercent: VATPERCENTAGE,
       vatAmt: "0.00",
       total: "0.00",
       remarks: "",
@@ -95,7 +99,7 @@ const OtherCostSection = ({
     const curCode = cost.cur;
     const rate = Number(cost.rate) || 1;
     const vatEnabled = cost.vat5Enabled !== false;
-    const vatPercent = vatEnabled ? 5 : 0;
+    const vatPercent = vatEnabled ? VATPERCENTAGE : 0;
 
     let amount, fcAmount, baseAmount;
 

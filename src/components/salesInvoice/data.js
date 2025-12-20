@@ -1,3 +1,8 @@
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
 export const countries = [
   {
     code: "+971",
@@ -46,7 +51,7 @@ export const stockData = [
     Fraction: "1",
     "vat%": "5",
     vatEnabled: true,
-    vatPercent: 5,
+    vatPercent: VATPERCENTAGE,
     "Unit Cost": "",
     dono: "",
     sono: "",
@@ -81,7 +86,7 @@ export const purchaseData = [
     cntrl: 0,
     fraction: 1,
     vatEnabled: true,
-    vatPercent: 5,
+    vatPercent: VATPERCENTAGE,
     vatAmount: 0,
     mastInfo: "",
     pono: "",
@@ -115,7 +120,7 @@ export const workOrderData = [
     Qno: "",
     oem: "",
     vatEnabled: true,
-    vatPercent: 5,
+    vatPercent: VATPERCENTAGE,
     vatAmount: 0,
     total: 0,
     soUid: "",

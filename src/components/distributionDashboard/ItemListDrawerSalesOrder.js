@@ -55,7 +55,7 @@ const ItemListDrawerSalesOrder = ({
         initialQuantities[itemKey] = Number(
           item.Ord_Pend_Qty || item.so_qty || 0
         );
-        initialChecked[itemKey] = false; // Select all by default
+        initialChecked[itemKey] = false;
       });
       setItemQuantities(initialQuantities);
       setCheckedItems(initialChecked);

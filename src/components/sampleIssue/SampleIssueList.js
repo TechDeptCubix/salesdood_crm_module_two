@@ -78,8 +78,8 @@ const SampleIssueList = () => {
               invoiceId={selectedRowData["DEMNO"]}
               COMPANY_CODE={config.COMPANY_CODE}
               BASE_URL={config.BASE_URL}
-              modificationType={"DM-ITIMELINE"}
-              printType={"DMIPRINTIMELINE"}
+              modificationType={"DITIMELINE"}
+              printType={"DITPRINTIMELINE"}
               DEPARTMENT={config.DEPARTMENT_NO}
             />
           )}

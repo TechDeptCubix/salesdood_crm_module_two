@@ -7,11 +7,21 @@ const SalesInvoiceDetailedLayoutPrint = (
   pageHeight,
   invoiceData,
   REPORT_FOOTER_IMAGE,
-  REPORT_HEADER_IMAGE
+  REPORT_HEADER_IMAGE,
+  COMPANY_NAME
 ) => {
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   if (!invoiceData || invoiceData.length === 0) return;
 
   const firstItem = invoiceData[0];
+  const isVatApplied = firstItem.deliv_site === "VAT Applied";
+  const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
+  const vatRate = vatPercent / 100;
+
   let yPosition = 0;
 
   const headerMargin = 10;
@@ -33,14 +43,11 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(16);
   doc.setFont(undefined, "normal");
-  doc.text("TAX INVOICE", pageWidth - textMargin, headerTextY, {
+  doc.text("", pageWidth - textMargin, headerTextY, {
     align: "right",
   });
 
   doc.setFontSize(10);
-  doc.text("TRN NO: 100599420500003", pageWidth - textMargin, headerTextY + 8, {
-    align: "right",
-  });
 
   yPosition += headerHeight + 5;
 
@@ -52,23 +59,16 @@ const SalesInvoiceDetailedLayoutPrint = (
   const leftBoxWidth = contentWidth * 0.55;
   const leftTextLines = [
     firstItem.custref || firstItem.tr_desc || "Client Name",
-    firstItem.tel || "0507424839",
-    `TEL: ${firstItem.tel || "056-3684645"}`,
-    `TRN: 100466681200003`,
+    // firstItem.tel || "-",
+    `TEL: ${firstItem.tel || "-"}`,
+    `TRN: -${firstItem.governor}`,
   ];
   const lineHeightLeft = 5.5;
   const leftBoxHeight = leftTextLines.length * lineHeightLeft + 4;
 
   // === Right Box: Cubix Info ===
   const rightBoxWidth = contentWidth * 0.45 - boxGap;
-  const rightTextLines = [
-    "Cubix IT Solutions L.L.C",
-    "129, Al Nazriya Building",
-    "Damascus Street",
-    "Al Qusais, Dubai, UAE",
-    "Tel: +971 (0) 4 2677 221",
-    "info@cubixitsolutions.com",
-  ];
+  const rightTextLines = [COMPANY_NAME];
   const lineHeightRight = 4.5;
   const rightBoxHeight = rightTextLines.length * lineHeightRight + 4;
 
@@ -155,33 +155,51 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   yPosition = doc.lastAutoTable.finalY + 2;
 
-  // === Main Items Table (dynamic height) ===
-  const tableHead = [["SN", "Description", "Qty", "Price", "VAT%", "Amount"]];
-  const tableBody = invoiceData.map((item, index) => {
+  // === Main Items Table with VAT column ===
+  const tableHead = [
+    ["SN", "Description", "Qty", "Price", "Amount", "VAT%", "VAT Amt", "Total"],
+  ];
+
+  // Calculate all line items with proper VAT
+  const lineItems = invoiceData.map((item, index) => {
     const unitPrice = item.funit_pric || 0;
     const qty = item.tr_qty || 0;
-    const totalExcl = unitPrice * qty;
-    const vatPercent = (item.w || 0.05) * 100;
-    const vatAmount = totalExcl * (item.w || 0.05);
-    const totalIncl = totalExcl + vatAmount;
+    const lineTotal = unitPrice * qty;
+    const lineVat = lineTotal * vatRate;
+    const lineTotalWithVat = lineTotal + lineVat;
 
-    return [
-      (index + 1).toString(),
-      item.idesc || item.tr_desc || "",
-      qty.toString(),
-      unitPrice.toFixed(2),
-      vatPercent.toFixed(0),
-      totalIncl.toFixed(2),
-    ];
+    return {
+      sn: (index + 1).toString(),
+      desc: item.idesc || item.tr_desc || "",
+      qty: qty.toString(),
+      price: unitPrice.toFixed(2),
+      amount: lineTotal.toFixed(2),
+      vatPercent: vatPercent.toFixed(0),
+      vatAmount: lineVat.toFixed(2),
+      total: lineTotalWithVat.toFixed(2),
+    };
   });
+
+  const tableBody = lineItems.map((item) => [
+    item.sn,
+    item.desc,
+    item.qty,
+    item.price,
+    item.amount,
+    item.vatPercent,
+    item.vatAmount,
+    item.total,
+  ]);
 
   const columnStyles = {
     0: { halign: "center", cellWidth: 10 },
-    1: { halign: "left", cellWidth: 80 },
-    2: { halign: "center", cellWidth: 20 },
-    3: { halign: "center", cellWidth: 25 },
-    4: { halign: "center", cellWidth: 20 },
-    5: { halign: "center", cellWidth: 35 },
+    1: { halign: "left", cellWidth: 60 },
+    2: { halign: "center", cellWidth: 15 },
+    3: { halign: "right", cellWidth: 20 },
+    4: { halign: "right", cellWidth: 25 },
+    5: { halign: "center", cellWidth: 15 },
+    6: { halign: "right", cellWidth: 20 },
+    7: { halign: "right", cellWidth: 25 },
   };
 
   // Calculate remaining rows to fill page
@@ -193,7 +211,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   const requiredRows = Math.floor(availableHeight / estimatedRowHeight);
 
   while (tableBody.length < requiredRows) {
-    tableBody.push(["", "", "", "", "", ""]);
+    tableBody.push(["", "", "", "", "", "", "", ""]);
   }
 
   autoTable(doc, {
@@ -264,15 +282,15 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   yPosition = doc.lastAutoTable.finalY + 1;
 
-  // === Totals & Remarks/Terms/Amount In Words Section ===
+  // === Corrected Totals Calculation ===
   const subtotal = invoiceData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0
   );
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * (firstItem.w || 0.05);
-  const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
+  const vatAmount = taxableAmount * vatRate;
+  const grandTotal = taxableAmount + vatAmount;
 
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
@@ -303,9 +321,14 @@ const SalesInvoiceDetailedLayoutPrint = (
     totalsY += 5;
   };
 
-  printRightLine("Taxable Amt", taxableAmount);
-  printRightLine("Discount", discount);
-  printRightLine("VAT (5%)", vatAmount);
+  printRightLine("Subtotal", subtotal);
+  if (discount > 0) {
+    printRightLine("Discount", discount);
+    printRightLine("Taxable Amt", taxableAmount);
+  }
+  if (isVatApplied) {
+    printRightLine(`VAT (${vatPercent}%)`, vatAmount);
+  }
   printRightLine("Grand Total", grandTotal, true);
 
   yPosition = sectionTopY + sectionHeight + 7;
@@ -319,7 +342,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.text(firstPart, margin, yPosition);
 
   doc.setFont(undefined, "bold");
-  doc.text("Cubix IT Solutions L.L.C.", margin + firstPartWidth, yPosition);
+  doc.text(COMPANY_NAME, margin + firstPartWidth, yPosition);
 
   yPosition += 5;
 
@@ -346,7 +369,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   const rightLineStartX = pageWidth - 80;
   const rightLineEndX = pageWidth - 15;
   doc.line(rightLineStartX, yPosition, rightLineEndX, yPosition);
-  doc.text("For CUBIX IT SOLUTIONS LLC", pageWidth - 45, yPosition + 5, {
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, yPosition + 5, {
     align: "center",
   });
 };

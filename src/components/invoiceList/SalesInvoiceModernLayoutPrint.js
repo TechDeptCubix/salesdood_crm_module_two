@@ -1,6 +1,13 @@
 import autoTable from "jspdf-autotable";
 
-const ModernLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
+const ModernLayoutPrint = (
+  doc,
+  pageWidth,
+  pageHeight,
+  invoiceData,
+  COMPANY_NAME,
+  VATPERCENTAGE
+) => {
   const firstItem = invoiceData[0];
   let yPosition = 0;
 
@@ -34,11 +41,11 @@ const ModernLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
   doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);
   doc.setFont(undefined, "bold");
-  doc.text("Cubix IT Solutions L.L.C", margin + 3, yPosition + 11);
+  doc.text(COMPANY_NAME, margin + 3, yPosition + 11);
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
-  doc.text("Al Qusais, Dubai, UAE", margin + 3, yPosition + 17);
-  doc.text("TRN: 100599420500003", margin + 3, yPosition + 23);
+  // doc.text("Al Qusais, Dubai, UAE", margin + 3, yPosition + 17);
+  doc.text(`TRN: ${firstItem.governor}`, margin + 3, yPosition + 23);
 
   // To Box (Light Blue)
   doc.setFillColor(224, 242, 254);
@@ -61,7 +68,11 @@ const ModernLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
     margin * 2 + boxWidth + 3,
     yPosition + 17
   );
-  doc.text("TRN: 100466681200003", margin * 2 + boxWidth + 3, yPosition + 23);
+  doc.text(
+    `TRN: ${firstItem.governor}`,
+    margin * 2 + boxWidth + 3,
+    yPosition + 23
+  );
 
   yPosition += 35;
 
@@ -93,7 +104,7 @@ const ModernLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
       item.idesc || item.tr_desc || "",
       qty.toFixed(0),
       unitPrice.toFixed(2),
-      "5%",
+      `${VATPERCENTAGE}%`,
       totalIncl.toFixed(2),
     ];
   });
@@ -122,39 +133,45 @@ const ModernLayoutPrint = (doc, pageWidth, pageHeight, invoiceData) => {
 
   yPosition = doc.lastAutoTable.finalY + 5;
 
-  // Totals with colored background
+  // Totals
   const subtotal = invoiceData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0
   );
-  const vatAmount = subtotal * (firstItem.w || 0.05);
+
+  const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
+  const taxableAmount = subtotal - discount;
+
+  // 🔹 VAT percentage (5 / 10 / 15)
+  const vatPercent = Number(VATPERCENTAGE || 0);
+  const vatRate = vatPercent / 100;
+
+  // 🔹 VAT calculation
+  const vatAmount = taxableAmount * vatRate;
+
   const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
 
-  const totalsBoxX = pageWidth - 75;
-  doc.setFillColor(243, 244, 246);
-  doc.roundedRect(totalsBoxX, yPosition, 60, 20, 2, 2, "F");
+  const totalsX = pageWidth - 70;
 
-  yPosition += 5;
-  doc.setFontSize(9);
   doc.setFont(undefined, "normal");
-  doc.text("Subtotal:", totalsBoxX + 3, yPosition);
-  doc.text(subtotal.toFixed(2), totalsBoxX + 57, yPosition, {
+  doc.text("Subtotal:", totalsX, yPosition);
+  doc.text(subtotal.toFixed(2), pageWidth - margin, yPosition, {
     align: "right",
   });
   yPosition += 5;
-  doc.text("VAT (5%):", totalsBoxX + 3, yPosition);
-  doc.text(vatAmount.toFixed(2), totalsBoxX + 57, yPosition, {
-    align: "right",
-  });
-  yPosition += 6;
 
-  doc.setFillColor(16, 185, 129);
-  doc.roundedRect(totalsBoxX, yPosition - 3, 60, 8, 2, 2, "F");
-  doc.setTextColor(255, 255, 255);
+  if (vatPercent > 0) {
+    doc.text(`VAT (${vatPercent}%):`, totalsX, yPosition);
+    doc.text(vatAmount.toFixed(2), pageWidth - margin, yPosition, {
+      align: "right",
+    });
+    yPosition += 5;
+  }
+
   doc.setFont(undefined, "bold");
-  doc.setFontSize(10);
-  doc.text("TOTAL:", totalsBoxX + 3, yPosition + 2);
-  doc.text(grandTotal.toFixed(2) + " AED", totalsBoxX + 57, yPosition + 2, {
+  doc.setFontSize(11);
+  doc.text("Total:", totalsX, yPosition);
+  doc.text(`${grandTotal.toFixed(2)} AED`, pageWidth - margin, yPosition, {
     align: "right",
   });
 };
