@@ -227,6 +227,8 @@ const TableFooter = ({ grandColumnTotals, headerMap }) => {
     return (
         <View style={[styles.tableRow, styles.footerRow]} fixed>
             {/* Iterate over the ENTIRE headerMap to maintain column order */}
+
+            {console.log("headerMap in pdf", headerMap)}
             {headerMap.map((col, index) => {
 
                 // === If it is a Numeric Column (Render Total) ===

@@ -256,7 +256,7 @@ function UserRightsSetting() {
 
         let arraytoPass = [
             {
-                CmpCode: "DOODDEMO",
+                CmpCode: COMPANY_CODE,
                 mode: "ENTRY",
                 user1: user_name,
                 user2: "-",

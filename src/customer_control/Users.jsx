@@ -109,7 +109,7 @@ const Users = () => {
             let arrayToPass =
                 [
                     {
-                        CmpCode: "DOODDEMO",
+                        CmpCode: COMPANY_CODE,
                         mode: "EDIT",
                         loginame: typedUsername,
                         loginpwd: typedPassword,
@@ -162,7 +162,7 @@ const Users = () => {
                     let arrayToPass =
                         [
                             {
-                                CmpCode: "DOODDEMO",
+                                CmpCode: COMPANY_CODE,
                                 mode: "ENTRY",
                                 loginame: typedUsername,
                                 loginpwd: typedPassword,

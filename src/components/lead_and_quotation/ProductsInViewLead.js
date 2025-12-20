@@ -167,11 +167,11 @@ const ProductsInViewLead = ({
                     <input
                       type="text"
                       value={row.itemCode}
-                      onChange={(e) =>
-                        handleInputChange(row.id, "itemCode",
-                          e.target.value
-                        )
-                      }
+                      // onChange={(e) =>
+                      //   handleInputChange(row.id, "itemCode",
+                      //     e.target.value
+                      //   )
+                      // }
                       placeholder="Enter Item Code"
                       // list={`itemCodes-${row.id}`} // Unique list for each row
                       className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
@@ -240,15 +240,15 @@ const ProductsInViewLead = ({
                       type="text"
                       // id={row.Lead_ID || row.id}
                       value={row.Prod_Description || row.itemDescription}
-                      onChange={(e) =>
-                        handleInputChange(
-                          row.Prod_Description || row.id,
-                          row.Prod_Description
-                            ? "Prod_Description"
-                            : "itemDescription",
-                          e.target.value
-                        )
-                      }
+                      // onChange={(e) =>
+                      //   handleInputChange(
+                      //     row.Prod_Description || row.id,
+                      //     row.Prod_Description
+                      //       ? "Prod_Description"
+                      //       : "itemDescription",
+                      //     e.target.value
+                      //   )
+                      // }
                       className="w-full p-1 border-none text-xs font-thin focus:outline-none focus:ring-0 text-left"
                     />
                   </td>
@@ -290,11 +290,11 @@ const ProductsInViewLead = ({
                   <input
                     type="text"
                     value={row.Prod_Unit || row.itemUnit}
-                    onChange={(e) =>
-                      handleInputChange(row.id, "itemUnit",
-                        e.target.value
-                      )
-                    }
+                    // onChange={(e) =>
+                    //   handleInputChange(row.id, "itemUnit",
+                    //     e.target.value
+                    //   )
+                    // }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
                 </td>
@@ -317,11 +317,11 @@ const ProductsInViewLead = ({
                   <input
                     type="text"
                     value={row.Prod_Qty || row.itemQuantity}
-                    onChange={(e) =>
-                      handleInputChange(row.id, "itemQuantity",
-                        e.target.value
-                      )
-                    }
+                    // onChange={(e) =>
+                    //   handleInputChange(row.id, "itemQuantity",
+                    //     e.target.value
+                    //   )
+                    // }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
                 </td>
@@ -329,11 +329,11 @@ const ProductsInViewLead = ({
                   <input
                     type="text"
                     value={row.Prod_Price || row.itemPrice}
-                    onChange={(e) =>
-                      handleInputChange(row.id, "itemPrice",
-                        e.target.value
-                      )
-                    }
+                    // onChange={(e) =>
+                    //   handleInputChange(row.id, "itemPrice",
+                    //     e.target.value
+                    //   )
+                    // }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
                 </td>

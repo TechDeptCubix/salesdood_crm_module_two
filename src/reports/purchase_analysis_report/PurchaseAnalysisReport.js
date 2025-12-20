@@ -45,7 +45,7 @@ const formatNumber = (val) => Number(val || 0).toLocaleString(undefined, { minim
 
 // The keys in your data are likely 'PROFIT', 'COST', 'QTY', 'VAT_AMT', etc.
 // Ensure this utility function covers all numeric keys you want to total.
-const isNumericHeader = (header) => ['AMT', 'COMMISSION', 'RETURN', 'VAT', 'TOTAL', 'PROFIT', 'COST', 'QTY', 'AMOUNT', 'SRNO', 'VAT_AMT','VAT AMT', 'TOTAL_AMT', 'GROSS SALE', 'DISC', 'NET SALES'].some(s => header.toUpperCase().includes(s));
+const isNumericHeader = (header) => ['AMT', 'COMMISSION', 'RETURN', 'VAT', 'TOTAL', 'PROFIT', 'COST', 'QTY', 'AMOUNT', 'SRNO', 'VAT_AMT','VATAMT','VAT AMT', 'TOTAL_AMT', 'GROSS SALE', 'DISC', 'NET SALES', 'EXCL_VAT_AMOUNT'].some(s => header.toUpperCase().includes(s));
 
 
 // --- Helper Functions (Stubs for the original dynamic logic) ---
@@ -435,6 +435,8 @@ const PurchaseAnalysisReport = () => {
 
     // Calculate totals only on the raw report data or final filtered data (Kept for PDF download logic)
     const grandColumnTotals = useMemo(() => {
+
+        console.log("calculateGrandTotals(reportData)", calculateGrandTotals(reportData))
         return calculateGrandTotals(reportData);
     }, [reportData]);
 

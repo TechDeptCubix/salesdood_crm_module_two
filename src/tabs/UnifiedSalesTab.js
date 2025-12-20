@@ -47,6 +47,9 @@ const SalesTab = ({
   setprojectname,
   setSelectedCustomerObject
 }) => {
+
+  
+  const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
@@ -103,9 +106,24 @@ const SalesTab = ({
     if (mode === "quotation") {
       setTypedCustomerNameFromChild(event.target.value);
       setTypedAccountFromChild("00000000");
-      fetchOrganizationList(event.target.value);
+
+      setSearchTerm(event.target.value); // This makes the input responsive
+
+      
     }
   };
+
+  useEffect(() => {
+    // If the search term is too short, don't call the API
+    if (searchTerm.length == 0) return;
+  
+    const delayDebounceFn = setTimeout(() => {
+      console.log("Calling Search API for:", searchTerm);
+      fetchOrganizationList(searchTerm);
+    }, 500); // 500ms delay
+  
+    return () => clearTimeout(delayDebounceFn); // Cleanup the timer on every keystroke
+  }, [searchTerm]);
 
   const handleChangeProjectName = (event) => {
     if (mode === "quotation") {
@@ -185,7 +203,7 @@ const SalesTab = ({
       .then((res) => {
         setNextActionArray(res.data);
       })
-      .catch((err) => {});
+      .catch((err) => { });
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
@@ -223,9 +241,9 @@ const SalesTab = ({
       mode === "quotation"
         ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
         : selectedLead?.deptno ||
-          productsInQuotationState?.[0]?.dept_from_so_details ||
-          userDepartment ||
-          "-";
+        productsInQuotationState?.[0]?.dept_from_so_details ||
+        userDepartment ||
+        "-";
     let task_id = productsInQuotationState
       ? productsInQuotationState[0]?.quotation_number + ""
       : "NEW";
@@ -280,9 +298,9 @@ const SalesTab = ({
           mode === "quotation"
             ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
             : selectedLead?.deptno ||
-              productsInQuotationState?.[0]?.dept_from_so_details ||
-              userDepartment ||
-              "-",
+            productsInQuotationState?.[0]?.dept_from_so_details ||
+            userDepartment ||
+            "-",
         Status: nextActionSelectedByUser?.trim
           ? nextActionSelectedByUser?.trim()
           : nextActionSelectedByUser,
@@ -347,28 +365,38 @@ const SalesTab = ({
         console.log(
           "customer type after productsInQuotationState ",
           productsInQuotationState[0],
-          typeof productsInQuotationState[0].customer_account_from_details
+          typeof productsInQuotationState[0]?.customer_account_from_details
         );
 
         // Set customer type
-        if (
-          productsInQuotationState[0].customer_account_from_details ==
-          "00000000"
-        ) {
-          onCustomerTypeChange("walkin");
-        } else {
-          onCustomerTypeChange("registered");
+        if (productsInQuotationState[0]?.customer_account_from_details) {
+          if (productsInQuotationState[0]?.customer_account_from_details == "00000000") {
+            onCustomerTypeChange("walkin");
+          } else {
+            onCustomerTypeChange("registered");
+          }
         }
 
-        setTypedCustomerNameFromChild(
-          productsInQuotationState[0].customer_name_from_details
-        );
-        setTypedAccountFromChild(
-          productsInQuotationState[0].customer_account_from_details
-        );
-        setTypedProjectNameFromChild(
-          productsInQuotationState[0].project_name_from_details
-        );
+
+        if (productsInQuotationState[0]?.customer_name_from_details) {
+          setTypedCustomerNameFromChild(
+            productsInQuotationState[0]?.customer_name_from_details
+          );
+        }
+
+        if (productsInQuotationState[0]?.customer_account_from_details) {
+          setTypedAccountFromChild(
+            productsInQuotationState[0]?.customer_account_from_details
+          );
+        }
+
+        if (productsInQuotationState[0]?.project_name_from_details) {
+          setTypedProjectNameFromChild(
+            productsInQuotationState[0]?.project_name_from_details
+          );
+        }
+
+
       }
     }
   }, [productsInQuotationState, mode]);
@@ -416,7 +444,7 @@ const SalesTab = ({
               }}
               autoComplete="off"
             />
-            {organizationList &&
+            {organizationList && customerType == "registered" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300">

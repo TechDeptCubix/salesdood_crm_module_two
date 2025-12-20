@@ -285,6 +285,39 @@ const menu_list = [
     url_path: "/financeDashboard",
     image: view_sales_order_list,
   },
+
+  {
+    menu_id: "Sample_Issue",
+    url_path: "/sample_issue",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sample_Issue_List",
+    url_path: "/sample_issue_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sample_Return",
+    url_path: "/sample_return",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sample_Return_List",
+    url_path: "/sample_return_list",
+    image: view_sales_order_list,
+  },
+
+  {
+    menu_id: "Stock_Report",
+    url_path: "/stock_report",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Vat_Report",
+    url_path: "/vat_report",
+    image: view_sales_order_list,
+  },
+  
 ];
 
 const module_list = [

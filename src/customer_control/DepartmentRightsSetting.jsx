@@ -83,7 +83,7 @@ function DepartmentRightsSetting() {
 
         let arraytoPass = (updatedDepartmentRights?.filter((itemFil) => itemFil.AccessStatus == "T")?.map((item) => {
                 return {
-                    CMPCODE: "DOODDEMO",
+                    CMPCODE: COMPANY_CODE,
                     MODE: "DEPTACCESS",
                     A_USER: user_name,
                     DEPTNO: item.Deptno,

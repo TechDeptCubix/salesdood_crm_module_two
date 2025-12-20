@@ -1,4 +1,4 @@
-import React, { forwardRef, use, useEffect, useState } from "react";
+import React, { forwardRef, use, useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Link from "@mui/material/Link";
@@ -31,6 +31,32 @@ import ItemSearchPopupQuotation from "../components/lead_and_quotation/ItemSearc
 import SalesTab from "../tabs/UnifiedSalesTab";
 
 const QuotationComponent = ({ productDetails, onClose }) => {
+
+
+
+  const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+  const dynamicVatFromAPI = currentUserObject[0].vatp;
+
+  const [rowToFocusId, setRowToFocusId] = useState(null);
+
+  useEffect(() => {
+    if (rowToFocusId) {
+      // ⭐️ Timeout is critical: it waits for the new row to render in the DOM
+      const timer = setTimeout(() => {
+        const targetInput = rowInputRefs.current[rowToFocusId];
+
+        if (targetInput) {
+          targetInput.focus();
+          setRowToFocusId(null); // Reset after focus is successful
+        }
+      }, 150); // 150ms is safe for React to mount the new row
+
+      return () => clearTimeout(timer);
+    }
+  }, [rowToFocusId]);
+
+  const rowInputRefs = useRef({});
+
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
     : "-";
@@ -137,7 +163,7 @@ Warranty Terms
   const [customerSubject, setCustomerSubject] = useState(null);
   const [customerTRN, setCustomerTRN] = useState(null);
   // const [customerType, setCustomerType] = useState("registered"); earlier like this but we want to check from api so put empty then update when api is called to get lead or quotation details
-  const [customerType, setCustomerType] = useState("");
+  const [customerType, setCustomerType] = useState(null);
   const [showPDFDialogBox, setShowPDFDialogBox] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
   const handleCustomerTypeChange = (newCustomerType) => {
@@ -147,6 +173,41 @@ Warranty Terms
 
   useEffect(() => {
     setUserDepartment(localStorage.getItem("currentSelectedDepartment"));
+
+    if (selectedLead == null) {
+
+      const savedProducts = localStorage.getItem("quotation_products");
+      setProductsInQuotation(savedProducts ? JSON.parse(savedProducts) : null)
+
+      const quotation_typedCustomerNameFromChild = localStorage.getItem("quotation_typedCustomerNameFromChild")
+      if (quotation_typedCustomerNameFromChild != null && quotation_typedCustomerNameFromChild != undefined) {
+        setTypedCustomerNameFromChild(quotation_typedCustomerNameFromChild && quotation_typedCustomerNameFromChild != undefined ? JSON.parse(quotation_typedCustomerNameFromChild) : null)
+      }
+
+
+      const quotation_typedProjectNameFromChild = localStorage.getItem("quotation_typedProjectNameFromChild")
+      setTypedProjectNameFromChild(quotation_typedProjectNameFromChild && quotation_typedProjectNameFromChild != undefined ? JSON.parse(quotation_typedProjectNameFromChild) : null)
+
+
+      const quotation_typedAccountFromChild = localStorage.getItem("quotation_typedAccountFromChild")
+      if (quotation_typedAccountFromChild != null && quotation_typedAccountFromChild != undefined) {
+        setTypedAccountFromChild(quotation_typedAccountFromChild && quotation_typedAccountFromChild != undefined ? JSON.parse(quotation_typedAccountFromChild) : null)
+      }
+
+
+      const quotation_paymentState = localStorage.getItem("quotation_paymentState")
+      if (quotation_paymentState != null && quotation_paymentState != undefined) {
+        setPaymentState(quotation_paymentState && quotation_paymentState != undefined ? JSON.parse(quotation_paymentState) : null)
+      }
+
+      const quotation_customerType = localStorage.getItem("quotation_customerType")
+      if (quotation_customerType != null && quotation_customerType != undefined) {
+        setCustomerType(quotation_customerType && quotation_customerType != undefined ? JSON.parse(quotation_customerType) : null)
+      }
+
+      
+
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "F2") {
@@ -635,7 +696,7 @@ Warranty Terms
                 return acc + curr.itemQuantity * curr.itemPrice;
               }, 0) -
               discountValue) *
-            0.05
+            dynamicVatFromAPI / 100
           );
         } else {
           setVatValue(
@@ -649,7 +710,7 @@ Warranty Terms
               })
               .reduce((acc, curr) => {
                 return acc + curr.itemQuantity * curr.itemPrice;
-              }, 0) * 0.05
+              }, 0) * dynamicVatFromAPI / 100
           );
         }
       } else {
@@ -691,6 +752,7 @@ Warranty Terms
   };
 
   const handleSaveQuotation = async () => {
+
     if (customerType == "registered") {
       if (typedAccountFromChild == "00000000") {
         alert("please search and select registered customer ");
@@ -889,6 +951,7 @@ Warranty Terms
       });
       console.log("API Response:", response.data);
       // alert("Order Saved Successfully");
+      clearLocalStorge()
       popupPDF();
     } catch (error) {
       console.error("Error Sending API:", error);
@@ -897,6 +960,40 @@ Warranty Terms
   };
 
   const handleSaveQuotationNew = async () => {
+
+
+    if (typedAccountFromChild == undefined) {
+      alert("Customer account details missing")
+      return
+    }
+
+    if (selectedCustomerObject.sale_man == undefined) {
+      alert("Salesman details missing")
+      return
+    }
+
+    if (typedProjectNameFromChild == undefined) {
+      alert("Project details missing")
+      return
+    }
+
+    if (typedCustomerNameFromChild == undefined) {
+      alert("Customer name details missing")
+      return
+    }
+
+    if (customerSubject == null) {
+      alert("Customer subject details missing")
+      return
+    }
+
+
+
+
+
+
+
+    // if nothing entered undefined can come as value in field so check that also
     if (customerType == "registered") {
       if (typedAccountFromChild == "00000000") {
         alert("please search and select registered customer ");
@@ -911,7 +1008,7 @@ Warranty Terms
 
     console.log("inside  handleSaveQuotation");
 
-    if(productsInQuotationState == null){
+    if (productsInQuotationState == null) {
       alert('Please add atleast one product')
       return
     }
@@ -943,25 +1040,25 @@ Warranty Terms
     );
 
     const requestData = productsInQuotationState.map((product, index) => ({
-      cmpcode: company_code_from_local_storage,
+      cmpcode: company_code_from_local_storage,  //no problem
       opmode: quotationNumberOfThisLead ? "EDIT" : "SAVE",
-      so_no: quotationNumberOfThisLead ? quotationNumberOfThisLead : "NEW",
-      so_date: format(new Date(), "yyyy-MM-dd'T'hh:mm:ss"),
-      Cust_Acc: typedAccountFromChild, // this field
-      jv_num: "0",
-      comments: "Urgent order",
-      sale_man: selectedCustomerObject.sale_man,
-      inv_no: "0",
-      so_status: "",
+      so_no: quotationNumberOfThisLead ? quotationNumberOfThisLead : "NEW",//no problem
+      so_date: format(new Date(), "yyyy-MM-dd'T'hh:mm:ss"),//no problem
+      Cust_Acc: typedAccountFromChild, // problem undefined can come
+      jv_num: "0", //no problem
+      comments: "", //no problem
+      sale_man: selectedCustomerObject.sale_man, // problem undefined can come
+      inv_no: "0", // no problem
+      so_status: "", // no problem
       // area_code: "AC1001",
       area_code: productsInQuotationState
         ? productsInQuotationState[0].area_code
           ? productsInQuotationState[0].area_code
           : "Draft"
-        : "Draft", // Approval stage of
-      so_ref: "REF98765",
-      so_doc: typedProjectNameFromChild, //productsInQuotationState[0].so_doc ? "" : "", // this field
-      fc: "AED",
+        : "Draft", // Approval stage of // no problem 
+      so_ref: "", // no problem
+      so_doc: typedProjectNameFromChild, // problem undefined come , productsInQuotationState[0].so_doc ? "" : "", // this field 
+      fc: "AED", // no problem
       so_amount:
         productsInQuotationState
           ?.filter((item) => {
@@ -980,51 +1077,51 @@ Warranty Terms
           }, 0) -
         discountValue +
         vatValue +
-        "", // pass every numberic inside string else error in backend eventhough saving api success it wont save item in backend number with large decimal
-      so_fcamt: 0,
-      so_fcrate: 1,
-      so_disc: discountValue ? discountValue : 0,
-      due_date: "2025-03-15T00:00:00", // dummy value
-      so_fdisc: 0.0,
-      accdesc: typedCustomerNameFromChild, // this field
-      head1: "",
-      subject: customerSubject,
-      foot1: vatValue ? vatValue + "" : 0 + "",
-      payment: paymentState,
-      delivery: "",
-      validity: "",
-      deptno: currentSelectedDepartment,
-      ESTI_NO: "0",
-      quot_NO: Number(product.sample_quantity_requested), // pass here requested sample quantity
-      ord_NO: 0,
-      remarks: "",
-      c1: "", // selectedLead.lead_coordinator
-      c2: customerTRN ? customerTRN : "-",
-      c3: "", // project name pass here
-      cash_customer: customerType === "registered" ? "No" : "Yes",
+        "", //no problem , pass every numberic inside string else error in backend eventhough saving api success it wont save item in backend number with large decimal
+      so_fcamt: 0, // check why 0
+      so_fcrate: 1, // check why 1
+      so_disc: discountValue ? discountValue : 0, // no problem
+      due_date: "2025-03-15T00:00:00", //check why this dummy value
+      so_fdisc: 0.0, // no problem
+      accdesc: typedCustomerNameFromChild, // undefined can come this field
+      head1: "", // no problem
+      subject: customerSubject, // null can come problem
+      foot1: vatValue ? vatValue + "" : 0 + "", // no problem
+      payment: paymentState, // no prblem
+      delivery: "",// no prblem
+      validity: "",// no prblem
+      deptno: currentSelectedDepartment, // no prblem
+      ESTI_NO: "0", // no prblem
+      quot_NO: isNaN(Number(product.sample_quantity_requested)) ? 0 : Number(product.sample_quantity_requested), //problem NaN can come pass here requested sample quantity
+      ord_NO: 0, // no problem
+      remarks: "", // no problem
+      c1: "", // selectedLead.lead_coordinator // no problem
+      c2: customerTRN ? customerTRN : "-",// no problem
+      c3: "", // project name pass here // no problem
+      cash_customer: customerType === "registered" ? "No" : "Yes", // no problem
       cash_customer_company_address:
         customerType === "registered"
           ? ""
-          : ``,
-      cash_customer_company_name: "",
-      cash_customer_company_phone_number: "",
+          : ``, // no problem
+      cash_customer_company_name: "", // no problem
+      cash_customer_company_phone_number: "",// no problem
 
       // Slno: "1",
-      Slno: index + 1,
+      Slno: index + 1, // no problem
       // code: "PRD98765",
-      code: product.Prod_code ? product.Prod_code : product.itemCode,
+      code: product.Prod_code ? product.Prod_code : product.itemCode, // space comes infront of code  it is from api i think , no problem
       // description: "Product Description Here",
       description: product.Prod_code
         ? product.Prod_Description
-        : product.itemDescription,
-      locn: "Warehouse A",
+        : product.itemDescription, // no problem
+      locn: "", // no problem
       // unit: "PCS",
-      unit: product.Prod_code ? product.Prod_Unit : product.itemUnit,
+      unit: product.Prod_code ? product.Prod_Unit : product.itemUnit, // no problem
 
-      qty: Number(product.Prod_code ? product.Prod_Qty : product.itemQuantity),
-      unit_price: product.Prod_code ? product.Prod_Price : product.itemPrice,
-      "disc%": 0,
-      BlkPrice: 950.5,
+      qty: Number(product.Prod_code ? product.Prod_Qty : product.itemQuantity), // no problem
+      unit_price: product.Prod_code ? product.Prod_Price : product.itemPrice, // no problem
+      "disc%": 0, // no problem
+      BlkPrice: 0, // chek if 0 passing ok earlier passed 950.5 as dummy
       Amount:
         productsInQuotationState
           ?.filter((item) => {
@@ -1043,12 +1140,12 @@ Warranty Terms
           }, 0) -
         discountValue +
         vatValue +
-        "", // now pass so_amount here also as manoj sir said because in backend this field not considered
-      x: "Extra Info",
-      cntrl: "",
-      fraction: 1,
-      "vat%": vatValue ? 5 : 0,
-      Vatamt: vatValue ? vatValue + "" : 0 + "",
+        "", // no problem, now pass so_amount here also as manoj sir said because in backend this field not considered
+      x: "", // no problem
+      cntrl: "", // no problem
+      fraction: 1, // no problem
+      "vat%": vatValue ? dynamicVatFromAPI : 0, // no problem
+      Vatamt: vatValue ? vatValue + "" : 0 + "", // no problem
       total:
         productsInQuotationState
           ?.filter((item) => {
@@ -1067,10 +1164,10 @@ Warranty Terms
           }, 0) -
         discountValue +
         vatValue +
-        "", // now pass so_amount here also as manoj sir said because in backend this field not considered
-      oem: "For Approval", // pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
-      UPrice_VIncl: 105.263 + "", //
-      item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here
+        "", // // no problem  now pass so_amount here also as manoj sir said because in backend this field not considered
+      oem: "For Approval", // check why this  pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
+      UPrice_VIncl: 0 + "", // check why this 105.263 + "" earlier passed like this
+      item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here no problem
     }));
 
     console.log(" requestData save quotation ", requestData);
@@ -1078,6 +1175,9 @@ Warranty Terms
 
     try {
       console.log("Request Data:", requestData); // Debug the request payload
+
+      
+
       const response = await axios.post(apiUrl, requestData, {
         headers: {
           "Content-Type": "application/json",
@@ -1085,6 +1185,8 @@ Warranty Terms
       });
       console.log("API Response:", response.data);
       // alert("Order Saved Successfully");
+
+      clearLocalStorge()
       popupPDF();
     } catch (error) {
       console.error("Error Sending API:", error);
@@ -1113,7 +1215,7 @@ Warranty Terms
       navigate("/quotationPage", {
         state: {
           selectedLead,
-          productsInQuotationFromAPI : productsInQuotationState ,
+          productsInQuotationFromAPI: productsInQuotationState,
           vatValue,
           alreadySentQuotationNumber,
           discountValue,
@@ -1121,7 +1223,7 @@ Warranty Terms
       });
     } else {
       console.log("selectedLead inside navigate to pdf --->>>else")
-      
+
       navigate("/quotationPage");
     }
   };
@@ -1144,11 +1246,25 @@ Warranty Terms
 
   const handleAddRow = (e, selectedRows) => {
     e.preventDefault();
+
+    // 1. Check if an empty row already exists
+    const emptyRow = productsInQuotationState?.find(
+      (row) => !row.itemCode || row.itemCode.trim() === ""
+    );
+
+    if (emptyRow) {
+      // ⭐️ If an empty row exists, don't create a new one, just focus it
+      setRowToFocusId(emptyRow.id);
+      return; // Stop execution here
+    }
+
     console.log("handle add row clicked in quotelead", selectedRows);
+
+    const newRowId = Date.now();
 
     // Create the new row object
     const newRow = {
-      id: Date.now(),
+      id: newRowId,
       itemCode: "",
       itemDescription: "",
       itemImage: "",
@@ -1188,6 +1304,10 @@ Warranty Terms
       // Initialize with first row
       setProductsInQuotation([newRow]);
     }
+
+    rowInputRefs.current[newRowId] = React.createRef();
+
+    setRowToFocusId(newRowId);
   };
 
   const handleInputChange = (id, field, value) => {
@@ -1311,10 +1431,17 @@ Warranty Terms
   };
 
   useEffect(() => {
+
+    if (productsInQuotationState) {
+      localStorage.setItem("quotation_products", JSON.stringify(productsInQuotationState));
+
+    }
+
     if (productsInQuotationState?.length === 0) {
       // clearProductsList()
       localStorage.removeItem("currentEdittingProductsList");
     }
+
 
     console.log("productsInQuotationState", productsInQuotationState);
 
@@ -1356,7 +1483,7 @@ Warranty Terms
               }
             }, 0) -
             discountValue) *
-          Number(0.05)
+          Number(dynamicVatFromAPI / 100)
         );
       } else if (vat === "noVat") {
         setVatValue(0);
@@ -1365,6 +1492,54 @@ Warranty Terms
       }
     }
   }, [productsInQuotationState]);
+
+
+  useEffect(() => {
+
+    if (typedProjectNameFromChild) {
+      localStorage.setItem("quotation_typedProjectNameFromChild", JSON.stringify(typedProjectNameFromChild));
+      return
+    }
+
+  }, [typedProjectNameFromChild])
+
+  useEffect(() => {
+    if (typedCustomerNameFromChild || typedCustomerNameFromChild?.length == 0) {
+      localStorage.setItem("quotation_typedCustomerNameFromChild", JSON.stringify(typedCustomerNameFromChild));
+      localStorage.setItem("quotation_typedAccountFromChild", JSON.stringify("00000000"));
+      return
+    }
+
+  }, [typedCustomerNameFromChild])
+
+  useEffect(() => {
+
+    if (selectedCustomerObject) {
+      localStorage.setItem("quotation_typedCustomerNameFromChild", JSON.stringify(selectedCustomerObject.Custname?.trim()));
+      localStorage.setItem("quotation_typedAccountFromChild", JSON.stringify(selectedCustomerObject.account?.trim()));
+    }
+
+
+  }, [selectedCustomerObject])
+
+  useEffect(() => {
+
+    if (paymentState) {
+      localStorage.setItem("quotation_paymentState", JSON.stringify(paymentState?.trim()));
+    }
+
+  }, [paymentState])
+
+
+  useEffect(() => {
+    if (customerType) {
+      localStorage.setItem("quotation_customerType", JSON.stringify(customerType?.trim()));
+      
+    }
+
+  }, [customerType])
+
+
 
   useEffect(() => {
     console.log("vat:in quotelead", vat);
@@ -1387,7 +1562,7 @@ Warranty Terms
             }
           }, 0) -
           discountValue) *
-        0.05
+        dynamicVatFromAPI / 100
       );
       setVatIncluded(true);
     } else if (vat == "noVat") {
@@ -1499,7 +1674,7 @@ Warranty Terms
               }
             }, 0) -
             discountValue) *
-          Number(0.05)
+          Number(dynamicVatFromAPI / 100)
         );
       } else {
         setVatValue(
@@ -1627,6 +1802,32 @@ Warranty Terms
         alert("something went wrong please try later");
       });
   };
+
+  const clearLocalStorge = () => {
+    setProductsInQuotation(null);
+    setPaymentState("")
+
+    setSelectedCustomerObject("")
+    setTypedProjectNameFromChild("")
+
+    setTypedAccountFromChild("")
+    setTypedCustomerNameFromChild("")
+    setVatValue("")
+    setDiscountValue(0)
+
+    // 2. Clear all relevant localStorage keys
+    localStorage.removeItem("quotation_products");
+    localStorage.removeItem("currentEdittingProductsList"); // This key is also used in your code
+    localStorage.removeItem("quotation_selectedCustomerObject"); // Clear customer backup if neededF
+    localStorage.removeItem("quotation_typedAccountFromChild"); // Clear customer backup if neededF
+    localStorage.removeItem("quotation_typedCustomerNameFromChild");
+    localStorage.removeItem("quotation_typedProjectNameFromChild");
+    localStorage.removeItem("quotation_paymentState");
+
+
+
+    navigate(window.location.pathname, { replace: true, state: {} });
+  }
 
   return (
     <ThemeProvider theme={theme}>
@@ -1769,6 +1970,9 @@ Warranty Terms
           </Box>
 
           <div className="flex lg:flex-nowrap flex-wrap items-center gap-4  p-4 rounded-md">
+
+            <button onClick={() => clearLocalStorge()} className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">Clear Data</button>
+
             <div>
               <p className="text-sm text-gray-600">Amount</p>
               {/* <p className="text-xl font-semibold">
@@ -1782,6 +1986,8 @@ Warranty Terms
                   }, 0) + vatValue
                   : "--"}
               </p> */}
+
+
 
               <span style={{ fontWeight: "bold" }}>
                 {productsInQuotationState
@@ -1806,6 +2012,8 @@ Warranty Terms
                   vatValue}
               </span>
             </div>
+
+
 
             {quotationNumberOfThisLead && (
               <button
@@ -1901,6 +2109,7 @@ Warranty Terms
           />
         </Box> */}
 
+
         <ProductsInQuotation
           // lead={formData.lead}
           productEntryInAllEntries={productEntryInAllEntries}
@@ -1918,7 +2127,10 @@ Warranty Terms
           currentProductEntryRowId={currentProductEntryRowId}
           productData={productData}
           setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
+          rowInputRefs={rowInputRefs}
         />
+
+
 
         <div
           className=" lg:w-[30%] w-full flex-col flex ml-auto"
@@ -1949,7 +2161,7 @@ Warranty Terms
                   } else {
                     return (acc = acc + curr.itemQuantity * curr.itemPrice);
                   }
-                }, 0)}
+                }, 0)?.toFixed(2)}
             </span>
           </div>
 
@@ -1991,7 +2203,7 @@ Warranty Terms
                   }, 0) - (discountValue ? discountValue : 0)
               )
                 ? "--"
-                : productsInQuotationState
+                : (productsInQuotationState
                   ?.filter((item) => {
                     if (
                       item.itemCustRef == "OPT" ||
@@ -2004,12 +2216,15 @@ Warranty Terms
                   })
                   .reduce((acc, curr) => {
                     return acc + curr.itemQuantity * curr.itemPrice;
-                  }, 0) - (discountValue ? discountValue : 0)}
+                  }, 0) - (discountValue ? discountValue : 0))?.toFixed(2)}
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            {/* <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span> */}
+            {console.log("vatValue-->", vatValue)}
+            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : dynamicVatFromAPI}</span>
+
           </div>
           <div className=" flex justify-between ">
             <p>Vat Amount</p>
@@ -2276,7 +2491,7 @@ Warranty Terms
         {console.log("productsInQuotationState-->", productsInQuotationState)}
         {selectedLead == null ?
           <div className="p-6 flex justify-center items-center ">
-            
+
             <button
               // onClick={togglePopup}
               onClick={handleSaveQuotationNew}

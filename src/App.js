@@ -112,6 +112,8 @@ import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
 import PurchaseAnalysisReport from "./reports/purchase_analysis_report/PurchaseAnalysisReport.js";
 import StockLedgerMovement from "./components/StockLedgerMovementDirectory/StockLedgerMovement.js";
+import VATReport from "./reports/vat_report/VATReport.js";
+import StockReport from "./reports/stock_report/StockReport.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -354,6 +356,14 @@ function AppContent() {
                   <Route
                     path="stockLedger"
                     element={<StockLedgerMovement />}
+                  />
+                  <Route
+                    path="vat_report"
+                    element={<VATReport />}
+                  />
+                   <Route
+                    path="stock_report"
+                    element={<StockReport/>}
                   />
                   {/* Test Line  */}
                 </Route>

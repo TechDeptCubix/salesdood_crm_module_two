@@ -80,7 +80,7 @@ function GLCategory() {
 
         let arraytoPass = [
             {
-                CmpCode: "DOODDEMO",
+                CmpCode: COMPANY_CODE,
                 mod: "GLCAT_M",
                 glcode: currentEditingAccountGL.CATEGORY,
                 gldesc: typedAccountNumber,

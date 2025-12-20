@@ -7,6 +7,7 @@ import Tooltip from "@mui/material/Tooltip";
 import notAllowedSymbol from "../../utils/notAllowedSymbol.svg";
 import axios from "axios";
 import "../../css/ProductsInQuotation.css"
+import { TextField, Autocomplete } from "@mui/material";
 
 const ProductsInQuotation = ({
   productEntryInAllEntries,
@@ -21,11 +22,17 @@ const ProductsInQuotation = ({
   productData,
   productsInQuotationState,
   deleteSelectedRows,
-  setCurrentF2ItemForSearchPopup 
+  setCurrentF2ItemForSearchPopup,
+  rowInputRefs
 }) => {
 
+
+
+  const qtyInputRefs = useRef({});
+  const priceInputRefs = useRef({}); // Add this near your other refs
+
   let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
 
   const url = window.location.pathname;
 
@@ -154,7 +161,7 @@ const ProductsInQuotation = ({
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-thin">Products Of Interest</h2>
         <div className="flex gap-2">
-          <button className="p-2" onClick={(e) => handleAddRow(e, selectedRows ? selectedRows :null )}>
+          <button type="button" className="p-2" onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}>
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
           {/* <button
@@ -241,7 +248,7 @@ const ProductsInQuotation = ({
                 </td>
 
                 <td className=" border relative w-[150px]">
-                  <Tooltip title={row.itemCode} arrow>
+                  {/* <Tooltip title={row.itemCode} arrow>
                     <input
                       onFocus={(e) => { setCurrentF2ItemForSearchPopup(row); setShowDropdown(true) }}
                       type="text"
@@ -310,65 +317,171 @@ const ProductsInQuotation = ({
                                   </div>
                                 </div>
 
-                                {/* <div>
-                                  <button onClick={() => { setShowHideViewLcoationSubstitute(true); getLocationStock(product.Code); getSubstituteArray(product.Code) }} style={{ backgroundColor: "#e5e5e5", padding: "5px" }}>
-                                    +view
-                                  </button>
-                                  {
-                                    showHideViewLcoationSubstitute && (product.Code == currentLocationSearchCode) &&
-
-                                    <div className="tab_container flex" style={{ width: "100%" }}>
-
-                                      <div style={{ width: "50%" }}>
-                                        <p>Location</p>
-                                        {
-                                          locationStockArray ?
-                                            locationStockArray?.map((item) => {
-                                              return (
-                                                <div style={{ margin: "2px" }}>
-                                                  <div>
-                                                    <p style={{ backgroundColor: "#d8d8d8", padding: "2px" }}>LOC {item.LOC}</p>
-                                                    <p style={{ backgroundColor: "#d8d8d8", padding: "2px" }}>Qty {item.Qty}</p>
-
-                                                  </div>
-                                                </div>
-                                              )
-                                            })
-                                            :
-                                            <p>No Data</p>
-                                        }
-                                      </div>
-                                      <div style={{ width: "50%" }}>
-                                        <p>Substitute</p>
-                                        {
-                                          substituteStockArray ?
-                                            substituteStockArray?.map((item) => {
-                                              return (
-                                                <div style={{ margin: "2px" }}>
-                                                  <div>
-                                                    <p style={{ backgroundColor: "#d8d8d8", padding: "2px" }}>LOC {item.Substitutes}</p>
-                                                    <p style={{ backgroundColor: "#d8d8d8", padding: "2px" }}>Qty {item.Qty ? item.Qty : "--"}</p>
-
-                                                  </div>
-                                                </div>
-                                              )
-                                            })
-                                            :
-                                            <p>No data</p>
-                                        }
-                                      </div>
-
-                                    </div>
-                                  }
-
-                                </div> */}
-
                               </div>
                             ))}
                         </div>
 
                       )}
-                  </Tooltip>
+                  </Tooltip> */}
+
+                  <Autocomplete
+                    autoHighlight
+                    // 1. Data Source
+                    options={productData || []}
+
+                    sx={{
+                      // Style for keyboard navigation (arrow keys)
+                      '& .MuiAutocomplete-option.Mui-focused': {
+                        backgroundColor: '#3b82f6 !important',
+                        color: 'white !important',
+                        '& p, & span': {
+                          color: 'white !important'
+                        }
+                      },
+                      // Style for selected item
+                      '& .MuiAutocomplete-option[aria-selected="true"]': {
+                        backgroundColor: '#2563eb !important', // darker blue
+                        color: 'white !important',
+                        '& p, & span': {
+                          color: 'white !important'
+                        }
+                      },
+                      // Hover style
+                      '& .MuiAutocomplete-option:hover': {
+                        backgroundColor: '#60a5fa !important',
+                        color: 'white !important',
+                        '& p, & span': {
+                          color: 'white !important'
+                        }
+                      }
+                    }}
+
+                    // 2. Display logic (what shows in the list and the input)
+                    getOptionLabel={(option) => option.Code || ""}
+
+                    // 3. Selection logic
+                   // value={productData?.find((p) => p.Code === (row.Prod_code || row.itemCode)) || null}
+
+                    value={
+                      // 1. Try to find the full object in the loaded product list
+                      productData?.find((p) => p.Code === (row.Prod_code || row.itemCode)) || 
+                      // 2. If not found (or data not loaded yet), create a temporary object using the code we have
+                      (row.Prod_code || row.itemCode ? { Code: row.Prod_code || row.itemCode } : null)
+                    }
+
+                    onInputChange={(event, newInputValue, reason) => {
+                      // 'input' reason means the user is actually typing
+                      if (reason === "input") {
+                        console.log("Searching for:", newInputValue);
+
+                        // Call your API function here
+                        // fetchProductData(newInputValue); 
+
+                        // If you are using your existing handleInputChange to trigger logic:
+                        handleInputChange(
+                          row.id,
+                          row.Prod_code ? "Prod_code" : "itemCode",
+                          newInputValue
+                        );
+                      }
+                    }}
+
+                    onChange={(event, newValue) => {
+                      if (newValue) {
+                        selectProduct(newValue.Code);
+                      }
+                    }}
+
+                    // 4. Filtering logic (mimicking your existing filter)
+                    filterOptions={(options, state) =>
+                      options.filter(
+                        (option) =>
+                          option.Code?.toLowerCase().includes(state.inputValue.toLowerCase()) ||
+                          option.Description?.toLowerCase().includes(state.inputValue.toLowerCase())
+                      )
+                    }
+
+                    // 5. Custom Dropdown Item Rendering (Matching your current UI)
+                    renderOption={(props, option) => {
+                      // 1. Destructure the internal key out of props.
+                      // MUI needs this specific key to track keyboard focus correctly.
+                      const { key, ...otherProps } = props;
+
+                      return (
+                        <li key={option.Code} {...otherProps}>
+                          <div className="px-1 py-0.5 w-full">
+                            <div className="flex justify-between items-center">
+                              <p className="font-semibold text-blue-700">{option.Code}</p>
+                              <span className="text-xs text-gray-400">Stock: {option.Stock}</span>
+                            </div>
+                            <p className="text-xs text-gray-500">{option.Description}</p>
+                            <div className="flex gap-1 mt-1 flex-wrap">
+                              <span className={getStyleOfChip()}>Group: {option.Group}</span>
+                              <span className={getStyleOfChip()}>Price: {option.SelPrice}</span>
+                              <span className={getStyleOfChip()}>Stock: {option.Stock}</span>
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    }}
+
+                    // 6. The Input Field
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder="Enter Item Code"
+                        // ⭐️ REFS FOR FOCUS JUMPING
+                        inputRef={(el) => (rowInputRefs.current[row.id] = el)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            // Check if the Autocomplete has a value before jumping
+                            const currentVal = row.Prod_code || row.itemCode;
+                            if (currentVal) {
+                              e.preventDefault();
+                              qtyInputRefs.current[row.id]?.focus();
+                            }
+                          }
+                        }}
+                        variant="standard"
+                        InputProps={{
+                          ...params.InputProps,
+                          disableUnderline: true,
+                          className: `px-2 py-1 text-sm ${row.itemCode?.length > 0 && !row.isSelectedItemCodeCorrect
+                            ? "bg-red-200"
+                            : "bg-transparent"
+                            }`,
+                        }}
+                      />
+                    )}
+
+                    freeSolo={true}
+
+                    // 7. Styling for the dropdown width
+                    slotProps={{
+                      paper: {
+                        sx: {
+                          width: '600px', // Your desired width
+                          marginTop: '4px', // Slight gap from input
+                          boxShadow: 3,
+                          // Ensure it doesn't shift left/right incorrectly
+                          marginLeft: 0,
+                        }
+                      },
+                      popper: {
+                        // This ensures the popper stays glued to the left edge of the input
+                        placement: 'bottom-start',
+                        modifiers: [
+                          {
+                            name: 'offset',
+                            options: {
+                              offset: [0, 4], // [Skidding, Distance] - keeps it aligned to the left edge
+                            },
+                          },
+                        ],
+                      }
+                    }}
+                  />
+
                 </td>
 
                 <Tooltip
@@ -377,7 +490,7 @@ const ProductsInQuotation = ({
                 >
                   <td className=" border ">
                     <textarea
-                      style={{height:"35px"}}
+                      style={{ height: "35px" }}
                       onFocus={(e) => {
                         e.target.style.height = "auto";
                         e.target.style.height = calcHeight(e) + "px";
@@ -389,7 +502,7 @@ const ProductsInQuotation = ({
                         }, 1);
                       }}
                       onInput={(e) => {
-                        e.target.style.height = "auto"; 
+                        e.target.style.height = "auto";
                         e.target.style.height = calcHeight(e) + "px";
                       }}
                       class="w-full"
@@ -465,7 +578,8 @@ const ProductsInQuotation = ({
                 </td> */}
                 <td className=" border w-[40px]">
                   <input
-                    type="text"
+                    ref={(el) => (qtyInputRefs.current[row.id] = el)}
+                    type="number"
                     value={row.Prod_Qty || row.itemQuantity}
                     onChange={(e) =>
                       handleInputChange(
@@ -475,6 +589,16 @@ const ProductsInQuotation = ({
                       )
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault(); // Stop form submission
+                        // Jump to the Price field of the SAME row
+                        if (priceInputRefs.current[row.id]) {
+                          priceInputRefs.current[row.id].focus();
+                          priceInputRefs.current[row.id].select();
+                        }
+                      }
+                    }}
                   />
                 </td>
                 <td className=" border w-[40px]">
@@ -485,7 +609,8 @@ const ProductsInQuotation = ({
                       </p>
                       :
                       <input
-                        type="text"
+                        type="number"
+                        ref={(el) => (priceInputRefs.current[row.id] = el)}
                         value={row.Prod_Price || row.itemPrice}
                         onChange={(e) =>
                           handleInputChange(
@@ -495,6 +620,18 @@ const ProductsInQuotation = ({
                           )
                         }
                         className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault(); // Prevent default form behavior
+                            
+                            // 1. Call the function to add a new row
+                            handleAddRow(e); 
+                            
+                            // Note: The focus jump to the NEW row's Autocomplete 
+                            // is likely already handled by a useEffect in your 
+                            // allEntriesForm.js that watches the productEntries length.
+                          }
+                        }}
                       />
                   }
 
@@ -507,13 +644,13 @@ const ProductsInQuotation = ({
                       </p>
                       :
                       <input
-                        type="text"
+                        type="number"
                         value={
                           row.itemCustRef == "OPT" || row.itemCustRef == "OPTION" ?
-                          ""
-                          :
-                          row.Lead_ID ? row.Prod_Qty * row.Prod_Price
-                            : row.itemQuantity * row.itemPrice
+                            ""
+                            :
+                            row.Lead_ID ? row.Prod_Qty * row.Prod_Price
+                              : row.itemQuantity * row.itemPrice
                         }
                         readOnly
                         className="w-full p-0 border-none cursor-not-allowed focus:outline-none focus:ring-0 text-center"
@@ -552,7 +689,7 @@ const ProductsInQuotation = ({
         </table>
 
         <div className="text-right gap-2">
-          <button className="p-2" onClick={(e) => handleAddRow(e)}>
+          <button type="button" className="p-2" onClick={(e) => handleAddRow(e)}>
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
         </div>
