@@ -58,7 +58,9 @@ const DistributionDashboard = () => {
           />
         );
       case 3:
-        return <ItemCreationTab />;
+        return (
+          <ItemCreationTab BASE_URL={BASE_URL} COMPANY_CODE={COMPANY_CODE} />
+        );
       default:
         return null;
     }

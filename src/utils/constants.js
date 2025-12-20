@@ -91,7 +91,6 @@ export function generateColumnsFromData(data) {
       type: typeof data[0][key] === "number" ? "number" : "string",
     };
 
-    // 🗓️ Format Date Columns
     if (isDateKey(key)) {
       return {
         ...baseColumn,
@@ -99,7 +98,6 @@ export function generateColumnsFromData(data) {
       };
     }
 
-    // 🟢 STATUS Column Styling
     if (key === "STATUS") {
       return {
         ...baseColumn,

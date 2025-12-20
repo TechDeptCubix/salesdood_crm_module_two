@@ -1012,9 +1012,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         return;
       }
     }
+    let itemsToSave = [...items];
     // Validation: prevent saving Sales Orders that include item codes ending with "-Q"
     if (documentType === DOCUMENT_TYPES.SALES_ORDER) {
-      const qItems = items.filter((it) => {
+      const qItems = itemsToSave.filter((it) => {
         const code = (it?.code || "").toString().trim();
         return code !== "" && code.toUpperCase().endsWith("-Q");
       });
@@ -1028,24 +1029,22 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         );
 
         if (shouldRequest) {
-          // Open the Item Request Modal
           setQItemsForRequest(qItems);
           setIsItemRequestModalOpen(true);
-          return; // Stop save process, wait for user to submit request
+          return;
         } else {
-          // Remove -Q items and continue with save
-          const filteredItems = items.filter((it) => {
+          // 2. Filter the local variable immediately
+          itemsToSave = itemsToSave.filter((it) => {
             const code = (it?.code || "").toString().trim();
             return code === "" || !code.toUpperCase().endsWith("-Q");
           });
 
-          setItems(filteredItems);
-          console.log(
-            `Removed ${qItems.length} item(s) ending with "-Q" from the document.`
-          );
+          // Still update state so the UI reflects the removal after the save
+          setItems(itemsToSave);
 
-          // Check if there are any valid items left to save
-          const hasValidItems = filteredItems.some((it) => {
+          console.log(`Removed ${qItems.length} item(s) ending with "-Q"`);
+
+          const hasValidItems = itemsToSave.some((it) => {
             const code = (it?.code || "").toString().trim();
             return code !== "";
           });
@@ -1057,9 +1056,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
       }
     }
-
     const fieldMap = config.fieldMappings;
-    const documentRows = items
+    const documentRows = itemsToSave
       .filter((item) => item.code && item.code.trim() !== "")
       .map((item, idx) => {
         const basePayload = {
@@ -1290,62 +1288,51 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   };
   const handleItemRequestSubmit = async (requestedItems) => {
     try {
-      // Prepare request payload
       const requestPayload = requestedItems.map((item) => ({
-        itemCode: item.code,
+        cmpcode: COMPANY_CODE,
+        mode: "ENTRY",
+        code: item.code,
         description: item.description,
-        unit: item.unit,
-        requestedQty: item.requestedQty,
-        originalQty: item.qty,
-        notes: item.notes,
-        customer: accountData?.account || documentData?.customer,
-        customerName: accountData?.accdesc || "",
-        requestedBy: CURRENT_USER,
-        requestDate: todayDate,
-        status: "PENDING",
-        companyCode: COMPANY_CODE,
-        department: DEPARTMENT,
+        unit: item.unit || "",
+        soUid: item.cntrl || "",
+        maincode: "",
+        status: "REQUESTED",
+        req_date: todayDate,
+        Req_User: CURRENT_USER,
       }));
 
       console.log("Submitting Item Request:", requestPayload);
 
-      // API call to save request
-      const response = await fetch(`${BASE_URL}/api/ItemRequest/Save`, {
+      const response = await fetch(`${BASE_URL}/api/CRMItemCreationRequest`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requestPayload),
       });
 
       if (response.ok) {
-        const result = await response.json();
-        alert(
-          `Item request submitted successfully! Request ID: ${
-            result?.requestId || "N/A"
-          }`
-        );
+        alert(`Item request submitted successfully!`);
 
-        // Remove -Q items from the current items list
+        // Calculate the remaining items for the Sales Order
         const filteredItems = items.filter((it) => {
           const code = (it?.code || "").toString().trim();
-          return code === "" || !code.toUpperCase().endsWith("-Q");
+          // Keep items that DON'T end in -Q
+          return code !== "" && !code.toUpperCase().endsWith("-Q");
         });
 
+        // Update the UI
         setItems(filteredItems);
         setIsItemRequestModalOpen(false);
         setQItemsForRequest([]);
 
-        // Check if there are any valid items left to save
-        const hasValidItems = filteredItems.some((it) => {
-          const code = (it?.code || "").toString().trim();
-          return code !== "";
-        });
-
-        if (hasValidItems) {
-          // Continue with save for remaining items
-          // The handleSave will be called again but without -Q items
-          setTimeout(() => handleSave(), 500);
+        // Check if there are any valid items left to save as an actual Sales Order
+        if (filteredItems.length > 0) {
+          // Pass the filtered items DIRECTLY to handleSave
+          handleSave(filteredItems);
         } else {
-          alert("All items were -Q items. Sales Order not saved.");
+          // This alert is correct if ONLY -Q items were in the grid
+          alert(
+            "All items were -Q items and have been sent for request. No items left for Sales Order."
+          );
         }
       } else {
         const errorText = await response.text();

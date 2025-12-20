@@ -52,7 +52,7 @@ function CloneUser(props) {
   const cloneUser = () => {
     let arraytoPass = [
       {
-        CmpCode: "DOODDEMO",
+        CmpCode: COMPANY_CODE,
         mode: "CLONE",
         user1: selectedEmployeeObjectFromAutoComplete.loginame,
         user2: selectedEmployeeObjectFromAutoCompleteTo.loginame,
