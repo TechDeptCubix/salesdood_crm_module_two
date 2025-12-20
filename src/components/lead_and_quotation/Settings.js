@@ -8,6 +8,11 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
 
   const [isPrintPopupOpen, setIsPrintPopupOpen] = useState(false);
   const [includeHeaders, setIncludeHeaders] = useState(true);
+  const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+  const userAccessGroup = currentUserObject[0].accessgrp;
+
+  let stateForShowingMenu = userAccessGroup ?  userAccessGroup?.trim()?.toUpperCase() == "ADMIN" ? true : false : false
+  const [showAdminMenu, setShowAdminMenu] = useState(stateForShowingMenu)
 
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
@@ -17,8 +22,11 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
     <>
       <h3 className="p-4 text-xl font-normal text-gray-800 mb-4">Settings</h3>
 
+{
+  showAdminMenu ?
+
       <div>
-        <ul className="space-y-4 m-20">
+        <ul className="space-y-4 ms-6">
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/roles")}>Roles</li>
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/users")}>Users</li>
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/gl_voucher_settings")}>GL Voucher Settings</li>
@@ -26,6 +34,11 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
         </ul>
       </div>
 
+      :
+      <div className="p-4">
+        <p>You dont have access</p>
+      </div>
+}
       {/* <div className="p-4 bg-gray-100 rounded-lg shadow-md max-w-xs mx-4">
         <div className="flex items-center justify-between">
           <label htmlFor="rowsPerPage" className="text-sm text-gray-600">
