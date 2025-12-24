@@ -58,7 +58,6 @@ const StockAgeing = () => {
   const [snackbarMsg, setSnackbarMsg] = useState("");
   const [snackbarType, setSnackbarType] = useState("success");
   const [loading, setLoading] = useState(false);
-  const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
 
   const [group, setGroup] = useState("");
   const [subGroup, setSubGroup] = useState("");
@@ -199,6 +198,59 @@ const StockAgeing = () => {
   };
   const handleIncludeCostAsOnChange = (e) => {
     setIncludeCostAsOnChecked(e.target.checked);
+  };
+
+  const handleExport = () => {
+    // Define columns with field (data key) and headerName (CSV header)
+    const columns = [
+      { field: "CODE", headerName: "Code" },
+      { field: "DESCRIPTION", headerName: "Description" },
+      { field: "ONE", headerName: "One" },
+      { field: "TWO", headerName: "Two" },
+      { field: "THREE", headerName: "Three" },
+      { field: "FOUR", headerName: "Four" },
+      { field: "FIVE", headerName: "Five" },
+      { field: "COST", headerName: "Department Number" },
+      { field: "BALQTY", headerName: "Balance Quantity" },
+    ];
+
+    exportToCSV(columns, stockAgeingList, "Stock_Ageing_List");
+  };
+
+  const exportToCSV = (columns, exportData, exportFileName = "export") => {
+    if (!columns || !exportData || exportData.length === 0) return;
+
+    // Create header row
+    const headerRow = columns.map((col) => col.headerName);
+
+    // Create data rows
+    const dataRows = exportData?.map((row) =>
+      columns.map((col) => {
+        let value = row[col.field] ?? "";
+
+        // Special formatting for date
+        if (col.field === "CHQDATE" && value) {
+          value = dayjs(value).format("DD/MM/YYYY");
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
+      })
+    );
+
+    // Combine header + data
+    const csvContent = [headerRow, ...dataRows]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${exportFileName}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -419,7 +471,8 @@ const StockAgeing = () => {
             </div>
           </div>
 
-          <div className="flex gap-3 py-2">
+          <div className="flex flex-col gap-3 py-2">
+            <div className="flex justify-between items-center gap-4">
             <button
               onClick={fetchStockAgeingList}
               className="flex-1 flex items-center justify-center gap-2 
@@ -431,18 +484,30 @@ const StockAgeing = () => {
               <RefreshCw className="w-4 h-4" />
               Apply
             </button>
-
-            <button
-              onClick={() => setIsPDCIssuedPrint(true)}
-              className="flex-1 flex items-center justify-center gap-2 
+              {/* <button
+                onClick={() => setIsPDCIssuedPrint(true)}
+                className="flex-1 flex items-center justify-center gap-2 
                          bg-teal-500 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
                          transform hover:scale-[1.02] active:scale-100 
                          transition-all duration-200 text-sm"
-            >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
+              >
+                <Printer className="w-4 h-4" />
+                Print
+              </button> */}
+
+              <button
+                onClick={handleExport}
+                className="flex-1 flex items-center justify-center gap-2 
+                         bg-cyan-600 text-white 
+                         font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
+                         transform hover:scale-[1.02] active:scale-100 
+                         transition-all duration-200 text-sm"
+              >
+                <Download className="w-4 h-4" />
+                Export
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -463,7 +528,7 @@ const StockAgeing = () => {
             </thead> */}
             <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
-                <th className="bg-gray-100 font-normal border px-2 py-1 text-left whitespace-nowrap">
+                <th className="bg-gray-100 w-40 font-normal border px-2 py-1 text-left whitespace-nowrap">
                   CODE
                 </th>
                 <th className="bg-gray-100 font-normal border px-2 py-1 text-left whitespace-nowrap">
@@ -542,15 +607,7 @@ const StockAgeing = () => {
         </Alert>
       </Snackbar>
 
-      {/* {isPDCIssuedPrint && (
-        <div className="m-6">
-          <PDCIssuedPrint
-            pdcIssuedPrintDataFromAPI={pdcIssuedList}
-            setIsPDCIssuedPrint={setIsPDCIssuedPrint}
-            isPDCIssuedPrint={isPDCIssuedPrint}
-          />
-        </div>
-      )} */}
+
     </div>
   );
 };

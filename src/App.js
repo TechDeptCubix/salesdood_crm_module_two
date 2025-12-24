@@ -115,6 +115,7 @@ import StockLedgerMovement from "./components/StockLedgerMovementDirectory/Stock
 import DeliveryOrderReports from "./components/DeliveryOrderReportsDirectory/DeliveryOrderReports.js";
 import VATReport from "./reports/vat_report/VATReport.js";
 import StockReport from "./reports/stock_report/StockReport.js";
+import SalesOrderReports from "./components/SalesOrderReportsDirectory/SalesOrderReport.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -358,6 +359,10 @@ function AppContent() {
                   <Route
                     path="deliveryOrderReports"
                     element={<DeliveryOrderReports />}
+                  />
+                  <Route
+                    path="salesOrderReports"
+                    element={<SalesOrderReports />}
                   />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />

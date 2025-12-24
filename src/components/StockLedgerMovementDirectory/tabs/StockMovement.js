@@ -239,6 +239,56 @@ const StockMovement = () => {
     setIncludeWZChecked(e.target.checked);
   };
 
+  const handleExport = () => {
+  if (!stockMovementList || stockMovementList.length === 0) {
+    alert("No data to export");
+    return;
+  }
+
+  const columns = tableHeaders.map((key) => ({
+    field: key,
+    headerName: key.replace(/_/g, " ").toUpperCase(),
+  }));
+  
+      exportToCSV(columns, stockMovementList, "Stock_Movement_List");
+    };
+  
+    const exportToCSV = (columns, exportData, exportFileName = "export") => {
+      if (!columns || !exportData || exportData.length === 0) return;
+  
+      // Create header row
+      const headerRow = columns.map((col) => col.headerName);
+  
+      // Create data rows
+      const dataRows = exportData?.map((row) =>
+        columns.map((col) => {
+          let value = row[col.field] ?? "";
+  
+          // Special formatting for date
+          if (col.field === "CHQDATE" && value) {
+            value = dayjs(value).format("DD/MM/YYYY");
+          }
+  
+          return `"${String(value).replace(/"/g, '""')}"`;
+        })
+      );
+  
+      // Combine header + data
+      const csvContent = [headerRow, ...dataRows]
+        .map((row) => row.join(","))
+        .join("\n");
+  
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${exportFileName}.csv`);
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
   return (
     <div className="flex justify-center items-start">
       <div className="w-[25vw] h-[77vh]  bg-white shadow-md border-r border-gray-200 p-3 space-y-5">
@@ -550,7 +600,8 @@ const StockMovement = () => {
           </div>
 
           {/* Action Buttons: Print & Export */}
-          <div className="flex gap-3 py-2">
+          <div className="flex flex-col gap-3 py-2">
+            <div className="flex justify-between items-center gap-4">
             <button
               onClick={fetchStockMovementList}
               className="flex-1 flex items-center justify-center gap-2 
@@ -562,18 +613,29 @@ const StockMovement = () => {
               <RefreshCw className="w-4 h-4" />
               Apply
             </button>
-
-            <button
-              // onClick={() => setIsPDCIssuedPrint(true)}
-              className="flex-1 flex items-center justify-center gap-2 
-                         bg-teal-500 text-white 
+              {/* <button
+                // onClick={() => setIsPDCIssuedPrint(true)}
+                className="flex-1 flex items-center justify-center gap-2 
+                         bg-teal-500 text-white  
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
                          transform hover:scale-[1.02] active:scale-100 
                          transition-all duration-200 text-sm"
-            >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
+              >
+                <Printer className="w-4 h-4" />
+                Print
+              </button> */}
+              <button
+                onClick={handleExport}
+                className="flex-1 flex items-center justify-center gap-2 
+                                     bg-cyan-600 text-white 
+                                     font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
+                                     transform hover:scale-[1.02] active:scale-100 
+                                     transition-all duration-200 text-sm"
+              >
+                <Download className="w-4 h-4" />
+                Export
+              </button>
+            </div>
           </div>
         </div>
       </div>

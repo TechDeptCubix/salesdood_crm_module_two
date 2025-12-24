@@ -1,32 +1,8 @@
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Banknote,
-  Building,
-  Calendar,
-  FileText,
-  Printer,
-  Download,
-  Receipt,
-  CheckCircle,
-} from "lucide-react";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaWhatsapp,
-  FaExchangeAlt,
-  FaStickyNote,
-  FaGlobe,
-  FaCity,
-  FaMapMarkerAlt,
-  FaBuilding,
-  FaLocationArrow,
-  FaTruck,
-  FaUserTie,
-} from "react-icons/fa";
+import { Building, Calendar, Download, RefreshCw } from "lucide-react";
+
 // import PDCOpenPopup from "./PDCOpenPopup";
 import axios from "axios";
 // import PDCReportPrint from "./PDCReportPrint";
@@ -36,11 +12,11 @@ import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const DeliveryOrderReports = () => {
   const roles = [
-    { id: "value-1", label: "Delivery Order List", mode: "PDC_R" },
-    { id: "value-2", label: "Delivery Order (invoiced)", mode: "PDC_I" },
-    { id: "value-3", label: "Delivery Pending", mode: "PDC_R_D" },
-    { id: "value-4", label: "Delivery Items Pending", mode: "PDC_I_D" },
-    { id: "value-5", label: "Delivery Items Invoiced", mode: "PDC_I_D" },
+    { id: "value-1", label: "Delivery Order List", mode: "DELIVERYLIST" },
+    { id: "value-2", label: "Delivery Order (invoiced)", mode: "DOINVOICED" },
+    { id: "value-3", label: "Delivery Pending", mode: "DOPENDING" },
+    { id: "value-4", label: "Delivery Items Pending", mode: "DOPENDINGITEM" },
+    { id: "value-5", label: "Delivery Items Invoiced", mode: "DOINVOICEDITEM" },
   ];
 
   const newDate = new Date();
@@ -53,48 +29,94 @@ const DeliveryOrderReports = () => {
   const [selected, setSelected] = useState("value-1");
   const [selectedMod, setSelectedMod] = useState("PDC_R");
   const [isApplyFilter, setIsApplyFilter] = useState(false);
-  const [startDate, setStartDate] = useState("");
+  const [startDate, setStartDate] = useState("2025-01-01");
   const [endDate, setEndDate] = useState(today);
   const [salesmanList, setSalesmanList] = useState([]);
   const [banks, setBanks] = useState([]);
   const [bankName, setBankName] = useState("");
   const [includeChecked, setIncludeChecked] = useState(false);
   const [isPDCReportPrint, setIsPDCReportPrint] = useState(false);
-    const [fromDate, setFromDate] = useState(today);
-    const [toDate, setToDate] = useState(today);
+  const [fromDate, setFromDate] = useState(today);
+  const [toDate, setToDate] = useState(today);
+  const [doList, setDOList] = useState([]);
+  const [ty, setTy] = useState("DELIVERYLIST");
+  const [sgroup, setSGroup] = useState("-");
+  const [sperson, setSperson] = useState("-");
+  const [scategory, setScategory] = useState("-");
+  const [sDept, setSdept] = useState("-");
+
+  const [groupList, setGroupList] = useState([]);
+  const [categoryList, setCategoryList] = useState([]);
+  const [salesPersonList, setSalesPersonList] = useState([]);
+  const [departmentList, setDepartmentList] = useState([]);
+
   useEffect(() => {
+    callSalesPersonListAPI();
+    fetchDepartments();
+    fetchMasterList("GROUP", setGroupList);
+    fetchMasterList("CATEGORY", setCategoryList);
     fetchCompanyInfo();
-    fetchBanks();
+    fetchDOList();
   }, []);
 
-  const fetchPDCReportList = async (mod, strtDt, endDate) => {
+  useEffect(() => {
+    fetchDOList();
+  }, [ty]);
+
+  const callSalesPersonListAPI = () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
-
-    let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
-    )
-      ? localStorage.getItem("currentSelectedDepartment")
-      : "-";
-
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${
-      apiPaths_from_local_storage[0].API_CONFIG
-    }/api/CRMDeliveryOrderReports/${COMPANY_CODE}/${mod}/${strtDt}/${endDate}/-/-/-/-/-/-/${
-      bankName ? bankName : "-"
-    }`;
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSalesPersonList(res.data);
+      })
+      .catch((err) => {});
+  };
+
+  const fetchDepartments = async () => {
+    try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+      const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/DEPTLIST/-/-`;
+      const response = await axios.get(apiURL);
+      const data = response.data;
+      console.log("Dept List:", data);
+      setDepartmentList(data);
+    } catch (error) {
+      console.error("Error while fetching Dept list!", error);
+    }
+  };
+
+  const fetchMasterList = async (type, setter) => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    let url = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${companyCode}/${type}/-/-`;
 
     try {
-      const response = await axios.get(apiUrl);
-      const data = response.data;
-      console.log("PDC Reports Data:", data);
-      setAccounts(data);
+      const response = await axios.get(url);
+      console.log("responseeee:", response.data);
+      setter(response.data || []);
+      console.log("data::", [type, response.data]);
     } catch (err) {
-      console.error("Error while fetching companny Info", err);
+      console.error("Error while loading Voucher Type List:", err);
     }
   };
 
@@ -121,18 +143,14 @@ const DeliveryOrderReports = () => {
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
       setStartDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      fetchPDCReportList(
-        "PDC_R",
-        dayjs(companyInfoData.fystart).format("YYYY-MM-DD"),
-        dayjs(endDate).format("YYYY-MM-DD")
-      );
+
       // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"))
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
   };
 
-  const fetchBanks = async () => {
+  const fetchDOList = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -141,66 +159,43 @@ const DeliveryOrderReports = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDeliveryAnalysis/${COMPANY_CODE}/${ty}/-/-/-/${startDate}/${endDate}/${sgroup}/-/${scategory}/-/${sDept}/-/-/-/${sperson}/-`;
 
     try {
       const res = await axios.get(apiUrl);
-      setBanks(res.data || []);
+      setDOList(res.data || []);
     } catch (error) {
       console.error("Error fetching bank list:", error);
     }
   };
 
-  const handleSelectToggle = (index, checked) => {
-    setSelectedToggle((prev) => {
-      const updated = [...prev];
-      updated[index] = checked;
-      return updated;
-    });
-  };
-
-  const handleIncludeChange = (e) => {
-    const checked = e.target.checked;
-    setIncludeChecked(checked);
-
-    // Call API when checked
-    if (checked) {
-      fetchPDCReportList(selectedMod, startDate, endDate);
-    }
-  };
-
   const handleExport = () => {
-    // Define columns with field (data key) and headerName (CSV header)
     const columns = [
+      { field: "TYPE", headerName: "Type" },
+      { field: "DEPTNO", headerName: "Department No" },
+      { field: "DONO", headerName: "Delivery Order No" },
+      { field: "DATE", headerName: "Date" },
+      { field: "CUSTOMER", headerName: "Customer" },
+      { field: "LPO", headerName: "LPO" },
       { field: "AMOUNT", headerName: "Amount" },
-      { field: "CHQNO", headerName: "Chq No" },
-      { field: "CHQDATE", headerName: "Chq Date" },
-      { field: "BANK", headerName: "Bank" },
-      { field: "PDC_ACC", headerName: "Account" },
-      { field: "CNAME", headerName: "Name" },
-      { field: "JVTYPE", headerName: "JVType" },
-      { field: "DEPTNO", headerName: "Dept No" },
-      { field: "duedays", headerName: "Due Days" },
-      { field: "TR_SLNO", headerName: "TR Sl No" },
-      { field: "TYPE_NO", headerName: "Type No" },
-      { field: "COSTCODE", headerName: "Cost Code" },
+      { field: "VAT", headerName: "VAT" },
+      { field: "AMOUNT_EXCLVAT", headerName: "Amount Excl. VAT" },
+      { field: "INV NO", headerName: "Invoice No" },
+      { field: "SALESMAN", headerName: "Salesman" },
     ];
 
-    exportToCSV(columns, accounts, "PDC_Reports");
+    exportToCSV(columns, doList, "Delivery_Order_Reports");
   };
 
   const exportToCSV = (columns, exportData, exportFileName = "export") => {
     if (!columns || !exportData || exportData.length === 0) return;
 
-    // Create header row
     const headerRow = columns.map((col) => col.headerName);
 
-    // Create data rows
     const dataRows = exportData.map((row) =>
       columns.map((col) => {
         let value = row[col.field] ?? "";
 
-        // Special formatting for date
         if (col.field === "CHQDATE" && value) {
           value = dayjs(value).format("DD/MM/YYYY");
         }
@@ -209,7 +204,6 @@ const DeliveryOrderReports = () => {
       })
     );
 
-    // Combine header + data
     const csvContent = [headerRow, ...dataRows]
       .map((row) => row.join(","))
       .join("\n");
@@ -255,9 +249,9 @@ const DeliveryOrderReports = () => {
                       value={role.id}
                       checked={selected === role.id}
                       onChange={() => {
+                        setTy(role.mode);
                         setSelected(role.id);
                         setSelectedMod(role.id);
-                        fetchPDCReportList(role.mode, startDate, endDate); // <-- pass the mode to your fetch function
                       }}
                       className="sr-only"
                     />
@@ -347,16 +341,16 @@ const DeliveryOrderReports = () => {
                     Group
                   </label>
                   <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
+                    value={sgroup}
+                    onChange={(e) => setSGroup(e.target.value)}
                     className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
                     <option value="">Select Group...</option>
-                    {banks.map((bank) => (
-                      <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                        {bank.Bank_Name}
+                    {groupList.map((grp, index) => (
+                      <option key={index} value={grp["GRP CODE"]}>
+                        {grp.DESCRIPTION}
                       </option>
                     ))}
                   </select>
@@ -367,16 +361,16 @@ const DeliveryOrderReports = () => {
                     Category
                   </label>
                   <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
+                    value={scategory}
+                    onChange={(e) => setScategory(e.target.value)}
                     className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
                     <option value="">Select Category...</option>
-                    {banks.map((bank) => (
-                      <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                        {bank.Bank_Name}
+                    {categoryList.map((cat, index) => (
+                      <option key={index} value={cat["GRP CODE"]}>
+                        {cat.DESCRIPTION}
                       </option>
                     ))}
                   </select>
@@ -389,16 +383,16 @@ const DeliveryOrderReports = () => {
                     Salesperson
                   </label>
                   <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
+                    value={sperson}
+                    onChange={(e) => setSperson(e.target.value)}
                     className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
                     <option value="">Select Salesperson...</option>
-                    {banks.map((bank) => (
-                      <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                        {bank.Bank_Name}
+                    {salesPersonList.map((sperson, index) => (
+                      <option key={index} value={sperson.EMP_ID}>
+                        {sperson.NAME}
                       </option>
                     ))}
                   </select>
@@ -409,135 +403,48 @@ const DeliveryOrderReports = () => {
                     Department
                   </label>
                   <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
+                    value={sDept}
+                    onChange={(e) => setSdept(e.target.value)}
                     className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
                     <option value="">Select Department...</option>
-                    {banks.map((bank) => (
-                      <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                        {bank.Bank_Name}
+                    {departmentList.map((dept, index) => (
+                      <option key={index} value={dept.deptno}>
+                        {dept.deptnodesc}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
-
-              {/* <div className="flex my-4  justify-center items-center">
-                <div className="flex-1 ml-2">
-                  <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                    <Building className="w-4 h-4 mr-2 text-gray-600" />
-                    Banks
-                  </label>
-
-                  <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
-                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                   placeholder-gray-400 transition-all duration-200"
-                  >
-                    <option value="">Select Bank...</option>
-                    {banks.map((bank) => (
-                      <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                        {bank.Bank_Name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex items-center gap-3 mt-6 ml-4">
-                  <label className="text-xs font-semibold ">Apply Filter</label>
-                  <label className="relative inline-block w-[3.5em] h-[1.95em]">
-                    <input
-                      type="checkbox"
-                      className="peer sr-only"
-                      checked={isApplyFilter}
-                      onChange={(e) => setIsApplyFilter(e.target.checked)}
-                    />
-                    <span
-                      className="
-                                                  absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                                                  after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
-                                                  after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                                                  after:transition-all after:duration-300 after:ease-in-out
-                                                  after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                                                  peer-checked:bg-blue-500
-                                                  peer-checked:after:translate-x-[1.5em]
-                                                  peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                                                  peer-active:after:w-[3em]
-                                                  peer-checked:peer-active:after:translate-x-[0.5em]
-                                                "
-                    ></span>
-                  </label>
-                </div>
-              </div> */}
-              {isApplyFilter && (
-                <div>
-                  <label className="text-xs font-semibold mr-2">Include</label>
-
-                  <input
-                    type="checkbox"
-                    className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                    checked={includeChecked}
-                    onChange={handleIncludeChange}
-                  />
-                  <div className="flex justify-center items-center gap-1 mt-8 ">
-                    <div className="flex-1">
-                      <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                        <Calendar className="w-4 h-4 mr-2 text-gray-600" />
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        className="w-full px-3 py-2.5 text-sm bg-gray-100  border border-gray-300  rounded-lg 
-                               focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                               transition-all duration-200"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <label className="flex items-center text-xs font-semibold text-gray-700 mb-1.5">
-                        <Calendar className="w-4 h-4 mr-2 text-gray-600" />
-                        End Date
-                      </label>
-                      <input
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className="w-full px-3 py-2.5 text-sm bg-gray-100 border border-gray-300  rounded-lg 
-                               focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                               transition-all duration-200"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
             {/* Action Buttons: Print & Export */}
             <div className="flex gap-3 py-2">
               <button
-                onClick={() => setIsPDCReportPrint(true)}
+                onClick={fetchDOList}
                 className="flex-1 flex items-center justify-center gap-2 
                                    bg-teal-500 text-white 
                                    font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
                                    transform hover:scale-[1.02] active:scale-100 
                                    transition-all duration-200 text-sm"
               >
-                <Printer className="w-4 h-4" />
-                Print
+                <RefreshCw className="w-4 h-4" />
+                Apply
               </button>
 
               <button
                 onClick={handleExport}
-                className="flex-1 flex items-center justify-center gap-2 
-                                   bg-cyan-600 text-white 
-                                   font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
-                                   transform hover:scale-[1.02] active:scale-100 
-                                   transition-all duration-200 text-sm"
+                disabled={!doList || doList.length === 0}
+                className={`flex-1 flex items-center justify-center gap-2 
+    font-medium px-4 py-2.5 rounded-lg text-sm
+    transition-all duration-200
+    ${
+      !doList || doList.length === 0
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-cyan-600 text-white shadow hover:shadow-md transform hover:scale-[1.02] active:scale-100"
+    }
+  `}
               >
                 <Download className="w-4 h-4" />
                 Export
@@ -546,133 +453,95 @@ const DeliveryOrderReports = () => {
           </div>
         </div>
         <div className="w-full h-[77vh] overflow-auto shadow">
-          <table className="relative text-xs border-collapse w-full ">
+          <table className="relative text-xs border-collapse w-full">
             <thead>
               <tr>
-                {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 z-10">
-                Select
-              </th> */}
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Amount
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Chq No
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Chq Date
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Bank
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Account
-                </th>
-                <th className="bg-gray-100 w-60 font-normal sticky top-0 border px-2 py-1">
-                  Name
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  JVType
+                  Type
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
                   Dept No
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Due Days
+                  DO No
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  TR Sl No
+                  Date
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Type No
+                  Customer
                 </th>
                 <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Cost Code
+                  LPO
+                </th>
+                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 text-right">
+                  Amount
+                </th>
+                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 text-right">
+                  VAT
+                </th>
+                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 text-right">
+                  Amount Excl VAT
+                </th>
+                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                  Invoice No
+                </th>
+                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                  Salesman
                 </th>
               </tr>
             </thead>
-            <tbody>
-              {accounts?.length > 0 ? (
-                accounts.map((acc, index) => (
-                  <tr key={acc?.TR_SLNO || index} className="text-xs">
-                    {/* Toggle / Select */}
-                    {/* <td className="border w-[100] text-center bg-white">
-                    <label className="relative inline-block w-[3.5em] h-[2.1em]">
-                      <input
-                        type="checkbox"
-                        className="peer sr-only"
-                        checked={!!selectedToggle[index]}
-                        onChange={(e) =>
-                          handleSelectToggle(index, e.target.checked)
-                        }
-                      />
-                      <span
-                        className="
-                  absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                  after:content-[''] after:absolute after:top-[4px] after:left-[4px]
-                  after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                  after:transition-all after:duration-300 after:ease-in-out
-                  after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                  peer-checked:bg-blue-500
-                  peer-checked:after:translate-x-[1.5em]
-                  peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                  peer-active:after:w-[3em]
-                  peer-checked:peer-active:after:translate-x-[0.5em]
-                "
-                      ></span>
-                    </label>
-                  </td> */}
 
-                    <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.AMOUNT ?? "-"}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.CHQNO ?? "-"}
+            <tbody>
+              {doList?.length > 0 ? (
+                doList.map((row, index) => (
+                  <tr key={index} className="text-xs">
+                    <td className="border bg-white px-2 py-1 text-center">
+                      {row?.TYPE ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.CHQDATE
-                        ? dayjs(acc.CHQDATE).format("DD/MM/YYYY")
-                        : "-"}
+                      {row?.DEPTNO ?? "-"}
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-center">
+                      {row?.DONO ?? "-"}
+                    </td>
+                    <td className="border bg-white px-2 py-1 text-center">
+                      {row?.DATE ? dayjs(row.DATE).format("DD/MM/YYYY") : "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-left">
-                      {acc?.BANK ?? "-"}
+                      {row?.CUSTOMER ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.PDC_ACC ?? "-"}
+                      {row?.LPO ?? "-"}
                     </td>
-                    <td className="border w-60 bg-white px-2 py-1 text-left">
-                      {acc?.CNAME ?? "-"}
+                    <td className="border bg-white px-2 py-1 text-right">
+                      {row?.AMOUNT ?? "-"}
                     </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.JVTYPE ?? "-"}
+                    <td className="border bg-white px-2 py-1 text-right">
+                      {row?.VAT ?? "-"}
                     </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.DEPTNO ?? "-"}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.duedays ?? "-"}
+                    <td className="border bg-white px-2 py-1 text-right">
+                      {row?.AMOUNT_EXCLVAT ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TR_SLNO ?? "-"}
+                      {row?.["INV NO"] ?? "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.TYPE_NO ?? "-"}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {acc?.COSTCODE ?? "-"}
+                      {row?.SALESMAN ?? "-"}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={13} className="text-center py-4 text-gray-500">
-                    No outstanding data available
+                  <td colSpan={11} className="text-center py-4 text-gray-500">
+                    No data available
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-        {isPDCReportPrint && (
+        {/* {isPDCReportPrint && (
           <div className="m-6">
             <PDCReportPrint
               pdcReportPrintDataFromAPI={accounts}
@@ -680,10 +549,13 @@ const DeliveryOrderReports = () => {
               isPDCReportPrint={isPDCReportPrint}
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
 };
 
 export default DeliveryOrderReports;
+
+// https://cubixweberp.com:213/api/CRMDeliveryAnalysis/DOODDEMO/DELIVERYLIST/-/-/-/2025-01-01/2025-12-01/-/-/-/-/-/-/-/-/-/-
+// https://cubixweberp.com:213/api/CRMDeliveryAnalysis/DOODDEMO/DELIVERYLIST/-/-/-/2025-12-22/2025-12-22/-/-/-/-/-/-/-/-/-/-

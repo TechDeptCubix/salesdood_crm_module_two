@@ -38,7 +38,7 @@ export default function StatementPanel({
   onOutstandingStatementDataFetched,
   onAgeingStatementDataFetched,
   isGroup,
-  setIsGroup
+  setIsGroup,
 }) {
   const [expanded, setExpanded] = useState("panel1");
   const [value, setValue] = useState("ALL");
@@ -52,8 +52,8 @@ export default function StatementPanel({
   const [toDate, setToDate] = useState(dayjs().format("YYYY-MM-DD"));
 
   const [jobCodeChecked, setJobCodeChecked] = useState(false);
-  const [deptCode, setDeptCode] = useState("");
-  const [salesperson, setSalesperson] = useState("");
+  const [deptCode, setDeptCode] = useState("-");
+  const [salesperson, setSalesperson] = useState("-");
   const [isOpen, setIsOpen] = useState(false);
 
   const inputStyle = {
@@ -83,7 +83,6 @@ export default function StatementPanel({
 
   // const [isGroup, setIsGroup] = useState(false);
 
-
   // const [isGroupOutstanding, setIsGroupOutstanding] = useState(false);
   // const [isGroupAgeing, setIsGroupAgeing] = useState(false);
   const [accountListFromAPI, setAccountListFromAPI] = useState(null);
@@ -105,6 +104,8 @@ export default function StatementPanel({
   const [accountsDebit, setAccountsDebit] = useState(false);
   const [accountsCredit, setAccountsCredit] = useState(false);
   const [ageingShowDisabled, setAgeingShowDisabled] = useState(false);
+  const [departmentList, setDepartmentList] = useState([]);
+  const [salesPersonList, setSalesPersonList] = useState([]);
 
   // Common checkboxes except "Group Summary"
   const commonCheckboxes = [
@@ -137,10 +138,6 @@ export default function StatementPanel({
 
   const outstandingCheckboxList = outstandingCheckboxes;
   const ageingCheckboxList = ageingCheckboxes;
-
-  
- 
- 
 
   const handleCheckboxChange = (label, checked) => {
     setCheckedState((prev) => {
@@ -518,6 +515,8 @@ export default function StatementPanel({
   useEffect(() => {
     fetchAccountList();
     fetchCompanyInfo();
+    callSalesPersonListAPI();
+    fetchDepartments();
   }, []);
 
   useEffect(() => {
@@ -525,25 +524,76 @@ export default function StatementPanel({
     fetchAccountList();
   }, [value]);
 
-  useEffect(()=>{
-setSelectedAccountToAPI("-")
-setSelectedAccount2ToAPI("-")
- onShowStatement();
-  },[ isGroup ])
+  useEffect(() => {
+    setSelectedAccountToAPI("-");
+    setSelectedAccount2ToAPI("-");
+    onShowStatement();
+  }, [isGroup]);
 
   useEffect(() => {
     // if (!selectedAccountToAPI && !selectedAccount2ToAPI) return;
     // selectedAccountToAPI
-    console.log("🚀 ~ StatementPanel ~ selectedAccountToAPI:", selectedAccountToAPI)
-    console.log("🚀 ~ searchTerm ~ searchTerm:", searchTerm)
+    console.log(
+      "🚀 ~ StatementPanel ~ selectedAccountToAPI:",
+      selectedAccountToAPI
+    );
+    console.log("🚀 ~ searchTerm ~ searchTerm:", searchTerm);
 
-    if(selectedAccountToAPI){
-    // setStatementToAPI('STMT_ACC1')
-    // setOutStatementToAPI('OUT_ACC1')
-    // setAgeingStatementToAPI('AGE_ACC1')
+    if (selectedAccountToAPI) {
+      // setStatementToAPI('STMT_ACC1')
+      // setOutStatementToAPI('OUT_ACC1')
+      // setAgeingStatementToAPI('AGE_ACC1')
       onShowStatement();
     }
-  }, [selectedAccountToAPI, selectedAccount2ToAPI, fromDate, toDate , searchTerm ,]);
+  }, [
+    selectedAccountToAPI,
+    selectedAccount2ToAPI,
+    fromDate,
+    toDate,
+    searchTerm,
+  ]);
+
+  const callSalesPersonListAPI = () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSalesPersonList(res.data);
+      })
+      .catch((err) => {});
+  };
+
+  const fetchDepartments = async () => {
+    try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+      const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/DEPTLIST/-/-`;
+      const response = await axios.get(apiURL);
+      const data = response.data;
+      console.log("Dept List:", data);
+      setDepartmentList(data);
+    } catch (error) {
+      console.error("Error while fetching Dept list!", error);
+    }
+  };
 
   const selectedAccountFromChild = (acc) => {
     const accountSelected = acc.trim();
@@ -616,8 +666,8 @@ setSelectedAccount2ToAPI("-")
       const data = response.data;
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
-      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"))
-      setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"))
+      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
+      setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
@@ -632,7 +682,7 @@ setSelectedAccount2ToAPI("-")
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -653,21 +703,18 @@ setSelectedAccount2ToAPI("-")
     }
   };
 
-
   const [showStatementModal, setShowStatementModal] = useState(false);
-const [statementData, setStatementData] = useState(null);
+  const [statementData, setStatementData] = useState(null);
 
   const handleOpenStatement = (data) => {
-  setStatementData(data);
-  setShowStatementModal(true);
-};
+    setStatementData(data);
+    setShowStatementModal(true);
+  };
 
-const handleCloseStatement = () => {
-  setShowStatementModal(false);
-  setStatementData(null);
-};
-
-
+  const handleCloseStatement = () => {
+    setShowStatementModal(false);
+    setStatementData(null);
+  };
 
   const onShowStatement = async () => {
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
@@ -694,7 +741,7 @@ const handleCloseStatement = () => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    
+
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
@@ -725,8 +772,6 @@ const handleCloseStatement = () => {
     setIntervals(updated);
     // }
   };
-
- 
 
   const onPrintOutstandingStatement = async () => {
     console.log("onPrintOutstandingStatement is clicked");
@@ -907,9 +952,11 @@ const handleCloseStatement = () => {
                focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 <option value="">Select Dept</option>
-                <option value="D001">Dept 1</option>
-                <option value="D002">Dept 2</option>
-                <option value="D003">Dept 3</option>
+                {departmentList.map((dept, index) => (
+                  <option key={index} value={dept.deptno}>
+                    {dept.deptnodesc}
+                  </option>
+                ))}
               </select>
 
               {/* Salesperson Select */}
@@ -920,42 +967,43 @@ const handleCloseStatement = () => {
                focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 <option value="">Select Salesperson</option>
-                <option value="S001">John Doe</option>
-                <option value="S002">Jane Smith</option>
-                <option value="S003">Mike Johnson</option>
+                {salesPersonList.map((sperson, index) => (
+                  <option key={index} value={sperson.EMP_ID}>
+                    {sperson.NAME}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
         </div>
         <div className="flex items-center justify-between">
-
-        <div className="" style={wrapperStyle}>
-          <label className="font-thin text-xs">From Date</label>
-          <DatePicker
-            // selected={fromDate}
-            selected={fromDate ? new Date(fromDate) : null}
-            // onChange={(date) => setFromDate(date)}
-            onChange={(date) => setFromDate(dayjs(date).format("YYYY-MM-DD"))}
-            placeholderText="Choose from date"
-            dateFormat="dd/MM/yyyy"
-            customInput={<input style={inputStyle} />}
-          />
-          <CalendarTodayIcon style={iconStyle} />
+          <div className="" style={wrapperStyle}>
+            <label className="font-thin text-xs">From Date</label>
+            <DatePicker
+              // selected={fromDate}
+              selected={fromDate ? new Date(fromDate) : null}
+              // onChange={(date) => setFromDate(date)}
+              onChange={(date) => setFromDate(dayjs(date).format("YYYY-MM-DD"))}
+              placeholderText="Choose from date"
+              dateFormat="dd/MM/yyyy"
+              customInput={<input style={inputStyle} />}
+            />
+            <CalendarTodayIcon style={iconStyle} />
+          </div>
+          <div style={wrapperStyle}>
+            <label className="font-thin text-xs mr-4">To Date</label>
+            <DatePicker
+              // selected={toDate}
+              // onChange={(date) => setToDate(date)}
+              selected={toDate ? new Date(toDate) : null}
+              onChange={(date) => setToDate(dayjs(date).format("YYYY-MM-DD"))}
+              placeholderText="Choose to date"
+              dateFormat="dd/MM/yyyy"
+              customInput={<input style={inputStyle} />}
+            />
+            <CalendarTodayIcon style={iconStyle} />
+          </div>
         </div>
-        <div style={wrapperStyle}>
-          <label className="font-thin text-xs mr-4">To Date</label>
-          <DatePicker
-            // selected={toDate}
-            // onChange={(date) => setToDate(date)}
-            selected={toDate ? new Date(toDate) : null}
-            onChange={(date) => setToDate(dayjs(date).format("YYYY-MM-DD"))}
-            placeholderText="Choose to date"
-            dateFormat="dd/MM/yyyy"
-            customInput={<input style={inputStyle} />}
-          />
-          <CalendarTodayIcon style={iconStyle} />
-        </div>
-      </div> 
         {/* <div className="flex items-center justify-between">
           <div className="" style={wrapperStyle}>
             <label className="font-thin text-xs">From Date</label>
@@ -1492,7 +1540,7 @@ const handleCloseStatement = () => {
                 value="summary"
                 control={<Radio />}
                 label="Summary"
-                                sx={{
+                sx={{
                   "& .MuiFormControlLabel-label": {
                     fontSize: "16px",
                   },
@@ -1502,7 +1550,7 @@ const handleCloseStatement = () => {
                 value="details"
                 control={<Radio />}
                 label="Details"
-                                sx={{
+                sx={{
                   "& .MuiFormControlLabel-label": {
                     fontSize: "16px",
                   },
@@ -1541,19 +1589,22 @@ const handleCloseStatement = () => {
           </div>
         </AccordionDetails>
       </Accordion>
-    {showStatementModal && (
-      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-    <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">
-      {/* <button
+      {showStatementModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">
+            {/* <button
         onClick={handleCloseStatement}
         className="absolute top-3 right-3 text-gray-600 hover:text-black"
         >
         ✕
       </button> */}
-      <StatementPreview statementDataFromAPI={statementData} handleCloseStatement={handleCloseStatement} />
+            <StatementPreview
+              statementDataFromAPI={statementData}
+              handleCloseStatement={handleCloseStatement}
+            />
+          </div>
+        </div>
+      )}
     </div>
-  </div>
-)}
-</div>
   );
 }

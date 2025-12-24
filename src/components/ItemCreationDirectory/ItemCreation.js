@@ -422,6 +422,9 @@ const ItemCreation = () => {
   //   }
   // };
 
+  const itemFromRequest = location?.state?.requestData;
+  console.log("Item from request:", itemFromRequest);
+
   const save = async () => {
     console.log("Saving item...", formData);
 
@@ -439,6 +442,11 @@ const ItemCreation = () => {
 
       // 2️⃣ NOW SAVE CHILDREN IN ORDER — EACH ONE VERIFIED
       const moreUnitsPayload = buildMultiUnitsPayload();
+
+      // ITEM REQUEST
+      if (itemFromRequest) {
+        await saveItemRequest();
+      }
 
       // MULTI UNITS
       if (moreUnitsPayload.length > 0) {
@@ -485,9 +493,52 @@ const ItemCreation = () => {
       showSuccess(
         isEdit ? "Item updated successfully!" : "Item saved successfully!"
       );
+
+      if (itemFromRequest) {
+        // navigate
+      }
     } catch (error) {
       console.error("Main Save Error:", error);
       showError("Failed to save main item.");
+    }
+  };
+
+  const saveItemRequest = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+    const mainCode = formData.code;
+
+    const payload = [
+      {
+        cmpcode: company_code_from_local_storage,
+        mode: "UPDATE",
+        code: itemFromRequest?.code || "",
+        description: itemFromRequest?.description || "",
+        unit: itemFromRequest?.unit || "",
+        soUid: itemFromRequest?.soUid || "",
+        maincode: mainCode || "",
+        status: "CREATED",
+        req_date: itemFromRequest?.req_date || "",
+        Req_User: itemFromRequest?.Req_User || "",
+      },
+    ];
+
+    console.log("item request Payload!:", payload);
+    try {
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+      const apiURL = `${apiBaseURL}/api/CRMItemCreationRequest`;
+      const response = await axios.post(apiURL, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = response.data;
+      console.log("item request Saved!:", data);
+    } catch (error) {
+      console.error("Error while saving item request !", error);
     }
   };
 
@@ -1187,6 +1238,13 @@ const ItemCreation = () => {
             </button>
           </span>
         </Tooltip>
+
+        {/* <button
+          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+          onClick={saveItemRequest}
+        >
+          save item request
+        </button> */}
 
         <button
           className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"

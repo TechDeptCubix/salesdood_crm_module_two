@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Snackbar, Alert } from "@mui/material";
 
-import { Building, Calendar, Printer, RefreshCw } from "lucide-react";
+import { Building, Calendar, Printer, RefreshCw, Download } from "lucide-react";
 import { Tooltip } from "@mui/material";
 
 import axios from "axios";
@@ -200,7 +200,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE, request]
+    [BASE_URL, COMPANY_CODE]
   );
   useEffect(() => {
     if (!searchQuery && searchBy === "UNIVERSAL") return;
@@ -248,6 +248,65 @@ const StockLedger = ({ issueStoreAccounts }) => {
   //   console.log('subCategory:',subCategory)
   //   console.log('location:',location)
   // },[group,subGroup,category,subCategory,location])
+
+  const handleExport = () => {
+    if (!stockLedgerList || stockLedgerList.length === 0) {
+      alert("No data to export");
+      return;
+    }
+
+    const columns = [
+      { field: "CODE", headerName: "Code" },
+      { field: "DESCRIPTION", headerName: "Description" },
+      { field: "CUSTOMER", headerName: "Customer" },
+      { field: "DATE", headerName: "Date" },
+      { field: "DEPT", headerName: "Department" },
+      { field: "INV", headerName: "Invoice" },
+      { field: "PRICE", headerName: "Price" },
+      { field: "QTY_ISSD", headerName: "Quantity Issued" },
+      { field: "QTY_RCVD", headerName: "Quantity Received" },
+      { field: "SALESMAN", headerName: "Salesman" },
+      { field: "TYPE", headerName: "Type" },
+    ];
+
+    exportToCSV(columns, stockLedgerList, "Stock_Ledger_List");
+  };
+
+  const exportToCSV = (columns, exportData, exportFileName = "export") => {
+    if (!columns || !exportData || exportData.length === 0) return;
+
+    // Create header row
+    const headerRow = columns.map((col) => col.headerName);
+
+    // Create data rows
+    const dataRows = exportData?.map((row) =>
+      columns.map((col) => {
+        let value = row[col.field] ?? "";
+
+        // Special formatting for date
+        if (col.field === "CHQDATE" && value) {
+          value = dayjs(value).format("DD/MM/YYYY");
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
+      })
+    );
+
+    // Combine header + data
+    const csvContent = [headerRow, ...dataRows]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${exportFileName}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="flex justify-center items-start">
@@ -520,7 +579,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
               {loading ? "Loading..." : "Apply"}
             </button>
 
-            <button
+            {/* <button
               onClick={() => setStockLedgerPrint(true)}
               disabled={isPrintDisabled}
               className={`flex-1 flex items-center justify-center gap-2 
@@ -534,12 +593,25 @@ const StockLedger = ({ issueStoreAccounts }) => {
             >
               <Printer className="w-4 h-4" />
               Print
+
+
+            </button> */}
+
+            <button
+              onClick={handleExport}
+              className="flex-1 flex items-center justify-center gap-2 
+                                     bg-cyan-600 text-white 
+                                     font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
+                                     transform hover:scale-[1.02] active:scale-100 
+                                     transition-all duration-200 text-sm"
+            >
+              <Download className="w-4 h-4" />
+              Export
             </button>
           </div>
         </div>
       </div>
 
-   
       {loading && (
         <div className="flex justify-center items-center h-40">
           <div className="h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
@@ -674,11 +746,11 @@ const StockLedger = ({ issueStoreAccounts }) => {
               )}
             </tbody>
           </table>
-           {!loading && stockLedgerList.length === 0 && (
-              <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">
-                No stock ledger data found
-              </div>
-            )}
+          {!loading && stockLedgerList.length === 0 && (
+            <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">
+              No stock ledger data found
+            </div>
+          )}
         </div>
       </div>
       {/* {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}
