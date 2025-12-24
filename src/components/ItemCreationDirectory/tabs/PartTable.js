@@ -5,8 +5,9 @@ import axios from "axios";
 import Modal from "../../common/CommonModal";
 import ProductListing from "../../salesInvoice/ProductsModal";
 import useApi from "../../../hooks/useApi";
+import canUserSeeThis from "../../common/CheckCanUserSeeThis";
 
-const PartTable = ({ mode, title, mainCode, isEdit ,onEntriesChange}) => {
+const PartTable = ({ mode, title, mainCode, isEdit, onEntriesChange }) => {
   const [entries, setEntries] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [codeModalOpen, setCodeModalOpen] = useState(false);
@@ -266,7 +267,7 @@ const PartTable = ({ mode, title, mainCode, isEdit ,onEntriesChange}) => {
                       onChange={(e) =>
                         updateCell(idx, "oemBrand", e.target.value)
                       }
-                      
+
                       className="w-full px-2 text-xs border-none focus:outline-none focus:ring-1 focus:ring-blue-400 rounded"
                     />
                   </td>
@@ -303,44 +304,48 @@ const PartTable = ({ mode, title, mainCode, isEdit ,onEntriesChange}) => {
           </tbody>
         </table>
       </div>
-      <div className="flex justify-between items-center mt-4">
-        <button
-          onClick={addRow}
-          className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
-        >
-          + Add
-        </button>
 
-        {/* <button
+      {canUserSeeThis("AE") &&
+        <div className="flex justify-between items-center mt-4">
+          <button
+            onClick={addRow}
+            className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+          >
+            + Add
+          </button>
+
+          {/* <button
           onClick={()=>savePartTable(mode,entries)}
           className="px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
         >
           Save
         </button> */}
 
-        {entries.some((r) => r.selected) && (
-          <button
-            onClick={deleteSelected}
-            className="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 flex items-center"
-          >
-            <Trash2 className="w-3 h-4 mr-2" />
-            Delete
-          </button>
-        )}
+          {entries.some((r) => r.selected) && (
+            <button
+              onClick={deleteSelected}
+              className="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 flex items-center"
+            >
+              <Trash2 className="w-3 h-4 mr-2" />
+              Delete
+            </button>
+          )}
 
-        <label className="cursor-pointer">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".xlsx,.xls"
-            onChange={handleImport}
-            className="hidden"
-          />
-          <span className="px-2 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 inline-block">
-            Import
-          </span>
-        </label>
-      </div>
+          <label className="cursor-pointer">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls"
+              onChange={handleImport}
+              className="hidden"
+            />
+            <span className="px-2 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 inline-block">
+              Import
+            </span>
+          </label>
+        </div>
+      }
+
       {codeModalOpen && (
         <Modal
           isOpen={codeModalOpen}

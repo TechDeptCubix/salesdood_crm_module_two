@@ -3,6 +3,10 @@ import useApi from '../utils/useApi';
 import React, { useEffect, useState } from 'react';
 import GroupLevelFormPopup from './GroupLevelFormPopup';
 import AccountRegFormPopup from './AccountRegFormPopup';
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import InputLabel from "@mui/material/InputLabel";
+import FormControl from "@mui/material/FormControl";
 
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
@@ -60,6 +64,10 @@ const mockGroups = [
 
 const GroupAndLedgerManagement = () => {
 
+    const [department_to_pass_to_api, setDepartment_to_pass_to_api] = useState("")
+
+    const [userDepartmentList, setUserDepartment] = useState(null);
+
     const [selectAccGroupRow, setSelectAccGroupRow] = useState(null)
     const [filteredAccList, setFilteredAccList] = useState(null)
 
@@ -70,7 +78,7 @@ const GroupAndLedgerManagement = () => {
     const [accToEditAccountForm, setAccToEditAccountForm] = useState(null)
     const [showGroupLevelForm, setShowGroupLevelForm] = useState(false)
     const [showAccountRegForm, setShowAccountRegForm] = useState(false)
-    
+
     const [selectedGroup, setSelectedGroup] = useState(mockGroups[0]);
     const [selectedSubGroup, setSelectedSubGroup] = useState(mockGroups[0].ledgers[0].sublist);
     const { data: datagetAccTypeList, loading: loadinggetAccTypeList, error: errorgetAccTypeList, get: getAccTypeList } = useApi()
@@ -150,8 +158,11 @@ const GroupAndLedgerManagement = () => {
     useEffect(() => {
 
         if (selectAccGroupRow) {
+
+            let dynamicDept = department_to_pass_to_api?.trim() == "" ? "-" : department_to_pass_to_api?.trim()
+
             let accTypeNumber = selectAccGroupRow?.TYPE?.trim()
-            let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/MAIN/-`
+            let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/${dynamicDept}/-`
             console.log("apiurl ->[[[[]]]] ", selectAccGroupRow, apiUrl)
             getAccDataByTpe(apiUrl)
 
@@ -159,7 +170,7 @@ const GroupAndLedgerManagement = () => {
 
 
 
-    }, [selectAccGroupRow])
+    }, [selectAccGroupRow, department_to_pass_to_api])
 
 
     useEffect(() => {
@@ -172,6 +183,25 @@ const GroupAndLedgerManagement = () => {
         }
 
     }, [selectedGroup])
+
+    useEffect(() => {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        const currentDepartment = localStorage.getItem("currentSelectedDepartment");
+        console.log("currentUser in Header", currentUser);
+
+        if (currentUser) {
+            setUserDepartment(currentUser);
+        } else {
+            console.log("No currentUser found in localStorage");
+            setUserDepartment(null);
+        }
+    }, []);
+
+    const handleDeptChange = (e) => {
+        const userSelectedDepartment = e.target.value;
+        setDepartment_to_pass_to_api(userSelectedDepartment);
+
+    };
 
 
     return (
@@ -264,13 +294,83 @@ const GroupAndLedgerManagement = () => {
                     <h2 className="text-xl font-semibold mb-2">
                         Accounts Ledger
                     </h2>
-                    <button onClick={()=>setShowAccountRegForm(prev => !prev)} className="text-blue-100 bg-[#009688] hover:text-[#ffffff] px-4 py-2 rounded">
+                    <button onClick={() => setShowAccountRegForm(prev => !prev)} className="text-blue-100 bg-[#009688] hover:text-[#ffffff] px-4 py-2 rounded">
                         New
                     </button>
                 </div>
 
                 <div>
                     <input placeholder='Search' className='border border-gray-300 rounded px-3 py-2 ' onChange={(e) => setSearchTextFilterTableByType(e.target.value)} />
+
+                    {/* <Select
+                        sx={{ width: 250 }}
+                        labelId="department-select-label"
+                        id="department-select"
+                        value={department_to_pass_to_api}
+                        label="Department"
+                        onChange={handleDeptChange}
+                        MenuProps={{
+                            PaperProps: {
+                                sx: {
+                                    boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
+                                    borderRadius: "8px",
+                                },
+                            },
+                        }}
+                    >
+                        <MenuItem value="">
+                            <em className="text-gray-400">Select Department</em>
+                        </MenuItem>
+                        {userDepartmentList?.map((itemDept) => (
+                            <MenuItem key={itemDept.DEPTNO} value={itemDept.DEPTNO?.trim()}>
+                                {itemDept.DEPTNO?.trim()}
+                            </MenuItem>
+                        ))}
+                    </Select> */}
+
+
+                    <FormControl sx={{ width: 150 , marginLeft:2}}>
+                       
+
+                        <Select
+                            labelId="department-select-label"
+                            id="department-select"
+                            value={department_to_pass_to_api}
+                            label="Department"
+                            onChange={handleDeptChange}
+                            displayEmpty
+                            renderValue={(selected) =>
+                                selected ? selected : <span className="text-gray-400">Select Department</span>
+                            }
+                            sx={{
+                                height: 40,
+                                '& .MuiSelect-select': {
+                                  padding: '8px 14px',
+                                },
+                              }}
+                            MenuProps={{
+                                PaperProps: {
+                                    sx: {
+                                        boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
+                                        borderRadius: "8px",
+                                    },
+                                },
+                            }}
+                        >
+                            <MenuItem value="">
+                                <em>Select Department</em>
+                            </MenuItem>
+
+                            {userDepartmentList?.map((itemDept) => (
+                                <MenuItem
+                                    key={itemDept.DEPTNO}
+                                    value={itemDept.DEPTNO?.trim()}
+                                >
+                                    {itemDept.DEPTNO?.trim()}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
                 </div>
 
                 <div style={{ height: "calc(100vh - 200px)", overflowY: "scroll" }}>
@@ -280,6 +380,7 @@ const GroupAndLedgerManagement = () => {
                                 <th className='p-2'>ACCOUNT</th>
                                 <th>DESCRIPTION</th>
                                 <th>DEFAULT NARRATION</th>
+                                <th>DEPT</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -290,6 +391,8 @@ const GroupAndLedgerManagement = () => {
                                     <td className='p-2'>{item.ACCOUNT} </td>
                                     <td>{item.DESCRIPTION}</td>
                                     <td>{item["DEFAULT NARRATION"]}</td>
+                                    <td>{item["Deptno"]}</td>
+                                    
                                     <td><div className='px-4'>
                                         <button onClick={() => { setShowAccountRegForm(prev => !prev); setAccToEditAccountForm(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />

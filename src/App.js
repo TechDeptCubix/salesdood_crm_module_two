@@ -118,6 +118,8 @@ import StockReport from "./reports/stock_report/StockReport.js";
 import SalesOrderReports from "./components/SalesOrderReportsDirectory/SalesOrderReport.js";
 import Production from "./components/productionDashboard/Production.js";
 import StockTransferIn from "./components/stockTransfer/StockTransferIn.js";
+import LocationTransfer from "./components/locationTransfer/LocationTransfer.js"
+import LocationTransferList from "./components/locationTransfer/LocationTransferList.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -373,6 +375,8 @@ function AppContent() {
                   />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />
+                  <Route path="location_transfer" element={<LocationTransfer/>} />
+                  <Route path="location_transfer_list" element={<LocationTransferList/>} />
                   {/* Test Line  */}
                 </Route>
               </Route>

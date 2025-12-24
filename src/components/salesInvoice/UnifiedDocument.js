@@ -37,6 +37,7 @@ import ModificationCommentModal from "./ModificationCommentModal";
 import SalesInvoiceTable from "./SalesInvoiceTable";
 import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 import ItemRequestModal from "./ItemRequestModal";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -415,8 +416,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           row.fraction != null
             ? String(row.fraction)
             : row.frac != null
-            ? String(row.frac)
-            : "1",
+              ? String(row.frac)
+              : "1",
         // keep any other fields used in your table (quotno, etc.)
         quotno:
           row.quot_slNo != null ? String(row.quot_slNo) : row.quotno || "",
@@ -793,7 +794,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (autoVatIsOn) {
       vatCalc =
         documentData.vatStatus === "VAT Exempted" ||
-        documentData.vatStatus === "0% VAT"
+          documentData.vatStatus === "0% VAT"
           ? 0
           : round(taxableBeforeVat * vatRate);
     } else {
@@ -1007,7 +1008,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (missing.length > 0) {
         alert(
           "Please fill the following required fields for Sales Return:\n\n" +
-            missing.join("\n")
+          missing.join("\n")
         );
         return;
       }
@@ -1023,9 +1024,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (qItems.length > 0) {
         const shouldRequest = window.confirm(
           `Found ${qItems.length} item(s) ending with "-Q". These items require customer approval.\n\n` +
-            "Would you like to submit an item request?\n\n" +
-            "• Click OK to create a request\n" +
-            "• Click Cancel to remove these items and continue"
+          "Would you like to submit an item request?\n\n" +
+          "• Click OK to create a request\n" +
+          "• Click Cancel to remove these items and continue"
         );
 
         if (shouldRequest) {
@@ -1195,7 +1196,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             ((Number(item.qty) || 0) *
               (Number(item.unitPrice) || 0) *
               (Number(item.discount) || 0)) /
-              100
+            100
           ).toString(),
           x: item.x || "",
           cntrl: item.cntrl || "",
@@ -1253,12 +1254,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "invoiceNo"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-            ? "soNo"
-            : documentType === DOCUMENT_TYPES.QUOTATION
-            ? "qoNo"
-            : documentType === DOCUMENT_TYPES.SALES_RETURN
-            ? "srno"
-            : "doNo";
+              ? "soNo"
+              : documentType === DOCUMENT_TYPES.QUOTATION
+                ? "qoNo"
+                : documentType === DOCUMENT_TYPES.SALES_RETURN
+                  ? "srno"
+                  : "doNo";
         alert(
           `${config.title} no: ${result?.[docNoField]} saved successfully.`
         );
@@ -1267,12 +1268,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "/invoice_list"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-            ? "/sales_order_list"
-            : documentType === DOCUMENT_TYPES.QUOTATION
-            ? "/quotationList"
-            : documentType === DOCUMENT_TYPES.SALES_RETURN
-            ? "/salesreturnList"
-            : "/document_list";
+              ? "/sales_order_list"
+              : documentType === DOCUMENT_TYPES.QUOTATION
+                ? "/quotationList"
+                : documentType === DOCUMENT_TYPES.SALES_RETURN
+                  ? "/salesreturnList"
+                  : "/document_list";
 
         navigate(listRoute);
 
@@ -1449,14 +1450,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       documentType === DOCUMENT_TYPES.SALES_INVOICE
         ? "/invoice_list"
         : documentType === DOCUMENT_TYPES.SALES_ORDER
-        ? "/sales_order_list"
-        : documentType === DOCUMENT_TYPES.QUOTATION
-        ? "/quotationList"
-        : documentType === DOCUMENT_TYPES.SALES_RETURN
-        ? "/salesreturnList"
-        : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
-        ? "/document_list"
-        : "/document_list";
+          ? "/sales_order_list"
+          : documentType === DOCUMENT_TYPES.QUOTATION
+            ? "/quotationList"
+            : documentType === DOCUMENT_TYPES.SALES_RETURN
+              ? "/salesreturnList"
+              : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
+                ? "/document_list"
+                : "/document_list";
 
     navigate(listRoute);
   };
@@ -1604,14 +1605,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             initialRowUnitOptions={initialRowUnitOptions}
             setFocusedProductCode={setFocusedProductCode}
           />
-          <FloatingItemInformation
-            showSidebar={showSidebar}
-            currentLocation={currentLocation}
-            companyCode={COMPANY_CODE}
-            API_BASE_URL={BASE_URL}
-            productCode={focusedProductCode}
-            department={DEPARTMENT}
-          />
+          {checkIfUserHasAccess("FT") &&
+            <FloatingItemInformation
+              showSidebar={showSidebar}
+              currentLocation={currentLocation}
+              companyCode={COMPANY_CODE}
+              API_BASE_URL={BASE_URL}
+              productCode={focusedProductCode}
+              department={DEPARTMENT}
+            />
+          }
         </div>
 
         <div className="w-full lg:px-10 p-1 mt-2">

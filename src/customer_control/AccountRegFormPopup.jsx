@@ -47,7 +47,7 @@ function AccountRegFormPopup(props) {
 
     const initialObjectDetails = {
         account_description: "",
-        open_bal: "",
+        open_bal: "0",
         dept_no: "",
         link_dept: "",
         fc_open_bal: "0",
@@ -263,6 +263,8 @@ function AccountRegFormPopup(props) {
 
         let numberToCheck = accNumberArray.map((item) => item).join("")
 
+        
+
         getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTCOUNT/-/-/-/${numberToCheck}`).then((res) => {
 
             console.log("res ==", res.data)
@@ -277,7 +279,7 @@ function AccountRegFormPopup(props) {
                         accdesc: objectDetails.account_description,
                         acctype: selectAccGroupRow.TYPE,
                         currency: "AED",
-                        openbal: objectDetails.open_bal,
+                        openbal: objectDetails.open_bal?.trim() == "" ? 0 : objectDetails.open_bal,
                         startbal: 0.0,
                         debit: 0.0,
                         credit: 0.0,
@@ -387,11 +389,12 @@ function AccountRegFormPopup(props) {
 
                 console.log("arraytoPass>>. ++++", arraytoPass)
 
-                // postClone(`https://cubixweberp.com:213/api/CRMGLTypeReg`, serialize, {
-                //     headers: {
-                //         "Content-Type": "application/json",
-                //     },
-                // })
+                //confirm this url is correct ie controller
+                postClone(`https://cubixweberp.com:213/api/CRMAccountReg`, serialize, {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                })
 
 
             } else if (res.data[0]?.Column1 == 1 && accToEditAccountForm) {
@@ -406,7 +409,7 @@ function AccountRegFormPopup(props) {
                         accdesc: objectDetails.account_description,
                         acctype: selectAccGroupRow.TYPE,
                         currency: objectDetails.fc ?objectDetails.fc : "AED",
-                        openbal: objectDetails.open_bal,
+                        openbal: objectDetails.open_bal?.trim() == "" ? 0 : objectDetails.open_bal,
                         startbal: 0.0,
                         debit: 0.0,
                         credit: 0.0,

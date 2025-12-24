@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import useApi from "../../hooks/useApi";
+import checkIfUserHasAccess from "../common/UserCheckAccess"
 
 const FloatingItemInformation = ({
   itemInfo,
@@ -15,7 +16,7 @@ const FloatingItemInformation = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { request } = useApi();
-  
+
 
   useEffect(() => {
     const fetchItemInfo = async () => {
@@ -72,9 +73,8 @@ const FloatingItemInformation = ({
 
   return (
     <div
-      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${
-        showSidebar ? "translate-x-0" : "translate-x-full"
-      }`}
+      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${showSidebar ? "translate-x-0" : "translate-x-full"
+        }`}
     >
       <div className="p-2 text-xs">
         <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
@@ -127,13 +127,16 @@ const FloatingItemInformation = ({
                 {itemData.PO_PEND || "0"}
               </span>
             </div>
+            {
+              checkIfUserHasAccess("AC") &&
+              <div className="flex justify-between items-center py-1 border-b border-gray-100">
+                <span className="text-gray-600 text-xs">Cost Avg:</span>
+                <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">
+                  {itemData.Cost_Avg?.toFixed(2) || "0.00"}
+                </span>
+              </div>
+            }
 
-            <div className="flex justify-between items-center py-1 border-b border-gray-100">
-              <span className="text-gray-600 text-xs">Cost Avg:</span>
-              <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">
-                {itemData.Cost_Avg?.toFixed(2) || "0.00"}
-              </span>
-            </div>
 
             <div className="flex justify-between items-center py-1 border-b border-gray-100">
               <span className="text-gray-600 text-xs">Retail:</span>
@@ -162,13 +165,14 @@ const FloatingItemInformation = ({
                 {itemData.Block_Price?.toFixed(2) || "0.000"}
               </span>
             </div>
-
-            <div className="flex justify-between items-center py-1 border-b border-gray-100">
-              <span className="text-gray-600 text-xs">LS Price:</span>
-              <span className="font-semibold text-xs bg-blue-100 px-1 py-0.5 rounded">
-                {itemData.LSPrice?.toFixed(2) || "0.000"}
-              </span>
-            </div>
+            {checkIfUserHasAccess("NR") &&
+              <div className="flex justify-between items-center py-1 border-b border-gray-100">
+                <span className="text-gray-600 text-xs">LS Price:</span>
+                <span className="font-semibold text-xs bg-blue-100 px-1 py-0.5 rounded">
+                  {itemData.LSPrice?.toFixed(2) || "0.000"}
+                </span>
+              </div>
+            }
 
             <div className="flex justify-between items-center py-1 border-b border-gray-100">
               <span className="text-gray-600 text-xs">LCS Price:</span>
@@ -201,11 +205,10 @@ const FloatingItemInformation = ({
                 <div
                   key={`${branch.LOC}-${index}`}
                   className={`p-1.5 rounded border flex items-center justify-between text-[11px] leading-tight
-            ${
-              branch.Qty > 0
-                ? "border-green-200 bg-green-50"
-                : "border-red-200 bg-red-50"
-            }`}
+            ${branch.Qty > 0
+                      ? "border-green-200 bg-green-50"
+                      : "border-red-200 bg-red-50"
+                    }`}
                 >
                   <span
                     className="font-semibold text-blue-700 truncate w-12"
@@ -217,9 +220,8 @@ const FloatingItemInformation = ({
                   <div className="flex items-center gap-1 w-10 justify-end">
                     <span className="text-gray-500">Qty:</span>
                     <span
-                      className={`font-medium ${
-                        branch.Qty > 0 ? "text-green-700" : "text-red-600"
-                      }`}
+                      className={`font-medium ${branch.Qty > 0 ? "text-green-700" : "text-red-600"
+                        }`}
                     >
                       {branch.Qty}
                     </span>

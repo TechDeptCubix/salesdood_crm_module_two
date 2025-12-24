@@ -33,7 +33,7 @@ import {
   FaTruckLoading,
   FaBarcode,
 } from "react-icons/fa";
-
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 const ItemCreation = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
@@ -209,7 +209,7 @@ const ItemCreation = () => {
       class: formData.hsCode || "",
       desc: formData.description || "",
       location: formData.baseBin || "",
-      store_no: formData.origin || "",
+      store_no: formData.origin || "0",
       qty_open: formData.openingQty || "0", //
       rcvd_ytd: "0",
       issd_ytd: "0",
@@ -265,7 +265,10 @@ const ItemCreation = () => {
       packcost: "0",
       phy_qty: "0",
       phy_date: "",
-      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice, // block price
+      price3:
+        formData.dcp > 0
+          ? String(formData.dcp)
+          : String(formData.blockPrice) || "0", // block price
       fraction2: "1",
       qtyf_open: "0",
       locaphy: "0",
@@ -284,8 +287,8 @@ const ItemCreation = () => {
       priceh: "0",
       pricei: "0",
       pricej: "0",
-      gweight: formData.volume || "0", //
-      nweight: formData.weight || "0", //
+      gweight: formData.volume + "" || "0", //
+      nweight: formData.weight + "" || "0", //
       measment: isEdit ? currentUserName_from_local_storage : "",
       upd: "",
       lochphy: "0",
@@ -421,7 +424,6 @@ const ItemCreation = () => {
   //     setSnackbarOpen(true);
   //   }
   // };
-
   const itemFromRequest = location?.state?.requestData;
   console.log("Item from request:", itemFromRequest);
 
@@ -442,12 +444,10 @@ const ItemCreation = () => {
 
       // 2️⃣ NOW SAVE CHILDREN IN ORDER — EACH ONE VERIFIED
       const moreUnitsPayload = buildMultiUnitsPayload();
-
       // ITEM REQUEST
       if (itemFromRequest) {
         await saveItemRequest();
       }
-
       // MULTI UNITS
       if (moreUnitsPayload.length > 0) {
         try {
@@ -493,7 +493,6 @@ const ItemCreation = () => {
       showSuccess(
         isEdit ? "Item updated successfully!" : "Item saved successfully!"
       );
-
       if (itemFromRequest) {
         // navigate
       }
@@ -677,20 +676,20 @@ const ItemCreation = () => {
 
         classType: item.modelno3 || "",
 
-        volume: item.gweight || "",
-        weight: item.weight || "",
-        hsCode: item.class || "",
+        volume: item.gweight || "0",
+        weight: item.weight || "0",
+        hsCode: item.class || "0",
         origin: item.store_no || "",
         flashCommentType: item.desc2 || "",
 
-        retailPrice: item.price_unit || "",
+        retailPrice: item.price_unit || "0",
 
-        resellerPrice: item.price2 || "",
+        resellerPrice: item.price2 || "0",
 
-        exportPrice: item.priced || "",
-        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "",
+        exportPrice: item.priced || "0",
+        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "0",
 
-        dcp: item.cost_fifo || "",
+        dcp: item.cost_fifo || "0",
         lpCost: item.LPCOST || "0",
         costAvg: item.cost_avg || "0",
         balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
@@ -1221,41 +1220,40 @@ const ItemCreation = () => {
       </div>
 
       {/* Buttons */}
-      <div className="flex justify-center space-x-3 pt-4">
-        <Tooltip title={formData.code === "" ? "Please enter code" : ""} arrow>
-          <span>
-            <button
-              className={`px-4 py-2 rounded text-white 
+      {canUserSeeThis("AE") && (
+        <div className="flex justify-center space-x-3 pt-4">
+          <Tooltip
+            title={formData.code === "" ? "Please enter code" : ""}
+            arrow
+          >
+            <span>
+              <button
+                className={`px-4 py-2 rounded text-white 
     ${
       !formData.code
         ? "bg-gray-400 cursor-not-allowed"
         : "bg-blue-600 hover:bg-blue-700"
     }`}
-              onClick={save}
-              disabled={!formData.code}
-            >
-              {isEdit ? "Update Item" : "Save Item"}
-            </button>
-          </span>
-        </Tooltip>
+                onClick={save}
+                disabled={!formData.code}
+              >
+                {isEdit ? "Update Item" : "Save Item"}
+              </button>
+            </span>
+          </Tooltip>
 
-        {/* <button
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={saveItemRequest}
-        >
-          save item request
-        </button> */}
+          <button
+            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+            onClick={() => {
+              setFormData(initialFormData);
+              setIsEdit(false);
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
-        <button
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={() => {
-            setFormData(initialFormData);
-            setIsEdit(false);
-          }}
-        >
-          Clear
-        </button>
-      </div>
       {showCodeModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-80">

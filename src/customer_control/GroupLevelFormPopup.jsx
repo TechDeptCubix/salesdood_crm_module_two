@@ -16,6 +16,7 @@ import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 function GroupLevelFormPopup(props) {
 
 
+    const [loadingForSaving, setLoadingForSaving] = useState(false)
 
     const { setShowGroupLevelForm,selectedGroup, successfullyDone, accToEdit , setAccToEdit} = props
 
@@ -131,8 +132,12 @@ function GroupLevelFormPopup(props) {
 
     const callAPI = (modeTopass) => {
 
+        let numberToCheck = accNumberArray.map((item) => item).join("")
+
+
         if (accToEdit) {
             modeTopass = "M"
+            numberToCheck = accToEdit.TYPE
         }
 
         if (accGroupDescription?.trim()?.length == 0) {
@@ -145,7 +150,7 @@ function GroupLevelFormPopup(props) {
             return
         }
 
-        let numberToCheck = accNumberArray.map((item) => item).join("")
+        setLoadingForSaving(true)
 
         getDuplicateCheckOnAccSubmit(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPECOUNT/${numberToCheck}/-/-/-`).then((res) => {
 
@@ -181,7 +186,7 @@ function GroupLevelFormPopup(props) {
                     {
                         CmpCode: COMPANY_CODE,
                         mode: modeTopass,
-                        ACCTYPE: accNumberArray.map((item) => item).join(""),
+                        ACCTYPE: numberToCheck,
                         GROUPDES: accGroupDescription,
                         GROUP: "-",
                         SGROUP: "-",
@@ -200,10 +205,11 @@ function GroupLevelFormPopup(props) {
                 })
             }
             else {
+                setLoadingForSaving(false)
                 alert("Account Number already exists")
             }
         }).catch((err) => {
-
+            setLoadingForSaving(false)
         })
 
 
@@ -214,6 +220,7 @@ function GroupLevelFormPopup(props) {
 
 
         if (dataPostClone) {
+            setLoadingForSaving(false)
 
             if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
 
@@ -279,7 +286,10 @@ function GroupLevelFormPopup(props) {
 
             <div className='flex justify-end'>
                 <button className="mt-4 bg-gray-100 text-gray-800 px-4 py-2 rounded hover:bg-gray-700 hover:text-gray-100 disabled:opacity-50" onClick={(e) =>{e.stopPropagation();cancelledPopup() } }>Cancel</button>
-                <button className="ms-4 mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50" onClick={() => callAPI("I")}>Save</button>
+                {
+                    loadingForSaving ?  "Saving..." : <button className="ms-4 mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50" onClick={() => callAPI("I")}>Save</button>
+                }
+                
             </div>
 
 

@@ -5,6 +5,7 @@ import EditCashCustomerList from "./EditCashCustomerList";
 import { countries } from "./data";
 import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
 import AccountTimelineDrawer from "./CashAccountTimeline";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 // Main Component
 const CashCustomerList = ({
@@ -264,12 +265,10 @@ const CashCustomerList = ({
         adr4: formData.contactName || "-",
         adr5: "-",
         fax: "-",
-        tel: `${formData.primaryCountryCode || ""} ${
-          formData.primaryPhone || ""
-        }`.replace(/\s+/g, ""),
-        mobile: `${formData.altCountryCode || ""} ${
-          formData.alternatePhone || ""
-        }`.replace(/\s+/g, ""),
+        tel: `${formData.primaryCountryCode || ""} ${formData.primaryPhone || ""
+          }`.replace(/\s+/g, ""),
+        mobile: `${formData.altCountryCode || ""} ${formData.alternatePhone || ""
+          }`.replace(/\s+/g, ""),
         salesman: CURRENT_USER?.sales_man || "John Doe",
         areacode: formData.areaCode || "QUSAIS",
         email: formData.email || "-",
@@ -384,11 +383,10 @@ const CashCustomerList = ({
           <div className="flex space-x-8">
             <button
               onClick={() => setActiveTab("list")}
-              className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
-                activeTab === "list"
-                  ? "border-blue-500 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-              }`}
+              className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === "list"
+                ? "border-blue-500 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                }`}
             >
               Cash {entityLabel}s List
             </button>
@@ -439,9 +437,11 @@ const CashCustomerList = ({
                     <th className="w-2/12 px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                       Phone
                     </th>
-                    <th className="w-2/12 px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                      Balance
-                    </th>
+                    {checkIfUserHasAccess("CT") &&
+                      <th className="w-2/12 px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                        Balance
+                      </th>
+                    }
                     <th className="w-2/12 px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase">
                       Actions
                     </th>
@@ -504,9 +504,8 @@ const CashCustomerList = ({
                         ref={rowRefs.current[index]}
                         key={index}
                         onClick={() => handleCustomerSelect(item)}
-                        className={`hover:bg-blue-50 cursor-pointer ${
-                          index === selectedIndex ? "bg-gray-100" : ""
-                        }`}
+                        className={`hover:bg-blue-50 cursor-pointer ${index === selectedIndex ? "bg-gray-100" : ""
+                          }`}
                       >
                         <td className="w-1/12 px-5 py-3 text-sm font-medium text-gray-900 cursor-pointer">
                           {item.AutoId}
@@ -517,17 +516,20 @@ const CashCustomerList = ({
                         <td className="w-2/12 px-5 py-3 text-sm text-left text-gray-700 cursor-pointer">
                           {item.Contact_No}
                         </td>
-                        <td
-                          className={`w-2/12 px-5 py-3 text-sm text-right font-medium cursor-pointer ${
-                            item.BALANCE > 0
+                        {
+                          checkIfUserHasAccess("CT") &&
+
+                          <td
+                            className={`w-2/12 px-5 py-3 text-sm text-right font-medium cursor-pointer ${item.BALANCE > 0
                               ? "text-green-600"
                               : item.BALANCE < 0
-                              ? "text-red-600"
-                              : "text-gray-700"
-                          }`}
-                        >
-                          {formatBalance(item.BALANCE)}
-                        </td>
+                                ? "text-red-600"
+                                : "text-gray-700"
+                              }`}
+                          >
+                            {formatBalance(item.BALANCE)}
+                          </td>
+                        }
                         <td className="w-2/12 px-5 py-3 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <button
@@ -560,13 +562,12 @@ const CashCustomerList = ({
                               item.Status === "REQUESTED"
                             }
                             className={`px-3 py-1 text-xs rounded-lg font-medium transition 
-                        ${
-                          item.Status === "-"
-                            ? "bg-blue-600 text-white hover:bg-blue-700"
-                            : item.Status === "REJECTED"
-                            ? "bg-red-600 text-white hover:bg-red-700"
-                            : "bg-gray-300 text-gray-600 cursor-not-allowed"
-                        }`}
+                        ${item.Status === "-"
+                                ? "bg-blue-600 text-white hover:bg-blue-700"
+                                : item.Status === "REJECTED"
+                                  ? "bg-red-600 text-white hover:bg-red-700"
+                                  : "bg-gray-300 text-gray-600 cursor-not-allowed"
+                              }`}
                           >
                             {item.Status === "-" && "Request to Credit"}
                             {item.Status === "REQUESTED" && "Requested"}

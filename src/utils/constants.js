@@ -1,3 +1,5 @@
+import checkIfUserHasAccess from "../components/common/UserCheckAccess"
+
 const getLocalStorageItem = (key, defaultValue = null) => {
   try {
     const item = localStorage.getItem(key);
@@ -71,7 +73,7 @@ export function generateColumnsFromData(data) {
   const formatDate = (dateString) => {
     if (!dateString) return "-";
     const date = new Date(dateString);
-    if (isNaN(date)) return dateString; 
+    if (isNaN(date)) return dateString;
     return date.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
@@ -79,64 +81,70 @@ export function generateColumnsFromData(data) {
     });
   };
 
-  return Object.keys(data[0]).map((key) => {
-    const baseColumn = {
-      field: key,
-      headerName: key
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase()),
-      minWidth: columnWidths[key] || 100,
-      flex: columnWidths[key] ? undefined : 1,
-      resizable: true,
-      type: typeof data[0][key] === "number" ? "number" : "string",
-    };
+  
 
-    if (isDateKey(key)) {
-      return {
-        ...baseColumn,
-        renderCell: (params) => formatDate(params.value),
+  return Object.keys(data[0])
+    .filter((key) => key?.trim()?.toUpperCase()?.includes("COST") ? checkIfUserHasAccess("AC") : true)
+    .filter((key) => key?.trim()?.toUpperCase()?.includes("PRICE") ? checkIfUserHasAccess("IN") : true)
+    .map((key) => {
+      const baseColumn = {
+        field: key,
+        headerName: key
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase()),
+        minWidth: columnWidths[key] || 100,
+        flex: columnWidths[key] ? undefined : 1,
+        resizable: true,
+        type: typeof data[0][key] === "number" ? "number" : "string",
       };
-    }
 
-    if (key === "STATUS") {
-      return {
-        ...baseColumn,
-        renderCell: (params) => {
-          const status = (params.value || "").toUpperCase();
-          let label = "";
-          let color = "";
+      if (isDateKey(key)) {
+        return {
+          ...baseColumn,
+          renderCell: (params) => formatDate(params.value),
+        };
+      }
 
-          switch (status) {
-            case "Y":
-              label = "CLOSED";
-              color = "#dc2626"; // red
-              break;
-            case "P":
-              label = "PARTIAL";
-              color = "#ca8a04"; // yellow
-              break;
-            default:
-              label = "OPEN";
-              color = "#16a34a"; // green
-          }
+      if (key === "STATUS") {
+        return {
+          ...baseColumn,
+          renderCell: (params) => {
+            const status = (params.value || "").toUpperCase();
+            let label = "";
+            let color = "";
 
-          return (
-            <div
-              style={{
-                fontSize: "0.75rem",
-                fontWeight: "600",
-                color,
-              }}
-            >
-              {label}
-            </div>
-          );
-        },
-      };
-    }
+            switch (status) {
+              case "Y":
+                label = "CLOSED";
+                color = "#dc2626"; // red
+                break;
+              case "P":
+                label = "PARTIAL";
+                color = "#ca8a04"; // yellow
+                break;
+              default:
+                label = "OPEN";
+                color = "#16a34a"; // green
+            }
 
-    return baseColumn;
-  });
+            return (
+              <div
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: "600",
+                  color,
+                }}
+              >
+                {label}
+              </div>
+            );
+          },
+        };
+      }
+
+      console.log("baseColumn", baseColumn)
+      return baseColumn;
+    });
 }
 
 export function generateRowsWithIds(rows) {
