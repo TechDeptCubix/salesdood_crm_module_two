@@ -8,7 +8,9 @@ import NoCodeWithoutHeaderLayoutPrint from "./NoCodeWithoutHeaderLayoutPrint";
 import NoCodeWithHeaderLayoutPrint from "./NoCodeWithHeaderLayoutPrint";
 import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
 import { CURRENT_USER_NAME } from "../../utils/constants";
-
+import QRCode from "qrcode";
+import SaudiArabicBilingualInvoice from "./SaudiPrintLayout";
+import AmiriRegular from "../../utils/Amri-Regular";
 const InvoicePrintPreview = ({
   invoiceNo,
   BASE_URL,
@@ -17,11 +19,14 @@ const InvoicePrintPreview = ({
   REPORT_FOOTER_IMAGE,
   REPORT_HEADER_IMAGE,
   COMPANY_NAME,
+  VAT_PERCENTAGE,
+  ZATCASTATUS,
 }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("Sales Invoice");
   const [selectedPrintTemplate, setSelectedPrintTemplate] =
     useState("template1");
   const [invoiceData, setInvoiceData] = useState(null);
+  const [qrCodeData, setQrCodeData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -35,10 +40,14 @@ const InvoicePrintPreview = ({
     { id: "template1", name: "With Header" },
     { id: "template2", name: "Without Header" },
   ];
-
+  const saudiTemplates = [
+    { id: "template1", name: "Saudi Template with Header" },
+    // { id: "template2", name: "Without Header" },
+  ];
   useEffect(() => {
     if (invoiceNo) {
       fetchInvoiceData();
+      fetchQRCodeData();
     }
   }, [invoiceNo]);
 
@@ -65,11 +74,55 @@ const InvoicePrintPreview = ({
     }
   };
 
+  const fetchQRCodeData = async () => {
+    try {
+      const url = `${BASE_URL}/api/CRMZatcaQRGen/${COMPANY_CODE}/INVOICE/${invoiceNo}/${DEPARTMENT}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        console.warn("QR Code fetch failed, will proceed without QR code");
+        return;
+      }
+
+      const data = await response.json();
+      console.log("Fetched QR code data:", data);
+
+      if (data && data.length > 0 && data[0].QR_BASE64) {
+        setQrCodeData(data[0].QR_BASE64);
+      }
+    } catch (err) {
+      console.warn("Error fetching QR code data:", err);
+      // Don't set error state - QR code is optional
+    }
+  };
+
+  const generateQRCodeImage = async (qrData) => {
+    if (!qrData) return null;
+
+    try {
+      const canvas = document.createElement("canvas");
+
+      await QRCode.toCanvas(canvas, qrData, {
+        width: 200,
+        margin: 1,
+        errorCorrectionLevel: "M",
+      });
+
+      return canvas.toDataURL("image/png");
+    } catch (error) {
+      console.error("Error generating QR code image:", error);
+      return null;
+    }
+  };
+
   const handlePrint = async () => {
     if (!invoiceData || invoiceData.length === 0) {
       alert("No invoice data available to print");
       return;
     }
+
+    // Generate QR code image if data exists
+    const qrCodeImage = await generateQRCodeImage(qrCodeData);
 
     let docType = "";
     switch (selectedTemplate) {
@@ -79,12 +132,6 @@ const InvoicePrintPreview = ({
       case "Delivery Note":
         docType = "DELIVERYPRINT";
         break;
-      // case "Tax Invoice":
-      //   docType = "TAXINVOICEPRINT";
-      //   break;
-      // case "No Code":
-      //   docType = "NOCODEPRINT";
-      //   break;
       default:
         docType = "INVOICEPRINT";
     }
@@ -98,13 +145,28 @@ const InvoicePrintPreview = ({
       selectedTemplate === "Tax Invoice" ||
       selectedTemplate === "Delivery Note"
     ) {
-      generateNoCodePDF(doc, pageWidth, pageHeight, selectedPrintTemplate);
+      generateNoCodePDF(
+        doc,
+        pageWidth,
+        pageHeight,
+        selectedPrintTemplate,
+        qrCodeImage
+      );
     } else if (selectedTemplate === "Sales Invoice") {
       generateSalesInvoicePDF(
         doc,
         pageWidth,
         pageHeight,
-        selectedPrintTemplate
+        selectedPrintTemplate,
+        qrCodeImage
+      );
+    } else if (selectedTemplate === "Saudi") {
+      generateSaudiTemplates(
+        doc,
+        pageWidth,
+        pageHeight,
+        selectedPrintTemplate,
+        qrCodeImage
       );
     }
 
@@ -136,7 +198,13 @@ const InvoicePrintPreview = ({
     }
   };
 
-  const generateNoCodePDF = (doc, pageWidth, pageHeight, templateId) => {
+  const generateNoCodePDF = (
+    doc,
+    pageWidth,
+    pageHeight,
+    templateId,
+    qrCodeImage
+  ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
     switch (templateId) {
@@ -146,7 +214,9 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
       case "template2":
@@ -155,7 +225,9 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
       default:
@@ -164,11 +236,57 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
     }
   };
-  const generateSalesInvoicePDF = (doc, pageWidth, pageHeight, templateId) => {
+  const generateSaudiTemplates = (
+    doc,
+    pageWidth,
+    pageHeight,
+    templateId,
+    qrCodeImage
+  ) => {
+    if (!invoiceData || invoiceData.length === 0) return;
+
+    switch (templateId) {
+      case "template1":
+        SaudiArabicBilingualInvoice(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME,
+          qrCodeImage,
+          AmiriRegular
+        );
+        break;
+
+      default:
+        SaudiArabicBilingualInvoice(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME,
+          qrCodeImage,
+          AmiriRegular
+        );
+    }
+  };
+  const generateSalesInvoicePDF = (
+    doc,
+    pageWidth,
+    pageHeight,
+    templateId,
+    qrCodeImage
+  ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
     switch (templateId) {
@@ -178,7 +296,9 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
       case "template2":
@@ -187,7 +307,9 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
       case "template3":
@@ -196,7 +318,9 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
       case "template4":
@@ -207,9 +331,12 @@ const InvoicePrintPreview = ({
           invoiceData,
           REPORT_FOOTER_IMAGE,
           REPORT_HEADER_IMAGE,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
         break;
+
       default:
         SalesInvoiceDetailedLayoutPrint(
           doc,
@@ -218,7 +345,9 @@ const InvoicePrintPreview = ({
           invoiceData,
           REPORT_FOOTER_IMAGE,
           REPORT_HEADER_IMAGE,
-          COMPANY_NAME
+          COMPANY_NAME,
+          VAT_PERCENTAGE,
+          qrCodeImage
         );
     }
   };
@@ -265,7 +394,10 @@ const InvoicePrintPreview = ({
                 <option value="No Code">No Code</option>
                 <option value="Sales Invoice">Sales Invoice</option>
                 <option value="Tax Invoice">Tax Invoice</option>
-                <option value="Delivery Note">Delivery Note</option>
+                <option value="Delivery Note">Delivery Note</option>{" "}
+                {ZATCASTATUS === "SAUDIPHASE1" && (
+                  <option value="Saudi">Saudi Template</option>
+                )}{" "}
               </select>
 
               <button
@@ -284,6 +416,37 @@ const InvoicePrintPreview = ({
                 </span>
                 <div className="flex gap-1 flex-1">
                   {noCodeTemplates.map((template, idx) => (
+                    <button
+                      key={template.id}
+                      onClick={() => setSelectedPrintTemplate(template.id)}
+                      className={`flex-1 flex flex-col items-center gap-0.5 p-1 rounded border-2 transition-all ${
+                        selectedPrintTemplate === template.id
+                          ? "border-emerald-500 bg-emerald-50"
+                          : "border-gray-300 bg-white hover:border-emerald-400"
+                      }`}
+                    >
+                      <FileText
+                        className={`w-4 h-4 ${
+                          selectedPrintTemplate === template.id
+                            ? "text-emerald-600"
+                            : "text-gray-400"
+                        }`}
+                      />
+                      <span className="text-[8px] font-medium text-slate-600">
+                        {template.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedTemplate === "Saudi" && (
+              <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
+                <span className="text-[10px] font-medium text-slate-600">
+                  Template:
+                </span>
+                <div className="flex gap-1 flex-1">
+                  {saudiTemplates.map((template, idx) => (
                     <button
                       key={template.id}
                       onClick={() => setSelectedPrintTemplate(template.id)}

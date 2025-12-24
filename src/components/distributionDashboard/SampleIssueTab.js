@@ -20,7 +20,7 @@ const formatDate = (isoDateString) => {
 
 const SampleIssueTab = ({ BASE_URL, COMPANYCODE, DEPARTMENT }) => {
   const [approvedRequests, setApprovedRequests] = useState([]);
-  const [selectedRequest, setSelectedRequest] = useState(null); // Single select
+  const [selectedRequest, setSelectedRequest] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [quotationDrawerOpen, setQuotationDrawerOpen] = useState(false);

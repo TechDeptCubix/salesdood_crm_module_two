@@ -300,7 +300,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
-          cntrl: row.soGuid || "",
+          cntrl: row.soGuid || row.soUid || "",
           dono: row.do_no1 || "",
         }));
 
@@ -1163,7 +1163,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           m: "0",
           d: "0",
           e: roundOff?.toString() || "0",
-          w: "0.05",
+          w: totals?.vatAmount || 0,
           wa: autoVatIsOn ? "0" : "1",
           pgroup: "",
           upd: "",

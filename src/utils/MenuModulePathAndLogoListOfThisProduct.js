@@ -162,6 +162,21 @@ const menu_list = [
     url_path: "/purchase_order_list",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Production_Dashboard",
+    url_path: "/production_dashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Distribution_Dashboard",
+    url_path: "/distribution_dashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Production",
+    url_path: "/production",
+    image: view_sales_order_list,
+  },
 
   // faizan
 
@@ -317,7 +332,21 @@ const menu_list = [
     url_path: "/vat_report",
     image: view_sales_order_list,
   },
-  
+  {
+    menu_id: "Stock_Ledger_Report",
+    url_path: "/stockLedger",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Delivery_Order_Report",
+    url_path: "/deliverOrderReport",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Sales_Order_Report",
+    url_path: "/salesOrderReport",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

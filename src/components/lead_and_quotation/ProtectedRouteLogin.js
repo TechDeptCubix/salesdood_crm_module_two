@@ -55,15 +55,15 @@ const ProtectedRouteLogin = () => {
     getRoleOfUser();
   }, []);
 
-  useEffect(() => {
-    console.log("currentSelectedMouleObject []", currentSelectedMouleObject);
-  }, [currentSelectedMouleObject]);
+  // useEffect(() => {
+  //   console.log("currentSelectedMouleObject []", currentSelectedMouleObject);
+  // }, [currentSelectedMouleObject]);
 
   useEffect(() => {
-    console.log(
-      "inside useEffect [location] ProtectedRouteMachine",
-      location.pathname
-    );
+    // console.log(
+    //   "inside useEffect [location] ProtectedRouteMachine",
+    //   location.pathname
+    // );
 
     setCurrentPathName(location.pathname);
 
@@ -72,9 +72,9 @@ const ProtectedRouteLogin = () => {
   }, [location]);
 
   useEffect(() => {
-    console.log("currentHoveredLinkPositon ", currentHoveredLinkPositon);
+    // console.log("currentHoveredLinkPositon ", currentHoveredLinkPositon);
     const rect = currentHoveredLinkPositon?.target.getBoundingClientRect();
-    console.log("currentHoveredLinkPositon rect>>>>>>>", rect);
+    // console.log("currentHoveredLinkPositon rect>>>>>>>", rect);
   }, [currentHoveredLinkPositon]);
 
   useEffect(() => {
@@ -225,7 +225,7 @@ const ProtectedRouteLogin = () => {
                           }
                           <span style={{ whiteSpace: "nowrap" }} className="text-sm text-muted-foreground">
                             {itemMenu.MENUNAME}
-                            {console.log("currentSelectedMouleObject?.MODULEID, submoduleItem , itemMenu screen", currentSelectedMouleObject?.MODULEID, submoduleItem, itemMenu)}
+                            {/* {console.log("currentSelectedMouleObject?.MODULEID, submoduleItem , itemMenu screen", currentSelectedMouleObject?.MODULEID, submoduleItem, itemMenu)} */}
                           </span>
                         </span>
 

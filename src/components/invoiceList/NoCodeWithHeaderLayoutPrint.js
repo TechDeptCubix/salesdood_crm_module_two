@@ -6,10 +6,17 @@ const NoCodeWithHeaderLayoutPrint = (
   pageWidth,
   pageHeight,
   invoiceData,
-  COMPANY_NAME
+  COMPANY_NAME,
+  VAT_PERCENTAGE
 ) => {
   if (!invoiceData || invoiceData.length === 0) return;
+  console.log("Generating No Code With Header PDF with data:", invoiceData);
+  console.log("VAT Percentage:", VAT_PERCENTAGE);
+
   const firstItem = invoiceData[0];
+
+  // Calculate VAT as decimal for calculations
+  const vatDecimal = VAT_PERCENTAGE / 100;
 
   // === Pre-printed paper spacing ===
   const topMargin = 45; // leave space for pre-printed header
@@ -101,7 +108,7 @@ const NoCodeWithHeaderLayoutPrint = (
       "QTY",
       "UNIT PRICE\n(Excl.)",
       "TOTAL\n(Excl.)",
-      "VAT @5%",
+      `VAT @${VAT_PERCENTAGE}%`, // Use dynamic VAT percentage
       "VAT AMOUNT",
       "TOTAL\n(Incl.)",
     ],
@@ -111,7 +118,10 @@ const NoCodeWithHeaderLayoutPrint = (
     const unitPrice = item.unit_price || 0;
     const qty = item.tr_qty || 0;
     const totalExcl = unitPrice * qty;
-    const vatAmount = totalExcl * (item.w || 0.05);
+
+    // Use dynamic VAT percentage from either item.w or the passed parameter
+    const itemVatRate = item.w || vatDecimal;
+    const vatAmount = totalExcl * itemVatRate;
     const totalIncl = totalExcl + vatAmount;
 
     return [
@@ -120,7 +130,7 @@ const NoCodeWithHeaderLayoutPrint = (
       qty.toFixed(2),
       unitPrice.toFixed(2),
       totalExcl.toFixed(2),
-      "5%",
+      `${VAT_PERCENTAGE}%`, // Use dynamic VAT percentage
       vatAmount.toFixed(2),
       totalIncl.toFixed(2),
     ];
@@ -198,14 +208,17 @@ const NoCodeWithHeaderLayoutPrint = (
     yPosition = currentY + 10;
   }
 
+  // Calculate totals using dynamic VAT
   const subtotal = invoiceData.reduce(
-    (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
+    (sum, item) => sum + (item.unit_price || 0) * (item.tr_qty || 0),
     0
   );
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * (firstItem.w || 0.05);
-  const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
+
+  // Use dynamic VAT percentage for calculation
+  const vatAmount = taxableAmount * vatDecimal;
+  const grandTotal = taxableAmount + vatAmount;
 
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
@@ -236,7 +249,7 @@ const NoCodeWithHeaderLayoutPrint = (
   doc.text(taxableAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 5;
-  doc.text("VAT AMOUNT (5%)", totalsX, totalsY);
+  doc.text(`VAT AMOUNT (${VAT_PERCENTAGE}%)`, totalsX, totalsY); // Use dynamic VAT percentage
   doc.text(vatAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 8;
