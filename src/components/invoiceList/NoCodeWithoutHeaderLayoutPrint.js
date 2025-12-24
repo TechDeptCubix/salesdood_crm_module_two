@@ -6,12 +6,20 @@ const NoCodeWithoutHeaderLayoutPrint = (
   pageWidth,
   pageHeight,
   invoiceData,
-  COMPANY_NAME
+  COMPANY_NAME,
+  VAT_PERCENTAGE,
+  qrCodeImage = null
 ) => {
   if (!invoiceData || invoiceData.length === 0) return;
   console.log("Generating No Code PDF with data:", invoiceData);
+  console.log("VAT Percentage:", VAT_PERCENTAGE);
+  console.log("QR Code Image:", qrCodeImage ? "Available" : "Not available");
+
   const firstItem = invoiceData[0];
   let yPosition = 20;
+
+  // Calculate VAT as decimal for calculations
+  const vatDecimal = VAT_PERCENTAGE / 100;
 
   // ==== Header ====
   doc.setFontSize(20);
@@ -98,7 +106,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
       "QTY",
       "UNIT PRICE\n(Excl.)",
       "TOTAL\n(Excl.)",
-      "VAT @5%",
+      `VAT @${VAT_PERCENTAGE}%`,
       "VAT AMOUNT",
       "TOTAL\n(Incl.)",
     ],
@@ -108,7 +116,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
     const unitPrice = item.unit_price || 0;
     const qty = item.tr_qty || 0;
     const totalExcl = unitPrice * qty;
-    const vatAmount = totalExcl * (item.w || 0.05);
+
+    const itemVatRate = item.w || vatDecimal;
+    const vatAmount = totalExcl * itemVatRate;
     const totalIncl = totalExcl + vatAmount;
 
     return [
@@ -117,7 +127,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
       qty.toFixed(2),
       unitPrice.toFixed(2),
       totalExcl.toFixed(2),
-      "5%",
+      `${VAT_PERCENTAGE}%`,
       vatAmount.toFixed(2),
       totalIncl.toFixed(2),
     ];
@@ -176,29 +186,23 @@ const NoCodeWithoutHeaderLayoutPrint = (
     yPosition = currentY + 10;
   }
 
+  // Calculate totals using dynamic VAT
   const subtotal = invoiceData.reduce(
-    (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
+    (sum, item) => sum + (item.unit_price || 0) * (item.tr_qty || 0),
     0
   );
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * (firstItem.w || 0.05);
-  const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
+  const vatAmount = taxableAmount * vatDecimal;
+  const grandTotal = taxableAmount + vatAmount;
 
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
-  // === Amount in Words (left side) ===
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
-  const wrappedText = doc.splitTextToSize(amountInWords, pageWidth - 100);
-  const amountY = yPosition;
-  doc.text(wrappedText, 15, amountY, { lineHeightFactor: 1.5 });
 
-  const amountBlockHeight = wrappedText.length * (doc.getFontSize() * 1.5);
-
-  // === Totals (right side) ===
+  // Totals (right side) - Display first
   const totalsX = pageWidth - 70;
-  const valuexX = totalsX + 55; // increase spacing between label and value
-  let totalsY = amountY;
+  const valuexX = totalsX + 55;
+  let totalsY = yPosition;
 
   doc.setFont(undefined, "normal");
   doc.text("TOTAL Excl. VAT", totalsX, totalsY);
@@ -213,7 +217,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
   doc.text(taxableAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 5;
-  doc.text("VAT AMOUNT (5%)", totalsX, totalsY);
+  doc.text(`VAT AMOUNT (${VAT_PERCENTAGE}%)`, totalsX, totalsY);
   doc.text(vatAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 8;
@@ -221,18 +225,55 @@ const NoCodeWithoutHeaderLayoutPrint = (
   doc.text("TOTAL Incl. VAT", totalsX, totalsY);
   doc.text(grandTotal.toFixed(2), valuexX, totalsY, { align: "right" });
 
-  yPosition = Math.max(amountY + amountBlockHeight + 10, totalsY + 10);
+  // ==== Add QR Code on LEFT side below totals section ====
+  const qrSize = 35; // Size of QR code in mm
+  const qrX = 15; // Left aligned position
+  let qrY = yPosition; // Start at same level as totals
+
+  if (qrCodeImage) {
+    try {
+      doc.addImage(qrCodeImage, "PNG", qrX, qrY, qrSize, qrSize);
+
+      // Add "Scan QR" text below QR code
+      doc.setFontSize(7);
+      doc.setFont(undefined, "normal");
+      doc.text("Scan for Details", qrX + qrSize / 2, qrY + qrSize + 3, {
+        align: "center",
+      });
+    } catch (err) {
+      console.error("Error adding QR code to PDF:", err);
+    }
+  }
+
+  // === Amount in Words - positioned BELOW QR code ===
+  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const qrBottomY = qrCodeImage ? qrY + qrSize + 8 : yPosition; // Below QR code or at start
+  const maxAmountWidth = pageWidth - 30; // Full width minus margins
+  const wrappedText = doc.splitTextToSize(amountInWords, maxAmountWidth);
+
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.text(wrappedText, 15, qrBottomY, { lineHeightFactor: 1.5 });
+
+  const amountBlockHeight = wrappedText.length * (doc.getFontSize() * 1.5);
+
+  // Calculate next position considering QR code, amount in words, and totals
+  const amountBottomY = qrBottomY + amountBlockHeight + 5;
+  const totalsBottomY = totalsY + 10;
+
+  yPosition = Math.max(amountBottomY, totalsBottomY);
 
   doc.setFont(undefined, "bold");
   doc.text("REMARKS:", 15, yPosition);
   yPosition += 10;
 
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
   doc.text("RECEIVED BY", 15, yPosition);
   doc.text(firstItem.sale_man || "SUN0020", pageWidth / 2, yPosition, {
     align: "center",
   });
 
-  doc.setFont(undefined, "bold");
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, yPosition, {
     align: "right",
   });
@@ -247,4 +288,5 @@ const NoCodeWithoutHeaderLayoutPrint = (
     });
   }
 };
+
 export default NoCodeWithoutHeaderLayoutPrint;

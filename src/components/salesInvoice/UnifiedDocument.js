@@ -1163,7 +1163,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           m: "0",
           d: "0",
           e: roundOff?.toString() || "0",
-          w: "0.05",
+          w: totals?.vatAmount || 0,
           wa: autoVatIsOn ? "0" : "1",
           pgroup: "",
           upd: "",

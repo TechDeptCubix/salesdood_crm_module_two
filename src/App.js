@@ -115,6 +115,7 @@ import StockLedgerMovement from "./components/StockLedgerMovementDirectory/Stock
 import DeliveryOrderReports from "./components/DeliveryOrderReportsDirectory/DeliveryOrderReports.js";
 import VATReport from "./reports/vat_report/VATReport.js";
 import StockReport from "./reports/stock_report/StockReport.js";
+import Production from "./components/productionDashboard/Production.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -248,6 +249,7 @@ function AppContent() {
                     path="/production_dashboard"
                     element={<ProductionDashboard />}
                   />
+                  <Route path="/production" element={<Production />} />
                   <Route path="/sample_issue" element={<SampleIssue />} />
                   <Route
                     path="/trial_balance_report"

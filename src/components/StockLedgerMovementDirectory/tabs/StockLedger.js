@@ -539,7 +539,6 @@ const StockLedger = ({ issueStoreAccounts }) => {
         </div>
       </div>
 
-   
       {loading && (
         <div className="flex justify-center items-center h-40">
           <div className="h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
@@ -674,11 +673,11 @@ const StockLedger = ({ issueStoreAccounts }) => {
               )}
             </tbody>
           </table>
-           {!loading && stockLedgerList.length === 0 && (
-              <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">
-                No stock ledger data found
-              </div>
-            )}
+          {!loading && stockLedgerList.length === 0 && (
+            <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">
+              No stock ledger data found
+            </div>
+          )}
         </div>
       </div>
       {/* {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}

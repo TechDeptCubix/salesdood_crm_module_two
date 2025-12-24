@@ -81,6 +81,7 @@ const InvoiceList = () => {
             REPORT_FOOTER_IMAGE={config.REPORT_FOOTER_IMAGE}
             REPORT_HEADER_IMAGE={config.REPORT_HEADER_IMAGE}
             COMPANY_NAME={config.COMPANY_NAME}
+            VAT_PERCENTAGE={config.VATPERCENTAGE}
           />
         </div>
 

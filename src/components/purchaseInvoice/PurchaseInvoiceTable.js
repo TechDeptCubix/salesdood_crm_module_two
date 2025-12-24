@@ -19,6 +19,7 @@ const PurchaseTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  hideAddButton = true,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -58,12 +59,13 @@ const PurchaseTable = ({
       documentData={purchaseData}
       config={purchaseConfig}
       initialRowUnitOptions={initialRowUnitOptions}
-      showOtherCostButton={true}
+      showOtherCostButton={false}
       onShowOtherCost={() => setIsOtherCostEnabled?.((v) => !v)}
       isOtherCostVisible={!!isOtherCostEnabled}
       otherCosts={otherCosts}
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
+      hideAddButton={hideAddButton}
     />
   );
 };

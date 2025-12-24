@@ -6,10 +6,19 @@ const NoCodeWithHeaderLayoutPrint = (
   pageWidth,
   pageHeight,
   invoiceData,
-  COMPANY_NAME
+  COMPANY_NAME,
+  VAT_PERCENTAGE,
+  qrCodeImage = null
 ) => {
   if (!invoiceData || invoiceData.length === 0) return;
+  console.log("Generating No Code With Header PDF with data:", invoiceData);
+  console.log("VAT Percentage:", VAT_PERCENTAGE);
+  console.log("QR Code Image:", qrCodeImage ? "Available" : "Not available");
+
   const firstItem = invoiceData[0];
+
+  // Calculate VAT as decimal for calculations
+  const vatDecimal = VAT_PERCENTAGE / 100;
 
   // === Pre-printed paper spacing ===
   const topMargin = 45; // leave space for pre-printed header
@@ -101,7 +110,7 @@ const NoCodeWithHeaderLayoutPrint = (
       "QTY",
       "UNIT PRICE\n(Excl.)",
       "TOTAL\n(Excl.)",
-      "VAT @5%",
+      `VAT @${VAT_PERCENTAGE}%`,
       "VAT AMOUNT",
       "TOTAL\n(Incl.)",
     ],
@@ -111,7 +120,9 @@ const NoCodeWithHeaderLayoutPrint = (
     const unitPrice = item.unit_price || 0;
     const qty = item.tr_qty || 0;
     const totalExcl = unitPrice * qty;
-    const vatAmount = totalExcl * (item.w || 0.05);
+
+    const itemVatRate = item.w || vatDecimal;
+    const vatAmount = totalExcl * itemVatRate;
     const totalIncl = totalExcl + vatAmount;
 
     return [
@@ -120,7 +131,7 @@ const NoCodeWithHeaderLayoutPrint = (
       qty.toFixed(2),
       unitPrice.toFixed(2),
       totalExcl.toFixed(2),
-      "5%",
+      `${VAT_PERCENTAGE}%`,
       vatAmount.toFixed(2),
       totalIncl.toFixed(2),
     ];
@@ -128,7 +139,7 @@ const NoCodeWithHeaderLayoutPrint = (
 
   // === Fill empty rows  ===
   const tableStartY = yPosition;
-  const usableHeight = pageHeight - bottomMargin - tableStartY - 90; // remaining height for table
+  const usableHeight = pageHeight - bottomMargin - tableStartY - 90;
   const estimatedRowHeight = 10;
   const currentTableHeight = tableBody.length * estimatedRowHeight;
   const remainingRows = Math.floor(
@@ -164,24 +175,19 @@ const NoCodeWithHeaderLayoutPrint = (
       const { cell, table } = data;
       const { x, y, width, height } = cell;
 
-      // Only draw vertical lines (column separators)
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
-      // Draw left line for each cell (except first header col if repeated)
       if (cell.x === table.body[0]?.cells?.[0]?.x) {
         doc.line(x, y, x, y + height);
       }
 
-      // Always draw right line of each cell
       doc.line(x + width, y, x + width, y + height);
 
-      // === Optional: draw top line only for the header row ===
       if (data.section === "head") {
         doc.line(x, y, x + width, y);
       }
 
-      // === Optional: draw bottom line only for the last row ===
       if (data.section === "body" && data.row.index === table.body.length - 1) {
         doc.line(x, y + height, x + width, y + height);
       }
@@ -198,30 +204,23 @@ const NoCodeWithHeaderLayoutPrint = (
     yPosition = currentY + 10;
   }
 
+  // Calculate totals using dynamic VAT
   const subtotal = invoiceData.reduce(
-    (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
+    (sum, item) => sum + (item.unit_price || 0) * (item.tr_qty || 0),
     0
   );
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * (firstItem.w || 0.05);
-  const grandTotal = firstItem.inv_fctota || firstItem.inv_total || 0;
+  const vatAmount = taxableAmount * vatDecimal;
+  const grandTotal = taxableAmount + vatAmount;
 
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
 
-  // Amount in words
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
-  const wrappedText = doc.splitTextToSize(amountInWords, pageWidth - 100);
-  const amountY = yPosition;
-  doc.text(wrappedText, 15, amountY, { lineHeightFactor: 1.5 });
-
-  const amountBlockHeight = wrappedText.length * (doc.getFontSize() * 1.5);
-
-  // Totals (right side)
+  // Totals (right side) - Display first
   const totalsX = pageWidth - 70;
   const valuexX = totalsX + 55;
-  let totalsY = amountY;
+  let totalsY = yPosition;
 
   doc.setFont(undefined, "normal");
   doc.text("TOTAL Excl. VAT", totalsX, totalsY);
@@ -236,7 +235,7 @@ const NoCodeWithHeaderLayoutPrint = (
   doc.text(taxableAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 5;
-  doc.text("VAT AMOUNT (5%)", totalsX, totalsY);
+  doc.text(`VAT AMOUNT (${VAT_PERCENTAGE}%)`, totalsX, totalsY);
   doc.text(vatAmount.toFixed(2), valuexX, totalsY, { align: "right" });
 
   totalsY += 8;
@@ -244,12 +243,50 @@ const NoCodeWithHeaderLayoutPrint = (
   doc.text("TOTAL Incl. VAT", totalsX, totalsY);
   doc.text(grandTotal.toFixed(2), valuexX, totalsY, { align: "right" });
 
-  yPosition = Math.max(amountY + amountBlockHeight + 10, totalsY + 10);
+  // ==== Add QR Code on LEFT side below totals section ====
+  const qrSize = 35; // Size of QR code in mm
+  const qrX = 15; // Left aligned position
+  let qrY = yPosition; // Start at same level as totals
+
+  if (qrCodeImage) {
+    try {
+      doc.addImage(qrCodeImage, "PNG", qrX, qrY, qrSize, qrSize);
+
+      // Add "Scan QR" text below QR code
+      doc.setFontSize(7);
+      doc.setFont(undefined, "normal");
+      doc.text("Scan for Details", qrX + qrSize / 2, qrY + qrSize + 3, {
+        align: "center",
+      });
+    } catch (err) {
+      console.error("Error adding QR code to PDF:", err);
+    }
+  }
+
+  // === Amount in Words - positioned BELOW QR code ===
+  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const qrBottomY = qrCodeImage ? qrY + qrSize + 8 : yPosition; // Below QR code or at start
+  const maxAmountWidth = pageWidth - 30; // Full width minus margins
+  const wrappedText = doc.splitTextToSize(amountInWords, maxAmountWidth);
+
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.text(wrappedText, 15, qrBottomY, { lineHeightFactor: 1.5 });
+
+  const amountBlockHeight = wrappedText.length * (doc.getFontSize() * 1.5);
+
+  // Calculate next position considering QR code, amount in words, and totals
+  const amountBottomY = qrBottomY + amountBlockHeight + 5;
+  const totalsBottomY = totalsY + 10;
+
+  yPosition = Math.max(amountBottomY, totalsBottomY);
 
   doc.setFont(undefined, "bold");
   doc.text("REMARKS:", 15, yPosition);
   yPosition += 10;
 
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
   doc.text("RECEIVED BY", 15, yPosition);
   doc.text(firstItem.sale_man || "-", pageWidth / 2, yPosition, {
     align: "center",

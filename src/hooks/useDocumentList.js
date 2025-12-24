@@ -30,6 +30,11 @@ const useDocumentList = (config) => {
   const REPORT_FOOTER_IMAGE = API_PATHS[0]?.REP_FOOTER;
   const COMPANY_NAME = API_PATHS[0]?.COMPNAME;
   const CURRENT_USER = localStorage.getItem("currentUserName");
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "-";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+  const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
 
   // State management
   const [searchTerm, setSearchTerm] = useState("");
@@ -184,6 +189,8 @@ const useDocumentList = (config) => {
       docLabel,
       docNoField,
       CURRENT_USER,
+      VATPERCENTAGE,
+      ZATCASTATUS,
     },
     // Search state
     searchTerm,

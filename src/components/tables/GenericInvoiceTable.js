@@ -34,6 +34,7 @@ const GenericInvoiceTable = ({
   salesmanOptions,
   setFocusedProductCode,
   readOnly = false,
+  hideAddButton = true,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -786,10 +787,30 @@ const GenericInvoiceTable = ({
         (item) => item.id === currentRowId
       );
 
+      // If user pressed Enter on amount/total => handle differently
       if (currentField === "amount" || currentField === "total") {
+        // If Add Row feature is disabled, do NOT auto-create a new row.
+        // Instead move focus to next row's code (if any), or no-op if last row.
+        if (!hideAddButton) {
+          if (currentRowIndex < items.length - 1) {
+            const nextRowId = items[currentRowIndex + 1].id;
+            setFocusedCell({ rowId: nextRowId, field: "code" });
+            setFocusedRowId(nextRowId);
+            setTimeout(() => {
+              const nextInput = document.querySelector(
+                `[data-row-id="${nextRowId}"][data-field="code"] input`
+              );
+              if (nextInput) nextInput.focus();
+            }, 50);
+          }
+          return;
+        }
+
+        // If Add Row feature is enabled, fall back to existing behavior:
         if (!validateCodeField()) {
           return;
         }
+
         const newRowId = Date.now();
         const newItem = newItemTemplate(
           newRowId,
@@ -806,12 +827,13 @@ const GenericInvoiceTable = ({
           const newInput = document.querySelector(
             `[data-row-id="${newRowId}"][data-field="code"] input`
           );
-          if (newInput) {
-            newInput.focus();
-          }
+          if (newInput) newInput.focus();
         }, 100);
+
         return;
       }
+
+      // existing navigation logic for other fields:
       if (currentFieldIndex < visibleFields.length - 1) {
         const nextField = visibleFields[currentFieldIndex + 1];
         setFocusedCell({ rowId: currentRowId, field: nextField });
@@ -829,6 +851,9 @@ const GenericInvoiceTable = ({
           if (!validateCodeField()) {
             return;
           }
+
+          // Creating a new row here should obey hideAddButton too
+          if (!hideAddButton) return;
 
           const newRowId = Date.now();
           const newItem = newItemTemplate(
@@ -872,6 +897,7 @@ const GenericInvoiceTable = ({
       departmentLocation,
       validateCodeField,
       newItemTemplate,
+      hideAddButton,
     ]
   );
 
@@ -1592,7 +1618,7 @@ const GenericInvoiceTable = ({
             }}
           />
         </div>
-        {showSuggestions && activeSuggestionRowId && (
+        {showSuggestions && activeSuggestionRowId && hideAddButton && (
           <InvoiceSuggestionList
             suggestions={suggestions}
             selectCodeSuggestion={selectCodeSuggestion}
@@ -1666,13 +1692,15 @@ const GenericInvoiceTable = ({
               <Settings className="w-4 h-4 mr-2 lg:flex hidden" />
               Columns
             </button>
-            <button
-              onClick={addItem}
-              className="inline-flex items-center px-2 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-            >
-              <Plus className="w-4 h-4 mr-2 lg:flex hidden" />
-              Add Row
-            </button>
+            {hideAddButton && (
+              <button
+                onClick={addItem}
+                className="inline-flex items-center px-2 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+              >
+                <Plus className="w-4 h-4 mr-2 lg:flex hidden" />
+                Add Row
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -1696,29 +1724,31 @@ const GenericInvoiceTable = ({
         moveColumn={moveColumn}
       />
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={"Products List"}
-        size="xxl"
-        header={true}
-      >
-        <div className="product-modal-container">
-          <ProductListing
-            modalSuggestions={modalSuggestions}
-            handleProductSelect={(product) => {
-              if (focusedRowId) {
-                selectCodeSuggestion(focusedRowId, product);
-                setIsModalOpen(false);
-              }
-            }}
-            onSearchQueryChange={handleModalSearchQueryChange}
-            loading={loading}
-            setSearchBy={setSearchBy}
-            searchBy={searchBy}
-          />
-        </div>
-      </Modal>
+      {hideAddButton && (
+        <Modal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title={"Products List"}
+          size="xxl"
+          header={true}
+        >
+          <div className="product-modal-container">
+            <ProductListing
+              modalSuggestions={modalSuggestions}
+              handleProductSelect={(product) => {
+                if (focusedRowId) {
+                  selectCodeSuggestion(focusedRowId, product);
+                  setIsModalOpen(false);
+                }
+              }}
+              onSearchQueryChange={handleModalSearchQueryChange}
+              loading={loading}
+              setSearchBy={setSearchBy}
+              searchBy={searchBy}
+            />
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };
