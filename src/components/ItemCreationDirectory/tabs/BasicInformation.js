@@ -11,6 +11,7 @@ import ic_timeline_circle_indicator from "../../../utils/ic_timeline_icon.svg";
 import { format, set } from "date-fns";
 import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
 import { Tooltip } from "@mui/material";
+import canUserSeeThis from "../../common/CheckCanUserSeeThis";
 
 const BasicInformation = ({
   formData,
@@ -54,7 +55,7 @@ const BasicInformation = ({
       fetchImage();
     }
   }, [formData.code]);
-  
+
   // useEffect(() => {
   //   if (formData.code?.length > 1 ) {
   //     if (fetchImageAllow) {
@@ -118,7 +119,7 @@ const BasicInformation = ({
 
   const fetchTransactionLogsData = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-     let department = localStorage.getItem("currentSelectedDepartment") || "-";
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
     let companyCode = localStorage.getItem("companyCode") || "-";
     let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/PRODUCT/${department}/${formData.code}`;
     try {
@@ -443,7 +444,7 @@ const BasicInformation = ({
                 // onChange={(e) => handleChange("costAvg", e.target.value)}
                 readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                // placeholder="LP Cost"
+              // placeholder="LP Cost"
               />
             </div>
             <div>
@@ -455,7 +456,7 @@ const BasicInformation = ({
                 // onChange={(e) => handleChange("costAvg", e.target.value)}
                 readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                // placeholder="LP Cost"
+              // placeholder="LP Cost"
               />
             </div>
             <div>
@@ -467,7 +468,7 @@ const BasicInformation = ({
                 onChange={(e) => handleChange("lpCost", e.target.value)}
                 // readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                // placeholder="LP Cost"
+              // placeholder="LP Cost"
               />
               {/* <select
                 value={formData.lpCost || ""}
@@ -529,45 +530,49 @@ const BasicInformation = ({
                 <ChevronLeft className="w-4 h-4 text-gray-700" />
               </button>
             )}
+
+
             <Tooltip
               title={formData.code === "" ? "Please enter code" : ""}
               arrow
             >
-              <span>
-                <button
-                  onClick={handleAddImage}
-                  disabled={!formData.code}
-                  className={`px-4 py-2  text-white rounded  transition flex justify-center items-center gap-2   
-                ${
-                  !formData.code
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-green-500 hover:bg-green-700"
-                }`}
-                >
-                  <Plus className="w-3 h-4" />
-                  <span className="text-sm">Add</span>
-                </button>
-              </span>
+              {canUserSeeThis("AE") &&
+                <span>
+                  <button
+                    onClick={handleAddImage}
+                    disabled={!formData.code}
+                    className={`px-4 py-2  text-white rounded  transition flex justify-center items-center gap-2   
+                ${!formData.code
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-green-500 hover:bg-green-700"
+                      }`}
+                  >
+                    <Plus className="w-3 h-4" />
+                    <span className="text-sm">Add</span>
+                  </button>
+                </span>
+              }
             </Tooltip>
             <Tooltip
               title={formData.code === "" ? "Please enter code" : ""}
               arrow
             >
-              <span>
-                <button
-                  // onClick={handleAddRow}
-                  className={`px-4 py-2 text-white rounded  transition flex justify-center items-center gap-2
-                  ${
-                    !formData.code
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-red-500 hover:bg-red-700"
-                  }
+              {canUserSeeThis("AE") &&
+                <span>
+                  <button
+                    // onClick={handleAddRow}
+                    className={`px-4 py-2 text-white rounded  transition flex justify-center items-center gap-2
+                  ${!formData.code
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-red-500 hover:bg-red-700"
+                      }
                   `}
-                >
-                  <Trash2 className="w-3 h-4" />
-                  <span className=" text-sm">Remove</span>
-                </button>
-              </span>
+                  >
+                    <Trash2 className="w-3 h-4" />
+                    <span className=" text-sm">Remove</span>
+                  </button>
+                </span>
+              }
             </Tooltip>
 
             {imageData?.length > 1 && (

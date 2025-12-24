@@ -31,6 +31,8 @@ const ConfigCard = ({
   fetchDocumentDetail,
   onPickItems,
   config,
+  showCurrency = true,
+  showVatAutoCalculation = true
 }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -50,9 +52,8 @@ const ConfigCard = ({
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
-    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${
-      accountData?.account || accountData?.ACCOUNT || "-"
-    }/${DEPARTMENT}/${query}/-`;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account || accountData?.ACCOUNT || "-"
+      }/${DEPARTMENT}/${query}/-`;
     try {
       const response = await request({
         url: url,
@@ -266,71 +267,72 @@ const ConfigCard = ({
             Configuration
           </h3>
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <FormControl size="small" className="flex-1">
-                <InputLabel>Foreign Currency</InputLabel>
-                <Select
-                  value={selectedCurrency?.curno || ""}
-                  onChange={handleChange}
-                  label="Foreign Currency"
-                  renderValue={(value) => {
-                    const selected = currencies?.find((c) => c.curno === value);
-                    return (
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={
-                            flagMap[selected?.curno] ||
-                            "https://flagcdn.com/w20/un.png"
-                          }
-                          alt={selected?.curno}
-                          width={20}
-                          height={15}
-                          className="rounded-sm"
-                        />
-                        <span>
-                          {selected?.curno} - {selected?.cur}
-                        </span>
-                      </div>
-                    );
-                  }}
-                >
-                  {currencies?.map((currency) => (
-                    <MenuItem key={currency.curno} value={currency.curno}>
-                      <div className="flex justify-between items-center w-full">
+            {showCurrency && (
+              <div className="flex items-center gap-3">
+                <FormControl size="small" className="flex-1">
+                  <InputLabel>Foreign Currency</InputLabel>
+                  <Select
+                    value={selectedCurrency?.curno || ""}
+                    onChange={handleChange}
+                    label="Foreign Currency"
+                    renderValue={(value) => {
+                      const selected = currencies?.find((c) => c.curno === value);
+                      return (
                         <div className="flex items-center gap-2">
                           <img
                             src={
-                              flagMap[currency?.curno] ||
+                              flagMap[selected?.curno] ||
                               "https://flagcdn.com/w20/un.png"
                             }
-                            alt={currency.curno}
+                            alt={selected?.curno}
                             width={20}
                             height={15}
                             className="rounded-sm"
                           />
-                          <div>
-                            <div className="font-medium">{currency.curno}</div>
-                            <div className="text-xs text-gray-500">
-                              {currency.cur.trim()}
+                          <span>
+                            {selected?.curno} - {selected?.cur}
+                          </span>
+                        </div>
+                      );
+                    }}
+                  >
+                    {currencies?.map((currency) => (
+                      <MenuItem key={currency.curno} value={currency.curno}>
+                        <div className="flex justify-between items-center w-full">
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={
+                                flagMap[currency?.curno] ||
+                                "https://flagcdn.com/w20/un.png"
+                              }
+                              alt={currency.curno}
+                              width={20}
+                              height={15}
+                              className="rounded-sm"
+                            />
+                            <div>
+                              <div className="font-medium">{currency.curno}</div>
+                              <div className="text-xs text-gray-500">
+                                {currency.cur.trim()}
+                              </div>
                             </div>
                           </div>
+                          <span className="text-sm font-medium text-gray-700">
+                            {currency.rate.toFixed(3)}
+                          </span>
                         </div>
-                        <span className="text-sm font-medium text-gray-700">
-                          {currency.rate.toFixed(3)}
-                        </span>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
 
-              {/* Rate box */}
-              <div className="px-3 py-2 bg-orange-50 border border-orange-300 rounded-md">
-                <span className="text-sm font-bold text-orange-600">
-                  {selectedCurrency?.rate?.toFixed(6)}
-                </span>
-              </div>
-            </div>
+                {/* Rate box */}
+                <div className="px-3 py-2 bg-orange-50 border border-orange-300 rounded-md">
+                  <span className="text-sm font-bold text-orange-600">
+                    {selectedCurrency?.rate?.toFixed(6)}
+                  </span>
+                </div>
+              </div>)}
 
             <hr className="border-gray-200" />
 
@@ -546,33 +548,36 @@ const ConfigCard = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 items-end gap-2">
-                  <div className="col-span-2"></div>
+                {showVatAutoCalculation &&
+                  <div className="grid grid-cols-3 items-end gap-2">
+                    <div className="col-span-2"></div>
 
-                  <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
-                    <span className="block text-xs text-gray-600">
-                      VAT Auto Cal.
-                    </span>
-                    <div className="flex items-center justify-center gap-2 mt-1">
-                      <span
-                        className={`text-sm font-medium ${
-                          autoVatIsOn ? "text-green-600" : "text-gray-500"
-                        }`}
-                      >
-                        {autoVatIsOn ? "ON" : "OFF"}
+                    <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
+                      <span className="block text-xs text-gray-600">
+                        VAT Auto Cal.
                       </span>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={autoVatIsOn}
-                          onChange={(e) => setAutoVatIsOn(e.target.checked)}
-                          className="sr-only peer"
-                        />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                      </label>
+                      <div className="flex items-center justify-center gap-2 mt-1">
+                        <span
+                          className={`text-sm font-medium ${autoVatIsOn ? "text-green-600" : "text-gray-500"
+                            }`}
+                        >
+                          {autoVatIsOn ? "ON" : "OFF"}
+                        </span>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={autoVatIsOn}
+                            onChange={(e) => setAutoVatIsOn(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                      </div>
                     </div>
                   </div>
-                </div>
+                }
+
+
               </>
             )}
           </div>

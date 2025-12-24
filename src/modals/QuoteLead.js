@@ -801,7 +801,7 @@ Warranty Terms
       Cust_Acc: typedAccountFromChild, // this field
       jv_num: "0",
       comments: "Urgent order",
-      sale_man: selectedLead.lead_salesperson,
+      sale_man: selectedLead.lead_salesperson ? selectedLead.lead_salesperson :"",
       inv_no: "0",
       so_status: "",
       // area_code: "AC1001",
@@ -811,7 +811,7 @@ Warranty Terms
           : "Draft"
         : "Draft", // Approval stage of
       so_ref: "REF98765",
-      so_doc: typedProjectNameFromChild, //productsInQuotationState[0].so_doc ? "" : "", // this field
+      so_doc: typedProjectNameFromChild ? typedProjectNameFromChild :"", //productsInQuotationState[0].so_doc ? "" : "", // this field
       fc: "AED",
       so_amount:
         productsInQuotationState
@@ -841,7 +841,7 @@ Warranty Terms
       head1: selectedLead.lead_primarycontact
         ? selectedLead.lead_primarycontact
         : productsInQuotationState[0]?.head1,
-      subject: customerSubject,
+      subject: customerSubject ? customerSubject :"",
       foot1: vatValue ? vatValue + "" : 0 + "",
       payment: paymentState,
       delivery: "",
@@ -883,14 +883,14 @@ Warranty Terms
       description: product.Prod_code
         ? product.Prod_Description
         : product.itemDescription,
-      locn: "Warehouse A",
+      locn: "",
       // unit: "PCS",
       unit: product.Prod_code ? product.Prod_Unit : product.itemUnit,
 
       qty: Number(product.Prod_code ? product.Prod_Qty : product.itemQuantity),
       unit_price: product.Prod_code ? product.Prod_Price : product.itemPrice,
       "disc%": 0,
-      BlkPrice: 950.5,
+      BlkPrice: 0,
       Amount:
         productsInQuotationState
           ?.filter((item) => {
@@ -910,7 +910,7 @@ Warranty Terms
         discountValue +
         vatValue +
         "", // now pass so_amount here also as manoj sir said because in backend this field not considered
-      x: "Extra Info",
+      x: "",
       cntrl: product.soUid1 ? product.soUid1 : "",
       fraction: 1,
       "vat%": vatValue ? 5 : 0,
@@ -935,7 +935,7 @@ Warranty Terms
         vatValue +
         "", // now pass so_amount here also as manoj sir said because in backend this field not considered
       oem: "For Approval", // pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
-      UPrice_VIncl: 105.263 + "", //
+      UPrice_VIncl: 0 + "", //
       item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here
     }));
 
@@ -967,25 +967,25 @@ Warranty Terms
       return
     }
 
-    if (selectedCustomerObject.sale_man == undefined) {
-      alert("Salesman details missing")
-      return
-    }
+    // if (selectedCustomerObject.sale_man == undefined) {
+    //   alert("Salesman details missing")
+    //   return
+    // }
 
-    if (typedProjectNameFromChild == undefined) {
-      alert("Project details missing")
-      return
-    }
+    // if (typedProjectNameFromChild == undefined) {
+    //   alert("Project details missing")
+    //   return
+    // }
 
     if (typedCustomerNameFromChild == undefined) {
       alert("Customer name details missing")
       return
     }
 
-    if (customerSubject == null) {
-      alert("Customer subject details missing")
-      return
-    }
+    // if (customerSubject == null) {
+    //   alert("Customer subject details missing")
+    //   return
+    // }
 
 
 
@@ -1047,7 +1047,7 @@ Warranty Terms
       Cust_Acc: typedAccountFromChild, // problem undefined can come
       jv_num: "0", //no problem
       comments: "", //no problem
-      sale_man: selectedCustomerObject.sale_man, // problem undefined can come
+      sale_man: selectedCustomerObject.sale_man ? selectedCustomerObject.sale_man :"", // problem undefined can come
       inv_no: "0", // no problem
       so_status: "", // no problem
       // area_code: "AC1001",
@@ -1057,7 +1057,7 @@ Warranty Terms
           : "Draft"
         : "Draft", // Approval stage of // no problem 
       so_ref: "", // no problem
-      so_doc: typedProjectNameFromChild, // problem undefined come , productsInQuotationState[0].so_doc ? "" : "", // this field 
+      so_doc: typedProjectNameFromChild ? typedProjectNameFromChild : "", // problem undefined come , productsInQuotationState[0].so_doc ? "" : "", // this field 
       fc: "AED", // no problem
       so_amount:
         productsInQuotationState
@@ -1085,7 +1085,7 @@ Warranty Terms
       so_fdisc: 0.0, // no problem
       accdesc: typedCustomerNameFromChild, // undefined can come this field
       head1: "", // no problem
-      subject: customerSubject, // null can come problem
+      subject: customerSubject ? customerSubject : "", // null can come problem
       foot1: vatValue ? vatValue + "" : 0 + "", // no problem
       payment: paymentState, // no prblem
       delivery: "",// no prblem
@@ -1804,16 +1804,16 @@ Warranty Terms
   };
 
   const clearLocalStorge = () => {
-    setProductsInQuotation(null);
-    setPaymentState("")
+    // setProductsInQuotation(null);
+    // setPaymentState("")
 
-    setSelectedCustomerObject("")
-    setTypedProjectNameFromChild("")
+    // setSelectedCustomerObject("")
+    // setTypedProjectNameFromChild("")
 
-    setTypedAccountFromChild("")
-    setTypedCustomerNameFromChild("")
-    setVatValue("")
-    setDiscountValue(0)
+    // setTypedAccountFromChild("")
+    // setTypedCustomerNameFromChild("")
+    // setVatValue("")
+    // setDiscountValue(0)
 
     // 2. Clear all relevant localStorage keys
     localStorage.removeItem("quotation_products");
@@ -1826,7 +1826,9 @@ Warranty Terms
 
 
 
-    navigate(window.location.pathname, { replace: true, state: {} });
+   // navigate(window.location.pathname, { replace: true, state: {} });
+
+    window.location.reload();
   }
 
   return (

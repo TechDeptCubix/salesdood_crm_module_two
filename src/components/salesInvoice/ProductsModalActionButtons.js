@@ -4,26 +4,113 @@ import { useState } from "react";
 const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  // const buttons = [
+  //   {
+  //     id: "f1",
+  //     component: "DeliveryOrder",
+  //     label: "All D.O",
+  //     fullLabel: "All Delivery Orders",
+  //     button: "F1",
+  //   },
+  //   {
+  //     id: "f2",
+  //     component: "PendingOrder",
+  //     label: "Pending Order",
+  //     fullLabel: "Pending Orders",
+  //     button: "F2",
+  //   },
+  //   {
+  //     id: "f3",
+  //     component: "Quotations",
+  //     label: "Quotations",
+  //     fullLabel: "Quotations",
+  //     button: "F3",
+  //   },
+  //   {
+  //     id: "f4",
+  //     component: "OrderRequest",
+  //     label: "Order request",
+  //     fullLabel: "Order Request",
+  //     button: "F4",
+  //   },
+  //   {
+  //     id: "f5",
+  //     component: "SalesOrder",
+  //     label: "Pending S.O",
+  //     fullLabel: "Sales Orders",
+  //     button: "F5",
+  //   },
+  //   {
+  //     id: "f6",
+  //     component: "Sales",
+  //     label: "Sales",
+  //     fullLabel: "Sales",
+  //     button: "F6",
+  //   },
+  //   {
+  //     id: "f7",
+  //     component: "SalesmanRequest",
+  //     label: "Salesman Request",
+  //     fullLabel: "Salesman Request",
+  //     button: "F7",
+  //   },
+  //   {
+  //     id: "f8",
+  //     component: "Purchase",
+  //     label: "Purchase",
+  //     fullLabel: "Purchase",
+  //     button: "F8",
+  //   },
+  //   {
+  //     id: "f9",
+  //     component: "AllTransactions",
+  //     label: "All Transaction",
+  //     fullLabel: "All Transaction",
+  //     button: "F9",
+  //   },
+  //   {
+  //     id: "f10",
+  //     component: "Claim",
+  //     label: "Claim",
+  //     fullLabel: "Claim",
+  //     button: "F10",
+  //   },
+  //   {
+  //     id: "f11",
+  //     component: "QuotationTrack",
+  //     label: "Quotations Track",
+  //     fullLabel: "Quotation Track",
+  //     button: "F11",
+  //   },
+  //   {
+  //     id: "f12",
+  //     component: "Transit",
+  //     label: "Transit",
+  //     fullLabel: "Transit",
+  //     button: "F12",
+  //   },
+  // ];
+
   const buttons = [
     {
       id: "f1",
-      component: "DeliveryOrder",
-      label: "All D.O",
-      fullLabel: "All Delivery Orders",
+      component: "SalesOrder",
+      label: "Sales Order Pending",
+      fullLabel: "Sales Order Pending",
       button: "F1",
     },
     {
       id: "f2",
-      component: "PendingOrder",
-      label: "Pending Order",
-      fullLabel: "Pending Orders",
+      component: "DeliveryOrder",
+      label: "Delivery Order Pending",
+      fullLabel: "Delivery Order Pending",
       button: "F2",
     },
     {
       id: "f3",
-      component: "Quotations",
-      label: "Quotations",
-      fullLabel: "Quotations",
+      component: "Itemdetails",
+      label: "Item details with modification (upon rights)",
+      fullLabel: "Item details with modification (upon rights)",
       button: "F3",
     },
     {
@@ -33,63 +120,51 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
       fullLabel: "Order Request",
       button: "F4",
     },
-    {
-      id: "f5",
-      component: "SalesOrder",
-      label: "Pending S.O",
-      fullLabel: "Sales Orders",
-      button: "F5",
-    },
-    {
-      id: "f6",
-      component: "Sales",
-      label: "Sales",
-      fullLabel: "Sales",
-      button: "F6",
-    },
+
     {
       id: "f7",
-      component: "SalesmanRequest",
-      label: "Salesman Request",
-      fullLabel: "Salesman Request",
+      component: "Sales",
+      label: "Sales History",
+      fullLabel: "Sales History",
       button: "F7",
     },
     {
       id: "f8",
       component: "Purchase",
-      label: "Purchase",
-      fullLabel: "Purchase",
+      label: "Purchase History",
+      fullLabel: "Purchase History",
       button: "F8",
     },
     {
       id: "f9",
       component: "AllTransactions",
-      label: "All Transaction",
-      fullLabel: "All Transaction",
+      label: "Complete Transaction History",
+      fullLabel: "Complete Transaction History",
       button: "F9",
     },
     {
       id: "f10",
-      component: "Claim",
-      label: "Claim",
-      fullLabel: "Claim",
+      component: "PendingOrder",
+      label: "Pending Purchase Order",
+      fullLabel: "Pending Purchase Order",
       button: "F10",
     },
     {
       id: "f11",
-      component: "QuotationTrack",
-      label: "Quotations Track",
-      fullLabel: "Quotation Track",
+      component: "QuotationHistory",
+      label: "Quotation History",
+      fullLabel: "Quotation History",
       button: "F11",
     },
     {
       id: "f12",
-      component: "Transit",
-      label: "Transit",
-      fullLabel: "Transit",
+      component: "OrderRequestHistory",
+      label: "Order Request History",
+      fullLabel: "Order Request History",
       button: "F12",
     },
   ];
+
 
   const handleButtonClick = (button) => {
     if (!selectedProduct) {
@@ -105,17 +180,15 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         disabled={!selectedProduct}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-          selectedProduct
-            ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
-            : "bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed"
-        }`}
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedProduct
+          ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
+          : "bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed"
+          }`}
       >
         Actions
         <ChevronDown
-          className={`w-4 h-4 transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""
+            }`}
         />
       </button>
 

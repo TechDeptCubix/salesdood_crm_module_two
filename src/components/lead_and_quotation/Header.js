@@ -72,8 +72,14 @@ const Header = () => {
   useEffect(() => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
     const currentUserName = CURRENT_USER_NAME;
-    const currentDepartment = localStorage.getItem("currentSelectedDepartment");
-    console.log("currentUser in Header", currentUser);
+    let currentDepartment = localStorage.getItem("currentSelectedDepartment");
+    
+    if(currentDepartment?.trim() == ""){
+      currentDepartment = currentUser[0].DEPTNO
+    }
+    localStorage.setItem("currentSelectedDepartment", currentDepartment);
+
+    console.log("currentUser in Header currentDepartment", currentUser, currentDepartment);
 
     if (currentUser) {
       setUserDepartment(currentUser);

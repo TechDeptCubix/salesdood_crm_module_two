@@ -33,7 +33,7 @@ import {
   FaTruckLoading,
   FaBarcode,
 } from "react-icons/fa";
-
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 const ItemCreation = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
@@ -421,7 +421,6 @@ const ItemCreation = () => {
   //     setSnackbarOpen(true);
   //   }
   // };
-
   const itemFromRequest = location?.state?.requestData;
   console.log("Item from request:", itemFromRequest);
 
@@ -442,12 +441,10 @@ const ItemCreation = () => {
 
       // 2️⃣ NOW SAVE CHILDREN IN ORDER — EACH ONE VERIFIED
       const moreUnitsPayload = buildMultiUnitsPayload();
-
-      // ITEM REQUEST
+ // ITEM REQUEST
       if (itemFromRequest) {
         await saveItemRequest();
       }
-
       // MULTI UNITS
       if (moreUnitsPayload.length > 0) {
         try {
@@ -493,7 +490,6 @@ const ItemCreation = () => {
       showSuccess(
         isEdit ? "Item updated successfully!" : "Item saved successfully!"
       );
-
       if (itemFromRequest) {
         // navigate
       }
@@ -1221,41 +1217,37 @@ const ItemCreation = () => {
       </div>
 
       {/* Buttons */}
-      <div className="flex justify-center space-x-3 pt-4">
-        <Tooltip title={formData.code === "" ? "Please enter code" : ""} arrow>
-          <span>
-            <button
-              className={`px-4 py-2 rounded text-white 
-    ${
-      !formData.code
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }`}
-              onClick={save}
-              disabled={!formData.code}
-            >
-              {isEdit ? "Update Item" : "Save Item"}
-            </button>
-          </span>
-        </Tooltip>
+      {canUserSeeThis("AE") &&
+        <div className="flex justify-center space-x-3 pt-4">
+          <Tooltip title={formData.code === "" ? "Please enter code" : ""} arrow>
+            <span>
+              <button
+                className={`px-4 py-2 rounded text-white 
+    ${!formData.code
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700"
+                  }`}
+                onClick={save}
+                disabled={!formData.code}
+              >
+                {isEdit ? "Update Item" : "Save Item"}
+              </button>
+            </span>
+          </Tooltip>
 
-        {/* <button
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={saveItemRequest}
-        >
-          save item request
-        </button> */}
+          <button
+            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+            onClick={() => {
+              setFormData(initialFormData);
+              setIsEdit(false);
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      }
 
-        <button
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          onClick={() => {
-            setFormData(initialFormData);
-            setIsEdit(false);
-          }}
-        >
-          Clear
-        </button>
-      </div>
+
       {showCodeModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-80">

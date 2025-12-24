@@ -5,6 +5,7 @@ import {
   generateColumnsFromData,
   generateRowsWithIds,
 } from "../../utils/constants";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [isToggleOn, setIsToggleOn] = useState(false);

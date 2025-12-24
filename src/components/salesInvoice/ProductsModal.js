@@ -22,6 +22,8 @@ import { generateColumnsFromData } from "../../utils/constants";
 import ProductsActionsDropdown from "./ProductsModalActionButtons";
 import useColumnManager from "../../hooks/useColumnManager";
 import useApi from "../../hooks/useApi";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const ProductListing = ({
   handleProductSelect,
@@ -128,6 +130,8 @@ const ProductListing = ({
     Purchase: "Purchase",
     QuotationTrack: "Quot_Track",
     Transit: "Transit",
+    ItemDetails: "ItemDetails"
+
   };
 
   useEffect(() => {
@@ -171,86 +175,172 @@ const ProductListing = ({
       // Handle function keys
       if (event.key.startsWith("F") && selectedProduct) {
         event.preventDefault();
+        console.log("event.key.startsWith && selectedProduct", event.key)
+
+        if (event.key == "F3") {
+
+          if(canUserSeeThis("JM")){
+            handleNavigateEdit(selectedProduct)
+            return
+          }else{
+            console.log("no access")
+          }
+         
+        }
+
+        // const functionKeys = {
+        //   F1: {
+        //     component: "DeliveryOrder",
+        //     label: "All D.O",
+        //     fullLabel: "All Delivery Orders",
+        //     button: "F1",
+        //   },
+        //   F2: {
+        //     component: "PendingOrder",
+        //     label: "Pending Order",
+        //     fullLabel: "Pending Orders",
+        //     button: "F2",
+        //   },
+        //   F3: {
+        //     component: "Quotations",
+        //     label: "Quotations",
+        //     fullLabel: "Quotations",
+        //     button: "F3",
+        //   },
+        //   F4: {
+        //     component: "OrderRequest",
+        //     label: " Order request",
+        //     fullLabel: " Order Request",
+        //     button: "F4",
+        //   },
+        //   F5: {
+        //     component: "SalesOrder",
+        //     label: "Pending S.O",
+        //     fullLabel: " Sales Orders",
+        //     button: "F5",
+        //   },
+        //   F6: {
+        //     component: "Sales",
+        //     label: "Sales ",
+        //     fullLabel: "Sales ",
+        //     button: "F6",
+        //   },
+        //   F7: {
+        //     component: "SalesmanRequest",
+        //     label: "Salesman Request",
+        //     fullLabel: "Salesman Request",
+        //     button: "F7",
+        //   },
+        //   F8: {
+        //     component: "Purchase",
+        //     label: "Purchase",
+        //     fullLabel: "Purchase ",
+        //     button: "F8",
+        //   },
+        //   F9: {
+        //     component: "AllTransactions",
+        //     label: "All Transaction",
+        //     fullLabel: "All Transaction",
+        //     button: "F9",
+        //   },
+        //   F10: {
+        //     component: "Claim",
+        //     label: "Claim",
+        //     fullLabel: "Claim",
+        //     button: "F10",
+        //   },
+        //   F11: {
+        //     component: "QuotationTrack",
+        //     label: "Quotations Track",
+        //     fullLabel: "Quotation Track",
+        //     button: "F11",
+        //   },
+        //   F12: {
+        //     component: "Transit",
+        //     label: "Transit",
+        //     fullLabel: "Transit",
+        //     button: "F12",
+        //   },
+        // };
+
         const functionKeys = {
           F1: {
-            component: "DeliveryOrder",
-            label: "All D.O",
-            fullLabel: "All Delivery Orders",
+            component: "SalesOrder",
+            label: "Sales Order Pending",
+            fullLabel: "Sales Order Pending",
             button: "F1",
           },
           F2: {
-            component: "PendingOrder",
-            label: "Pending Order",
-            fullLabel: "Pending Orders",
+            component: "DeliveryOrder",
+            label: "Delivery Order Pending",
+            fullLabel: "Delivery Order Pending",
             button: "F2",
           },
           F3: {
-            component: "Quotations",
-            label: "Quotations",
-            fullLabel: "Quotations",
+            component: "Itemdetails",
+            label: "Item details with modification (upon rights)",
+            fullLabel: "Item details with modification (upon rights)",
             button: "F3",
           },
           F4: {
             component: "OrderRequest",
-            label: " Order request",
-            fullLabel: " Order Request",
+            label: "Order request",
+            fullLabel: "Order Request",
             button: "F4",
           },
-          F5: {
-            component: "SalesOrder",
-            label: "Pending S.O",
-            fullLabel: " Sales Orders",
-            button: "F5",
-          },
-          F6: {
-            component: "Sales",
-            label: "Sales ",
-            fullLabel: "Sales ",
-            button: "F6",
-          },
           F7: {
-            component: "SalesmanRequest",
-            label: "Salesman Request",
-            fullLabel: "Salesman Request",
+            component: "Sales",
+            label: "Sales History",
+            fullLabel: "Sales History",
             button: "F7",
           },
           F8: {
             component: "Purchase",
-            label: "Purchase",
-            fullLabel: "Purchase ",
+            label: "Purchase History",
+            fullLabel: "Purchase History",
             button: "F8",
           },
           F9: {
             component: "AllTransactions",
-            label: "All Transaction",
-            fullLabel: "All Transaction",
+            label: "Complete Transaction History",
+            fullLabel: "Complete Transaction History",
             button: "F9",
           },
           F10: {
-            component: "Claim",
-            label: "Claim",
-            fullLabel: "Claim",
+            component: "PendingOrder",
+            label: "Pending Purchase Order",
+            fullLabel: "Pending Purchase Order",
             button: "F10",
           },
           F11: {
-            component: "QuotationTrack",
-            label: "Quotations Track",
-            fullLabel: "Quotation Track",
+            component: "QuotationHistory",
+            label: "Quotation History",
+            fullLabel: "Quotation History",
             button: "F11",
           },
           F12: {
-            component: "Transit",
-            label: "Transit",
-            fullLabel: "Transit",
+            component: "OrderRequestHistory",
+            label: "Order Request History",
+            fullLabel: "Order Request History",
             button: "F12",
           },
         };
 
-        const buttonConfig = functionKeys[event.key];
-        if (buttonConfig) {
-          setActiveComponent(buttonConfig);
-          setSidebarOpen(true);
+        // F10 AND F12 HIDE IF NO JO IE F6 SALES HISTORY // F11 NOT SHOWN BY ATHUL BUT I JUST PUT JO
+        let accessKeyAndFunctionKeyMap = { "F1": "JT", "F2": "JS", "F3": "JU", "F4": "JS", "F5": "JT", "F6": "JO", "F7": "NV", "F8": "JN", "F9": "JV", "F10": "JO", "F11": "JO", "F12": "JO" }
+        let result = canUserSeeThis(accessKeyAndFunctionKeyMap[event.key])
+
+        if (result) {
+          const buttonConfig = functionKeys[event.key];
+          if (buttonConfig) {
+            setActiveComponent(buttonConfig);
+            setSidebarOpen(true);
+          }
+        } else {
+          console.log("else of result",)
+
         }
+
       }
 
       // Handle Enter key
@@ -308,6 +398,7 @@ const ProductListing = ({
     if (!activeComponent) return null;
 
     const mode = modeMap[activeComponent.component];
+
     const componentProps = { selectedProduct, mode };
 
     switch (activeComponent.component) {
@@ -340,7 +431,12 @@ const ProductListing = ({
   const handleNavigateEdit = (selectedProduct) => {
     console.log("selectedProduct:", selectedProduct);
     if (selectedProduct?.Code) {
-      navigate("/itemCreation", { state: selectedProduct?.Code });
+      if (canUserSeeThis("JM")) {
+        navigate("/itemCreation", { state: selectedProduct?.Code });
+      } else {
+        console.log("no access to view");
+      }
+
     }
   };
 
@@ -391,19 +487,25 @@ const ProductListing = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  disabled={!selectedProduct?.Code}
-                  onClick={() => handleNavigateEdit(selectedProduct)}
-                  className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${
-      selectedProduct?.Code
-        ? "bg-blue-600 hover:bg-blue-700 text-white"
-        : "bg-gray-300 cursor-not-allowed text-gray-500"
-    }`}
-                >
-                  <PencilLine className="w-4 h-4" />
-                  <span>Edit</span>
-                </button>
+
+                {
+                  (canUserSeeThis("AE") || canUserSeeThis("JM")) &&
+
+                  <button
+                    disabled={!selectedProduct?.Code}
+                    onClick={() => handleNavigateEdit(selectedProduct)}
+                    className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
+    ${selectedProduct?.Code
+                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        : "bg-gray-300 cursor-not-allowed text-gray-500"
+                      }`}
+                  >
+                    <PencilLine className="w-4 h-4" />
+                    <span>{canUserSeeThis("AE") ? "Edit" : "View"} </span>
+                  </button>
+                }
+
+
                 <ProductsActionsDropdown
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}
@@ -494,12 +596,14 @@ const ProductListing = ({
           BASE_URL={BASE_URL}
         />
 
-        <ProductInfoSidebar
-          selectedProduct={selectedProduct}
-          isVisible={stockSideBarOpen}
-          onClose={() => setStockSidebarOpen(false)}
-          BASE_URL={BASE_URL}
-        />
+        {checkIfUserHasAccess("FT") &&
+          <ProductInfoSidebar
+            selectedProduct={selectedProduct}
+            isVisible={stockSideBarOpen}
+            onClose={() => setStockSidebarOpen(false)}
+            BASE_URL={BASE_URL}
+          />
+        }
 
         <ReuseSidebar
           isOpen={sidebarOpen}

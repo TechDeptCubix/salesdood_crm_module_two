@@ -347,6 +347,11 @@ const menu_list = [
     url_path: "/salesOrderReport",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Distribution_Dashboard",
+    url_path: "/distribution_dashboard",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

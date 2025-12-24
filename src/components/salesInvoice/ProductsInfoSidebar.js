@@ -9,6 +9,8 @@ const ProductInfoSidebar = ({
   onClose,
   BASE_URL,
 }) => {
+
+  console.log("ProducstInfoSidebar")
   const [branchData, setBranchData] = useState([]);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   // const API_PATHS =
