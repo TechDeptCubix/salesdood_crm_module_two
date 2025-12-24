@@ -450,6 +450,8 @@ const PurchaseInvoice = ({
           currency: main.fc,
           currencyRate: main.so_fcrate || 1,
           remarks: main.comments || "",
+          trn: main.CCNO,
+          jobCode: main.job_code,
         }));
 
         setDiscountAmount(totalDiscount);
@@ -468,7 +470,7 @@ const PurchaseInvoice = ({
           location: row.po_locn || row.locn,
           unit: row.unit?.trim(),
           qty: row.po_qty || row.so_qty,
-          unitCost: row.cost_unit || row.so_fccost,
+          unitCost: row.cost_unit || row.so_fccost || row.po_cost,
           UnitCost: String(Number(row.cost_unit) || 0),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
