@@ -20,6 +20,7 @@ const InvoicePrintPreview = ({
   REPORT_HEADER_IMAGE,
   COMPANY_NAME,
   VAT_PERCENTAGE,
+  ZATCASTATUS,
 }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("Sales Invoice");
   const [selectedPrintTemplate, setSelectedPrintTemplate] =
@@ -394,7 +395,9 @@ const InvoicePrintPreview = ({
                 <option value="Sales Invoice">Sales Invoice</option>
                 <option value="Tax Invoice">Tax Invoice</option>
                 <option value="Delivery Note">Delivery Note</option>{" "}
-                <option value="Saudi">Saudi Template</option>
+                {ZATCASTATUS === "SAUDIPHASE1" && (
+                  <option value="Saudi">Saudi Template</option>
+                )}{" "}
               </select>
 
               <button
