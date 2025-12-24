@@ -305,7 +305,7 @@ const SaudiArabicBilingualInvoice = (
   if (qrCodeImage) {
     doc.addImage(qrCodeImage, "PNG", qrX, qrY, qrSize, qrSize);
     doc.setFontSize(7);
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Amiri", "normal");
     doc.text("Scan / امسح", qrX + qrSize / 2, qrY + qrSize + 4, {
       align: "center",
     });
