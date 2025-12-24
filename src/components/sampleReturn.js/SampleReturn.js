@@ -158,7 +158,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   const totals = calculateTotals();
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/MAIN/-`;
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/${DEPARTMENT}/-`;
 
     try {
       const response = await request({ url, method: "GET", timeout: 10000 });

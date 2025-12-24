@@ -1,7 +1,6 @@
 import { Chip, MenuItem, TextField, Grid } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
-import { workOrderData } from "../salesInvoice/data";
 
 const StockTransferInGeneral = ({
   WorkOrderData,
@@ -61,7 +60,7 @@ const StockTransferInGeneral = ({
       <div className="lg:col-span-4 col-span-1 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-500">Dm Iss:</span>
+            <span className="text-sm text-gray-500">P Iss:</span>
             <span className="text-red-600 font-bold text-base leading-tight">
               {WorkOrderData?.documentNo || "-"}
             </span>

@@ -116,6 +116,7 @@ import DeliveryOrderReports from "./components/DeliveryOrderReportsDirectory/Del
 import VATReport from "./reports/vat_report/VATReport.js";
 import StockReport from "./reports/stock_report/StockReport.js";
 import Production from "./components/productionDashboard/Production.js";
+import StockTransferIn from "./components/stockTransfer/StockTransferIn.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -251,6 +252,10 @@ function AppContent() {
                   />
                   <Route path="/production" element={<Production />} />
                   <Route path="/sample_issue" element={<SampleIssue />} />
+                  <Route
+                    path="/stock_transfer_in"
+                    element={<StockTransferIn />}
+                  />
                   <Route
                     path="/trial_balance_report"
                     element={<TrialBalanceReport />}

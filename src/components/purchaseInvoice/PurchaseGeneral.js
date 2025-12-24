@@ -186,7 +186,7 @@ const PurchaseGeneral = ({
   };
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IR/-/MAIN/-`;
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IR/-/${DEPARTMENT_NO}/-`;
     try {
       const response = await request({ url, method: "GET", timeout: 10000 });
       setGlSettings(response || []);

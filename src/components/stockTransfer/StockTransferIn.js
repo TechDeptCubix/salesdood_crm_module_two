@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import SampleIssueGeneral from "./SampleIssueGeneral";
+import SampleIssueGeneral from "../sampleIssue/SampleIssueGeneral";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import {
   DOCUMENT_TYPES,
@@ -25,10 +25,12 @@ import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
-import SampleIssueTable from "./SampleIssueTable";
+import SampleIssueTable from "../sampleIssue/SampleIssueTable";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
+import StockTransferInGeneral from "./StockTransferInGeneral";
+import StockTransferInTable from "./StockTransferInTable";
 
-const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
+const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { request } = useApi();
@@ -212,7 +214,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   }, [transferredData, todayDate]);
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/MAIN/-`;
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IN/-/${DEPARTMENT}/-`;
 
     try {
       const response = await request({ url, method: "GET", timeout: 10000 });
@@ -569,7 +571,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     <div className="w-full relative">
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">Sample Issue</h1>
+          <h1 className="text-xl font-semibold">Transfer In</h1>
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -636,7 +638,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                   </div>
                 </Box>
                 <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
-                  <SampleIssueGeneral
+                  <StockTransferInGeneral
                     WorkOrderData={documentData}
                     setWorkOrderData={setDocumentData}
                     drAccount={drAccount}
@@ -650,7 +652,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                     BASE_URL={BASE_URL}
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
-                    type="SAMPLEISSUE"
+                    type="STOCKTRANSFERIN"
                   />
                 </TabPanel>
 
@@ -668,7 +670,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
           </div>
         </div>
         <main className="w-full mt-4 relative">
-          <SampleIssueTable
+          <StockTransferInTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
