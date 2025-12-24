@@ -265,7 +265,10 @@ const ItemCreation = () => {
       packcost: "0",
       phy_qty: "0",
       phy_date: "",
-      price3: formData.dcp > 0 ? formData.dcp : formData.blockPrice, // block price
+      price3:
+        formData.dcp > 0
+          ? String(formData.dcp)
+          : String(formData.blockPrice) || "0", // block price
       fraction2: "1",
       qtyf_open: "0",
       locaphy: "0",
@@ -284,7 +287,7 @@ const ItemCreation = () => {
       priceh: "0",
       pricei: "0",
       pricej: "0",
-      gweight: formData.volume || "0", //
+      gweight: String(formData.volume) || "0", //
       nweight: formData.weight || "0", //
       measment: isEdit ? currentUserName_from_local_storage : "",
       upd: "",
@@ -441,7 +444,7 @@ const ItemCreation = () => {
 
       // 2️⃣ NOW SAVE CHILDREN IN ORDER — EACH ONE VERIFIED
       const moreUnitsPayload = buildMultiUnitsPayload();
- // ITEM REQUEST
+      // ITEM REQUEST
       if (itemFromRequest) {
         await saveItemRequest();
       }
@@ -1217,16 +1220,20 @@ const ItemCreation = () => {
       </div>
 
       {/* Buttons */}
-      {canUserSeeThis("AE") &&
+      {canUserSeeThis("AE") && (
         <div className="flex justify-center space-x-3 pt-4">
-          <Tooltip title={formData.code === "" ? "Please enter code" : ""} arrow>
+          <Tooltip
+            title={formData.code === "" ? "Please enter code" : ""}
+            arrow
+          >
             <span>
               <button
                 className={`px-4 py-2 rounded text-white 
-    ${!formData.code
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-600 hover:bg-blue-700"
-                  }`}
+    ${
+      !formData.code
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-blue-600 hover:bg-blue-700"
+    }`}
                 onClick={save}
                 disabled={!formData.code}
               >
@@ -1245,8 +1252,7 @@ const ItemCreation = () => {
             Clear
           </button>
         </div>
-      }
-
+      )}
 
       {showCodeModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
