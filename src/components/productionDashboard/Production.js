@@ -296,8 +296,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     const fetchBomItems = async () => {
       try {
         setBomLoading(true);
-        // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${productCode}/-`;
-        const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
+        const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${productCode}/-`;
+        // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
 
         const resp = await request({ url, method: "GET" });
 
@@ -308,9 +308,9 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
         if (resp && resp.length > 0) {
           const mapped = resp.map((r, idx) => {
-            const perUnitQty = Number(r.qty ?? r.QTY ?? r.BOM_QTY ?? 0) || 0;
+            const perUnitQty = Number(r.QTY || 0) || 0;
             const qty = perUnitQty * qtyMultiplier;
-            const unitCost = Number(r.unit_price ?? r.cost ?? 0) || 0;
+            const unitCost = Number(r.Cost || 0) || 0;
             const amount = Number((qty * unitCost).toFixed(2));
             return {
               id: idx + 1,
@@ -322,9 +322,9 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                 localStorage.getItem("departmentdepartmentLocation") ||
                 "A",
               unit: r.unit || "PCS",
-              qty,
-              unitCost,
-              unitBCCost: r.unitBCCost ?? unitCost,
+              qty: r.QTY || 0,
+              unitCost: r.Cost || 0,
+              unitBCCost: r.Cost,
               amount,
               othCost: 0,
               x: r.x || "",
@@ -752,7 +752,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
         <div className="w-full lg:px-10 p-1 mt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-            <ConfigCard
+            {/* <ConfigCard
               invoiceData={documentData}
               setAutoVatIsOn={setAutoVatIsOn}
               setInvoiceData={setDocumentData}
@@ -782,8 +782,19 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
               setVatAmountManual={setVatAmountManual}
               config={config}
               setIsModificationModalOpen={setIsModificationModalOpen}
-            />
+            /> */}
+
+          
           </div>
+
+          <div>
+              <div className="p-4 bg-white shadow border border-purple-200 rounded-lg text-center">
+                <div className="text-sm text-gray-600 mb-1">Net Amount</div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {totals.netAmount}
+                </div>
+              </div>
+            </div>
         </div>
       </div>
       <Modal

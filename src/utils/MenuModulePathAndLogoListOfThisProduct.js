@@ -339,12 +339,12 @@ const menu_list = [
   },
   {
     menu_id: "Delivery_Order_Report",
-    url_path: "/deliverOrderReport",
+    url_path: "/deliveryOrderReports",
     image: view_sales_order_list,
   },
   {
     menu_id: "Sales_Order_Report",
-    url_path: "/salesOrderReport",
+    url_path: "/salesOrderReports",
     image: view_sales_order_list,
   },
   {
@@ -352,6 +352,18 @@ const menu_list = [
     url_path: "/distribution_dashboard",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Location_Transfer",
+    url_path: "/location_transfer",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Location_Transfer_List",
+    url_path: "/location_transfer_list",
+    image: view_sales_order_list,
+  }
+
+  
 ];
 
 const module_list = [
