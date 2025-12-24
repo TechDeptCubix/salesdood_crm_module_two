@@ -752,7 +752,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
         <div className="w-full lg:px-10 p-1 mt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-            <ConfigCard
+            {/* <ConfigCard
               invoiceData={documentData}
               setAutoVatIsOn={setAutoVatIsOn}
               setInvoiceData={setDocumentData}
@@ -782,8 +782,19 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
               setVatAmountManual={setVatAmountManual}
               config={config}
               setIsModificationModalOpen={setIsModificationModalOpen}
-            />
+            /> */}
+
+          
           </div>
+
+          <div>
+              <div className="p-4 bg-white shadow border border-purple-200 rounded-lg text-center">
+                <div className="text-sm text-gray-600 mb-1">Net Amount</div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {totals.netAmount}
+                </div>
+              </div>
+            </div>
         </div>
       </div>
       <Modal

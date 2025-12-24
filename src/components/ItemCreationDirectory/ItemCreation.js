@@ -209,7 +209,7 @@ const ItemCreation = () => {
       class: formData.hsCode || "",
       desc: formData.description || "",
       location: formData.baseBin || "",
-      store_no: formData.origin || "",
+      store_no: formData.origin || "0",
       qty_open: formData.openingQty || "0", //
       rcvd_ytd: "0",
       issd_ytd: "0",
@@ -287,8 +287,8 @@ const ItemCreation = () => {
       priceh: "0",
       pricei: "0",
       pricej: "0",
-      gweight: String(formData.volume) || "0", //
-      nweight: formData.weight || "0", //
+      gweight: formData.volume + "" || "0", //
+      nweight: formData.weight + "" || "0", //
       measment: isEdit ? currentUserName_from_local_storage : "",
       upd: "",
       lochphy: "0",
@@ -676,20 +676,20 @@ const ItemCreation = () => {
 
         classType: item.modelno3 || "",
 
-        volume: item.gweight || "",
-        weight: item.weight || "",
-        hsCode: item.class || "",
+        volume: item.gweight || "0",
+        weight: item.weight || "0",
+        hsCode: item.class || "0",
         origin: item.store_no || "",
         flashCommentType: item.desc2 || "",
 
-        retailPrice: item.price_unit || "",
+        retailPrice: item.price_unit || "0",
 
-        resellerPrice: item.price2 || "",
+        resellerPrice: item.price2 || "0",
 
-        exportPrice: item.priced || "",
-        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "",
+        exportPrice: item.priced || "0",
+        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "0",
 
-        dcp: item.cost_fifo || "",
+        dcp: item.cost_fifo || "0",
         lpCost: item.LPCOST || "0",
         costAvg: item.cost_avg || "0",
         balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
