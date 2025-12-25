@@ -13,6 +13,7 @@ import QuotationPDF_2_cubix from "./QuotationPDF_2_cubix";
 
 const QuotationPage = () => {
 
+  console.log("inside QuotationPage")
 
   let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
 
