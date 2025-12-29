@@ -37,7 +37,7 @@ const ItemListDrawerSalesOrder = ({
     setLoadingItems(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/SORD/${soNo}/${DEPARTMENT}`
+        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/SORDPEND/${soNo}/${DEPARTMENT}`
       );
       if (!response.ok) throw new Error("Failed to fetch SO details");
 
@@ -247,6 +247,7 @@ const ItemListDrawerSalesOrder = ({
                 const originalQty = Number(
                   item.Ord_Pend_Qty || item.so_qty || 0
                 );
+                const avlQty = Number(item.avl_qty || 0);
                 const isChecked = checkedItems[itemKey] || false;
 
                 return (
@@ -281,7 +282,7 @@ const ItemListDrawerSalesOrder = ({
                     </div>
 
                     {/* Item Details Grid */}
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-4 gap-3">
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
                           <span className="inline-flex items-center gap-1">
@@ -304,6 +305,35 @@ const ItemListDrawerSalesOrder = ({
                           {originalQty.toFixed(2)}
                         </p>
                       </div>
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          <span className="inline-flex items-center gap-1">
+                            Avl Qty
+                            <span
+                              className={`inline-block w-2 h-2 rounded-full ${
+                                avlQty === 0
+                                  ? "bg-red-500"
+                                  : avlQty < originalQty
+                                  ? "bg-amber-500"
+                                  : "bg-green-500"
+                              }`}
+                            ></span>
+                          </span>
+                        </p>
+
+                        <p
+                          className={`text-sm font-semibold ${
+                            avlQty === 0
+                              ? "text-red-600"
+                              : avlQty < originalQty
+                              ? "text-amber-600"
+                              : "text-green-600"
+                          }`}
+                        >
+                          {avlQty.toFixed(2)}
+                        </p>
+                      </div>
+
                       <div>
                         <label className="block text-xs text-gray-500 mb-1.5">
                           <span className="inline-flex items-center gap-1">

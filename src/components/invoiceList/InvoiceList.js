@@ -38,7 +38,7 @@ const InvoiceList = () => {
   } = useDocumentList({
     docType: "INV",
     docLabel: "Invoice",
-    p2Value: "ORDER_INV",
+    p2Value: "ORDER_DATE",
     docNoField: "INVNO",
     editRoute: "/sales_invoice",
     screenCode: "INVCOUNT",

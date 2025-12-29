@@ -126,7 +126,29 @@ export const workOrderData = [
     soUid: "",
   },
 ];
-
+export const stockTransferInData = [
+  {
+    id: 1,
+    sino: 1,
+    code: "",
+    description: "",
+    location: "",
+    unit: "",
+    qty: 0,
+    unitPrice: 0,
+    "Discount%": 0,
+    amount: 0,
+    x: 0,
+    fraction: 1,
+    Qno: "",
+    oem: "",
+    vatEnabled: true,
+    vatPercent: VATPERCENTAGE,
+    vatAmount: 0,
+    total: 0,
+    soUid: "",
+  },
+];
 export const countriesList = [
   { code: "ae", label: "United Arab Emirates", value: "UAE" },
   { code: "us", label: "United States", value: "USA" },

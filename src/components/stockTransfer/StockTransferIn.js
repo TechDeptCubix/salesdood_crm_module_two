@@ -16,7 +16,7 @@ import { Loader, Printer, Save, View } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
-import { purchaseData } from "../salesInvoice/data";
+import { purchaseData, stockTransferInData } from "../salesInvoice/data";
 import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
@@ -25,10 +25,10 @@ import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
-import SampleIssueTable from "../sampleIssue/SampleIssueTable";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import StockTransferInGeneral from "./StockTransferInGeneral";
 import StockTransferInTable from "./StockTransferInTable";
+import JobCodeList from "../common/JobCodeList";
 
 const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const location = useLocation();
@@ -57,7 +57,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
-  const [items, setItems] = useState(purchaseData);
+  const [items, setItems] = useState(stockTransferInData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
@@ -75,11 +75,22 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [drDesc, setDrDesc] = useState("");
   const [crAccount, setCrAccount] = useState("");
   const [crDesc, setCrDesc] = useState("");
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    type: "", // 'add', 'edit', 'list', 'cr-list','cash-list'
+    customer: null,
+  });
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
   };
-
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      type: "",
+      customer: null,
+    });
+  };
   const [documentData, setDocumentData] = useState({
     documentNo: "",
     date: todayDate,
@@ -217,25 +228,38 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IN/-/${DEPARTMENT}/-`;
 
     try {
-      const response = await request({ url, method: "GET", timeout: 10000 });
+      const response = await request({
+        url,
+        method: "GET",
+        timeout: 10000,
+      });
 
       const settings = response || [];
       setGlSettings(settings);
 
-      const credit = settings?.find((item) => item.Scrn_code === "DM-STK-C");
-      if (credit) {
-        setCrAccount(credit.ACCOUNT || "");
-        setCrDesc(credit.accdesc || "");
-      }
+      // DR account
+      const dr = settings.find((item) => item.Scrn_code === "IN-STK-D");
+
+      // CR account
+      const cr = settings.find((item) => item.Scrn_code === "IN-STK-C");
+
+      setDrAccount(dr?.ACCOUNT || "");
+      setDrDesc(dr?.accdesc || "");
+
+      setCrAccount(cr?.ACCOUNT || "");
+      setCrDesc(cr?.accdesc || "");
     } catch (error) {
       console.error("Failed to fetch GL settings", error);
+
       setGlSettings([]);
 
       // Reset if fetch fails
+      setDrAccount("");
+      setDrDesc("");
       setCrAccount("");
       setCrDesc("");
     }
-  }, [BASE_URL, COMPANY_CODE]);
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
 
   useEffect(() => {
     if (mode === "new") {
@@ -653,6 +677,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
                     type="STOCKTRANSFERIN"
+                    setModalState={setModalState}
                   />
                 </TabPanel>
 
@@ -670,7 +695,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           </div>
         </div>
         <main className="w-full mt-4 relative">
-          <StockTransferInTable
+          {/* <StockTransferInTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
@@ -685,7 +710,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
-          />
+          /> */}
         </main>
         <div className="w-full lg:px-10 p-1 mt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -741,6 +766,50 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           BASE_URL={BASE_URL}
           setIsModificationModalOpen={setIsModificationModalOpen}
         />
+      </Modal>
+      <Modal
+        isOpen={modalState.isOpen}
+        onClose={closeModal}
+        title={
+          modalState.type === "job-list"
+            ? "Select Job Code"
+            : modalState.type === "cost-center-list"
+            ? "Select Cost Center"
+            : "Select Customer"
+        }
+        size={modalState.type === "job-list" ? "xxl" : "md"}
+        header={modalState.type === "add" ? false : true}
+      >
+        {modalState.type === "job-list" && (
+          <JobCodeList
+            open={modalState.isOpen}
+            onClose={closeModal}
+            BASE_URL={BASE_URL}
+            COMPANY_CODE={COMPANY_CODE}
+            onSelect={(job) => {
+              setDocumentData({
+                ...documentData,
+                job: job.JobCode,
+              });
+              closeModal();
+            }}
+          />
+        )}
+        {modalState.type === "cost-center-list" && (
+          <JobCodeList
+            open={modalState.isOpen}
+            onClose={closeModal}
+            BASE_URL={BASE_URL}
+            COMPANY_CODE={COMPANY_CODE}
+            onSelect={(job) => {
+              setDocumentData({
+                ...documentData,
+                job: job.JobCode,
+              });
+              closeModal();
+            }}
+          />
+        )}
       </Modal>
     </div>
   );

@@ -102,6 +102,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
     currentStatus: "Normal",
     cordinatorid: "",
     cordinatorName: "",
+    sampleIssueNo: "",
   });
 
   const calculateTotals = () => {
@@ -299,7 +300,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         invcurr: "",
         supl_code: "",
         status: "",
-        tr_refno: "",
+        tr_refno: documentData.sampleIssueNo || "",
         payment: documentData.paymentTerms || "cash",
         manuf: "",
         origin: documentData.origin || "",
@@ -441,9 +442,9 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         const main = masterData[0];
         setDocumentData((prev) => ({
           ...prev,
-          documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || ""
-          ),
+          // documentNo: String(
+          //   main[config.fieldMappings.documentNo] || main.inv_no || ""
+          // ),
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
           customerAcc: main.type_no || "",
@@ -455,6 +456,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+          sampleIssueNo: main.inv_no || "",
         }));
 
         setDrAccount(main.cust_acc || "");
@@ -527,6 +529,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+          sampleIssueNo: main.tr_refno || "",
         }));
 
         setDrAccount(main.cust_acc || "");

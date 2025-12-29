@@ -59,7 +59,7 @@ const PurchaseTable = ({
       documentData={purchaseData}
       config={purchaseConfig}
       initialRowUnitOptions={initialRowUnitOptions}
-      showOtherCostButton={false}
+      showOtherCostButton={true}
       onShowOtherCost={() => setIsOtherCostEnabled?.((v) => !v)}
       isOtherCostVisible={!!isOtherCostEnabled}
       otherCosts={otherCosts}

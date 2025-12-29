@@ -1,6 +1,15 @@
-import { Chip, MenuItem, TextField, Grid } from "@mui/material";
+import {
+  Chip,
+  MenuItem,
+  TextField,
+  Grid,
+  InputAdornment,
+  IconButton,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
+import { workOrderData } from "../salesInvoice/data";
+import { Search } from "lucide-react";
 
 const StockTransferInGeneral = ({
   WorkOrderData,
@@ -17,10 +26,10 @@ const StockTransferInGeneral = ({
   COMPANY_CODE,
   DEPARTMENT_NO,
   type = "SAMPLEISSUE",
+  setModalState,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
-  const [coordinatorList, setCoordinatorList] = useState([]);
   const isSampleIssue = type === "SAMPLERETURN";
 
   const displayDrAccount = isSampleIssue ? crAccount : drAccount;
@@ -47,11 +56,6 @@ const StockTransferInGeneral = ({
     fetchList(
       `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT_NO}`,
       setSalesmanList
-    );
-
-    fetchList(
-      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CORDMASTERLIST/-/-`,
-      setCoordinatorList
     );
   }, []);
 
@@ -141,16 +145,104 @@ const StockTransferInGeneral = ({
       <div className="lg:col-span-4 col-span-1">
         <div className="grid grid-cols-2 gap-2">
           <TextField
+            label="Job Code"
+            name="job"
+            value={workOrderData.job}
+            onChange={(e) =>
+              setWorkOrderData({
+                ...workOrderData,
+                job: e.target.value,
+              })
+            }
+            onKeyDown={(e) => {
+              if (e.key === "F2") {
+                e.preventDefault();
+                setModalState({
+                  isOpen: true,
+                  type: "job-list",
+                });
+              }
+            }}
+            fullWidth
+            // variant="filled"
+            size="small"
+            autoComplete="off"
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() =>
+                      setModalState({
+                        isOpen: true,
+                        type: "job-list",
+                      })
+                    }
+                    size="small"
+                    sx={{
+                      padding: 0.3,
+                    }}
+                  >
+                    <Search className=" text-gray-500" size={16} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          <TextField
+            label="Cost Center"
+            name="costCenter"
+            value={workOrderData.costCenter}
+            onChange={(e) =>
+              setWorkOrderData({
+                ...workOrderData,
+                costCenter: e.target.value,
+              })
+            }
+            onKeyDown={(e) => {
+              if (e.key === "F2") {
+                e.preventDefault();
+                setModalState({
+                  isOpen: true,
+                  type: "cost-center-list",
+                });
+              }
+            }}
+            fullWidth
+            size="small"
+            autoComplete="off"
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() =>
+                      setModalState({
+                        isOpen: true,
+                        type: "cost-center-list",
+                      })
+                    }
+                    size="small"
+                    sx={{
+                      padding: 0.3,
+                    }}
+                  >
+                    <Search className=" text-gray-500" size={16} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          <TextField
             select
             label="Sales Person"
             variant="outlined"
             size="small"
             fullWidth
-            slotProps={{
-              input: {
-                readOnly: true,
-              },
-            }}
+            // slotProps={{
+            //   input: {
+            //     readOnly: true,
+            //   },
+            // }}
             value={WorkOrderData?.salespersonId || ""}
             onChange={(e) =>
               setWorkOrderData({
@@ -168,66 +260,69 @@ const StockTransferInGeneral = ({
 
           <TextField
             select
-            label="Coordinator"
+            label="Requested By"
             variant="outlined"
             size="small"
             fullWidth
-            value={WorkOrderData?.cordinatorid || ""}
+            value={WorkOrderData?.requestedBy || ""}
             onChange={(e) =>
               setWorkOrderData({
                 ...WorkOrderData,
-                cordinatorid: e.target.value,
+                requestedBy: e.target.value,
               })
             }
           >
-            {coordinatorList?.map((coord, index) => (
-              <MenuItem key={coord.code} value={coord.code}>
-                {coord.Salesperson_Name}
+            {salesmanList?.map((person) => (
+              <MenuItem key={person.EMP_ID} value={person.EMP_ID}>
+                {person.NAME}
               </MenuItem>
             ))}
           </TextField>
-
-          <TextField
-            label="Proposal Number"
-            variant="outlined"
-            size="small"
-            fullWidth
-            value={WorkOrderData?.proposalNo || ""}
-            InputProps={{ readOnly: true }}
-          />
-
-          {/* <TextField
-            label="Lead Ref"
-            variant="outlined"
-            size="small"
-            fullWidth
-            value={WorkOrderData?.leadRef || ""}
-            InputProps={{ readOnly: true }}
-          /> */}
         </div>
       </div>
 
       <div className="lg:col-span-4 col-span-2">
-        <Grid container spacing={1}>
-          <Grid item xs={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Customer Name"
-              value={WorkOrderData?.customer || ""}
-              InputProps={{ readOnly: true }}
-            />
-          </Grid>
-          <Grid item xs={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Customer Acc"
-              value={WorkOrderData?.customerAcc || ""}
-              InputProps={{ readOnly: true }}
-            />
-          </Grid>
-        </Grid>
+        <div className="grid grid-cols-2 gap-2 mb-2">
+          <TextField
+            fullWidth
+            size="small"
+            label="Source Department"
+            value={WorkOrderData?.customer || ""}
+            InputProps={{ readOnly: true }}
+          />
+          <TextField
+            select
+            label="Transfer Status"
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={WorkOrderData?.transferStatus || ""}
+            onChange={(e) =>
+              setWorkOrderData({
+                ...WorkOrderData,
+                transferStatus: e.target.value,
+              })
+            }
+          >
+            <MenuItem value="DRAFT">DRAFT</MenuItem>
+            <MenuItem value="CONFIRM">CONFIRM</MenuItem>
+            <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+          </TextField>
+        </div>
+        <TextField
+          multiline
+          fullWidth
+          size="small"
+          label="Remarks"
+          rows={2}
+          value={WorkOrderData?.remarks || ""}
+          onChange={(e) =>
+            setWorkOrderData({
+              ...WorkOrderData,
+              remarks: e.target.value,
+            })
+          }
+        />
       </div>
     </div>
   );
