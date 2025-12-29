@@ -72,7 +72,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
         salesPersonName: item.salespersonName,
         amount: item.amount,
         doNo: item.enqid,
-        invNo: item.SO_DOC || "N/A",
+        salespersonName: item.salespersonName || "N/A",
         age: item.age,
         status: item.Do_status,
       }));
@@ -377,18 +377,24 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                     hover:bg-green-100 shadow-sm"
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="text-xs font-semibold text-green-700 mb-0.5">
-                          {order.customer}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {order.salesPerson}
-                        </p>
+                      <div className="flex items-center gap-2">
+                        <div>
+                          <p
+                            className="text-xs font-semibold text-orange-700 truncate max-w-[140px]"
+                            title={order.customer}
+                          >
+                            {order.customer}
+                          </p>
+                        </div>
+                        <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap">
+                          {order.status}
+                        </span>
                       </div>
                       <p className="text-base font-bold text-gray-800">
                         {order.amount.toFixed(2)}
                       </p>
                     </div>
+
                     <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
                         <p className="text-gray-600">DO No:</p>
@@ -397,9 +403,9 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                         </p>
                       </div>
                       <div>
-                        <p className="text-gray-600">Inv:</p>
+                        <p className="text-gray-600">SalesPerson:</p>
                         <p className="font-semibold text-gray-800">
-                          {order.invNo}
+                          {order.salespersonName}
                         </p>
                       </div>
                       <div>

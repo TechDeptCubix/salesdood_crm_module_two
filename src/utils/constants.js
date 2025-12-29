@@ -1,4 +1,4 @@
-import checkIfUserHasAccess from "../components/common/UserCheckAccess"
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 const getLocalStorageItem = (key, defaultValue = null) => {
   try {
@@ -81,11 +81,17 @@ export function generateColumnsFromData(data) {
     });
   };
 
-  
-
   return Object.keys(data[0])
-    .filter((key) => key?.trim()?.toUpperCase()?.includes("COST") ? checkIfUserHasAccess("AC") : true)
-    .filter((key) => key?.trim()?.toUpperCase()?.includes("PRICE") ? checkIfUserHasAccess("IN") : true)
+    .filter((key) =>
+      key?.trim()?.toUpperCase()?.includes("COST")
+        ? checkIfUserHasAccess("AC")
+        : true
+    )
+    .filter((key) =>
+      key?.trim()?.toUpperCase()?.includes("PRICE")
+        ? checkIfUserHasAccess("IN")
+        : true
+    )
     .map((key) => {
       const baseColumn = {
         field: key,
@@ -109,19 +115,30 @@ export function generateColumnsFromData(data) {
         return {
           ...baseColumn,
           renderCell: (params) => {
-            const status = (params.value || "").toUpperCase();
+            const status = String(params.value || "")
+              .trim()
+              .toUpperCase();
+
             let label = "";
             let color = "";
 
             switch (status) {
+              // CLOSED cases (same as Y)
               case "Y":
+              case "CLOSED":
                 label = "CLOSED";
                 color = "#dc2626"; // red
                 break;
+
+              // PARTIAL cases
               case "P":
+              case "PARTIAL":
                 label = "PARTIAL";
                 color = "#ca8a04"; // yellow
                 break;
+
+              // OPEN cases (same as previous default)
+              case "OPEN":
               default:
                 label = "OPEN";
                 color = "#16a34a"; // green
@@ -142,7 +159,7 @@ export function generateColumnsFromData(data) {
         };
       }
 
-      console.log("baseColumn", baseColumn)
+      console.log("baseColumn", baseColumn);
       return baseColumn;
     });
 }

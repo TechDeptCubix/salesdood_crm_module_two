@@ -185,6 +185,94 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const transferredData = location?.state?.transferredData || null;
   console.log("Transferred Data from Distribution Dashboard:", transferredData);
+  useEffect(() => {
+    if (!transferredData?.master) return;
+
+    const master = transferredData.master;
+
+    // Fill header/master fields
+    setDocumentData((prev) => ({
+      ...prev,
+      customer: master.cust_acc || master.lead_account || prev.customer,
+      salesman: (master.sale_man || master.lead_salesperson || "").trim(),
+      lpo_no: master.lpo_no || master.jv_num || prev.lpo_no,
+      do_no: master.do_no || prev.do_no,
+      areacode: master.area_code || master.lead_area || prev.areacode,
+      duedate: master.due_date ? master.due_date.slice(0, 10) : prev.duedate,
+      date: master.so_date ? master.so_date.slice(0, 10) : prev.date,
+      paymentType: master.cashcred === "C" ? "cash" : "credit",
+      currency: master.fc || master.lead_currencycode || prev.currency,
+      currencyRate:
+        master.so_fcrate || master.lead_currencyrate || prev.currencyRate,
+      remarks: master.comments || prev.remarks,
+      jv_num: master.jv_num || prev.jv_num,
+    }));
+
+    // Discount/account related autofill
+    setDiscountAmount(master.so_disc || master.disc_amt || 0);
+    setAccountType(master.cashcred === "C" ? "cash" : "credit");
+    handleAccountSelect(
+      master.cashcred === "C"
+        ? master.type_no
+        : master.cust_acc || master.lead_account,
+      master.cashcred === "C" ? "cash" : "credit"
+    );
+
+    // Fill shipping/master modal data if present
+    setMasterModalData((prev) => ({
+      ...prev,
+      shipping_type: master.shipping_type || prev.shipping_type,
+      shipping_amt: master.shipping_amt || prev.shipping_amt,
+    }));
+
+    // Populate items, if any
+    if (
+      Array.isArray(transferredData.items) &&
+      transferredData.items.length > 0
+    ) {
+      (async () => {
+        try {
+          const mappedItems = transferredData.items.map((row, idx) => ({
+            id: Date.now() + idx,
+            sino: idx + 1,
+            code: row.code || row.so_icode || row.do_icode || "",
+            description: row.idesc || row.description || "",
+            location: row.locn || "A",
+            unit: (row.unit || row.Unit || "").trim() || "",
+            qty: row.so_qty || row.tr_qty || row.qty || 0,
+            unitPrice:
+              row.so_cost ||
+              row.funit_pric ||
+              row.unitPrice ||
+              Number(row.unitPrice) ||
+              0,
+            discount: row.so_disc || row.discount || 0,
+            fraction:
+              row.fraction != null
+                ? String(row.fraction)
+                : row.frac != null
+                ? String(row.frac)
+                : "1",
+            quotno:
+              row.quot_slNo != null ? String(row.quot_slNo) : row.quotno || "",
+            cntrl: row.doguid || row.soUid || row.uid || "",
+            dono: row.do_no || "0",
+          }));
+
+          const initialRowUnitOptions = await fetchUnitOptionsForItems(
+            mappedItems,
+            BASE_URL,
+            COMPANY_CODE
+          );
+
+          setItems(mappedItems);
+          setInitialRowUnitOptions(initialRowUnitOptions);
+        } catch (err) {
+          console.error("Error applying transferred items:", err);
+        }
+      })();
+    }
+  }, [transferredData]);
 
   //  transfer from DO when coming from InvoiceGenerationTab
   useEffect(() => {
@@ -416,8 +504,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           row.fraction != null
             ? String(row.fraction)
             : row.frac != null
-              ? String(row.frac)
-              : "1",
+            ? String(row.frac)
+            : "1",
         // keep any other fields used in your table (quotno, etc.)
         quotno:
           row.quot_slNo != null ? String(row.quot_slNo) : row.quotno || "",
@@ -794,7 +882,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (autoVatIsOn) {
       vatCalc =
         documentData.vatStatus === "VAT Exempted" ||
-          documentData.vatStatus === "0% VAT"
+        documentData.vatStatus === "0% VAT"
           ? 0
           : round(taxableBeforeVat * vatRate);
     } else {
@@ -1008,7 +1096,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (missing.length > 0) {
         alert(
           "Please fill the following required fields for Sales Return:\n\n" +
-          missing.join("\n")
+            missing.join("\n")
         );
         return;
       }
@@ -1024,9 +1112,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (qItems.length > 0) {
         const shouldRequest = window.confirm(
           `Found ${qItems.length} item(s) ending with "-Q". These items require customer approval.\n\n` +
-          "Would you like to submit an item request?\n\n" +
-          "• Click OK to create a request\n" +
-          "• Click Cancel to remove these items and continue"
+            "Would you like to submit an item request?\n\n" +
+            "• Click OK to create a request\n" +
+            "• Click Cancel to remove these items and continue"
         );
 
         if (shouldRequest) {
@@ -1096,7 +1184,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           user_id: CURRENT_USER,
           fdisc_amt: "0",
           costc: "",
-          job_code: "",
+          job_code: documentData.job || "",
           [fieldMap.documentFctota]: "0",
           fc: documentData.currency || "AED",
           awb: adwanceIsOn ? "ADVANCE" : "",
@@ -1196,7 +1284,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             ((Number(item.qty) || 0) *
               (Number(item.unitPrice) || 0) *
               (Number(item.discount) || 0)) /
-            100
+              100
           ).toString(),
           x: item.x || "",
           cntrl: item.cntrl || "",
@@ -1254,12 +1342,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "invoiceNo"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-              ? "soNo"
-              : documentType === DOCUMENT_TYPES.QUOTATION
-                ? "qoNo"
-                : documentType === DOCUMENT_TYPES.SALES_RETURN
-                  ? "srno"
-                  : "doNo";
+            ? "soNo"
+            : documentType === DOCUMENT_TYPES.QUOTATION
+            ? "qoNo"
+            : documentType === DOCUMENT_TYPES.SALES_RETURN
+            ? "srno"
+            : "doNo";
         alert(
           `${config.title} no: ${result?.[docNoField]} saved successfully.`
         );
@@ -1268,12 +1356,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "/invoice_list"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-              ? "/sales_order_list"
-              : documentType === DOCUMENT_TYPES.QUOTATION
-                ? "/quotationList"
-                : documentType === DOCUMENT_TYPES.SALES_RETURN
-                  ? "/salesreturnList"
-                  : "/document_list";
+            ? "/sales_order_list"
+            : documentType === DOCUMENT_TYPES.QUOTATION
+            ? "/quotationList"
+            : documentType === DOCUMENT_TYPES.SALES_RETURN
+            ? "/salesreturnList"
+            : "/document_list";
 
         navigate(listRoute);
 
@@ -1450,14 +1538,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       documentType === DOCUMENT_TYPES.SALES_INVOICE
         ? "/invoice_list"
         : documentType === DOCUMENT_TYPES.SALES_ORDER
-          ? "/sales_order_list"
-          : documentType === DOCUMENT_TYPES.QUOTATION
-            ? "/quotationList"
-            : documentType === DOCUMENT_TYPES.SALES_RETURN
-              ? "/salesreturnList"
-              : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
-                ? "/document_list"
-                : "/document_list";
+        ? "/sales_order_list"
+        : documentType === DOCUMENT_TYPES.QUOTATION
+        ? "/quotationList"
+        : documentType === DOCUMENT_TYPES.SALES_RETURN
+        ? "/salesreturnList"
+        : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
+        ? "/document_list"
+        : "/document_list";
 
     navigate(listRoute);
   };
@@ -1605,7 +1693,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             initialRowUnitOptions={initialRowUnitOptions}
             setFocusedProductCode={setFocusedProductCode}
           />
-          {checkIfUserHasAccess("FT") &&
+          {checkIfUserHasAccess("FT") && (
             <FloatingItemInformation
               showSidebar={showSidebar}
               currentLocation={currentLocation}
@@ -1614,7 +1702,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               productCode={focusedProductCode}
               department={DEPARTMENT}
             />
-          }
+          )}
         </div>
 
         <div className="w-full lg:px-10 p-1 mt-2">

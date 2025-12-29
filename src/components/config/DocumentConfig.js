@@ -13,7 +13,7 @@ export const DOCUMENT_TYPES = {
   SAMPLE_RETURN: "SAMPLERETURN",
   PRODUCTION: "PRODUCTION",
   STOCKTRANSFERIN: "STOCKTRANSFERIN",
-  LOCATION_TRANSFER: "LOCATIONTRANSFER"
+  LOCATION_TRANSFER: "LOCATIONTRANSFER",
 };
 export const MODIFICATION_TYPES = {
   [DOCUMENT_TYPES.SALES_INVOICE]: "INVOICETIMELINE",
@@ -778,6 +778,9 @@ export const fetchDocumentNumber = async (
         break;
       case DOCUMENT_TYPES.PRODUCTION:
         voucherType = "FP";
+        break;
+      case DOCUMENT_TYPES.STOCKTRANSFERIN:
+        voucherType = "IN";
         break;
 
       default:

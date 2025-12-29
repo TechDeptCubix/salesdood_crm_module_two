@@ -41,6 +41,7 @@ const ProductionDashboard = () => {
     productionFilter === "pending"
       ? "100px 120px 160px minmax(150px, 250px) 110px 180px 120px"
       : "100px 100px 120px 160px minmax(150px, 250px) 110px";
+      
 
   // Fetch data whenever the filter changes
   useEffect(() => {
