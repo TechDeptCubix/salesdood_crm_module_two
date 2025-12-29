@@ -27,7 +27,7 @@ Font.register({
     },
     {
       src: "/fonts/Manrope-Medium.ttf", // Medium weight
-      fontWeight: 500,
+      fontWeight: "medium",
     },
   ],
 });
