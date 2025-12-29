@@ -475,7 +475,10 @@ const PurchaseInvoice = ({
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
         }));
-
+        setDocumentData((prev) => ({
+          ...prev,
+          jobCode: detailData[0]?.job_code || "",
+        }));
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
