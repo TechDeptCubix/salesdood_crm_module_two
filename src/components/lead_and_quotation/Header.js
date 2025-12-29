@@ -83,7 +83,7 @@ const Header = () => {
 
     if (currentUser) {
       setUserDepartment(currentUser);
-      setUserName(currentUserName);
+      setUserName(currentUser[0]?.user);
       setDept(currentDepartment);
     } else {
       console.log("No currentUser found in localStorage");

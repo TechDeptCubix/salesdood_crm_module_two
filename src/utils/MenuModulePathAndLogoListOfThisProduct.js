@@ -348,11 +348,6 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
-    menu_id: "Distribution_Dashboard",
-    url_path: "/distribution_dashboard",
-    image: view_sales_order_list,
-  },
-  {
     menu_id: "Location_Transfer",
     url_path: "/location_transfer",
     image: view_sales_order_list,
