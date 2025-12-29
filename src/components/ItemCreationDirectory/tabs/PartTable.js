@@ -87,40 +87,7 @@ const PartTable = ({ mode, title, mainCode, isEdit, onEntriesChange }) => {
     ]);
   };
 
-  // const savePartTable = async () => {
-  //   console.log("savePartTable!", entries);
-  //   // setEntries([]);
-
-  //   let company_code_from_local_storage = localStorage.getItem("companyCode")
-  //     ? localStorage.getItem("companyCode")
-  //     : "-";
-
-  //   const payload = entries.map((entry) => ({
-  //     CmpCode: company_code_from_local_storage,
-  //     mode: mode,
-  //     code: mainCode || "",
-  //     s_code: entry.partNumber || "",
-  //     s_description: entry.oemBrand || "",
-  //     supplier: "",
-  //     type: "",
-  //   }));
-
-  //   try {
-  //     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-  //       ? JSON.parse(localStorage.getItem("apiPaths"))
-  //       : "-";
-
-  //     const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-  //     const apiURL = `${apiBaseURL}/api/CRMSubstitutes`;
-  //     const response = await axios.post(apiURL, payload, {
-  //       headers: { "Content-Type": "application/json" },
-  //     });
-  //     const data = response.data;
-  //     console.log("Genuine Equivalents Saved!:", data);
-  //   } catch (error) {
-  //     console.error("Error whiloe saving Genuine!", error);
-  //   }
-  // };
+ 
 
   const deleteSelected = () => {
     setEntries(entries.filter((r) => !r.selected));

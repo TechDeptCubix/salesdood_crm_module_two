@@ -676,13 +676,17 @@ export default function StatementPanel({
   const navigate = useNavigate();
 
   const onPrintAccountStatement = async () => {
+        let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
     console.log("onPrintAccountStatement is clicked");
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -774,10 +778,68 @@ export default function StatementPanel({
   };
 
   const onPrintOutstandingStatement = async () => {
+        let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
     console.log("onPrintOutstandingStatement is clicked");
+        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      const apiData = response.data;
+      console.log("get apiData:", apiData);
+      const data = {
+        selectedAccountToAPI: selectedAccountToAPI,
+        apiData: apiData,
+        fromDate: fromDate,
+        toDate: toDate,
+      };
+      console.log("get outstanding statement on print:", data);
+      // navigate("/statementDocument", { state: { statementData: data } });
+      handleOpenStatement(data);
+    } catch (err) {
+      console.error("Error while getting outstanding statement:", err);
+      alert("Error while printing outstanding statement");
+    }
   };
+  
   const onPrintAgeingStatement = async () => {
     console.log("onPrintAgeingStatement is clicked");
+     let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    console.log("onPrintOutstandingStatement is clicked");
+        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+       const dynamicPart = intervals.join("/");
+
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${COMPANY_CODE}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      const apiData = response.data;
+      console.log("get apiData:", apiData);
+      const data = {
+        selectedAccountToAPI: selectedAccountToAPI,
+        apiData: apiData,
+        fromDate: fromDate,
+        toDate: toDate,
+      };
+      console.log("get outstanding statement on print:", data);
+      // navigate("/statementDocument", { state: { statementData: data } });
+      handleOpenStatement(data);
+    } catch (err) {
+      console.error("Error while getting outstanding statement:", err);
+      alert("Error while printing outstanding statement");
+    }
+
   };
 
   const onShowAgeingStatement = async () => {

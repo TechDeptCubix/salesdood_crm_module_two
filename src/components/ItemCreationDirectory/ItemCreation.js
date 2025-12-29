@@ -821,6 +821,11 @@ const ItemCreation = () => {
     const genequidata = partTableData["GENEQUI"];
     console.log("genequidata:", genequidata);
 
+    if (!Array.isArray(genequidata) || genequidata.length === 0) {
+      console.log("No genequidata to save. Skipping API call.");
+      return;
+    }
+
     const mainCode = formData.code;
     const mode = "GENEQUI";
 
@@ -858,6 +863,12 @@ const ItemCreation = () => {
 
     const alternatedata = partTableData["ALTERNATE"];
     console.log("alternatedata:", alternatedata);
+
+
+     if (!Array.isArray(alternatedata) || alternatedata.length === 0) {
+      console.log("No alternatedata to save. Skipping API call.");
+      return;
+    }
 
     const mainCode = formData.code;
     const mode = "ALTERNATE";
