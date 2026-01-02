@@ -31,7 +31,6 @@ import { StatementPDFButton } from "./StatementPDF";
 import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import StatementAgeingPreview from "./StatementAgeingPreview";
 
 export default function StatementPanel({
@@ -632,7 +631,8 @@ export default function StatementPanel({
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -659,8 +659,8 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -729,12 +729,17 @@ export default function StatementPanel({
   };
 
   const onShowStatement = async () => {
+
+            let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -748,11 +753,17 @@ export default function StatementPanel({
 
   const onShowOutstandingStatement = async () => {
     console.log("Oststanding show clicked");
+
+            let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -796,7 +807,7 @@ export default function StatementPanel({
       : "-";
 
       // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -829,7 +840,7 @@ export default function StatementPanel({
 
        const dynamicPart = intervals.join("/");
 
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${COMPANY_CODE}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -852,13 +863,18 @@ export default function StatementPanel({
 
   const onShowAgeingStatement = async () => {
     console.log("Ageing show clicked");
+
+         let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
     const dynamicPart = intervals.join("/");
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${COMPANY_CODE}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
 
     console.log("Generated ageing API URL:", apiUrl);
 

@@ -120,6 +120,7 @@ import Production from "./components/productionDashboard/Production.js";
 import StockTransferIn from "./components/stockTransfer/StockTransferIn.js";
 import LocationTransfer from "./components/locationTransfer/LocationTransfer.js"
 import LocationTransferList from "./components/locationTransfer/LocationTransferList.js";
+import BankReconciliation from "./components/BankReconciliationDirectory/BankReconciliation.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -372,6 +373,10 @@ function AppContent() {
                   <Route
                     path="salesOrderReports"
                     element={<SalesOrderReports />}
+                  />
+                  <Route
+                    path="bankReconciliation"
+                    element={<BankReconciliation />}
                   />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />
