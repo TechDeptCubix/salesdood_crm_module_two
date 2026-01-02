@@ -52,6 +52,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
+  console.log("Supplier Data in Purchase Order", supplierData);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [items, setItems] = useState(purchaseData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
@@ -459,7 +460,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         mode: mode === "edit" ? "EDIT" : "NEW",
         po_no: documentData.documentNo || "",
         po_date: documentData.date || todayDate,
-        account: documentData.creditAcc || "",
+        account: documentData.supplier?.ACCOUNT || supplierData?.ACCOUNT || "",
         accdesc:
           documentData.supplier?.DESCRIPTION || supplierData?.DESCRIPTION || "",
         local: documentData.purchaseType === "Local" ? "L" : "I",

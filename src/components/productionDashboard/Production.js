@@ -5,8 +5,6 @@ import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
-import ConfigCard from "../salesInvoice/ConfigCard";
-import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import {
@@ -22,9 +20,8 @@ import { getTodayDate } from "../../utils/constants";
 import { calculateRowValues } from "../config/PurchaseInvoiceTableConfig";
 import Modal from "../common/CommonModal";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
-import OtherCostSection from "../purchaseInvoice/OtherCostModal";
-import PurchaseTable from "../purchaseInvoice/PurchaseInvoiceTable";
 import ProductionGeneral from "./ProductionGeneral";
+import ProductionTable from "./ProductionTable";
 
 const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const location = useLocation();
@@ -76,6 +73,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
   const [bomLoading, setBomLoading] = useState(false);
   const [unitCostManual, setUnitCostManual] = useState(false);
+  const [savedInvoiceNumber, setSavedInvoiceNumber] = useState(null);
+  const [isOtherCostModalOpen, setIsOtherCostModalOpen] = useState(false);
 
   // Document data
   const [documentData, setDocumentData] = useState({
@@ -102,132 +101,78 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     vatAcc: "",
     crAccount: "",
     drAccount: "",
+    woNo: "",
+    otherCostsTotal: "0",
+    productionQty: "0",
+    productCode: "",
+    productDescription: "",
+    unitCost: "0",
   });
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
-  const fetchDocumentDetail = async (documentNo) => {
+  const fetchTransferDocument = async (docNo) => {
     try {
-      const url = config.apiEndpoints.detail(
-        COMPANY_CODE,
-        documentNo,
-        DEPARTMENT
-      );
-      const fullUrl = `${BASE_URL}${url}`;
-      const response = await request({ url: fullUrl, method: "GET" });
+      const masterUrl = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/TRANSFER/PRODUCTIONMASTER/-/-/${DEPARTMENT}/${docNo}/-`;
+      const detailUrl = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/TRANSFER/PRODUCTIONDETAIL/-/-/${DEPARTMENT}/${docNo}/-`;
 
-      if (response && response.length > 0) {
-        const rows = response;
-        const header = rows[0] || {};
+      const [masterRes, detailRes] = await Promise.all([
+        fetch(masterUrl),
+        fetch(detailUrl),
+      ]);
 
+      const masterData = await masterRes.json();
+      const detailData = await detailRes.json();
+
+      if (masterData && masterData.length > 0) {
+        const main = masterData[0];
         setDocumentData((prev) => ({
           ...prev,
-          documentNo: String(header.inv_no ?? prev.documentNo ?? ""),
-          supplier: (header.account || prev.supplier || "").toString().trim(),
-          invNo: header.ref || header.inv || prev.invNo || "",
-          invNumber: header.inv || prev.invNumber || "",
-          trn: header.trn || prev.trn || "",
-          currency: header.fc || prev.currency || "AED",
-          currencyRate:
-            header.rate != null ? String(header.rate) : prev.currencyRate,
-          remarks: header.remarks || prev.remarks || "",
-          jobCode: header.jobCode || prev.jobCode || "",
-          paymentMode: header.cashcred === "credit" ? "credit" : "cash",
-          date: header.date ? header.date.slice(0, 10) : prev.date,
-          dueDate: header.duedate ? header.duedate.slice(0, 10) : prev.dueDate,
-          docDate: header.shipDate
-            ? header.shipDate.slice(0, 10)
-            : prev.docDate,
-
-          purchaseType:
-            header.local === "L" ||
-            header.local === "Local" ||
-            header.local === "l"
-              ? "Local"
-              : "Import",
-          shipRef: header.shipref,
-          debitAcc: header.purchAccount || prev.debitAcc || "",
-          creditAcc: header.account || prev.creditAcc || "",
-
-          vatAcc: header.vatacc || prev.vatAcc || "",
-          vatAccImp: header.vataccImp || prev.vatAccImp || "",
-
-          voucherType: header.vouchertype || prev.voucherType || "",
+          documentNo: String(main.inv_no || ""),
+          date: main.date ? main.date.slice(0, 10) : prev.date,
+          currency: main.fc || prev.currency,
+          currencyRate: main.rate || prev.currencyRate,
+          remarks: main.remarks || prev.remarks,
+          jobCode: main.jobCode || prev.jobCode,
+          crAccount: (main.account || main.acc || "")?.toString().trim(),
+          drAccount: (main.purchAccount || main.purchAcc || "")
+            ?.toString()
+            .trim(),
+          productCode: main.accdesc,
+          productDescription: main.inv,
+          productionQty: Number(main.remarks) || 0,
+          shipRef: main.shipref || prev.shipRef,
+          woNo: main.CCNO || prev.woNo,
+          otherCostsTotal: main.othercost || "0",
         }));
-        const supplierObj = {
-          ACCOUNT: (header.account || "").toString().trim(),
-          DESCRIPTION: (header.accdesc || "").toString().trim(),
-          TRN: (header.trn || "").toString().trim(),
-        };
+        setDiscountAmount(main.discount ?? main.discount ?? 0);
+        setRoundOff(main.rdoff ?? 0);
+      }
 
-        setSupplierData(supplierObj);
-        setSelectedSupplier(supplierObj);
-
-        setDocumentData((prev) => ({
-          ...prev,
-          supplier: supplierObj,
-          creditAcc:
-            documentData.paymentMode === "cash" ? "" : supplierObj.ACCOUNT,
-          trn: supplierObj.TRN,
+      if (detailData && detailData.length > 0) {
+        const mappedItems = detailData.map((r, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: r.code || "",
+          description: r.idesc || r.Description || "",
+          location: r.locn || "A",
+          unit: r.unit || "PCS",
+          qty: Number(r.tr_qty2 ?? r.tr_qty ?? r.tr_qty2) || 0,
+          unitCost: Number(r.unit_cost ?? r.unit_price ?? r.funit_cost ?? 0),
+          amount: Number(r.line_total ?? r.fline_tota ?? 0),
+          unitBCCost: Number(r.funit_cost ?? r.unit_cost ?? 0),
+          fraction: r.fraction ?? 1,
+          total: Number(r.line_total ?? r.fline_tota ?? 0),
+          cntrl: r.soGuid,
+          isActive: r.Slno === "N" ? "No" : r.Slno === "Y" ? "Yes" : "Yes",
         }));
-
-        setDiscountAmount(
-          header.discount ?? header.disc_amt ?? header.discount_amt ?? 0
-        );
-        setRoundOff(header.rdoff ?? header.rdoff ?? 0);
-
-        const mappedItems = rows.map((r, idx) => {
-          const qty =
-            Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
-
-          const unitCost =
-            Number(r.unit_price ?? r.funit_pric ?? r.unit_price ?? 0) || 0;
-
-          const amount =
-            Number(r.fline_tota ?? r.amount ?? r.fline_total ?? 0) || 0;
-
-          const othCostPerUnit = Number(r.POTHERCOST ?? r.pothercost ?? 0) || 0;
-
-          return {
-            id: idx + 1,
-            sino: idx + 1,
-            code: (r.code || "").toString().trim(),
-            description: r.idesc || r.description || "",
-            location: r.locn || r.location || "",
-            unit: r.unit || "",
-            qty: qty,
-            unitCost: unitCost,
-            unitBCCost: r.unitBCCost ?? unitCost,
-            amount: amount,
-            othCost: othCostPerUnit,
-            x: r.x || "",
-            cntrl: r.cntrl || "",
-            fraction: r.FRACTION ?? r.fraction2 ?? r.fraction ?? 1,
-            vatEnabled: r.vatEnabled !== false,
-            vatPercent:
-              r.vatPercent ??
-              (documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0),
-            vatAmount: Number(r.vatamt ?? 0),
-            total: amount + (Number(r.vatamt ?? 0) || 0),
-            mastInfo: r.mastInfo || "",
-            pono: r.PO_NO ?? r.pono ?? 0,
-            oem: r.oem || "",
-            group: r.group || "",
-            "Discount%": Number(r.trans_fdiscount ?? 0),
-            git: r.git || "",
-            salesperson: r.cf,
-            bin: r.BATCH || r.bin || "",
-            remarks: r.RemarksLine || r.remarks || "",
-            dcp: r.DCP || "",
-          };
-        });
-
         setItems(mappedItems);
       }
     } catch (err) {
-      console.error(`Failed to fetch ${config.title} detail:`, err);
+      console.error("Failed to fetch transfer document:", err);
+      alert("Failed to load transferred production: " + err.message);
     }
   };
 
@@ -261,10 +206,12 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   ]);
 
   useEffect(() => {
-    if (documentNoFromState && request) {
-      fetchDocumentDetail(documentNoFromState);
+    const docNo = location?.state?.docNo;
+
+    if (docNo && request) {
+      fetchTransferDocument(docNo);
     }
-  }, [documentNoFromState, documentType]);
+  }, [location?.state?.docNo]);
 
   useEffect(() => {
     const workOrder = location?.state?.workOrder;
@@ -345,6 +292,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
               bin: "",
               remarks: r.Remarks || r.remark || "",
               dcp: "",
+              isActive: "Yes",
             };
           });
 
@@ -374,9 +322,14 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
 
-    const processedItems = items.map((item) =>
+    // Filter out inactive items BEFORE processing
+    const activeItems = items.filter(
+      (item) => String(item.isActive || "").toLowerCase() !== "no"
+    );
+
+    const processedItems = activeItems.map((item) =>
       calculateRowValues(item, documentData, {
-        items,
+        items: activeItems, // Use filtered items
         otherCosts,
       })
     );
@@ -391,6 +344,12 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         0
       )
     );
+
+    // Sum of other-cost rows (they have .total)
+    const otherCostTotal = round(
+      (otherCosts || []).reduce((sum, c) => sum + (Number(c.total) || 0), 0)
+    );
+
     const grossAmount = round(
       processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
     );
@@ -405,9 +364,12 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         ? round(vatAmountManual)
         : rowVatSum;
 
-    const totalAmount = round(taxableAmount + totalVat);
+    const baseTotalAmount = round(taxableAmount + totalVat);
 
-    const netAmount = round(totalAmount);
+    // Add other-costs into final amount so unit cost accounts for them
+    const totalAmountWithOther = round(baseTotalAmount + otherCostTotal);
+
+    const netAmount = round(totalAmountWithOther);
 
     const currencyRate = Number(documentData.currencyRate) || 1;
     const bcAmt = round(netAmount * currencyRate);
@@ -419,35 +381,48 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       discountAmount: globalDiscount.toFixed(2),
       roundOff: roundOffValue.toFixed(2),
       netAmount: netAmount.toFixed(2),
-      // advanceAmount: advance.toFixed(2),
+      otherCharges: otherCostTotal.toFixed(2),
       bcAmt: bcAmt.toFixed(2),
     };
   };
 
   const totals = calculateTotals();
 
-  // Auto-calc unit cost from net amount / productionQty unless user manually edited unit cost
+  // Auto-calc unit cost from (net amount + other costs) / productionQty
   useEffect(() => {
     const qty = Number(documentData?.productionQty) || 0;
-    const net = Number(totals?.netAmount) || 0;
+    const netAmount = Number(totals?.netAmount) || 0;
+    const otherCostsTotal = Number(documentData?.otherCostsTotal) || 0;
 
-    if (!unitCostManual) {
-      if (qty > 0) {
-        const unit = Math.round((net / qty) * 100) / 100; // 2 decimals
-        setDocumentData((prev) => {
-          const prevUnit = Number(prev.unitCost) || 0;
-          if (prevUnit !== unit) return { ...prev, unitCost: unit };
-          return prev;
-        });
-      } else {
-        setDocumentData((prev) => {
-          if ((Number(prev.unitCost) || 0) !== 0)
-            return { ...prev, unitCost: 0 };
-          return prev;
-        });
-      }
+    let unitCost = 0;
+
+    if (qty > 0) {
+      unitCost = Math.round(((netAmount + otherCostsTotal) / qty) * 100) / 100;
     }
-  }, [totals?.netAmount, documentData?.productionQty, unitCostManual]);
+
+    setDocumentData((prev) => {
+      const prevUnit = Number(prev.unitCost) || 0;
+      if (prevUnit !== unitCost) {
+        return { ...prev, unitCost };
+      }
+      return prev;
+    });
+  }, [
+    totals?.netAmount,
+    documentData?.productionQty,
+    documentData?.otherCostsTotal,
+  ]);
+
+  useEffect(() => {
+    const otherTotal = (otherCosts || []).reduce(
+      (s, c) => s + (Number(c.total) || 0),
+      0
+    );
+    setDocumentData((prev) => ({
+      ...prev,
+      otherCostsTotal: otherTotal.toFixed(2),
+    }));
+  }, [otherCosts]);
 
   const handleSave = async () => {
     const productCode = documentData.productCode?.toString()?.trim();
@@ -477,17 +452,14 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         calculateRowValues(item, documentData, { items, otherCosts })
       );
 
-      // Header values per your mapping requirements
       const headerProductCode = productCode;
       const headerProductDesc =
         productDesc || calculatedItems[0]?.description || "";
       const headerRemarks = String(productionQty);
 
-      // map each line into the single payload object structure (header repeated per line)
       const payload = calculatedItems
         .filter((item) => item.code && item.code.toString().trim() !== "")
         .map((item, idx) => {
-          // ensure numeric string formatting where backend expects it
           const qty = item.qty?.toString() || "0";
           const unitCost = (Number(item.unitCost) || 0).toString();
           const unitBCCost = (item.unitBCCost ?? item.unitCost ?? 0).toString();
@@ -496,23 +468,19 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           const totalLine = (Number(item.total) || 0).toFixed(2);
 
           return {
-            // Header section
             cmpcode: COMPANY_CODE,
             modeop: documentNoFromState ? "EDIT" : "SAVE",
             inv_no: documentData.documentNo || "0000",
             ref: documentData.invNo || "",
             fc: documentData.currency || "AED",
             amount: totals.netAmount || "0",
-            fcamount: totals.grossAmount || "0",
+            fcamount: totals.netAmount || "0",
             account: documentData.crAccount || "",
-            // ACCDESC = PRODUCT CODE (your request)
             accdesc: headerProductCode,
             status: "0",
-            // REMARKS = PRODUCTION QTY (your request)
             remarks: headerRemarks,
             deptno: DEPARTMENT,
             date: documentData.date || todayDate,
-            // INV = PRODUCT DESCRIPTION (your request)
             inv: headerProductDesc || documentData.invNumber || "",
             shipDate: documentData.docDate || todayDate,
             shipref: documentData.shipRef || "",
@@ -526,11 +494,11 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             purchAccDesc: CURRENT_USER,
             rate: documentData.currencyRate || "1",
             local: documentData.purchaseType === "Local" ? "0" : "1",
-            othercost: totals.otherCharges || "0",
+            othercost: documentData.otherCostsTotal || "0",
             jobCode: documentData.jobCode || "",
             discount: Number(discountAmount) || "0",
             fdiscount: "0",
-            CCNO: "",
+            CCNO: documentData?.woNo || "",
             SERIALNO: "0",
             vatamt: totals.vatAmount || "0",
             rdoff: roundOff?.toString() || "0",
@@ -545,9 +513,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             cashcred: documentData.paymentMode === "cash" ? "CASH_PAID" : "",
             cashAcc: documentData.creditAcc || supplierData?.ACCOUNT || "",
             vatType: documentData.vatStatus || "VAT Applied",
-
-            // Line item section (as in your sample)
-            Slno: idx + 1,
+            Slno: item.isActive === "Yes" ? "Y" : "N",
             code: item.code || "",
             description: item.description || "",
             locn: item.location || "",
@@ -589,9 +555,61 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
       if (response?.status === 200) {
         const invoiceNumber = result?.invoiceNo;
+
+        // Store the saved invoice number
+        setSavedInvoiceNumber(invoiceNumber);
+
+        // Update document data with the saved invoice number
+        setDocumentData((prev) => ({
+          ...prev,
+          documentNo: invoiceNumber,
+        }));
+
         alert(`${config.title} no: ${invoiceNumber} saved successfully.`);
+
+        // Production.js (inside if response?.status === 200)
+        if (otherCosts && otherCosts.length > 0) {
+          const hasValidOtherCosts = otherCosts.some(
+            (cost) => cost.empCode && cost.empCode.trim() !== ""
+          );
+
+          if (hasValidOtherCosts) {
+            const wagePayload = otherCosts
+              .filter((r) => r.empCode && r.empCode.trim() !== "")
+              .map((r) => ({
+                CmpCode: COMPANY_CODE,
+                mode: "ENTRY",
+                inv_no: Number(invoiceNumber), // IMPORTANT: use invoice number from response
+                deptno: DEPARTMENT,
+                empno: r.empCode,
+                empname: r.empName,
+                pdate: r.pdate || documentData.date || todayDate,
+                jobno: r.jobno || documentData.jobCode || "",
+                nr_hrs: Number(r.nrHrs || 0),
+                nr_rate: Number(r.nrRate || 0),
+                tot_wage: Number(r.total || 0),
+              }));
+
+            try {
+              const wageRes = await fetch(`${BASE_URL}/api/CRMProdWageReg`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(wagePayload),
+              });
+
+              if (!wageRes.ok) {
+                const errText = await wageRes.text();
+                console.warn("Wage save failed:", errText);
+                alert("Production saved but failed to save other costs.");
+              }
+            } catch (err) {
+              console.error("Error saving wages:", err);
+              alert("Production saved but failed to save other costs.");
+            }
+          }
+        }
+
         navigate("/production_dashboard");
-        initializeDocument();
       } else {
         console.error("Save failed:", result);
         alert(`Failed to save ${config.title}.`);
@@ -696,6 +714,11 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                     documentType="PRODUCTION"
                     unitCostManual={unitCostManual}
                     setUnitCostManual={setUnitCostManual}
+                    otherCosts={otherCosts}
+                    setOtherCosts={setOtherCosts}
+                    mode={mode}
+                    setIsOtherCostModalOpen={setIsOtherCostModalOpen}
+                    isOtherCostModalOpen={isOtherCostModalOpen}
                   />
                 </TabPanel>
                 <TabPanel value="3" sx={{ p: 1 }}>
@@ -713,7 +736,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         </div>
 
         <main className="w-full mt-4 relative">
-          <PurchaseTable
+          <ProductionTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
@@ -736,7 +759,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             hideAddButton={false}
           />
 
-          {isOtherCostEnabled && (
+          {/* {isOtherCostEnabled && (
             <div className="lg:w-[calc(100vw-7vw)] w-dvw overflow-x-auto lg:px-10 mt-2">
               <OtherCostSection
                 otherCosts={otherCosts}
@@ -747,7 +770,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                 invoiceNoFromState={documentNoFromState}
               />
             </div>
-          )}
+          )} */}
         </main>
       </div>
       <div className="w-full lg:px-10 p-1 mt-2 grid grid-cols-4">

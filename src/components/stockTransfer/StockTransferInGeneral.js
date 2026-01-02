@@ -8,7 +8,6 @@ import {
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
-import { workOrderData } from "../salesInvoice/data";
 import { Search } from "lucide-react";
 
 const StockTransferInGeneral = ({
@@ -99,8 +98,41 @@ const StockTransferInGeneral = ({
               size="small"
               label="Dr Account"
               value={displayDrAccount}
-              slotProps={{
-                input: { readOnly: true },
+              onChange={(e) =>
+                setWorkOrderData({
+                  ...WorkOrderData,
+                  drAccountLocal: e.target.value,
+                })
+              }
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  e.preventDefault();
+                  setModalState({
+                    isOpen: true,
+                    type: "credit-customer",
+                    target: "dr",
+                    defaultType: "Expenses",
+                  });
+                }
+              }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() =>
+                        setModalState({
+                          isOpen: true,
+                          type: "credit-customer",
+                          target: "dr",
+                          defaultType: "Expenses",
+                        })
+                      }
+                    >
+                      <Search size={16} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
               }}
             />
 
@@ -123,8 +155,36 @@ const StockTransferInGeneral = ({
               size="small"
               label="Cr Account"
               value={displayCrAccount}
-              slotProps={{
-                input: { readOnly: true },
+              onChange={(e) => setCrAccount(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  e.preventDefault();
+                  setModalState({
+                    isOpen: true,
+                    type: "credit-customer",
+                    target: "cr",
+                    defaultType: "InterCompany",
+                  });
+                }
+              }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() =>
+                        setModalState({
+                          isOpen: true,
+                          type: "credit-customer",
+                          target: "cr",
+                          defaultType: "InterCompany",
+                        })
+                      }
+                    >
+                      <Search className=" text-gray-500" size={16} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
               }}
             />
 
@@ -147,10 +207,10 @@ const StockTransferInGeneral = ({
           <TextField
             label="Job Code"
             name="job"
-            value={workOrderData.job}
+            value={WorkOrderData.job}
             onChange={(e) =>
               setWorkOrderData({
-                ...workOrderData,
+                ...WorkOrderData,
                 job: e.target.value,
               })
             }
@@ -188,14 +248,14 @@ const StockTransferInGeneral = ({
               ),
             }}
           />
-
+          
           <TextField
             label="Cost Center"
             name="costCenter"
-            value={workOrderData.costCenter}
+            value={WorkOrderData?.costCenter || ""}
             onChange={(e) =>
               setWorkOrderData({
-                ...workOrderData,
+                ...WorkOrderData,
                 costCenter: e.target.value,
               })
             }

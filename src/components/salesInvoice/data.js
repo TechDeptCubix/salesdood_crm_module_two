@@ -101,6 +101,7 @@ export const purchaseData = [
     dcp: "",
     isIncluded: true,
     soUid: "",
+    isActive: "Yes",
   },
 ];
 export const workOrderData = [

@@ -83,7 +83,8 @@ const useDocumentList = (config) => {
 
     try {
       const response = await request({ url, method: "GET" });
-      const count = response[0]?.CNT ?? Number(response) ?? 0;
+      const count =
+        response?.[0]?.CNT ?? response?.[0]?.Column1 ?? Number(response) ?? 0;
       setTotalCount(count);
     } catch (err) {
       console.error("Failed to fetch total count:", err);
@@ -109,7 +110,7 @@ const useDocumentList = (config) => {
 
   useEffect(() => {
     fetchTotalCount(screenCode);
-  }, [screenCode, BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
+  }, [screenCode, BASE_URL, COMPANY_CODE, DEPARTMENT_NO, docType]);
 
   // Fetch data when search term, type, pageNumber, pageSize, or refreshTrigger changes
   useEffect(() => {
@@ -134,6 +135,7 @@ const useDocumentList = (config) => {
     pageSize,
     p1Value,
     refreshTrigger,
+    docType,
   ]);
 
   // Handle edit navigation

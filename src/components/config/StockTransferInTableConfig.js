@@ -11,7 +11,8 @@ export const stockTransferInDefaultColumnsOrder = [
   "Amount",
   "Fraction",
   "AvlQty",
-  "RepDep",
+  "ReqDep",
+  "ReqNo",
 ];
 
 // 2. Mapping: Header → Field Name
@@ -27,7 +28,8 @@ export const stockTransferInColumnFieldMap = {
   Amount: "amount",
   Fraction: "fraction",
   AvlQty: "avlQty",
-  RepDep: "repDep",
+  ReqDep: "reqDep",
+  ReqNo: "reqNo",
 };
 
 // 3. Base Column Generator
@@ -36,8 +38,7 @@ export const getStockTransferInBaseColumn = (
   widthMap,
   renderers,
   locationOptions,
-  unitOptions,
-  repDepOptions
+  unitOptions
 ) => {
   const baseConfig = {
     field,
@@ -51,8 +52,9 @@ export const getStockTransferInBaseColumn = (
     disableColumnMenu: false,
   };
 
-  // Numeric fields (editable)
-  if (["qty", "billedAmount", "unitCost", "fraction"].includes(field)) {
+  // Editable Numeric Fields
+  const numericEditableFields = ["qty", "billedAmount", "unitCost"];
+  if (numericEditableFields.includes(field)) {
     return {
       ...baseConfig,
       renderCell: (params) =>
@@ -60,31 +62,25 @@ export const getStockTransferInBaseColumn = (
     };
   }
 
-  // Calculated numeric fields (read-only)
-  if (field === "amount") {
+  // Calculated / Read-only Numeric Fields
+  const numericReadOnlyFields = ["fraction", "avlQty"];
+  if (numericReadOnlyFields.includes(field)) {
     return {
       ...baseConfig,
-      renderCell: (params) => renderers.renderReadOnlyCell(params, field),
+      type: "number",
+      renderCell: (params) => params.value?.toLocaleString() || 0,
     };
   }
 
-  // Available Qty (read-only)
-  if (field === "avlQty") {
-    return {
-      ...baseConfig,
-      renderCell: (params) => renderers.renderReadOnlyCell(params, field),
-    };
-  }
-
-  // Text fields (editable)
-  if (["code", "description"].includes(field)) {
+  // Editable Text fields
+  if (["code", "description", "reqDep", "reqNo"].includes(field)) {
     return {
       ...baseConfig,
       renderCell: (params) => renderers.renderEditableCell(params, field),
     };
   }
 
-  // Location dropdown
+  // Dropdowns
   if (field === "location") {
     return {
       ...baseConfig,
@@ -93,7 +89,6 @@ export const getStockTransferInBaseColumn = (
     };
   }
 
-  // Unit dropdown
   if (field === "unit") {
     return {
       ...baseConfig,
@@ -102,48 +97,31 @@ export const getStockTransferInBaseColumn = (
     };
   }
 
-  // RepDep dropdown
-  if (field === "repDep") {
-    return {
-      ...baseConfig,
-      renderCell: (params) =>
-        renderers.renderSelectCell(params, "repDep", repDepOptions),
-    };
-  }
-
   return baseConfig;
 };
 
-// 4. Calculations
+// 4. Calculations (Calculates Amount = Qty * UnitCost)
 export const calculateStockTransferInRow = (item) => {
   const qty = Number(item.qty) || 0;
-  const billedAmount = Number(item.billedAmount) || 0;
   const unitCost = Number(item.unitCost) || 0;
-  const fraction = Number(item.fraction) || 0;
-  const avlQty = Number(item.avlQty) || 0;
-
-  // Calculate amount (qty * unitCost)
-  const amount = qty * unitCost;
+  const billedAmount = Number(item.billedAmount) || 0;
 
   return {
     ...item,
     qty,
-    billedAmount,
     unitCost,
-    amount: Number(amount.toFixed(2)),
-    fraction,
-    avlQty,
+    billedAmount,
+    amount: qty * unitCost, // Auto-calculating line total
   };
 };
 
-// 5. Required Fields
+// 5. Required Fields for Validation
 export const stockTransferInRequiredFields = [
   "code",
-  "description",
   "location",
   "unit",
   "qty",
-  "repDep",
+  "unitCost",
 ];
 
 // 6. New Item Template
@@ -160,27 +138,29 @@ export const newStockTransferInItem = (id, sino, defaultLocation) => ({
   amount: 0,
   fraction: 0,
   avlQty: 0,
-  repDep: "",
+  reqDep: "",
+  reqNo: "",
   isIncluded: true,
 });
 
-// 7. Column Width Percent Defaults
+// 7. Column Width Percent Defaults (Adjusted for more columns)
 export const stockTransferInColumnPercents = {
   sino: 5,
   code: 10,
-  description: 20,
-  location: 8,
-  unit: 6,
-  qty: 7,
-  billedAmount: 9,
+  description: 15,
+  location: 10,
+  unit: 8,
+  qty: 8,
+  billedAmount: 8,
   unitCost: 8,
-  amount: 9,
+  amount: 8,
   fraction: 6,
-  avlQty: 7,
-  repDep: 5,
+  avlQty: 6,
+  reqDep: 8,
+  reqNo: 8,
 };
 
-const screenCode = "STOCK_TRANSFER_IN";
+const screenCode = "STOCKTRANSFERIN";
 
 export const stockTransferInConfig = {
   defaultColumnsOrder: stockTransferInDefaultColumnsOrder,

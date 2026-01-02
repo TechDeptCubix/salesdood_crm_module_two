@@ -13,6 +13,7 @@ export const DOCUMENT_TYPES = {
   SAMPLE_RETURN: "SAMPLERETURN",
   PRODUCTION: "PRODUCTION",
   STOCKTRANSFERIN: "STOCKTRANSFERIN",
+  STOCKTRANSFEROUT: "STOCKTRANSFEROUT",
   LOCATION_TRANSFER: "LOCATIONTRANSFER",
 };
 export const MODIFICATION_TYPES = {
@@ -63,7 +64,7 @@ export const documentConfigs = {
       deliveryType: "CUST_COLLECT",
     },
     features: {
-      showReceipt: true,
+      showReceipt: false,
       showCommission: true,
       showAdvance: true,
       showVAT: true,
@@ -665,6 +666,32 @@ export const documentConfigs = {
   },
 };
 
+export const STOCK_TRANSFER_CONFIG = {
+  STOCKTRANSFERIN: {
+    title: "Transfer In",
+    apiPath: "IN",
+    glSettingKeys: {
+      debit: "IN-STK-D",
+      credit: "IN-STK-C",
+    },
+    accountDirection: {
+      drAccount: "salespersonAcc",
+      crAccount: "glSetting",
+    },
+  },
+  STOCKTRANSFEROUT: {
+    title: "Transfer Out",
+    apiPath: "OT",
+    glSettingKeys: {
+      debit: "OT-STK-D",
+      credit: "OT-STK-C",
+    },
+    accountDirection: {
+      drAccount: "glSetting",
+      crAccount: "salespersonAcc",
+    },
+  },
+};
 export const getDocumentConfig = (documentType) => {
   return (
     documentConfigs[documentType] ||
@@ -782,7 +809,9 @@ export const fetchDocumentNumber = async (
       case DOCUMENT_TYPES.STOCKTRANSFERIN:
         voucherType = "IN";
         break;
-
+      case DOCUMENT_TYPES.STOCKTRANSFEROUT:
+        voucherType = "OT";
+        break;
       default:
         voucherType = null;
     }

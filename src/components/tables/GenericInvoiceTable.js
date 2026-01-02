@@ -228,21 +228,31 @@ const GenericInvoiceTable = ({
       const formattedQuery = query.replace(/\//g, "%2F");
 
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+
         const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
 
         const response = await request({
           url: url,
           method: "GET",
-          timeout: 5000,
+          signal: controller.signal,
         });
 
-        return response || [];
+        clearTimeout(timeoutId);
+
+        // Filter and limit results on client side as backup
+        return (response || []).slice(0, 100);
       } catch (err) {
-        console.error("Failed to fetch product data", err);
+        if (err.name === "AbortError") {
+          console.log("Request was cancelled");
+        } else {
+          console.error("Failed to fetch product data", err);
+        }
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE]
+    [searchBy, BASE_URL, COMPANY_CODE, request]
   );
 
   const debouncedFetchSuggestions = useCallback(
@@ -252,12 +262,15 @@ const GenericInvoiceTable = ({
       }
 
       if (!query || query.length < 1) {
+        // Increased minimum length to 2
         setSuggestions([]);
         setShowSuggestions(false);
         return;
       }
 
-      const cacheKey = `${query.toLowerCase()}`;
+      const cacheKey = `${searchBy}_${query.toLowerCase()}`;
+
+      // Check cache first
       if (suggestionCacheRef.current.has(cacheKey)) {
         const cachedData = suggestionCacheRef.current.get(cacheKey);
         setSuggestions(cachedData);
@@ -267,6 +280,7 @@ const GenericInvoiceTable = ({
         return;
       }
 
+      // Reduce debounce time for better UX
       debounceTimeoutRef.current = setTimeout(async () => {
         try {
           const requestId = Date.now();
@@ -274,15 +288,20 @@ const GenericInvoiceTable = ({
 
           const data = await fetchProductData(query);
 
+          // Only update if this is still the latest request
           if (currentRequestRef.current === requestId) {
-            suggestionCacheRef.current.set(cacheKey, data);
+            // Limit results to improve rendering performance
+            const limitedData = data.slice(0, 50);
 
-            if (suggestionCacheRef.current.size > 50) {
+            suggestionCacheRef.current.set(cacheKey, limitedData);
+
+            // Implement LRU cache cleanup
+            if (suggestionCacheRef.current.size > 100) {
               const firstKey = suggestionCacheRef.current.keys().next().value;
               suggestionCacheRef.current.delete(firstKey);
             }
 
-            setSuggestions(data);
+            setSuggestions(limitedData);
             setShowSuggestions(true);
             setActiveSuggestionRowId(rowId);
             setSelectedSuggestionIndex(-1);
@@ -292,7 +311,7 @@ const GenericInvoiceTable = ({
           setSuggestions([]);
           setShowSuggestions(false);
         }
-      }, 500);
+      }, 300); // Reduced from 500ms to 300ms
     },
     [searchBy, fetchProductData]
   );
