@@ -373,6 +373,8 @@ const InvoiceDataGrid = ({
                     selectedRowData["PO NO"] ||
                     selectedRowData["SRVNO"] ||
                     selectedRowData["DEMNO"] ||
+                    selectedRowData["Wo_No"] ||
+                    selectedRowData["PROD_NO"] ||
                     "N/A"}
                 </div>
                 <div
@@ -382,6 +384,7 @@ const InvoiceDataGrid = ({
                     selectedRowData?.CUST_ACC ||
                     selectedRowData?.SUPPLIER ||
                     selectedRowData?.SALESPERSON ||
+                    selectedRowData?.Customer ||
                     `${docLabel} Selected`
                   }
                 >
@@ -392,6 +395,7 @@ const InvoiceDataGrid = ({
                     : selectedRowData?.CUST_ACC ||
                       selectedRowData?.SUPPLIER ||
                       selectedRowData?.SALESPERSON ||
+                      selectedRowData?.Customer ||
                       `${docLabel} Selected`}
                 </div>
               </div>

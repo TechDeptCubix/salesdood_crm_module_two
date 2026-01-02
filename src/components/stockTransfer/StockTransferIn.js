@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from "react";
-import SampleIssueGeneral from "../sampleIssue/SampleIssueGeneral";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import {
   DOCUMENT_TYPES,
@@ -7,6 +6,7 @@ import {
   fetchUnitOptionsForItems,
   getDocumentConfig,
   MODIFICATION_TYPES,
+  STOCK_TRANSFER_CONFIG,
   theme,
   tooltipContent,
 } from "../config/DocumentConfig";
@@ -16,7 +16,7 @@ import { Loader, Printer, Save, View } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
-import { purchaseData, stockTransferInData } from "../salesInvoice/data";
+import { stockTransferInData } from "../salesInvoice/data";
 import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
@@ -29,8 +29,11 @@ import ModeIndicator from "../salesInvoice/ModeIndicator";
 import StockTransferInGeneral from "./StockTransferInGeneral";
 import StockTransferInTable from "./StockTransferInTable";
 import JobCodeList from "../common/JobCodeList";
+import CreditCustomerList from "../common/CreditCustomerList";
 
-const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
+const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
+  const transferConfig = STOCK_TRANSFER_CONFIG[documentType];
+
   const location = useLocation();
   const navigate = useNavigate();
   const { request } = useApi();
@@ -52,9 +55,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
-  const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
-  );
+
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(stockTransferInData);
@@ -115,6 +116,9 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     currentStatus: "Normal",
     cordinatorid: "",
     cordinatorName: "",
+    job: "",
+    requestedBy: "",
+    costCenter: "",
   });
 
   const calculateTotals = () => {
@@ -225,7 +229,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   }, [transferredData, todayDate]);
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IN/-/${DEPARTMENT}/-`;
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/${transferConfig.apiPath}/-/${DEPARTMENT}/-`;
 
     try {
       const response = await request({
@@ -237,11 +241,12 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       const settings = response || [];
       setGlSettings(settings);
 
-      // DR account
-      const dr = settings.find((item) => item.Scrn_code === "IN-STK-D");
-
-      // CR account
-      const cr = settings.find((item) => item.Scrn_code === "IN-STK-C");
+      const dr = settings.find(
+        (item) => item.Scrn_code === transferConfig.glSettingKeys.debit
+      );
+      const cr = settings.find(
+        (item) => item.Scrn_code === transferConfig.glSettingKeys.credit
+      );
 
       setDrAccount(dr?.ACCOUNT || "");
       setDrDesc(dr?.accdesc || "");
@@ -250,16 +255,13 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       setCrDesc(cr?.accdesc || "");
     } catch (error) {
       console.error("Failed to fetch GL settings", error);
-
       setGlSettings([]);
-
-      // Reset if fetch fails
       setDrAccount("");
       setDrDesc("");
       setCrAccount("");
       setCrDesc("");
     }
-  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT, transferConfig]);
 
   useEffect(() => {
     if (mode === "new") {
@@ -273,6 +275,23 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   //   }
   // }, [documentData.salespersonAcc]);
 
+  const handleCreditCustomerSelect = (item) => {
+    if (!modalState?.target) {
+      closeModal();
+      return;
+    }
+
+    if (modalState.target === "dr") {
+      setDrAccount(item.ACCOUNT);
+      setDrDesc(item.DESCRIPTION || item.DESCRIPTION || "");
+    } else if (modalState.target === "cr") {
+      setCrAccount(item.ACCOUNT);
+      setCrDesc(item.DESCRIPTION || item.DESCRIPTION || "");
+    }
+
+    closeModal();
+  };
+
   const handleSave = async () => {
     try {
       setIsSaving(true);
@@ -283,25 +302,14 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       );
 
       if (filteredItems.length === 0) {
-        alert("Please add at least one item to the sample issue");
+        alert("Please add at least one item to the stock transfer");
         setIsSaving(false);
         return;
       }
 
-      if (!documentData.customer) {
-        alert("Please select a customer");
-        setIsSaving(false);
-        return;
-      }
-
-      if (!documentData.proposalNo) {
-        alert("Proposal number is required");
-        setIsSaving(false);
-        return;
-      }
-
-      // Calculate totals before saving
-      const round = (val) => Math.round(Number(val) * 100) / 100;
+      // Determine cap value based on document type
+      const capValue =
+        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "O" : "IN";
 
       // Map line items to payload format
       const lineItemsPayload = filteredItems.map((item, index) => ({
@@ -320,7 +328,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         Amount: Number(item.amount) || 0,
         x: "",
         cntrl: item.cntrl || "",
-        Fraction: item.fraction || "1",
+        Fraction: Number(item.fraction) || 1,
         "vat%": Number(item.vatPercent) || 0,
         "Unit Cost": "0",
         dono: "0",
@@ -333,7 +341,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         oem: item.oem || "",
         Bin: "",
         rcvd_mode1: "",
-        rcvd_mode1_acc: documentData.customerAcc || "",
+        rcvd_mode1_acc: "",
         rcvd_mode1_amt: 0,
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
@@ -345,53 +353,54 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         shipping_amt: 0,
       }));
 
-      const masterPayload = {
+      // Build final payload - each item gets full master data
+      const finalPayload = lineItemsPayload.map((item) => ({
         cmpcode: COMPANY_CODE,
         modeop: mode === "edit" ? "EDIT" : "SAVE",
         cashcustomer: "",
         inv_no: documentData.documentNo || "",
         cust_acc: drAccount || "",
-        inv_total: totals.netAmount || "0",
+        inv_total: totals.netAmount || "0.00",
         inv_cost: "0",
         jv_num: "0",
         comments: documentData.remarks || "",
-        disc_amt: documentData.discountAmount || "0",
+        disc_amt: discountAmount || "0",
         sale_man: documentData.salespersonId || "",
         lpo_no: documentData.proposalNo || "",
         do_no: "0",
         due_date: documentData.date || todayDate,
-        area_code: documentData.areaCode || "",
+        area_code: "",
         type: "I",
-        do_data: documentData.cordinatorid || "",
+        do_data: documentData.requestedBy || "",
         q_no: "0",
         inv_type: "",
         user_id: CURRENT_USER,
         fdisc_amt: "0",
-        costc: "",
-        job_code: "",
-        inv_fctota: totals.netAmount || "0",
-        fc: documentData.currency || "AED",
+        costc: documentData.costCenter || "",
+        job_code: documentData.job || "",
+        inv_fctota: totals.netAmount || "0.00",
+        fc: "AED",
         awb: "",
         blno: "",
         pkg: "",
         rate2: "0",
-        rate: Number(documentData.currencyRate) || 1,
+        rate: 1,
         invcurr: "",
         supl_code: "",
         status: "",
         tr_refno: "",
-        payment: documentData.paymentTerms || "cash",
+        payment: "",
         manuf: "",
-        origin: documentData.origin || "",
-        shipment: documentData.shipment || "",
-        delivery: documentData.delivery || "",
+        origin: "",
+        shipment: "",
+        delivery: "",
         packing: "",
         netwt: "",
         grosswt: "",
         insurance: "",
         custom: "",
         validity: "",
-        foot1: documentData.delivery || "",
+        foot1: "",
         frdet: "",
         fruprice: "0",
         framt: "0",
@@ -402,11 +411,11 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         commdue: "0",
         comm_paid: "0",
         commp: "0",
-        type_no: documentData.customerAcc || "",
+        type_no: crAccount || "",
         paid_amt: "0",
-        client_pd: documentData.vatStatus || "",
-        tel: documentData.tel || "",
-        custref: documentData.customer || "",
+        client_pd: documentData.vatStatus || "VAT Applied",
+        tel: "",
+        custref: "",
         terms: "0",
         deptno: DEPARTMENT,
         month: "",
@@ -420,7 +429,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         feedpump: "",
         injector: "",
         starter: "",
-        enginetype: "CASH",
+        enginetype: "",
         date_prom: documentData.date || todayDate,
         date_delvd: documentData.date || todayDate,
         inv_qty: "0",
@@ -442,15 +451,13 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         drivername: "",
         deliv_site: "",
         head1: "",
-        cap: "DM-I",
+        cap: capValue,
         salesacc: crAccount || "",
         salesAccDesc: crDesc || "",
-        ...(lineItemsPayload.length > 0 ? lineItemsPayload[0] : {}),
-      };
+        ...item,
+      }));
 
-      const finalPayload = [masterPayload, ...lineItemsPayload.slice(1)];
-
-      console.log("Sample Issue Payload to save:", finalPayload);
+      console.log("Stock Transfer Payload to save:", finalPayload);
 
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
@@ -465,21 +472,22 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
       // Handle success response
       if (response && response.result === "Saved") {
-        const issueNumber = response.invoiceNo;
-        alert(`Sample Issue #${issueNumber} saved successfully!`);
-
+        const transferNumber = response.invoiceNo;
+        alert(`Stock Transfer #${transferNumber} saved successfully!`);
         navigate("/sample_issue_list");
       } else if (response && response.result) {
-        alert(`Sample Issue saved successfully!`);
+        alert(`Stock Transfer saved successfully!`);
         navigate("/sample_issue_list");
       } else {
         alert(
-          `Failed to save Sample Issue: ${response?.message || "Unknown error"}`
+          `Failed to save Stock Transfer: ${
+            response?.message || "Unknown error"
+          }`
         );
       }
     } catch (error) {
-      console.error("Error saving Sample Issue:", error);
-      alert("Error saving Sample Issue: " + error.message);
+      console.error("Error saving Stock Transfer:", error);
+      alert("Error saving Stock Transfer: " + error.message);
     } finally {
       setIsSaving(false);
     }
@@ -595,7 +603,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     <div className="w-full relative">
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">Transfer In</h1>
+          <h1 className="text-xl font-semibold">{transferConfig.title}</h1>
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -695,7 +703,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           </div>
         </div>
         <main className="w-full mt-4 relative">
-          {/* <StockTransferInTable
+          <StockTransferInTable
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
@@ -710,7 +718,7 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
-          /> */}
+          />
         </main>
         <div className="w-full lg:px-10 p-1 mt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -777,7 +785,13 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             ? "Select Cost Center"
             : "Select Customer"
         }
-        size={modalState.type === "job-list" ? "xxl" : "md"}
+        size={
+          modalState.type === "job-list"
+            ? "xxl"
+            : "credit-customer"
+            ? "xxl"
+            : "md"
+        }
         header={modalState.type === "add" ? false : true}
       >
         {modalState.type === "job-list" && (
@@ -804,10 +818,17 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             onSelect={(job) => {
               setDocumentData({
                 ...documentData,
-                job: job.JobCode,
+                costCenter: job.JobCode,
               });
               closeModal();
             }}
+          />
+        )}
+        {modalState.type === "credit-customer" && (
+          <CreditCustomerList
+            showSidebar={true}
+            handleCustomerSelect={handleCreditCustomerSelect}
+            defaultType={modalState.defaultType || "All"}
           />
         )}
       </Modal>
@@ -815,4 +836,4 @@ const StockTransferIn = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   );
 };
 
-export default StockTransferIn;
+export default StockTransfer;

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { TextField } from "@mui/material";
 import useApi from "../../hooks/useApi";
+import ProductionOtherCostModal from "./ProductionOtherCostModal";
 const ProductionGeneral = ({
   productionData,
   setPurchaseInvoiceData,
@@ -9,6 +10,11 @@ const ProductionGeneral = ({
   DEPARTMENT,
   unitCostManual,
   setUnitCostManual,
+  otherCosts,
+  setOtherCosts,
+  mode,
+  isOtherCostModalOpen,
+  setIsOtherCostModalOpen,
 }) => {
   const { request, loading } = useApi();
   const [glSettings, setGlSettings] = useState([]);
@@ -25,8 +31,9 @@ const ProductionGeneral = ({
   }, [BASE_URL, COMPANY_CODE]);
 
   useEffect(() => {
+    if (mode === "edit") return;
     fetchGLSettings();
-  }, [fetchGLSettings]);
+  }, [fetchGLSettings, mode]);
 
   const getINAccounts = (gls) => {
     const findAcc = (code) =>
@@ -42,6 +49,7 @@ const ProductionGeneral = ({
 
   useEffect(() => {
     if (!glSettings.length) return;
+    if (mode === "edit") return;
 
     const { debitAcc, creditAcc } = getINAccounts(glSettings);
 
@@ -50,7 +58,7 @@ const ProductionGeneral = ({
       drAccount: debitAcc,
       crAccount: creditAcc,
     }));
-  }, [glSettings, setPurchaseInvoiceData]);
+  }, [glSettings, setPurchaseInvoiceData, mode]);
 
   return (
     <>
@@ -89,6 +97,15 @@ const ProductionGeneral = ({
               variant="outlined"
               size="small"
               value={productionData?.woNo}
+              onChange={(e) =>
+                setPurchaseInvoiceData((prev) => ({
+                  ...prev,
+                  woNo: e.target.value,
+                }))
+              }
+              // InputProps={{
+              //   readOnly: true,
+              // }}
               fullWidth
             />
           </div>
@@ -115,7 +132,15 @@ const ProductionGeneral = ({
             variant="outlined"
             size="small"
             value={productionData?.productCode}
-            // // onChange={(e) => handleFieldChange("productCode", e.target.value)}
+            onChange={(e) =>
+              setPurchaseInvoiceData((prev) => ({
+                ...prev,
+                productCode: e.target.value,
+              }))
+            }
+            InputProps={{
+              readOnly: true,
+            }}
             fullWidth
           />
 
@@ -124,9 +149,18 @@ const ProductionGeneral = ({
             variant="outlined"
             size="small"
             value={productionData?.productDescription}
+            onChange={(e) =>
+              setPurchaseInvoiceData((prev) => ({
+                ...prev,
+                productDescription: e.target.value,
+              }))
+            }
             fullWidth
             multiline
             rows={2}
+            InputProps={{
+              readOnly: true,
+            }}
           />
         </div>
 
@@ -139,6 +173,13 @@ const ProductionGeneral = ({
               size="small"
               type="number"
               value={productionData?.productionQty}
+              onChange={(e) => {
+                const val = Number(e.target.value || 0);
+                setPurchaseInvoiceData((prev) => ({
+                  ...prev,
+                  productionQty: val,
+                }));
+              }}
               fullWidth
               InputProps={{
                 readOnly: true,
@@ -153,7 +194,6 @@ const ProductionGeneral = ({
               onChange={(e) => {
                 const val = Number(e.target.value || 0);
                 setPurchaseInvoiceData((prev) => ({ ...prev, unitCost: val }));
-                if (setUnitCostManual) setUnitCostManual(true);
               }}
               fullWidth
               InputProps={{
@@ -175,11 +215,38 @@ const ProductionGeneral = ({
               variant="outlined"
               size="small"
               value={productionData?.trackId}
-              // onChange={(e) => handleFieldChange("trackId", e.target.value)}
               fullWidth
             />
           </div>
+          <div className=" gap-4 grid grid-cols-2">
+            <TextField
+              label="Other Costs"
+              variant="outlined"
+              size="small"
+              value={productionData?.otherCostsTotal ?? "0.00"}
+              fullWidth
+              InputProps={{ readOnly: true }}
+            />
+            <button
+              onClick={() => setIsOtherCostModalOpen(true)}
+              className=" p-2 bg-blue-600 rounded-lg text-white"
+            >
+              + Add Oth.Cost
+            </button>
+          </div>
         </div>
+        <ProductionOtherCostModal
+          open={isOtherCostModalOpen}
+          onClose={() => setIsOtherCostModalOpen(false)}
+          otherCosts={otherCosts}
+          setOtherCosts={setOtherCosts}
+          BASE_URL={BASE_URL}
+          COMPANY_CODE={COMPANY_CODE}
+          DEPARTMENT={DEPARTMENT}
+          invNo={productionData?.documentNo}
+          pdate={productionData?.date}
+          jobNo={productionData?.jobCode}
+        />
       </div>
     </>
   );
