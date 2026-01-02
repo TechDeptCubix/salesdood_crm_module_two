@@ -159,6 +159,16 @@ const StatementDocument = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
+  const totals = Object.values(statementDataFromAPI || {}).reduce(
+    (acc, t) => {
+      acc.debit += Number(t.DEBIT || 0);
+      acc.credit += Number(t.CREDIT || 0);
+      acc.balance = Number(t.BALANCE || acc.balance); // last balance
+      return acc;
+    },
+    { debit: 0, credit: 0, balance: 0 }
+  );
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -188,8 +198,8 @@ const StatementDocument = ({
             <Text style={styles.sectionTitle}>
               {/* {dayjs(accountData?.fromDate).format("MMM D, YYYY")} -{" "} */}
               {/* {dayjs(accountData?.toDate).format("MMM D, YYYY")} */}
-               {dayjs(accountData?.fromDate).format("DD/MM/YYYY")} -{" "}
-                {dayjs(accountData?.toDate).format("DD/MM/YYYY")}
+              {dayjs(accountData?.fromDate).format("DD/MM/YYYY")} -{" "}
+              {dayjs(accountData?.toDate).format("DD/MM/YYYY")}
             </Text>
             <Text>Currency: {accountDetails?.currency}</Text>
             <Text>Credit Limit: {accountDetails?.climit}</Text>
@@ -287,12 +297,79 @@ const StatementDocument = ({
 
             {/* Balance */}
             <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
-              {t.BALANCE ? Number(t.BALANCE).toFixed(2) : "-"}
-              {/* 100000.00 */}
+              {/* {t.BALANCE ? Number(t.BALANCE).toFixed(2) : "-"} */}
+              {(Number(t.DEBIT || 0) - Number(t.CREDIT || 0)).toFixed(2)}
             </Text>
           </View>
         ))}
 
+        <View
+          style={[
+            styles.transactionRow,
+            {
+              borderTopWidth: 1,
+              borderTopColor: "#000",
+              marginTop: 6,
+              paddingTop: 6,
+            },
+          ]}
+        >
+          <Text style={[styles.cell, { flex: 1, fontWeight: "bold" }]}>
+            TOTAL
+          </Text>
+
+          <Text style={[styles.cell, { flex: 1 }]} />
+
+          <Text style={[styles.cell, { flex: 2.5 }]} />
+
+          {/* Debit Total */}
+          <Text
+            style={[
+              styles.cell,
+              { flex: 1, textAlign: "right", fontWeight: "bold", color: "red" },
+            ]}
+          >
+            {totals.debit.toFixed(2)}
+          </Text>
+
+          {/* Credit Total */}
+          <Text
+            style={[
+              styles.cell,
+              {
+                flex: 1,
+                textAlign: "right",
+                fontWeight: "bold",
+                color: "green",
+              },
+            ]}
+          >
+            {totals.credit.toFixed(2)}
+          </Text>
+
+          {/* Balance */}
+          {/* <Text
+            style={[
+              styles.cell,
+              { flex: 1, textAlign: "right", fontWeight: "bold" },
+            ]}
+          >
+            {totals.balance.toFixed(2)}
+          </Text> */}
+          <Text
+            style={[
+              styles.cell,
+              {
+                flex: 1,
+                textAlign: "right",
+                fontWeight: "bold",
+                // color: totals.debit - totals.credit < 0 ? "green" : "red",
+              },
+            ]}
+          >
+            {Math.abs(totals.debit - totals.credit).toFixed(2)}
+          </Text>
+        </View>
         {/* Footer */}
         <View style={styles.footerRow}>
           {/* <Text style={styles.footer}>Copyright © MTBS.co 2025</Text> */}

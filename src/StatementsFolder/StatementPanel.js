@@ -32,6 +32,7 @@ import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
 
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import StatementAgeingPreview from "./StatementAgeingPreview";
 
 export default function StatementPanel({
   onStatementDataFetched,
@@ -708,11 +709,18 @@ export default function StatementPanel({
   };
 
   const [showStatementModal, setShowStatementModal] = useState(false);
+  const [showStatementAgeingModal, setShowStatementAgeingModal] = useState(false);
   const [statementData, setStatementData] = useState(null);
+  const [statementAgeingData, setStatementAgeingData] = useState(null);
 
   const handleOpenStatement = (data) => {
     setStatementData(data);
     setShowStatementModal(true);
+  };
+
+  const handleOpenStatementAgeing = (data) => {
+    setStatementAgeingData(data);
+    setShowStatementAgeingModal(true);
   };
 
   const handleCloseStatement = () => {
@@ -834,7 +842,7 @@ export default function StatementPanel({
       };
       console.log("get outstanding statement on print:", data);
       // navigate("/statementDocument", { state: { statementData: data } });
-      handleOpenStatement(data);
+      handleOpenStatementAgeing(data);
     } catch (err) {
       console.error("Error while getting outstanding statement:", err);
       alert("Error while printing outstanding statement");
@@ -1662,6 +1670,22 @@ export default function StatementPanel({
       </button> */}
             <StatementPreview
               statementDataFromAPI={statementData}
+              handleCloseStatement={handleCloseStatement}
+            />
+          </div>
+        </div>
+      )}
+      {showStatementAgeingModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">
+            {/* <button
+        onClick={handleCloseStatement}
+        className="absolute top-3 right-3 text-gray-600 hover:text-black"
+        >
+        ✕
+      </button> */}
+            <StatementAgeingPreview
+              statementDataFromAPI={statementAgeingData}
               handleCloseStatement={handleCloseStatement}
             />
           </div>

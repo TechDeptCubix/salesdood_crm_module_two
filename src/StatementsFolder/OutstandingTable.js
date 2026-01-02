@@ -26,6 +26,18 @@ const OutstandingTable = ({ tableData }) => {
     setSearchAccountTerm("");
   };
 
+    const debitTotal = filteredTableData?.reduce(
+    (sum, row) => sum + Number(row.DEBIT || 0),
+    0
+  );
+
+  const creditTotal = filteredTableData?.reduce(
+    (sum, row) => sum + Number(row.CREDIT || 0),
+    0
+  );
+
+  const balance = debitTotal - creditTotal;
+
   return (
     <div className="pr-2">
       {/* Search & Toggle */}
@@ -49,6 +61,16 @@ const OutstandingTable = ({ tableData }) => {
           )}
         </div>
 
+         <p>
+          <span className="text-sm">Total Balance : </span>
+          <span className="text-lg font-semibold w-40 px-2 py-1 text-right">
+            {/* {filteredTableData
+              ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
+              .toFixed(2)} */}
+               {debitTotal - creditTotal}
+          </span>
+        </p>
+
         <button
           onClick={() => setViewMore(!viewMore)}
           className="ml-4 px-3 py-1 bg-blue-500 text-white rounded-md text-sm"
@@ -58,7 +80,7 @@ const OutstandingTable = ({ tableData }) => {
       </div>
 
       {/* Scrollable Table */}
-      <div className="overflow-y-auto max-h-[91.5vh] border rounded">
+      <div className="overflow-y-auto max-h-[68vh] border rounded">
         <table className="min-w-full table-auto border-collapse">
           <thead className="bg-gray-100 sticky top-0 z-10">
             <tr>
@@ -184,6 +206,55 @@ const OutstandingTable = ({ tableData }) => {
                 </td>
               </tr>
             )}
+            {/* Totals Row */}
+            <tr className="bg-gray-100 sticky bottom-0 z-10">
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td className="text-sm w-40 px-1 py-1 text-right">
+                <span className="text-xs">Total Debit : </span>
+                <span className="font-semibold">
+                  {/* {filteredTableData
+                    ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
+                    .toFixed(2)} */}
+                    {debitTotal}
+                </span>
+              </td>
+              <td className="text-sm w-40 px-2 py-1 text-right">
+                <span className="text-xs">Total Credit : </span>
+                <span className="font-semibold">
+                  {/* {filteredTableData
+                    ?.reduce((acc, row) => acc + Number(row.CREDIT || 0), 0)
+                    .toFixed(2)} */}
+                    {creditTotal}
+                </span>
+              </td>
+              <td className="text-sm w-40 px-2 py-1 text-right">
+                <span className="text-xs">Total Balance : </span>
+                <span className="font-semibold">
+                  {/* {filteredTableData
+                    ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
+                    .toFixed(2)} */}
+                    {debitTotal - creditTotal}
+                </span>
+              </td>
+              {viewMore && (
+                <>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </>
+              )}
+            </tr>
           </tbody>
         </table>
       </div>
