@@ -800,7 +800,7 @@ Warranty Terms
       so_date: format(new Date(), "yyyy-MM-dd'T'hh:mm:ss"),
       Cust_Acc: typedAccountFromChild, // this field
       jv_num: "0",
-      comments: "Urgent order",
+      comments: "",
       sale_man: selectedLead.lead_salesperson ? selectedLead.lead_salesperson :"",
       inv_no: "0",
       so_status: "",
@@ -810,7 +810,7 @@ Warranty Terms
           ? productsInQuotationState[0].area_code
           : "Draft"
         : "Draft", // Approval stage of
-      so_ref: "REF98765",
+      so_ref: "",
       so_doc: typedProjectNameFromChild ? typedProjectNameFromChild :"", //productsInQuotationState[0].so_doc ? "" : "", // this field
       fc: "AED",
       so_amount:

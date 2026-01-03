@@ -122,6 +122,8 @@ import LocationTransferList from "./components/locationTransfer/LocationTransfer
 import BankReconciliation from "./components/BankReconciliationDirectory/BankReconciliation.js";
 import StockTransfer from "./components/stockTransfer/StockTransferIn.js";
 import { DOCUMENT_TYPES } from "./components/config/DocumentConfig.js";
+import PhysicalStockEntry from "./components/physicalStock/PhysicalStockEntry.js";
+import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -401,6 +403,10 @@ function AppContent() {
                     path="location_transfer_list"
                     element={<LocationTransferList />}
                   />
+                  <Route path="location_transfer" element={<LocationTransfer/>} />
+                  <Route path="location_transfer_list" element={<LocationTransferList/>} />
+                  <Route path="physical_stock_entry" element={<PhysicalStockEntry/>} />
+                  <Route path="physical_stock_view" element={<PhysicalStockView/>} />
                   {/* Test Line  */}
                 </Route>
               </Route>
