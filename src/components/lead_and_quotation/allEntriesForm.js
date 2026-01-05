@@ -18,9 +18,9 @@ import Modal from "../common/CommonModal";
 import { COMPANY_CODE } from "../../utils/constants";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+  const [currencyList, setCurrencyList] = useState(null);
 
- 
-
+  const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
   const currencyRef = useRef(null);
 
   let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -660,8 +660,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const fetchOrganizationList = async (value) => {
-
-    console.log("fetching organization list >>> ", apiPaths_from_local_storage[0].API_CONFIG)
+    console.log(
+      "fetching organization list >>> ---",
+      apiPaths_from_local_storage[0].API_CONFIG
+    );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
       return;
@@ -1226,8 +1228,25 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     if (addProduct && productEntries.length === 0) {
       handleAddRow(null);
     }
+  }, [addProduct, productEntries.length]);
 
-  }, [addProduct, productEntries.length])
+  const getCurrencylist = () => {
+    let API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+    axios
+      .get(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/currency/-/-`)
+      .then((res) => {
+        setCurrencyList(res.data);
+        if (res.data) {
+          setCurrency(res.data[0].curno);
+        }
+      })
+      .catch((err) => {
+        console.log("err ", err);
+      });
+  };
 
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
@@ -1250,13 +1269,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             {formData.isEditinglead ? "Edit Lead" : "Lead Entry Form"}
           </h2>
 
-
-
-          {
-            <span> Customer Account : {formData.account}</span>
-          }
-
-
+          {<span> Customer Account : {formData.account}</span>}
+          {<span> AutoID : {formData.autoid}</span>}
         </div>
 
         {console.log("productEntries in allEntriesForm", productEntries)}
