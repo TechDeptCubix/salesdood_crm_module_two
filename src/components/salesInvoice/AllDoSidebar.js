@@ -6,6 +6,64 @@ import {
   generateRowsWithIds,
 } from "../../utils/constants";
 
+// Transaction type mapping and color configuration
+const TRANSACTION_TYPES = {
+  S: {
+    label: "Sales",
+    color: "#3b82f6",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  }, // Blue badge, Red qty (OUT)
+  R: {
+    label: "Purchase",
+    color: "#3b82f6",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  }, // Blue badge, Dark green qty (IN)
+  C: {
+    label: "Sales Return",
+    color: "#f59e0b",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  }, // Orange badge, Dark green qty (IN)
+  D: {
+    label: "Purchase Return",
+    color: "#8b5cf6",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  }, // Purple badge, Red qty (OUT)
+  I: {
+    label: "Stock Transfer In",
+    color: "#06b6d4",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  }, // Cyan badge, Dark green qty (IN)
+  O: {
+    label: "Stock Transfer Out",
+    color: "#ec4899",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  }, // Pink badge, Red qty (OUT)
+  L: {
+    label: "Location Transfer",
+    color: "#6366f1",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  }, // Indigo badge, Red qty (OUT)
+  P: {
+    label: "Project Issue",
+    color: "#ef4444",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  }, // Red badge, Red qty (OUT)
+  Op: {
+    label: "Opening",
+    color: "#64748b",
+    qtyColor: "#64748b",
+    isInbound: null,
+  }, // Gray badge, Gray qty (NEUTRAL)
+};
+
 const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [isToggleOn, setIsToggleOn] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState(
@@ -21,6 +79,79 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = JSON.parse(localStorage.getItem("apiPaths")) || "-";
   const API_BASE_URL = `${API_PATHS[0].API_CONFIG}/api/CRMItemTransHistory/${COMPANY_CODE}`;
+
+  // Custom column configuration function
+  const configureColumns = (generatedColumns, isAllTransactions = false) => {
+    return generatedColumns
+      .filter((col) => col.field !== "Actqty") // Skip Actqty field
+      .map((col) => {
+        // Configure Type column
+        if (col.field === "Type") {
+          return {
+            ...col,
+            headerName: "Transaction Type",
+            width: 160,
+            valueFormatter: (params) => {
+              const typeCode = params.value;
+              return TRANSACTION_TYPES[typeCode]?.label || typeCode;
+            },
+            renderCell: (params) => {
+              const typeCode = params.value;
+              const typeInfo = TRANSACTION_TYPES[typeCode];
+              const displayText = typeInfo?.label || typeCode;
+              const bgColor = typeInfo?.color || "#64748b";
+
+              return (
+                <div
+                  style={{
+                    backgroundColor: bgColor,
+                    color: "white",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    fontWeight: "500",
+                    fontSize: "0.875rem",
+                    textAlign: "center",
+                    width: "100%",
+                  }}
+                >
+                  {displayText}
+                </div>
+              );
+            },
+          };
+        }
+
+        // Configure Qty column with color coding (text color only)
+        if (col.field === "Qty") {
+          return {
+            ...col,
+            width: 100,
+            renderCell: (params) => {
+              const typeCode = params.row.Type;
+              const typeInfo = TRANSACTION_TYPES[typeCode];
+              const textColor = typeInfo?.qtyColor || "#64748b"; // Use qtyColor instead of color
+              const value = params.value;
+
+              return (
+                <div
+                  style={{
+                    color: textColor,
+                    fontWeight: "700",
+                    textAlign: "right",
+                    width: "100%",
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  {value != null ? Number(value).toFixed(3) : "0.000"}
+                </div>
+              );
+            },
+          };
+        }
+
+        return col;
+      });
+  };
 
   useEffect(() => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
@@ -88,14 +219,20 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
           const generatedColumns =
             generateColumnsFromData(dataWithRunningTotal);
 
+          // Apply custom column configuration
+          const configuredColumns = configureColumns(
+            generatedColumns,
+            isAllTransactions
+          );
+
           // Remove RunningQty if it already exists (to re-add it in the correct position)
-          const filteredColumns = generatedColumns.filter(
+          const filteredColumns = configuredColumns.filter(
             (col) => col.field !== "RunningQty"
           );
 
-          // Find the index of Actqty column
-          const actqtyIndex = filteredColumns.findIndex(
-            (col) => col.field === "Actqty"
+          // Find the index of Qty column (changed from Actqty)
+          const qtyIndex = filteredColumns.findIndex(
+            (col) => col.field === "Qty"
           );
 
           // Create the Running Qty column with proper configuration
@@ -117,45 +254,41 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
             },
             renderCell: (params) => {
               const value = params.value;
-              if (value != null && !isNaN(value)) {
-                return (
-                  <div style={{ textAlign: "right", width: "100%" }}>
-                    {String(value)}
-                  </div>
-                );
-              }
+              const displayValue =
+                value != null && !isNaN(value) ? String(value) : "0.000";
+
               return (
-                <div style={{ textAlign: "right", width: "100%" }}>0.000</div>
+                <div
+                  style={{
+                    textAlign: "right",
+                    width: "100%",
+                  }}
+                >
+                  {displayValue}
+                </div>
               );
             },
           };
 
-          // Create new columns array with Running Qty inserted after Actqty
+          // Create new columns array with Running Qty inserted after Qty
           let finalColumns = [...filteredColumns];
 
-          if (actqtyIndex !== -1) {
-            // Insert Running Qty column immediately after Actqty
-            finalColumns.splice(actqtyIndex + 1, 0, runningQtyColumn);
+          if (qtyIndex !== -1) {
+            // Insert Running Qty column immediately after Qty
+            finalColumns.splice(qtyIndex + 1, 0, runningQtyColumn);
           } else {
-            // If Actqty not found, add after Qty column as fallback
-            const qtyIndex = finalColumns.findIndex(
-              (col) => col.field === "Qty"
-            );
-            if (qtyIndex !== -1) {
-              finalColumns.splice(qtyIndex + 1, 0, runningQtyColumn);
-            } else {
-              // If neither found, add at the end
-              finalColumns.push(runningQtyColumn);
-            }
+            // If Qty not found, add at the end
+            finalColumns.push(runningQtyColumn);
           }
 
           setColumns(finalColumns);
         } else {
-          // For other modes, use standard processing
+          // For other modes, use standard processing with custom configuration
           const rowsWithIds = generateRowsWithIds(data);
           setRows(rowsWithIds);
           const generatedColumns = generateColumnsFromData(data);
-          setColumns(generatedColumns);
+          const configuredColumns = configureColumns(generatedColumns, false);
+          setColumns(configuredColumns);
         }
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -201,7 +334,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       onToggleTrYear={toggleTrYear}
       currentTrYear={trYear}
       title={exportFileName}
-    />  
+    />
   );
 };
 

@@ -266,6 +266,7 @@ const DataGridSidebar = ({
                 },
               },
             }}
+            rowHeight={38}
             columnVisibilityModel={columnVisibilityModel}
             onColumnVisibilityModelChange={(newModel) =>
               setColumnVisibilityModel(newModel)

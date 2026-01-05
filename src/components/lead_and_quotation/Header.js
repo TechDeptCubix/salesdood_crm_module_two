@@ -20,8 +20,13 @@ import {
   CURRENT_USER_NAME,
 } from "../../utils/constants";
 import { LogOut, Power, Settings, X } from "lucide-react";
+import {
+  getAllMenuModulePathAndLogo,
+  getAllSubModuleImages,
+} from "../../utils/MenuModulePathAndLogoListOfThisProduct";
+import useApi from "../../utils/useApi";
 
-const Header = () => {
+const Header = ({ setCurrentSelectedMouleObject }) => {
   const [hideRightSideBar, sethideRightSideBar] = useState(true);
   const navigate = useNavigate();
   const [searchItem, setSearchItem] = useState("");
@@ -30,13 +35,63 @@ const Header = () => {
 
   const rightSidebarRef = useRef(null);
   const toggleButtonRef = useRef(null);
+  const searchDropdownRef = useRef(null);
 
+  const menu_list = getAllMenuModulePathAndLogo();
+  const sub_module_list = getAllSubModuleImages(); // Currently not used
+  const [filteredMenus, setFilteredMenus] = useState([]);
+  console.log("sub module List:", sub_module_list);
+
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] =
+    useState(null);
+  const {
+    data: datagetAllMenuOfThisRole,
+    loading: loadinggetAllMenuOfThisRole,
+    error: errorgetAllMenuOfThisRole,
+    get: getAllMenuOfThisRole,
+  } = useApi();
+  const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
+    useState(null);
+
+  const getModuleId = (menuId) => {
+    for (const module of groupedModuleSubmoduleMain || []) {
+      for (const sub of module.SUBMODULES || []) {
+        if (
+          sub.MENUS.some(
+            (m) =>
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+          )
+        ) {
+          return module.MODULEID;
+        }
+      }
+    }
+    return "";
+  };
+
+  const getModuleObject = (menuId) => {
+    for (const module of groupedModuleSubmoduleMain || []) {
+      for (const sub of module.SUBMODULES || []) {
+        if (
+          sub.MENUS.some(
+            (m) =>
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+          )
+        ) {
+          return module;
+        }
+      }
+    }
+    return null;
+  };
   const handleSearchChange = (e) => {
     setSearchItem(e.target.value);
   };
 
   const clearSearchItem = () => {
     setSearchItem("");
+    setFilteredMenus([]);
   };
 
   const handleChange = (e) => {
@@ -73,13 +128,17 @@ const Header = () => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
     const currentUserName = CURRENT_USER_NAME;
     let currentDepartment = localStorage.getItem("currentSelectedDepartment");
-    
-    if(currentDepartment?.trim() == ""){
-      currentDepartment = currentUser[0].DEPTNO
+
+    if (currentDepartment?.trim() == "") {
+      currentDepartment = currentUser[0].DEPTNO;
     }
     localStorage.setItem("currentSelectedDepartment", currentDepartment);
 
-    console.log("currentUser in Header currentDepartment", currentUser, currentDepartment);
+    console.log(
+      "currentUser in Header currentDepartment",
+      currentUser,
+      currentDepartment
+    );
 
     if (currentUser) {
       setUserDepartment(currentUser);
@@ -113,6 +172,87 @@ const Header = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [hideRightSideBar]);
+
+  useEffect(() => {
+    if (searchItem.trim() === "") {
+      setFilteredMenus([]);
+    } else {
+      const normalizedSearch = searchItem.toLowerCase().replace(/\s+/g, "_");
+      const filtered = menu_list.filter((menu) =>
+        menu.menu_id.toLowerCase().includes(normalizedSearch)
+      );
+      setFilteredMenus(filtered);
+    }
+  }, [searchItem, menu_list]);
+
+  useEffect(() => {
+    const handleClickOutsideSearch = (event) => {
+      if (
+        searchDropdownRef.current &&
+        !searchDropdownRef.current.contains(event.target)
+      ) {
+        setFilteredMenus([]);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutsideSearch);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutsideSearch);
+    };
+  }, []);
+
+  const getRoleOfUser = () => {
+    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+    const userAccessGroup = currentUserObject[0].accessgrp;
+    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
+  };
+
+  useEffect(() => {
+    getRoleOfUser();
+  }, []);
+
+  useEffect(() => {
+    if (current_role_of_logged_in_user) {
+      let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${current_role_of_logged_in_user}/MAINMENU/-`;
+      getAllMenuOfThisRole(apiurl);
+    }
+  }, [current_role_of_logged_in_user]);
+
+  useEffect(() => {
+    if (datagetAllMenuOfThisRole) {
+      const grouped = [];
+      datagetAllMenuOfThisRole.forEach((item) => {
+        let module = grouped.find((m) => m.MODULEID === item.MODULEID);
+        if (!module) {
+          module = {
+            MODULEID: item.MODULEID,
+            MODULENAME: item.MODULENAME,
+            SUBMODULES: [],
+          };
+          grouped.push(module);
+        }
+        let submodule = module.SUBMODULES.find(
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID
+        );
+        if (!submodule) {
+          submodule = {
+            SUBMODULEID: item.SUBMODULEID,
+            SUBMODULENAME: item.SUBMODULENAME,
+            MENUS: [],
+          };
+          module.SUBMODULES.push(submodule);
+        }
+        submodule.MENUS.push({
+          MENUID: item.MENUID,
+          MENUNAME: item.MENUNAME,
+          IMAGEPATH: item.IMAGEPATH,
+          ORDER: item.ORDER,
+        });
+      });
+      setGroupedModuleSubmoduleMain(grouped);
+    }
+  }, [datagetAllMenuOfThisRole]);
 
   const toggleHideRightSideBar = () => {
     sethideRightSideBar((prev) => !prev);
@@ -207,7 +347,7 @@ const Header = () => {
             type="text"
             value={searchItem}
             onChange={handleSearchChange}
-            placeholder="Search Anything …"
+            placeholder="Search menu..."
             className="w-full py-2 pl-10 pr-4 rounded-lg bg-white text-black placeholder-gray-400 border border-gray-200 shadow-sm max-sm:border-gray-300"
           />
           <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
@@ -219,6 +359,35 @@ const Header = () => {
               onClick={clearSearchItem}
             >
               <AiOutlineClose className="text-gray-500" />
+            </div>
+          )}
+          {filteredMenus?.length > 0 && (
+            <div
+              ref={searchDropdownRef}
+              className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto mt-1"
+            >
+              {filteredMenus?.map((menu) => (
+                <div
+                  key={menu.menu_id}
+                  onClick={() => {
+                    const moduleObj = getModuleObject(menu.menu_id);
+                    if (moduleObj && setCurrentSelectedMouleObject) {
+                      setCurrentSelectedMouleObject(moduleObj);
+                    }
+                    navigate(menu.url_path);
+                    setSearchItem("");
+                    setFilteredMenus([]);
+                  }}
+                  className="flex items-center justify-between px-4 py-3 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                >
+                  <span className="text-sm text-gray-700">
+                    {menu.menu_id.replace(/_/g, " ")}
+                  </span>
+                  <span className="text-xs text-white uppercase bg-blue-600 px-2 py-0.5 rounded-full font-semibold truncate">
+                    {getModuleId(menu.menu_id)}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -337,7 +506,10 @@ const Header = () => {
             >
               <RiFullscreenLine className="text-xl" />
             </button>
-            <button onClick={()=>navigate("/settings")} className="text-black hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
+            <button
+              onClick={() => navigate("/settings")}
+              className="text-black hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full"
+            >
               <AiOutlineSetting className="text-xl" />
             </button>
             <button

@@ -1,69 +1,64 @@
 import React, { useState } from "react";
 
-import { ArrowRight, IceCreamBowl, Play } from 'lucide-react';
-
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Command,
+  FolderOpen,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 
 import "../../css/Home.css";
 
-import { motion } from 'motion/react';
-
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
-import ic_no_logo from "../../img/ic_no_module_image.png"
+import {
+  getAllMenuModulePathAndLogo,
+  getAllModuleImages,
+  getAllSubModuleImages,
+} from "../../utils/MenuModulePathAndLogoListOfThisProduct";
 
-import { getAllMenuModulePathAndLogo, getAllModuleImages, getAllSubModuleImages } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
-
-import useApi from "../../utils/useApi";
 import { useOutletContext } from "react-router-dom";
-import { AnimatedBackground } from "./AnimatedBackground";
-import { usePreviousRoute } from "../../utils/RouteTracker";
 
+const LoadingSpinner = () => (
+  <div className="flex flex-col items-center justify-center py-20">
+    <div className="relative w-20 h-20">
+      <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+      <div className="absolute inset-0 border-4 border-t-blue-600 rounded-full animate-spin"></div>
+    </div>
+    <p className="mt-6 text-gray-600 font-medium">Loading</p>
+  </div>
+);
 function Home() {
-
   const prevRoute = sessionStorage.getItem("previousRoute");
 
-  const { currentSelectedMouleObject, groupedModuleSubmoduleMain, loadinggetAllMenuOfThisRole } = useOutletContext();
-
-  const { data: dataSubmoduleList, loading: loadingSubModulesInAModule, error: errorSubmoduleList, get: getSubmoduleList } = useApi()
-  const { data: datagetMenuOfSubmodule, loading: loadinggetMenuOfSubmodule, error: errorgetMenuOfSubmodule, get: getMenuOfSubmodule } = useApi()
-
-
-
-
-
-
+  const {
+    currentSelectedMouleObject,
+    groupedModuleSubmoduleMain,
+    loadinggetAllMenuOfThisRole,
+  } = useOutletContext();
 
   const menu_list = getAllMenuModulePathAndLogo();
-  const sub_module_list = getAllSubModuleImages()
+  const sub_module_list = getAllSubModuleImages();
 
-
-  const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] = useState(null)
-
-
+  const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
+    useState(null);
 
   const navigate = useNavigate();
 
-
   const getRoleOfUser = () => {
-
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
 
     const userAccessGroup = currentUserObject[0].accessgrp;
 
-    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase())
-  }
-
+    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
+  };
 
   useEffect(() => {
-
-    getRoleOfUser()
-
-  }, [])
-
-
+    getRoleOfUser();
+  }, []);
 
   const [currentSubmodules, setCurrentSubmodules] = useState([]);
 
@@ -76,365 +71,200 @@ function Home() {
     }
   }, [groupedModuleSubmoduleMain, currentSelectedMouleObject]);
 
-
-  console.log("currentSelectedMouleObject Home groupedModuleSubmoduleMain menu_list_hardcoded -->", currentSelectedMouleObject, groupedModuleSubmoduleMain, menu_list)
-
+  console.log(
+    "currentSelectedMouleObject Home groupedModuleSubmoduleMain menu_list_hardcoded -->",
+    currentSelectedMouleObject,
+    groupedModuleSubmoduleMain,
+    menu_list
+  );
 
   return (
-
-
-    <div className="pt-5">
-      {
-        loadinggetAllMenuOfThisRole ?
-          <div>
-
-            <div className="container_SevMini">
-              <div className="SevMini">
-                <svg
-                  width="74"
-                  height="90"
-                  viewBox="0 0 74 90"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M40 76.5L72 57V69.8615C72 70.5673 71.628 71.2209 71.0211 71.5812L40 90V76.5Z"
-                    fill="#396CAA"
-                  ></path>
-                  <path
-                    d="M34 75.7077L2 57V69.8615C2 70.5673 2.37203 71.2209 2.97892 71.5812L34 90V75.7077Z"
-                    fill="#396DAC"
-                  ></path>
-                  <path d="M34 76.5H40V90H34V76.5Z" fill="#396CAA"></path>
-                  <path
-                    d="M3.27905 55.593L35.2806 37.5438C36.3478 36.9419 37.6522 36.9419 38.7194 37.5438L70.721 55.593C71.7294 56.1618 71.7406 57.6102 70.7411 58.1945L39.2712 76.593C37.8682 77.4133 36.1318 77.4133 34.7288 76.593L3.25887 58.1945C2.25937 57.6102 2.27061 56.1618 3.27905 55.593Z"
-                    fill="#163C79"
-                    stroke="#396CAA"
-                  ></path>
-                  <path
-                    d="M40 79L72 60V70.4001C72 71.1151 71.6183 71.7758 70.9987 72.1329L40 90V79Z"
-                    fill="#173D7A"
-                  ></path>
-                  <path d="M34 79L3 61V71.5751L34 90V79Z" fill="#0665B2"></path>
-                  <path
-                    id="strobe_color1"
-                    d="M58 72.5L60.5 71V74L58 75.5V72.5Z"
-                    fill="#FF715E"
-                  ></path>
-                  <path
-                    id="strobe_color2"
-                    d="M63 69.5L65.5 68V71L63 72.5V69.5Z"
-                    fill="#17e300b4"
-                  ></path>
-                  <path d="M68 66.5L70.5 65V68L68 69.5V66.5Z" fill="#FF715E"></path>
-                  <path
-                    d="M40 58.5L72 39V51.8615C72 52.5673 71.628 53.2209 71.0211 53.5812L40 72V58.5Z"
-                    fill="#396CAA"
-                  ></path>
-                  <path
-                    d="M34 57.7077L2 39V51.8615C2 52.5673 2.37203 53.2209 2.97892 53.5812L34 72V57.7077Z"
-                    fill="#396DAC"
-                  ></path>
-                  <path d="M34 58.5H40V72H34V58.5Z" fill="#396CAA"></path>
-                  <path
-                    d="M3.27905 37.593L35.2806 19.5438C36.3478 18.9419 37.6522 18.9419 38.7194 19.5438L70.721 37.593C71.7294 38.1618 71.7406 39.6102 70.7411 40.1945L39.2712 58.593C37.8682 59.4133 36.1318 59.4133 34.7288 58.593L3.25887 40.1945C2.25937 39.6102 2.27061 38.1618 3.27905 37.593Z"
-                    fill="#163C79"
-                    stroke="#396CAA"
-                  ></path>
-                  <path
-                    d="M40 61L72 42V52.4001C72 53.1151 71.6183 53.7758 70.9987 54.1329L40 72V61Z"
-                    fill="#173D7A"
-                  ></path>
-                  <path d="M34 61L3 43V53.5751L34 72V61Z" fill="#0665B2"></path>
-                  <path d="M58 54.5L60.5 53V56L58 57.5V54.5Z" fill="#FF715E"></path>
-                  <path d="M63 51.5L65.5 50V53L63 54.5V51.5Z" fill="black"></path>
-                  <path
-                    id="strobe_color1"
-                    d="M63 51.5L65.5 50V53L63 54.5V51.5Z"
-                    fill="#FF715E"
-                  ></path>
-                  <path d="M68 48.5L70.5 47V50L68 51.5V48.5Z" fill="#FF715E"></path>
-                  <path
-                    d="M40 40.5L72 21V33.8615C72 34.5673 71.628 35.2209 71.0211 35.5812L40 54V40.5Z"
-                    fill="#396CAA"
-                  ></path>
-                  <path
-                    d="M34 39.7077L2 21V33.8615C2 34.5673 2.37203 35.2209 2.97892 35.5812L34 54V39.7077Z"
-                    fill="#396DAC"
-                  ></path>
-                  <path d="M34 40.5H40V54H34V40.5Z" fill="#396CAA"></path>
-                  <path
-                    d="M3.27905 19.593L35.2806 1.54381C36.3478 0.941872 37.6522 0.941872 38.7194 1.54381L70.721 19.593C71.7294 20.1618 71.7406 21.6102 70.7411 22.1945L39.2712 40.593C37.8682 41.4133 36.1318 41.4133 34.7288 40.593L3.25887 22.1945C2.25937 21.6102 2.27061 20.1618 3.27905 19.593Z"
-                    fill="#124E89"
-                    stroke="#396CAA"
-                  ></path>
-                  <path
-                    d="M40 43L72 24V34.4001C72 35.1151 71.6183 35.7758 70.9987 36.1329L40 54V43Z"
-                    fill="#173D7A"
-                  ></path>
-                  <path d="M34 43L3 25V35.5751L34 54V43Z" fill="#0665B2"></path>
-                  <path d="M68 30.5L70.5 29V32L68 33.5V30.5Z" fill="#FF715E"></path>
-                  <path
-                    id="strobe_color3"
-                    d="M58 36.5L60.5 35V38L58 39.5V36.5Z"
-                    fill="#FF715E"
-                  ></path>
-                  <path d="M63 33.5L65.5 32V35L63 36.5V33.5Z" fill="#FF715E"></path>
-                  <path
-                    d="M20.1902 22.0719C18.8101 21.3026 18.8252 19.3119 20.2168 18.5636L36.1054 10.0189C37.2884 9.3827 38.7116 9.3827 39.8946 10.0189L55.7832 18.5636C57.1748 19.3119 57.1899 21.3026 55.8098 22.0719L40.4345 30.6429C38.9211 31.4865 37.0789 31.4865 35.5655 30.6429L20.1902 22.0719Z"
-                    fill="#396CAA"
-                  ></path>
-                  <path
-                    d="M11 52.755C11 51.9801 11.8432 51.4997 12.5098 51.8947L23.5196 58.419C24.1273 58.7792 24.5 59.4332 24.5 60.1396V60.245C24.5 61.0199 23.6568 61.5003 22.9902 61.1053L11.9804 54.581C11.3727 54.2208 11 53.5668 11 52.8604V52.755Z"
-                    fill="#396CAA"
-                  ></path>
-                  <mask
-                    id="mask0_2_176"
-                    style={{ maskType: 'alpha' }}
-                    maskUnits="userSpaceOnUse"
-                    x="11"
-                    y="51"
-                    width="14"
-                    height="11"
-                  >
-                    <path
-                      d="M11 52.755C11 51.9801 11.8432 51.4997 12.5098 51.8947L23.5196 58.419C24.1273 58.7792 24.5 59.4332 24.5 60.1396V60.245C24.5 61.0199 23.6568 61.5003 22.9902 61.1053L11.9804 54.581C11.3727 54.2208 11 53.5668 11 52.8604V52.755Z"
-                      fill="#396CAA"
-                    ></path>
-                  </mask>
-                  <g mask="url(#mask0_2_176)">
-                    <path
-                      d="M11.5 52.7417C11.5 51.9803 12.3349 51.5138 12.9833 51.9128L23.5482 58.4143C24.1397 58.7783 24.5 59.4231 24.5 60.1176V61.5L12.4598 54.4195C11.8651 54.0698 11.5 53.4315 11.5 52.7417V52.7417Z"
-                      fill="#163874"
-                    ></path>
-                  </g>
-                  <mask
-                    id="mask1_2_176"
-                    style={{ maskType: 'alpha' }}
-                    maskUnits="userSpaceOnUse"
-                    x="19"
-                    y="9"
-                    width="38"
-                    height="23"
-                  >
-                    <path
-                      d="M20.1902 22.0719C18.8101 21.3026 18.8252 19.3119 20.2168 18.5636L36.1054 10.0189C37.2884 9.3827 38.7116 9.3827 39.8946 10.0189L55.7832 18.5636C57.1748 19.3119 57.1899 21.3026 55.8098 22.0719L40.4345 30.6429C38.9211 31.4865 37.0789 31.4865 35.5655 30.6429L20.1902 22.0719Z"
-                      fill="#396CAA"
-                    ></path>
-                  </mask>
-                  <g mask="url(#mask1_2_176)">
-                    <path
-                      d="M18 21.3115L36.167 11.9451C37.3171 11.3521 38.6829 11.3521 39.833 11.9451L58 21.3115L40.3567 30.7405C38.8841 31.5275 37.1159 31.5275 35.6433 30.7405L18 21.3115Z"
-                      fill="#173D7A"
-                    ></path>
-                  </g>
-                  <path
-                    d="M37.447 21.565L35 19.9799L37.6941 18.66L40.141 20.245L37.447 21.565Z"
-                    fill="#FF715E"
-                  ></path>
-                  <path
-                    d="M48.9738 30.8646L47.0741 29.7745L49.1792 28.684L51.0789 29.7741L48.9738 30.8646Z"
-                    fill="#173E7B"
-                  ></path>
-                  <path
-                    d="M52.0661 29.0093L50.1635 27.9242L52.2657 26.8282L54.1682 27.9133L52.0661 29.0093Z"
-                    fill="#173E7B"
-                  ></path>
-                  <path
-                    id="strobe_led1"
-                    d="M55.1521 27.1464L53.2538 26.054L55.3602 24.9661L57.2585 26.0586L55.1521 27.1464Z"
-                    fill="#3A6DAB"
-                  ></path>
-                </svg>
-              </div>
-              <div className="Ghost">
-                <svg
-                  width="60"
-                  height="36"
-                  viewBox="0 0 60 36"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M1.96545 19.4296C0.643777 18.6484 0.658726 16.7309 1.99242 15.9705L28.0186 1.12982C29.2467 0.429534 30.7533 0.429533 31.9814 1.12982L58.0076 15.9704C59.3413 16.7309 59.3562 18.6484 58.0346 19.4296L32.5442 34.4962C30.9749 35.4238 29.0251 35.4238 27.4558 34.4962L1.96545 19.4296Z"
-                    fill="#3C4F6D"
-                  ></path>
-                </svg>
+    <div className="pt-4 bg-gray-50/50 ">
+      {loadinggetAllMenuOfThisRole ? (
+        <div className="flex flex-col items-center justify-center py-20">
+          <LoadingSpinner />
+          <p className="mt-4 text-sm text-gray-500 animate-pulse">
+            Loading system modules...
+          </p>
+        </div>
+      ) : groupedModuleSubmoduleMain ? (
+        <div className="max-w-[1600px] mx-auto">
+          {/* Module Header Section */}
+          <div className="px-8 mb-8">
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-1.5 bg-blue-600 rounded-full"></div>
+              <div>
+                <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+                  {currentSelectedMouleObject?.MODULEID}
+                </h2>
+                <p className="text-sm text-gray-500">
+                  Select a submodule to manage your tasks
+                </p>
               </div>
             </div>
-
-            {/* <div class="w-full gap-x-2 flex justify-center items-center">
-              <div
-                class="w-5 bg-[#d991c2] animate-pulse h-5 rounded-full animate-bounce"
-              ></div>
-              <div
-                class="w-5 animate-pulse h-5 bg-[#9869b8] rounded-full animate-bounce"
-              ></div>
-              <div
-                class="w-5 h-5 animate-pulse bg-[#6756cc] rounded-full animate-bounce"
-              ></div>
-            </div> */}
-            <div className="flex justify-center">
-              <p>Loading</p>
-            </div>
-
           </div>
 
-
-
-          :
-
-          groupedModuleSubmoduleMain ?
-
-            <div>
-
-              <div style={{ margin: "0px 20px" }}>
-                <h2>{currentSelectedMouleObject?.MODULEID}</h2>
-              </div>
-
-              {console.log("groupedModuleSubmoduleMain filtered in screen", groupedModuleSubmoduleMain?.filter((itemFilly) => itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID))}
-
-              <div style={{ margin: "20px 20px 10px 20px" }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ">
-                {groupedModuleSubmoduleMain?.filter((itemFilly) => itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID)[0]?.SUBMODULES?.map((submodule, index) => (
-                  <motion.div
-                    key={submodule.title}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
+          {/* Submodule Grid */}
+          <div className="px-8 pb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
+              {groupedModuleSubmoduleMain
+                ?.filter(
+                  (m) => m.MODULEID === currentSelectedMouleObject?.MODULEID
+                )[0]
+                ?.SUBMODULES?.map((submodule, index) => (
+                  <div
+                    key={submodule.SUBMODULEID}
+                    className="bg-white rounded-xl shadow-lg  hover:border-blue-300 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 overflow-hidden group/card"
+                    style={{
+                      animation: `fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${
+                        index * 0.05
+                      }s both`,
+                    }}
                   >
-                    <div className="   transition-all duration-300 border-border/50 bg-card/50 backdrop-blur-sm p-4">
-                      <div className="pb-3">
-
-                        <div className="flex items-center">
-                          {/* <div className={`w-12 h-12 shadow rounded-lg bg-gradient-to-r ${submodule.color} flex items-center justify-center`}>
-
-                    {sub_module_list.filter((itemFilly) => itemFilly.sub_module_id == submodule.SUBMODULEID)?.length == 1 ?
-                      <img style={{ width: "30px", height: "30px" }} src={sub_module_list.filter((itemFilly) => itemFilly.sub_module_id == submodule.SUBMODULEID)[0].image} /> :
-                      <img style={{ width: "30px", height: "30px" }} src={ic_no_logo} />
-                    }
-                  </div> */}
-
-                          <h5 style={{ fontWeight: "600", color: "#584b4b", marginTop: "4px", marginLeft: "10px" }} className="text-lg bg-gradient-to-r from-blue-500 to-green-500 bg-[length:100%_2px] bg-no-repeat bg-bottom">{submodule.SUBMODULENAME}</h5>
+                    {/* Submodule Header */}
+                    <div className="px-5 py-4 bg-white border-b border-gray-100 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {/* Accent + Icon */}
+                        <div className="flex items-center gap-2">
+                          {/* Vertical line */}
+                          <span className="h-8 w-1 bg-blue-500 rounded-full" />
                         </div>
 
+                        {/* Title */}
+                        <h5 className="text-sm font-bold text-gray-800 tracking-wide">
+                          {submodule.SUBMODULENAME}
+                        </h5>
                       </div>
 
-                      {console.log(" menu list  -->", groupedModuleSubmoduleMain?.filter((itemFilly) => itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID)[0].SUBMODULES?.map((submoduleItem) => submoduleItem.MENUS))}
+                      {/* Menu count */}
+                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold border border-blue-200">
+                        {submodule.MENUS?.length || 0} Menus
+                      </span>
+                    </div>
 
-                      <div className="pt-0">
-                        <div className="space-y-1">
+                    {/* Menu List */}
+                    <div className="p-2">
+                      <div className="space-y-1">
+                        {currentSubmodules
+                          ?.filter(
+                            (s) => s.SUBMODULEID === submodule.SUBMODULEID
+                          )
+                          .flatMap((s) => s.MENUS)
+                          .map((itemMenu) => {
+                            const matchedMenu = menu_list.find(
+                              (m) =>
+                                m.menu_id.trim().toUpperCase() ===
+                                itemMenu.MENUID?.trim().toUpperCase()
+                            );
 
-                          {currentSubmodules?.map((submoduleItem, subIndex) => (
+                            const isActive =
+                              menu_list.find(
+                                (m) =>
+                                  m.url_path.trim().toUpperCase() ===
+                                  prevRoute.trim().toUpperCase()
+                              )?.menu_id === itemMenu.MENUID;
 
-                            submoduleItem.SUBMODULEID == submodule.SUBMODULEID &&
-                            submoduleItem.MENUS.map((itemMenu) => {
+                            return (
+                              <button
+                                key={itemMenu.MENUID}
+                                onClick={() =>
+                                  matchedMenu
+                                    ? navigate(matchedMenu.url_path)
+                                    : alert("No path defined")
+                                }
+                                className={`
+                              w-full group relative flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200
+                              ${
+                                isActive
+                                  ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                                  : "text-gray-600 hover:bg-blue-50 hover:text-blue-700"
+                              }
+                            `}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div
+                                    className={`
+                                flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
+                                ${
+                                  isActive
+                                    ? "bg-white/20"
+                                    : "bg-gray-100 group-hover:bg-blue-100"
+                                }
+                              `}
+                                  >
+                                    {matchedMenu?.image ? (
+                                      <img
+                                        className="w-4 h-4 object-contain"
+                                        src={matchedMenu.image}
+                                        alt=""
+                                      />
+                                    ) : (
+                                      <div
+                                        className={`w-2 h-2 rounded-full ${
+                                          isActive ? "bg-white" : "bg-gray-400"
+                                        }`}
+                                      />
+                                    )}
+                                  </div>
 
-                              return (
-                                <div
-                                  key={itemMenu.MENUID}
-                                  onClick={() => {
-                                    const matchedMenu = menu_list.find(
-                                      (itemURLFilly) =>
-                                        itemURLFilly.menu_id.trim()?.toUpperCase() ===
-                                        itemMenu.MENUID?.trim()?.toUpperCase()
-                                    );
-
-                                    matchedMenu
-                                      ? navigate(matchedMenu.url_path)
-                                      : alert("No menu found");
-                                  }}
-                                  className={(menu_list.filter(
-                                    (itemURLFilly) => itemURLFilly.url_path.trim()?.toUpperCase() === prevRoute.trim()?.toUpperCase()
-
-                                  )[0]?.menu_id == itemMenu.MENUID) ? "p-2 flex items-center justify-between bg-gray-300 hover:cursor-pointer group"
-                                    : "p-2 flex items-center justify-between hover:bg-gray-300 hover:cursor-pointer transition-colors duration-200 group"}
-                                >
-
-
-                                  <span style={{ display: "flex", alignItems: "center" }}>
-                                    {menu_list.filter((itemFilly) => itemFilly.menu_id?.trim()?.toUpperCase() == itemMenu.MENUID?.trim()?.toUpperCase())?.length == 1 ?
-                                      <img style={{ width: "20px", height: "20px" }} src={menu_list.filter((itemFilly) => itemFilly.menu_id?.trim()?.toUpperCase() == itemMenu.MENUID?.trim()?.toUpperCase())[0].image} /> :
-                                      <img style={{ width: "20px", height: "20px" }} src={ic_no_logo} />
-                                    }
-                                    <span style={{ marginLeft: "10px" }} className="text-sm text-muted-foreground">
-                                      {itemMenu.MENUNAME}
-                                      {console.log("currentSelectedMouleObject?.MODULEID, submoduleItem , itemMenu screen", currentSelectedMouleObject?.MODULEID, submoduleItem, itemMenu)}
-                                    </span>
+                                  <span className="text-[13px] font-semibold truncate">
+                                    {itemMenu.MENUNAME}
                                   </span>
-
-
-                                  {
-                                    (menu_list.filter(
-                                      (itemURLFilly) => itemURLFilly.url_path.trim()?.toUpperCase() === prevRoute.trim()?.toUpperCase()
-
-                                    )[0]?.menu_id == itemMenu.MENUID) ? <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      className="
-                            w-4 h-4
-                            lucide lucide-arrow-up-right
-                          "
-                                    >
-                                      <line x1="7" y1="17" x2="17" y2="7" />
-                                      <polyline points="7 7 17 7 17 17" />
-                                    </svg>
-                                      :
-
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        className="
-                            w-4 h-4
-                            opacity-0
-                            group-hover:opacity-100
-                            transition-opacity duration-200
-                            lucide lucide-arrow-up-right
-                          "
-                                      >
-                                        <line x1="7" y1="17" x2="17" y2="7" />
-                                        <polyline points="7 7 17 7 17 17" />
-                                      </svg>
-                                  }
-
-
                                 </div>
-                              )
-                            })
 
-
-                          ))}
-
-                        </div>
+                                {isActive ? (
+                                  <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                                ) : (
+                                  <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all translate-x-[-4px] group-hover:translate-x-0" />
+                                )}
+                              </button>
+                            );
+                          })}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center py-32 text-center">
+          <div className="bg-gray-100 p-4 rounded-full mb-4">
+            <FolderOpen className="w-8 h-8 text-gray-400" />
+          </div>
+          <p className="text-gray-500 font-medium">
+            No submodules found for this module
+          </p>
+        </div>
+      )}
+      {/* --- QUICK ACTION BUTTON (FAB) --- */}
+      <div className="fixed bottom-10 right-10 z-[999]">
+        <button className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:shadow-indigo-500/50">
+          {/* --- The "Aura" Gradient Background --- */}
+          <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#6366f1_180deg,transparent_240deg,transparent_360deg)] opacity-100 group-hover:opacity-100 group-hover:duration-200 transition-opacity"></div>
+
+          {/* --- Main Button Surface --- */}
+          <div className="relative flex items-center gap-4 bg-slate-950 px-5 py-3.5 rounded-full transition-colors group-hover:bg-slate-900">
+            {/* Sparkle Icon with Pulse Effect */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-indigo-500 blur-md opacity-40 animate-pulse"></div>
+              <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-400 p-2 rounded-full shadow-inner">
+                <Sparkles className="w-5 h-5 text-white" strokeWidth={2.5} />
               </div>
             </div>
 
-            :
-            <div className="flex justify-center"><p className="p-4">No data to show</p></div>
-
-
-
-      }
-
-    </div >
-
-
-
+            <div className="flex flex-col items-start leading-none">
+              <span className="text-[9px] uppercase font-black tracking-[0.2em] text-indigo-400 mb-0.5">
+                AI Engine
+              </span>
+              <span className="font-bold text-sm text-slate-100 tracking-tight">
+                Ask Assistant
+              </span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
   );
 }
-
-
-export default Home
+export default Home;
