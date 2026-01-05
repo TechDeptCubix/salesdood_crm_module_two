@@ -495,14 +495,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const fetchOrganizationList = async (value) => {
 
-    console.log("fetching organization list >>> ", apiPaths_from_local_storage[0].API_CONFIG)
+    console.log("fetching organization list >>> ++", apiPaths_from_local_storage[0].API_CONFIG)
     // setTimeout(async() => {
     if (!value || value.length < 1) {
       return;
     } else {
       try {
+
+        // earlier only registered customer
+        // const response = await axios.get(
+        //   `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+        // );
+
+        // now registered with walkin customers also comes in the list if walkin then autoid should be taken
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -1107,6 +1114,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                         className="px-1 py-0.5 border bg-white hover:bg-gray-200"
                       >
                         <p className="font-normal">{organization.Custname}</p>
+                        <p className="font-normal">{organization.account}</p>
+                        <p className="font-normal">{organization.phone}</p>
+                        <p className="font-normal">{organization.autoid}</p>
+                        
                         {/* <p className="text-xs text-gray-500">
                                 {product.Description}
                               </p>

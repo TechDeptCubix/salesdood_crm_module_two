@@ -9,6 +9,7 @@ import InputLabel from "@mui/material/InputLabel";
 import FormControl from "@mui/material/FormControl";
 
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import BudgetCreationPopup from './BudgetCreationPopup';
 
 const mockGroups = [
     {
@@ -64,6 +65,8 @@ const mockGroups = [
 
 const GroupAndLedgerManagement = () => {
 
+    const [accountFromparent, setAccountFromparent] = useState(null)
+    const [budgetCreationForm, setBudgetCreationForm] = useState(false)
     const [department_to_pass_to_api, setDepartment_to_pass_to_api] = useState("")
 
     const [userDepartmentList, setUserDepartment] = useState(null);
@@ -329,8 +332,8 @@ const GroupAndLedgerManagement = () => {
                     </Select> */}
 
 
-                    <FormControl sx={{ width: 150 , marginLeft:2}}>
-                       
+                    <FormControl sx={{ width: 150, marginLeft: 2 }}>
+
 
                         <Select
                             labelId="department-select-label"
@@ -345,9 +348,9 @@ const GroupAndLedgerManagement = () => {
                             sx={{
                                 height: 40,
                                 '& .MuiSelect-select': {
-                                  padding: '8px 14px',
+                                    padding: '8px 14px',
                                 },
-                              }}
+                            }}
                             MenuProps={{
                                 PaperProps: {
                                     sx: {
@@ -392,7 +395,7 @@ const GroupAndLedgerManagement = () => {
                                     <td>{item.DESCRIPTION}</td>
                                     <td>{item["DEFAULT NARRATION"]}</td>
                                     <td>{item["Deptno"]}</td>
-                                    
+
                                     <td><div className='px-4'>
                                         <button onClick={() => { setShowAccountRegForm(prev => !prev); setAccToEditAccountForm(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -400,6 +403,14 @@ const GroupAndLedgerManagement = () => {
                                         </svg>
                                             Edit
                                         </button>
+
+                                        <button onClick={() => {setAccountFromparent(item.ACCOUNT);  setBudgetCreationForm(prev => !prev); setAccToEditAccountForm(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900">
+                                            <svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                            </svg>
+                                            Budget
+                                        </button> 
                                     </div>
                                     </td>
 
@@ -429,6 +440,16 @@ const GroupAndLedgerManagement = () => {
                     className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300`}
                 >
                     <AccountRegFormPopup setShowAccountRegForm={setShowAccountRegForm} selectAccGroupRow={selectAccGroupRow} successfullyDone={successfullyDone} accToEditAccountForm={accToEditAccountForm} setAccToEditAccountForm={setAccToEditAccountForm} />
+                </div>
+            }
+
+            {
+                budgetCreationForm &&
+                <div
+                    className={`fixed inset-0 z-50 bg-black bg-opacity-50 transition-opacity duration-300`}
+                    style={{overflowY:"scroll"}}
+                >
+                    <BudgetCreationPopup setBudgetCreationForm={setBudgetCreationForm} accountFromparent={accountFromparent}/>
                 </div>
             }
 

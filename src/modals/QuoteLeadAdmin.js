@@ -480,7 +480,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         ? typedAccountFromChild
         : selectedLead.lead_account,
       jv_num: "0",
-      comments: "Urgent order",
+      comments: "",
       sale_man: selectedLead.lead_salesperson,
       inv_no: "0",
       so_status: "",
@@ -527,8 +527,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       subject: customerSubject,
       foot1: vatValue ? vatValue + "" : 0 + "",
       payment: paymentState,
-      delivery: "Express Shipping",
-      validity: "30 Days",
+      delivery: "",
+      validity: "",
       deptno: currentSelectedDepartment,
       ESTI_NO: selectedLead.lead_id,
       quot_NO: 0 + "",
@@ -567,7 +567,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       description: product.Prod_code
         ? product.Prod_Description
         : product.itemDescription,
-      locn: "Warehouse A",
+      locn: "",
       // unit: "PCS",
       unit: product.Prod_code ? product.Prod_Unit : product.itemUnit,
 
@@ -576,7 +576,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         ? product.Prod_Price + ""
         : product.itemPrice + "",
       "disc%": 0,
-      BlkPrice: 950.5, // dummy
+      BlkPrice: 0, // dummy
       Amount:
         productsInQuotationState
           ?.filter((item) => {
@@ -596,9 +596,9 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         discountValue +
         vatValue +
         "", // now pass so_amount here also as manoj sir said because in backend this field not considered
-      x: "Extra Info",
+      x: "",
       cntrl: "",
-      fraction: 10,
+      fraction: 1,
       "vat%": vatValue ? 5 : 0,
       Vatamt: vatValue ? vatValue + "" : 0 + "",
       total:
@@ -621,7 +621,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         vatValue +
         "", // here also pass same as so_amount as manoj sir said because this field not considered
       oem: "",
-      UPrice_VIncl: 105.263 + "",
+      UPrice_VIncl: 0 + "",
       item_Remarks: product.itemCustRef ? product.itemCustRef : "",
     }));
 

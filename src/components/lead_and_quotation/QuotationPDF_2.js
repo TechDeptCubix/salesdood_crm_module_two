@@ -389,7 +389,7 @@ const QuotationPDF_2 = ({
                         (discountValue ? discountValue : 0)
 
                         +
-                        (
+                        ((
                             productsInQuotationFromAPI?.filter((item) => {
                                 if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
                                     return false
@@ -402,7 +402,7 @@ const QuotationPDF_2 = ({
                             }, 0) -
                             (discountValue ? discountValue : 0)
                         )
-                        * 0.05
+                        * productsInQuotationFromAPI[0]?.dynamicVatFromAPI)/100
                     )
                     :
                     setNetValueState(
@@ -614,7 +614,7 @@ const QuotationPDF_2 = ({
                         <Text style={{ marginTop: "auto" }}>Net Value in Words</Text>
                         {netValueState &&
                             <Text>
-                                {"AED : "}
+                                {productsInQuotationFromAPI[0]?.fc + " : "}
                                 {
 
                                     toWords.convert(parseInt(netValueState))
@@ -656,6 +656,7 @@ const QuotationPDF_2 = ({
                                 </Text>
                             </View>
                         }
+                         
                         {discountValue &&
                             <View style={{ flexDirection: "row", justifyContent: "space-between" , marginTop: 4}}>
 
@@ -682,11 +683,11 @@ const QuotationPDF_2 = ({
                         }
 
                         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
-                            <Text >VAT 5%: </Text>
+                            <Text >VAT {productsInQuotationFromAPI[0]?.dynamicVatFromAPI}%: </Text>
                             <Text >
                                 {isVatpresent ?
                                     parseFloat(
-                                        (
+                                       ( (
                                             productsInQuotationFromAPI?.filter((item) => {
                                                 if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
                                                     return false
@@ -699,7 +700,7 @@ const QuotationPDF_2 = ({
                                             }, 0) -
                                             (discountValue ? discountValue : 0)
                                         )
-                                        * 0.05
+                                        * productsInQuotationFromAPI[0]?.dynamicVatFromAPI ) /100
                                     ).toFixed(2)
                                     :
                                     0
@@ -728,7 +729,7 @@ const QuotationPDF_2 = ({
 
                                         +
 
-                                        (
+                                        ((
                                             productsInQuotationFromAPI?.filter((item) => {
                                                 if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
                                                     return false
@@ -740,7 +741,7 @@ const QuotationPDF_2 = ({
                                                 return acc + (curr.itemQuantity * curr.itemPrice);
                                             }, 0) -
                                             (discountValue ? discountValue : 0)
-                                        ) * 0.05
+                                        ) * productsInQuotationFromAPI[0]?.dynamicVatFromAPI)/100
                                     ).toFixed(2)
                                     :
                                     (

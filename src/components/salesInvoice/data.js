@@ -104,6 +104,24 @@ export const purchaseData = [
     isActive: "Yes",
   },
 ];
+
+export const physicalStockEntryData = [
+  {
+    id: 1,
+    sino: 1,
+    code: "",
+    description: "",
+    locn: "",
+    unit: "",
+    phyQty: 0,
+    sysQty: 0,
+    variation: 0,
+    cost: 0,
+    cntrl: 0,
+    bin: "",
+    group: "",
+  },
+];
 export const workOrderData = [
   {
     id: 1,

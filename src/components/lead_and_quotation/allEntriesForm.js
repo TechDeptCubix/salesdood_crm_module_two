@@ -15,8 +15,12 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
+import { COMPANY_CODE } from "../../utils/constants";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+
+ 
+
   const currencyRef = useRef(null);
 
   let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -501,6 +505,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       salesperson: salesmanNameToPutInForm,
       email: customer.email?.trim(),
       streetAddress: customer.address1?.trim(),
+      autoid: customer.autoid,
     });
   };
 
@@ -579,7 +584,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       setFormData({
         ...formData,
         account: "00000000",
-        organization: "",
+        organization: value,
         // lead: customer.Custname,
         phone: "",
         salesperson: "",
@@ -621,6 +626,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           case "unitedArabEmirates":
             setTerritoryLabel("Emirate");
             break;
+          case "saudiArabia":
+            setTerritoryLabel("Territory");
+            break;
+          case "china":
+            setTerritoryLabel("Territory");
+            break;
           case "unitedStates":
             setTerritoryLabel("State");
             setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
@@ -649,17 +660,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const fetchOrganizationList = async (value) => {
-    console.log(
-      "fetching organization list >>> ",
-      apiPaths_from_local_storage[0].API_CONFIG
-    );
+
+    console.log("fetching organization list >>> ", apiPaths_from_local_storage[0].API_CONFIG)
     // setTimeout(async() => {
     if (!value || value.length < 1) {
       return;
     } else {
       try {
+        // const response = await axios.get(
+        //   `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+        // );
+
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -893,12 +906,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           // lead_probability: Number(dataForAPI.probability), //
           lead_priority: dataForAPI.priority,
           // lead_priority: getPriorityName(dataForAPI.priority),
-          lead_priority: dataForAPI.priority, //
           lead_source: dataForAPI.leadSource, //
           lead_status: dataForAPI.status, //
           lead_assignedto: dataForAPI.assignTo, //
           lead_bookedamount: Number(dataForAPI.bookedAmount), //
-          lead_currencycode: dataForAPI.currency, //
+          lead_currencycode: currencyList[0].curno, // dataForAPI.currency, //
           lead_currencyrate: "1", //
           deptno: currentDepartmentFromLocalStorage, //
           prod_code: product.itemCode, //
@@ -914,6 +926,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           prod_Amount: 0, //
           prod_Comments: "", //
           prod_imagepath: "", //
+          autoid: dataForAPI.autoid ? dataForAPI.autoid : "0",
         };
       });
     } else {
@@ -950,12 +963,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           // lead_probability: Number(dataForAPI.probability),
           lead_priority: dataForAPI.priority,
           // lead_priority: getPriorityName(dataForAPI.priority),
-          lead_priority: dataForAPI.priority,
           lead_source: dataForAPI.leadSource,
           lead_status: dataForAPI.status,
           lead_assignedto: dataForAPI.assignTo,
           lead_bookedamount: Number(dataForAPI.bookedAmount),
-          lead_currencycode: dataForAPI.currency,
+          lead_currencycode: currencyList[0].curno, // dataForAPI.currency,
           lead_currencyrate: "1",
           deptno: currentDepartmentFromLocalStorage,
           prod_code: "",
@@ -966,11 +978,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           prod_Amount: 0,
           prod_Comments: "",
           prod_imagepath: "",
+          autoid: dataForAPI.autoid ? dataForAPI.autoid : "0",
         },
       ];
     }
     const jsonToSend = JSON.stringify(arrayWeHaveToGiveToAPI);
-    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegister`;
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegisterNew`;
 
     console.log("json to send to LEAD REGISTER", jsonToSend);
 
@@ -1069,6 +1082,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       setAddProduct(true);
       // setProductEntries(JSON.parse(savedProducts)); // Restore previous state
     }
+
+    getCurrencylist();
   }, []);
 
   const onAddProduct = () => {
@@ -1211,7 +1226,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     if (addProduct && productEntries.length === 0) {
       handleAddRow(null);
     }
-  }, [addProduct, productEntries.length]);
+
+  }, [addProduct, productEntries.length])
 
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
@@ -1234,7 +1250,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             {formData.isEditinglead ? "Edit Lead" : "Lead Entry Form"}
           </h2>
 
-          {<span> Customer Account : {formData.account}</span>}
+
+
+          {
+            <span> Customer Account : {formData.account}</span>
+          }
+
+
         </div>
 
         {console.log("productEntries in allEntriesForm", productEntries)}
@@ -1382,7 +1404,31 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               if (typeof option === "string") {
                 return option;
               }
-              return option.Custname || "";
+              return (
+                (
+                  <div>
+                    <p>{option.Custname}</p>
+                    <p>
+                      <span>phone:</span>
+                      {option.phone}
+                    </p>
+                    <div className="flex justify-between w-full">
+                      <p>
+                        {" "}
+                        <span>account:</span>
+                        {option.account}
+                      </p>
+                      <p>
+                        <span>autoid:</span>
+                        <span className="font-bold rounded bg-blue-500 text-white p-1">
+                          {" "}
+                          {option.autoid}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                ) || ""
+              );
             }}
             // 4. Rendering the Input Field (The visual text box)
             renderInput={(params) => (
@@ -1393,6 +1439,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 required
                 fullWidth
                 variant="standard"
+                onKeyDown={(e) => handleKeyDown(e, "organization")}
                 error={!formData.organization}
                 autoFocus={true}
                 sx={{
@@ -1816,9 +1863,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             <TextField
               inputRef={currencyRef}
               select
+              slotProps={{
+                input: { readOnly: true },
+              }}
               label="Currency"
               name="currency"
-              value={formData.currency || ""}
+              value={currency}
               onChange={handleChange}
               onKeyDown={(e) => handleKeyDown(e, "currency")}
               variant="standard"
@@ -1834,13 +1884,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             >
-              <MenuItem value="AED">AED</MenuItem>
-              <MenuItem value="USD">USD</MenuItem>
-              <MenuItem value="EUR">EUR</MenuItem>
-              <MenuItem value="GBP">GBP</MenuItem>
-              <MenuItem value="INR">INR</MenuItem>
-              <MenuItem value="JPY">JPY</MenuItem>
-              <MenuItem value="AUD">AUD</MenuItem>
+              {currencyList?.map((item) => {
+                return <MenuItem value={item.curno}>{item.curno}</MenuItem>;
+              })}
             </TextField>
 
             <TextField
@@ -1889,6 +1935,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="unitedArabEmirates">
                 United Arab Emirates
               </MenuItem>
+              <MenuItem value="saudiArabia">Saudi Arabia</MenuItem>
+              <MenuItem value="china">China</MenuItem>
               <MenuItem value="unitedStates">United States</MenuItem>
               <MenuItem value="unitedKingdom">United Kingdom</MenuItem>
               <MenuItem value="india">India</MenuItem>
