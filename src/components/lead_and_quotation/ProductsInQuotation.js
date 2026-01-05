@@ -443,6 +443,7 @@ const ProductsInQuotation = ({
                           }
                         }}
                         variant="standard"
+                        onFocus={(e) =>  setCurrentF2ItemForSearchPopup(row)}
                         InputProps={{
                           ...params.InputProps,
                           disableUnderline: true,

@@ -15,30 +15,34 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
+import { COMPANY_CODE } from "../../utils/constants";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+  const [currencyList, setCurrencyList] = useState(null);
 
- 
-
+  const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
   const currencyRef = useRef(null);
 
-  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-" // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-
-  const [f2CustomerSearch, setF2CustomerSearch] = useState(false)
-  const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false)
-  const [currentF2ItemForSearchPopup, setCurrentF2ItemForSearchPopup] = useState(0)
+  const [f2CustomerSearch, setF2CustomerSearch] = useState(false);
+  const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false);
+  const [currentF2ItemForSearchPopup, setCurrentF2ItemForSearchPopup] =
+    useState(0);
 
   const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
   const userAccessGroup = currentUserObject[0].accessgrp;
-  const [accessgroupFromLocal, setAccessgroupFromLocal] = useState(userAccessGroup)
+  const [accessgroupFromLocal, setAccessgroupFromLocal] =
+    useState(userAccessGroup);
 
   useEffect(() => {
-
-    console.log("currentF2ItemForSearchPopup", currentF2ItemForSearchPopup)
-
-  }, [currentF2ItemForSearchPopup])
+    console.log("currentF2ItemForSearchPopup", currentF2ItemForSearchPopup);
+  }, [currentF2ItemForSearchPopup]);
   // const location = useLocation();
 
   // const toEditLead = location.state?.toEditLead;
@@ -79,11 +83,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const rowInputRefs = useRef({});
 
   useEffect(() => {
-
-    console.log("rowToFocusId ", rowToFocusId, rowInputRefs.current)
+    console.log("rowToFocusId ", rowToFocusId, rowInputRefs.current);
     // Check if there is a row ID flagged for focus
     if (rowToFocusId && rowInputRefs.current[rowToFocusId]) {
-
       const inputRef = rowInputRefs.current[rowToFocusId];
 
       // Wait for the ref to contain the actual DOM element (after component render)
@@ -96,7 +98,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       }
     }
   }, [rowToFocusId]);
-
 
   const initialFormData = {
     id: Date.now(), // [lead_id]
@@ -215,16 +216,14 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   //   document.addEventListener("keydown", e => {
   //     if (e.key === "F2") {
-  //       // Suppress default behaviour 
+  //       // Suppress default behaviour
   //       // e.g. F1 in Microsoft Edge on Windows usually opens Windows help
   //       e.preventDefault()
   //     }
 
-
   //   })
 
   //   document.addEventListener("keyup", e => {
-
 
   //     console.log("name of input f2 clicked", e.target.name)
 
@@ -239,20 +238,15 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   //       if (e.target.name == "organization") {
   //         setF2CustomerSearch(true)
 
-
   //       }
   //       if (e.target.name == "itemcode") {
   //         setF2PopupViewToggle(true)
   //       }
 
-
   //     }
   //   })
 
   // }, []);
-
-
-
 
   useEffect(() => {
     setUserDepartment(currentDepartmentFromLocalStorage);
@@ -270,10 +264,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       }
 
       // Handle Alt+A on keydown to prevent default immediately
-      if (e.altKey && (e.code === 'KeyA' || e.key === 'a')) {
+      if (e.altKey && (e.code === "KeyA" || e.key === "a")) {
         e.preventDefault();
         console.log("Key down >>>>>>>> inside");
-
       }
     };
 
@@ -281,13 +274,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       console.log("Key pressed:", e.key, "altKey:", e.altKey, "code:", e.code);
 
       // Use e.code instead of e.key for Mac compatibility
-      if (e.altKey && e.code === 'KeyA') {
+      if (e.altKey && e.code === "KeyA") {
         e.preventDefault();
         console.log("Alt+A pressed - opening add product");
 
         setAddProduct(true);
 
-       // not working 
+        // not working
         // const currentEntries = productEntriesRef.current;
         // const firstRow = currentEntries[0]?.id;
         // console.log("firstRow from ref: ", firstRow);
@@ -323,14 +316,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     };
   }, []); // Empty dependency array
 
-
-
-
   console.log("userDepartment", userDepartment);
 
   const handleAddRow = (e) => {
-
-    console.log("handleAddRow called", e, productEntries.length)
+    console.log("handleAddRow called", e, productEntries.length);
 
     if (e) {
       e.preventDefault();
@@ -340,7 +329,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       const lastRow = productEntries[productEntries.length - 1];
       const lastItemCode = lastRow.Prod_code || lastRow.itemCode;
 
-      console.log("lastRow", lastRow)
+      console.log("lastRow", lastRow);
       // ⭐️ If the last row's item code is empty, stop here
       if (!lastItemCode || lastItemCode.trim() === "") {
         // Optional: Show a message or just return
@@ -349,7 +338,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         return;
       }
     }
-
 
     const newRowId = Date.now();
 
@@ -370,11 +358,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     rowInputRefs.current[newRowId] = React.createRef();
 
-    
     setRowToFocusId(newRowId);
   };
-
-
 
   const handleDeleteSelected = (e) => {
     e.preventDefault();
@@ -394,8 +379,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const handleInputChange = (id, field, value) => {
-
-
     console.log("id f v", id, field, value);
 
     setCurrentProductEntryRowId(id);
@@ -467,17 +450,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         prevEntries.map((entry) =>
           entry.id === currentProductEntryRowId
             ? {
-              ...entry,
-              itemCode: selectedProduct.Code,
-              itemDescription: selectedProduct.Description,
-              itemImage: selectedProduct.Imagepath,
-              // itemUnit: selectedProduct.unit,
-              itemUnit: "PCS",
-              itemCurrentStock: selectedProduct.Stock, // Adjust according to your product data
-              itemPrice: selectedProduct.SelPrice, // Adjust according to your product data
-              itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
-              isSelectedItemCodeCorrect: true, // Example calculation
-            }
+                ...entry,
+                itemCode: selectedProduct.Code,
+                itemDescription: selectedProduct.Description,
+                itemImage: selectedProduct.Imagepath,
+                // itemUnit: selectedProduct.unit,
+                itemUnit: "PCS",
+                itemCurrentStock: selectedProduct.Stock, // Adjust according to your product data
+                itemPrice: selectedProduct.SelPrice, // Adjust according to your product data
+                itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
+                isSelectedItemCodeCorrect: true, // Example calculation
+              }
             : entry
         )
       );
@@ -486,32 +469,30 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setProductData(null);
   };
 
-
   const selectCustomerOrganization = (customer) => {
-
     console.log("customer after select customer", customer);
 
     // here call state spread replace oraganisation with selected value use this object tot saveThatLeadFormState
     //customer.Custname
 
-    let salesmanNameToPutInForm = ""
+    let salesmanNameToPutInForm = "";
 
-    let salesPersonNameObject = salespersonList?.find((item) => item.EMP_ID?.trim() == customer.sale_man?.trim())
+    let salesPersonNameObject = salespersonList?.find(
+      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim()
+    );
     if (salesPersonNameObject) {
-      salesmanNameToPutInForm = customer.sale_man
-
+      salesmanNameToPutInForm = customer.sale_man;
     } else {
-
-      if (accessgroupFromLocal != "ADMIN" && accessgroupFromLocal != "COORDINATOR") {
-        let empIdFromLocal = localStorage.getItem("currentUserEmployeeID")
+      if (
+        accessgroupFromLocal != "ADMIN" &&
+        accessgroupFromLocal != "COORDINATOR"
+      ) {
+        let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
         if (empIdFromLocal) {
-          salesmanNameToPutInForm = empIdFromLocal
+          salesmanNameToPutInForm = empIdFromLocal;
         }
-
       }
-
     }
-
 
     // console.log("salesmanNameToPutInForm array was ", salesPersonNameObject, salespersonList)
 
@@ -524,17 +505,15 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       salesperson: salesmanNameToPutInForm,
       email: customer.email?.trim(),
       streetAddress: customer.address1?.trim(),
+      autoid: customer.autoid,
     });
   };
-
-
 
   useEffect(() => {
     if (productEntries.length === 0) {
       // clearProductsList()
       localStorage.removeItem("currentEdittingProductsList");
-     
-    }else{
+    } else {
       productEntriesRef.current = productEntries;
     }
   }, [productEntries]);
@@ -578,15 +557,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   }, [formData]);
 
   const handleChange = (e) => {
-
-
-
     const { name, value, type, files } = e.target;
 
-    console.log("handleChange in entry form input value name", e.target.value, name);
+    console.log(
+      "handleChange in entry form input value name",
+      e.target.value,
+      name
+    );
 
     if (name === "probability" && currencyRef.current) {
-      // We use setTimeout to ensure that MUI's Select internal state 
+      // We use setTimeout to ensure that MUI's Select internal state
       // (menu closing) is finished before attempting to move focus.
       setTimeout(() => {
         currencyRef.current.focus();
@@ -604,7 +584,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       setFormData({
         ...formData,
         account: "00000000",
-        organization: "",
+        organization: value,
         // lead: customer.Custname,
         phone: "",
         salesperson: "",
@@ -612,8 +592,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         streetAddress: "",
       });
 
-      return
-
+      return;
     }
 
     if (type === "file") {
@@ -626,16 +605,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     } else {
       // Update the form data
 
-      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID")
+      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
 
       setFormData({
         ...formData,
         [name]: name === "territory" ? value.toLowerCase() : value,
         // account: name == "organization" ? "00000000" : formData.account,
-        [name]: name === "salesperson" ? (accessgroupFromLocal != "ADMIN" && accessgroupFromLocal != "COORDINATOR") ? empIdFromLocal : value
-          : value,
-
-
+        [name]:
+          name === "salesperson"
+            ? accessgroupFromLocal != "ADMIN" &&
+              accessgroupFromLocal != "COORDINATOR"
+              ? empIdFromLocal
+              : value
+            : value,
       });
 
       // Update the territory label based on the selected country
@@ -644,25 +626,31 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           case "unitedArabEmirates":
             setTerritoryLabel("Emirate");
             break;
+          case "saudiArabia":
+            setTerritoryLabel("Territory");
+            break;
+          case "china":
+            setTerritoryLabel("Territory");
+            break;
           case "unitedStates":
             setTerritoryLabel("State");
-            setFormData(prevFormData => ({ ...prevFormData, territory: "" }));
+            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
             break;
           case "unitedKingdom":
             setTerritoryLabel("County");
-            setFormData(prevFormData => ({ ...prevFormData, territory: "" }));
+            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
             break;
           case "india":
             setTerritoryLabel("State");
-            setFormData(prevFormData => ({ ...prevFormData, territory: "" }));
+            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
             break;
           case "canada":
             setTerritoryLabel("Province");
-            setFormData(prevFormData => ({ ...prevFormData, territory: "" }));
+            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
             break;
           case "australia":
             setTerritoryLabel("Region");
-            setFormData(prevFormData => ({ ...prevFormData, territory: "" }));
+            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
             break;
           default:
             setTerritoryLabel("Territory");
@@ -672,15 +660,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const fetchOrganizationList = async (value) => {
-
-    console.log("fetching organization list >>> ", apiPaths_from_local_storage[0].API_CONFIG)
+    console.log(
+      "fetching organization list >>> ---",
+      apiPaths_from_local_storage[0].API_CONFIG
+    );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
       return;
     } else {
       try {
+        // const response = await axios.get(
+        //   `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+        // );
+
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -691,8 +685,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const fetchOrganizationListForF2Search = async (value) => {
-
-    console.log("fetching organization list for f2 customer >>> ", apiPaths_from_local_storage[0].API_CONFIG)
+    console.log(
+      "fetching organization list for f2 customer >>> ",
+      apiPaths_from_local_storage[0].API_CONFIG
+    );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
       return;
@@ -702,7 +698,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
-        return (response.data);
+        return response.data;
       } catch (error) {
         console.log("Error fetching organization details:", error);
       }
@@ -722,7 +718,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setFormData(initialFormData);
     clearProductsList();
     clearLeadList();
-    setProductEntries([])
+    setProductEntries([]);
   };
 
   const handleUpdate = (e) => {
@@ -760,7 +756,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const handleSubmit = (e) => {
-
     console.log("e", e.target.value);
     e.preventDefault();
     console.log("isSubmittingForm:", isSubmittingForm);
@@ -815,8 +810,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     // setContacts(formDataWithTitleCase);
 
     callAPIToSaveData(formDataWithTitleCase);
-
-
   };
 
   const handleCloseSnackbar = () => {
@@ -835,7 +828,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const clearProductsList = () => {
     localStorage.removeItem("currentEdittingProductsList");
     setProductData([]);
-
   };
 
   useEffect(() => {
@@ -847,22 +839,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       }
     }
 
-    //set salesperson name if accegrp is sales 
+    //set salesperson name if accegrp is sales
 
-    if (accessgroupFromLocal != "ADMIN" && accessgroupFromLocal != "COORDINATOR") {
-      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID")
+    if (
+      accessgroupFromLocal != "ADMIN" &&
+      accessgroupFromLocal != "COORDINATOR"
+    ) {
+      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
       if (empIdFromLocal) {
-        let salesmanNameToPutInForm = empIdFromLocal
+        let salesmanNameToPutInForm = empIdFromLocal;
         setFormData({
           ...formData,
-          salesperson: salesmanNameToPutInForm
+          salesperson: salesmanNameToPutInForm,
         });
       }
-
-
-
     }
-
   }, []);
 
   const callAPIToSaveData = (dataForAPI) => {
@@ -887,7 +878,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_id: dataForAPI.id + "",
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
-          lead_coordinator: (accessgroupFromLocal == "COORDINATOR" || accessgroupFromLocal == "ADMIN") ? currentUserEMPID?.trim() : "-",
+          lead_coordinator:
+            accessgroupFromLocal == "COORDINATOR" ||
+            accessgroupFromLocal == "ADMIN"
+              ? currentUserEMPID?.trim()
+              : "-",
           lead_salesperson: dataForAPI.salesperson?.trim(), //
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -913,12 +908,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           // lead_probability: Number(dataForAPI.probability), //
           lead_priority: dataForAPI.priority,
           // lead_priority: getPriorityName(dataForAPI.priority),
-          lead_priority: dataForAPI.priority, //
           lead_source: dataForAPI.leadSource, //
           lead_status: dataForAPI.status, //
           lead_assignedto: dataForAPI.assignTo, //
           lead_bookedamount: Number(dataForAPI.bookedAmount), //
-          lead_currencycode: dataForAPI.currency, //
+          lead_currencycode: currencyList[0].curno, // dataForAPI.currency, //
           lead_currencyrate: "1", //
           deptno: currentDepartmentFromLocalStorage, //
           prod_code: product.itemCode, //
@@ -934,6 +928,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           prod_Amount: 0, //
           prod_Comments: "", //
           prod_imagepath: "", //
+          autoid: dataForAPI.autoid ? dataForAPI.autoid : "0",
         };
       });
     } else {
@@ -970,12 +965,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           // lead_probability: Number(dataForAPI.probability),
           lead_priority: dataForAPI.priority,
           // lead_priority: getPriorityName(dataForAPI.priority),
-          lead_priority: dataForAPI.priority,
           lead_source: dataForAPI.leadSource,
           lead_status: dataForAPI.status,
           lead_assignedto: dataForAPI.assignTo,
           lead_bookedamount: Number(dataForAPI.bookedAmount),
-          lead_currencycode: dataForAPI.currency,
+          lead_currencycode: currencyList[0].curno, // dataForAPI.currency,
           lead_currencyrate: "1",
           deptno: currentDepartmentFromLocalStorage,
           prod_code: "",
@@ -986,11 +980,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           prod_Amount: 0,
           prod_Comments: "",
           prod_imagepath: "",
+          autoid: dataForAPI.autoid ? dataForAPI.autoid : "0",
         },
       ];
     }
     const jsonToSend = JSON.stringify(arrayWeHaveToGiveToAPI);
-    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegister`;
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegisterNew`;
 
     console.log("json to send to LEAD REGISTER", jsonToSend);
 
@@ -1020,7 +1015,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
           setAddProduct(false);
           setProductEntries([]);
-
         } else {
           setMessageForUser({
             result: "failure",
@@ -1090,6 +1084,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       setAddProduct(true);
       // setProductEntries(JSON.parse(savedProducts)); // Restore previous state
     }
+
+    getCurrencylist();
   }, []);
 
   const onAddProduct = () => {
@@ -1148,7 +1144,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           ...res.data,
         ]);
       })
-      .catch((err) => { });
+      .catch((err) => {});
   };
 
   const callSalesPersonListAPI = () => {
@@ -1158,7 +1154,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       .then((res) => {
         setSalesPersonList(res.data);
       })
-      .catch((err) => { });
+      .catch((err) => {});
   };
 
   useEffect(() => {
@@ -1166,44 +1162,45 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     callSalesPersonListAPI();
   }, []);
 
-
   const handleKeyDown = (e, currentField) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault();
 
       const fieldOrder = [
-        'organization',
-        'email',
-        'phone',
-        'alternatePhone',
-        'lead',
-        'status',
-        'title',
-        'notes',
-        'leadSource',
-        'salesperson',
-        'campaignId',
-        'departmentNo',
-        'probability',
-        'currency',
-        'bookedAmount',
-        'country',
-        'territory',
-        'streetAddress',
-        'city',
-        'apartment',
-        'area',
-        'location'
+        "organization",
+        "email",
+        "phone",
+        "alternatePhone",
+        "lead",
+        "status",
+        "title",
+        "notes",
+        "leadSource",
+        "salesperson",
+        "campaignId",
+        "departmentNo",
+        "probability",
+        "currency",
+        "bookedAmount",
+        "country",
+        "territory",
+        "streetAddress",
+        "city",
+        "apartment",
+        "area",
+        "location",
       ];
 
       const currentIndex = fieldOrder.indexOf(currentField);
 
       if (currentIndex !== -1 && currentIndex < fieldOrder.length - 1) {
         const nextField = fieldOrder[currentIndex + 1];
-        const nextElement = document.querySelector(`input[name="${nextField}"], div[id="${nextField}"]`);
+        const nextElement = document.querySelector(
+          `input[name="${nextField}"], div[id="${nextField}"]`
+        );
         if (nextElement) {
           nextElement.focus();
-          if (nextElement.tagName === 'DIV') {
+          if (nextElement.tagName === "DIV") {
             nextElement.click();
           }
         }
@@ -1212,29 +1209,51 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const handleCustomerSelect = async (customer) => {
+    let customerList = await fetchOrganizationListForF2Search(
+      customer?.ACCOUNT
+    );
 
+    console.log(
+      "customer on modal select customerList",
+      customer,
+      customerList
+    );
 
-    let customerList = await fetchOrganizationListForF2Search(customer?.ACCOUNT)
+    selectCustomerOrganization(customerList[0]);
 
-    console.log("customer on modal select customerList", customer, customerList)
-
-    selectCustomerOrganization(customerList[0])
-
-    setF2CustomerSearch(prev => !prev)
-
-  }
+    setF2CustomerSearch((prev) => !prev);
+  };
 
   useEffect(() => {
-
     if (addProduct && productEntries.length === 0) {
-      handleAddRow(null)
+      handleAddRow(null);
     }
+  }, [addProduct, productEntries.length]);
 
-  }, [addProduct, productEntries.length])
+  const getCurrencylist = () => {
+    let API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+    axios
+      .get(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/currency/-/-`)
+      .then((res) => {
+        setCurrencyList(res.data);
+        if (res.data) {
+          setCurrency(res.data[0].curno);
+        }
+      })
+      .catch((err) => {
+        console.log("err ", err);
+      });
+  };
 
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
-      <form onSubmit={(e) => e.preventDefault()} className="bg-white rounded-lg px-4 pt-2 w-full  shadow">
+      <form
+        onSubmit={(e) => e.preventDefault()}
+        className="bg-white rounded-lg px-4 pt-2 w-full  shadow"
+      >
         <div className="flex   justify-between items-center">
           <div></div>
           <button
@@ -1248,75 +1267,65 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         <div className="allEntriesDivHeading flex justify-between items-center ">
           <h2 className="text-2xl font-normal text-center my-2 text-gray-600">
             {formData.isEditinglead ? "Edit Lead" : "Lead Entry Form"}
-
           </h2>
 
-
-
-          {
-            <span> Customer Account : {formData.account}</span>
-          }
-
-
+          {<span> Customer Account : {formData.account}</span>}
+          {<span> AutoID : {formData.autoid}</span>}
         </div>
 
         {console.log("productEntries in allEntriesForm", productEntries)}
 
-        {
-          productEntries != undefined &&
-            productEntries?.some(
-              (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
-            ) ? (
-            <Snackbar
-              open={openSnackbar}
-              autoHideDuration={3000}
+        {productEntries != undefined &&
+        productEntries?.some(
+          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
+        ) ? (
+          <Snackbar
+            open={openSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
               onClose={handleCloseSnackbar}
-              anchorOrigin={{ vertical: "top", horizontal: "center" }}
+              severity="error"
+              sx={{ width: "100%" }}
             >
-              <MuiAlert
-                onClose={handleCloseSnackbar}
-                severity="error"
-                sx={{ width: "100%" }}
-              >
-                {`Item Code is not Correct at row ${errorRow} `}
-              </MuiAlert>
-            </Snackbar>
-          ) : (
-            <Snackbar
-              open={openSubmitSnackbar}
-              autoHideDuration={3000}
-              onClose={handleCloseSubmitSnackbar}
-              anchorOrigin={{ vertical: "top", horizontal: "center" }}
+              {`Item Code is not Correct at row ${errorRow} `}
+            </MuiAlert>
+          </Snackbar>
+        ) : (
+          <Snackbar
+            open={openSubmitSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSubmitSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
+              onClose={handleCloseSnackbar}
+              severity="success"
+              sx={{ width: "100%" }}
             >
-              <MuiAlert
-                onClose={handleCloseSnackbar}
-                severity="success"
-                sx={{ width: "100%" }}
-              >
-                Form Submitted Successfully!
-              </MuiAlert>
-            </Snackbar>
-          )
-        }
+              Form Submitted Successfully!
+            </MuiAlert>
+          </Snackbar>
+        )}
 
-        {
-          duplicateItemCodeSnackbar && (
-            <Snackbar
-              open={duplicateItemCodeSnackbar}
-              autoHideDuration={3000}
-              onClose={handleCloseSubmitSnackbar}
-              anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        {duplicateItemCodeSnackbar && (
+          <Snackbar
+            open={duplicateItemCodeSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSubmitSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
+              onClose={handleCloseSnackbar}
+              severity="error"
+              sx={{ width: "100%" }}
             >
-              <MuiAlert
-                onClose={handleCloseSnackbar}
-                severity="error"
-                sx={{ width: "100%" }}
-              >
-                This item is already selected. Duplicate entries are not allowed!
-              </MuiAlert>
-            </Snackbar>
-          )
-        }
+              This item is already selected. Duplicate entries are not allowed!
+            </MuiAlert>
+          </Snackbar>
+        )}
 
         <div className="leadFormDivAllEntries grid grid-cols-4 gap-4">
           {/* <div className="mb-0 relative" ref={dropdownRef}>
@@ -1375,40 +1384,65 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             // 2. Value Management
 
             getOptionKey={(option) => {
-              if (typeof option === 'string') {
+              if (typeof option === "string") {
                 return option;
               }
               // Use a unique ID if available (best option)
               return option.account;
             }}
-
             value={formData.organization}
             onChange={(event, newValue) => {
               // When an option is selected (or text is typed/cleared)
-              if (typeof newValue === 'string' || newValue === null) {
+              if (typeof newValue === "string" || newValue === null) {
                 // This branch handles text input or clearing the field
-                handleChange({ target: { name: 'organization', value: newValue || "" } });
+                handleChange({
+                  target: { name: "organization", value: newValue || "" },
+                });
               } else if (newValue && newValue.Custname) {
                 // This branch handles selection from the list (newValue is the selected object)
                 selectCustomerOrganization(newValue);
-                handleKeyDown(event, "organization")
+                handleKeyDown(event, "organization");
               }
             }}
             // 3. Input Handling
             onInputChange={(event, newInputValue, reason) => {
               // This is crucial for managing the text input field
-              if (reason === 'input') {
-                handleChange({ target: { name: 'organization', value: newInputValue } });
+              if (reason === "input") {
+                handleChange({
+                  target: { name: "organization", value: newInputValue },
+                });
               }
             }}
-
-
             getOptionLabel={(option) => {
               // How to display the option (handle both string and object)
-              if (typeof option === 'string') {
+              if (typeof option === "string") {
                 return option;
               }
-              return option.Custname || "";
+              return (
+                (
+                  <div>
+                    <p>{option.Custname}</p>
+                    <p>
+                      <span>phone:</span>
+                      {option.phone}
+                    </p>
+                    <div className="flex justify-between w-full">
+                      <p>
+                        {" "}
+                        <span>account:</span>
+                        {option.account}
+                      </p>
+                      <p>
+                        <span>autoid:</span>
+                        <span className="font-bold rounded bg-blue-500 text-white p-1">
+                          {" "}
+                          {option.autoid}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                ) || ""
+              );
             }}
             // 4. Rendering the Input Field (The visual text box)
             renderInput={(params) => (
@@ -1419,6 +1453,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 required
                 fullWidth
                 variant="standard"
+                onKeyDown={(e) => handleKeyDown(e, "organization")}
                 error={!formData.organization}
                 autoFocus={true}
                 sx={{
@@ -1435,11 +1470,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             filterOptions={(options, state) => options} // Prevent default filtering since you fetch data based on input
             // 6. Access the option's value
             getOptionValue={(option) => option.Custname}
-
           />
           {/* new code ends */}
-
-
 
           <div className="mb-0 ">
             <TextField
@@ -1716,7 +1748,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             <p>Coordinator</p>
             <h4>
               {accessgroupFromLocal == "COORDINATOR" ||
-                accessgroupFromLocal == "ADMIN"
+              accessgroupFromLocal == "ADMIN"
                 ? userName
                 : "GENERAL"}
             </h4>
@@ -1845,9 +1877,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             <TextField
               inputRef={currencyRef}
               select
+              slotProps={{
+                input: { readOnly: true },
+              }}
               label="Currency"
               name="currency"
-              value={formData.currency || ""}
+              value={currency}
               onChange={handleChange}
               onKeyDown={(e) => handleKeyDown(e, "currency")}
               variant="standard"
@@ -1863,13 +1898,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             >
-              <MenuItem value="AED">AED</MenuItem>
-              <MenuItem value="USD">USD</MenuItem>
-              <MenuItem value="EUR">EUR</MenuItem>
-              <MenuItem value="GBP">GBP</MenuItem>
-              <MenuItem value="INR">INR</MenuItem>
-              <MenuItem value="JPY">JPY</MenuItem>
-              <MenuItem value="AUD">AUD</MenuItem>
+              {currencyList?.map((item) => {
+                return <MenuItem value={item.curno}>{item.curno}</MenuItem>;
+              })}
             </TextField>
 
             <TextField
@@ -1918,6 +1949,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="unitedArabEmirates">
                 United Arab Emirates
               </MenuItem>
+              <MenuItem value="saudiArabia">Saudi Arabia</MenuItem>
+              <MenuItem value="china">China</MenuItem>
               <MenuItem value="unitedStates">United States</MenuItem>
               <MenuItem value="unitedKingdom">United Kingdom</MenuItem>
               <MenuItem value="india">India</MenuItem>
@@ -1957,7 +1990,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="otherTerritory">Others</MenuItem>
             </TextField> */}
 
-            {['unitedarabemirates'].includes(formData.country?.toLowerCase()?.trim()) ? (
+            {["unitedarabemirates"].includes(
+              formData.country?.toLowerCase()?.trim()
+            ) ? (
               <TextField
                 select
                 label={territoryLabel}
@@ -2008,9 +2043,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               />
             )}
           </div>
-
-
-
 
           <div className="mb-0">
             <TextField
@@ -2130,10 +2162,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 <button
                   key={`${level}-${index}`}
                   type="button"
-                  className={`text-2xl transition-all duration-300 ease-in-out ${formData.priority >= level
-                    ? "text-yellow-500 transform scale-110"
-                    : "text-gray-400 transform scale-100"
-                    } hover:scale-125 hover:text-yellow-500`}
+                  className={`text-2xl transition-all duration-300 ease-in-out ${
+                    formData.priority >= level
+                      ? "text-yellow-500 transform scale-110"
+                      : "text-gray-400 transform scale-100"
+                  } hover:scale-125 hover:text-yellow-500`}
                   onClick={() => handlePriorityClick(level)}
                 >
                   ★
@@ -2142,7 +2175,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             </div>
           </div>
 
-          {!addProduct &&
+          {!addProduct && (
             <div className=" flex gap-4 items-center justify-end mt-4 ">
               <div>
                 <button
@@ -2154,50 +2187,49 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 </button>
               </div>
             </div>
-          }
-
-
+          )}
         </div>
-        {
-          addProduct && (
-            <ProductsInfo
-              lead={formData.lead}
-              productEntryInAllEntries={productEntryInAllEntries}
-              onAddProducts={addProduct}
-              clearProductsList={clearProductsList}
-              productEntries={productEntries}
-              setProductEntries={setProductEntries}
-              handleAddRow={handleAddRow}
-              handleDeleteSelected={handleDeleteSelected}
-              handleInputChange={handleInputChange}
-              selectProduct={selectProduct}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              currentProductEntryRowId={currentProductEntryRowId}
-              productData={productData}
-              setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
-              rowInputRefs={rowInputRefs}
-            />
-          )
-        }
+        {addProduct && (
+          <ProductsInfo
+            lead={formData.lead}
+            productEntryInAllEntries={productEntryInAllEntries}
+            onAddProducts={addProduct}
+            clearProductsList={clearProductsList}
+            productEntries={productEntries}
+            setProductEntries={setProductEntries}
+            handleAddRow={handleAddRow}
+            handleDeleteSelected={handleDeleteSelected}
+            handleInputChange={handleInputChange}
+            selectProduct={selectProduct}
+            selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
+            currentProductEntryRowId={currentProductEntryRowId}
+            productData={productData}
+            setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
+            rowInputRefs={rowInputRefs}
+          />
+        )}
 
         <div className="flex justify-center pt-3 pb-0  gap-4 ">
           <button
             type="button"
-            className={`text-white px-4 py-2 my-2 rounded w-40 ${formData.organization &&
+            className={`text-white px-4 py-2 my-2 rounded w-40 ${
+              formData.organization &&
               formData.lead &&
-              formData.email && emailRegex.test(formData.email) &&
+              formData.email &&
+              emailRegex.test(formData.email) &&
               formData.phone &&
               formData.salesperson &&
               formData.status
-              ? "bg-blue-500 hover:bg-blue-700"
-              : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
-              }`}
+                ? "bg-blue-500 hover:bg-blue-700"
+                : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
+            }`}
             onClick={(e) => handleSubmit(e)}
             disabled={
               !formData.organization ||
               !formData.lead ||
-              !formData.email || !emailRegex.test(formData.email) ||
+              !formData.email ||
+              !emailRegex.test(formData.email) ||
               !formData.status ||
               !formData.salesperson ||
               !formData.phone
@@ -2205,14 +2237,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           >
             Submit
           </button>
-
-
         </div>
-      </form >
+      </form>
 
-
-      {
-        f2PopupViewToggle && currentF2ItemForSearchPopup &&
+      {f2PopupViewToggle && currentF2ItemForSearchPopup && (
         <ItemSearchPopup
           lead={formData.lead}
           productEntryInAllEntries={productEntryInAllEntries}
@@ -2232,31 +2260,24 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           currentF2ItemForSearchPopup={currentF2ItemForSearchPopup}
           setDuplicateItemCodeSnackbar={setDuplicateItemCodeSnackbar}
         />
-
-      }
-
-
+      )}
 
       {/* <CustomerSearchF2Popup userDepartment={userDepartment} selectCustomerOrganization={selectCustomerOrganization} setF2CustomerSearch={setF2CustomerSearch} /> */}
 
       {/*Common Modal */}
-      < Modal isOpen={f2CustomerSearch}
-        onClose={() => setF2CustomerSearch(prev => !prev)}
+      <Modal
+        isOpen={f2CustomerSearch}
+        onClose={() => setF2CustomerSearch((prev) => !prev)}
         title="Select Customer"
         size="xxl"
         header={true}
       >
-
-
         <CreditCustomerList
           handleCustomerSelect={handleCustomerSelect}
           defaultType="Customers"
         />
-
-
       </Modal>
-
-    </div >
+    </div>
   );
 };
 

@@ -336,6 +336,7 @@ const Leads = () => {
 
 
     const initialFormData = {
+      autoid:dataForAPI.autoid ? dataForAPI.autoid : 0,
       isEditinglead:true,
       account:dataForAPI.lead_account,
       id: dataForAPI.lead_id + "",
