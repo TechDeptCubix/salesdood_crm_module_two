@@ -59,7 +59,6 @@ const InvoiceDataGrid = ({
   const [f5InputValue, setF5InputValue] = useState("");
   const [f5Loading, setF5Loading] = useState(false);
 
-  // New states for approve/reject modal
   const [isApproveRejectModalOpen, setIsApproveRejectModalOpen] =
     useState(false);
   const [approvalStatus, setApprovalStatus] = useState(""); // "approve" or "reject"
@@ -332,7 +331,7 @@ const InvoiceDataGrid = ({
     <div
       ref={containerRef}
       className="relative border border-gray-200 rounded-lg overflow-hidden"
-      style={{ height: 600, width: "100%" }}
+      // style={{ height: 700, width: "100%" }}
     >
       {/* Draggable Floating Action Bar */}
       {showActionBar && selectedRowData && (

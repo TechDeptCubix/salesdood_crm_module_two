@@ -246,7 +246,7 @@ const DocumentHeader = ({
 
   return (
     <div
-      className={`sticky lg:top-10 top-14 z-10 bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
+      className={` bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
     >
       <div className="px-4 py-4">
         <div

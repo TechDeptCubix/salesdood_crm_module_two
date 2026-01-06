@@ -35,6 +35,8 @@ const useDocumentList = (config) => {
     : "-";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
+  const IMAGE_POST_PATH = API_PATHS[0]?.IMG_POST_PATH;
+  const SERVER_PATH = API_PATHS[0]?.IMG_SERVERPATH;
 
   // State management
   const [searchTerm, setSearchTerm] = useState("");
@@ -193,6 +195,8 @@ const useDocumentList = (config) => {
       CURRENT_USER,
       VATPERCENTAGE,
       ZATCASTATUS,
+      IMAGE_POST_PATH,
+      SERVER_PATH,
     },
     // Search state
     searchTerm,
