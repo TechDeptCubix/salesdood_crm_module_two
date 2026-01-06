@@ -15,8 +15,8 @@ const StockLedger = ({ issueStoreAccounts }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const { request } = useApi();
   const newDate = new Date();
-  const today = newDate.toISOString().split("T")[0];
   const [fromDate, setFromDate] = useState(today);
+  const today = newDate.toISOString().split("T")[0];
   const [toDate, setToDate] = useState(today);
   const [stockLedgerList, setStockLedgerList] = useState([]);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -612,13 +612,18 @@ const StockLedger = ({ issueStoreAccounts }) => {
         </div>
       </div>
 
-      {loading && (
-        <div className="flex justify-center items-center h-40">
-          <div className="h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        </div>
-      )}
-      <div className="w-[1200px] overflow-auto h-[70vh] shadow-md  scrollbar-auto-hide">
+      <div className="w-[1200px] overflow-auto h-[70vh] shadow-md  scrollbar-auto-hide relative">
         <div className="w-[70vw]">
+          {loading && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-xs text-gray-600 font-medium">
+                  Loading stock ledger...
+                </span>
+              </div>
+            </div>
+          )}
           <table className="  text-xs border-collapse">
             <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
@@ -736,6 +741,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
                   <td className="text-sm w-40 px-1 py-1 text-right">
                     <span className="text-xs">Balance : </span>
                     <span className="font-semibold">
+                      {(totalQtyReceived - totalQtyIssued).toFixed(2)}
                       {/* {balanceQty.toFixed(2)} */}
                     </span>
                   </td>

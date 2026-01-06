@@ -642,9 +642,14 @@ const StockMovement = () => {
       <div className="w-[1200px] h-[77vh] shadow-md scrollbar-auto-hide relative">
         {/* LOADER */}
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-20">
-            <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
+  <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+    <div className="flex flex-col items-center gap-2">
+      <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+      <span className="text-xs text-gray-600 font-medium">
+        Loading stock Movement...
+      </span>
+    </div>
+  </div>
         )}
 
         {/* NO DATA */}
@@ -656,9 +661,9 @@ const StockMovement = () => {
 
         {/* TABLE */}
         {!loading && stockMovementList.length > 0 && (
-          <div className="overflow-auto w-[70vw] h-full scrollbar-auto-hide">
-            <table className="relative text-xs border-collapse w-full">
-              <thead className="bg-gray-100 sticky top-0 z-10">
+          <div className="overflow-auto h-full scrollbar-auto-hide ">
+            <table className="relative text-xs border-collapse ">
+              <thead className="bg-gray-100 sticky top-0 z-10 w-[100px]">
                 <tr>
                   {tableHeaders.map((header) => (
                     <th
@@ -676,7 +681,7 @@ const StockMovement = () => {
                     {tableHeaders.map((header) => (
                       <td
                         key={header}
-                        className="border px-2 py-1 text-left whitespace-nowrap"
+                        className="border px-2 py-1 text-left whitespace-nowrap w-[100px]"
                       >
                         {row[header] ?? "-"}
                       </td>

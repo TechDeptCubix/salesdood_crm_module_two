@@ -11,7 +11,7 @@ import StockMovement from "./tabs/StockMovement";
 const StockLedgerMovement = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
-//   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);
+  //   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -54,7 +54,7 @@ const StockLedgerMovement = () => {
     if (typeof tabIndexFromChild === "number") {
       setTabIndex(tabIndexFromChild);
     } else {
-      setTabIndex(0); 
+      setTabIndex(0);
     }
 
     window.history.replaceState({}, document.title);
@@ -64,36 +64,7 @@ const StockLedgerMovement = () => {
     setTabIndex(newValue);
   };
 
-//   useEffect(() => {
-//     fetchDefaultPDCAccount();
-//   }, []);
-
-//   const fetchDefaultPDCAccount = async () => {
-//     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-//     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-//     let url = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/PD/-/${department}/-`;
-//     try {
-//       const response = await axios.get(url);
-//       setDefaultPDCAccountData(response.data || []);
-//     } catch (err) {
-//       console.error("Error while loading Voucher Type List:", err);
-//     }
-//   };
-
-//   console.log("in parent PDC defaultPDCAccountData:", defaultPDCAccountData);
-
-//   const issueStoreAccounts = defaultPDCAccountData.filter(
-//     (item) => item.Scrn_code === "PDC-ISS-D" || item.Scrn_code === "PDC-ISS-C"
-//   );
-
-const issueStoreAccounts = ['1','2','3']
-
-//   const receiveStoreAccounts = defaultPDCAccountData.filter(
-//     (item) => item.Scrn_code === "PDC-RCV-D" || item.Scrn_code === "PDC-RCV-C"
-//   );
-
-//   console.log("Issue Store Data:", issueStoreAccounts);
-//   console.log("Receive Store Data:", receiveStoreAccounts);
+  const issueStoreAccounts = ["1", "2", "3"];
 
   return (
     <div className="mx-4">
@@ -114,7 +85,10 @@ const issueStoreAccounts = ['1','2','3']
               label="Stock Movement"
               icon={<FaArrowDown className="" />}
             />
-            <CustomTab label="Stock Ageing" icon={<FaChartBar className="" />} />
+            <CustomTab
+              label="Stock Ageing"
+              icon={<FaChartBar className="" />}
+            />
           </Tabs>
         </div>
       </div>

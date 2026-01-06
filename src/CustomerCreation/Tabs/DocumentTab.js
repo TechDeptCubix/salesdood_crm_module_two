@@ -12,7 +12,6 @@ import DocumentTabList from "./DocumentTabList";
 import { useNavigate } from "react-router-dom";
 import DocumentTabNew from "./DocumentTabNew";
 
-
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 // const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
@@ -21,13 +20,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   console.log("accountNoEdit in doc details:", accountNoEdit);
   const docNewRef = useRef();
 
-    useImperativeHandle(ref, () => ({
-    saveDocuments: (autoId) => {
-      if (docNewRef.current) {
-        docNewRef.current.saveDocDetails(autoId);
-      }
-    },
-  }));
+
 
   const initialDocRow = {
     docID: "",
@@ -37,7 +30,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
     imagepath: "",
     isEditing: true,
   };
-  
+
   const [docList, setDocList] = useState([]);
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docDataList, setDocDataList] = useState(false);
@@ -50,7 +43,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   //   if (!accountNo) return;
   //   fetchDocTableData();
   // }, [accountNo]);
-  
+
   useEffect(() => {
     if (!accountNoEdit) return;
     fetchDocTableData();
@@ -63,13 +56,18 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 
 
 
-  
 
+  // useImperativeHandle(ref, () => ({
+  //   saveDocuments: (autoId) => {
+  //     if (docNewRef.current) {
+  //       docNewRef.current.saveDocDetails(autoId); // ✅ call child method
+  //     }
+  //   },
+  // }));
   useImperativeHandle(ref, () => ({
-  saveDocuments: (autoId) => {
-    if (docNewRef.current) {
-      docNewRef.current.saveDocDetails(autoId); // ✅ call child method
-    }
+  saveDocuments(autoId) {
+    if (accountNoEdit) return; // 🚫 do nothing
+    docNewRef.current?.saveDocDetails(autoId);
   },
 }));
 
@@ -83,7 +81,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 
   const fetchDocTableData = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    
+
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNoEdit}/-`;
 
     try {
@@ -97,8 +95,6 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
     }
   };
 
-  
-
   return (
     // <div className="">
     //   {docDataList?.length > 0 ? (
@@ -111,7 +107,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 
     <div>
       {accountNoEdit ? (
-        <DocumentTabList accountNo={accountNo} />
+        <DocumentTabList  accountNo={accountNo} />
       ) : (
         <DocumentTabNew ref={docNewRef} accountNo={accountNo} />
       )}

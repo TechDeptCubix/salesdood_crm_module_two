@@ -122,6 +122,8 @@ import LocationTransferList from "./components/locationTransfer/LocationTransfer
 import BankReconciliation from "./components/BankReconciliationDirectory/BankReconciliation.js";
 import StockTransfer from "./components/stockTransfer/StockTransferIn.js";
 import { DOCUMENT_TYPES } from "./components/config/DocumentConfig.js";
+import FinancialAnalysisReport from "./components/FinancialAnalysisReportDirectory/FinancialAnalysisReport.js";
+import BillAllocation from "./components/BillAllocationDirectory/BillAllocation.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -390,6 +392,14 @@ function AppContent() {
                   <Route
                     path="bankReconciliation"
                     element={<BankReconciliation />}
+                  />
+                  <Route
+                    path="financialAnalysisReport"
+                    element={<FinancialAnalysisReport />}
+                  />
+                  <Route
+                    path="billAllocation"
+                    element={<BillAllocation />}
                   />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />

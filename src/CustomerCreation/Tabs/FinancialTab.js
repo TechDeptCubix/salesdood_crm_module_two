@@ -94,7 +94,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
         : "-";
 
       // const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
-      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
+      const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/CURRENCY/-/-`;
 
       try {
         const response = await axios.get(apiURL);
@@ -394,7 +394,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
                 ))}
               </select> */}
               <input
-                value={form.currency || "AED"}
+                value={currencyList?.[0]?.curno || form.currency }
                 readOnly
                 className="cursor-not-allowed placeholder-gray-400 w-1/4 px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               />

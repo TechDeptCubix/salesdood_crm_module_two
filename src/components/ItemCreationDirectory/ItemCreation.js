@@ -496,6 +496,9 @@ const ItemCreation = () => {
       if (itemFromRequest) {
         // navigate
       }
+      setTimeout(() => {
+        setFormData(initialFormData);
+      }, 500);
     } catch (error) {
       console.error("Main Save Error:", error);
       showError("Failed to save main item.");

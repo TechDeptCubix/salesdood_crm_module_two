@@ -268,19 +268,19 @@ const BankReconciliation = () => {
                 <p className="bg-blue-500 text-white text-center rounded-t-lg ">
                   Balance-Bank
                 </p>
-                <p className="text-center">{bankBalance}</p>
+                <p className="text-center">{bankBalance || '-'}</p>
               </div>
               <div className="bg-gray-100 my-4 mx-2 rounded-lg shadow text-sm">
                 <p className="bg-teal-500 text-white text-center rounded-t-lg">
                   Balance-Book
                 </p>
-                <p className="text-center">{bookBalance}</p>
+                <p className="text-center">{bookBalance || '-'}</p>
               </div>
               <div className="bg-gray-100 my-4 mx-2  rounded-lg shadow text-sm">
                 <p className="bg-yellow-500 text-white text-center rounded-t-lg">
                   Uncleared Balance with Bank
                 </p>
-                <p className="text-center">{unclearedBalance}</p>
+                <p className="text-center">{unclearedBalance || '-'}</p>
               </div>
 
               <div className=" py-2 px-1 rounded-md space-y-3 ">

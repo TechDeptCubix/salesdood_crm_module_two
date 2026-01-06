@@ -559,12 +559,14 @@ const StockAgeing = () => {
             </thead>
 
             {loading && (
-              <div className="flex justify-center py-10">
-                <div className="h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-sm text-gray-500">
-                  Loading stock ageing...
-                </span>
-              </div>
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+    <div className="flex flex-col items-center gap-2">
+      <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+      <span className="text-xs text-gray-600 font-medium">
+        Loading stock ageing...
+      </span>
+    </div>
+  </div>
             )}
             <tbody>
               {stockAgeingList.map((row, rowIndex) => (

@@ -394,8 +394,8 @@ const SupplierCreation = () => {
   };
 
   const onSupplierSave = async () => {
-    if (docTabRef.current) {
-      docTabRef.current.saveDocDetails();
+    if (!sendAccountNoEdit && docTabRef.current) {
+      docTabRef?.current?.saveDocDetails();
     }
 
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -410,9 +410,9 @@ const SupplierCreation = () => {
       {
         cmpcode: companyCode,
         mod: sendAccountNoEdit ? "M" : "I",
-        account: sendAccountNo || "",
+        account: sendAccountNoEdit ? sendAccountNoEdit : sendAccountNo || "",
         acctype: selectedPrefix || "",
-        accdesc: customerName || "",
+        accdesc: sendAccountNoEdit ? sendAccountNameEdit : customerName || "",
         balance_open: Number(financialData.openBalance) || 0,
         curbalance_open: Number(financialData.openBalanceFC) || 0,
         dr: 0,
@@ -481,8 +481,17 @@ const SupplierCreation = () => {
       console.log("🚀 ~ saved Supplier:", response);
       const data = response.data;
       // setDeptCodeList(data || []);
+      setSnackbarMsg("Supplier editted successfully");
+      setSnackbarType("success");
+      setSnackbarOpen(true);
+      setTimeout(() => {
+        navigate("/businessPartners");
+      }, 1000);
     } catch (err) {
       console.error("Error while saving Supplier", err);
+      setSnackbarMsg(err?.response?.data?.message || "Failed to edit supplier");
+      setSnackbarType("error");
+      setSnackbarOpen(true);
     }
   };
 
@@ -571,8 +580,9 @@ const SupplierCreation = () => {
           {sendAccountNoEdit ? (
             <>
               <input
-                readOnly
+                // readOnly
                 value={sendAccountNameEdit}
+                onChange={(e) => setSendAccountNameEdit(e.target.value)}
                 className="w-[64%] px-1 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               />
             </>

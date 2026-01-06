@@ -356,6 +356,21 @@ const menu_list = [
     menu_id: "Location_Transfer_List",
     url_path: "/location_transfer_list",
     image: view_sales_order_list,
+  },
+  {
+    menu_id: "Bank_Reconciliation",
+    url_path: "/bankReconciliation",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Financial_Analysis_Report",
+    url_path: "/financialAnalysisReport",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Bill_Allocation",
+    url_path: "/billAllocation",
+    image: view_sales_order_list,
   }
 
   
