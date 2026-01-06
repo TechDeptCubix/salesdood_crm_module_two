@@ -29,6 +29,7 @@ const BillAllocation = () => {
   });
 
   const [saving, setSaving] = useState(false);
+  const [leftTableRows, setLeftTableRows] = useState([]);
 
   useEffect(() => {
     crInputRef.current?.focus();
@@ -67,8 +68,8 @@ const BillAllocation = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
 
-    // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_LEFT/-/-/${selectedAccount}/-/-/-`;
-    let apiUrl = `https://cubixweberp.com:213/api/CRMDocTransfer/SUNRISEWEB/ONACC_LEFT/-/-/12050006/-/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_LEFT/-/-/${selectedAccount}/-/-/-`;
+    // let apiUrl = `https://cubixweberp.com:213/api/CRMDocTransfer/SUNRISEWEB/ONACC_LEFT/-/-/12050006/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -98,7 +99,12 @@ const BillAllocation = () => {
     }
   };
 
-  const refNo = tableRightList[0]?.INV
+  const handleSelectedRowsChange = (rows) => {
+    console.log("Selected rows in parent bill allocation:", rows);
+    setLeftTableRows(rows);
+  };
+
+  const refNo = tableRightList[0]?.INV;
 
   const saveBillAllocation = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -107,23 +113,26 @@ const BillAllocation = () => {
 
     if (saving) return;
 
+    if (!leftTableRows?.length) {
+      setSnackbar({
+        open: true,
+        message: "Please select at least one bill",
+        severity: "warning",
+      });
+      return;
+    }
+
     try {
       setSaving(true);
 
-      const payload = [
-        {
-          cmpcode: companyCode,
-          mode: "ENTRY",
-        //   AMOUNT: Number(amount),
-        //   BALAMOUNT: Number(balance),
-        //   REFNO: refNo,
-        //   it_slno: itSlno,
-          AMOUNT: 10,
-          BALAMOUNT: 5,
-          REFNO: refNo,
-          it_slno: 4,
-        },
-      ];
+      const payload = leftTableRows.map((row) => ({
+        cmpcode: companyCode,
+        mode: "ENTRY",
+        AMOUNT: row?.AMOUNT,
+        BALAMOUNT: row?.SETTLED_AMOUNT,
+        REFNO: refNo,
+        it_slno: row?.TR_SLNO,
+      }));
 
       const response = await axios.post(apiURL, payload, {
         headers: {
@@ -150,11 +159,6 @@ const BillAllocation = () => {
       setSaving(false);
     }
   };
-
-  const handleSelectedRowsChange = (rows) => {
-  console.log("Selected rows in parent bill allocation:", rows);
-  // you can store this in state or use it for API payload
-};
 
   return (
     <div className="mx-4">
