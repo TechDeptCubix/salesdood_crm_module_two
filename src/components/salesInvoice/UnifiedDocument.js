@@ -213,7 +213,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     setAccountType(master.cashcred === "C" ? "cash" : "credit");
     handleAccountSelect(
       master.cashcred === "C"
-        ? master.type_no
+        ? master.type_no || master.autoid
         : master.cust_acc || master.lead_account,
       master.cashcred === "C" ? "cash" : "credit"
     );
@@ -347,7 +347,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         setTransferInvNo(main?.sr_inv_no);
         setAccountType(main.cashcred === "C" ? "cash" : "credit");
         handleAccountSelect(
-          main.cashcred === "C" ? main.type_no : main.cust_acc,
+          main.cashcred === "C" ? main.type_no || main.autoid : main.cust_acc,
           main.cashcred === "C" ? "cash" : "credit"
         );
 
@@ -455,7 +455,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           governor: main.governor,
         }));
         handleAccountSelect(
-          main.cashcred === "C" ? main.type_no : main.cust_acc,
+          main.cashcred === "C" ? main.type_no || main.autoid : main.cust_acc,
           main.cashcred === "C" ? "cash" : "credit"
         );
 
@@ -612,7 +612,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         setAccountType(main.cashcred === "C" ? "cash" : "credit");
         handleAccountSelect(
           main.cashcred === "C"
-            ? main.type_no
+            ? main.type_no || main.autoid
             : main.cust_acc || main.lead_account,
           main.cashcred === "C" ? "cash" : "credit"
         );

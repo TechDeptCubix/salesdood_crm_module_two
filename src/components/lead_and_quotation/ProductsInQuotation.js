@@ -6,7 +6,7 @@ import deleteIcon from "../../utils/delete.png";
 import Tooltip from "@mui/material/Tooltip";
 import notAllowedSymbol from "../../utils/notAllowedSymbol.svg";
 import axios from "axios";
-import "../../css/ProductsInQuotation.css"
+import "../../css/ProductsInQuotation.css";
 import { TextField, Autocomplete } from "@mui/material";
 
 const ProductsInQuotation = ({
@@ -23,28 +23,33 @@ const ProductsInQuotation = ({
   productsInQuotationState,
   deleteSelectedRows,
   setCurrentF2ItemForSearchPopup,
-  rowInputRefs
+  rowInputRefs,
 }) => {
-
-
-
   const qtyInputRefs = useRef({});
   const priceInputRefs = useRef({}); // Add this near your other refs
 
-  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse(localStorage.getItem("apiPaths")) : "-"
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
   const url = window.location.pathname;
 
-  console.log("productsInQuotationState in ProductsInQuotation ", productsInQuotationState, url)
+  console.log(
+    "productsInQuotationState in ProductsInQuotation ",
+    productsInQuotationState,
+    url
+  );
 
-
-
-  const [showHideViewLcoationSubstitute, setShowHideViewLcoationSubstitute] = useState(false)
-  const [currentLocationSearchCode, setCurrentLocationSearchCode] = useState(null)
+  const [showHideViewLcoationSubstitute, setShowHideViewLcoationSubstitute] =
+    useState(false);
+  const [currentLocationSearchCode, setCurrentLocationSearchCode] =
+    useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [locationStockArray, setLocationStockArray] = useState(null)
-  const [substituteStockArray, setSubstituteStockArray] = useState(null)
+  const [locationStockArray, setLocationStockArray] = useState(null);
+  const [substituteStockArray, setSubstituteStockArray] = useState(null);
 
   const [isSelectedItemCodeCorrect, setIsSelectedItemCodeCorrect] =
     useState(false);
@@ -66,8 +71,6 @@ const ProductsInQuotation = ({
           : [...prevSelectedRows, index] // Add if not selected
     );
   };
-
-
 
   const productsWithImage = productData?.filter(
     (prod) => prod.Imagepath !== ""
@@ -98,51 +101,54 @@ const ProductsInQuotation = ({
     const extractedFileName = extractedFileSplit?.split(
       "BONDTIME_PRODUCT_IMG\\"
     )[1];
-    console.log("extractedFileName: itemFilePath", extractedFileName, itemFilePath);
+    console.log(
+      "extractedFileName: itemFilePath",
+      extractedFileName,
+      itemFilePath
+    );
     let returnImagePath = `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
     console.log("returnImagePath>>>", returnImagePath);
-    return returnImagePath
+    return returnImagePath;
   };
 
   const getStyleOfChip = () => {
-    return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset"
-  }
+    return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset";
+  };
 
   const getLocationStock = (itemcode) => {
-
-    setCurrentLocationSearchCode(itemcode)
-    let encodedItemCode = encodeURIComponent(itemcode)
-    axios.get(`${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`).then((res) => {
-
-      setLocationStockArray(res.data)
-    }).catch((err) => {
-
-    })
-  }
+    setCurrentLocationSearchCode(itemcode);
+    let encodedItemCode = encodeURIComponent(itemcode);
+    axios
+      .get(
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`
+      )
+      .then((res) => {
+        setLocationStockArray(res.data);
+      })
+      .catch((err) => {});
+  };
 
   const getSubstituteArray = (itemcode) => {
-
-    let encodedItemCode = encodeURIComponent(itemcode)
-    axios.get(`${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`).then((res) => {
-
-      setSubstituteStockArray(res.data)
-    }).catch((err) => {
-
-    })
-  }
+    let encodedItemCode = encodeURIComponent(itemcode);
+    axios
+      .get(
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`
+      )
+      .then((res) => {
+        setSubstituteStockArray(res.data);
+      })
+      .catch((err) => {});
+  };
 
   // Dealing with Textarea Height
   function calcHeight(e) {
-
     // let numberOfLineBreaks = (value.match(/\n/g) || []).length;
     // // min-height + lines x line-height + padding + border
     // let newHeight = 45 + numberOfLineBreaks * 20 + 12 + 2;
 
-    console.log("e.target.scrollHeight ", e.target.scrollHeight)
+    console.log("e.target.scrollHeight ", e.target.scrollHeight);
 
     return e.target.scrollHeight;
-
-
   }
 
   function moveCaretToEnd(el) {
@@ -161,7 +167,11 @@ const ProductsInQuotation = ({
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-thin">Products Of Interest</h2>
         <div className="flex gap-2">
-          <button type="button" className="p-2" onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}>
+          <button
+            type="button"
+            className="p-2"
+            onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}
+          >
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
           {/* <button
@@ -208,14 +218,12 @@ const ProductsInQuotation = ({
               <th className="px-1 py-0.5 font-normal border">Qty</th>
               <th className="px-1 py-0.5 font-normal border">Price</th>
               <th className="px-1 py-0.5 font-normal border">Amnt</th>
-              {url != "/sales_order_details_user" &&
+              {url != "/sales_order_details_user" && (
                 <>
                   <th className="px-1 py-0.5 font-normal border">Sample Qty</th>
                   <th className="px-1 py-0.5 font-normal border">Status</th>
                 </>
-              }
-
-
+              )}
             </tr>
           </thead>
 
@@ -232,16 +240,12 @@ const ProductsInQuotation = ({
                   />
                 </td>
 
-
-
                 <td className=" border w-[70px] text-center">
                   <input
                     type="text"
                     value={row.itemCustRef}
                     onChange={(e) =>
-                      handleInputChange(row.id, "itemCustRef",
-                        e.target.value
-                      )
+                      handleInputChange(row.id, "itemCustRef", e.target.value)
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
@@ -328,54 +332,54 @@ const ProductsInQuotation = ({
                     autoHighlight
                     // 1. Data Source
                     options={productData || []}
-
                     sx={{
                       // Style for keyboard navigation (arrow keys)
-                      '& .MuiAutocomplete-option.Mui-focused': {
-                        backgroundColor: '#3b82f6 !important',
-                        color: 'white !important',
-                        '& p, & span': {
-                          color: 'white !important'
-                        }
+                      "& .MuiAutocomplete-option.Mui-focused": {
+                        backgroundColor: "#3b82f6 !important",
+                        color: "white !important",
+                        "& p, & span": {
+                          color: "white !important",
+                        },
                       },
                       // Style for selected item
                       '& .MuiAutocomplete-option[aria-selected="true"]': {
-                        backgroundColor: '#2563eb !important', // darker blue
-                        color: 'white !important',
-                        '& p, & span': {
-                          color: 'white !important'
-                        }
+                        backgroundColor: "#2563eb !important", // darker blue
+                        color: "white !important",
+                        "& p, & span": {
+                          color: "white !important",
+                        },
                       },
                       // Hover style
-                      '& .MuiAutocomplete-option:hover': {
-                        backgroundColor: '#60a5fa !important',
-                        color: 'white !important',
-                        '& p, & span': {
-                          color: 'white !important'
-                        }
-                      }
+                      "& .MuiAutocomplete-option:hover": {
+                        backgroundColor: "#60a5fa !important",
+                        color: "white !important",
+                        "& p, & span": {
+                          color: "white !important",
+                        },
+                      },
                     }}
-
                     // 2. Display logic (what shows in the list and the input)
                     getOptionLabel={(option) => option.Code || ""}
-
                     // 3. Selection logic
-                   // value={productData?.find((p) => p.Code === (row.Prod_code || row.itemCode)) || null}
+                    // value={productData?.find((p) => p.Code === (row.Prod_code || row.itemCode)) || null}
 
                     value={
                       // 1. Try to find the full object in the loaded product list
-                      productData?.find((p) => p.Code === (row.Prod_code || row.itemCode)) || 
+                      productData?.find(
+                        (p) => p.Code === (row.Prod_code || row.itemCode)
+                      ) ||
                       // 2. If not found (or data not loaded yet), create a temporary object using the code we have
-                      (row.Prod_code || row.itemCode ? { Code: row.Prod_code || row.itemCode } : null)
+                      (row.Prod_code || row.itemCode
+                        ? { Code: row.Prod_code || row.itemCode }
+                        : null)
                     }
-
                     onInputChange={(event, newInputValue, reason) => {
                       // 'input' reason means the user is actually typing
                       if (reason === "input") {
                         console.log("Searching for:", newInputValue);
 
                         // Call your API function here
-                        // fetchProductData(newInputValue); 
+                        // fetchProductData(newInputValue);
 
                         // If you are using your existing handleInputChange to trigger logic:
                         handleInputChange(
@@ -385,22 +389,23 @@ const ProductsInQuotation = ({
                         );
                       }
                     }}
-
                     onChange={(event, newValue) => {
                       if (newValue) {
                         selectProduct(newValue.Code);
                       }
                     }}
-
                     // 4. Filtering logic (mimicking your existing filter)
                     filterOptions={(options, state) =>
                       options.filter(
                         (option) =>
-                          option.Code?.toLowerCase().includes(state.inputValue.toLowerCase()) ||
-                          option.Description?.toLowerCase().includes(state.inputValue.toLowerCase())
+                          option.Code?.toLowerCase().includes(
+                            state.inputValue.toLowerCase()
+                          ) ||
+                          option.Description?.toLowerCase().includes(
+                            state.inputValue.toLowerCase()
+                          )
                       )
                     }
-
                     // 5. Custom Dropdown Item Rendering (Matching your current UI)
                     renderOption={(props, option) => {
                       // 1. Destructure the internal key out of props.
@@ -411,20 +416,31 @@ const ProductsInQuotation = ({
                         <li key={option.Code} {...otherProps}>
                           <div className="px-1 py-0.5 w-full">
                             <div className="flex justify-between items-center">
-                              <p className="font-semibold text-blue-700">{option.Code}</p>
-                              <span className="text-xs text-gray-400">Stock: {option.Stock}</span>
+                              <p className="font-semibold text-blue-700">
+                                {option.Code}
+                              </p>
+                              <span className="text-xs text-gray-400">
+                                Stock: {option.Stock}
+                              </span>
                             </div>
-                            <p className="text-xs text-gray-500">{option.Description}</p>
+                            <p className="text-xs text-gray-500">
+                              {option.Description}
+                            </p>
                             <div className="flex gap-1 mt-1 flex-wrap">
-                              <span className={getStyleOfChip()}>Group: {option.Group}</span>
-                              <span className={getStyleOfChip()}>Price: {option.SelPrice}</span>
-                              <span className={getStyleOfChip()}>Stock: {option.Stock}</span>
+                              <span className={getStyleOfChip()}>
+                                Group: {option.Group}
+                              </span>
+                              <span className={getStyleOfChip()}>
+                                Price: {option.SelPrice}
+                              </span>
+                              <span className={getStyleOfChip()}>
+                                Stock: {option.Stock}
+                              </span>
                             </div>
                           </div>
                         </li>
                       );
                     }}
-
                     // 6. The Input Field
                     renderInput={(params) => (
                       <TextField
@@ -443,45 +459,45 @@ const ProductsInQuotation = ({
                           }
                         }}
                         variant="standard"
+                        onFocus={(e) =>  setCurrentF2ItemForSearchPopup(row)}
                         InputProps={{
                           ...params.InputProps,
                           disableUnderline: true,
-                          className: `px-2 py-1 text-sm ${row.itemCode?.length > 0 && !row.isSelectedItemCodeCorrect
-                            ? "bg-red-200"
-                            : "bg-transparent"
-                            }`,
+                          className: `px-2 py-1 text-sm ${
+                            row.itemCode?.length > 0 &&
+                            !row.isSelectedItemCodeCorrect
+                              ? "bg-red-200"
+                              : "bg-transparent"
+                          }`,
                         }}
                       />
                     )}
-
                     freeSolo={true}
-
                     // 7. Styling for the dropdown width
                     slotProps={{
                       paper: {
                         sx: {
-                          width: '600px', // Your desired width
-                          marginTop: '4px', // Slight gap from input
+                          width: "600px", // Your desired width
+                          marginTop: "4px", // Slight gap from input
                           boxShadow: 3,
                           // Ensure it doesn't shift left/right incorrectly
                           marginLeft: 0,
-                        }
+                        },
                       },
                       popper: {
                         // This ensures the popper stays glued to the left edge of the input
-                        placement: 'bottom-start',
+                        placement: "bottom-start",
                         modifiers: [
                           {
-                            name: 'offset',
+                            name: "offset",
                             options: {
                               offset: [0, 4], // [Skidding, Distance] - keeps it aligned to the left edge
                             },
                           },
                         ],
-                      }
+                      },
                     }}
                   />
-
                 </td>
 
                 <Tooltip
@@ -515,7 +531,8 @@ const ProductsInQuotation = ({
                             : "itemDescription",
                           e.target.value
                         )
-                      }></textarea>
+                      }
+                    ></textarea>
                   </td>
                 </Tooltip>
 
@@ -530,20 +547,16 @@ const ProductsInQuotation = ({
                   />
                 </td> */}
 
-                < td className="border w-[70px] text-center p-1" >
+                <td className="border w-[70px] text-center p-1">
                   <div className="flex justify-center items-center h-full">
-
                     <img
                       onError={(e) => {
-                        e.target.style.display = "none" //replacement image imported above
+                        e.target.style.display = "none"; //replacement image imported above
                       }}
-                      src={fetchItemImage(
-                        row.prod_imagepath || row.itemImage
-                      )}
+                      src={fetchItemImage(row.prod_imagepath || row.itemImage)}
                       alt="Product"
                       className="w-6 h-6 object-cover rounded-md mx-auto"
                     />
-
                   </div>
                 </td>
 
@@ -602,72 +615,86 @@ const ProductsInQuotation = ({
                   />
                 </td>
                 <td className=" border w-[40px]">
-                  {
-                    row.itemFoc == "FOC" ?
-                      <p style={{ display: 'inline-flex', justifyContent: "center", width: "100%" }}>
-                        <span >FOC</span>
-                      </p>
-                      :
-                      <input
-                        type="number"
-                        ref={(el) => (priceInputRefs.current[row.id] = el)}
-                        value={row.Prod_Price || row.itemPrice}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.Prod_code || row.id,
-                            row.Prod_code ? "Prod_Price" : "itemPrice",
-                            e.target.value
-                          )
-                        }
-                        className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault(); // Prevent default form behavior
-                            
-                            // 1. Call the function to add a new row
-                            handleAddRow(e); 
-                            
-                            // Note: The focus jump to the NEW row's Autocomplete 
-                            // is likely already handled by a useEffect in your 
-                            // allEntriesForm.js that watches the productEntries length.
-                          }
-                        }}
-                      />
-                  }
+                  {row.itemFoc == "FOC" ? (
+                    <p
+                      style={{
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        width: "100%",
+                      }}
+                    >
+                      <span>FOC</span>
+                    </p>
+                  ) : (
+                    <input
+                      type="number"
+                      ref={(el) => (priceInputRefs.current[row.id] = el)}
+                      value={row.Prod_Price || row.itemPrice}
+                      onChange={(e) =>
+                        handleInputChange(
+                          row.Prod_code || row.id,
+                          row.Prod_code ? "Prod_Price" : "itemPrice",
+                          e.target.value
+                        )
+                      }
+                      className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault(); // Prevent default form behavior
 
+                          // 1. Call the function to add a new row
+                          handleAddRow(e);
+
+                          // Note: The focus jump to the NEW row's Autocomplete
+                          // is likely already handled by a useEffect in your
+                          // allEntriesForm.js that watches the productEntries length.
+                        }
+                      }}
+                    />
+                  )}
                 </td>
                 <td className=" border w-[30px] text-center">
-                  {
-                    row.itemFoc == "FOC" ?
-                      <p style={{ display: 'inline-flex', justifyContent: "center", width: "100%" }}>
-                        <span >0</span>
-                      </p>
-                      :
-                      <input
-                        type="number"
-                        value={
-                          row.itemCustRef == "OPT" || row.itemCustRef == "OPTION" ?
-                            ""
-                            :
-                            row.Lead_ID ? row.Prod_Qty * row.Prod_Price
-                              : row.itemQuantity * row.itemPrice
-                        }
-                        readOnly
-                        className="w-full p-0 border-none cursor-not-allowed focus:outline-none focus:ring-0 text-center"
-                      />
-                  }
-
+                  {row.itemFoc == "FOC" ? (
+                    <p
+                      style={{
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        width: "100%",
+                      }}
+                    >
+                      <span>0</span>
+                    </p>
+                  ) : (
+                    <input
+                      type="number"
+                      value={
+                        row.itemCustRef == "OPT" || row.itemCustRef == "OPTION"
+                          ? ""
+                          : row.Lead_ID
+                          ? row.Prod_Qty * row.Prod_Price
+                          : row.itemQuantity * row.itemPrice
+                      }
+                      readOnly
+                      className="w-full p-0 border-none cursor-not-allowed focus:outline-none focus:ring-0 text-center"
+                    />
+                  )}
                 </td>
 
-                {url != "/sales_order_details_user" &&
+                {url != "/sales_order_details_user" && (
                   <>
                     <td className=" border w-[70px] text-center">
                       <input
                         type="text"
-                        disabled={row.Have_Sample?.toUpperCase()?.trim() == "APPROVED" ? true : false}
+                        disabled={
+                          row.Have_Sample?.toUpperCase()?.trim() == "APPROVED"
+                            ? true
+                            : false
+                        }
                         value={row.sample_quantity_requested}
                         onChange={(e) =>
-                          handleInputChange(row.id, "sample_quantity_requested",
+                          handleInputChange(
+                            row.id,
+                            "sample_quantity_requested",
                             e.target.value
                           )
                         }
@@ -679,23 +706,23 @@ const ProductsInQuotation = ({
                       <p>{row.Have_Sample}</p>
                     </td>
                   </>
-                }
-
-
-
+                )}
               </tr>
             ))}
           </tbody>
         </table>
 
         <div className="text-right gap-2">
-          <button type="button" className="p-2" onClick={(e) => handleAddRow(e)}>
+          <button
+            type="button"
+            className="p-2"
+            onClick={(e) => handleAddRow(e)}
+          >
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
           </button>
         </div>
-
-      </div >
-    </div >
+      </div>
+    </div>
   );
 };
 

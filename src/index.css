@@ -121,3 +121,17 @@ body {
   transform: translateX(5px);
   /* Move the arrow to the right when hovered */
 }
+
+aside {
+  overflow: visible !important;
+}
+nav {
+  overflow: visible !important; /* Warning: this disables internal scroll if modules are many */
+}
+@keyframes aura-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-aura {
+  animation: aura-rotate 4s linear infinite;
+}

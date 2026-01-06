@@ -385,12 +385,12 @@ const SectionTab1 = ({
                   {documentType === DOCUMENT_TYPES.SALES_INVOICE
                     ? "Inv no"
                     : documentType === DOCUMENT_TYPES.SALES_ORDER
-                      ? "SO no"
-                      : documentType === DOCUMENT_TYPES.QUOTATION
-                        ? "QUOT no"
-                        : documentType === DOCUMENT_TYPES.SALES_RETURN
-                          ? "SR no"
-                          : "Do no"}
+                    ? "SO no"
+                    : documentType === DOCUMENT_TYPES.QUOTATION
+                    ? "QUOT no"
+                    : documentType === DOCUMENT_TYPES.SALES_RETURN
+                    ? "SR no"
+                    : "Do no"}
                   :
                 </span>
                 <span className="text-red-500 font-bold truncate max-w-[120px] lg:max-w-[200px]">
@@ -454,10 +454,7 @@ const SectionTab1 = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 ">
-
-              {
-                checkIfUserHasAccess("JG") &&
-
+              {checkIfUserHasAccess("JG") && (
                 <TextField
                   label="PDC Inhand"
                   name="pdcInhand"
@@ -476,7 +473,7 @@ const SectionTab1 = ({
                     shrink: accountData?.pdc != null,
                   }}
                 />
-              }
+              )}
 
               <TextField
                 label="TRN"
@@ -664,21 +661,21 @@ const SectionTab1 = ({
           modalState.type === "add"
             ? "Add New Customer"
             : modalState.type === "edit"
-              ? "Edit Customer"
-              : modalState.type === "job-list"
-                ? "Select Job Code"
-                : "Select Customer"
+            ? "Edit Customer"
+            : modalState.type === "job-list"
+            ? "Select Job Code"
+            : "Select Customer"
         }
         size={
           modalState.type === "cr-list"
             ? "xxl"
             : modalState.type === "cash-list"
-              ? "xxl"
-              : modalState.type === "add"
-                ? "xxl"
-                : modalState.type === "job-list"
-                  ? "xxl"
-                  : "md"
+            ? "xxl"
+            : modalState.type === "add"
+            ? "xxl"
+            : modalState.type === "job-list"
+            ? "xxl"
+            : "md"
         }
         header={modalState.type === "add" ? false : true}
       >

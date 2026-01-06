@@ -160,16 +160,7 @@ const ProtectedRouteLogin = () => {
         style={{ flexGrow: 1, overflowY: "scroll", width: "100vw" }}
         className="flex w-full "
       >
-        <div
-          style={{
-            minWidth: "7%",
-            flexShrink: 1,
-            overflowY: "scroll",
-            paddingTop: "10px",
-            paddingBottom: "10px",
-            backgroundColor: "#ffffff",
-          }}
-        >
+        <div >
           <Sidebar
             setIsModulePanelExpanded={setIsModulePanelExpanded}
             isModulePanelExpanded={isModulePanelExpanded}

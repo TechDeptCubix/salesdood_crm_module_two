@@ -47,6 +47,10 @@ const StockManagement = () => {
     fetchProductData(searchQuery, searchBy);
   }, [searchQuery, searchBy]);
 
+  const refreshProducts = useCallback(() => {
+    fetchProductData(searchQuery, searchBy);
+  }, [fetchProductData, searchQuery, searchBy]);
+
   const handleProductSelect = (product) => {
     console.log("Selected Product:", product);
   };
@@ -60,6 +64,7 @@ const StockManagement = () => {
         setSearchBy={setSearchBy}
         onSearchQueryChange={setSearchQuery}
         handleProductSelect={handleProductSelect}
+        onRefresh={refreshProducts}
       />
     </div>
   );

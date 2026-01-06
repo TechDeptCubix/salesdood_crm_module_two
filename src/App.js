@@ -124,6 +124,9 @@ import StockTransfer from "./components/stockTransfer/StockTransferIn.js";
 import { DOCUMENT_TYPES } from "./components/config/DocumentConfig.js";
 import FinancialAnalysisReport from "./components/FinancialAnalysisReportDirectory/FinancialAnalysisReport.js";
 import BillAllocation from "./components/BillAllocationDirectory/BillAllocation.js";
+import PhysicalStockEntry from "./components/physicalStock/PhysicalStockEntry.js";
+import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
+import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -218,7 +221,8 @@ function AppContent() {
                     path="/purchase_invoice"
                     element={<PurchaseInvoice />}
                   />
-                  <Route path="/purchase_order" element={<PurchaseOrder />} />
+                  <Route path="/purchase_order" element={<PurchaseOrder />} />{" "}
+                  <Route path="/purchase_return" element={<PurchaseReturn />} />
                   <Route path="/work_order" element={<WorkOrder />} />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
@@ -410,6 +414,22 @@ function AppContent() {
                   <Route
                     path="location_transfer_list"
                     element={<LocationTransferList />}
+                  />
+                  <Route
+                    path="location_transfer"
+                    element={<LocationTransfer />}
+                  />
+                  <Route
+                    path="location_transfer_list"
+                    element={<LocationTransferList />}
+                  />
+                  <Route
+                    path="physical_stock_entry"
+                    element={<PhysicalStockEntry />}
+                  />
+                  <Route
+                    path="physical_stock_view"
+                    element={<PhysicalStockView />}
                   />
                   {/* Test Line  */}
                 </Route>

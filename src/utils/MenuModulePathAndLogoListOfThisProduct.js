@@ -371,9 +371,12 @@ const menu_list = [
     menu_id: "Bill_Allocation",
     url_path: "/billAllocation",
     image: view_sales_order_list,
-  }
-
-  
+  },
+  {
+    menu_id: "G_L_Creation",
+    url_path: "/customer_control/g_and_l_management",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

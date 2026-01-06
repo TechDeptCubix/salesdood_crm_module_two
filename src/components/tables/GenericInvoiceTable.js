@@ -44,7 +44,7 @@ const GenericInvoiceTable = ({
     : "-";
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
   const [departmentLocation, setDepartmentLocation] = useState(
-    localStorage.getItem("departmentdepartmentLocation") || "A"
+    localStorage.getItem("departmentLocation") || "A"
   );
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -448,17 +448,14 @@ const GenericInvoiceTable = ({
 
           if (locationExists) {
             // Store the department-specific default location
-            localStorage.setItem(
-              "departmentdepartmentLocation",
-              deptLocationCode
-            );
+            localStorage.setItem("departmentLocation", deptLocationCode);
           } else {
             // Fallback to first location if department location doesn't exist
             console.warn(
               `Department location "${deptLocationCode}" not found in location list. Using first available location.`
             );
             localStorage.setItem(
-              "departmentdepartmentLocation",
+              "departmentLocation",
               mappedLocations[0]?.value || ""
             );
           }
@@ -468,7 +465,7 @@ const GenericInvoiceTable = ({
             `Department "${DEPARTMENT}" not found in department list. Using first available location.`
           );
           localStorage.setItem(
-            "departmentdepartmentLocation",
+            "departmentLocation",
             mappedLocations[0]?.value || ""
           );
         }
@@ -481,11 +478,10 @@ const GenericInvoiceTable = ({
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
 
-  // Monitor departmentdepartmentLocation changes and update items
+  // Monitor departmentLocation changes and update items
   useEffect(() => {
     const handleStorageChange = () => {
-      const newDeptLocation =
-        localStorage.getItem("departmentdepartmentLocation") || "A";
+      const newDeptLocation = localStorage.getItem("departmentLocation") || "A";
       setDepartmentLocation(newDeptLocation);
     };
 
@@ -494,8 +490,7 @@ const GenericInvoiceTable = ({
 
     // Also watch for changes within this component by checking periodically
     const intervalId = setInterval(() => {
-      const newDeptLocation =
-        localStorage.getItem("departmentdepartmentLocation") || "A";
+      const newDeptLocation = localStorage.getItem("departmentLocation") || "A";
       if (newDeptLocation !== departmentLocation) {
         setDepartmentLocation(newDeptLocation);
       }

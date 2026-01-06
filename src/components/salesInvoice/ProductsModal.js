@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { PencilLine } from "lucide-react";
+import { PencilLine, RefreshCcw } from "lucide-react";
 
 import {
   Search,
@@ -10,7 +10,7 @@ import {
   ChevronDown,
   Settings,
 } from "lucide-react";
-import { Box } from "@mui/material";
+import { Alert, Box, Snackbar } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import ProductsModalBottomTables from "./ProductsModalBottomTables";
 import AllDoSidebar from "./AllDoSidebar";
@@ -32,6 +32,7 @@ const ProductListing = ({
   loading,
   setSearchBy,
   searchBy,
+  onRefresh,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -42,6 +43,13 @@ const ProductListing = ({
   const [rows, setRows] = useState([]);
   const [currentRowIndex, setCurrentRowIndex] = useState(0);
   const dataGridRef = useRef(null);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success", // success | error | warning | info
+  });
+
+  const [refreshingStock, setRefreshingStock] = useState(false);
 
   const COMPANY_CODE = localStorage.getItem("companyCode");
   let API_PATHS = localStorage.getItem("apiPaths")
@@ -130,8 +138,7 @@ const ProductListing = ({
     Purchase: "Purchase",
     QuotationTrack: "Quot_Track",
     Transit: "Transit",
-    ItemDetails: "ItemDetails"
-
+    ItemDetails: "ItemDetails",
   };
 
   useEffect(() => {
@@ -175,17 +182,15 @@ const ProductListing = ({
       // Handle function keys
       if (event.key.startsWith("F") && selectedProduct) {
         event.preventDefault();
-        console.log("event.key.startsWith && selectedProduct", event.key)
+        console.log("event.key.startsWith && selectedProduct", event.key);
 
-        if (event.key == "F3") {
-
-          if(canUserSeeThis("JM")){
-            handleNavigateEdit(selectedProduct)
-            return
-          }else{
-            console.log("no access")
+        if (event.key === "F3") {
+          if (canUserSeeThis("JM")) {
+            handleNavigateEdit(selectedProduct);
+            return;
+          } else {
+            console.log("no access");
           }
-         
         }
 
         // const functionKeys = {
@@ -327,8 +332,21 @@ const ProductListing = ({
         };
 
         // F10 AND F12 HIDE IF NO JO IE F6 SALES HISTORY // F11 NOT SHOWN BY ATHUL BUT I JUST PUT JO
-        let accessKeyAndFunctionKeyMap = { "F1": "JT", "F2": "JS", "F3": "JU", "F4": "JS", "F5": "JT", "F6": "JO", "F7": "NV", "F8": "JN", "F9": "JV", "F10": "JO", "F11": "JO", "F12": "JO" }
-        let result = canUserSeeThis(accessKeyAndFunctionKeyMap[event.key])
+        let accessKeyAndFunctionKeyMap = {
+          F1: "JT",
+          F2: "JS",
+          F3: "JU",
+          F4: "JS",
+          // F5: "JT",
+          // F6: "JO",
+          F7: "NV",
+          F8: "JN",
+          F9: "JV",
+          F10: "JO",
+          F11: "JU",
+          F12: "JO",
+        };
+        let result = canUserSeeThis(accessKeyAndFunctionKeyMap[event.key]);
 
         if (result) {
           const buttonConfig = functionKeys[event.key];
@@ -337,10 +355,8 @@ const ProductListing = ({
             setSidebarOpen(true);
           }
         } else {
-          console.log("else of result",)
-
+          console.log("else of result");
         }
-
       }
 
       // Handle Enter key
@@ -436,7 +452,50 @@ const ProductListing = ({
       } else {
         console.log("no access to view");
       }
+    }
+  };
+  const showSnackbar = (message, severity = "success") => {
+    setSnackbar({ open: true, message, severity });
+  };
 
+  const handleStockRefresh = async () => {
+    if (!COMPANY_CODE) {
+      showSnackbar("Company code missing", "error");
+      return;
+    }
+
+    setRefreshingStock(true);
+
+    try {
+      const response = await fetch(
+        `${BASE_URL}/api/CRMStockRefresh/${COMPANY_CODE}`,
+        { method: "GET" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Request failed");
+      }
+
+      const result = await response.json();
+
+      if (Array.isArray(result) && result[0]?.Column1 === "DONE") {
+        showSnackbar("Stock refreshed successfully", "success");
+
+        // Refresh the product list
+        if (onRefresh) {
+          onRefresh();
+        }
+      } else {
+        showSnackbar(
+          `Stock refresh failed: ${result[0]?.Column1 || "Unknown response"}`,
+          "warning"
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      showSnackbar("Stock refresh aborted or network error ", "error");
+    } finally {
+      setRefreshingStock(false);
     }
   };
 
@@ -487,24 +546,39 @@ const ProductListing = ({
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  onClick={handleStockRefresh}
+                  disabled={refreshingStock}
+                  className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
+    ${
+      refreshingStock
+        ? "bg-gray-400 cursor-not-allowed text-white"
+        : "bg-red-600 hover:bg-red-700 text-white"
+    }`}
+                >
+                  <RefreshCcw
+                    className={`w-4 h-4 ${
+                      refreshingStock ? "animate-spin" : ""
+                    }`}
+                  />
+                  {refreshingStock ? "Refreshing..." : "Refresh"}
+                </button>
 
-                {
-                  (canUserSeeThis("AE") || canUserSeeThis("JM")) &&
-
+                {(canUserSeeThis("AE") || canUserSeeThis("JM")) && (
                   <button
                     disabled={!selectedProduct?.Code}
                     onClick={() => handleNavigateEdit(selectedProduct)}
                     className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${selectedProduct?.Code
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : "bg-gray-300 cursor-not-allowed text-gray-500"
-                      }`}
+    ${
+      selectedProduct?.Code
+        ? "bg-blue-600 hover:bg-blue-700 text-white"
+        : "bg-gray-300 cursor-not-allowed text-gray-500"
+    }`}
                   >
                     <PencilLine className="w-4 h-4" />
                     <span>{canUserSeeThis("AE") ? "Edit" : "View"} </span>
                   </button>
-                }
-
+                )}
 
                 <ProductsActionsDropdown
                   onButtonClick={handleButtonClick}
@@ -596,14 +670,14 @@ const ProductListing = ({
           BASE_URL={BASE_URL}
         />
 
-        {checkIfUserHasAccess("FT") &&
+        {checkIfUserHasAccess("FT") && (
           <ProductInfoSidebar
             selectedProduct={selectedProduct}
             isVisible={stockSideBarOpen}
             onClose={() => setStockSidebarOpen(false)}
             BASE_URL={BASE_URL}
           />
-        }
+        )}
 
         <ReuseSidebar
           isOpen={sidebarOpen}
@@ -638,6 +712,21 @@ const ProductListing = ({
           moveColumn={moveColumn}
         />
       </div>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

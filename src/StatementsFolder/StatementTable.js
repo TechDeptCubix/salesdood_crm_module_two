@@ -215,7 +215,7 @@ const StatementTable = ({ tableData }) => {
               <td></td>
               <td></td>
               <td className="text-sm w-40 px-1 py-1 text-right">
-                <span className="text-xs">Total Debit : </span>
+                <span className="text-xs">Total Debit :</span>
                 <span className="font-semibold">
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
@@ -241,6 +241,19 @@ const StatementTable = ({ tableData }) => {
                     {debitTotal - creditTotal}
                 </span>
               </td>
+              {viewMore && (
+                <>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </>
+              )}
               {viewMore && (
                 <>
                   <td></td>

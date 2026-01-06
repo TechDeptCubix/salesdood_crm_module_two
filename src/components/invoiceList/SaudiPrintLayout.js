@@ -91,7 +91,11 @@ const SaudiArabicBilingualInvoice = (
     doc.text("نوع الدفع:", rightX - 55, headerY + 5);
   }
   doc.setFont("helvetica", "normal");
-  doc.text(String(firstItem.terms || "Cash"), rightX - 10, headerY);
+  doc.text(
+    String(firstItem?.cashcred === "C" ? "Cash" : "Credit"),
+    rightX - 10,
+    headerY
+  );
 
   yPosition += headerInfoHeight + 4;
 
@@ -99,21 +103,10 @@ const SaudiArabicBilingualInvoice = (
   const customerBoxHeight = 35;
   doc.rect(margin, yPosition, contentWidth, customerBoxHeight);
 
-  // Section Title
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("Customer Details", margin + 3, yPosition + 6);
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-    doc.text("تفاصيل العميل", margin + contentWidth - 3, yPosition + 6, {
-      align: "right",
-    });
-  }
-
   // Customer Info Fields
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  let customerY = yPosition + 13;
+  let customerY = yPosition + 5;
   const col1X = margin + 3;
   const col2X = margin + contentWidth / 2;
   const lineHeight = 5.5;
@@ -163,7 +156,7 @@ const SaudiArabicBilingualInvoice = (
   }
 
   // Column 2
-  customerY = yPosition + 13;
+  customerY = yPosition + 5;
   // Building Number
   doc.setFont("helvetica", "bold");
   doc.text("Building No:", col2X, customerY);
