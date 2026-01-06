@@ -14,16 +14,9 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import { useNavigate } from "react-router-dom";
 import "../../css/Header.css";
-import {
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-  CURRENT_USER_NAME,
-} from "../../utils/constants";
+import { CURRENT_USER_NAME } from "../../utils/constants";
 import { LogOut, Power, Settings, X } from "lucide-react";
-import {
-  getAllMenuModulePathAndLogo,
-  getAllSubModuleImages,
-} from "../../utils/MenuModulePathAndLogoListOfThisProduct";
+import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
 import useApi from "../../utils/useApi";
 
 const Header = ({ setCurrentSelectedMouleObject }) => {
@@ -38,9 +31,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   const searchDropdownRef = useRef(null);
 
   const menu_list = getAllMenuModulePathAndLogo();
-  const sub_module_list = getAllSubModuleImages(); // Currently not used
   const [filteredMenus, setFilteredMenus] = useState([]);
-  console.log("sub module List:", sub_module_list);
 
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] =
@@ -85,6 +76,36 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     }
     return null;
   };
+  const getMenuName = (menuId) => {
+    for (const module of groupedModuleSubmoduleMain || []) {
+      for (const sub of module.SUBMODULES || []) {
+        const menu = sub.MENUS.find(
+          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+        );
+        if (menu) {
+          return menu.MENUNAME;
+        }
+      }
+    }
+    return menuId.replace(/_/g, " ");
+  };
+
+  const getModuleColor = (moduleId) => {
+    const colors = {
+      FINANCE: "bg-green-600",
+      SALES: "bg-blue-600",
+      PURCHASE: "bg-orange-600",
+      MARKETING: "bg-pink-600",
+      MASTER: "bg-purple-600",
+      INVENTORY: "bg-teal-600",
+      HR: "bg-indigo-600",
+      REPORTS: "bg-cyan-600",
+      SETTINGS: "bg-amber-600",
+    };
+
+    return colors[moduleId] || "bg-gray-600";
+  };
+
   const handleSearchChange = (e) => {
     setSearchItem(e.target.value);
   };
@@ -178,12 +199,19 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
       setFilteredMenus([]);
     } else {
       const normalizedSearch = searchItem.toLowerCase().replace(/\s+/g, "_");
-      const filtered = menu_list.filter((menu) =>
-        menu.menu_id.toLowerCase().includes(normalizedSearch)
-      );
+      const filtered = menu_list.filter((menu) => {
+        const menuName = getMenuName(menu.menu_id)
+          .toLowerCase()
+          .replace(/\s+/g, "_");
+        const menuId = menu.menu_id.toLowerCase();
+        return (
+          menuName.includes(normalizedSearch) ||
+          menuId.includes(normalizedSearch)
+        );
+      });
       setFilteredMenus(filtered);
     }
-  }, [searchItem, menu_list]);
+  }, [searchItem, menu_list, groupedModuleSubmoduleMain]);
 
   useEffect(() => {
     const handleClickOutsideSearch = (event) => {
@@ -381,9 +409,13 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                   className="flex items-center justify-between px-4 py-3 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
                 >
                   <span className="text-sm text-gray-700">
-                    {menu.menu_id.replace(/_/g, " ")}
+                    {getMenuName(menu.menu_id)}
                   </span>
-                  <span className="text-xs text-white uppercase bg-blue-600 px-2 py-0.5 rounded-full font-semibold truncate">
+                  <span
+                    className={`text-xs text-white uppercase ${getModuleColor(
+                      getModuleId(menu.menu_id)
+                    )} px-2 py-0.5 rounded-full font-semibold truncate`}
+                  >
                     {getModuleId(menu.menu_id)}
                   </span>
                 </div>

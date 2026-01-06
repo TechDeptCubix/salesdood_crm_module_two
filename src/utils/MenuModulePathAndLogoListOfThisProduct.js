@@ -358,12 +358,10 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
-    menu_id: "G_And_L_Management",
-    url_path: "/g_and_l_management",
+    menu_id: "G_L_Creation",
+    url_path: "/customer_control/g_and_l_management",
     image: view_sales_order_list,
-  }
-
-  
+  },
 ];
 
 const module_list = [

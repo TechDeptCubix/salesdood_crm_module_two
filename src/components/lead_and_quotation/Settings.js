@@ -30,7 +30,7 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/roles")}>Roles</li>
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/users")}>Users</li>
           <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/gl_voucher_settings")}>GL Voucher Settings</li>
-          <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/g_and_l_management")}>Group and Ledger Voucher Settings</li>
+          {/* <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/g_and_l_management")}>Group and Ledger Voucher Settings</li> */}
         </ul>
       </div>
 
