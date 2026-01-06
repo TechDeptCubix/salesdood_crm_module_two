@@ -127,6 +127,7 @@ import BillAllocation from "./components/BillAllocationDirectory/BillAllocation.
 import PhysicalStockEntry from "./components/physicalStock/PhysicalStockEntry.js";
 import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
+import BudgetList from "./components/budget/BudgetList.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -431,6 +432,8 @@ function AppContent() {
                     path="physical_stock_view"
                     element={<PhysicalStockView />}
                   />
+                  <Route path="budget_list" element={<BudgetList/>} />
+
                   {/* Test Line  */}
                 </Route>
               </Route>
