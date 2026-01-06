@@ -114,6 +114,7 @@ const LeftTable = ({ tableLeftList, loading, onAmountChange, limitAmount ,onSele
   useEffect(() => {
     onAmountChange?.(selectedAmount);
   }, [selectedAmount]);
+  // }, [selectedAmount , settledAmounts]);
 
 
   useEffect(()=>{

@@ -32,6 +32,7 @@ const BasicInformation = ({
   const [unitList, setUnitList] = useState([]);
   const [originList, setOriginList] = useState([]);
   const [imageData, setImageData] = useState(null);
+  const [imageViewUrl, setImageViewUrl] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -47,6 +48,8 @@ const BasicInformation = ({
     fetchMasterList("SUBCATEGORY", setSubCategoryList);
     fetchMasterList("UNIT", setUnitList);
     fetchMasterList("ORIGIN", setOriginList);
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    setImageViewUrl(apiPaths[0]?.IMG_API_PATH);
   }, []);
 
   useEffect(() => {
@@ -106,9 +109,16 @@ const BasicInformation = ({
     try {
       const response = await axios.get(url);
 
-      console.log("response.data::", response.data);
-      const data = response.data;
+      console.log("FetchImage response.data::", response.data[0].Imagepath);
+
+      const fullPath = response.data[0].Imagepath;
+
+      const relativePath = fullPath.split("BONDTIME_PRODUCT_IMG")[1];
+
+      const data = "\\BONDTIME_PRODUCT_IMG\\" + relativePath;
+      console.log(" data::", data);
       setImageData(data);
+
       // setFetchImageAllow(false)
       // const data = response.data[0];
       // setImageData(data.imgbase64);
@@ -174,6 +184,10 @@ const BasicInformation = ({
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
 
+      console.log(
+        "apiPaths_from_local_storage[0].IMG_POST_PATH:",
+        apiPaths_from_local_storage[0].IMG_POST_PATH
+      );
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
 
       // Convert to base64
@@ -184,11 +198,18 @@ const BasicInformation = ({
       formData.append("DOC_TYPE", "PRODUCTIMAGE");
       formData.append("file", selectedFile);
       formData.append("cmpcode", company_code_from_local_storage);
-      formData.append("IMGBASE64", base64String);
-      formData.append("IMAGEPATH", "C:\\fileupload_common\\DOCUMENT_UPLOAD");
+      // formData.append("IMGBASE64", base64String);
+      formData.append("IMGBASE64", "XX");
+      formData.append(
+        "IMAGEPATH",
+        `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`
+      );
+      // formData.append("IMAGEPATH", "C:\\fileupload_common\\DOCUMENT_UPLOAD");
+      formData.append("description", "test");
 
       const response = await axios.post(
-        "https://cubixweberp.com:329/api/Image/upload",
+        // "https://cubixweberp.com:329/api/Image/upload",
+        `${apiPaths_from_local_storage[0].IMG_POST_PATH}/api/Image/upload`,
         formData,
         {
           headers: {
@@ -199,6 +220,7 @@ const BasicInformation = ({
 
       console.log("Image Upload Success:", response.data);
       showSnackbar("Image uploaded successfully!", "success");
+      fetchImage();
       return response.data;
     } catch (error) {
       console.error("Image Upload Failed:", error);
@@ -444,7 +466,7 @@ const BasicInformation = ({
                 // onChange={(e) => handleChange("costAvg", e.target.value)}
                 readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-              // placeholder="LP Cost"
+                // placeholder="LP Cost"
               />
             </div>
             <div>
@@ -456,7 +478,7 @@ const BasicInformation = ({
                 // onChange={(e) => handleChange("costAvg", e.target.value)}
                 readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-              // placeholder="LP Cost"
+                // placeholder="LP Cost"
               />
             </div>
             <div>
@@ -468,7 +490,7 @@ const BasicInformation = ({
                 onChange={(e) => handleChange("lpCost", e.target.value)}
                 // readOnly
                 className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-              // placeholder="LP Cost"
+                // placeholder="LP Cost"
               />
               {/* <select
                 value={formData.lpCost || ""}
@@ -486,8 +508,13 @@ const BasicInformation = ({
           {imageData?.length > 0 ? (
             <div className="max-w-sm p-4 rounded shadow md:p-6">
               <div className="flex items-center justify-center h-48 mb-4 rounded overflow-hidden">
-                <img
+                {/* <img
                   src={imageData[currentImageIndex]?.imgbase64}
+                  alt="Uploaded"
+                  className="object-contain h-full"
+                /> */}
+                <img
+                  src={imageViewUrl+imageData}
                   alt="Uploaded"
                   className="object-contain h-full"
                 />
@@ -531,48 +558,49 @@ const BasicInformation = ({
               </button>
             )}
 
-
             <Tooltip
               title={formData.code === "" ? "Please enter code" : ""}
               arrow
             >
-              {canUserSeeThis("AE") &&
+              {canUserSeeThis("AE") && (
                 <span>
                   <button
                     onClick={handleAddImage}
                     disabled={!formData.code}
                     className={`px-4 py-2  text-white rounded  transition flex justify-center items-center gap-2   
-                ${!formData.code
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-green-500 hover:bg-green-700"
-                      }`}
+                ${
+                  !formData.code
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-green-500 hover:bg-green-700"
+                }`}
                   >
                     <Plus className="w-3 h-4" />
                     <span className="text-sm">Add</span>
                   </button>
                 </span>
-              }
+              )}
             </Tooltip>
             <Tooltip
               title={formData.code === "" ? "Please enter code" : ""}
               arrow
             >
-              {canUserSeeThis("AE") &&
+              {canUserSeeThis("AE") && (
                 <span>
                   <button
                     // onClick={handleAddRow}
                     className={`px-4 py-2 text-white rounded  transition flex justify-center items-center gap-2
-                  ${!formData.code
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-red-500 hover:bg-red-700"
-                      }
+                  ${
+                    !formData.code
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-red-500 hover:bg-red-700"
+                  }
                   `}
                   >
                     <Trash2 className="w-3 h-4" />
                     <span className=" text-sm">Remove</span>
                   </button>
                 </span>
-              }
+              )}
             </Tooltip>
 
             {imageData?.length > 1 && (
@@ -843,7 +871,7 @@ const BasicInformation = ({
         open={snackbar.open}
         autoHideDuration={3000}
         onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
         <Alert
           onClose={handleCloseSnackbar}

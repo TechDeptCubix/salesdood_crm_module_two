@@ -134,11 +134,10 @@ const Voucher = () => {
     },
   ];
 
-  useEffect(()=>{
-    console.log('pdcDropdownOpenIndex:',pdcDropdownOpenIndex)
-    console.log('pdcModalOpenIndex:',pdcModalOpenIndex)
-
-  },[pdcDropdownOpenIndex , pdcModalOpenIndex])
+  useEffect(() => {
+    console.log("pdcDropdownOpenIndex:", pdcDropdownOpenIndex);
+    console.log("pdcModalOpenIndex:", pdcModalOpenIndex);
+  }, [pdcDropdownOpenIndex, pdcModalOpenIndex]);
 
   // const [entries, setEntries] = useState(initialVoucherEntries);
   const [entries, setEntries] = useState([]);
@@ -601,9 +600,9 @@ const Voucher = () => {
   };
 
   const handleChangePdcAcc = (index, field, value) => {
-console.log("index:",index)
-console.log("field:",field)
-console.log("value:",value)
+    console.log("index:", index);
+    console.log("field:", field);
+    console.log("value:", value);
     setEntries((prevEntries) => {
       // clone previous entries safely
       const newEntries = [...prevEntries];
@@ -1004,9 +1003,10 @@ console.log("value:",value)
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
+      console.log('entries while saving voucher:',entries);
       const journalVoucherEntry = entries.map((row) => ({
         cmpcode: company_code_from_local_storage,
-        
+
         operation: "ENTRY",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1034,7 +1034,8 @@ console.log("value:",value)
         entry_ref: row.DESCR || "",
         type: row.ty || "",
         curno: row.curno || "AED",
-        curamount: row?.curamount || row?.FCBalAmt,
+        // curamount: row?.curamount || row?.FCBalAmt ,
+        curamount: row?.curamount ? row?.curamount : 0 ,
         user_id: user_from_local_storage?.trim() || "",
         accountype: row.ty || "",
         depn_p: "0",
@@ -1132,7 +1133,7 @@ console.log("value:",value)
         // row.chqdate
         // console.log(row.chqdate)
         cmpcode: company_code_from_local_storage,
-        
+
         operation: "EDIT",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1161,7 +1162,8 @@ console.log("value:",value)
         entry_ref: row.DESCR || "",
         type: row.type || "",
         curno: row.curno || "AED",
-        curamount: row?.curamount || row?.FCBalAmt,
+        // curamount: row?.curamount || row?.FCBalAmt,
+         curamount: row?.curamount ? row?.curamount : 0 ,
         user_id: user_from_local_storage?.trim() || "",
         // accountype: row.type || "",
         accountype: row.ty === "D" ? "1" : "2" || "0",
@@ -3645,7 +3647,6 @@ console.log("value:",value)
             />
             {/* <ProductListing/> */}
           </Modal>
-         
         )}
 
         {pdcModalOpen && (
@@ -3795,7 +3796,7 @@ console.log("value:",value)
           //   </div>
           // </div>
 
-           <Modal
+          <Modal
             isOpen={pdcModalOpen}
             onClose={() => setPdcModalOpen(false)}
             title={"Select PDC Account"}
