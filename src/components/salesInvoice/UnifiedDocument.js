@@ -239,7 +239,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             description: row.idesc || row.description || "",
             location: row.locn || "A",
             unit: (row.unit || row.Unit || "").trim() || "",
-            qty: row.so_qty || row.tr_qty || row.qty || 0,
+            qty: row.qty || row.so_qty || row.tr_qty || 0,
             unitPrice:
               row.so_cost ||
               row.funit_pric ||
