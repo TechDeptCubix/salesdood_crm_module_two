@@ -1755,11 +1755,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
+
+           
             <TextField
-              disabled={
-                accessgroupFromLocal != "ADMIN" &&
-                accessgroupFromLocal != "COORDINATOR"
-              }
+            
               select
               label="Sales Person"
               name="salesperson"
