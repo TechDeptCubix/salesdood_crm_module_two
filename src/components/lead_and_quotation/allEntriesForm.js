@@ -613,10 +613,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         // account: name == "organization" ? "00000000" : formData.account,
         [name]:
           name === "salesperson"
-            ? accessgroupFromLocal != "ADMIN" &&
-              accessgroupFromLocal != "COORDINATOR"
-              ? empIdFromLocal
-              : value
+            ?  value
             : value,
       });
 

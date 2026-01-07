@@ -324,9 +324,10 @@ const SalesTab = ({
           setOpenSubmitSnackbar(true);
           setCommentState("");
           // Only call this if selectedLead exists
-          if (selectedLead?.Prop_No) {
+          // because of this checking no refresh happened in futture check this conditon needed or not 
+          // if (selectedLead?.Prop_No) {
             callApisAgainInQuoteLead(selectedLead.Prop_No);
-          }
+          // }
         } else {
           setOpenSubmitSnackbarFailure(true);
         }

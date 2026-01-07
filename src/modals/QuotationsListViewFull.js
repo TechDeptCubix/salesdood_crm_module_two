@@ -226,6 +226,7 @@ const QuotationsListViewFull = () => {
     loading: loadingPreCodeItemPresent,
     error: errorPrecodeItemPresent,
   } = useApi();
+
   const checkIfPreCodeItemPresent = async (list) => {
     const currentUserDepartment = localStorage.getItem(
       "currentSelectedDepartment"
@@ -299,15 +300,15 @@ const QuotationsListViewFull = () => {
               ),
             onClick: (item) => goToUserQuotationPage(item),
           },
-          {
-            label: "Convert to Sales Order",
-            loadingText: "Converting...",
-            className:
-              "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
-            condition: (item) => item.Stage === "Won -Sales Order",
-            loading: () => loadingPreCodeItemPresent,
-            onClick: (item) => checkIfPreCodeItemPresent(item),
-          },
+          // {
+          //   label: "Convert to Sales Order",
+          //   loadingText: "Converting...",
+          //   className:
+          //     "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
+          //   condition: (item) => item.Stage === "Won -Sales Order",
+          //   loading: () => loadingPreCodeItemPresent,
+          //   onClick: (item) => checkIfPreCodeItemPresent(item),
+          // },
         ],
       },
     ],
