@@ -1,5 +1,3 @@
-// src/components/deliveryOrder/ItemListDrawerDeliveryOrder.js
-
 import {
   Checkbox,
   Drawer,

@@ -369,56 +369,76 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
               </div>
             ) : selectedOrder ? (
               deliveryOrders?.length > 0 ? (
-                deliveryOrders?.map((order, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleOpenDO(order?.doNo)}
-                    className="bg-green-50 rounded-lg p-2.5 border border-green-200 mb-2 cursor-pointer 
-                    hover:bg-green-100 shadow-sm"
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex items-center gap-2">
-                        <div>
+                deliveryOrders.map((order, index) => {
+                  const isInvoiced =
+                    order.status === "INVOICED" || order.status === "Invoiced";
+
+                  return (
+                    <div
+                      key={index}
+                      onClick={
+                        !isInvoiced ? () => handleOpenDO(order.doNo) : undefined
+                      }
+                      className={`rounded-lg p-2.5 border mb-2 shadow-sm
+              ${
+                isInvoiced
+                  ? "bg-gray-100 border-gray-200 cursor-not-allowed opacity-60"
+                  : "bg-green-50 border-green-200 cursor-pointer hover:bg-green-100"
+              }`}
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center gap-2">
                           <p
                             className="text-xs font-semibold text-orange-700 truncate max-w-[140px]"
                             title={order.customer}
                           >
                             {order.customer}
                           </p>
-                        </div>
-                        <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap">
-                          {order.status}
-                        </span>
-                      </div>
-                      <p className="text-base font-bold text-gray-800">
-                        {order.amount.toFixed(2)}
-                      </p>
-                    </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div>
-                        <p className="text-gray-600">DO No:</p>
-                        <p className="font-semibold text-gray-800">
-                          {order.doNo}
+                          <span
+                            className={`uppercase px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap
+                    ${
+                      isInvoiced
+                        ? "bg-gray-200 text-gray-600"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                          >
+                            {order.status}
+                          </span>
+                        </div>
+
+                        <p className="text-base font-bold text-gray-800">
+                          {order.amount.toFixed(2)}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-600">SalesPerson:</p>
-                        <p className="font-semibold text-gray-800">
-                          {order.salespersonName}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-gray-600">Age:</p>
-                        <p
-                          className={`font-bold ${getAgeColorClass(order.age)}`}
-                        >
-                          {order.age} Days
-                        </p>
+
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                          <p className="text-gray-600">DO No:</p>
+                          <p className="font-semibold text-gray-800">
+                            {order.doNo}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-gray-600">SalesPerson:</p>
+                          <p className="font-semibold text-gray-800">
+                            {order.salespersonName}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-gray-600">Age:</p>
+                          <p
+                            className={`font-bold ${getAgeColorClass(
+                              order.age
+                            )}`}
+                          >
+                            {order.age} Days
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="flex items-center justify-center h-24">
                   <p className="text-gray-400 text-xs">
