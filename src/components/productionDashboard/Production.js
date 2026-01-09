@@ -142,7 +142,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             .trim(),
           productCode: main.accdesc,
           productDescription: main.inv,
-          productionQty: Number(main.remarks) || 0,
+          productionQty: Number(main.remarks) || main.Pending_Qty || 0,
           shipRef: main.shipref || prev.shipRef,
           woNo: main.CCNO || prev.woNo,
           otherCostsTotal: main.othercost || "0",
@@ -227,9 +227,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         workOrder.Description ||
         workOrder.productDescription ||
         "",
-      productionQty: Number(
-        workOrder.pendingQty ?? workOrder.prodQty ?? workOrder.qty ?? 0
-      ),
+      productionQty: workOrder.Pending_Qty || 0,
       woNo: workOrder.woNo || workOrder.Wo_No || prev.woNo || "",
       shipRef: workOrder.soUid || "",
     }));
@@ -237,7 +235,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
   // Fetch BOM items when productCode is present
   useEffect(() => {
-    const productCode = location?.state?.workOrder?.productCode || "";
+    const productCode = location?.state?.workOrder?.Product_Code || "";
     if (!productCode || !request) return;
 
     const fetchBomItems = async () => {
@@ -310,7 +308,6 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
   useEffect(() => {
     if (mode === "new") {
-      // ensure paymentMode exists
       initializeDocument();
     }
   }, [mode, initializeDocument]);

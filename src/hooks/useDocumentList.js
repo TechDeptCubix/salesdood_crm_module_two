@@ -33,6 +33,7 @@ const useDocumentList = (config) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "-";
+  const CURRENT_USER_ROLE = CURRENT_USER_OBJECT[0]?.accessgrp || "-";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
   const IMAGE_POST_PATH = API_PATHS[0]?.IMG_POST_PATH;
@@ -197,6 +198,7 @@ const useDocumentList = (config) => {
       ZATCASTATUS,
       IMAGE_POST_PATH,
       SERVER_PATH,
+      CURRENT_USER_ROLE,
     },
     // Search state
     searchTerm,

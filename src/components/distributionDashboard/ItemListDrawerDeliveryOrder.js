@@ -237,12 +237,8 @@ const ItemListDrawerDeliveryOrder = ({
               {filteredItems.map((item, index) => {
                 const originalIndex = soItems.indexOf(item);
                 const itemKey = `so_${originalIndex}`;
-                const currentQty =
-                  itemQuantities[itemKey] ||
-                  Number(item.Ord_Pend_Qty || item.so_qty || 0);
-                const originalQty = Number(
-                  item.Ord_Pend_Qty || item.so_qty || 0
-                );
+                const currentQty = Number(item.Ord_Pend_Qty || 0);
+                const originalQty = Number(item.Ord_Pend_Qty || 0);
                 const avlQty = Number(item.avl_qty || 0);
                 const isChecked = checkedItems[itemKey] || false;
 
@@ -295,6 +291,21 @@ const ItemListDrawerDeliveryOrder = ({
                           {Number(item.so_qty || 0).toFixed(2)}
                         </p>
                       </div>
+
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          <span className="inline-flex items-center gap-1">
+                            Delivered Qty
+                            <span
+                              className={`inline-block w-2 h-2 rounded-full`}
+                            ></span>
+                          </span>
+                        </p>
+
+                        <p className={`text-sm font-semibold`}>
+                          {item.si_qty?.toFixed(2) || "0.00"}
+                        </p>
+                      </div>
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
                           <span className="inline-flex items-center gap-1">
@@ -303,38 +314,9 @@ const ItemListDrawerDeliveryOrder = ({
                           </span>
                         </p>
                         <p className="text-sm font-semibold text-purple-600">
-                          {originalQty.toFixed(2)}
+                          {item.Ord_Pend_Qty?.toFixed(2) || "0.00"}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            Avl Qty
-                            <span
-                              className={`inline-block w-2 h-2 rounded-full ${
-                                avlQty === 0
-                                  ? "bg-red-500"
-                                  : avlQty < originalQty
-                                  ? "bg-amber-500"
-                                  : "bg-green-500"
-                              }`}
-                            ></span>
-                          </span>
-                        </p>
-
-                        <p
-                          className={`text-sm font-semibold ${
-                            avlQty === 0
-                              ? "text-red-600"
-                              : avlQty < originalQty
-                              ? "text-amber-600"
-                              : "text-green-600"
-                          }`}
-                        >
-                          {avlQty.toFixed(2)}
-                        </p>
-                      </div>
-
                       <div>
                         <label className="block text-xs text-gray-500 mb-1.5">
                           <span className="inline-flex items-center gap-1">
@@ -357,15 +339,6 @@ const ItemListDrawerDeliveryOrder = ({
                             className="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
                             placeholder="0"
                           />
-                          <button
-                            onClick={() =>
-                              handleQuantityChange(itemKey, originalQty)
-                            }
-                            disabled={!isChecked}
-                            className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                          >
-                            Max
-                          </button>
                         </div>
                       </div>
                     </div>

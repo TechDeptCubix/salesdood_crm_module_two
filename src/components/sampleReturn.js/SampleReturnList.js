@@ -65,7 +65,7 @@ const SampleReturnList = () => {
         setShowType={setP1Value}
         total={totalCount}
         onExport={handleExport}
-        documentType={"SAMPLAE_RETURN"}
+        documentType={"SAMPLE_RETURN"}
         config={config}
         selectedRowData={selectedRowData}
         doctype="DM-I"

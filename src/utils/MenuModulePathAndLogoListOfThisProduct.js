@@ -4,6 +4,9 @@ import ic_invoice from "../img/invoice.svg";
 import ic_marketing from "../img/marketing.svg";
 import ic_project from "../img/project.svg";
 import ic_receipt from "../img/receipt.svg";
+import masterImg from "../img/master2.svg";
+import financeIcon from "../img/finance.svg";
+import taskIcon from "../img/taskIcon.svg";
 
 import ic_sales_order_submodule from "../img/ic_sales_order_submodule.svg";
 
@@ -398,11 +401,15 @@ const module_list = [
   },
   {
     module_id: "PROJECTS",
-    image: ic_project,
+    image: taskIcon,
   },
   {
     module_id: "FINANCE",
-    image: ic_receipt,
+    image: financeIcon,
+  },
+  {
+    module_id: "MASTER",
+    image: masterImg,
   },
 ];
 

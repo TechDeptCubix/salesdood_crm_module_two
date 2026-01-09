@@ -127,6 +127,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     nextAction: "",
     voucherType: "",
     jv_num: "",
+    tr_refno: "",
   });
 
   const [receiptData, setReceiptData] = useState({
@@ -206,6 +207,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         master.so_fcrate || master.lead_currencyrate || prev.currencyRate,
       remarks: master.comments || prev.remarks,
       jv_num: master.jv_num || prev.jv_num,
+      tr_refno: "SORD",
     }));
 
     // Discount/account related autofill
@@ -1195,7 +1197,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           invcurr: "",
           supl_code: "",
           status: documentData.status || "",
-          tr_refno: "",
+          tr_refno: documentData.tr_refno || "",
           payment: documentData.paymentType || "",
           manuf: "",
           origin: "",

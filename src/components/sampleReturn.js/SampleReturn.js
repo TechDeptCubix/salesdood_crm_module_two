@@ -366,11 +366,12 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         cap: "DM-R",
         salesacc: crAccount || "",
         salesAccDesc: crDesc || "",
-        ...(lineItemsPayload.length > 0 ? lineItemsPayload[0] : {}),
       };
 
-      const finalPayload = [masterPayload, ...lineItemsPayload.slice(1)];
-
+      const finalPayload = lineItemsPayload.map((item) => ({
+        ...masterPayload,
+        ...item,
+      }));
       console.log("Sample Issue Payload to save:", finalPayload);
 
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;

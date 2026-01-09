@@ -94,9 +94,10 @@ function Home() {
             <div className="flex items-center gap-3">
               <div className="h-8 w-1.5 bg-blue-600 rounded-full"></div>
               <div>
-                <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+                <h2 className="text-xl font-semibold text-blue-700 tracking-tight">
                   {currentSelectedMouleObject?.MODULEID}
                 </h2>
+
                 <p className="text-sm text-gray-500">
                   Select a submodule to manage your tasks
                 </p>

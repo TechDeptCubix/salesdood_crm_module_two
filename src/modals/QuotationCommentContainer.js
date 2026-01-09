@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import ic_checkmark from "../utils/ic_checkmark_button.png";
 import ic_no_data from "../utils/ic_no_data_to_show.svg";
 import ic_timeline_circle_indicator from "../utils/ic_timeline_icon.svg";
+import canUserSeeThis from "../components/common/CheckCanUserSeeThis";
 
 function QuotationCommentContainer({
   callAPIToChangeStatus,
@@ -85,38 +86,42 @@ function QuotationCommentContainer({
         )}
       </div>
 
-      <div className=" flex space-x-1 py-2 ">
-        {(currentUserAccessGroup?.trim().toUpperCase() == "ADMIN" ||
-          currentUserAccessGroup?.trim().toUpperCase() == "CADMIN") &&
+      <div className="flex space-x-1 py-2">
+        {(["ADMIN", "CADMIN"].includes(
+          currentUserAccessGroup?.trim().toUpperCase()
+        ) ||
+          canUserSeeThis("NS")) &&
           productsInQuotationState &&
-          productsInQuotationState[0]?.area_code == "For Approval" && (
+          productsInQuotationState[0]?.area_code === "For Approval" && (
             <>
               <button
                 style={{ display: "flex" }}
                 className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs"
                 onClick={() => setNextActionSelectedByUser("Approved")}
               >
-                {nextActionSelectedByUser == "Approved" && (
+                {nextActionSelectedByUser === "Approved" && (
                   <img style={{ width: "20px" }} src={ic_checkmark} />
                 )}
                 Approve
               </button>
+
               <button
                 style={{ display: "flex" }}
                 className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
                 onClick={() => setNextActionSelectedByUser("Reject")}
               >
-                {nextActionSelectedByUser == "Reject" && (
+                {nextActionSelectedByUser === "Reject" && (
                   <img style={{ width: "20px" }} src={ic_checkmark} />
                 )}
                 Reject
               </button>
+
               <button
                 style={{ display: "flex" }}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white px-2 py-1 rounded text-xs"
                 onClick={() => setNextActionSelectedByUser("Re-Evaluate")}
               >
-                {nextActionSelectedByUser == "Re-Evaluate" && (
+                {nextActionSelectedByUser === "Re-Evaluate" && (
                   <img style={{ width: "20px" }} src={ic_checkmark} />
                 )}
                 Re Evaluate

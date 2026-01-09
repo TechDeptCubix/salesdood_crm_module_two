@@ -1,5 +1,3 @@
-// src/components/workOrder/ItemListDrawerSalesOrder.js
-
 import {
   Checkbox,
   Drawer,

@@ -55,7 +55,6 @@ const ProductionDashboard = () => {
       return;
     }
 
-    // Use the selected row directly as workOrder payload
     const workOrder = selectedRowData;
     navigate("/production", { state: { workOrder } });
   };

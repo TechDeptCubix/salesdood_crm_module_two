@@ -105,9 +105,9 @@ const TransferOrderModal = ({
                 <h1 className="text-2xl font-bold text-slate-800">
                   {`${selectedDocType} Transfer`}
                 </h1>
-                <p className="text-sm text-slate-500 mt-0.5">
+                {/* <p className="text-sm text-slate-500 mt-0.5">
                   Select documents to transfer (Use ↑↓ arrows & Enter)
-                </p>
+                </p> */}
               </div>
             </div>
             <button

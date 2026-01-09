@@ -32,7 +32,7 @@ const ConfigCard = ({
   onPickItems,
   config,
   showCurrency = true,
-  showVatAutoCalculation = true
+  showVatAutoCalculation = true,
 }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -52,8 +52,9 @@ const ConfigCard = ({
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
-    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account || accountData?.ACCOUNT || "-"
-      }/${DEPARTMENT}/${query}/-`;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${
+      accountData?.account || accountData?.ACCOUNT || "-"
+    }/${DEPARTMENT}/${query}/-`;
     try {
       const response = await request({
         url: url,
@@ -276,7 +277,9 @@ const ConfigCard = ({
                     onChange={handleChange}
                     label="Foreign Currency"
                     renderValue={(value) => {
-                      const selected = currencies?.find((c) => c.curno === value);
+                      const selected = currencies?.find(
+                        (c) => c.curno === value
+                      );
                       return (
                         <div className="flex items-center gap-2">
                           <img
@@ -311,7 +314,9 @@ const ConfigCard = ({
                               className="rounded-sm"
                             />
                             <div>
-                              <div className="font-medium">{currency.curno}</div>
+                              <div className="font-medium">
+                                {currency.curno}
+                              </div>
                               <div className="text-xs text-gray-500">
                                 {currency.cur.trim()}
                               </div>
@@ -332,7 +337,8 @@ const ConfigCard = ({
                     {selectedCurrency?.rate?.toFixed(6)}
                   </span>
                 </div>
-              </div>)}
+              </div>
+            )}
 
             <hr className="border-gray-200" />
 
@@ -522,17 +528,37 @@ const ConfigCard = ({
 
                   {/* Show only if selected type is "IMPXL" */}
                   {selectedDocType === "IMPXL" && (
-                    <div>
+                    <div className="flex flex-col items-start gap-1">
+                      {/* Dummy Upload Button */}
+                      <button
+                        type="button"
+                        className="text-sm p-2 bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
+                        onClick={() => {
+                          // later you can open file picker here
+                          console.log("Upload clicked");
+                        }}
+                      >
+                        Upload File
+                      </button>
+
+                      {/* Download link */}
                       <Tooltip title={excelFormatTooltip} placement="top">
-                        <button className="text-sm p-2 bg-green-600 hover:bg-green-700 font-semibold flex items-center gap-1 text-white rounded-lg">
-                          Download Format{" "}
-                          <span>
-                            <TbFileDownload size={18} />
-                          </span>
-                        </button>
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            // call your download handler here
+                            console.log("Download format");
+                          }}
+                          className="text-xs text-green-700 underline hover:text-green-900 flex items-center gap-1"
+                        >
+                          Download Format
+                          <TbFileDownload size={14} />
+                        </a>
                       </Tooltip>
                     </div>
                   )}
+
                   {selectedDocType && selectedDocType !== "IMPXL" && (
                     <div>
                       <button
@@ -548,7 +574,7 @@ const ConfigCard = ({
                   )}
                 </div>
 
-                {showVatAutoCalculation &&
+                {showVatAutoCalculation && (
                   <div className="grid grid-cols-3 items-end gap-2">
                     <div className="col-span-2"></div>
 
@@ -558,8 +584,9 @@ const ConfigCard = ({
                       </span>
                       <div className="flex items-center justify-center gap-2 mt-1">
                         <span
-                          className={`text-sm font-medium ${autoVatIsOn ? "text-green-600" : "text-gray-500"
-                            }`}
+                          className={`text-sm font-medium ${
+                            autoVatIsOn ? "text-green-600" : "text-gray-500"
+                          }`}
                         >
                           {autoVatIsOn ? "ON" : "OFF"}
                         </span>
@@ -575,9 +602,7 @@ const ConfigCard = ({
                       </div>
                     </div>
                   </div>
-                }
-
-
+                )}
               </>
             )}
           </div>
@@ -589,7 +614,11 @@ const ConfigCard = ({
         onClose={handleCloseModal}
         size="xxl"
         header={true}
-        title={documentType === "SALESRETURN" ? "Transfer Invoice" : ""}
+        title={
+          documentType === "SALESRETURN"
+            ? "Transfer Invoice"
+            : "Transfer Document List"
+        }
       >
         {documentType === "SALESRETURN" ? (
           <TransferInvoiceListModal

@@ -128,6 +128,7 @@ import PhysicalStockEntry from "./components/physicalStock/PhysicalStockEntry.js
 import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
 import BudgetList from "./components/budget/BudgetList.js";
+import WorkOrderList from "./components/workOrder/WorkOrderList.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -224,7 +225,8 @@ function AppContent() {
                   />
                   <Route path="/purchase_order" element={<PurchaseOrder />} />{" "}
                   <Route path="/purchase_return" element={<PurchaseReturn />} />
-                  <Route path="/work_order" element={<WorkOrder />} />
+                  <Route path="/work_order" element={<WorkOrder />} />{" "}
+                  <Route path="/work_order_list" element={<WorkOrderList />} />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
                   <Route
@@ -402,10 +404,7 @@ function AppContent() {
                     path="financialAnalysisReport"
                     element={<FinancialAnalysisReport />}
                   />
-                  <Route
-                    path="billAllocation"
-                    element={<BillAllocation />}
-                  />
+                  <Route path="billAllocation" element={<BillAllocation />} />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />
                   <Route
@@ -432,8 +431,7 @@ function AppContent() {
                     path="physical_stock_view"
                     element={<PhysicalStockView />}
                   />
-                  <Route path="budget_list" element={<BudgetList/>} />
-
+                  <Route path="budget_list" element={<BudgetList />} />
                   {/* Test Line  */}
                 </Route>
               </Route>
