@@ -75,12 +75,10 @@ const AssignJobModalBackup = ({ onAssign ,onClose }) => {
 
          let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
   // console.log('apiPaths_from_local_storage',apiPaths_from_local_storage)
+ const companyCode = localStorage.getItem("companyCode");
+ 
+  let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/${companyCode}/ALL/YES/ALL/ALL/ALL/ALL`
 
-  // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/CUBIX/ASSIGNED/emp05/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`
-  // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/CUBIX/ASSIGNED/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`
-  let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL`
-
-  // https://cubixweberp.com:213/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL
 
       try{
 

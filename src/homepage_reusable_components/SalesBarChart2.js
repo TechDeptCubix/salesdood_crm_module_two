@@ -21,9 +21,13 @@ const SalesBarChart2 = ({ endpoint, barChartTitle, barColor, yAxisTitle }) => {
   }, [endpoint]);
 
   const fetchChartData = async (endpoint, setChartData, setLoading) => {
+
+
     try {
+
+       const companyCode = localStorage.getItem("companyCode");
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}:213/api/HRDashboard/CUBIX/MAIN/${endpoint}/2024-01-01/${todayDate}/-/-/-/-/-`
+        `${process.env.REACT_APP_BASE_URL}:213/api/HRDashboard/${companyCode}/MAIN/${endpoint}/2024-01-01/${todayDate}/-/-/-/-/-`
       );
       setChartData(response.data);
       console.log(" data:", response.data);

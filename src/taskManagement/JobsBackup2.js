@@ -101,7 +101,6 @@ const JobsBackup2 = () => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterList/${company_code_from_local_storage}/TASKSTAGE/-`;
-    // https://cubixweberp.com:213/api/MasterList/CUBIX/TASKSTAGE/-
 
     try {
       const response = await axios.get(apiUrl);

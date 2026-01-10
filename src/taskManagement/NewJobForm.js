@@ -95,7 +95,13 @@ const NewJobForm = () => {
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/CUBIX/JOBTYPELIST/-`;
+
+
+ const companyCode = localStorage.getItem("companyCode");
+
+
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/${companyCode}/JOBTYPELIST/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -384,7 +390,9 @@ const NewJobForm = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/CUBIX/SUBJOBLIST/${selectedJobType}`;
+       const companyCode = localStorage.getItem("companyCode");
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/${companyCode}/SUBJOBLIST/${selectedJobType}`;
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
