@@ -1613,6 +1613,7 @@ const GenericInvoiceTable = ({
             onColumnVisibilityModelChange={handleVisibilityChange}
             hideFooter
             disableRowSelectionOnClick
+            columnHeaderHeight={45}
             disableSelectionOnClick
             autoHeight
             rowHeight={40}

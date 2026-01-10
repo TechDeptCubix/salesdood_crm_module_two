@@ -2626,7 +2626,7 @@ const WorkOrderTemplate = (
   doc.setFontSize(10);
   doc.setFont(undefined, "bold");
   doc.text(
-    firstItem.custref || firstItem.tr_desc || "",
+    firstItem.custref || firstItem.accdesc || "",
     margin + 2,
     yPosition + 8
   );
@@ -2646,29 +2646,29 @@ const WorkOrderTemplate = (
 
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
-  doc.text("RETURN NO:", labelX, detailsY);
+  doc.text("ORDER NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(
-    firstItem.do_no?.toString() || firstItem.inv_no || "",
+    firstItem.so_no?.toString() || firstItem.inv_no || "",
     valueX,
     detailsY
   );
 
   detailsY += 6;
   doc.setFont(undefined, "normal");
-  doc.text("RETURN DATE:", labelX, detailsY);
-  const returnDate =
-    firstItem.do_date || firstItem.inv_date
-      ? new Date(firstItem.do_date || firstItem.inv_date).toLocaleDateString(
+  doc.text("ORDER DATE:", labelX, detailsY);
+  const orderDate =
+    firstItem.so_date || firstItem.inv_date
+      ? new Date(firstItem.so_date || firstItem.inv_date).toLocaleDateString(
           "en-GB"
         )
       : "";
-  doc.text(returnDate, valueX, detailsY);
+  doc.text(orderDate, valueX, detailsY);
 
   detailsY += 6;
-  doc.text("ISSUE NO:", labelX, detailsY);
+  doc.text("INVOICE NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
-  doc.text(firstItem.lpo_no?.toString() || "-", valueX, detailsY);
+  doc.text(firstItem.terms?.toString() || "-", valueX, detailsY);
 
   detailsY += 6;
   doc.setFont(undefined, "normal");
@@ -2705,11 +2705,11 @@ const WorkOrderTemplate = (
 
   // Generate table rows
   const tableBody = data.map((item, index) => {
-    const qty = Number(item.tr_qty || item.tr_qty2 || 0);
+    const qty = Number(item.so_qty || item.tr_qty2 || 0);
 
     return [
       (index + 1).toString(),
-      item.code || "",
+      item.so_icode || "",
       item.idesc || "",
       item.locn || "",
       item.batch || "",
@@ -2761,16 +2761,12 @@ const WorkOrderTemplate = (
   doc.text("REMARKS:", 15, currentY);
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
-  doc.text(
-    firstItem.comments || "Sample items returned after evaluation",
-    15,
-    currentY + 5
-  );
+  doc.text(firstItem.comments, 15, currentY + 5);
   currentY += 15;
 
   // ==== Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
-  doc.text("RETURNED BY", 15, currentY);
+  doc.text("PREPARED BY", 15, currentY);
   doc.text(firstItem.sale_man || "", pageWidth / 2, currentY, {
     align: "center",
   });

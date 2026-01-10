@@ -627,6 +627,7 @@ Warranty Terms
           getAlreadySendQuotation(selectedLead.Prop_No);
           console.log("selectedLead.Prop_No", selectedLead.Prop_No);
           setAlreadySentQuotationNumber(selectedLead.Prop_No);
+          setQuotationNumberOfThisLead(selectedLead.Prop_No)
         } else {
           checkingForQuotation(selectedLead);
         }

@@ -97,6 +97,11 @@ const menu_list = [
     url_path: "/workOrderListViewFull",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Work_Order_List",
+    url_path: "/work_order_list",
+    image: view_sales_order_list,
+  },
 
   // athul
   {
@@ -431,7 +436,7 @@ const sub_module_list = [
     image: ic_quotations_proposals_submodule,
   },
   {
-    sub_module_id: "Jobs",
+    sub_module_id: "task_managemen",
     image: ic_Jobs_submodule,
   },
   {
