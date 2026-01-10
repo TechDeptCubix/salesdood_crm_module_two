@@ -49,6 +49,7 @@ const InvoiceSuggestionList = ({
   const rowRefs = useRef([]);
   const suggestionListRef = useRef(null);
   const loadMoreTriggerRef = useRef(null);
+  const prevScrollHeightRef = useRef(0);
 
   const optimizedStyles = {
     table: {
@@ -62,42 +63,53 @@ const InvoiceSuggestionList = ({
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
-    if (!loadMoreTriggerRef.current || !hasMoreSuggestions || isFetchingMore)
-      return;
+    const triggerElement = loadMoreTriggerRef.current;
+    const containerElement = suggestionListRef.current;
+
+    if (!triggerElement || !containerElement) return;
+    if (!hasMoreSuggestions || isFetchingMore) return;
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries[0].isIntersecting &&
-          hasMoreSuggestions &&
-          !isFetchingMore
-        ) {
+      ([entry]) => {
+        if (entry.isIntersecting && !isFetchingMore && hasMoreSuggestions) {
+          prevScrollHeightRef.current = containerElement.scrollHeight;
           onLoadMore(currentQuery);
         }
       },
       {
-        root: suggestionListRef.current,
+        root: containerElement,
+        rootMargin: "50px",
         threshold: 0.1,
       }
     );
 
-    observer.observe(loadMoreTriggerRef.current);
+    observer.observe(triggerElement);
 
-    return () => {
-      if (loadMoreTriggerRef.current) {
-        observer.unobserve(loadMoreTriggerRef.current);
-      }
-    };
-  }, [hasMoreSuggestions, isFetchingMore, onLoadMore, currentQuery]);
+    return () => observer.disconnect();
+  }, [
+    hasMoreSuggestions, // stop when false
+    isFetchingMore, // reattach after fetch completes
+    onLoadMore,
+    currentQuery,
+  ]);
+  useEffect(() => {
+    if (!isFetchingMore && prevScrollHeightRef.current) {
+      const container = suggestionListRef.current;
+      container.scrollTop =
+        container.scrollHeight - prevScrollHeightRef.current;
+    }
+  }, [suggestions]);
 
   useEffect(() => {
+    if (isFetchingMore) return;
+
     if (rowRefs.current[selectedSuggestionIndex]) {
       rowRefs.current[selectedSuggestionIndex].scrollIntoView({
         behavior: "smooth",
         block: "nearest",
       });
     }
-  }, [selectedSuggestionIndex]);
+  }, [selectedSuggestionIndex, isFetchingMore]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -217,15 +229,11 @@ const InvoiceSuggestionList = ({
 
           {/* Load more trigger */}
           {hasMoreSuggestions && (
-            <div ref={loadMoreTriggerRef} className="px-3 py-2 text-center">
-              {isFetchingMore ? (
+            <div ref={loadMoreTriggerRef} className="py-2">
+              {isFetchingMore && (
                 <div className="flex items-center justify-center gap-2">
                   <Loader className="animate-spin h-4 w-4 text-gray-500" />
                   <span className="text-xs text-gray-500">Loading more...</span>
-                </div>
-              ) : (
-                <div className="text-xs text-gray-500">
-                  Scroll for more results...
                 </div>
               )}
             </div>

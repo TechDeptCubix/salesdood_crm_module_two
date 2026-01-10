@@ -66,10 +66,13 @@ const ItemListDrawerDeliveryOrder = ({
 
   const handleQuantityChange = (itemKey, newQty) => {
     const itemIndex = parseInt(itemKey.split("_")[1]);
-    const maxQty = Number(
+    const pendingQty = Number(
       soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0
     );
-    if (newQty > maxQty) return;
+
+    // Only allow values > 0 and ≤ pendingQty
+    if (newQty <= 0 || newQty > pendingQty) return;
+
     setItemQuantities((prev) => ({
       ...prev,
       [itemKey]: newQty,
@@ -237,7 +240,9 @@ const ItemListDrawerDeliveryOrder = ({
               {filteredItems.map((item, index) => {
                 const originalIndex = soItems.indexOf(item);
                 const itemKey = `so_${originalIndex}`;
-                const currentQty = Number(item.Ord_Pend_Qty || 0);
+                const currentQty =
+                  itemQuantities[itemKey] ??
+                  Number(item.Ord_Pend_Qty || item.so_qty || 0);
                 const originalQty = Number(item.Ord_Pend_Qty || 0);
                 const avlQty = Number(item.avl_qty || 0);
                 const isChecked = checkedItems[itemKey] || false;
@@ -327,17 +332,20 @@ const ItemListDrawerDeliveryOrder = ({
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
-                            min="0"
-                            max={originalQty}
+                            min="0" // allow decimals < 1
+                            max={Number(item.Ord_Pend_Qty || item.so_qty || 0)}
+                            step="0.01" // allow decimals like 0.5
                             value={currentQty}
                             onChange={(e) => {
                               const value = parseFloat(e.target.value) || 0;
-                              if (value > originalQty) return;
                               handleQuantityChange(itemKey, value);
                             }}
                             disabled={!isChecked}
-                            className="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                            className="flex-1 px-2 py-1 border border-gray-300 rounded-md
+             focus:ring-2 focus:ring-green-500 focus:border-transparent
+             outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
                             placeholder="0"
+                            onFocus={(e) => e.target.select()}
                           />
                         </div>
                       </div>

@@ -343,6 +343,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           voucherType: main.cap || "",
           deliveryType: main.delivType || "",
           jv_num: main.jv_num || "0",
+          job: main.job_code || "",
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -608,6 +609,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           currencyRate: main.so_fcrate || main.lead_currencyrate || 1,
           remarks: main.comments || "",
           jv_num: docType,
+          job: main.job_code || "",
         }));
 
         setDiscountAmount(totalDiscount);
@@ -1035,6 +1037,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   // Save handler
   const handleSave = async () => {
+    if (!accountData || !accountNumber) {
+      alert("Customer is mandatory. Please select a customer before saving.");
+      return;
+    }
+
     const totalAmount = Number(totals?.totalAmount) || 0;
     const isCreditCustomer = documentData?.paymentType === "credit";
 

@@ -36,6 +36,7 @@ const SalesOrderList = () => {
     currentStart,
     totalCount,
     refreshDocumentList,
+    isSalesOrderEditable,
   } = useDocumentList({
     docType: "SORD",
     docLabel: "Sales Order",
@@ -122,6 +123,7 @@ const SalesOrderList = () => {
                 config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
               }
               reviewMode="SALESORDER"
+              isSalesOrderEditable={isSalesOrderEditable}
             />
           </div>
         </div>

@@ -47,6 +47,7 @@ const InvoiceDataGrid = ({
   setModalType,
   showApproveReject = false,
   reviewMode = "SALESORDER",
+  isSalesOrderEditable,
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -271,7 +272,21 @@ const InvoiceDataGrid = ({
   };
 
   // Handle approve/reject button click
-  const handleApproveRejectClick = (status) => {
+  const handleApproveRejectClick = async (status) => {
+    const docNo = selectedRowData["SO NO"] || selectedRowData["PO NO"];
+
+    // Only check for Sales Orders
+    if (reviewMode === "SALESORDER" && docNo) {
+      const editable = await isSalesOrderEditable(docNo);
+      if (!editable) {
+        alert(
+          `Sales Order ${docNo} cannot be approved/rejected because a delivery order has already been created.`
+        );
+        return; // Exit early, don't open modal
+      }
+    }
+
+    // Proceed to open modal if editable
     setApprovalStatus(status);
     setRejectionReason("");
     setIsApproveRejectModalOpen(true);

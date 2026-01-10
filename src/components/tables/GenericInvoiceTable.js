@@ -98,6 +98,8 @@ const GenericInvoiceTable = ({
   const [suggestionPage, setSuggestionPage] = useState(1);
   const [hasMoreSuggestions, setHasMoreSuggestions] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [currentSearchQuery, setCurrentSearchQuery] = useState("");
+
   const PAGE_SIZE = 50;
 
   const { request, loading } = useApi();
@@ -294,6 +296,8 @@ const GenericInvoiceTable = ({
 
   const debouncedFetchSuggestions = useCallback(
     async (query, rowId) => {
+      setCurrentSearchQuery(query);
+
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
       }
@@ -308,7 +312,6 @@ const GenericInvoiceTable = ({
 
       const cacheKey = `${searchBy}_${query.toLowerCase()}_page1`;
 
-      // Check cache first
       if (suggestionCacheRef.current.has(cacheKey)) {
         const cachedData = suggestionCacheRef.current.get(cacheKey);
         setSuggestions(cachedData);
@@ -321,37 +324,19 @@ const GenericInvoiceTable = ({
       }
 
       debounceTimeoutRef.current = setTimeout(async () => {
-        try {
-          const requestId = Date.now();
-          currentRequestRef.current = requestId;
+        const data = await fetchSuggestionsWithPagination(query, 1);
 
-          const data = await fetchSuggestionsWithPagination(query, 1);
-
-          if (currentRequestRef.current === requestId) {
-            suggestionCacheRef.current.set(cacheKey, data);
-
-            // Implement LRU cache cleanup
-            if (suggestionCacheRef.current.size > 100) {
-              const firstKey = suggestionCacheRef.current.keys().next().value;
-              suggestionCacheRef.current.delete(firstKey);
-            }
-
-            setSuggestions(data);
-            setShowSuggestions(true);
-            setActiveSuggestionRowId(rowId);
-            setSelectedSuggestionIndex(-1);
-            setSuggestionPage(1);
-            setHasMoreSuggestions(data.length === PAGE_SIZE);
-          }
-        } catch (error) {
-          console.error("Error fetching suggestions:", error);
-          setSuggestions([]);
-          setShowSuggestions(false);
-        }
+        setSuggestions(data);
+        setShowSuggestions(true);
+        setActiveSuggestionRowId(rowId);
+        setSelectedSuggestionIndex(-1);
+        setSuggestionPage(1);
+        setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
     [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE]
   );
+
   const loadMoreSuggestions = useCallback(
     async (query) => {
       if (isFetchingMore || !hasMoreSuggestions) return;
@@ -365,13 +350,13 @@ const GenericInvoiceTable = ({
         if (data.length > 0) {
           setSuggestions((prev) => [...prev, ...data]);
           setSuggestionPage(nextPage);
-          setHasMoreSuggestions(data.length === PAGE_SIZE);
+
+          if (data.length < PAGE_SIZE) {
+            setHasMoreSuggestions(false);
+          }
         } else {
           setHasMoreSuggestions(false);
         }
-      } catch (error) {
-        console.error("Error loading more suggestions:", error);
-        setHasMoreSuggestions(false);
       } finally {
         setIsFetchingMore(false);
       }
@@ -381,7 +366,6 @@ const GenericInvoiceTable = ({
       isFetchingMore,
       hasMoreSuggestions,
       fetchSuggestionsWithPagination,
-      PAGE_SIZE,
     ]
   );
 
@@ -1246,13 +1230,16 @@ const GenericInvoiceTable = ({
                 navigateToNextCell(rowId, field);
               }
             }}
-            className={`w-full h-full bg-transparent ${
-              !isCodeField ? "text-right" : ""
-            } ${isCalculatedField ? "bg-blue-50 font-medium" : ""} ${
-              isVatDisabled
-                ? "bg-gray-100 cursor-not-allowed text-gray-500"
-                : ""
-            }`}
+            className={`w-full h-full bg-transparent border border-gray-300 rounded-sm px-1
+  ring-1 ring-gray-200 focus:ring-2 focus:ring-blue-300  focus:border-blue-500
+  ${!isCodeField ? "text-right" : ""}
+  ${isCalculatedField ? "bg-blue-50 font-medium" : ""}
+  ${
+    isVatDisabled
+      ? "bg-gray-100 cursor-not-allowed text-gray-500 ring-gray-100 border-gray-200"
+      : ""
+  }
+`}
             autoComplete="off"
           />
         </div>
@@ -1710,6 +1697,10 @@ const GenericInvoiceTable = ({
             activeSuggestionRowId={activeSuggestionRowId}
             showSuggestions={showSuggestions}
             loading={loading}
+            onLoadMore={loadMoreSuggestions}
+            hasMoreSuggestions={hasMoreSuggestions}
+            isFetchingMore={isFetchingMore}
+            currentQuery={currentSearchQuery}
           />
         )}
 
