@@ -87,7 +87,9 @@ const DocumentManagerModal = ({ selectedRowData, config }) => {
       alert("Please enter a description before uploading.");
       return;
     }
+
     setUploading(true);
+
     try {
       for (const file of files) {
         const formData = new FormData();

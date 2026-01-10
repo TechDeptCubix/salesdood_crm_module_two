@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo, memo } from "react";
+import React, { useEffect, useRef, useMemo, memo, useCallback } from "react";
 import { Loader } from "lucide-react";
 
 // Memoize individual suggestion rows
@@ -41,36 +41,79 @@ const InvoiceSuggestionList = ({
   activeSuggestionRowId,
   showSuggestions,
   loading,
+  hasMoreSuggestions,
+  isFetchingMore,
+  onLoadMore,
+  currentQuery,
 }) => {
   const rowRefs = useRef([]);
   const suggestionListRef = useRef(null);
+  const loadMoreTriggerRef = useRef(null);
+  const prevScrollHeightRef = useRef(0);
 
-  // Limit visible suggestions for better performance
-  const visibleSuggestions = useMemo(
-    () => suggestions.slice(0, 50),
-    [suggestions]
-  );
   const optimizedStyles = {
     table: {
-      contain: "layout style paint", // CSS containment for better performance
-      willChange: "transform", // Hint browser for optimization
+      contain: "layout style paint",
+      willChange: "transform",
     },
     row: {
-      contain: "layout paint", // Isolate row rendering
+      contain: "layout paint",
     },
   };
+
+  // Intersection Observer for infinite scroll
   useEffect(() => {
+    const triggerElement = loadMoreTriggerRef.current;
+    const containerElement = suggestionListRef.current;
+
+    if (!triggerElement || !containerElement) return;
+    if (!hasMoreSuggestions || isFetchingMore) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isFetchingMore && hasMoreSuggestions) {
+          prevScrollHeightRef.current = containerElement.scrollHeight;
+          onLoadMore(currentQuery);
+        }
+      },
+      {
+        root: containerElement,
+        rootMargin: "50px",
+        threshold: 0.1,
+      }
+    );
+
+    observer.observe(triggerElement);
+
+    return () => observer.disconnect();
+  }, [
+    hasMoreSuggestions, // stop when false
+    isFetchingMore, // reattach after fetch completes
+    onLoadMore,
+    currentQuery,
+  ]);
+  useEffect(() => {
+    if (!isFetchingMore && prevScrollHeightRef.current) {
+      const container = suggestionListRef.current;
+      container.scrollTop =
+        container.scrollHeight - prevScrollHeightRef.current;
+    }
+  }, [suggestions]);
+
+  useEffect(() => {
+    if (isFetchingMore) return;
+
     if (rowRefs.current[selectedSuggestionIndex]) {
       rowRefs.current[selectedSuggestionIndex].scrollIntoView({
         behavior: "smooth",
         block: "nearest",
       });
     }
-  }, [selectedSuggestionIndex]);
+  }, [selectedSuggestionIndex, isFetchingMore]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (!showSuggestions || visibleSuggestions.length === 0) return;
+      if (!showSuggestions || suggestions.length === 0) return;
 
       const activeElement = document.activeElement;
       const isCodeInput =
@@ -84,24 +127,24 @@ const InvoiceSuggestionList = ({
         e.preventDefault();
         e.stopPropagation();
         setSelectedSuggestionIndex((prevIndex) =>
-          prevIndex < visibleSuggestions.length - 1 ? prevIndex + 1 : 0
+          prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0
         );
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         e.stopPropagation();
         setSelectedSuggestionIndex((prevIndex) =>
-          prevIndex > 0 ? prevIndex - 1 : visibleSuggestions.length - 1
+          prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1
         );
       } else if (e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
         if (
           selectedSuggestionIndex >= 0 &&
-          selectedSuggestionIndex < visibleSuggestions.length
+          selectedSuggestionIndex < suggestions.length
         ) {
           selectCodeSuggestion(
             activeSuggestionRowId,
-            visibleSuggestions[selectedSuggestionIndex]
+            suggestions[selectedSuggestionIndex]
           );
         }
       } else if (e.key === "Escape") {
@@ -114,7 +157,7 @@ const InvoiceSuggestionList = ({
     document.addEventListener("keydown", handleKeyDown, true);
     return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [
-    visibleSuggestions,
+    suggestions,
     selectedSuggestionIndex,
     setSelectedSuggestionIndex,
     selectCodeSuggestion,
@@ -134,7 +177,7 @@ const InvoiceSuggestionList = ({
           <Loader className="animate-spin h-8 w-8 text-gray-500 mb-3" />
           <p className="text-sm text-gray-500">Loading Products...</p>
         </div>
-      ) : visibleSuggestions.length > 0 ? (
+      ) : suggestions.length > 0 ? (
         <div className="rounded-md rounded-t-none overflow-x-auto relative">
           <table className="w-full table-auto" style={optimizedStyles.table}>
             <thead className="bg-gray-200 sticky top-0">
@@ -169,9 +212,9 @@ const InvoiceSuggestionList = ({
               </tr>
             </thead>
             <tbody>
-              {visibleSuggestions.map((suggestion, index) => (
+              {suggestions.map((suggestion, index) => (
                 <SuggestionRow
-                  key={suggestion.Code}
+                  key={`${suggestion.Code}-${index}`}
                   ref={(el) => (rowRefs.current[index] = el)}
                   suggestion={suggestion}
                   isSelected={selectedSuggestionIndex === index}
@@ -183,10 +226,22 @@ const InvoiceSuggestionList = ({
               ))}
             </tbody>
           </table>
-          {suggestions.length > 50 && (
-            <div className="px-3 py-2 text-xs text-gray-500 bg-gray-50 border-t">
-              Showing 50 of {suggestions.length} results. Refine your search for
-              more specific results.
+
+          {/* Load more trigger */}
+          {hasMoreSuggestions && (
+            <div ref={loadMoreTriggerRef} className="py-2">
+              {isFetchingMore && (
+                <div className="flex items-center justify-center gap-2">
+                  <Loader className="animate-spin h-4 w-4 text-gray-500" />
+                  <span className="text-xs text-gray-500">Loading more...</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!hasMoreSuggestions && suggestions.length > 0 && (
+            <div className="px-3 py-2 text-xs text-gray-500 bg-gray-50 border-t text-center">
+              All results loaded ({suggestions.length} items)
             </div>
           )}
         </div>

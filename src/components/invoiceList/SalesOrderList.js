@@ -3,6 +3,8 @@ import DocumentHeader from "./DocumentHeader";
 import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const SalesOrderList = () => {
   const [p1Value, setP1Value] = useState("ALL");
@@ -34,6 +36,7 @@ const SalesOrderList = () => {
     currentStart,
     totalCount,
     refreshDocumentList,
+    isSalesOrderEditable,
   } = useDocumentList({
     docType: "SORD",
     docLabel: "Sales Order",
@@ -115,8 +118,12 @@ const SalesOrderList = () => {
               f5Mode={"SOSETTLEMENT"}
               modalType={"close"}
               setModalType={setModalType}
-              showApproveReject={true}
+              showApproveReject={
+                canUserSeeThis("YT") ||
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
+              }
               reviewMode="SALESORDER"
+              isSalesOrderEditable={isSalesOrderEditable}
             />
           </div>
         </div>

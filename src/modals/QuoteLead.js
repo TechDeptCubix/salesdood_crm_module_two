@@ -117,6 +117,7 @@ Warranty Terms
 
   const [quotationNumberOfThisLead, setQuotationNumberOfThisLead] =
     useState(null);
+
   const [discountValue, setDiscountValue] = useState(0);
 
   const loc = useLocation();
@@ -185,10 +186,9 @@ Warranty Terms
       )
       .then((res) => {
         setCurrencyList(res.data);
-        if(res.data){
+        if (res.data) {
           setCurrency(res.data[0].curno);
         }
-        
       })
       .catch((err) => {
         console.log("err ", err);
@@ -515,8 +515,7 @@ Warranty Terms
                   project_name_from_details: item.so_doc,
                   soUid1: item.soUid1,
                   fc: item.fc,
-                  dynamicVatFromAPI:dynamicVatFromAPI
-                  
+                  dynamicVatFromAPI: dynamicVatFromAPI,
                 };
               }
             );
@@ -601,9 +600,9 @@ Warranty Terms
       let resultOfQuotationChecking = await checkIfLeadHasAlreadyQuotation(
         selectedLeadFromUseEffect
       );
-
+      console.log("resultOfQuotationChecking ", resultOfQuotationChecking);
       setQuotationNumberOfThisLead(resultOfQuotationChecking);
-
+      console.log("quotationNumberOfThisLead ", quotationNumberOfThisLead);
       if (resultOfQuotationChecking) {
         console.log("res Column1 not null", resultOfQuotationChecking);
         getAlreadySendQuotation(resultOfQuotationChecking);
@@ -626,7 +625,9 @@ Warranty Terms
       if (previous_page_url_last_part) {
         if (previous_page_url_last_part.name == "quotationsListViewFull") {
           getAlreadySendQuotation(selectedLead.Prop_No);
+          console.log("selectedLead.Prop_No", selectedLead.Prop_No);
           setAlreadySentQuotationNumber(selectedLead.Prop_No);
+          setQuotationNumberOfThisLead(selectedLead.Prop_No)
         } else {
           checkingForQuotation(selectedLead);
         }
@@ -2367,7 +2368,7 @@ Warranty Terms
                 label="Currency"
                 name="currency"
                 slotProps={{
-                  input: {readOnly :true}
+                  input: { readOnly: true },
                 }}
                 value={currency} // Keep only this one
                 onChange={handleCurrency}
@@ -2392,7 +2393,7 @@ Warranty Terms
                 name="bookedAmount"
                 type="number"
                 slotProps={{
-                  input: {readOnly :true}
+                  input: { readOnly: true },
                 }}
                 // value={formData.bookedAmount || ""} // Separate state for booked amount
                 value={currencyList && currencyList[0]?.rate} // Separate state for booked amount

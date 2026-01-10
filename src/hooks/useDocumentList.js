@@ -33,8 +33,11 @@ const useDocumentList = (config) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "-";
+  const CURRENT_USER_ROLE = CURRENT_USER_OBJECT[0]?.accessgrp || "-";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
+  const IMAGE_POST_PATH = API_PATHS[0]?.IMG_POST_PATH;
+  const SERVER_PATH = API_PATHS[0]?.IMG_SERVERPATH;
 
   // State management
   const [searchTerm, setSearchTerm] = useState("");
@@ -138,20 +141,44 @@ const useDocumentList = (config) => {
     docType,
   ]);
 
-  // Handle edit navigation
-  const handleEdit = () => {
-    if (selectedRowData && selectedRowData[docNoField]) {
-      const stateToPass = {
-        docNo: selectedRowData[docNoField],
-        mode: "edit",
-      };
+  const isSalesOrderEditable = async (soNo) => {
+    if (!soNo) return false;
 
-      console.log("Navigating with state:", stateToPass);
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/SOEDITSTATUS/${soNo}/${DEPARTMENT_NO}`;
+    try {
+      const response = await request({ url, method: "GET" });
 
-      navigate(editRoute, { state: stateToPass });
-    } else {
-      console.warn("No row selected or missing doc number field.");
+      const status = response?.[0]?.Column1?.toUpperCase() ?? "";
+      return status === "OPEN"; // editable only if status is OPEN
+    } catch (err) {
+      console.error("Failed to check if SO is editable:", err);
+      return false;
     }
+  };
+
+  // Handle edit navigation
+  const handleEdit = async () => {
+    if (!selectedRowData || !selectedRowData[docNoField]) {
+      console.warn("No row selected or missing doc number field.");
+      return;
+    }
+
+    const docNo = selectedRowData[docNoField];
+
+    // Only check if the document type is Sales Order
+    if (docType === "SORD") {
+      const editable = await isSalesOrderEditable(docNo);
+      if (!editable) {
+        alert(
+          `Sales Order ${docNo} cannot be edited because a delivery order has already been created.`
+        );
+        return;
+      }
+    }
+
+    navigate(editRoute, {
+      state: { docNo, mode: "edit" },
+    });
   };
 
   // Handle view navigation
@@ -193,6 +220,9 @@ const useDocumentList = (config) => {
       CURRENT_USER,
       VATPERCENTAGE,
       ZATCASTATUS,
+      IMAGE_POST_PATH,
+      SERVER_PATH,
+      CURRENT_USER_ROLE,
     },
     // Search state
     searchTerm,
@@ -226,6 +256,7 @@ const useDocumentList = (config) => {
     totalCount,
     currentStart,
     currentEnd,
+    isSalesOrderEditable,
   };
 };
 

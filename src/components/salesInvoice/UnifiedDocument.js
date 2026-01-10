@@ -127,6 +127,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     nextAction: "",
     voucherType: "",
     jv_num: "",
+    tr_refno: "",
   });
 
   const [receiptData, setReceiptData] = useState({
@@ -206,6 +207,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         master.so_fcrate || master.lead_currencyrate || prev.currencyRate,
       remarks: master.comments || prev.remarks,
       jv_num: master.jv_num || prev.jv_num,
+      tr_refno: "SORD",
     }));
 
     // Discount/account related autofill
@@ -239,7 +241,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             description: row.idesc || row.description || "",
             location: row.locn || "A",
             unit: (row.unit || row.Unit || "").trim() || "",
-            qty: row.so_qty || row.tr_qty || row.qty || 0,
+            qty: row.qty || row.so_qty || row.tr_qty || 0,
             unitPrice:
               row.so_cost ||
               row.funit_pric ||
@@ -341,6 +343,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           voucherType: main.cap || "",
           deliveryType: main.delivType || "",
           jv_num: main.jv_num || "0",
+          job: main.job_code || "",
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -606,6 +609,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           currencyRate: main.so_fcrate || main.lead_currencyrate || 1,
           remarks: main.comments || "",
           jv_num: docType,
+          job: main.job_code || "",
         }));
 
         setDiscountAmount(totalDiscount);
@@ -1033,6 +1037,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   // Save handler
   const handleSave = async () => {
+    if (!accountData || !accountNumber) {
+      alert("Customer is mandatory. Please select a customer before saving.");
+      return;
+    }
+
     const totalAmount = Number(totals?.totalAmount) || 0;
     const isCreditCustomer = documentData?.paymentType === "credit";
 
@@ -1195,7 +1204,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           invcurr: "",
           supl_code: "",
           status: documentData.status || "",
-          tr_refno: "",
+          tr_refno: documentData.tr_refno || "",
           payment: documentData.paymentType || "",
           manuf: "",
           origin: "",

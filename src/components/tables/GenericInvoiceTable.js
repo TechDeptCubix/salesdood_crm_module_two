@@ -95,6 +95,13 @@ const GenericInvoiceTable = ({
   const [modalSuggestions, setModalSuggestions] = useState([]);
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
+  const [suggestionPage, setSuggestionPage] = useState(1);
+  const [hasMoreSuggestions, setHasMoreSuggestions] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [currentSearchQuery, setCurrentSearchQuery] = useState("");
+
+  const PAGE_SIZE = 50;
+
   const { request, loading } = useApi();
 
   // Validation helper function
@@ -223,7 +230,8 @@ const GenericInvoiceTable = ({
     }
   }, [initialRowUnitOptions]);
 
-  const fetchProductData = useCallback(
+  // For Product Modal
+  const fetchProductDataForModal = useCallback(
     async (query = "", searchByValue = searchBy, location = "A") => {
       const formattedQuery = query.replace(/\//g, "%2F");
 
@@ -241,7 +249,6 @@ const GenericInvoiceTable = ({
 
         clearTimeout(timeoutId);
 
-        // Filter and limit results on client side as backup
         return (response || []).slice(0, 100);
       } catch (err) {
         if (err.name === "AbortError") {
@@ -255,69 +262,115 @@ const GenericInvoiceTable = ({
     [searchBy, BASE_URL, COMPANY_CODE, request]
   );
 
+  // For Suggestions (with pagination)
+  const fetchSuggestionsWithPagination = useCallback(
+    async (query = "", page = 1, location = "A") => {
+      const formattedQuery = query.replace(/\//g, "%2F");
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+        const url = `${BASE_URL}/api/CRMStocksubList/${COMPANY_CODE}/${searchBy}/${formattedQuery}/${location}/-/${page}/${PAGE_SIZE}`;
+
+        const response = await request({
+          url: url,
+          method: "GET",
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        return response || [];
+      } catch (err) {
+        if (err.name === "AbortError") {
+          console.log("Request was cancelled");
+        } else {
+          console.error("Failed to fetch suggestions", err);
+        }
+        return [];
+      }
+    },
+    [searchBy, BASE_URL, COMPANY_CODE, request, PAGE_SIZE]
+  );
+
   const debouncedFetchSuggestions = useCallback(
     async (query, rowId) => {
+      setCurrentSearchQuery(query);
+
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
       }
 
       if (!query || query.length < 1) {
-        // Increased minimum length to 2
         setSuggestions([]);
         setShowSuggestions(false);
+        setSuggestionPage(1);
+        setHasMoreSuggestions(true);
         return;
       }
 
-      const cacheKey = `${searchBy}_${query.toLowerCase()}`;
+      const cacheKey = `${searchBy}_${query.toLowerCase()}_page1`;
 
-      // Check cache first
       if (suggestionCacheRef.current.has(cacheKey)) {
         const cachedData = suggestionCacheRef.current.get(cacheKey);
         setSuggestions(cachedData);
         setShowSuggestions(true);
         setActiveSuggestionRowId(rowId);
         setSelectedSuggestionIndex(-1);
+        setSuggestionPage(1);
+        setHasMoreSuggestions(cachedData.length === PAGE_SIZE);
         return;
       }
 
-      // Reduce debounce time for better UX
       debounceTimeoutRef.current = setTimeout(async () => {
-        try {
-          const requestId = Date.now();
-          currentRequestRef.current = requestId;
+        const data = await fetchSuggestionsWithPagination(query, 1);
 
-          const data = await fetchProductData(query);
-
-          // Only update if this is still the latest request
-          if (currentRequestRef.current === requestId) {
-            // Limit results to improve rendering performance
-            const limitedData = data.slice(0, 50);
-
-            suggestionCacheRef.current.set(cacheKey, limitedData);
-
-            // Implement LRU cache cleanup
-            if (suggestionCacheRef.current.size > 100) {
-              const firstKey = suggestionCacheRef.current.keys().next().value;
-              suggestionCacheRef.current.delete(firstKey);
-            }
-
-            setSuggestions(limitedData);
-            setShowSuggestions(true);
-            setActiveSuggestionRowId(rowId);
-            setSelectedSuggestionIndex(-1);
-          }
-        } catch (error) {
-          console.error("Error fetching suggestions:", error);
-          setSuggestions([]);
-          setShowSuggestions(false);
-        }
-      }, 300); // Reduced from 500ms to 300ms
+        setSuggestions(data);
+        setShowSuggestions(true);
+        setActiveSuggestionRowId(rowId);
+        setSelectedSuggestionIndex(-1);
+        setSuggestionPage(1);
+        setHasMoreSuggestions(data.length === PAGE_SIZE);
+      }, 300);
     },
-    [searchBy, fetchProductData]
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE]
+  );
+
+  const loadMoreSuggestions = useCallback(
+    async (query) => {
+      if (isFetchingMore || !hasMoreSuggestions) return;
+
+      setIsFetchingMore(true);
+      const nextPage = suggestionPage + 1;
+
+      try {
+        const data = await fetchSuggestionsWithPagination(query, nextPage);
+
+        if (data.length > 0) {
+          setSuggestions((prev) => [...prev, ...data]);
+          setSuggestionPage(nextPage);
+
+          if (data.length < PAGE_SIZE) {
+            setHasMoreSuggestions(false);
+          }
+        } else {
+          setHasMoreSuggestions(false);
+        }
+      } finally {
+        setIsFetchingMore(false);
+      }
+    },
+    [
+      suggestionPage,
+      isFetchingMore,
+      hasMoreSuggestions,
+      fetchSuggestionsWithPagination,
+    ]
   );
 
   const openProductModal = async (rowId, query = "-") => {
-    const data = await fetchProductData(query, searchBy);
+    const data = await fetchProductDataForModal(query, searchBy);
     setModalSuggestions(data);
     setIsModalOpen(true);
     setShowSidebar(false);
@@ -325,10 +378,10 @@ const GenericInvoiceTable = ({
 
   const handleModalSearchQueryChange = useCallback(
     async (query = "-") => {
-      const data = await fetchProductData(query);
+      const data = await fetchProductDataForModal(query);
       setModalSuggestions(data);
     },
-    [fetchProductData]
+    [fetchProductDataForModal]
   );
 
   useEffect(() => {
@@ -1177,13 +1230,16 @@ const GenericInvoiceTable = ({
                 navigateToNextCell(rowId, field);
               }
             }}
-            className={`w-full h-full bg-transparent ${
-              !isCodeField ? "text-right" : ""
-            } ${isCalculatedField ? "bg-blue-50 font-medium" : ""} ${
-              isVatDisabled
-                ? "bg-gray-100 cursor-not-allowed text-gray-500"
-                : ""
-            }`}
+            className={`w-full h-full bg-transparent border border-gray-300 rounded-sm px-1
+  ring-1 ring-gray-200 focus:ring-2 focus:ring-blue-300  focus:border-blue-500
+  ${!isCodeField ? "text-right" : ""}
+  ${isCalculatedField ? "bg-blue-50 font-medium" : ""}
+  ${
+    isVatDisabled
+      ? "bg-gray-100 cursor-not-allowed text-gray-500 ring-gray-100 border-gray-200"
+      : ""
+  }
+`}
             autoComplete="off"
           />
         </div>
@@ -1557,6 +1613,7 @@ const GenericInvoiceTable = ({
             onColumnVisibilityModelChange={handleVisibilityChange}
             hideFooter
             disableRowSelectionOnClick
+            columnHeaderHeight={45}
             disableSelectionOnClick
             autoHeight
             rowHeight={40}
@@ -1641,6 +1698,10 @@ const GenericInvoiceTable = ({
             activeSuggestionRowId={activeSuggestionRowId}
             showSuggestions={showSuggestions}
             loading={loading}
+            onLoadMore={loadMoreSuggestions}
+            hasMoreSuggestions={hasMoreSuggestions}
+            isFetchingMore={isFetchingMore}
+            currentQuery={currentSearchQuery}
           />
         )}
 

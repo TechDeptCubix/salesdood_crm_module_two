@@ -59,47 +59,52 @@ const PurchaseInvoiceList = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <DocumentHeader
-        showSidebar={showSidebar}
-        setShowSidebar={setShowSidebar}
-        BASE_URL={config.BASE_URL}
-        COMPANY_CODE={config.COMPANY_CODE}
-        DEPARTMENT={config.DEPARTMENT_NO}
-        title={"Purchase Invoice "}
-        searchTerm={searchTerm}
-        searchType={searchType}
-        setSearchTerm={setSearchTerm}
-        setSearchType={setSearchType}
-        filteredDocs={documentData}
-        showType={p1Value}
-        setShowType={setP1Value}
-        total={totalCount}
-        onExport={handleExport}
-        documentType={"PURCHASE_INVOICE"}
-        config={config}
-        selectedRowData={selectedRowData}
-        doctype="SRVNO"
-        showFilter={false}
-        onBarcodeClick={handleBarcodeClick}
-        onNewArrivalClick={handleNewArrivalClick}
-      />
-      <div className="max-w-full mx-auto py-2 space-y-4">
-        <div className="grid grid-cols-12 gap-4">
+    <div className="flex flex-col h-screen bg-gray-50 overflow-hidden">
+      <div className="flex-shrink-0">
+        <DocumentHeader
+          showSidebar={showSidebar}
+          setShowSidebar={setShowSidebar}
+          BASE_URL={config.BASE_URL}
+          COMPANY_CODE={config.COMPANY_CODE}
+          DEPARTMENT={config.DEPARTMENT_NO}
+          title={"Purchase Invoice "}
+          searchTerm={searchTerm}
+          searchType={searchType}
+          setSearchTerm={setSearchTerm}
+          setSearchType={setSearchType}
+          filteredDocs={documentData}
+          showType={p1Value}
+          setShowType={setP1Value}
+          total={totalCount}
+          onExport={handleExport}
+          documentType={"PURCHASE_INVOICE"}
+          config={config}
+          selectedRowData={selectedRowData}
+          doctype="SRVNO"
+          showFilter={false}
+          onBarcodeClick={handleBarcodeClick}
+          onNewArrivalClick={handleNewArrivalClick}
+        />
+      </div>
+
+      <div className="flex-1 min-h-0 px-2 py-2">
+        <div className="h-full grid grid-cols-12 gap-4">
           {showSidebar && (
-            <InvoiceActivityLogs
-              invoiceId={selectedRowData["SRVNO"]}
-              COMPANY_CODE={config.COMPANY_CODE}
-              BASE_URL={config.BASE_URL}
-              modificationType={"PINVTIMELINE"}
-              printType={"PINVPRINTTIMELINE"}
-              DEPARTMENT={config.DEPARTMENT_NO}
-            />
+            <div className="col-span-12 lg:col-span-3 h-full overflow-auto">
+              <InvoiceActivityLogs
+                invoiceId={selectedRowData["SRVNO"]}
+                COMPANY_CODE={config.COMPANY_CODE}
+                BASE_URL={config.BASE_URL}
+                modificationType={"PINVTIMELINE"}
+                printType={"PINVPRINTTIMELINE"}
+                DEPARTMENT={config.DEPARTMENT_NO}
+              />
+            </div>
           )}
           <div
             className={`col-span-12 ${
               showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            } h-full transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}

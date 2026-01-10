@@ -47,6 +47,7 @@ const InvoiceDataGrid = ({
   setModalType,
   showApproveReject = false,
   reviewMode = "SALESORDER",
+  isSalesOrderEditable,
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -59,7 +60,6 @@ const InvoiceDataGrid = ({
   const [f5InputValue, setF5InputValue] = useState("");
   const [f5Loading, setF5Loading] = useState(false);
 
-  // New states for approve/reject modal
   const [isApproveRejectModalOpen, setIsApproveRejectModalOpen] =
     useState(false);
   const [approvalStatus, setApprovalStatus] = useState(""); // "approve" or "reject"
@@ -272,7 +272,21 @@ const InvoiceDataGrid = ({
   };
 
   // Handle approve/reject button click
-  const handleApproveRejectClick = (status) => {
+  const handleApproveRejectClick = async (status) => {
+    const docNo = selectedRowData["SO NO"] || selectedRowData["PO NO"];
+
+    // Only check for Sales Orders
+    if (reviewMode === "SALESORDER" && docNo) {
+      const editable = await isSalesOrderEditable(docNo);
+      if (!editable) {
+        alert(
+          `Sales Order ${docNo} cannot be approved/rejected because a delivery order has already been created.`
+        );
+        return; // Exit early, don't open modal
+      }
+    }
+
+    // Proceed to open modal if editable
     setApprovalStatus(status);
     setRejectionReason("");
     setIsApproveRejectModalOpen(true);
@@ -332,7 +346,7 @@ const InvoiceDataGrid = ({
     <div
       ref={containerRef}
       className="relative border border-gray-200 rounded-lg overflow-hidden"
-      style={{ height: 600, width: "100%" }}
+      // style={{ height: 700, width: "100%" }}
     >
       {/* Draggable Floating Action Bar */}
       {showActionBar && selectedRowData && (
@@ -374,6 +388,7 @@ const InvoiceDataGrid = ({
                     selectedRowData["SRVNO"] ||
                     selectedRowData["DEMNO"] ||
                     selectedRowData["Wo_No"] ||
+                    selectedRowData["WO NO"] ||
                     selectedRowData["PROD_NO"] ||
                     "N/A"}
                 </div>

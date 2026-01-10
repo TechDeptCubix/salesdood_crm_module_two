@@ -71,7 +71,8 @@ const DocumentHeader = ({
     SALES_RETURN: "from-red-500 via-orange-600 to-orange-600",
     PURCHASE_ORDER: "from-lime-500 via-emerald-600 to-green-700",
     SAMPLE_ISSUE: "from-sky-500 via-blue-600 to-indigo-700",
-    SAMPLAE_RETURN: " from-pink-500 via-rose-600 to-red-600",
+    SAMPLE_RETURN: "from-pink-500 via-rose-600 to-red-600",
+    WORKORDER: "from-cyan-500 via-sky-600 to-blue-700",
   };
 
   const gradientClass =
@@ -112,7 +113,11 @@ const DocumentHeader = ({
           : documentType === "PURCHASE_ORDER"
           ? "PORD"
           : documentType === "SAMPLE_ISSUE"
-          ? "PORD"
+          ? "SAMPLEISSUE"
+          : documentType === "SAMPLE_RETURN"
+          ? "SAMPLERETURN"
+          : documentType === "WORKORDER"
+          ? "WORD"
           : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
@@ -126,7 +131,11 @@ const DocumentHeader = ({
           : documentType === "PURCHASE_ORDER"
           ? "PO NO"
           : documentType === "SAMPLE_ISSUE"
-          ? "PO NO"
+          ? "DEMNO"
+          : documentType === "SAMPLE_RETURN"
+          ? "DEMNO"
+          : documentType === "WORKORDER"
+          ? "WO NO"
           : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
@@ -176,6 +185,12 @@ const DocumentHeader = ({
           ? "purchase_invoice"
           : documentType === "PURCHASE_ORDER"
           ? "purchase_order"
+          : documentType === "SAMPLE_ISSUE"
+          ? "sample_issue"
+          : documentType === "SAMPLE_RETURN"
+          ? "sample_return"
+          : documentType === "WORKORDER"
+          ? "work_order"
           : "delivery_order";
 
       generatePDF(
@@ -204,6 +219,12 @@ const DocumentHeader = ({
           ? "inv_no"
           : documentType === "PURCHASE_ORDER"
           ? "po_no"
+          : documentType === "SAMPLE_ISSUE"
+          ? "DEMNO"
+          : documentType === "SAMPLE_RETURN"
+          ? "DEMNO"
+          : documentType === "WORKORDER"
+          ? "WO NO"
           : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
@@ -216,6 +237,12 @@ const DocumentHeader = ({
           ? "PINVPRINT"
           : documentType === "PURCHASE_ORDER"
           ? "POPRINT"
+          : documentType === "SAMPLE_ISSUE"
+          ? "SAMPLEISSUEPRINT"
+          : documentType === "SAMPLE_RETURN"
+          ? "SAMPLE_RETURNPRINT"
+          : documentType === "WORKORDER"
+          ? "WOPRINT"
           : "DELIVERYPRINT";
       const logPayload = [
         {
@@ -245,9 +272,7 @@ const DocumentHeader = ({
   };
 
   return (
-    <div
-      className={`sticky lg:top-10 top-14 z-10 bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}
-    >
+    <div className={` bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}>
       <div className="px-4 py-4">
         <div
           className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${
@@ -399,10 +424,18 @@ const DocumentHeader = ({
                       Purchase Invoice FC
                     </option>
                   </>
+                ) : documentType === "SAMPLE_ISSUE" ? (
+                  <option value="sample_issue_template1">
+                    Sample Issue Note
+                  </option>
+                ) : documentType === "SAMPLE_RETURN" ? (
+                  <option value="sample_return_template1">
+                    Sample Return Note
+                  </option>
+                ) : documentType === "WORKORDER" ? (
+                  <option value="work_order_template1">Work Order</option>
                 ) : documentType === "PURCHASE_ORDER" ? (
-                  <>
-                    <option value="po_template1">Purchase Order</option>
-                  </>
+                  <option value="po_template1">Purchase Order</option>
                 ) : (
                   <>
                     <option value={`${prefix.toLowerCase()}_template1`}>

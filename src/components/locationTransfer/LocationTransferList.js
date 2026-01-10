@@ -1,5 +1,8 @@
-import { useState, useEffect } from 'react';
-import { RefreshCw, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { RefreshCw, ArrowRight } from "lucide-react";
+import { COMPANY_CODE } from "../../utils/constants";
+
+
 
 export default function LocationTransferList() {
   const [data, setData] = useState([]);
@@ -13,16 +16,22 @@ export default function LocationTransferList() {
   const fetchLocations = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
+      let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+      const BASE_URL =
+        API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        'https://cubixweberp.com:213/api/CRMDocTransfer/DOODDEMO/LIST/LOC/-/-/-/-/-'
+        `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/LOC/-/-/-/-/-`
       );
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const result = await response.json();
       setData(Array.isArray(result) ? result : [result]);
     } catch (err) {
@@ -34,10 +43,10 @@ export default function LocationTransferList() {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
@@ -51,7 +60,7 @@ export default function LocationTransferList() {
                 Location Transfers
               </h1>
               <p className="text-gray-600 mt-1 text-sm">
-                Total: {data.length} transfer{data.length !== 1 ? 's' : ''}
+                Total: {data.length} transfer{data.length !== 1 ? "s" : ""}
               </p>
             </div>
             <button
@@ -59,7 +68,9 @@ export default function LocationTransferList() {
               disabled={loading}
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              />
               Refresh
             </button>
           </div>
@@ -115,7 +126,7 @@ export default function LocationTransferList() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {data.map((transfer, index) => (
-                    <tr 
+                    <tr
                       key={transfer.TRFRNO || index}
                       className="hover:bg-gray-50 transition-colors"
                     >

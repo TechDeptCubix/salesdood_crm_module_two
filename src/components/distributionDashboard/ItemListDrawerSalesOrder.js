@@ -1,5 +1,3 @@
-// src/components/workOrder/ItemListDrawerSalesOrder.js
-
 import {
   Checkbox,
   Drawer,
@@ -69,10 +67,13 @@ const ItemListDrawerSalesOrder = ({
 
   const handleQuantityChange = (itemKey, newQty) => {
     const itemIndex = parseInt(itemKey.split("_")[1]);
-    const maxQty = Number(
+    const pendingQty = Number(
       soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0
     );
-    if (newQty > maxQty) return;
+
+    // Only allow > 0 and <= pendingQty
+    if (newQty <= 0 || newQty > pendingQty) return;
+
     setItemQuantities((prev) => ({
       ...prev,
       [itemKey]: newQty,
@@ -344,27 +345,20 @@ const ItemListDrawerSalesOrder = ({
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
-                            min="0"
-                            max={originalQty}
+                            min="0" // still required for HTML number input
+                            step="0.01" // allows decimal values like 0.5
+                            max={originalQty} // enforced in handleQuantityChange
                             value={currentQty}
                             onChange={(e) => {
-                              const value = parseFloat(e.target.value) || 0;
-                              if (value > originalQty) return;
+                              const value = parseFloat(e.target.value);
+                              if (isNaN(value)) return; // ignore invalid input
                               handleQuantityChange(itemKey, value);
                             }}
+                            onFocus={(e) => e.target.select()}
                             disabled={!isChecked}
                             className="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
                             placeholder="0"
                           />
-                          <button
-                            onClick={() =>
-                              handleQuantityChange(itemKey, originalQty)
-                            }
-                            disabled={!isChecked}
-                            className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                          >
-                            Max
-                          </button>
                         </div>
                       </div>
                     </div>

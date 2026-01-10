@@ -4,6 +4,9 @@ import ic_invoice from "../img/invoice.svg";
 import ic_marketing from "../img/marketing.svg";
 import ic_project from "../img/project.svg";
 import ic_receipt from "../img/receipt.svg";
+import masterImg from "../img/master2.svg";
+import financeIcon from "../img/finance.svg";
+import taskIcon from "../img/taskIcon.svg";
 
 import ic_sales_order_submodule from "../img/ic_sales_order_submodule.svg";
 
@@ -92,6 +95,11 @@ const menu_list = [
   {
     menu_id: "Work_Order_Approval",
     url_path: "/workOrderListViewFull",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Work_Order_List",
+    url_path: "/work_order_list",
     image: view_sales_order_list,
   },
 
@@ -398,11 +406,15 @@ const module_list = [
   },
   {
     module_id: "PROJECTS",
-    image: ic_project,
+    image: taskIcon,
   },
   {
     module_id: "FINANCE",
-    image: ic_receipt,
+    image: financeIcon,
+  },
+  {
+    module_id: "MASTER",
+    image: masterImg,
   },
 ];
 
@@ -424,7 +436,7 @@ const sub_module_list = [
     image: ic_quotations_proposals_submodule,
   },
   {
-    sub_module_id: "Jobs",
+    sub_module_id: "task_managemen",
     image: ic_Jobs_submodule,
   },
   {
