@@ -11,8 +11,10 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import DetailsTab from "../../CustomerCreation/Tabs/DetailsTab";
+
 import FinancialTab from "../../CustomerCreation/Tabs/FinancialTab";
 import DocumentTab from "../../CustomerCreation/Tabs/DocumentTab";
+import DetailsTabSaudi from "../../CustomerCreation/Tabs/DetailsTabSaudi";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 
@@ -69,6 +71,8 @@ const SupplierCreation = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMsg, setSnackbarMsg] = useState("");
   const [snackbarType, setSnackbarType] = useState("success");
+  const [saudiPhase, setSaudiPhase] = useState(false);
+  const [isSaveDisabled, setIsSaveDisabled] = useState(false);
 
   // useEffect(() => {
   //   if (sendAccountNoEdit) {
@@ -84,6 +88,11 @@ const SupplierCreation = () => {
     address2: "", //
     whatsappLocation: "", //
     area: "", //
+    buildingName: "",
+    buildingNumber: "",
+    plotId: "",
+    subcity: "",
+    postalZone: "",
     buildingType: "Office", //
     country: "UAE", //
     city: "", //
@@ -107,6 +116,7 @@ const SupplierCreation = () => {
     pdc: "", //
     vatType: "VATApplied", //
     trn: "", //
+    crn: "", //
     marginPercent: "", //
     priceSlab: "",
     availableLimit: "",
@@ -138,6 +148,54 @@ const SupplierCreation = () => {
 
   useEffect(() => {
     fetchAccountListCustomer();
+    fetchDeptCodeList();
+    const currentUserFromLocal = JSON.parse(
+      localStorage.getItem("currentUser") || []
+    );
+    const vatmodeFromLocal = currentUserFromLocal[0].VATMODE;
+    console.log("vatmodeFromLocal:", vatmodeFromLocal);
+
+    // if (vatmodeFromLocal === "UAE") {
+    if (
+      vatmodeFromLocal === "SAUDIPHASE1" ||
+      vatmodeFromLocal === "SAUDIPHASE2"
+    ) {
+      setSaudiPhase(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    console.log("saudiPhase status:", saudiPhase);
+  }, [saudiPhase]);
+
+  useEffect(() => {
+    if (saudiPhase) {
+      const isCrnInvalid = (financialData?.crn?.length || 0) < 10;
+      const isAreaMissing = !detailsData?.area;
+      const isCityMissing = !detailsData?.city;
+      const isStreetMissing = !detailsData?.streetAddress;
+      const isBuildingName = !detailsData?.buildingName;
+      const isBuildingNumber = !detailsData?.buildingNumber;
+      const isPlotId = !detailsData?.plotId;
+      const isSubcity = !detailsData?.subcity;
+      const isPostalZone = !detailsData?.postalZone;
+
+      setIsSaveDisabled(
+        isCrnInvalid ||
+          isAreaMissing ||
+          isCityMissing ||
+          isStreetMissing ||
+          isBuildingName ||
+          isBuildingNumber ||
+          isPlotId ||
+          isSubcity ||
+          isPostalZone
+      );
+    }
+  }, [financialData, detailsData]);
+
+  useEffect(() => {
+    fetchAccountListCustomer();
   }, [customerType]);
 
   useEffect(() => {
@@ -160,10 +218,10 @@ const SupplierCreation = () => {
     }
   }, [location.state]);
 
-  useEffect(() => {
-    fetchAccountListCustomer();
-    fetchDeptCodeList();
-  }, []);
+  // useEffect(() => {
+  //   fetchAccountListCustomer();
+  //   fetchDeptCodeList();
+  // }, []);
 
   const docTabRef = useRef();
 
@@ -324,10 +382,10 @@ const SupplierCreation = () => {
         adr1: detailsData.address2 || "",
         adr2: detailsData.streetAddress || "",
         adr3: detailsData.city || "",
-        adr4: "",
-        adr5: "",
+        adr4: detailsData.buildingNumber || "", // building number
+        adr5: detailsData.buildingName || "", // building name
         tel: detailsData.alternatePhone || "",
-        fax: "",
+        fax: detailsData.plotId || "", //plot Id
         mobile: detailsData.primaryTel || "",
         salesman: detailsData.salesman?.EMP_ID || "",
         areacode: detailsData.area || "",
@@ -345,10 +403,10 @@ const SupplierCreation = () => {
         avtive: "Y",
         colourcode: "",
         price_cat: financialData.priceSlab || "",
-        grade: "",
+        grade: detailsData.postalZone || "", //Postal Zone
         vattype: financialData.vatType || "",
-        vatregno: "",
-        shippingadr: "",
+        vatregno: financialData.crn || "", //CRN
+        shippingadr: detailsData.subcity || "", //Sub city‰
         create_user: "",
         discount: Number(financialData.discPercent) || 0,
         margin: Number(financialData.marginPercent) || 0,
@@ -711,21 +769,26 @@ const SupplierCreation = () => {
       </div> */}
 
       <div className="mt-4">
-        {/* {tabIndex === 0 && ( */}
-        {/* <DetailsTab onDetailsChange={setDetailsData} /> */}
         <div className="space-y-6">
-          <DetailsTab
-            onDetailsChange={setDetailsData}
-            accountNoEdit={sendAccountNoEdit}
-            selectedAccountNo={sendAccountNo}
-          />
+          {saudiPhase ? (
+            <DetailsTabSaudi
+              onDetailsChange={setDetailsData}
+              accountNoEdit={sendAccountNoEdit}
+              selectedAccountNo={sendAccountNo}
+            />
+          ) : (
+            <DetailsTab
+              onDetailsChange={setDetailsData}
+              accountNoEdit={sendAccountNoEdit}
+              selectedAccountNo={sendAccountNo}
+            />
+          )}
           <FinancialTab
             onFinancialChange={setFinancialData}
             data={financialObject}
             accountNoEdit={sendAccountNoEdit}
           />
         </div>
-
         {/* // )}
         //        {tabIndex === 1 && (
         //   <DocumentTab accountNo={sendAccountNo} ref={docTabRef} />
@@ -776,8 +839,13 @@ const SupplierCreation = () => {
         <div className="flex justify-center items-center mt-8">
           <button
             onClick={onSupplierSaveAll}
-            // disabled={isDisabled}
-            className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition bg-gray-700 hover:bg-black`}
+            disabled={isSaveDisabled}
+            className={`px-3 py-2 text-sm border rounded w-[270px] transition
+    ${
+      isSaveDisabled
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-gray-700 text-white hover:bg-black"
+    }`}
           >
             Save All
           </button>

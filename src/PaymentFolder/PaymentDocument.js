@@ -76,7 +76,7 @@ const PaymentDocument = ({ pvPrintData, paymentData }) => {
         {/* Header / Logo */}
         <View style={styles.headerSpace} fixed>
           {headerImage?.includes("data:image/") && (
-            <Image src={headerImage} style={{ width: 120, height: 30 }} />
+            <Image src={headerImage} style={styles.header_image} />
           )}
         </View>
 

@@ -332,7 +332,7 @@ function AppContent() {
                   <Route path="statements" element={<Statements />} />
                   <Route path="reciept" element={<Reciept />} />
                   <Route path="recieptView" element={<RecieptView />} />
-                  <Route path="recieptDocument" element={<RecieptPreview />} />
+                  <Route path="recieptPreview" element={<RecieptPreview />} />
                   <Route path="payment" element={<Payment />} />
                   <Route path="templates" element={<Templates />} />
                   <Route path="newJobForm" element={<NewJobForm />} />

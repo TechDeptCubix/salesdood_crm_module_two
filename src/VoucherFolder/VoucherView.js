@@ -51,7 +51,6 @@ const VoucherView = () => {
     }
   };
 
-
   // };
 
   const handleSearch = (e) => {
@@ -180,18 +179,12 @@ const VoucherView = () => {
             <table className="min-w-full table-auto border-collapse ">
               <thead className="bg-gray-100 sticky top-0">
                 <tr>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 ">
-                    AMOUNT
-                  </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
-                    DESCRIPTION
-                  </th>
-                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
-                    JV TYPE
-                  </th>
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     {/* PV NO */}
                     JV NO
+                  </th>
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
+                    JV TYPE
                   </th>
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     JV DATE
@@ -199,6 +192,13 @@ const VoucherView = () => {
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     JV MODE
                   </th>
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700 ">
+                    AMOUNT
+                  </th>
+                  <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
+                    DESCRIPTION
+                  </th>
+
                   <th className="px-2 py-1.5 text-sm text-left font-medium text-gray-700  ">
                     USER
                   </th>
@@ -215,16 +215,10 @@ const VoucherView = () => {
                       className="hover:bg-blue-50 transition-colors"
                     >
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.AMOUNT.toFixed(2)}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.DESRIPTION}
+                        {rec.V_NO.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {rec.JVTYPE}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.V_NO.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {/* {dayjs(rec["RV DATE"]).format("DD/MM/YYYY")} */}
@@ -233,6 +227,13 @@ const VoucherView = () => {
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {rec.MODE === "R" ? "Recurring" : "Non recurring"}
                       </td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600">
+                        {rec.AMOUNT.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600">
+                        {rec.DESRIPTION}
+                      </td>
+
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {rec.USER}
                       </td>

@@ -1,7 +1,13 @@
 import dayjs from "dayjs";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
-const LeftTable = ({ tableLeftList, loading, onAmountChange, limitAmount ,onSelectedRowsChange,}) => {
+const LeftTable = ({
+  tableLeftList,
+  loading,
+  onAmountChange,
+  limitAmount,
+  onSelectedRowsChange,
+}) => {
   console.log("limitAmount in left table:", limitAmount);
 
   const [selectedToggle, setSelectedToggle] = useState([]);
@@ -116,38 +122,57 @@ const LeftTable = ({ tableLeftList, loading, onAmountChange, limitAmount ,onSele
   }, [selectedAmount]);
   // }, [selectedAmount , settledAmounts]);
 
+  useEffect(() => {
+    console.log("selectedToggle:", selectedToggle);
+  }, [selectedToggle]);
 
-  useEffect(()=>{
-console.log('selectedToggle:',selectedToggle)
-  },[selectedToggle])
+  // const selectedRows = tableLeftList
+  //   ?.map((row, index) => {
+  //     if (!selectedToggle[index]) return null;
 
-  const selectedRows = tableLeftList
-  ?.map((row, index) => {
-    if (!selectedToggle[index]) return null;
+  //     return {
+  //       ...row,
+  //       SETTLED_AMOUNT: settledAmounts[index] || 0,
+  //       INDEX: index,
+  //     };
+  //   })
+  //   .filter(Boolean);
 
-    return {
-      ...row,
-      SETTLED_AMOUNT: settledAmounts[index] || 0,
-      INDEX: index,
-    };
-  })
-  .filter(Boolean);
+  const selectedRows = useMemo(() => {
+  return tableLeftList
+    ?.map((row, index) => {
+      if (!selectedToggle[index]) return null;
+
+      return {
+        ...row,
+        SETTLED_AMOUNT: settledAmounts[index] || 0,
+        INDEX: index,
+      };
+    })
+    .filter(Boolean);
+}, [tableLeftList, selectedToggle, settledAmounts]);
+
+  // useEffect(() => {
+  //   onSelectedRowsChange?.(selectedRows);
+  // }, [selectedRows]);
+
 
   useEffect(() => {
   onSelectedRowsChange?.(selectedRows);
-}, [selectedRows]);
+}, [selectedRows, onSelectedRowsChange]);
 
   return (
-    <div className="w-full overflow-auto  ">
-      <h2 className="text-md text-gray-800 my-4">Settlements</h2>
+    <div className="  ">
+      <h2 className="text-md text-gray-800 mt-3 mb-1">Settlements</h2>
 
+    <div className="h-[30vh] w-full overflow-auto  ">
       <table className="relative text-xs border-collapse w-full">
         <thead>
           <tr className="">
             <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
               Settled
             </th>
-            <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+            <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 z-30">
               Select
             </th>
             <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
@@ -196,7 +221,6 @@ console.log('selectedToggle:',selectedToggle)
                 <td className="border bg-white px-2 py-1 text-right">
                   <input
                     type="number"
-                    
                     className="w-24 px-2 py-1 border-none rounded text-right text-xs bg-transparent"
                     value={settledAmounts[index] || row.SETTLED}
                     disabled={!selectedToggle[index]}
@@ -230,7 +254,13 @@ console.log('selectedToggle:',selectedToggle)
                     ></span>
                   </label>
                 </td>
-                <td className={`border  px-2 py-1 text-center ${row?.TYPE==='C'?'bg-red-500 text-white':'bg-green-500 text-white'}`}>
+                <td
+                  className={`border  px-2 py-1 text-center ${
+                    row?.TYPE === "C"
+                      ? "bg-red-500 text-white"
+                      : "bg-green-500 text-white"
+                  }`}
+                >
                   {row?.TYPE ?? "-"}
                 </td>
                 <td className="border bg-white px-2 py-1 text-right">
@@ -269,6 +299,7 @@ console.log('selectedToggle:',selectedToggle)
           )}
         </tbody>
       </table>
+    </div>
     </div>
   );
 };

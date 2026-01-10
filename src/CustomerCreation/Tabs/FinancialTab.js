@@ -30,6 +30,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
     // pdc: "",
     vatType: "VATApplied",
     trn: "",
+    crn: "",
     marginPercent: "",
     priceSlab: "",
     availableLimit: "",
@@ -42,6 +43,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
   const [oBPopup, setOBPopup] = useState(false);
   const [financialData, setFinancialData] = useState(null);
   const [isOBViewDisabled, setIsOBViewDisabled] = useState(true);
+  const [saudiPhase, setSaudiPhase] = useState(false);
 
   useEffect(() => {
     if (accountNoEdit?.length > 0) {
@@ -105,6 +107,22 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
     };
 
     fetchCurrencyList();
+
+    const currentUserFromLocal = JSON.parse(
+      localStorage.getItem("currentUser") || []
+    );
+    const vatmodeFromLocal = currentUserFromLocal[0].VATMODE;
+
+    // if (vatmodeFromLocal === "UAE") {
+    if (
+      vatmodeFromLocal === "SAUDIPHASE1" ||
+      vatmodeFromLocal === "SAUDIPHASE2"
+    ) {
+      setSaudiPhase(true);
+    }
+
+    console.log("MODE:", vatmodeFromLocal);
+    console.log("saudiPhase:", saudiPhase);
   }, []);
 
   useEffect(() => {
@@ -277,15 +295,53 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
 
           <div className="w-1/2">
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaHashtag className="mr-2 text-gray-600" /> TRN
+              <FaHashtag className="mr-2 text-gray-600" />{" "}
+              {saudiPhase ? <p>VAT Reg No</p> : "TRN"}
             </label>
             <input
-              placeholder="Enter TRN Here..."
+              placeholder={`Enter ${
+                saudiPhase ? "VAT Reg No " : "TRN "
+              }Here...`}
               value={form.trn}
               onChange={(e) => updateField("trn", e.target.value)}
-              className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+              className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  border-gray-200
+                `}
             />
           </div>
+
+          {saudiPhase ? (
+            <div className="w-1/2">
+              <label className="block text-sm font-medium mb-1 flex items-center">
+                <FaHashtag className="mr-2 text-gray-600" /> CRN
+                <span className="text-red-500 ml-1 ">*</span>
+              </label>
+              <input
+                placeholder={`Enter CRN Here...`}
+                value={form.crn}
+                onChange={(e) => updateField("crn", e.target.value)}
+                className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
+                ${
+                  form.crn?.length < 10
+                    ? "border-red-500 outline-red-500"
+                    : "border-gray-200"
+                }`}
+              />
+            </div>
+          ) : (
+            <div className="w-1/2">
+              <label className="block text-sm font-medium mb-1 flex items-center">
+                <FaHashtag className="mr-2 text-gray-600" /> CRN
+                
+              </label>
+              <input
+                placeholder={`Enter CRN Here...`}
+                value={form.crn}
+                onChange={(e) => updateField("crn", e.target.value)}
+                className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
+                border-gray-200`}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex gap-2">
@@ -394,7 +450,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
                 ))}
               </select> */}
               <input
-                value={currencyList?.[0]?.curno || form.currency }
+                value={currencyList?.[0]?.curno || form.currency}
                 readOnly
                 className="cursor-not-allowed placeholder-gray-400 w-1/4 px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               />

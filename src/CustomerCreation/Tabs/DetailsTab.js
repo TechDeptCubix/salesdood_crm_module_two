@@ -31,7 +31,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
     whatsappLocation: "",
     area: "",
     buildingType: "Office", // default radio
-    country: "UAE",
+    country: "",
     city: "",
     whatsapp: false,
     transactions: false,
@@ -107,7 +107,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   const fetchDetailsDataList = async (selectedAccountNo) => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTINFO/-/-/-/${selectedAccountNo}`;
-    
+
     try {
       const { data } = await axios.get(apiURL);
       // setDetailsData(data[0]);
@@ -235,7 +235,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
               className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
             />
           </div>
-           <div>
+          <div>
             <label className="block text-sm font-medium mb-1 flex items-center gap-1">
               <FaUserTie className="w-4 h-4 text-gray-600" />
               Salesman
@@ -264,7 +264,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
                   </option>
                 ))}
             </select>
-          </div> 
+          </div>
 
           {/* <div>
             <label className="block text-sm font-medium mb-1 flex items-center gap-1">
@@ -403,8 +403,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
 
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaLocationArrow className="mr-2 text-gray-600" /> GPS
-              Location
+              <FaLocationArrow className="mr-2 text-gray-600" /> GPS Location
             </label>
             <input
               value={form.whatsappLocation}
@@ -489,6 +488,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
               onChange={(e) => updateField("country", e.target.value)}
               className="w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
             >
+              <option value="">--Select Country--</option>
               <option value="UAE">UAE</option>
               <option value="Oman">Oman</option>
               <option value="Saudi">Saudi</option>

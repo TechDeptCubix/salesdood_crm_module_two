@@ -525,10 +525,18 @@ export default function StatementPanel({
   }, [value]);
 
   useEffect(() => {
+    if (isGroup) {
+      setAgeingStatementToAPI("AGE_GRP1");
+    } else {
+      setAgeingStatementToAPI("AGE_ACC1");
+    }
     setSelectedAccountToAPI("-");
     setSelectedAccount2ToAPI("-");
     onShowStatement();
+    console.log("ageingStatementToAPI:", ageingStatementToAPI);
   }, [isGroup]);
+
+  // https://cubixweberp.com:213/api/CRMAgeing/SUNRISEWEB/AGE_GRP1/1205/-/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-
 
   useEffect(() => {
     // if (!selectedAccountToAPI && !selectedAccount2ToAPI) return;
@@ -659,8 +667,8 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -677,7 +685,7 @@ export default function StatementPanel({
   const navigate = useNavigate();
 
   const onPrintAccountStatement = async () => {
-        let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
@@ -686,8 +694,8 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -709,7 +717,8 @@ export default function StatementPanel({
   };
 
   const [showStatementModal, setShowStatementModal] = useState(false);
-  const [showStatementAgeingModal, setShowStatementAgeingModal] = useState(false);
+  const [showStatementAgeingModal, setShowStatementAgeingModal] =
+    useState(false);
   const [statementData, setStatementData] = useState(null);
   const [statementAgeingData, setStatementAgeingData] = useState(null);
 
@@ -729,8 +738,7 @@ export default function StatementPanel({
   };
 
   const onShowStatement = async () => {
-
-            let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
@@ -754,7 +762,7 @@ export default function StatementPanel({
   const onShowOutstandingStatement = async () => {
     console.log("Oststanding show clicked");
 
-            let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
@@ -797,17 +805,17 @@ export default function StatementPanel({
   };
 
   const onPrintOutstandingStatement = async () => {
-        let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
     console.log("onPrintOutstandingStatement is clicked");
-        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -826,21 +834,21 @@ export default function StatementPanel({
       alert("Error while printing outstanding statement");
     }
   };
-  
+
   const onPrintAgeingStatement = async () => {
     console.log("onPrintAgeingStatement is clicked");
-     let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
     console.log("onPrintOutstandingStatement is clicked");
-        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-       const dynamicPart = intervals.join("/");
+    const dynamicPart = intervals.join("/");
 
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -858,13 +866,12 @@ export default function StatementPanel({
       console.error("Error while getting outstanding statement:", err);
       alert("Error while printing outstanding statement");
     }
-
   };
 
   const onShowAgeingStatement = async () => {
     console.log("Ageing show clicked");
 
-         let company_code_from_local_storage = localStorage.getItem("companyCode")
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
@@ -873,8 +880,14 @@ export default function StatementPanel({
       : "-";
 
     const dynamicPart = intervals.join("/");
-
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    let apiUrl = "";
+    if (isGroup) {
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${salesperson}/${selectedAccountToAPI}/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+      // apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/AGE_GRP1/CBM002/1205/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-`;
+    } else {
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    }
 
     console.log("Generated ageing API URL:", apiUrl);
 
@@ -989,79 +1002,82 @@ export default function StatementPanel({
             </div>
           )}
         </div>
+        {isGroup ? (
+          <div className="bg-transparent border-b mx-2">
+            {/* Header with Toggle Button */}
+            <div
+              className="flex justify-between items-center px-4 py-2 cursor-pointer"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              <h2 className="text-sm font-normal">Detail Filters</h2>
+              {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            </div>
 
-        <div className="bg-transparent border-b mx-2">
-          {/* Header with Toggle Button */}
-          <div
-            className="flex justify-between items-center px-4 py-2 cursor-pointer"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            <h2 className="text-sm font-normal">Detail Filters</h2>
-            {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-          </div>
-
-          {/* Collapsible Content */}
-          <div
-            className={`overflow-hidden transition-all duration-300 ease-in-out ${
-              isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
-            }`}
-          >
-            <div className="flex flex-wrap items-center gap-4 px-4 py-3">
-              {/* Search Bar */}
-              <div className="w-full  flex items-center justify-between">
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm 
-                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-                {/* </div> */}
-
-                {/* Job Code Checkbox */}
-                {/* <div className="flex items-center gap-2 text-sm font-medium ml-4 mr-2"> */}
-                <div className="flex justify-between items-center">
+            {/* Collapsible Content */}
+            <div
+              className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-4 px-4 py-3">
+                {/* Search Bar */}
+                <div className="w-full  flex items-center justify-between">
                   <input
-                    type="checkbox"
-                    checked={jobCodeChecked}
-                    onChange={(e) => setJobCodeChecked(e.target.checked)}
-                    className="w-4 h-4 mx-2 accent-blue-500 rounded"
+                    type="text"
+                    placeholder="Search..."
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm 
+                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
-                  <p className="text-[0.5rem]">Job Code</p>
+                  {/* </div> */}
+
+                  {/* Job Code Checkbox */}
+                  {/* <div className="flex items-center gap-2 text-sm font-medium ml-4 mr-2"> */}
+                  <div className="flex justify-between items-center">
+                    <input
+                      type="checkbox"
+                      checked={jobCodeChecked}
+                      onChange={(e) => setJobCodeChecked(e.target.checked)}
+                      className="w-4 h-4 mx-2 accent-blue-500 rounded"
+                    />
+                    <p className="text-[0.5rem]">Job Code</p>
+                  </div>
                 </div>
+
+                {/* Department Select */}
+                <select
+                  value={deptCode}
+                  onChange={(e) => setDeptCode(e.target.value)}
+                  className="border border-gray-300 rounded-lg  px-3 py-2 text-sm w-full
+               focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Select Dept</option>
+                  {departmentList.map((dept, index) => (
+                    <option key={index} value={dept.deptno}>
+                      {dept.deptnodesc}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Salesperson Select */}
+                <select
+                  value={salesperson}
+                  onChange={(e) => setSalesperson(e.target.value)}
+                  className="border border-gray-300 rounded-lg pl-3 py-2 w-full text-sm 
+               focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Select Salesperson</option>
+                  {salesPersonList.map((sperson, index) => (
+                    <option key={index} value={sperson.EMP_ID}>
+                      {sperson.NAME}
+                    </option>
+                  ))}
+                </select>
               </div>
-
-              {/* Department Select */}
-              <select
-                value={deptCode}
-                onChange={(e) => setDeptCode(e.target.value)}
-                className="border border-gray-300 rounded-lg  px-3 py-2 text-sm w-full
-               focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              >
-                <option value="">Select Dept</option>
-                {departmentList.map((dept, index) => (
-                  <option key={index} value={dept.deptno}>
-                    {dept.deptnodesc}
-                  </option>
-                ))}
-              </select>
-
-              {/* Salesperson Select */}
-              <select
-                value={salesperson}
-                onChange={(e) => setSalesperson(e.target.value)}
-                className="border border-gray-300 rounded-lg pl-3 py-2 w-full text-sm 
-               focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              >
-                <option value="">Select Salesperson</option>
-                {salesPersonList.map((sperson, index) => (
-                  <option key={index} value={sperson.EMP_ID}>
-                    {sperson.NAME}
-                  </option>
-                ))}
-              </select>
             </div>
           </div>
-        </div>
+        ) : (
+          ""
+        )}
         <div className="flex items-center justify-between">
           <div className="" style={wrapperStyle}>
             <label className="font-thin text-xs">From Date</label>

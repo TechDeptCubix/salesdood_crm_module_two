@@ -14,42 +14,41 @@ const RecieptView = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const receiptsPerPage = 10;
-  const [selectedRV , setSelectedRV] = useState(null);
+  const [selectedRV, setSelectedRV] = useState(null);
 
   useEffect(() => {
     fetchReceipts();
   }, []);
 
   useEffect(() => {
-  fetchReceipts(currentPage);
-}, [currentPage]);
+    fetchReceipts(currentPage);
+  }, [currentPage]);
 
-const fetchReceipts = async (page = 1) => {
-  setIsLoading(true);
-  setError(null);
-  try {
-    const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    const currentDepartment =
-      localStorage.getItem("currentSelectedDepartment") || "MAIN";
-    const companyCode =
-      localStorage.getItem("companyCode") || "-";
+  const fetchReceipts = async (page = 1) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const currentDepartment =
+        localStorage.getItem("currentSelectedDepartment") || "MAIN";
+      const companyCode = localStorage.getItem("companyCode") || "-";
 
-    // const limit = receiptsPerPage;
-    const limit = 50; // same as your page size
-   
-    const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+      // const limit = receiptsPerPage;
+      const limit = 50; // same as your page size
 
-    const response = await axios.get(apiUrl);
-    setReceipts(response.data);
-    setFilteredReceipts(response.data);
-    console.log(`Fetched receipts for page ${page}:`, response.data);
-  } catch (err) {
-    console.error("Error while fetching receipts:", err);
-    setError("Failed to fetch receipts. Please try again.");
-  } finally {
-    setIsLoading(false);
-  }
-};
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+
+      const response = await axios.get(apiUrl);
+      setReceipts(response.data);
+      setFilteredReceipts(response.data);
+      console.log(`Fetched receipts for page ${page}:`, response.data);
+    } catch (err) {
+      console.error("Error while fetching receipts:", err);
+      setError("Failed to fetch receipts. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSearch = (e) => {
     const term = e.target.value.toLowerCase();
@@ -63,27 +62,26 @@ const fetchReceipts = async (page = 1) => {
     setFilteredReceipts(filtered);
   };
 
-
   const totalPages = Math.ceil(filteredReceipts.length / receiptsPerPage);
 
-const paginate = (pageNumber) => {
-  if (pageNumber >= 1) {
-    setCurrentPage(pageNumber);
-  }
-};
+  const paginate = (pageNumber) => {
+    if (pageNumber >= 1) {
+      setCurrentPage(pageNumber);
+    }
+  };
 
   const navigate = useNavigate();
   const onBack = () => {
     navigate("/reciept");
   };
-  const onEdit = () => {
-    navigate("/reciept");
+  const onEdit = (data) => {
+    console.log("Edit RV :", data);
+    navigate(`/reciept`, { state: { rvEditData: data } });
   };
   const onPrint = (data) => {
-    console.log('Print RV :',data)
-    setSelectedRV(data)
-    // navigate(`/recieptDocument`);
-    navigate(`/recieptDocument`,{state:{rvPrintData:data}});
+    console.log("Print RV :", data);
+    setSelectedRV(data);
+    navigate(`/recieptPreview`, { state: { rvPrintData: data } });
   };
 
   return (
@@ -159,8 +157,8 @@ const paginate = (pageNumber) => {
                 </tr>
               </thead>
               <tbody>
-              {filteredReceipts.length > 0 ? (
-  filteredReceipts.map((rec, index) => (
+                {filteredReceipts.length > 0 ? (
+                  filteredReceipts.map((rec, index) => (
                     <tr
                       key={index}
                       className="hover:bg-blue-50 transition-colors"
@@ -170,7 +168,6 @@ const paginate = (pageNumber) => {
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {dayjs(rec.RV_DATE).format("DD/MM/YYYY")}
-
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {rec.CUSTOMER}
@@ -193,14 +190,14 @@ const paginate = (pageNumber) => {
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         <div className="flex justify-center items-center gap-2">
                           <button
-                            onClick={onEdit}
+                            onClick={() => onEdit(rec)}
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >
                             <FaEdit className="text-white" size={12} />
                             Edit
                           </button>
                           <button
-                            onClick={(e)=>onPrint(rec)}
+                            onClick={() => onPrint(rec)}
                             className="px-2 py-1 rounded text-white bg-yellow-600 flex items-center gap-1 text-sm"
                           >
                             <FaPrint className="text-white" size={12} />
@@ -222,9 +219,10 @@ const paginate = (pageNumber) => {
           </div>
 
           <div className="flex justify-between items-center mt-4">
-<div className="text-sm text-gray-600">
-  Showing page {currentPage} ({filteredReceipts.length} receipts loaded)
-</div>
+            <div className="text-sm text-gray-600">
+              Showing page {currentPage} ({filteredReceipts.length} receipts
+              loaded)
+            </div>
             <div className="flex gap-2">
               <button
                 onClick={() => paginate(currentPage - 1)}
@@ -255,7 +253,6 @@ const paginate = (pageNumber) => {
           </div>
         </>
       )}
-
     </div>
   );
 };

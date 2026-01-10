@@ -31,14 +31,14 @@ const PaymentPreview = () => {
 
       if (!apiPaths[0]) return;
 
-      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/PYMT_PRINT/${pvPrintData.PV_NO.trim()}/MAIN/PV-C/-/-/-/-`;
+      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${companyCode}/PYMT_PRINT/${pvPrintData.PV_NO.trim()}/MAIN/PV-C/-/-/-/-`;
 
       const response = await axios.get(apiUrl);
-      console.log("✅ Payment Report Data:", response.data);
+      console.log("Payment Report Data:", response.data);
 
       setPaymentData(response.data);
     } catch (err) {
-      console.error("❌ Error fetching payment report:", err);
+      console.error("Error fetching payment report:", err);
     } finally {
       setLoading(false);
     }
@@ -61,30 +61,45 @@ const PaymentPreview = () => {
       </div>
 
       <div className="flex flex-col items-center h-screen">
-        {loading ? (
-          <div className="text-center text-gray-500 mt-10">Loading Payment Data...</div>
-        ) : (
-          <>
-            <div className="w-full h-screen border border-gray-300 mb-4">
-              <PDFViewer width="100%" height="100%">
-                <PaymentDocument pvPrintData={pvPrintData} paymentData={paymentData} />
-              </PDFViewer>
-            </div>
-
-            <div className="mt-4 mb-6">
-              <PDFDownloadLink
-                document={
-                  <PaymentDocument pvPrintData={pvPrintData} paymentData={paymentData} />
-                }
-                fileName={`PaymentVoucher_${pvPrintData?.PV_NO || "print"}.pdf`}
-                className="bg-blue-500 text-white px-4 py-2 rounded"
-              >
-                {({ loading }) => (loading ? "Preparing PDF..." : "Download Payment Voucher")}
-              </PDFDownloadLink>
-            </div>
-          </>
-        )}
+  {loading ? (
+    <div className="text-center text-gray-500 mt-10">
+      Loading Payment Data...
+    </div>
+  ) : !pvPrintData || pvPrintData.length === 0 ? (
+    <div className="text-center text-gray-500 mt-10">
+      No Payment Voucher data available
+    </div>
+  ) : (
+    <>
+      <div className="w-full h-screen border border-gray-300 mb-4">
+        <PDFViewer width="100%" height="100%">
+          <PaymentDocument
+            pvPrintData={pvPrintData}
+            paymentData={paymentData}
+          />
+        </PDFViewer>
       </div>
+
+      <div className="mt-4 mb-6">
+        <PDFDownloadLink
+          document={
+            <PaymentDocument
+              pvPrintData={pvPrintData}
+              paymentData={paymentData}
+            />
+          }
+          fileName={`PaymentVoucher_${pvPrintData?.PV_NO || "print"}.pdf`}
+          className="bg-blue-500 text-white px-4 py-2 rounded"
+        >
+          {({ loading }) =>
+            loading ? "Preparing PDF..." : "Download Payment Voucher"
+          }
+        </PDFDownloadLink>
+      </div>
+    </>
+  )}
+</div>
+
     </div>
   );
 };
