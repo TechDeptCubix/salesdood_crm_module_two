@@ -124,7 +124,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     currency: "AED",
     bookedAmount: "", // [lead_bookedamount]
     territory: "dubai", // [lead_territory]
-    country: "unitedArabEmirates", // [lead_country]
+    country: "United Arab Emirates", // [lead_country]
     streetAddress: "", // [lead_streetaddress]
     city: "", // [lead_city]
     apartment: "", // [lead_appartment]
@@ -611,19 +611,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         ...formData,
         [name]: name === "territory" ? value.toLowerCase() : value,
         // account: name == "organization" ? "00000000" : formData.account,
-        [name]:
-          name === "salesperson"
-            ?  value
-            : value,
+        [name]: name === "salesperson" ? value : value,
       });
 
       // Update the territory label based on the selected country
       if (name === "country") {
         switch (value) {
-          case "unitedArabEmirates":
+          case "United Arab Emirates":
             setTerritoryLabel("Emirate");
             break;
-          case "saudiArabia":
+          case "Saudi Arabia":
             setTerritoryLabel("Territory");
             break;
           case "china":
@@ -875,11 +872,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_id: dataForAPI.id + "",
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
+          // lead_coordinator:
+          //   accessgroupFromLocal == "COORDINATOR" ||
+          //   accessgroupFromLocal == "ADMIN"
+          //     ? currentUserEMPID?.trim()
+          //     : "-", // if selected coordinator is general pass -
           lead_coordinator:
-            accessgroupFromLocal == "COORDINATOR" ||
-            accessgroupFromLocal == "ADMIN"
-              ? currentUserEMPID?.trim()
-              : "-",
+            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
           lead_salesperson: dataForAPI.salesperson?.trim(), //
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -936,7 +935,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_id: dataForAPI.id + "",
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
-          lead_coordinator: currentUserEMPID?.trim(),
+          lead_coordinator: dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator,
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -985,6 +984,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegisterNew`;
 
     console.log("json to send to LEAD REGISTER", jsonToSend);
+
+    
 
     axios
       .post(apiUrl, jsonToSend, {
@@ -1741,7 +1742,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             </TextField>
           </div>
 
-          <div className="mb-0">
+          {/* <div className="mb-0">
             <p>Coordinator</p>
             <h4>
               {accessgroupFromLocal == "COORDINATOR" ||
@@ -1749,13 +1750,42 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 ? userName
                 : "GENERAL"}
             </h4>
+          </div> */}
+
+          <div className="mb-0">
+            <TextField
+              select
+              label="Coordinator"
+              name="coordinator"
+              value={formData.coordinator}
+              onChange={handleChange}
+              onKeyDown={(e) => handleKeyDown(e, "coordinator")}
+              fullWidth
+              variant="standard"
+              id="coordinator"
+              sx={{
+                "& .MuiInputLabel-root": {
+                  fontFamily: "Figtree, sans-serif",
+                },
+                "& .MuiInputBase-input:focus": {
+                  boxShadow: "none !important",
+                },
+              }}
+            >
+              <MenuItem value="" disabled>
+                Select Coordinator
+              </MenuItem>
+
+              {coordinatorList?.map((item) => {
+                return (
+                  <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
+                );
+              })}
+            </TextField>
           </div>
 
           <div className="mb-0">
-
-           
             <TextField
-            
               select
               label="Sales Person"
               name="salesperson"
@@ -1942,10 +1972,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             >
-              <MenuItem value="unitedArabEmirates">
+              <MenuItem value="United Arab Emirates">
                 United Arab Emirates
               </MenuItem>
-              <MenuItem value="saudiArabia">Saudi Arabia</MenuItem>
+              <MenuItem value="Saudi Arabia">Saudi Arabia</MenuItem>
               <MenuItem value="china">China</MenuItem>
               <MenuItem value="unitedStates">United States</MenuItem>
               <MenuItem value="unitedKingdom">United Kingdom</MenuItem>
@@ -1986,7 +2016,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="otherTerritory">Others</MenuItem>
             </TextField> */}
 
-            {["unitedarabemirates"].includes(
+            {["United Arab Emirates"].includes(
               formData.country?.toLowerCase()?.trim()
             ) ? (
               <TextField

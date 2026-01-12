@@ -18,6 +18,13 @@ import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Users = () => {
 
+    let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
+    const BASE_URL =
+        API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
     const [clickedUserFromList, setClickedUserFromList] = useState(null)
     const [selectedEmployeeObjectFromAutoComplete, setSelectedEmployeeObjectFromAutoComplete] = useState(null)
 
@@ -75,6 +82,10 @@ const Users = () => {
                 setInputValue("")
                 setLoading(false)
 
+                window.location.reload()
+
+            }else{
+                setLoading(false)
             }
         }
     }, [postData])
@@ -91,17 +102,12 @@ const Users = () => {
             }
             console.log("handleSave", typedUsername, typedPassword, typedSalesmanCode, typedEmployeeCode)
 
-            if (typedUserRole?.trim()?.toUpperCase() == "SALESPERSON") {
-                if (!typedUsername.trim() || !typedPassword.trim() || !typedSalesmanCode.trim() || !typedEmployeeCode?.trim()) {
-                    setStatusMessage('Please enter all fields.');
-                    return;
-                }
-            } else {
-                if (!typedUsername.trim() || !typedPassword.trim() || !typedEmployeeCode?.trim()) {
-                    setStatusMessage('Please enter all fields.');
-                    return;
-                }
+            // removed harcoded checking of role SALESPERSON if they didnt choose salesperson pass blank
+            if (!typedUsername.trim() || !typedPassword.trim() || !typedEmployeeCode?.trim()) {
+                setStatusMessage('Please enter all fields.');
+                return;
             }
+
 
             setLoading(true);
             setStatusMessage('');
@@ -113,7 +119,7 @@ const Users = () => {
                         mode: "EDIT",
                         loginame: typedUsername,
                         loginpwd: typedPassword,
-                        sales_man: typedUserRole == "SALESPERSON" ? typedSalesmanCode : "",
+                        sales_man: typedSalesmanCode ? typedSalesmanCode?.trim() : "", // pass id of salsperson selected from list ,no need to check role no connection if no salesperson selected from list just pass blank same case when editing if no salesperson selected pass blank
                         accessgrp: typedUserRole,
                         empcode: typedEmployeeCode
                     }
@@ -121,7 +127,10 @@ const Users = () => {
 
             let serializedData = JSON.stringify(arrayToPass)
 
-            postUsers(`https://cubixweberp.com:213/api/CRMUserReg`, serializedData,
+            
+
+
+            postUsers(`${BASE_URL}/api/CRMUserReg`, serializedData,
                 {
                     headers: {
                         "Content-Type": "application/json",
@@ -138,19 +147,14 @@ const Users = () => {
             }
             console.log("handleSave", typedUsername, typedPassword, typedSalesmanCode, typedEmployeeCode)
 
-            if (selectedRoleForUserCreation?.trim()?.toUpperCase() == "SALESPERSON") {
-                if (!typedUsername.trim() || !typedPassword.trim() || !typedSalesmanCode.trim() || !typedEmployeeCode?.trim()) {
-                    setStatusMessage('Please enter all fields.');
-                    return;
-                }
-            } else {
-                if (!typedUsername.trim() || !typedPassword.trim() || !typedEmployeeCode?.trim()) {
-                    setStatusMessage('Please enter all fields.');
-                    return;
-                }
+
+            if (!typedUsername.trim() || !typedPassword.trim() || !typedEmployeeCode?.trim()) {
+                setStatusMessage('Please enter all fields.');
+                return;
             }
 
-            getUsersForDuplicateCheckOnSave(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`).then((res) => {
+
+            getUsersForDuplicateCheckOnSave(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`).then((res) => {
                 console.log("res of user dupe check", res)
                 if (res.data?.length > 0) {
                     alert("username already exists, please change username and SAVE")
@@ -166,7 +170,7 @@ const Users = () => {
                                 mode: "ENTRY",
                                 loginame: typedUsername,
                                 loginpwd: typedPassword,
-                                sales_man: selectedRoleForUserCreation == "SALESPERSON" ? typedSalesmanCode : "",
+                                sales_man: typedSalesmanCode ? typedSalesmanCode?.trim() : "",
                                 accessgrp: selectedRoleForUserCreation,
                                 empcode: typedEmployeeCode
                             }
@@ -174,7 +178,10 @@ const Users = () => {
 
                     let serializedData = JSON.stringify(arrayToPass)
 
-                    postUsers(`https://cubixweberp.com:213/api/CRMUserReg`, serializedData,
+
+                    
+
+                    postUsers(`${BASE_URL}/api/CRMUserReg`, serializedData,
                         {
                             headers: {
                                 "Content-Type": "application/json",
@@ -199,12 +206,12 @@ const Users = () => {
 
     useEffect(() => {
 
-        getRoles(`https://cubixweberp.com:213/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`)
+        getRoles(`${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`)
 
-        getEmployeeList(`https://cubixweberp.com:213/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`)
+        getEmployeeList(`${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`)
 
 
-        getSalesmanList(`https://cubixweberp.com:213/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/MAIN`)
+        getSalesmanList(`${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/MAIN`)
 
     }, [])
 
@@ -231,7 +238,7 @@ const Users = () => {
     useEffect(() => {
 
         if (!currentUserToBeEdited) {
-            getUsersForDuplicateCheck(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`)
+            getUsersForDuplicateCheck(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`)
         }
 
 
@@ -258,6 +265,8 @@ const Users = () => {
             console.log("filteredEmployee ", filteredEmployee)
             setSelectedEmployeeObjectFromAutoComplete(filteredEmployee ? filteredEmployee[0] : null)
 
+            setTypedSalesmanCode(currentUserToBeEdited.sales_man?.trim())
+
         }
 
     }, [currentUserToBeEdited])
@@ -274,14 +283,14 @@ const Users = () => {
 
     return (
         <div className=" mx-auto p-6 bg-white rounded shadow-md" >
-            
-                <div
-                    className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${showClonePopup ? '' : 'hidden'
-                        }`}
-                >
-                    <CloneUser setShowClonePopup={setShowClonePopup} clickedUserFromList={clickedUserFromList}/>
-                </div>
-    
+
+            <div
+                className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${showClonePopup ? '' : 'hidden'
+                    }`}
+            >
+                <CloneUser setShowClonePopup={setShowClonePopup} clickedUserFromList={clickedUserFromList} />
+            </div>
+
 
             {
                 currentUserToBeEdited ?
@@ -384,7 +393,7 @@ const Users = () => {
                 }
 
                 {
-                    (selectedRoleForUserCreation == "SALESPERSON" || typedUserRole == "SALESPERSON") &&
+
 
                     <div className='ms-2'>
                         <Box sx={{ minWidth: 150 }}>
@@ -398,6 +407,9 @@ const Users = () => {
                                     label="Salesman"
                                     onChange={(event) => setTypedSalesmanCode(event.target.value)}
                                 >
+                                    <MenuItem value="">
+                                        <em>Select employee</em>
+                                    </MenuItem>
                                     {getDataSalesmanList?.map((item) => {
                                         return (
                                             <MenuItem value={item.EMP_ID}>{item.NAME}</MenuItem>

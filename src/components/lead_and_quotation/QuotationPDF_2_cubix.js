@@ -419,9 +419,7 @@ const QuotationPDF_2_cubix = ({
     }
   }, [productsInQuotationFromAPI]);
 
-  // {
-  //  return console.log('selectedLead in pdf:',selectedLead)
-  //  return console.log('leadProducts in pdf:',leadProducts)
+  
 
   return (
     <Document>
@@ -457,21 +455,15 @@ const QuotationPDF_2_cubix = ({
 
             {/* <Text style={styles.headerText}>{apiPaths_from_local_storage[0].COMPNAME} </Text> */}
 
-            {(selectedLead.lead_salespersonName ||
-              productsInQuotationFromAPI[0].salespersonName) && (
+            {( productsInQuotationFromAPI[0].salespersonName) && (
               <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
             )}
 
             <View style={{ flexDirection: "column", marginTop: 4 }}>
-              {(selectedLead.lead_salespersonName ||
-                productsInQuotationFromAPI[0].salespersonName) &&
+              {(productsInQuotationFromAPI[0].salespersonName) &&
                 arrangeSalesPersonNameArray(
                   splitText(
                     productsInQuotationFromAPI[0].salespersonName
-                      ? productsInQuotationFromAPI[0].salespersonName
-                      : selectedLead.lead_salespersonName
-                      ? selectedLead.lead_salespersonName
-                      : ""
                   )
                 )?.map((item) => {
                   return (
@@ -490,7 +482,7 @@ const QuotationPDF_2_cubix = ({
           <View
             style={{ flexDirection: "row", justifyContent: "space-between" }}
           >
-            <View>
+            <View style={{width:"50%"}}>
               {salesOrderYesOrNo?.isthisSalesOrder ? (
                 <Text style={styles.quotationTitleText}>Sales Order</Text>
               ) : (
@@ -498,22 +490,22 @@ const QuotationPDF_2_cubix = ({
               )}
               <Text>To:</Text>
 
-              <Text>
-                {selectedLead?.lead_organization
-                  ? selectedLead?.lead_organization?.toUpperCase()
-                  : selectedLead?.accdesc?.toUpperCase()}
+              <Text style={{fontWeight:"bold"}}>
+                  {
+                    productsInQuotationFromAPI[0].customer_name_from_details?.toUpperCase()
+                  }
               </Text>
 
               <Text>
                 Attn:{" "}
-                {productsInQuotationFromAPI[0].head1
-                  ? productsInQuotationFromAPI[0].head1
-                  : selectedLead?.lead_primarycontact
-                  ? selectedLead?.lead_primarycontact
-                  : ""}
+                {productsInQuotationFromAPI[0].head1}
               </Text>
-              <Text>{selectedLead?.lead_organizationAddress}</Text>
-              <Text>
+
+              <Text style={{wrap:"w"}}>{productsInQuotationFromAPI[0].Address}</Text>
+
+             
+              
+              {/* <Text>
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
                   : selectedLead.lead_email
@@ -525,7 +517,7 @@ const QuotationPDF_2_cubix = ({
                   : selectedLead.lead_phone
                   ? selectedLead.lead_phone
                   : ""}
-              </Text>
+              </Text> */}
             </View>
             <View>
               <View style={{ marginTop: "auto", marginRight: "20%" }}>
@@ -930,15 +922,12 @@ const QuotationPDF_2_cubix = ({
               productsInQuotationFromAPI
             )}
 
-            {selectedLead.lead_coordinator != "-" ||
-            productsInQuotationFromAPI[0].Coordinator != "-"
-              ? (selectedLead.lead_CoordinatorName ||
-                  productsInQuotationFromAPI[0].lead_CoordinatorName) &&
+            { 
+            productsInQuotationFromAPI[0].Coordinator?.trim() != ""  && productsInQuotationFromAPI[0].Coordinator?.trim() != "-" && productsInQuotationFromAPI[0].lead_CoordinatorName != null  // confirmed only blank will come else value 
+              ? (productsInQuotationFromAPI[0].lead_CoordinatorName) &&
                 arrangeSalesPersonNameArray(
                   splitText(
-                    selectedLead.lead_CoordinatorName
-                      ? selectedLead.lead_CoordinatorName
-                      : productsInQuotationFromAPI[0].lead_CoordinatorName
+                    productsInQuotationFromAPI[0].lead_CoordinatorName
                   )
                 )?.map((item) => {
                   return <Text>{item}</Text>;
@@ -946,13 +935,10 @@ const QuotationPDF_2_cubix = ({
               : // <Text>1st</Text>
 
                 // <Text>2nds</Text>
-                (selectedLead.lead_salespersonName ||
-                  productsInQuotationFromAPI[0].salespersonName) &&
+                (productsInQuotationFromAPI[0].salespersonName) &&
                 arrangeSalesPersonNameArray(
                   splitText(
-                    selectedLead.lead_salespersonName
-                      ? selectedLead.lead_salespersonName
-                      : productsInQuotationFromAPI[0].salespersonName
+                    productsInQuotationFromAPI[0].salespersonName
                   )
                 )?.map((item) => {
                   return <Text>{item}</Text>;
