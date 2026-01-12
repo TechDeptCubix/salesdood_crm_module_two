@@ -206,7 +206,6 @@ const InhouseJobs = ({
       // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterList/${company_code_from_local_storage}/TASKSTAGE/-`;
-    // https://cubixweberp.com:213/api/MasterList/CUBIX/TASKSTAGE/-
 
     try {
       const response = await axios.get(apiUrl);
@@ -418,7 +417,6 @@ const InhouseJobs = ({
 
     const onAddTaskStageToMaster = async () => {
       // console.log("To add selectedCustomStage to master:", selectedCustomStage);
-      // api/MasterReg/ENTRY/CUBIX/TASKSTAGE/TEST/612157E4-0322-4C72-AADB-F9EED849697E
   
       let company_code_from_local_storage = localStorage.getItem("companyCode")
         ? localStorage.getItem("companyCode")

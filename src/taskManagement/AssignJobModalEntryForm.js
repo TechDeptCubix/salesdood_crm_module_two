@@ -30,9 +30,10 @@ const AssignJobModalEntryForm = ({
       : "-";
     // console.log('apiPaths_from_local_storage',apiPaths_from_local_storage)
 
-    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL`;
+     const companyCode = localStorage.getItem("companyCode");
 
-    // https://cubixweberp.com:213/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL
+    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/${companyCode}/ALL/YES/ALL/ALL/ALL/ALL`;
+
 
     try {
       // const response = await axios.get(apiUrl)

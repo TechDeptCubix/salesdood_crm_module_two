@@ -1,8 +1,15 @@
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
 
-const RightTable = ({ tableRightList, loading, onAmountChange }) => {
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
+
+const RightTable = ({ tableRightList, loading, onAmountChange , onRefNoChange }) => {
   const [selectedToggle, setSelectedToggle] = useState([]);
+  const [selectedRow, setSelectedRow] = useState(null);
 
   const handleSelectToggle = (index, checked) => {
     setSelectedToggle((prev) => {
@@ -13,29 +20,24 @@ const RightTable = ({ tableRightList, loading, onAmountChange }) => {
     });
   };
 
-//   const selectedAmount = tableRightList?.reduce((total, row, index) => {
-//     if (selectedToggle[index]) {
-//       return total + Number(row?.BalAmt || 0);
-//     }
-//     return total;
-//   }, 0);
-
-const selectedAmount = tableRightList[0]?.BalAmt
-console.log('selectedAmount in right:',selectedAmount)
-
   useEffect(() => {
+    console.log("selectedRow in right table:", selectedRow);
+    const selectedAmount = selectedRow?.BalAmt;
     onAmountChange?.(selectedAmount);
-  }, [selectedAmount, onAmountChange]);
+    const selectedRefNo = selectedRow?.INV;
+    onRefNoChange?.(selectedRefNo);
+  }, [selectedRow]);
+
   return (
-    <div className="w-full overflow-auto  ">
-      <h2 className="text-md text-gray-800 my-4">Invoices</h2>
+    <div className="h-[40vh] w-full overflow-auto  ">
+      <h2 className="text-md text-gray-800 mt-2 mb-1">Invoices</h2>
 
       <table className="relative text-xs border-collapse w-full">
         <thead>
           <tr className="">
-            {/* <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+            <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
               Select
-            </th> */}
+            </th>
             <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
               Account
             </th>
@@ -79,32 +81,14 @@ console.log('selectedAmount in right:',selectedAmount)
           ) : tableRightList?.length > 0 ? (
             tableRightList.map((row, index) => (
               <tr key={index} className="text-xs">
-                {/* <td className="border w-24 bg-white  text-center">
-                  <label className="relative inline-block w-[3.5em] h-[2em]">
-                    <input
-                      type="checkbox"
-                      className="peer sr-only"
-                      checked={!!selectedToggle[index]}
-                      onChange={(e) =>
-                        handleSelectToggle(index, e.target.checked)
-                      }
-                    />
-                    <span
-                      className="
-                          absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                          after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
-                          after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                          after:transition-all after:duration-300 after:ease-in-out
-                          after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                          peer-checked:bg-blue-500
-                          peer-checked:after:translate-x-[1.5em]
-                          peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                          peer-active:after:w-[3em]
-                          peer-checked:peer-active:after:translate-x-[0.5em]
-                        "
-                    ></span>
-                  </label>
-                </td> */}
+                <td className="border w-24 bg-white  text-center">
+                  <input
+                    type="radio"
+                    name="rightTableRow"
+                    checked={selectedRow?.INV === row?.INV}
+                    onChange={() => setSelectedRow(row)}
+                  />
+                </td>
                 <td className="border bg-white px-2 py-1 text-right">
                   {row?.account ?? "-"}
                 </td>
@@ -114,8 +98,8 @@ console.log('selectedAmount in right:',selectedAmount)
                 {/* <td className={`border  px-2 py-1 text-center ${row?.TYPE==='C'?'bg-red-500 text-white':'bg-green-500 text-white'}`}>
                   {row?.TYPE ?? "-"}
                 </td> */}
-                
-                <td className="border bg-white px-2 py-1 text-right">
+
+                <td className="border bg-white px-2 py-1 ">
                   {row?.INV ?? "-"}
                 </td>
                 <td className="border bg-white px-2 py-1 text-left cursor-pointer">

@@ -223,69 +223,93 @@ const styles = StyleSheet.create({
   },
 });
 
-const RecieptDocument = ({ statement, statementDataFromAPI, accountData }) => {
-  const [accountDetails, setAccountDetails] = useState(null);
-  const [reciept, setReciept] = useState([]);
-  const [recieptChqNo, setRecieptChqNo] = useState("");
-  const [recieptJVDATE, setRecieptJVDATE] = useState("");
-  const [recieptChqdate, setRecieptChqdate] = useState("");
-  const [recieptExpr1, setRecieptExpr1] = useState("");
-  const [recieptTypeNo, setRecieptTypeNo] = useState("");
-  const [recieptDeptNo, setRecieptDeptNo] = useState("");
-  const [recieptaccDesc, setRecieptAccDesc] = useState("");
-  const [recieptCUST_ACC, setRecieptCUST_ACC] = useState("");
-  const [recieptAMOUNT, setRecieptAMOUNT] = useState("");
-  const [recieptpdc_acc, setRecieptpdc_acc] = useState("");
-  const [recieptjvnum, setRecieptjvnum] = useState("");
 
-  useEffect(() => {
-    fetchRecieptReport();
-  }, []);
+const RecieptDocument = ({ accountData }) => {
 
-  const fetchRecieptReport = async () => {
-    try {
-      const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : null;
+  const reciept = accountData;
 
-      if (!apiPaths_from_local_storage || !apiPaths_from_local_storage[0]) {
-        console.error("API paths not found in localStorage");
-        return;
-      }
 
-      const currentSelectedDepartment =
-        localStorage.getItem("currentSelectedDepartment") || "C";
-      const company_code_from_local_storage =
-        localStorage.getItem("companyCode") || "-";
+  const recieptJVDATE   = reciept[0]?.JVDATE || "";
+  const recieptChqNo    = reciept[0]?.chqno || "";
+  const recieptChqdate  = reciept[0]?.chqdate || "";
+  const recieptExpr1   = reciept[0]?.Expr1 || "";
+  const recieptTypeNo  = reciept[0]?.TYPE_NO || "";
+  const recieptDeptNo  = reciept[0]?.DEPTNO || "";
+  const recieptaccDesc = reciept[0]?.ACCDESC || "";
+  const recieptCUST_ACC = reciept[0]?.CUST_ACC || "";
+  const recieptAMOUNT  = reciept[0]?.AMOUNT || "";
+  const recieptpdc_acc = reciept[0]?.pdc_acc || "";
+  const recieptjvnum   = reciept[0]?.jvnum || "";
+
+
+// const RecieptDocument = ({ statement, rvPrintDataFromAPI, accountData }) => {
+
+//   // console.log('statement:',statement)
+//   // console.log('rvPrintDataFromAPI:',rvPrintDataFromAPI)
+//   console.log('accountData:',accountData)
+//   const [accountDetails, setAccountDetails] = useState(null);
+//   const [reciept, setReciept] = useState([]);
+//   const [recieptChqNo, setRecieptChqNo] = useState("");
+//   const [recieptJVDATE, setRecieptJVDATE] = useState("");
+//   const [recieptChqdate, setRecieptChqdate] = useState("");
+//   const [recieptExpr1, setRecieptExpr1] = useState("");
+//   const [recieptTypeNo, setRecieptTypeNo] = useState("");
+//   const [recieptDeptNo, setRecieptDeptNo] = useState("");
+//   const [recieptaccDesc, setRecieptAccDesc] = useState("");
+//   const [recieptCUST_ACC, setRecieptCUST_ACC] = useState("");
+//   const [recieptAMOUNT, setRecieptAMOUNT] = useState("");
+//   const [recieptpdc_acc, setRecieptpdc_acc] = useState("");
+//   const [recieptjvnum, setRecieptjvnum] = useState("");
+
+  // useEffect(() => {
+  //   console.log('hai')
+  //   fetchRecieptReport();
+  // }, []);
+
+  // const fetchRecieptReport = async () => {
+  //   try {
+  //     const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  //       ? JSON.parse(localStorage.getItem("apiPaths"))
+  //       : null;
+
+  //     if (!apiPaths_from_local_storage || !apiPaths_from_local_storage[0]) {
+  //       console.error("API paths not found in localStorage");
+  //       return;
+  //     }
+
+  //     const currentSelectedDepartment =
+  //       localStorage.getItem("currentSelectedDepartment") || "C";
+  //     const company_code_from_local_storage =
+  //       localStorage.getItem("companyCode") || "-";
 
       
-      const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
+  //     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
 
-      const response = await axios.get(apiUrl);
-      const data = response.data;
+  //     const response = await axios.get(apiUrl);
+  //     const data = response.data;
 
-      console.log("get reciept report details:", data);
+  //     console.log("get reciept report details:", data);
 
-      if (data && data.length > 0) {
-        setReciept(data);
-        setRecieptJVDATE(data[0]?.JVDATE || "");
-        setRecieptChqNo(data[0]?.chqno || "");
-        setRecieptChqdate(data[0]?.chqdate || "");
-        setRecieptTypeNo(data[0]?.TYPE_NO || "");
-        setRecieptDeptNo(data[0]?.DEPTNO || "");
-        setRecieptAccDesc(data[0]?.ACCDESC || "");
-        setRecieptCUST_ACC(data[0]?.CUST_ACC || "");
-        setRecieptExpr1(data[0]?.Expr1 || "");
-        setRecieptAMOUNT(data[0]?.AMOUNT || "");
-        setRecieptpdc_acc(data[0]?.pdc_acc || "");
-        setRecieptjvnum(data[0]?.jvnum || "");
-      }
-    } catch (err) {
-      console.error("Error while getting reciept details:", err);
-      // Set default empty values in case of error
-      setReciept([]);
-    }
-  };
+  //     if (data && data.length > 0) {
+  //       setReciept(data);
+  //       setRecieptJVDATE(data[0]?.JVDATE || "");
+  //       setRecieptChqNo(data[0]?.chqno || "");
+  //       setRecieptChqdate(data[0]?.chqdate || "");
+  //       setRecieptTypeNo(data[0]?.TYPE_NO || "");
+  //       setRecieptDeptNo(data[0]?.DEPTNO || "");
+  //       setRecieptAccDesc(data[0]?.ACCDESC || "");
+  //       setRecieptCUST_ACC(data[0]?.CUST_ACC || "");
+  //       setRecieptExpr1(data[0]?.Expr1 || "");
+  //       setRecieptAMOUNT(data[0]?.AMOUNT || "");
+  //       setRecieptpdc_acc(data[0]?.pdc_acc || "");
+  //       setRecieptjvnum(data[0]?.jvnum || "");
+  //     }
+  //   } catch (err) {
+  //     console.error("Error while getting reciept details:", err);
+  //     // Set default empty values in case of error
+  //     setReciept([]);
+  //   }
+  // };
 
   const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -332,8 +356,8 @@ const RecieptDocument = ({ statement, statementDataFromAPI, accountData }) => {
           <View style={{ flex: 1 }}>
             <View style={styles.customerDetails}>
               <Text style={styles.customerName}></Text>
-              <Text>{accountDetails?.address1 || ""}</Text>
-              <Text>{accountDetails?.address2 || ""}</Text>
+              {/* <Text>{accountDetails?.address1 || ""}</Text> */}
+              {/* <Text>{accountDetails?.address2 || ""}</Text> */}
             </View>
           </View>
 

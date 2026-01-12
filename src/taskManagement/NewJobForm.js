@@ -1,32 +1,22 @@
 import React, { useState, useRef, useEffect } from "react";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
-import { FaMapMarkerAlt } from "react-icons/fa";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import ButtonGroup from "@mui/material/ButtonGroup";
-import Button from "@mui/material/Button";
 import { useNavigate } from "react-router-dom";
-import InputLabel from "@mui/material/InputLabel"; // Added import
-import Select from "@mui/material/Select";
 import whatsapp from "../utils/whatsapp.png";
 import { ArrowLeft } from "lucide-react";
 import axios from "axios";
-import SubjobsGrid from "./SubjobsGrid";
 import SubjobsGridEntryForm from "./SubjobsGridEntryForm";
 import InputAdornment from "@mui/material/InputAdornment";
-import { Add, AddCircleOutline, Create, PostAdd } from "@mui/icons-material";
+import { Add } from "@mui/icons-material";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
 import {
-  Alert,
-  Radio,
-  RadioGroup,
-  FormControl,
   FormControlLabel,
-  FormLabel,
 } from "@mui/material";
 import OfficeJobForm from "./OfficeJobForm";
+import dayjs from "dayjs";
 
 const NewJobForm = () => {
   const IOSSwitch = styled((props) => (
@@ -98,7 +88,6 @@ const NewJobForm = () => {
   }, []);
 
   const [jobTypeList, setJobTypeList] = useState(null);
-  const [leadNumberFromAPI, setLeadNumberFromAPI] = useState("000000");
   const [officeJobView, setOfficeJobView] = useState(false);
   const [normalJobView, setNormalJobView] = useState(false);
 
@@ -106,7 +95,13 @@ const NewJobForm = () => {
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/CUBIX/JOBTYPELIST/-`;
+
+
+ const companyCode = localStorage.getItem("companyCode");
+
+
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/${companyCode}/JOBTYPELIST/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -214,6 +209,8 @@ const NewJobForm = () => {
     let currentUserName = localStorage.getItem("currentUserName")
       ? localStorage.getItem("currentUserName")
       : "-";
+
+      const now = dayjs().format("YYYY-MM-DDTHH:mm:ss");
 
     const newJobPayload = productEntries.map((item) => ({
       CmpCode: company_code_from_local_storage,
@@ -393,7 +390,9 @@ const NewJobForm = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/CUBIX/SUBJOBLIST/${selectedJobType}`;
+       const companyCode = localStorage.getItem("companyCode");
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskStageList/${companyCode}/SUBJOBLIST/${selectedJobType}`;
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;

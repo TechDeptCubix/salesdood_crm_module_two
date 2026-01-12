@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Switch, FormControlLabel, RadioGroup, Radio } from "@mui/material";
 import dayjs from "dayjs";
-import { FaEye } from "react-icons/fa";
 import {
   FileText,
   Search,
@@ -22,10 +21,17 @@ import {
 } from "lucide-react";
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
-import { FaExpand, FaSave, FaPrint, FaTimes } from "react-icons/fa";
+import {
+  FaExpand,
+  FaSave,
+  FaPrint,
+  FaTimes,
+  FaEye,
+  FaPlus,
+} from "react-icons/fa";
 import { TbLayoutSidebarRightExpand } from "react-icons/tb";
 import { TbLayoutSidebarLeftExpand } from "react-icons/tb";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaUserTie,
   FaCalendarAlt,
@@ -43,6 +49,8 @@ import { BsCurrencyExchange } from "react-icons/bs";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import CreditCustomerList from "../components/common/CreditCustomerList";
+import Modal from "../components/common/CommonModal";
 
 const Reciept = () => {
   const [selectedRows, setSelectedRows] = useState([]);
@@ -138,7 +146,23 @@ const Reciept = () => {
   const currentDate = dayjs().format("YYYY-MM-DD");
   const [fcType, setFcType] = useState("AED");
 
-  // Reset form function
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  const location = useLocation();
+
+  useEffect(() => {
+    const editReceiptData = location?.state?.rvEditData;
+    if (!editReceiptData) return;
+    console.log("editReceiptData:", editReceiptData);
+    setIsEditMode(true);
+    setInputCreditValue(
+      `${editReceiptData.ACCOUNT} | ${editReceiptData.CUSTOMER}`
+    );
+    setSelectedCreditAccount(editReceiptData);
+    setInputCreditValueAccount(editReceiptData.ACCOUNT);
+    setInputCreditValueDescription(editReceiptData.CUSTOMER);
+  }, [location?.state?.rvEditData]);
+
   const resetForm = () => {
     setSelectedRows([]);
     setIsFilterByDate(false);
@@ -277,7 +301,7 @@ const Reciept = () => {
     console.log("inputCreditValue?.length ", inputCreditValue?.length);
     if (inputCreditValue?.length > 1) {
       setIsTableVisible(true);
-      fetchOutstandingRV();
+      // fetchOutstandingRV();
       setCrInputWrapperFocus(false);
     } else {
       setIsTableVisible(false);
@@ -285,6 +309,12 @@ const Reciept = () => {
       setCrInputWrapperFocus(true);
     }
   }, [inputCreditValue]);
+
+  useEffect(() => {
+    if (isTableVisible) {
+      fetchOutstandingRV();
+    }
+  }, [isTableVisible]);
 
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
@@ -437,8 +467,6 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    
-
     const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/RV/-`;
     try {
       const response = await axios.get(apiUrlRV);
@@ -449,7 +477,6 @@ const Reciept = () => {
       if (rvNumberFromAPI > 0) {
         setRVnoFromAPI(rvNumberFromAPI);
       } else {
-        
         let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
         try {
           const response = await axios.get(apiUrl2);
@@ -716,7 +743,11 @@ const Reciept = () => {
     }
   }, [outstandingRV]);
 
-  const onSavePayment = () => {
+  const onSaveReceipt = () => {
+    if (isChequeInvalid) {
+      alert("Please fill Cheque No, Date and Bank");
+      return;
+    }
     if (sumOfAmounts - amtRecieved === 0) {
       // alert('Reciept saved!')
       receiptSaveAPI();
@@ -763,8 +794,8 @@ const Reciept = () => {
       console.log(user_from_local_storage); // "ADMIN"
 
       const commonFields = {
-        cmpcode:company_code_from_local_storage,
-        operation: "ENTRY",
+        cmpcode: company_code_from_local_storage,
+        operation: isEditMode ? "EDIT" : "ENTRY",
         JVTYPE: rvType || "",
         TYPE_NO: rvnoFromAPI || "",
         JVDATE: jvDate || "",
@@ -906,6 +937,7 @@ const Reciept = () => {
   const onCloseSaveRVPopup = () => {
     setReceiptSavedPopup(false);
     resetForm();
+    onNewReceipt();
   };
 
   const requestCurrencyList = async ({ url, method, timeout }) => {
@@ -931,7 +963,6 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-   
     const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
@@ -993,8 +1024,18 @@ const Reciept = () => {
 
   const navigate = useNavigate();
 
-  const onReceiptPrint = async () => {
+  const onReceiptView = async () => {
     navigate("/recieptView");
+  };
+
+  const onNewReceipt = async () => {
+    setIsEditMode(false);
+    navigate("/reciept");
+
+    setInputCreditValue("");
+    setSelectedCreditAccount(null);
+    setInputCreditValueAccount("");
+    setInputCreditValueDescription("");
   };
 
   const debitSearchInputRef = useRef(null);
@@ -1017,26 +1058,63 @@ const Reciept = () => {
     }
   }, [differenceModalOpen]);
 
-  console.log(
-    "🚀 ~ Reciept ~ inputCreditValueAccount:",
-    inputCreditValueAccount
-  );
+  // console.log(
+  //   "🚀 ~ Reciept ~ inputCreditValueAccount:",
+  //   inputCreditValueAccount
+  // );
   useEffect(() => {
     // inputCreditValueAccount
     console.log(
       "🚀 ~ Reciept ~ inputCreditValueAccount:",
       inputCreditValueAccount
     );
-  }, [inputCreditValueAccount]);
+    console.log(
+      "🚀 ~ Reciept ~ inputDebitValueAccount:",
+      inputDebitValueAccount
+    );
+  }, [inputCreditValueAccount, inputDebitValueAccount]);
+
+  const handleCrAccountSelect = (data) => {
+    console.log("Cr data:", data.ACCOUNT);
+    // setAccount(data.ACCOUNT);
+    setSelectedCreditAccount(data);
+    setInputCreditValueAccount(data.ACCOUNT);
+    setInputCreditValueDescription(data.DESCRIPTION);
+    setInputCreditValue(`${data.ACCOUNT} - ${data.DESCRIPTION}`);
+    setSearchCreditAccountTerm("");
+    setCreditModalOpen(false);
+    setDebitDropdownOpen(false);
+  };
+
+  const handleDrAccountSelect = (data) => {
+    console.log("Dr data:", data);
+    // setAccount(data.ACCOUNT);
+    setSelectedDr("");
+    setSelectedDrDesc("");
+    setInputDebitValue(`${data.ACCOUNT} - ${data.DESCRIPTION}`);
+    setInputDebitValueAccount(data.ACCOUNT);
+    setInputDebitValueDescription(data.DESCRIPTION);
+    setSelectedDebitAccount(data);
+    setSearchDebitAccountTerm("");
+    setDebitModalOpen(false);
+  };
+
+  const isChequeRequired =
+    paymentMethod !== "cash" && paymentMethod !== "creditcard";
+
+  const isChequeInvalid =
+    isChequeRequired && (!chequeNO || !chequeDate || !chequeBank);
 
   return (
-    <div className="p-2  rounded-lg  mx-auto relative ">
+    <div className="p-6  rounded-lg  mx-auto relative ">
       <div className="bg-[#F8F8F8] sticky top-0 z-20 mb-4">
         <div className="justify-between   flex items-end mr-[9.5%] ">
           <div className="flex justify-between gap-8 ">
-            <h2 className="text-xl  text-gray-800">Receipt</h2>
+            <h2 className="text-xl  text-gray-800">
+              {isEditMode ? "Receipt Edit" : "Receipt"}{" "}
+            </h2>
 
-            <div className="flex   w-full  items-end justify-center gap-6  ">
+            <div className="flex w-full items-end justify-center gap-6">
               <div className="flex items-end justify-center w-full">
                 <div className="flex justify-center items-center select-none space-x-6">
                   {/* Cash */}
@@ -1114,15 +1192,29 @@ const Reciept = () => {
               </div>
             </div>
           </div>
-          <button
-            onClick={onReceiptPrint}
-            className="relative bg-yellow-500 text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer   group"
-          >
-            <span className="mr-10">View</span>
-            <div className="absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95">
-              <FaEye className=" text-yellow-500 " />
-            </div>
-          </button>
+          <div className="flex items-center justify-between gap-4">
+            {isEditMode && (
+              <button
+                onClick={onNewReceipt}
+                className="relative bg-green-500 text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group hover:bg-green-600"
+              >
+                <span className="mr-10">New</span>
+
+                <div className="absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)] active:scale-95">
+                  <FaPlus className="text-green-500" />
+                </div>
+              </button>
+            )}
+            <button
+              onClick={onReceiptView}
+              className="relative bg-yellow-500 text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer   group"
+            >
+              <span className="mr-10">View</span>
+              <div className="absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95">
+                <FaEye className=" text-yellow-500 " />
+              </div>
+            </button>
+          </div>
         </div>
 
         {/* <div className="flex justify-center items-center grid grid-cols-2 gap-4 divide-x-4 divide-gray-200 max-w-6xl"> */}
@@ -1147,7 +1239,7 @@ const Reciept = () => {
                 type="date"
                 value={jvDate}
                 onChange={(e) => setJvDate(e.target.value)} // update state
-                className="w-full bg-white  text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500 px-2 py-1 rounded mt-1"
+                className="w-full bg-white  text-gray-700 border border-gray-300 focus:ring-blue-500 focus:border-blue-500 px-2 py-1 rounded mt-1"
               />
             </div>
             <div className="flex-1">
@@ -1404,46 +1496,67 @@ const Reciept = () => {
                 />
               </div>
             ) : (
-              <div className="col-span-4">
-                <div className="flex items-center gap-4">
-                  <div>
-                    <label className="text-sm font-medium flex items-center gap-1">
-                      <FaFileSignature className="w-4 h-4 text-gray-600" />
-                      Cheque
-                    </label>
-                    <input
-                      onChange={(e) => setChequeNO(e.target.value)}
-                      value={chequeNO}
-                      className="w-full text-gray-700  border border-gray-300  px-2 py-1 rounded mt-1"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium">Cheque Date</label>
-                    <input
-                      type="date"
-                      onChange={(e) => setChequeDate(e.target.value)}
-                      value={chequeDate}
-                      // defaultValue={new Date().toISOString().split("T")[0]}
-                      className="w-full text-gray-700  border border-gray-300  px-2 py-1 rounded mt-1"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium">Bank</label>
-                    <input
-                      type="text"
-                      onChange={(e) => setChequeBank(e.target.value)}
-                      value={chequeBank}
-                      className="w-full text-gray-700  border border-gray-300  px-2 py-1 rounded mt-1"
-                    />
+              isChequeRequired && (
+                <div className="col-span-4">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <label className="text-sm font-medium">
+                        Cheque <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        value={chequeNO}
+                        onChange={(e) => setChequeNO(e.target.value)}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeNO && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                        required={isChequeRequired}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium">
+                        Cheque Date <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        value={chequeDate}
+                        onChange={(e) => setChequeDate(e.target.value)}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeDate && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                        required={isChequeRequired}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium">
+                        Bank <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={chequeBank}
+                        onChange={(e) => setChequeBank(e.target.value)}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeBank && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                        required={isChequeRequired}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
+              )
             )}
           </div>
 
           {/* <div class="border-r-4 border-indigo-500 ..."></div> */}
 
-          <div className="grid grid-cols-2 gap-4 my-6 pl-4">
+          <div className="grid grid-cols-2 gap-4 my-2 pl-4">
             <div>
               <label className="text-sm font-medium flex items-center gap-1">
                 <FaFileInvoiceDollar className="w-4 h-4 text-gray-600" />
@@ -1676,7 +1789,7 @@ const Reciept = () => {
         </div>
 
         {/* Totals */}
-        <div className="flex items-center justify-between gap-6  text-sm my-8   max-w-7xl  mx-auto">
+        <div className="flex items-center justify-between gap-6  text-sm my-2  max-w-7xl  mx-auto">
           {isTableVisible && !isOnAc ? (
             <div className={`flex items-center gap-2 mt-2 `}>
               <label className="relative inline-block w-[3.5em] h-[2em]">
@@ -1757,23 +1870,24 @@ const Reciept = () => {
             {isTableVisible && (
               <div className="flex justify-between gap-4 ">
                 <button
-                  onClick={onSavePayment}
+                  onClick={onSaveReceipt}
                   disabled={
-                    !isOnAc &&
-                    transferAccountBlock &&
-                    inputDifferenceValue?.length < 1
+                    (!isOnAc &&
+                      transferAccountBlock &&
+                      inputDifferenceValue?.length < 1) ||
+                    isChequeInvalid
                   }
                   className={`relative text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer  group
                   ${
-                    !isOnAc &&
+                    (!isOnAc &&
                     transferAccountBlock &&
-                    inputDifferenceValue?.length < 1
+                    inputDifferenceValue?.length < 1)|| isChequeInvalid
                       ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                       : "bg-blue-500 text-white hover:bg-blue-600 "
                   } 
                   `}
                 >
-                  <span class="mr-10">Save</span>
+                 {isEditMode ? "Save Edit" : "Save"}
                   <div
                     className={`absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95`}
                   >
@@ -1918,7 +2032,7 @@ const Reciept = () => {
       {/* Outstanding Table */}
 
       {isTableVisible && !isOnAc && (
-        <div className="max-h-[800px] max-w-7xl mx-auto overflow-y-auto border rounded mb-4 bg-white">
+        <div className="h-[800px] max-w-7xl mx-auto overflow-y-auto border rounded mb-20 bg-white">
           <table className="relative w-full text-sm border-collapse">
             <thead className="">
               <tr>
@@ -2085,9 +2199,23 @@ const Reciept = () => {
       )}
 
       {creditModalOpen && (
+        <Modal
+          isOpen={creditModalOpen}
+          onClose={() => setCreditModalOpen(false)}
+          title={"Ledger List"}
+          size="xxl"
+          header={true}
+        >
+          <CreditCustomerList
+            defaultType="Bank"
+            handleCustomerSelect={handleCrAccountSelect}
+          />
+        </Modal>
+      )}
+
+      {/* {creditModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
           <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-            {/* Fixed Modal Header */}
             <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
               <h2 className="text-lg font-semibold">Select Credit Account</h2>
 
@@ -2103,7 +2231,6 @@ const Reciept = () => {
               </button>
             </div>
 
-            {/* Scrollable Content Container */}
             <div className="flex justify-left gap-8 overflow-y-auto mt-4">
               <div className=" sticky top-0 z-20">
                 <nav className="space-y-1 mt-2 mr-4">
@@ -2146,7 +2273,6 @@ const Reciept = () => {
                 </nav>
               </div>
 
-              {/* Table */}
 
               <div className="mt-2">
                 <div className="relative flex-1 mr-2 mb-4">
@@ -2210,7 +2336,6 @@ const Reciept = () => {
                           <tr>
                             <td colSpan="4" className="py-12 text-center">
                               <div className="flex flex-col items-center justify-center">
-                                {/* Spinner */}
                               </div>
                             </td>
                           </tr>
@@ -2271,11 +2396,25 @@ const Reciept = () => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
+
       {debitModalOpen && (
+        <Modal
+          isOpen={debitModalOpen}
+          onClose={() => setDebitModalOpen(false)}
+          title={"Ledger List"}
+          size="xxl"
+          header={true}
+        >
+          <CreditCustomerList
+            defaultType="Bank"
+            handleCustomerSelect={handleDrAccountSelect}
+          />
+        </Modal>
+      )}
+      {/* {debitModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
           <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-            {/* Fixed Modal Header */}
             <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
               <h2 className="text-lg font-semibold">Select Debit Account</h2>
 
@@ -2290,7 +2429,6 @@ const Reciept = () => {
               </button>
             </div>
 
-            {/* Scrollable Content Container */}
             <div className="flex justify-left gap-8 overflow-y-auto mt-4">
               <div className=" sticky top-0 z-20">
                 <nav className="space-y-1 mt-2 mr-4">
@@ -2334,7 +2472,6 @@ const Reciept = () => {
                 </nav>
               </div>
 
-              {/* Table */}
 
               <div className="mt-2">
                 <div className="relative flex-1 mr-2 mb-4">
@@ -2480,7 +2617,7 @@ const Reciept = () => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {transferAccountPopup && !isOnAc && (
         <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
@@ -2733,14 +2870,15 @@ const Reciept = () => {
             {/* Header */}
             <div className="px-4 py-3 bg-green-200 border-b border-green-200">
               <h2 className="text-green-700 font-semibold text-base flex items-center gap-2">
-                Save Receipt
+               
+                 {isEditMode ? "Edit Receipt" : " Save Receipt"}
               </h2>
             </div>
 
             {/* Body */}
             <div className="px-5 py-4">
               <p className="text-gray-700 text-sm leading-relaxed">
-                Receipt Voucher #{vNO} Saved Succesfully!
+                Receipt Voucher #{vNO} {isEditMode ? "Editted" : "Saved"}{" "} Succesfully!
               </p>
             </div>
 

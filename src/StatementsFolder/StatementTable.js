@@ -66,7 +66,7 @@ const StatementTable = ({ tableData }) => {
             {/* {filteredTableData
               ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
               .toFixed(2)} */}
-               {debitTotal - creditTotal}
+               {(debitTotal - creditTotal).toFixed(2)}
           </span>
         </p>
 
@@ -220,7 +220,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
                     .toFixed(2)} */}
-                    {debitTotal}
+                    {debitTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
@@ -229,7 +229,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.CREDIT || 0), 0)
                     .toFixed(2)} */}
-                    {creditTotal}
+                    {creditTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
@@ -238,7 +238,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
                     .toFixed(2)} */}
-                    {debitTotal - creditTotal}
+                    {(debitTotal - creditTotal).toFixed(2)}
                 </span>
               </td>
               {viewMore && (

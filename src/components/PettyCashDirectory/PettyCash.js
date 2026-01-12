@@ -835,7 +835,7 @@ const PettyCash = () => {
     0
   );
   const totalAmount = entries.reduce(
-    (sum, row) => sum + Number(row.AMOUNT || 0),
+    (sum, row) => sum + Number(row?.AMOUNT || 0),
     0
   );
 
@@ -870,8 +870,8 @@ const PettyCash = () => {
 
   const handleDropdownSelectAccount = (rowIndex, acc) => {
     setSelectedVoucherAccount(acc);
-    handleChange(rowIndex, "account", acc.ACCOUNT);
-    handleChange(rowIndex, "description", acc.DESCRIPTION);
+    handleChange(rowIndex, "account", acc?.ACCOUNT);
+    handleChange(rowIndex, "description", acc?.DESCRIPTION);
     setDropdownOpenIndex(null);
     setHighlightedIndex(-1);
     invRefs.current[rowIndex]?.focus(); // focus reference input
@@ -1579,8 +1579,6 @@ const PettyCash = () => {
     setSelectedVoucherDescription(selectedVoucher?.VDESCRIPTION || "");
   };
 
-  const [isSelectedItemCodeCorrect, setIsSelectedItemCodeCorrect] =
-    useState(false);
 
   useEffect(() => {
     if (setupBillAccount) {
@@ -1698,6 +1696,8 @@ const PettyCash = () => {
     // setSelectedAccountDesc(data.DESCRIPTION);
     // setSelectedAccountBal(data.BALANCE);
     console.log("data from voucher list:", data);
+
+    handleDropdownSelectAccount(selectedRowIndex,data)
     setDrPCModalOpen(false);
   };
 
@@ -1925,7 +1925,7 @@ const PettyCash = () => {
 
                     <div className="flex-1 w-full">
                       <div className="flex items-center justify-between w-full px-3 py-1.5 border border-gray-300 rounded bg-gray-100">
-                        <span className="text-sm text-gray-500 truncate">
+                        <span className="text-sm text-gray-900 truncate">
                           {selectedAccountDesc || "No account selected"}
                         </span>
 
@@ -3077,7 +3077,7 @@ const PettyCash = () => {
                         <td className="border px-2 py-1 text-sm font-normal text-right">
                           <input
                             ref={(el) => (xRefs.current[index] = el)}
-                            value={row.x}
+                            value={row?.x}
                             onFocus={(e) => {
                               e.target.select();
                             }}

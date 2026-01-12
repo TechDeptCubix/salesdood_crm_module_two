@@ -77,8 +77,9 @@ const PaymentView = () => {
   const onBack = () => {
     navigate("/payment");
   };
-  const onEdit = () => {
-    navigate("/payment");
+  const onEdit = (data) => {
+    console.log("Edit PV :", data);
+    navigate(`/payment`, { state: { pvEditData: data } });
   };
   const onPrint = (data) => {
     console.log("PRint PV :", data);
@@ -179,7 +180,7 @@ const PaymentView = () => {
                         {payment.REMARKS}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {payment.AMOUNT.toFixed(2)}
+                        {payment.AMOUNT?.toFixed(2)}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.TYPE || "-"}
@@ -193,14 +194,14 @@ const PaymentView = () => {
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         <div className="flex justify-center items-center gap-2">
                           <button
-                            onClick={onEdit}
+                            onClick={() => onEdit(payment)}
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >
                             <FaEdit className="text-white" size={12} />
                             Edit
                           </button>
                           <button
-                            onClick={(e) => onPrint(payment)}
+                            onClick={() => onPrint(payment)}
                             className="px-2 py-1 rounded text-white bg-yellow-600 flex items-center gap-1 text-sm"
                           >
                             <FaPrint className="text-white" size={12} />

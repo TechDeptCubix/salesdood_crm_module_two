@@ -31,12 +31,64 @@ import ItemSearchPopupQuotation from "../components/lead_and_quotation/ItemSearc
 import SalesTab from "../tabs/UnifiedSalesTab";
 
 const QuotationComponent = ({ productDetails, onClose }) => {
+  const [salespersonList, setSalesPersonList] = useState(null);
+  const [coordinatorList, setCoordinatorList] = useState(null);
   const [currencyList, setCurrencyList] = useState(null);
 
   const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
   const dynamicVatFromAPI = currentUserObject[0].vatp;
 
   const [rowToFocusId, setRowToFocusId] = useState(null);
+
+  const callSalesPersonListAPI = () => {
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSalesPersonList(res.data);
+      })
+      .catch((err) => {});
+  };
+
+  const callCoordinatorListAPI = () => {
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/COORDINATORLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setCoordinatorList([
+          { EMP_ID: "-", NAME: "GENERAL" }, // because from getalreadysend quote details - is coming
+          ...res.data,
+        ]);
+      })
+      .catch((err) => {});
+  };
+
+  useEffect(() => {
+    callSalesPersonListAPI();
+    callCoordinatorListAPI();
+  }, []);
 
   useEffect(() => {
     if (rowToFocusId) {
@@ -70,6 +122,11 @@ const QuotationComponent = ({ productDetails, onClose }) => {
 
   const [typedCustomerNameFromChild, setTypedCustomerNameFromChild] =
     useState(null);
+
+  const [typedSalesPersonId, setTypedSalesPersonId] = useState(null);
+
+  const [typedCoordinatorId, setTypedCoordinatorId] = useState(null);
+  
 
   const [isCallingTemplateListApi, setIsCallingTemplateListApi] =
     useState(false);
@@ -166,6 +223,9 @@ Warranty Terms
   const [customerType, setCustomerType] = useState(null);
   const [showPDFDialogBox, setShowPDFDialogBox] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
+  const [customerAddress, setCustomerAddress] = useState("");
+
+  const [attentionInQuotation, setAttentionInQuotation] = useState("");
   const handleCustomerTypeChange = (newCustomerType) => {
     setCustomerType(newCustomerType);
   };
@@ -516,16 +576,36 @@ Warranty Terms
                   soUid1: item.soUid1,
                   fc: item.fc,
                   dynamicVatFromAPI: dynamicVatFromAPI,
+                  Address: item.Address,
+                  Sales_Person: item.Sales_Person,
                 };
               }
             );
 
             if (productListFromAlreadySendQuotation) {
               if (productListFromAlreadySendQuotation.length > 0) {
+                setAttentionInQuotation(
+                  productListFromAlreadySendQuotation[0].head1
+                    ? productListFromAlreadySendQuotation[0].head1
+                    : ""
+                );
+                setCustomerAddress(
+                  productListFromAlreadySendQuotation[0].Address
+                    ? productListFromAlreadySendQuotation[0].Address
+                    : ""
+                );
+
+                setTypedSalesPersonId(
+                  productListFromAlreadySendQuotation[0].Sales_Person
+                );
                 console.log(
                   "parseFloat( productListFromAlreadySendQuotation[0].foot1 ) ",
                   productListFromAlreadySendQuotation[0],
                   parseFloat(productListFromAlreadySendQuotation[0].foot1)
+                );
+
+                setTypedCoordinatorId(
+                  productListFromAlreadySendQuotation[0].Coordinator
                 );
 
                 if (
@@ -617,25 +697,58 @@ Warranty Terms
   };
 
   useEffect(() => {
-    console.log("inside useEffect Quotelead", selectedLead);
+    console.log(
+      "inside useEffect Quotelead previous_page_url_last_part",
+      selectedLead,
+      previous_page_url_last_part
+    );
 
     if (selectedLead) {
-      console.log("first line");
+      // if (selectedLead.lead_id) {
+      // if (previous_page_url_last_part) {
+      //   if (previous_page_url_last_part.name == "quotationsListViewFull") {
+      //     console.log("second line");
+      //     getAlreadySendQuotation(selectedLead.Prop_No);
+      //     setAlreadySentQuotationNumber(selectedLead.Prop_No);
+      //     setQuotationNumberOfThisLead(selectedLead.Prop_No);
+      //   } else {
+      //     console.log("third line");
+      //     checkingForQuotation(selectedLead);
+      //   }
+      // } else {
+      //   console.log("fourth line");
+      //   checkingForQuotation(selectedLead);
+      // }
+      // because view pdf will be invisible if we go to quotation pdf then come back and refresh the page
+      // all this above checking above was done because from lad list also we can view this page so to show product list even if there is no quotation number
+      // setQuotationNumberOfThisLead is used to show view pdf
 
-      if (previous_page_url_last_part) {
-        if (previous_page_url_last_part.name == "quotationsListViewFull") {
-          getAlreadySendQuotation(selectedLead.Prop_No);
-          console.log("selectedLead.Prop_No", selectedLead.Prop_No);
-          setAlreadySentQuotationNumber(selectedLead.Prop_No);
-          setQuotationNumberOfThisLead(selectedLead.Prop_No);
-        } else {
-          checkingForQuotation(selectedLead);
-        }
+      if (selectedLead.Prop_No) {
+        console.log("second line");
+        getAlreadySendQuotation(selectedLead.Prop_No);
+        setAlreadySentQuotationNumber(selectedLead.Prop_No);
+        setQuotationNumberOfThisLead(selectedLead.Prop_No);
       } else {
+        console.log("fourth line");
         checkingForQuotation(selectedLead);
-      }
+        setTypedSalesPersonId(selectedLead.lead_salesperson);
+        setAttentionInQuotation(selectedLead.lead_primarycontact);
 
-      console.log("second line");
+        setTypedCoordinatorId(selectedLead.lead_coordinator);
+      }
+      // } commented this check
+    }
+    {
+      //clearing all local and keeping quotation as null
+      localStorage.removeItem("quotation_products");
+      localStorage.removeItem("currentEdittingProductsList"); // This key is also used in your code
+      localStorage.removeItem("quotation_selectedCustomerObject"); // Clear customer backup if neededF
+      localStorage.removeItem("quotation_typedAccountFromChild"); // Clear customer backup if neededF
+      localStorage.removeItem("quotation_typedCustomerNameFromChild");
+      localStorage.removeItem("quotation_typedProjectNameFromChild");
+      localStorage.removeItem("quotation_paymentState");
+
+      setProductsInQuotation(null);
     }
   }, [selectedLead]);
 
@@ -871,7 +984,9 @@ Warranty Terms
       Cust_Acc: typedAccountFromChild, // this field
       jv_num: "0",
       comments: "",
-      sale_man: selectedLead.lead_salesperson
+      sale_man: quotationNumberOfThisLead
+        ? typedSalesPersonId
+        : selectedLead.lead_salesperson
         ? selectedLead.lead_salesperson
         : "",
       inv_no: selectedLead.autoid ? selectedLead.autoid : "0", // earlier "0" now pass autoid here
@@ -910,7 +1025,9 @@ Warranty Terms
       due_date: "2025-03-15T00:00:00", // dummy value
       so_fdisc: 0.0,
       accdesc: typedCustomerNameFromChild, // this field
-      head1: selectedLead.lead_primarycontact
+      head1: quotationNumberOfThisLead
+        ? attentionInQuotation
+        : selectedLead.lead_primarycontact
         ? selectedLead.lead_primarycontact
         : productsInQuotationState[0]?.head1,
       subject: customerSubject ? customerSubject : "",
@@ -923,7 +1040,7 @@ Warranty Terms
       quot_NO: Number(product.sample_quantity_requested), // pass here requested sample quantity
       ord_NO: 0,
       remarks: "",
-      c1: selectedLead.lead_coordinator,
+      c1: quotationNumberOfThisLead ? typedCoordinatorId : selectedLead.lead_coordinator ? selectedLead.lead_coordinator : "",
       c2: customerTRN ? customerTRN : "-",
       c3: "", // project name pass here
       cash_customer: customerType === "registered" ? "No" : "Yes",
@@ -988,7 +1105,7 @@ Warranty Terms
       x: "",
       cntrl: product.soUid1 ? product.soUid1 : "",
       fraction: 1,
-      "vat%": vatValue ? 5 : 0,
+      "vat%": vatValue ? dynamicVatFromAPI : 0,
       Vatamt: vatValue ? vatValue + "" : 0 + "",
       total:
         productsInQuotationState
@@ -1012,10 +1129,27 @@ Warranty Terms
       oem: "For Approval", // pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
       UPrice_VIncl: 0 + "", //
       item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here
+      address: quotationNumberOfThisLead
+        ? customerAddress
+        : [
+            selectedLead?.lead_appartment,
+            selectedLead?.lead_streetaddress,
+            selectedLead?.lead_city,
+            selectedLead?.lead_area,
+            selectedLead?.lead_location,
+            selectedLead?.lead_territory,
+            selectedLead?.lead_country,
+            selectedLead?.lead_email,
+            selectedLead?.lead_phone
+              ? "phone : " + selectedLead?.lead_phone
+              : "",
+          ]
+            .filter((field) => field && field.trim() !== "")
+            .join(", "),
     }));
 
     console.log(" requestData save quotation ", requestData);
-    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal`; // Replace with your API URL
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposalcrm`; // Replace with your API URL
 
     try {
       console.log("Request Data:", requestData); // Debug the request payload
@@ -1031,7 +1165,7 @@ Warranty Terms
       popupPDF();
     } catch (error) {
       console.error("Error Sending API:", error);
-      alert("Failed to Save Order");
+      alert("Failed to Save Quotation");
     }
   };
 
@@ -1115,9 +1249,7 @@ Warranty Terms
       Cust_Acc: typedAccountFromChild, // problem undefined can come
       jv_num: "0", //no problem
       comments: "", //no problem
-      sale_man: selectedCustomerObject.sale_man
-        ? selectedCustomerObject.sale_man
-        : "", // problem undefined can come
+      sale_man: typedSalesPersonId, // problem undefined can come
       inv_no: "0", // no problem
       so_status: "", // no problem
       // area_code: "AC1001",
@@ -1154,7 +1286,7 @@ Warranty Terms
       due_date: "2025-03-15T00:00:00", //check why this dummy value
       so_fdisc: 0.0, // no problem
       accdesc: typedCustomerNameFromChild, // undefined can come this field
-      head1: "", // no problem
+      head1: attentionInQuotation, // no problem
       subject: customerSubject ? customerSubject : "", // null can come problem
       foot1: vatValue ? vatValue + "" : 0 + "", // no problem
       payment: paymentState, // no prblem
@@ -1167,7 +1299,7 @@ Warranty Terms
         : Number(product.sample_quantity_requested), //problem NaN can come pass here requested sample quantity
       ord_NO: 0, // no problem
       remarks: "", // no problem
-      c1: "", // selectedLead.lead_coordinator // no problem
+      c1: typedCoordinatorId , // selectedLead.lead_coordinator // no problem
       c2: customerTRN ? customerTRN : "-", // no problem
       c3: "", // project name pass here // no problem
       cash_customer: customerType === "registered" ? "No" : "Yes", // no problem
@@ -1237,10 +1369,11 @@ Warranty Terms
       oem: "For Approval", // check why this  pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
       UPrice_VIncl: 0 + "", // check why this 105.263 + "" earlier passed like this
       item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here no problem
+      address: customerAddress,
     }));
 
     console.log(" requestData save quotation ", requestData);
-    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal`; // Replace with your API URL
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposalcrm`; // Replace with your API URL
 
     try {
       console.log("Request Data:", requestData); // Debug the request payload
@@ -1257,7 +1390,7 @@ Warranty Terms
       popupPDF();
     } catch (error) {
       console.error("Error Sending API:", error);
-      alert("Failed to Save Order");
+      alert("Failed to Save Quotation");
     }
   };
 
@@ -1553,7 +1686,14 @@ Warranty Terms
         );
       } else if (vat === "noVat") {
         setVatValue(0);
-      } else {
+      }
+      else if (vat === "vatExempted") {
+        setVatValue(0);
+      }
+      else if (vat === "outOfScope") {
+        setVatValue(0);
+      }
+       else {
         console.warn("Unexpected vat value:", vat);
       }
     }
@@ -1642,7 +1782,17 @@ Warranty Terms
     } else if (vat == "noVat") {
       setVatValue(0);
       setVatIncluded(false);
-    } else {
+    } 
+    else if (vat === "vatExempted") {
+      setVatValue(0);
+      setVatIncluded(false);
+    }
+    else if (vat === "outOfScope") {
+      setVatValue(0);
+      setVatIncluded(false);
+    }
+    
+    else {
     }
   }, [vat]);
 
@@ -2039,7 +2189,7 @@ Warranty Terms
             >
               <Tab label="Sale" />
               <Tab label="Customer Details" />
-              <Tab label="Customer History" />
+              {/* <Tab label="Customer History" /> */}
             </Tabs>
           </Box>
 
@@ -2085,7 +2235,7 @@ Warranty Terms
                     }
                   }, 0) -
                   discountValue +
-                  vatValue}
+                  (vatValue ? vatValue : "")}
               </span>
             </div>
 
@@ -2140,10 +2290,17 @@ Warranty Terms
               setTypedAccountFromChild={setTypedAccountFromChild}
               setTypedCustomerNameFromChild={setTypedCustomerNameFromChild}
               setTypedProjectNameFromChild={setTypedProjectNameFromChild}
+              setTypedSalesPersonId={setTypedSalesPersonId}
               typedAccountFromChild={typedAccountFromChild}
               typedCustomerNameFromChild={typedCustomerNameFromChild}
               typedProjectNameFromChild={typedProjectNameFromChild}
+              typedSalesPersonId={typedSalesPersonId}
               setSelectedCustomerObject={setSelectedCustomerObject}
+              salespersonList={salespersonList}
+              coordinatorList={coordinatorList}
+              setTypedCoordinatorId={setTypedCoordinatorId}
+              typedCoordinatorId={typedCoordinatorId}
+              setProductsInQuotation={setProductsInQuotation}
             />
           )}
           {selectedTab1 === 1 && (
@@ -2153,6 +2310,11 @@ Warranty Terms
               setCustomerSubject={setCustomerSubject} // Pass setter function
               customerTRN={customerTRN} // Pass state variable
               setCustomerTRN={setCustomerTRN} // Pass setter function
+              setCustomerAddress={setCustomerAddress}
+              customerAddress={customerAddress}
+              quotationNumberOfThisLead={quotationNumberOfThisLead}
+              setAttentionInQuotation={setAttentionInQuotation}
+              attentionInQuotation={attentionInQuotation}
             />
           )}
           {selectedTab1 === 2 && <OtherDetailsTab />}
@@ -2246,7 +2408,25 @@ Warranty Terms
               variant="standard"
               type="number"
               inputProps={{ min: 0, style: { textAlign: "right" } }}
-              onChange={(e) => setDiscountValue(e.target.value)}
+              onChange={(e) =>e.target.value <= productsInQuotationState
+                ?.filter((item) => {
+                  if (
+                    item.itemCustRef == "OPT" ||
+                    item.itemCustRef == "OPTION"
+                  ) {
+                    return false;
+                  } else {
+                    return true;
+                  }
+                })
+                .reduce((acc, curr) => {
+                  if (curr.Lead_ID) {
+                    return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+                  } else {
+                    return (acc = acc + curr.itemQuantity * curr.itemPrice);
+                  }
+                }, 0)
+                ?.toFixed(2) && setDiscountValue(e.target.value)}
             />
           </div>
           <div className=" flex justify-between ">
@@ -2586,7 +2766,11 @@ Warranty Terms
             {
               productsInQuotationState?.length > 0 ? (
                 productsInQuotationState[0].area_code == "For Approval" ||
-                productsInQuotationState[0].area_code == "Approved" ? (
+                productsInQuotationState[0].area_code == "Approved" ||
+                productsInQuotationState[0].area_code ==
+                  "Customer Submission & Awaiting Approval" ||
+                productsInQuotationState[0].area_code == "Customer Approval" ||
+                productsInQuotationState[0].area_code == "Won -Sales Order" ? (
                   <p style={{ color: "#f00" }}>
                     Cannot Save while Quotation Stage is{" "}
                     {productsInQuotationState[0].area_code}

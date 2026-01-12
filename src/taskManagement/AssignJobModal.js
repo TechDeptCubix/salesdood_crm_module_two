@@ -30,10 +30,10 @@ const AssignJobModal = ({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
     // console.log('apiPaths_from_local_storage',apiPaths_from_local_storage)
+    const companyCode = localStorage.getItem("companyCode");
 
-    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL`;
+    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/${companyCode}/ALL/YES/ALL/ALL/ALL/ALL`;
 
-    // https://cubixweberp.com:213/api/PersonalInfoList/cubix/ALL/YES/ALL/ALL/ALL/ALL
 
     try {
       // const response = await axios.get(apiUrl)

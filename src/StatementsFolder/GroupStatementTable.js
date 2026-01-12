@@ -26,6 +26,17 @@ const GroupStatementTable = ({ tableData }) => {
 
   const clearSearch = () => setSearchAccountTerm("");
 
+
+    const debitTotal = filteredTableData?.reduce(
+    (sum, row) => sum + Number(row.DEBIT || 0),
+    0
+  );
+
+  const creditTotal = filteredTableData?.reduce(
+    (sum, row) => sum + Number(row.CREDIT || 0),
+    0
+  );
+
   return (
     <div className="pr-2">
       {/* Search + Totals + View More */}
@@ -52,9 +63,10 @@ const GroupStatementTable = ({ tableData }) => {
         <p>
           <span className="text-sm">Total Balance : </span>
           <span className="text-lg font-semibold w-40 px-2 py-1 text-right">
-            {filteredTableData
+            {/* {filteredTableData
               ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
-              .toFixed(2)}
+              .toFixed(2)} */}
+               {(debitTotal - creditTotal).toFixed(2)}
           </span>
         </p>
 
@@ -159,25 +171,29 @@ const GroupStatementTable = ({ tableData }) => {
               <td className="text-sm w-40 px-1 py-1 text-right">
                 <span className="text-xs">Total Debit : </span>
                 <span className="font-semibold">
-                  {filteredTableData
+                  {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
-                    .toFixed(2)}
+                    .toFixed(2)} */}
+                     {debitTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
                 <span className="text-xs">Total Credit : </span>
                 <span className="font-semibold">
-                  {filteredTableData
+                  {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.CREDIT || 0), 0)
-                    .toFixed(2)}
+                    .toFixed(2)} */}
+                      {creditTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
                 <span className="text-xs">Total Balance : </span>
                 <span className="font-semibold">
-                  {filteredTableData
+                  {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
-                    .toFixed(2)}
+                    .toFixed(2)} */}
+
+                     {(debitTotal - creditTotal).toFixed(2)}
                 </span>
               </td>
               {/* {viewMore && (

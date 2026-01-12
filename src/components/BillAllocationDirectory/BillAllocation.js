@@ -22,6 +22,7 @@ const BillAllocation = () => {
   const [tableRightList, setTableRightList] = useState([]);
   const [selectedAmountLeft, setSelectedAmountLeft] = useState(0);
   const [selectedAmountRight, setSelectedAmountRight] = useState(0);
+  const [selectedRefNoRight, setSelectedRefNoRight] = useState(null);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -59,16 +60,16 @@ const BillAllocation = () => {
     setSelectedAccount(data.ACCOUNT);
     setSelectedAccountDesc(data.DESCRIPTION);
     setCrPCModalOpen(false);
-    fetchTableLeftList();
-    fetchTableRightList();
+    fetchTableLeftList(data.ACCOUNT);
+    fetchTableRightList(data.ACCOUNT);
   };
-  const fetchTableLeftList = async () => {
+  const fetchTableLeftList = async (acc) => {
     setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
 
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_LEFT/-/-/${selectedAccount}/-/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_LEFT/-/-/${acc}/-/-/-`;
     // let apiUrl = `https://cubixweberp.com:213/api/CRMDocTransfer/SUNRISEWEB/ONACC_LEFT/-/-/12050006/-/-/-`;
 
     try {
@@ -80,14 +81,14 @@ const BillAllocation = () => {
       setLoading(false);
     }
   };
-  const fetchTableRightList = async () => {
+  const fetchTableRightList = async (acc) => {
     setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
 
-    // let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_RIGHT/-/-/${selectedAccount}/-/-/-`;
-    let apiUrl = `https://cubixweberp.com:213/api/CRMDocTransfer/SUNRISEWEB/ONACC_RIGHT/-/-/12050006/-/-/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocTransfer/${companyCode}/ONACC_RIGHT/-/-/${acc}/-/-/-`;
+    // let apiUrl = `https://cubixweberp.com:213/api/CRMDocTransfer/SUNRISEWEB/ONACC_RIGHT/-/-/12050006/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -104,7 +105,7 @@ const BillAllocation = () => {
     setLeftTableRows(rows);
   };
 
-  const refNo = tableRightList[0]?.INV;
+  // const refNo = tableRightList[0]?.INV;
 
   const saveBillAllocation = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -130,7 +131,8 @@ const BillAllocation = () => {
         mode: "ENTRY",
         AMOUNT: row?.AMOUNT,
         BALAMOUNT: row?.SETTLED_AMOUNT,
-        REFNO: refNo,
+        // REFNO: refNo,
+        REFNO: selectedRefNoRight,
         it_slno: row?.TR_SLNO,
       }));
 
@@ -162,12 +164,13 @@ const BillAllocation = () => {
 
   return (
     <div className="mx-4">
-      <h2 className="text-xl text-gray-800 mt-4">Bill Allocation</h2>
+      <h2 className="text-xl text-gray-800 mt-4">On-Account Adjustment</h2>
+      {/* <h2 className="text-xl text-gray-800 mt-4">Bill Allocation</h2> */}
 
-      <div className="flex justify-between items-end mb-4 gap-2 w-[70%]">
+      <div className="flex justify-between items-center mb-4 gap-2 w-[70%] ">
         <div className="flex-1 ">
-          <label className="block text-sm font-medium mt-4 mb-1">Account</label>
-          <div className="flex gap-2">
+          <label className="block text-sm font-medium my-2">Account</label>
+          <div className="flex gap-2 items-center justify-center ">
             <Tooltip title={selectedAccount.length > 0 ? "" : "Press F2"} arrow>
               <div className="w-32">
                 <input
@@ -194,14 +197,14 @@ const BillAllocation = () => {
                 </span>
               </div>
             </div>
-            <div className="border border-gray-300 rounded px-3 py-2 space-y-2 text-md bg-white">
+            <div className="border border-gray-300 rounded px-3 py-2 space-y-2 text-md bg-white ">
               {/* Apply Filter Row */}
               <div className="flex items-center justify-between">
                 <span className="font-medium text-gray-700 mr-4 ">
                   Unsettled:
                 </span>
                 <div className="flex gap-3">
-                  <span className="text-green-500 font-semibold">0</span>
+                  {/* <span className="text-green-500 font-semibold">0</span> */}
                   <span className="text-red-500 font-semibold">
                     {selectedAmountLeft}
                   </span>
@@ -214,7 +217,7 @@ const BillAllocation = () => {
                   Ref Amount:
                 </span>
                 <div className="flex gap-3">
-                  <span className="text-green-500 font-semibold">0</span>
+                  {/* <span className="text-green-500 font-semibold">0</span> */}
                   <span className="text-red-500 font-semibold">
                     {selectedAmountRight}
                   </span>
@@ -255,12 +258,13 @@ const BillAllocation = () => {
         </div>
       </div>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col ">
         <div className="">
           <RightTable
             tableRightList={tableRightList}
             loading={loading}
             onAmountChange={setSelectedAmountRight}
+            onRefNoChange={setSelectedRefNoRight}
           />
         </div>
         <div className="">
@@ -289,18 +293,22 @@ const BillAllocation = () => {
           {/* <ProductListing/> */}
         </Modal>
       )}
-      <div className="flex  justify-center mt-8">
-        <button
-          onClick={saveBillAllocation}
-          disabled={saving}
-          className={`px-4 py-2 rounded text-white ${
-            saving
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-black hover:bg-gray-800"
-          }`}
-        >
-          {saving ? "Saving..." : "Save"}
-        </button>
+      <div className="flex  justify-center my-4">
+        {tableLeftList?.length > 0 ? (
+          <button
+            onClick={saveBillAllocation}
+            disabled={saving}
+            className={`px-4 py-2  rounded text-white ${
+              saving
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-black hover:bg-gray-800"
+            }`}
+          >
+            {saving ? "Saving..." : "Save"}
+          </button>
+        ) : (
+          ""
+        )}
       </div>
 
       <Snackbar

@@ -22,8 +22,10 @@ const SalesBarChart3 = ({ endpoint, barChartTitle, barColor, yAxisTitle }) => {
 
   const fetchChartData = async (endpoint, setChartData, setLoading) => {
     try {
+      const companyCode = localStorage.getItem("companyCode");
+
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}:213/api/HRDashboard/CUBIX/MAIN/${endpoint}/2024-01-01/${todayDate}/-/-/-/-/-`
+        `${process.env.REACT_APP_BASE_URL}:213/api/HRDashboard/${companyCode}/MAIN/${endpoint}/2024-01-01/${todayDate}/-/-/-/-/-`
       );
       setChartData(response.data);
       console.log(" data:", response.data);
@@ -41,50 +43,62 @@ const SalesBarChart3 = ({ endpoint, barChartTitle, barColor, yAxisTitle }) => {
   const totalOrders = chartData.map((item) => item.TotalOrders);
   //   const Current6MonthsNewClients = chartData.map((item) => item.Current6MonthsNewClients);
   //   const Current6MonthsRevenue = chartData.map((item) => item.Current6MonthsRevenue);
-  const Previous6MonthsNewClients = chartData.map((item) => item.Previous6MonthsNewClients);
-  const Previous6MonthsRevenue = chartData.map((item) => item.Previous6MonthsRevenue);
+  const Previous6MonthsNewClients = chartData.map(
+    (item) => item.Previous6MonthsNewClients
+  );
+  const Previous6MonthsRevenue = chartData.map(
+    (item) => item.Previous6MonthsRevenue
+  );
 
   const xAxisData =
     endpoint === "New_Client_Acquisition_6mon"
-      ? [{ data: Previous6MonthsRevenue, scaleType: "band", label: "Clients / Revenue" }]
-      // endpoint === "New_Client_Acquisition_6mon"
-      //   ? [{ data: Current6MonthsRevenue, scaleType: "band", label: "Clients / Revenue"}]
-      // endpoint === "CRM_COORDINATOR_PERFORM"
-      //   ? [{ data: coordinatorName, scaleType: "band", label: "Coordinator" }]
-      //   : endpoint === "CRM_SALESMAN_PERFORM"
-      //   ? [{ data: salesperson, scaleType: "band", label: "Salesperson" }]
-      //   : endpoint === "CRM_CUSTOMER_AQUI"
-      //   ? [{ data: month, scaleType: "band", label: "Month" }]
-      : [];
+      ? [
+          {
+            data: Previous6MonthsRevenue,
+            scaleType: "band",
+            label: "Clients / Revenue",
+          },
+        ]
+      : // endpoint === "New_Client_Acquisition_6mon"
+        //   ? [{ data: Current6MonthsRevenue, scaleType: "band", label: "Clients / Revenue"}]
+        // endpoint === "CRM_COORDINATOR_PERFORM"
+        //   ? [{ data: coordinatorName, scaleType: "band", label: "Coordinator" }]
+        //   : endpoint === "CRM_SALESMAN_PERFORM"
+        //   ? [{ data: salesperson, scaleType: "band", label: "Salesperson" }]
+        //   : endpoint === "CRM_CUSTOMER_AQUI"
+        //   ? [{ data: month, scaleType: "band", label: "Month" }]
+        [];
 
   const yAxisData =
     endpoint === "New_Client_Acquisition_6mon"
       ? { data: Previous6MonthsNewClients }
-      //    endpoint === "New_Client_Acquisition_6÷mon"
-      //   ? { data: Current6MonthsNewClients }
-      // endpoint === "CRM_COORDINATOR_PERFORM"
-      //   ? { data: totalOrders }
-      //   : endpoint === "CRM_SALESMAN_PERFORM"
-      //   ? { data: totalOrders }
-      //   : endpoint === "CRM_CUSTOMER_AQUI"
-      //   ? { data: newCustomers }
-      : [];
+      : //    endpoint === "New_Client_Acquisition_6÷mon"
+        //   ? { data: Current6MonthsNewClients }
+        // endpoint === "CRM_COORDINATOR_PERFORM"
+        //   ? { data: totalOrders }
+        //   : endpoint === "CRM_SALESMAN_PERFORM"
+        //   ? { data: totalOrders }
+        //   : endpoint === "CRM_CUSTOMER_AQUI"
+        //   ? { data: newCustomers }
+        [];
 
   const rotatedXAxis =
     barChartTitle !== "COORDINATOR PERFORMANCE"
       ? xAxisData.map((axis) => ({
-        ...axis,
-        tickLabelStyle: {
-          // angle: 90,
-          textAnchor: "start",
-          verticalAnchor: "middle",
-        },
-      }))
+          ...axis,
+          tickLabelStyle: {
+            // angle: 90,
+            textAnchor: "start",
+            verticalAnchor: "middle",
+          },
+        }))
       : xAxisData;
 
   return (
     <div className="p-2 w-full overflow-x-auto">
-      <h2 className="text-lg font-semibold mb-2 text-center text-gray-700">{barChartTitle}</h2>
+      <h2 className="text-lg font-semibold mb-2 text-center text-gray-700">
+        {barChartTitle}
+      </h2>
 
       {loading ? (
         <p className="text-center text-gray-500">Loading chart...</p>
