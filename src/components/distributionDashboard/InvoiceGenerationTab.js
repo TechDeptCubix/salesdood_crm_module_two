@@ -94,25 +94,22 @@ const InvoiceDetailsModal = ({
     );
   };
 
-  const handleTransfer = () => {
+  const handleTransfer = (sourceType) => {
     if (selectedRows.length === 0) {
       alert("Please select at least one item to transfer.");
       return;
     }
-    const transferData = selectedRows.map((index) => modalData[index]);
-    console.log("Transferring selected DO parts:", transferData);
 
-    if (transferData && transferData.length > 0) {
-      // Navigate to sales invoice with transfer data and flag
-      navigate("/sales_invoice", {
-        state: {
-          mode: "new",
-          transferredFromDO: true,
-          transferData: transferData,
-          shouldFetchTransfer: true,
-        },
-      });
-    }
+    const transferData = selectedRows.map((index) => modalData[index]);
+
+    navigate("/sales_invoice", {
+      state: {
+        mode: "new",
+        transferredFrom: "DORD",
+        transferData,
+        shouldFetchTransfer: true,
+      },
+    });
 
     onClose();
   };

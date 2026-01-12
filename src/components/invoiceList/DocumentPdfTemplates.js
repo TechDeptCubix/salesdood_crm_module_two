@@ -183,6 +183,15 @@ const getDocumentConfig = (docType) => {
 
   return configs[docType] || configs.delivery_order;
 };
+const calculateAdvanceAmount = (grandTotal, firstItem) => {
+  const advanceAmount = Number(firstItem.inv_qty || 0);
+  const balanceAmount = grandTotal - advanceAmount;
+
+  return {
+    advanceAmount,
+    balanceAmount,
+  };
+};
 
 const drawHeader = (doc, pageWidth, headerImage) => {
   if (!headerImage) return 0;
@@ -1378,9 +1387,17 @@ const GenericWithoutHeaderLayoutPrint = (
     const vatAmount = taxableAmount * (vatRate / 100);
     const grandTotal = taxableAmount + vatAmount;
 
+    // Check if this is an advance payment
+    const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
+
+    let advanceCalc = null;
+    if (isAdvancePayment) {
+      advanceCalc = calculateAdvanceAmount(grandTotal, firstItem);
+    }
+
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    const boxHeight = 35;
+    const boxHeight = isAdvancePayment ? 42 : 35; // Increased height for advance
     const boxStartY = currentY;
 
     doc.setDrawColor(0);
@@ -1389,7 +1406,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     // Left section
     const leftX = boxMargin + 3;
-    const leftMaxWidth = pageWidth / 2 - boxMargin - 10; // Max width for left section
+    const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
     let leftY = boxStartY + 6;
 
     doc.setFontSize(9);
@@ -1398,14 +1415,17 @@ const GenericWithoutHeaderLayoutPrint = (
     leftY += 5;
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
+
+    // Use balance amount for words if advance payment
+    const amountForWords =
+      isAdvancePayment && advanceCalc ? advanceCalc.balanceAmount : grandTotal;
     const amountInWords = convertAmountToWords(
-      grandTotal,
+      amountForWords,
       firstItem.fc || "AED"
     );
-    // Split text to fit within left section width
     const amountLines = doc.splitTextToSize(amountInWords, leftMaxWidth);
     doc.text(amountLines, leftX, leftY);
-    leftY += amountLines.length * 4; // Adjust spacing based on number of lines
+    leftY += amountLines.length * 4;
 
     leftY += 3;
     doc.setFontSize(9);
@@ -1456,10 +1476,36 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Net Total (no underline)
+    // Net Total
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
+
+    // Add Advance Payment section if applicable
+    if (isAdvancePayment && advanceCalc) {
+      rightY += 4;
+      doc.setLineWidth(0.3);
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 4;
+
+      doc.setFontSize(9);
+      doc.setFont(undefined, "bold");
+      doc.setTextColor(0, 0, 0); // force black
+
+      doc.text("Advance Amount:", rightLabelX, rightY);
+      doc.text(advanceCalc.advanceAmount.toFixed(2), rightValueX, rightY, {
+        align: "right",
+      });
+
+      rightY += 4;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, "bold");
+      doc.text("Balance Due:", rightLabelX, rightY);
+      doc.text(advanceCalc.balanceAmount.toFixed(2), rightValueX, rightY, {
+        align: "right",
+      });
+    }
 
     currentY = boxStartY + boxHeight + 5;
   } else {

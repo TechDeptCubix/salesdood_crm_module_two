@@ -419,23 +419,8 @@ const SectionTab1 = ({
             handleCustomerList={handleCustomerList}
           />
 
-          <div className=" space-y-3 mt-3">
+          <div className=" space-y-3 mt-1">
             <div className="grid grid-cols-2 items-center gap-3">
-              <TextField
-                label="DO Nos"
-                name="doNos"
-                value={invoiceData.do_no}
-                onChange={(e) =>
-                  setInvoiceData({ ...invoiceData, do_no: e.target.value })
-                }
-                placeholder="DO Nos"
-                fullWidth
-                variant="filled"
-                id="filled"
-                autoComplete="off"
-                size="small"
-              />
-
               <TextField
                 label="LPO No"
                 name="Lpono"
@@ -446,35 +431,11 @@ const SectionTab1 = ({
                 }
                 placeholder="LPO No"
                 fullWidth
-                variant="filled"
-                id="filled"
+                variant="standard"
+                // id="filled"
                 autoComplete="off"
                 size="small"
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 ">
-              {checkIfUserHasAccess("JG") && (
-                <TextField
-                  label="PDC Inhand"
-                  name="pdcInhand"
-                  value={accountData?.pdc}
-                  // onChange={(value) =>
-                  //   setInvoiceData({ ...invoiceData, pdcInhand: value })
-                  // }
-                  placeholder="PDC Inhand"
-                  fullWidth
-                  variant="filled"
-                  id="filled"
-                  size="small"
-                  autoComplete="off"
-                  inputProps={{ readOnly: true }}
-                  InputLabelProps={{
-                    shrink: accountData?.pdc != null,
-                  }}
-                />
-              )}
-
               <TextField
                 label="TRN"
                 name="trn"
@@ -489,8 +450,8 @@ const SectionTab1 = ({
                 }}
                 placeholder="TRN"
                 fullWidth
-                variant="filled"
-                id="filled"
+                variant="standard"
+                // id="filled"
                 autoComplete="off"
                 size="small"
                 inputProps={{ maxLength: 15 }}

@@ -227,30 +227,17 @@ const QuotationsListViewFull = () => {
     error: errorPrecodeItemPresent,
   } = useApi();
 
-  const checkIfPreCodeItemPresent = async (list) => {
-    const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
-    );
+  const handleNavigateToSalesOrderCreation = (item) => {
+    console.log(`Navigating to Sales Order from :`, item);
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal/${company_code_from_local_storage}/PROPOSAL_PRE-ORDER-ITEM/${list.Prop_No}/${currentUserDepartment}`;
-    try {
-      const response = await requestPreCodeItemPresent({
-        url: apiUrl,
-        method: "GET",
-        timeout: 5000,
-      });
-      console.log("response[0].Column1 ", response[0].Column1);
-
-      if (response[0].Column1 > 0) {
-        alert(
-          "Customer account creation approval pending - (Finance Department)"
-        );
-      } else {
-        navigate("/convert_to_sales_order", { state: { list } });
-      }
-    } catch (err) {
-      console.error("Error", err);
-    }
+    navigate("/sales_order", {
+      state: {
+        mode: "new",
+        transferredFrom: "QUOT",
+        transferData: [item],
+        shouldFetchTransfer: true,
+      },
+    });
   };
   const quotationDetailsConfig = {
     columns: [
@@ -300,15 +287,15 @@ const QuotationsListViewFull = () => {
               ),
             onClick: (item) => goToUserQuotationPage(item),
           },
-          // {
-          //   label: "Convert to Sales Order",
-          //   loadingText: "Converting...",
-          //   className:
-          //     "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
-          //   condition: (item) => item.Stage === "Won -Sales Order",
-          //   loading: () => loadingPreCodeItemPresent,
-          //   onClick: (item) => checkIfPreCodeItemPresent(item),
-          // },
+          {
+            label: "Convert to Sales Order",
+            loadingText: "Converting...",
+            className:
+              "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
+            condition: (item) => item.Stage === "Won -Sales Order",
+            loading: () => loadingPreCodeItemPresent,
+            onClick: (item) => handleNavigateToSalesOrderCreation(item),
+          },
         ],
       },
     ],
@@ -407,7 +394,7 @@ const QuotationsListViewFull = () => {
       {loading ? (
         <p className="inset-0 fixed flex justify-center items-center">
           Loading quotations... <CircularProgress size={24} />
-        </p> 
+        </p>
       ) : (
         <ul>
           {/* {quotationList?.map((quote, index) => (

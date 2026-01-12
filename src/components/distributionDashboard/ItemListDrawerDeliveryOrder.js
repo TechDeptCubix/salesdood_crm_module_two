@@ -240,12 +240,23 @@ const ItemListDrawerDeliveryOrder = ({
               {filteredItems.map((item, index) => {
                 const originalIndex = soItems.indexOf(item);
                 const itemKey = `so_${originalIndex}`;
-                const currentQty =
-                  itemQuantities[itemKey] ??
-                  Number(item.Ord_Pend_Qty || item.so_qty || 0);
-                const originalQty = Number(item.Ord_Pend_Qty || 0);
-                const avlQty = Number(item.avl_qty || 0);
+
+                // Quantities from backend
+                const soQty = Number(item.so_qty || 0);
+                const deliveredQty = Number(item.si_qty || 0);
+                const pendingQty = Number(item.Ord_Pend_Qty || 0);
+                const woIssuedQty = Number(item.BWHrs || 0);
+                const currentStock = Number(item.Current_Stk || 0);
+
+                // State
                 const isChecked = checkedItems[itemKey] || false;
+
+                const currentQty =
+                  itemQuantities[itemKey] !== undefined
+                    ? itemQuantities[itemKey]
+                    : Math.min(pendingQty, currentStock);
+
+                const isInputDisabled = !isChecked || currentStock <= 0;
 
                 return (
                   <div
@@ -256,27 +267,33 @@ const ItemListDrawerDeliveryOrder = ({
                         : "border-gray-200"
                     }`}
                   >
-                    {/* Item Header with Checkbox */}
+                    {/* Item Header */}
                     <div className="flex items-start gap-3 mb-3">
                       <Checkbox
                         checked={isChecked}
+                        disabled={currentStock <= 0}
                         onChange={() => handleCheckboxToggle(itemKey)}
                         sx={{ padding: "4px", marginTop: "-4px" }}
                       />
+
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <div>
                             <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded">
                               {item.so_icode?.trim() || "-"}
                             </span>
-                            <span className="text-xs text-gray-500">
+                            <span className="ml-2 text-xs text-gray-500">
                               Line #{index + 1}
                             </span>
                           </div>
-                          {/* <p className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded">
-                            No Stock
-                          </p> */}
+
+                          {currentStock <= 0 && (
+                            <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                              No Stock
+                            </span>
+                          )}
                         </div>
+
                         <h4 className="text-sm font-medium text-gray-900 line-clamp-2">
                           {item.Item_Description || item.idesc || "-"}
                         </h4>
@@ -284,70 +301,86 @@ const ItemListDrawerDeliveryOrder = ({
                     </div>
 
                     {/* Item Details Grid */}
-                    <div className="grid grid-cols-4 gap-3">
+                    <div className="grid grid-cols-6 gap-3">
+                      {/* SO Qty */}
                       <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            SO Qty
-                            <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
-                          </span>
-                        </p>
+                        <p className="text-xs text-gray-500 mb-1.5">SO Qty</p>
                         <p className="text-sm font-semibold text-blue-600">
-                          {Number(item.so_qty || 0).toFixed(2)}
+                          {soQty.toFixed(2)}
                         </p>
                       </div>
 
+                      {/* Delivered Qty */}
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            Delivered Qty
-                            <span
-                              className={`inline-block w-2 h-2 rounded-full`}
-                            ></span>
-                          </span>
+                          Delivered Qty
                         </p>
-
-                        <p className={`text-sm font-semibold`}>
-                          {item.si_qty?.toFixed(2) || "0.00"}
+                        <p className="text-sm font-semibold text-indigo-600">
+                          {deliveredQty.toFixed(2)}
                         </p>
                       </div>
+
+                      {/* WO Issued */}
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            Pending Qty
-                            <span className="inline-block w-2 h-2 bg-purple-500 rounded-full"></span>
-                          </span>
+                          WO Issued
+                        </p>
+                        <p className="text-sm font-semibold text-green-600">
+                          {woIssuedQty.toFixed(2)}
+                        </p>
+                      </div>
+
+                      {/* Pending Qty */}
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          Pending Qty
                         </p>
                         <p className="text-sm font-semibold text-purple-600">
-                          {item.Ord_Pend_Qty?.toFixed(2) || "0.00"}
+                          {pendingQty.toFixed(2)}
                         </p>
                       </div>
+
+                      {/* Current Stock */}
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          Current Stock
+                        </p>
+                        <p
+                          className={`text-sm font-semibold ${
+                            currentStock === 0
+                              ? "text-red-600"
+                              : currentStock < pendingQty
+                              ? "text-amber-600"
+                              : "text-green-600"
+                          }`}
+                        >
+                          {currentStock.toFixed(2)}
+                        </p>
+                      </div>
+
+                      {/* DO Qty Input */}
                       <div>
                         <label className="block text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            DO Qty
-                            <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-                          </span>
+                          DO Qty
                         </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min="0" // allow decimals < 1
-                            max={Number(item.Ord_Pend_Qty || item.so_qty || 0)}
-                            step="0.01" // allow decimals like 0.5
-                            value={currentQty}
-                            onChange={(e) => {
-                              const value = parseFloat(e.target.value) || 0;
-                              handleQuantityChange(itemKey, value);
-                            }}
-                            disabled={!isChecked}
-                            className="flex-1 px-2 py-1 border border-gray-300 rounded-md
-             focus:ring-2 focus:ring-green-500 focus:border-transparent
-             outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                            placeholder="0"
-                            onFocus={(e) => e.target.select()}
-                          />
-                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          max={Math.min(pendingQty, currentStock)}
+                          value={currentQty}
+                          disabled={isInputDisabled}
+                          onChange={(e) => {
+                            const value = parseFloat(e.target.value) || 0;
+                            if (value > pendingQty) return;
+                            if (value > currentStock) return;
+                            handleQuantityChange(itemKey, value);
+                          }}
+                          onFocus={(e) => e.target.select()}
+                          className="w-full px-2 py-1 border border-gray-300 rounded-md
+                             focus:ring-2 focus:ring-green-500 text-sm
+                             disabled:bg-gray-100 disabled:cursor-not-allowed"
+                          placeholder="0"
+                        />
                       </div>
                     </div>
                   </div>
