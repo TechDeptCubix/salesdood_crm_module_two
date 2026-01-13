@@ -49,93 +49,86 @@ const AssignJobModal = ({
     }
   };
 
-
-
   const handleAssign = async (e, user, index) => {
-  e.preventDefault();
-  if (!scheduledDate) return;
-  
-  console.log("user:", user);
-  console.log("Assigned to:", user.Name, "at", scheduledDate);
+    e.preventDefault();
+    if (!scheduledDate) return;
 
-  setAssignedUsers((prev) => ({
-    ...prev,
-    [index]: "Pending",
-  }));
+    console.log("user:", user);
+    console.log("Assigned to:", user.Name, "at", scheduledDate);
 
-  let company_code_from_local_storage = localStorage.getItem("companyCode")
-    ? localStorage.getItem("companyCode")
-    : "-";
-  setCompanyCode(company_code_from_local_storage);
-
-  const currentDepartmentFromLocalStorage = localStorage.getItem(
-    "currentSelectedDepartment"
-  );
-
-
-  const assignTaskPayload = [
-    {
-      CmpCode: company_code_from_local_storage,
-      mode: "TASKSTATUS",
-      DocNo: taskSerial,
-      deptno: currentDepartmentFromLocalStorage,
-      Status: "ASSIGNED",
-      Comments: instruction,
-      UserID: user.EmpId,
-      created_on: scheduledDate,
-      target_on: targetDate
-    },
-  ];
-
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/ProposalStatus`;
-  let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/JobTaskStatus`;
-
-  try {
-    const response = await axios.post(apiUrl, assignTaskPayload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-
-
-    const data = response.data;
-    console.log("Assigned task for employee", data);
-    
-    // Update states
-    setOpenSubmitSnackbar(true);
-    setAssignedTaskSerials((prev) => [...prev, taskSerial]);
-    
-    // Call assignButtonLabel if it exists
-    if (assignButtonLabel) {
-      assignButtonLabel("Assign", taskSerial);
-    }
-    
-    // Trigger refresh of subJobs list
-    if (setShouldRefreshSubJobs) {
-      setShouldRefreshSubJobs((prev) => !prev);
-    }
-
-    // Auto-close modal after successful assignment
-    setTimeout(() => {
-       if (onClose) onClose();
-    }, 1000); // Increased timeout to allow snackbar to show
-
-  } catch (err) {
-    console.error("Error while assigning task", err);
-    setOpenSnackbar(true);
-    
-    // Reset the pending state on error
     setAssignedUsers((prev) => ({
       ...prev,
-      [index]: "Assign",
+      [index]: "Pending",
     }));
-  }
-};
-   
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+    setCompanyCode(company_code_from_local_storage);
+
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    const assignTaskPayload = [
+      {
+        CmpCode: company_code_from_local_storage,
+        mode: "TASKSTATUS",
+        DocNo: taskSerial,
+        deptno: currentDepartmentFromLocalStorage,
+        Status: "ASSIGNED",
+        Comments: instruction,
+        UserID: user.EmpId,
+        created_on: scheduledDate,
+        target_on: targetDate,
+      },
+    ];
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/ProposalStatus`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/JobTaskStatus`;
+
+    try {
+      const response = await axios.post(apiUrl, assignTaskPayload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = response.data;
+      console.log("Assigned task for employee", data);
+
+      // Update states
+      setOpenSubmitSnackbar(true);
+      setAssignedTaskSerials((prev) => [...prev, taskSerial]);
+
+      // Call assignButtonLabel if it exists
+      if (assignButtonLabel) {
+        assignButtonLabel("Assign", taskSerial);
+      }
+
+      // Trigger refresh of subJobs list
+      if (setShouldRefreshSubJobs) {
+        setShouldRefreshSubJobs((prev) => !prev);
+      }
+
+      // Auto-close modal after successful assignment
+      setTimeout(() => {
+        if (onClose) onClose();
+      }, 1000); // Increased timeout to allow snackbar to show
+    } catch (err) {
+      console.error("Error while assigning task", err);
+      setOpenSnackbar(true);
+
+      // Reset the pending state on error
+      setAssignedUsers((prev) => ({
+        ...prev,
+        [index]: "Assign",
+      }));
+    }
+  };
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredAssignMembers, setFilteredAssignMembers] =

@@ -242,14 +242,19 @@ const ItemListDrawerSalesOrder = ({
               {filteredItems.map((item, index) => {
                 const originalIndex = soItems.indexOf(item);
                 const itemKey = `so_${originalIndex}`;
-                const currentQty =
-                  itemQuantities[itemKey] ||
-                  Number(item.Ord_Pend_Qty || item.so_qty || 0);
-                const originalQty = Number(
-                  item.Ord_Pend_Qty || item.so_qty || 0
+
+                // Quantities (single source of truth from backend)
+                const soQty = Number(item.so_qty || 0); // Sales Order Qty
+                const doQty = Number(item.si_qty || 0); // Delivered Qty
+                const woCreatedQty = Number(item.BWHrs || 0); // WO already created
+                const pendingQty = Math.max(
+                  0,
+                  Number(item.wo_pend_qty || 0) // Pending for WO
                 );
-                const avlQty = Number(item.avl_qty || 0);
+
+                // State values
                 const isChecked = checkedItems[itemKey] || false;
+                const currentQty = pendingQty;
 
                 return (
                   <div
@@ -260,13 +265,15 @@ const ItemListDrawerSalesOrder = ({
                         : "border-gray-200"
                     }`}
                   >
-                    {/* Item Header with Checkbox */}
+                    {/* Item Header */}
                     <div className="flex items-start gap-3 mb-3">
                       <Checkbox
                         checked={isChecked}
+                        disabled={pendingQty === 0}
                         onChange={() => handleCheckboxToggle(itemKey)}
                         sx={{ padding: "4px", marginTop: "-4px" }}
                       />
+
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
@@ -276,6 +283,7 @@ const ItemListDrawerSalesOrder = ({
                             Line #{index + 1}
                           </span>
                         </div>
+
                         <h4 className="text-sm font-medium text-gray-900 line-clamp-2">
                           {item.Item_Description || item.idesc || "-"}
                         </h4>
@@ -283,83 +291,66 @@ const ItemListDrawerSalesOrder = ({
                     </div>
 
                     {/* Item Details Grid */}
-                    <div className="grid grid-cols-4 gap-3">
+                    <div className="grid grid-cols-5 gap-3">
+                      {/* SO Qty */}
                       <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            SO Qty
-                            <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
-                          </span>
-                        </p>
+                        <p className="text-xs text-gray-500 mb-1.5">SO Qty</p>
                         <p className="text-sm font-semibold text-blue-600">
-                          {Number(item.so_qty || 0).toFixed(2)}
+                          {soQty.toFixed(2)}
                         </p>
                       </div>
+
+                      {/* DO Qty */}
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">DO Qty</p>
+                        <p className="text-sm font-semibold text-indigo-600">
+                          {doQty.toFixed(2)}
+                        </p>
+                      </div>
+
+                      {/* WO Created */}
                       <div>
                         <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            Pending Qty
-                            <span className="inline-block w-2 h-2 bg-purple-500 rounded-full"></span>
-                          </span>
+                          WO Created
+                        </p>
+                        <p className="text-sm font-semibold text-green-600">
+                          {woCreatedQty.toFixed(2)}
+                        </p>
+                      </div>
+
+                      {/* Pending Qty */}
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1.5">
+                          Pending Qty
                         </p>
                         <p className="text-sm font-semibold text-purple-600">
-                          {originalQty.toFixed(2)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            Avl Qty
-                            <span
-                              className={`inline-block w-2 h-2 rounded-full ${
-                                avlQty === 0
-                                  ? "bg-red-500"
-                                  : avlQty < originalQty
-                                  ? "bg-amber-500"
-                                  : "bg-green-500"
-                              }`}
-                            ></span>
-                          </span>
-                        </p>
-
-                        <p
-                          className={`text-sm font-semibold ${
-                            avlQty === 0
-                              ? "text-red-600"
-                              : avlQty < originalQty
-                              ? "text-amber-600"
-                              : "text-green-600"
-                          }`}
-                        >
-                          {avlQty.toFixed(2)}
+                          {pendingQty.toFixed(2)}
                         </p>
                       </div>
 
+                      {/* WO Qty Input */}
                       <div>
                         <label className="block text-xs text-gray-500 mb-1.5">
-                          <span className="inline-flex items-center gap-1">
-                            WO Qty
-                            <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-                          </span>
+                          WO Qty
                         </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min="0" // still required for HTML number input
-                            step="0.01" // allows decimal values like 0.5
-                            max={originalQty} // enforced in handleQuantityChange
-                            value={currentQty}
-                            onChange={(e) => {
-                              const value = parseFloat(e.target.value);
-                              if (isNaN(value)) return; // ignore invalid input
-                              handleQuantityChange(itemKey, value);
-                            }}
-                            onFocus={(e) => e.target.select()}
-                            disabled={!isChecked}
-                            className="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                            placeholder="0"
-                          />
-                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          max={pendingQty}
+                          value={currentQty}
+                          disabled={!isChecked || pendingQty === 0}
+                          onChange={(e) => {
+                            const value = parseFloat(e.target.value);
+                            if (isNaN(value)) return;
+                            if (value > pendingQty) return;
+                            handleQuantityChange(itemKey, value);
+                          }}
+                          onFocus={(e) => e.target.select()}
+                          className="w-full px-2 py-1 border border-gray-300 rounded-md
+                             focus:ring-2 focus:ring-orange-500 text-sm
+                             disabled:bg-gray-100 disabled:cursor-not-allowed"
+                          placeholder="0"
+                        />
                       </div>
                     </div>
                   </div>

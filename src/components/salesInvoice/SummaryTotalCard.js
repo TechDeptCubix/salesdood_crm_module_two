@@ -32,6 +32,7 @@ const SummaryTotalCard = ({
   setIsModificationModalOpen,
   showAdwance,
   isSaving,
+  setAdvanceAmount,
 }) => {
   return (
     <>
@@ -217,10 +218,22 @@ const SummaryTotalCard = ({
                           type="number"
                           name="advPercentage"
                           value={advancePercentage}
-                          onChange={(e) => setAdvancePercentage(e.target.value)}
-                          placeholder="0%"
                           min={0}
                           max={100}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            // Allow empty string or valid numbers
+                            if (
+                              value === "" ||
+                              (!isNaN(value) &&
+                                Number(value) >= 0 &&
+                                Number(value) <= 100)
+                            ) {
+                              setAdvancePercentage(
+                                value === "" ? "" : Number(value)
+                              );
+                            }
+                          }}
                           className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
@@ -230,8 +243,11 @@ const SummaryTotalCard = ({
                         </label>
                         <input
                           type="text"
-                          name="advance"
+                          name="advanceAmount"
                           value={advanceAmount}
+                          onChange={(e) =>
+                            setAdvanceAmount(Number(e.target.value || 0))
+                          }
                           readOnly
                           className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />

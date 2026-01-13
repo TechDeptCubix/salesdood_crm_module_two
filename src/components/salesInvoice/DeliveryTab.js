@@ -34,7 +34,7 @@ const DeliveryTab = ({
         {/* Address Tab */}
         <TabPanel value="1" sx={{ p: 0, paddingY: 1 }}>
           <div className=" flex flex-col">
-            <div className=" mb-3">
+            <div className=" mb-3 flex items-center gap-6">
               <TextField
                 label="Address"
                 name="notes"
@@ -55,6 +55,19 @@ const DeliveryTab = ({
                 variant="standard"
                 multiline
                 rows={1}
+                size="small"
+              />
+              <TextField
+                label="DO Nos"
+                name="doNos"
+                value={invoiceData.do_no}
+                onChange={(e) =>
+                  setInvoiceData({ ...invoiceData, do_no: e.target.value })
+                }
+                placeholder="DO Nos"
+                fullWidth
+                variant="standard"
+                autoComplete="off"
                 size="small"
               />
             </div>

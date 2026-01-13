@@ -1,5 +1,6 @@
 import { CreditCard, TrendingUp } from "lucide-react";
 import CreditLimitCardSkeleton from "./CreditLimitCardSkelton";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const CreditLimitCard = ({ totals, accountData }) => {
   const creditLimit = Number(accountData?.climit) || 0;
@@ -111,6 +112,14 @@ const CreditLimitCard = ({ totals, accountData }) => {
           </div>
         )}
       </div>
+      {checkIfUserHasAccess("JG") && (
+        <div className="flex justify-between text-xs text-blue-800">
+          <span className="font-medium">PDC Inhand</span>
+          <span className="font-semibold">
+            {accountData?.pdc?.toLocaleString() || "0"}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

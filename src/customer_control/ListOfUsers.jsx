@@ -52,8 +52,7 @@ function ListOfUsers(props) {
         );
       } else {
         getUsers(
-          `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${
-            selectedRole || "-"
+          `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole || "-"
           }/ROLE`
         );
       }
@@ -150,6 +149,7 @@ function ListOfUsers(props) {
         )}
       </div>
 
+      {/* sir said no employee name needed only code to be shown in list */}
       <div
         class="overflow-x-auto mt-2"
         style={{ height: "50vh", overflowY: "scroll" }}
@@ -169,8 +169,12 @@ function ListOfUsers(props) {
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                 Role
               </th>
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                 Emp Code
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                Salesman
               </th>
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">
                 Actions
@@ -192,6 +196,12 @@ function ListOfUsers(props) {
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {item.empcode}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <div>
+                      <p> {item.sman_name}</p>
+                      {item.sales_man && <p style={{ color: "blue" }}> {item.sales_man}</p>}
+                    </div>
                   </td>
 
                   <td class=" py-4">

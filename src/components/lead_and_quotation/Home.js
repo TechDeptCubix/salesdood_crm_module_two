@@ -33,7 +33,7 @@ const LoadingSpinner = () => (
 );
 function Home() {
   const prevRoute = sessionStorage.getItem("previousRoute");
-
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const {
     currentSelectedMouleObject,
     groupedModuleSubmoduleMain,
@@ -240,7 +240,10 @@ function Home() {
       )}
       {/* --- QUICK ACTION BUTTON (FAB) --- */}
       <div className="fixed bottom-10 right-10 z-[999]">
-        <button className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:shadow-indigo-500/50">
+        <button
+          onClick={() => setIsAssistantOpen(true)}
+          className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:shadow-indigo-500/50"
+        >
           {/* --- The "Aura" Gradient Background --- */}
           <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#6366f1_180deg,transparent_240deg,transparent_360deg)] opacity-100 group-hover:opacity-100 group-hover:duration-200 transition-opacity"></div>
 
@@ -265,6 +268,39 @@ function Home() {
           </div>
         </button>
       </div>
+      {isAssistantOpen && (
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white w-[500px] rounded-2xl shadow-2xl overflow-hidden border border-gray-200">
+            <div className="p-4 border-b flex items-center gap-2">
+              <Command className="w-5 h-5 text-blue-600" />
+              <input
+                autoFocus
+                placeholder="Search for a module or ask a question..."
+                className="w-full outline-none text-lg"
+                // onChange={(e) => handleAssistantLogic(e.target.value)}
+              />
+              <button
+                onClick={() => setIsAssistantOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                Esc
+              </button>
+            </div>
+
+            <div className="p-2 max-h-[300px] overflow-y-auto">
+              <p className="px-3 py-2 text-xs font-bold text-gray-400 uppercase">
+                Suggested Actions
+              </p>
+              <button className="w-full text-left px-3 py-2 hover:bg-blue-50 rounded-lg text-sm flex items-center gap-2">
+                <Plus className="w-4 h-4" /> Create New Sales Order
+              </button>
+              <button className="w-full text-left px-3 py-2 hover:bg-blue-50 rounded-lg text-sm flex items-center gap-2">
+                <FolderOpen className="w-4 h-4" /> View Stock Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

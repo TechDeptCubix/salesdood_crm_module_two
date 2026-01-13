@@ -185,7 +185,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const { request: requestAccountData } = useApi();
 
   const transferredData = location?.state?.transferredData || null;
-  console.log("Transferred Data from Distribution Dashboard:", transferredData);
+  // console.log("Transferred Data from Distribution Dashboard:", transferredData);
   useEffect(() => {
     if (!transferredData?.master) return;
 
@@ -278,20 +278,18 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   //  transfer from DO when coming from InvoiceGenerationTab
   useEffect(() => {
-    const transferData = location?.state?.transferData;
-    const shouldFetchTransfer = location?.state?.shouldFetchTransfer;
-    const transferredFromDO = location?.state?.transferredFromDO;
+    const { transferData, shouldFetchTransfer, transferredFrom } =
+      location?.state || {};
 
     if (
       shouldFetchTransfer &&
-      transferredFromDO &&
+      transferredFrom &&
       transferData &&
       transferData.length > 0
     ) {
-      const doNumbers = transferData.map((item) => item.do_no).join(",");
+      handleTransfer(transferredFrom, transferData);
 
-      handleTransfer("DORD", transferData);
-      // To prevent re-triggering
+      // prevent re-trigger
       navigate(location.pathname, {
         replace: true,
         state: {
@@ -300,7 +298,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         },
       });
     }
-  }, [location?.state?.transferData, location?.state?.shouldFetchTransfer]);
+  }, [
+    location?.state?.transferData,
+    location?.state?.shouldFetchTransfer,
+    location?.state?.transferredFrom,
+  ]);
 
   const fetchDocumentDetail = async (documentNo) => {
     try {
@@ -370,8 +372,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
 
         if (config.features.showAdvance) {
-          setAdwanceIsOn(main.awb === "ADVANCE");
-          setAdvancePercentage(main.inv_qty || 0);
+          setAdwanceIsOn(main.awb?.trim() === "ADVANCE");
+          setAdvanceAmount(main[fieldMap.documentQty] || 0);
+          setAdvancePercentage(main.paid_amt || "0");
+          console.log("Advance Amount fetched:", main[fieldMap.documentQty]);
         }
 
         setMasterModalData((prev) => ({
@@ -478,8 +482,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
 
         if (config.features.showAdvance) {
-          setAdwanceIsOn(main.awb === "ADVANCE");
-          setAdvancePercentage(main.inv_qty || 0);
+          setAdwanceIsOn(main.awb?.trim() === "ADVANCE");
+          setAdvanceAmount(main[fieldMap.documentQty] || 0);
+          setAdvancePercentage(main.paid_amt || "0");
         }
 
         setMasterModalData((prev) => ({
@@ -565,7 +570,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           row.ORDNO ||
           row.do_no ||
           row.DONO ||
-          row.lead_id
+          row.lead_id ||
+          row.Prop_No
         );
       })
       .join(",");
@@ -882,7 +888,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     let vatCalc;
     const vatRate = (Number(VATPERCENTAGE) || 0) / 100;
 
-    // AUTO VAT: calculate from discounted taxable
     if (autoVatIsOn) {
       vatCalc =
         documentData.vatStatus === "VAT Exempted" ||
@@ -890,21 +895,29 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           ? 0
           : round(taxableBeforeVat * vatRate);
     } else {
-      // manual or row total
       vatCalc = round(rowVatSum);
     }
 
     const totalBeforeAdvance = round(taxableBeforeVat + vatCalc);
+    const isSalesOrder = documentType === DOCUMENT_TYPES.SALES_ORDER;
 
-    const advPerc = Number(advancePercentage) || 0;
+    let advance = 0;
+    let finalVat = vatCalc;
+    let net = 0;
 
-    const advance = round((totalBeforeAdvance * advPerc) / 100);
-
-    const advVat = autoVatIsOn ? round((vatCalc * advPerc) / 100) : 0;
-
-    const finalVat = advance !== 0 ? advVat : vatCalc;
-
-    const net = round(totalBeforeAdvance - advance);
+    if (isSalesOrder) {
+      // --- SALES ORDER LOGIC: NO EFFECT ON TOTALS ---
+      advance = round(Number(advanceAmount) || 0);
+      finalVat = vatCalc; // Keep full VAT
+      net = totalBeforeAdvance; // <--- IMPORTANT: Do NOT subtract advance
+    } else {
+      // --- SALES INVOICE LOGIC: DEDUCT FROM TOTALS ---
+      const advPerc = Number(advancePercentage) || 0;
+      advance = round((totalBeforeAdvance * advPerc) / 100);
+      const advVat = autoVatIsOn ? round((vatCalc * advPerc) / 100) : 0;
+      finalVat = advance !== 0 ? advVat : vatCalc;
+      net = round(totalBeforeAdvance - advance); // Subtract for Invoice
+    }
 
     const currencyRate = Number(documentData.currencyRate) || 1;
     const bcNet = round(net * currencyRate);
@@ -913,32 +926,39 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       taxableAmount: taxableBeforeVat.toFixed(2),
       vatAmount: finalVat.toFixed(2),
       grossAmount: grossRow.toFixed(2),
-
       totalAmount: totalBeforeAdvance.toFixed(2),
-      netAmount: net.toFixed(2),
-
-      advanceAmount: advance.toFixed(2),
+      netAmount: net.toFixed(2), // For SO, this will equal totalBeforeAdvance
+      advanceAmount: advance.toFixed(2), // Still returned for saving/display
       bcAmt: bcNet.toFixed(2),
     };
   };
-
   const totals = calculateTotals();
 
   // Update advance amount
   useEffect(() => {
     if (!config.features.showAdvance) return;
 
-    if (advancePercentage !== "" && !isNaN(advancePercentage)) {
-      const advAmt = (
-        (Number(totals.totalAmount) * Number(advancePercentage)) /
-        100
-      ).toFixed(2);
-      setAdvanceAmount(advAmt);
-    } else {
-      setAdvanceAmount("");
+    // DISABLE auto-calculation for Sales Orders
+    if (config.documentType === DOCUMENT_TYPES.SALES_ORDER) {
+      return;
     }
-  }, [advancePercentage, totals.totalAmount, config.features.showAdvance]);
 
+    // Only auto-calculate percentage for Sales Invoices
+    if (advancePercentage !== "" && !isNaN(advancePercentage)) {
+      const totalAmt = Number(totals.totalAmount) || 0;
+      if (totalAmt > 0) {
+        const advAmt = ((totalAmt * Number(advancePercentage)) / 100).toFixed(
+          2
+        );
+        setAdvanceAmount(advAmt);
+      }
+    }
+  }, [
+    advancePercentage,
+    totals.totalAmount,
+    config.features.showAdvance,
+    config.documentType,
+  ]);
   // Credit limit check helper functions
   async function fetchRefCount(accountId) {
     try {
@@ -1231,7 +1251,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             documentData.paymentType === "cash"
               ? String(accountNumber || "0")
               : "0",
-          paid_amt: "0",
+          paid_amt: advancePercentage || "0", // advance percentage
           client_pd: documentData.vatStatus || "",
           tel: accountData?.phone || "",
           custref: accountData?.accdesc || "",
@@ -1252,7 +1272,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           enginetype: documentData.enginetype || "CASH",
           date_prom: documentData.promDt || todayDate,
           date_delvd: documentData.date || todayDate,
-          [fieldMap.documentQty]: advancePercentage || 0,
+          [fieldMap.documentQty]: advanceAmount || 0, //advance amount
           rcvd_amt: "0",
           time: "",
           lab_charge: "0",
@@ -1606,7 +1626,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                 >
                   <TabList onChange={handleParentTabChange} aria-label="">
                     <Tab label="General" value="1" sx={{ padding: 0 }} />
-                    <Tab label="Address" value="2" sx={{ padding: 0 }} />
+                    <Tab label="Others" value="2" sx={{ padding: 0 }} />
                     <Tab label="Delivery" value="3" sx={{ padding: 0 }} />
                     <Tab label="Timeline" value="4" sx={{ padding: 0 }} />
                   </TabList>
@@ -1765,6 +1785,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               config={config}
               setIsModificationModalOpen={setIsModificationModalOpen}
               showAdwance={config.features.showAdvance}
+              setAdvanceAmount={setAdvanceAmount}
             />
           </div>
         </div>

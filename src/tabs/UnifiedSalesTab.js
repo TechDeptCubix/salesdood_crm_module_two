@@ -45,10 +45,14 @@ const SalesTab = ({
   setLpoNoState,
   projectname,
   setprojectname,
-  setSelectedCustomerObject
+  setSelectedCustomerObject,
+  salespersonList,
+  setTypedSalesPersonId,
+  typedSalesPersonId,
+  coordinatorList,
+  setTypedCoordinatorId,
+  typedCoordinatorId,
 }) => {
-
-  
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
@@ -108,20 +112,18 @@ const SalesTab = ({
       setTypedAccountFromChild("00000000");
 
       setSearchTerm(event.target.value); // This makes the input responsive
-
-      
     }
   };
 
   useEffect(() => {
     // If the search term is too short, don't call the API
     if (searchTerm.length == 0) return;
-  
+
     const delayDebounceFn = setTimeout(() => {
       console.log("Calling Search API for:", searchTerm);
       fetchOrganizationList(searchTerm);
     }, 500); // 500ms delay
-  
+
     return () => clearTimeout(delayDebounceFn); // Cleanup the timer on every keystroke
   }, [searchTerm]);
 
@@ -141,6 +143,20 @@ const SalesTab = ({
       setTypedCustomerNameFromChild("");
       setTypedAccountFromChild("00000000");
     }
+  };
+
+  const handleChangeSalesPerson = (event) => {
+    const newSalesPerson = event.target.value;
+    console.log("newSalesPerson ", newSalesPerson);
+
+    setTypedSalesPersonId(newSalesPerson);
+  };
+
+  const handleChangeCoordinator = (event) => {
+    const newCoordinator = event.target.value;
+    console.log("newCoordinator ", newCoordinator);
+
+    setTypedCoordinatorId(newCoordinator);
   };
 
   const handleNextActionSelection = (event) => {
@@ -203,7 +219,7 @@ const SalesTab = ({
       .then((res) => {
         setNextActionArray(res.data);
       })
-      .catch((err) => { });
+      .catch((err) => {});
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
@@ -241,9 +257,9 @@ const SalesTab = ({
       mode === "quotation"
         ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
         : selectedLead?.deptno ||
-        productsInQuotationState?.[0]?.dept_from_so_details ||
-        userDepartment ||
-        "-";
+          productsInQuotationState?.[0]?.dept_from_so_details ||
+          userDepartment ||
+          "-";
     let task_id = productsInQuotationState
       ? productsInQuotationState[0]?.quotation_number + ""
       : "NEW";
@@ -298,9 +314,9 @@ const SalesTab = ({
           mode === "quotation"
             ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
             : selectedLead?.deptno ||
-            productsInQuotationState?.[0]?.dept_from_so_details ||
-            userDepartment ||
-            "-",
+              productsInQuotationState?.[0]?.dept_from_so_details ||
+              userDepartment ||
+              "-",
         Status: nextActionSelectedByUser?.trim
           ? nextActionSelectedByUser?.trim()
           : nextActionSelectedByUser,
@@ -324,9 +340,9 @@ const SalesTab = ({
           setOpenSubmitSnackbar(true);
           setCommentState("");
           // Only call this if selectedLead exists
-          // because of this checking no refresh happened in futture check this conditon needed or not 
+          // because of this checking no refresh happened in futture check this conditon needed or not
           // if (selectedLead?.Prop_No) {
-            callApisAgainInQuoteLead(selectedLead.Prop_No);
+          callApisAgainInQuoteLead(selectedLead.Prop_No);
           // }
         } else {
           setOpenSubmitSnackbarFailure(true);
@@ -371,13 +387,15 @@ const SalesTab = ({
 
         // Set customer type
         if (productsInQuotationState[0]?.customer_account_from_details) {
-          if (productsInQuotationState[0]?.customer_account_from_details == "00000000") {
+          if (
+            productsInQuotationState[0]?.customer_account_from_details ==
+            "00000000"
+          ) {
             onCustomerTypeChange("walkin");
           } else {
             onCustomerTypeChange("registered");
           }
         }
-
 
         if (productsInQuotationState[0]?.customer_name_from_details) {
           setTypedCustomerNameFromChild(
@@ -396,8 +414,6 @@ const SalesTab = ({
             productsInQuotationState[0]?.project_name_from_details
           );
         }
-
-
       }
     }
   }, [productsInQuotationState, mode]);
@@ -418,7 +434,7 @@ const SalesTab = ({
     if (mode === "quotation") {
       setTypedAccountFromChild(customer.account?.trim());
       setTypedCustomerNameFromChild(customer.Custname?.trim());
-      setSelectedCustomerObject(customer)
+      setSelectedCustomerObject(customer);
     }
   };
 
@@ -445,7 +461,8 @@ const SalesTab = ({
               }}
               autoComplete="off"
             />
-            {organizationList && customerType == "registered" &&
+            {organizationList &&
+              customerType == "registered" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300">
@@ -473,19 +490,91 @@ const SalesTab = ({
           </div>
         </div>
 
-        <p className="mt-2 mb-2">
+        <div className="mt-2 mb-2 flex">
           <TextField
             // sx={{ minWidth: "350px" }}
             label="Project"
             value={typedProjectNameFromChild}
-            size="small"
             variant="standard"
             onChange={(e) => {
               handleChangeProjectName(e);
             }}
             autoComplete="off"
           />
-        </p>
+
+          <TextField
+            select
+            label="Coordinator"
+            name="coordinator"
+            value={typedCoordinatorId}
+            style={{ marginLeft: 10 }}
+            onChange={handleChangeCoordinator}
+            fullWidth
+            variant="standard"
+            id="coordinator"
+            sx={{
+              "& .MuiInputLabel-root": {
+                fontFamily: "Figtree, sans-serif",
+              },
+              "& .MuiInputBase-input:focus": {
+                boxShadow: "none !important",
+              },
+            }}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
+          >
+            <MenuItem value="" disabled>
+              Select Coordinator
+            </MenuItem>
+
+            {coordinatorList?.map((item) => {
+              return (
+                <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
+              );
+            })}
+          </TextField>
+
+         
+
+          <TextField
+            select
+            label="Sales Person"
+            name="salesperson"
+            value={typedSalesPersonId}
+            style={{ marginLeft: 10 }}
+            onChange={handleChangeSalesPerson}
+            fullWidth
+            required
+            variant="standard"
+            id="salesperson"
+            sx={{
+              "& .MuiInputLabel-root": {
+                fontFamily: "Figtree, sans-serif",
+              },
+              "& .MuiInputBase-input:focus": {
+                boxShadow: "none !important",
+              },
+            }}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
+          >
+            <MenuItem value="" disabled>
+              Select Sales Person
+            </MenuItem>
+
+            {salespersonList?.map((item) => {
+              return (
+                <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
+              );
+            })}
+          </TextField>
+        </div>
       </div>
     </div>
   );
