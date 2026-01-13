@@ -100,7 +100,7 @@ const Jobs = () => {
   const [subJobs, setSubJobs] = useState(null);
   const [assignTaskSerial, setAssignTaskSerial] = useState(null);
   const [assignTaskSlNo, setAssignTaskSlNo] = useState(null);
-  const [filteredLeadRows, setFilteredLeadRows] = useState([]);
+  const [filteredLeadRows, setFilteredLeadRows] = useState([]); //client jobs
   const [filteredLeadRowsInHouse, setFilteredLeadRowsInHouse] = useState([]);
   const [filteredLeadRowsSelf, setFilteredLeadRowsSelf] = useState([]);
   const [shouldRefreshSubJobs, setShouldRefreshSubJobs] = useState(false);
@@ -136,8 +136,8 @@ const Jobs = () => {
   }, [jobViewFromState]);
 
   useEffect(() => {
-    fetchJobList();
     fetchTaskStageList();
+    fetchJobList();
   }, []);
 
   useEffect(() => {
@@ -181,7 +181,7 @@ const Jobs = () => {
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
-      // console.log("Job List :", data);
+      console.log("Job List :", data);
       // setFilteredLeadRows(data);
       const selfJobs = data.filter(
         (item, index) => item.Job_location === "self"
@@ -190,7 +190,7 @@ const Jobs = () => {
         (item, index) => item.Job_location === "In-house"
       );
       //  console.log('inHouseJobs:',inHouseJobs)
-      setFilteredLeadRowsSelf(selfJobs);
+      // setFilteredLeadRowsSelf(selfJobs);
       setFilteredLeadRowsInHouse(inHouseJobs);
       const clientJobs = data.filter((item, index) => item.Job_location === "");
       //  console.log('clientJobs:',clientJobs)
@@ -205,6 +205,52 @@ const Jobs = () => {
       console.error("Error while fetching jobist", err);
     }
   };
+  const fetchMyJobList = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const currentUserRaw = localStorage.getItem("currentUser");
+    const currentUser = JSON.parse(currentUserRaw);
+    // console.log("currentUser", currentUser);
+    // console.log("Access Group:", currentUser[0]?.accessgrp);
+
+    const accessgrp_From_Local = currentUser[0]?.accessgrp;
+
+    let currentUserEmployeeIDRaw = localStorage.getItem(
+      "currentUserEmployeeID"
+    );
+    // let currentUserEmployeeID = JSON.parse(currentUserEmployeeIDRaw);
+    let currentUserEmployeeID = currentUserEmployeeIDRaw;
+    // console.log("currentUserEmployeeID", currentUserEmployeeID);
+
+    let apiUrl = "";
+
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+
+    try {
+      const response = await axios.get(apiUrl);
+      const data = response.data;
+      console.log("My Job List :", data);
+      // setFilteredLeadRows(data);
+
+      //  console.log('inHouseJobs:',inHouseJobs)
+      setFilteredLeadRowsSelf(data);
+    } catch (err) {
+      console.error("Error while fetching jobist", err);
+    }
+  };
+  useEffect(() => {
+    if (selectedJobsView === "selfJobs") {
+      fetchMyJobList();
+    } else {
+      fetchJobList();
+    }
+  }, [selectedJobsView]);
 
   const fetchTaskStageList = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -811,7 +857,7 @@ const Jobs = () => {
                   }}
                 />
               }
-              label={`Self Tasks (${filteredLeadRows?.length})`}
+              label={`My Jobs (${filteredLeadRowsSelf?.length})`}
             />
             <FormControlLabel
               value="clientJobs"
@@ -825,7 +871,7 @@ const Jobs = () => {
                   }}
                 />
               }
-              label={`Client Tasks (${filteredLeadRowsSelf?.length})`}
+              label={`Client Tasks (${filteredLeadRows?.length})`}
             />
             <FormControlLabel
               value="inhouseJobs"
@@ -1563,6 +1609,30 @@ const Jobs = () => {
         <div className="mt-2">
           <InhouseJobs
             filteredLeadRowsInHouse={filteredLeadRowsInHouse}
+            selectedLeads={selectedLeads}
+            setSelectedLeads={setSelectedLeads}
+            fetchSubJobList={fetchSubJobList}
+            // moveToCompletedTasks={moveToCompletedTasks}
+            openRow={openRow}
+            setOpenRow={setOpenRow}
+            calculateAgedDays={calculateAgedDays}
+            onMoveToCompleted={onMoveToCompleted}
+            statusMapping={statusMapping}
+            subJobs={subJobs}
+            accessGroup={accessGroup}
+            openAssign={openAssign}
+            onAddTaskStageToMaster={onAddTaskStageToMaster}
+            closeTaskStatusModal={closeTaskStatusModal}
+            moveToPendingTasks={moveToPendingTasks}
+            moveToCompletedJobs={moveToCompletedJobs}
+            handleStageChange={handleStageChange}
+            closeMoveModal={closeMoveModal}
+          />
+        </div>
+      ) : selectedJobsView === "selfJobs" ? (
+        <div className="mt-10">
+          <InhouseJobs
+            filteredLeadRowsInHouse={filteredLeadRowsSelf}
             selectedLeads={selectedLeads}
             setSelectedLeads={setSelectedLeads}
             fetchSubJobList={fetchSubJobList}
