@@ -210,7 +210,7 @@ const Jobs = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
+    // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterList/${company_code_from_local_storage}/TASKSTAGE/-`;
 
@@ -745,9 +745,9 @@ const Jobs = () => {
 
       // console.log("formData", formData);
 
-          let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
       // Send the POST request
       const response = await axios.post(
@@ -778,9 +778,7 @@ const Jobs = () => {
   return (
     <div className="">
       <div className="flex justify-left items-center gap-4 mb-4">
-        <h2 className="text-xl font-normal   mb-1">
-          Jobs
-        </h2>
+        <h2 className="text-xl font-normal   mb-1">Jobs</h2>
         <button
           onClick={newJobForm}
           className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600"
@@ -981,7 +979,12 @@ const Jobs = () => {
                     <td className="border px-3 py-2 text-center">
                       {row?.Perc === 100 ? (
                         <button
- onClick={accessGroup === "ADMIN" ? () => onMoveToCompleted(row.Job_id) : undefined}                          className={`px-2 py-1 rounded text-white text-sm bg-green-500`}
+                          onClick={
+                            accessGroup === "ADMIN"
+                              ? () => onMoveToCompleted(row.Job_id)
+                              : undefined
+                          }
+                          className={`px-2 py-1 rounded text-white text-sm bg-green-500`}
                         >
                           Job Completed
                         </button>

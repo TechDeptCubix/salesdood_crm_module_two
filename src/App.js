@@ -129,6 +129,8 @@ import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
 import BudgetList from "./components/budget/BudgetList.js";
 import WorkOrderList from "./components/workOrder/WorkOrderList.js";
+import LogisticManagementDashboard from "./components/LogisticManagement/LogisticManagementDashboard.js";
+import SalesDashboard from "./components/SalesDirectory/SalesDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -403,6 +405,14 @@ function AppContent() {
                   <Route
                     path="financialAnalysisReport"
                     element={<FinancialAnalysisReport />}
+                  />
+                  <Route
+                    path="logisticsManagementDashboard"
+                    element={<LogisticManagementDashboard />}
+                  />
+                  <Route
+                    path="salesDashboard"
+                    element={<SalesDashboard />}
                   />
                   <Route path="billAllocation" element={<BillAllocation />} />
                   <Route path="vat_report" element={<VATReport />} />
