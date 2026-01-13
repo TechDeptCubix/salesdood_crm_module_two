@@ -38,8 +38,8 @@ const JobsDashboard = () => {
         <TabContext value={value}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
             <TabList onChange={handleChange} aria-label="job tabs">
-              <Tab label="Pending Jobs" value="1" />
-              <Tab label="Completed Jobs (Verified)" value="2" />
+              <Tab label="Pending Tasks" value="1" />
+              <Tab label="Completed Tasks (Verified)" value="2" />
             </TabList>
           </Box>
 

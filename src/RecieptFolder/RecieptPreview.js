@@ -28,7 +28,13 @@ const RecieptPreview = () => {
       const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/${rvNo}/MAIN/RV-C/-/-/-/-`;
       const res = await axios.get(apiUrl);
 
-      setReceiptData(res.data || []);
+      // setReceiptData(res.data || []);
+
+      const filteredData = Array.isArray(res.data)
+        ? res.data.filter((item) => item.pdc_acc === "Y")
+        : [];
+
+      setReceiptData(filteredData);
     } catch (err) {
       console.error("Error fetching receipt:", err);
       setReceiptData([]);

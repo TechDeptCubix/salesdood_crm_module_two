@@ -153,7 +153,7 @@ const CompletedJobs = () => {
     <div className="">
       <div className="flex justify-left items-center gap-4 mb-4">
         <h2 className="text-xl font-normal   mb-1">
-          Completed Jobs ({filteredLeadRows?.length})
+          Completed Tasks ({filteredLeadRows?.length})
         </h2>
       </div>
       {selectedLeads.length > 0 && (
@@ -191,7 +191,7 @@ const CompletedJobs = () => {
                   }
                 />
               </th>
-              <th className="border pl-1 text-left font-normal">Job ID</th>
+              <th className="border pl-1 text-left font-normal">Task ID</th>
               <th className="border pl-1 text-left font-normal">Date</th>
               <th className="border pl-1 text-left font-normal">Customer</th>
               <th className="border pl-1 text-left font-normal">Creator</th>
@@ -205,10 +205,10 @@ const CompletedJobs = () => {
               {/* <th className="border pl-1 text-left font-normal">Title</th> */}
               <th className="border pl-1 text-left font-normal">Email</th>
               <th className="border pl-1 text-left font-normal">
-                Job Description
+                Task Description
               </th>
               <th className="border pl-1 text-left font-normal">Progress</th>
-              <th className="border pl-1 text-left font-normal">Job Status</th>
+              <th className="border pl-1 text-left font-normal">Task Status</th>
             </tr>
           </thead>
           <tbody className="bg-white">
@@ -360,7 +360,7 @@ const CompletedJobs = () => {
                                       </span>
                                       <br />
                                       <span className="flex flex-col justify-left">
-                                        <strong>Job Created Date Time: </strong>{" "}
+                                        <strong>Task Created Date Time: </strong>{" "}
                                         {/* {subJob.Job_entryTime || "—"} */}
                                         {dayjs(subJob.Job_entryTime).format(
                                           "DD-MMM-YYYY hh:mm A"
@@ -493,7 +493,7 @@ const CompletedJobs = () => {
             <div className="relative w-full max-w-lg bg-white rounded-2xl overflow-y-scroll hover:scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent p-6 max-h-[50vh]">
               {/* Sticky Close Button */}
               <h2 className="font-semibold ml-6 text-center text-xl">
-                Are you sure to move this job to completed?
+                Are you sure to move this task to completed?
               </h2>
               <div className="flex justify-center items-center pt-4 gap-8">
                 <button

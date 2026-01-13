@@ -102,6 +102,7 @@ const Jobs = () => {
   const [assignTaskSlNo, setAssignTaskSlNo] = useState(null);
   const [filteredLeadRows, setFilteredLeadRows] = useState([]);
   const [filteredLeadRowsInHouse, setFilteredLeadRowsInHouse] = useState([]);
+  const [filteredLeadRowsSelf, setFilteredLeadRowsSelf] = useState([]);
   const [shouldRefreshSubJobs, setShouldRefreshSubJobs] = useState(false);
   const [currentJobID, setCurrentJobID] = useState(null);
   const [accessGroup, setAccessGroup] = useState(null);
@@ -182,10 +183,14 @@ const Jobs = () => {
       const data = response.data;
       // console.log("Job List :", data);
       // setFilteredLeadRows(data);
+      const selfJobs = data.filter(
+        (item, index) => item.Job_location === "self"
+      );
       const inHouseJobs = data.filter(
         (item, index) => item.Job_location === "In-house"
       );
       //  console.log('inHouseJobs:',inHouseJobs)
+      setFilteredLeadRowsSelf(selfJobs);
       setFilteredLeadRowsInHouse(inHouseJobs);
       const clientJobs = data.filter((item, index) => item.Job_location === "");
       //  console.log('clientJobs:',clientJobs)
@@ -210,7 +215,7 @@ const Jobs = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
+    // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterList/${company_code_from_local_storage}/TASKSTAGE/-`;
 
@@ -345,7 +350,7 @@ const Jobs = () => {
     newLead: "Unassigned",
     newJob: "New",
     // qualified: "Qualified",
-    qualified: "Job Finished",
+    qualified: "Task Finished",
     pending: "Pending",
     assigned: "Assigned",
   };
@@ -456,7 +461,7 @@ const Jobs = () => {
       setopenMoveModel(false);
       navigate("/jobs", { state: { defaultTab: "2" } });
     } catch (err) {
-      console.error("Error while completing job", err);
+      console.error("Error while completing task", err);
     }
   };
 
@@ -551,7 +556,7 @@ const Jobs = () => {
     } catch (err) {
       setOpenSnackbar(true);
       setSnackbarMessage("Task Status update failed!");
-      console.error("Error while completing job", err);
+      console.error("Error while completing task", err);
     }
   };
 
@@ -610,7 +615,7 @@ const Jobs = () => {
         closeTaskStatusModal();
       }, 1000);
     } catch (err) {
-      console.error("Error while completing job", err);
+      console.error("Error while completing task", err);
       setOpenSnackbar(true);
       setSnackbarMessage("Task Status update failed!");
     }
@@ -745,9 +750,9 @@ const Jobs = () => {
 
       // console.log("formData", formData);
 
-          let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
       // Send the POST request
       const response = await axios.post(
@@ -778,14 +783,12 @@ const Jobs = () => {
   return (
     <div className="">
       <div className="flex justify-left items-center gap-4 mb-4">
-        <h2 className="text-xl font-normal   mb-1">
-          Jobs
-        </h2>
+        <h2 className="text-xl font-normal   mb-1">Tasks</h2>
         <button
           onClick={newJobForm}
           className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600"
         >
-          Add Job
+          Add Task
         </button>
         <FormControl>
           {/* <FormLabel id="demo-row-radio-buttons-group-label">Gender</FormLabel> */}
@@ -796,6 +799,20 @@ const Jobs = () => {
             value={selectedJobsView}
             onChange={handleChange}
           >
+            <FormControlLabel
+              value="selfJobs"
+              control={
+                <Radio
+                  sx={{
+                    color: "#BD1528",
+                    "&.Mui-checked": {
+                      color: "#BD1528",
+                    },
+                  }}
+                />
+              }
+              label={`Self Tasks (${filteredLeadRows?.length})`}
+            />
             <FormControlLabel
               value="clientJobs"
               control={
@@ -808,7 +825,7 @@ const Jobs = () => {
                   }}
                 />
               }
-              label={`Client Jobs (${filteredLeadRows?.length})`}
+              label={`Client Tasks (${filteredLeadRowsSelf?.length})`}
             />
             <FormControlLabel
               value="inhouseJobs"
@@ -822,7 +839,7 @@ const Jobs = () => {
                   }}
                 />
               }
-              label={`In-house Jobs (${filteredLeadRowsInHouse?.length})`}
+              label={`In-house Tasks (${filteredLeadRowsInHouse?.length})`}
             />
           </RadioGroup>
         </FormControl>
@@ -866,7 +883,7 @@ const Jobs = () => {
                     <div className="bg-transparent w-4 h-4"></div>
                   </div>
                 </th>
-                <th className="border pl-1 text-left font-normal">Job ID</th>
+                <th className="border pl-1 text-left font-normal">Task ID</th>
                 <th className="border pl-1 text-left font-normal text-center">
                   Date
                 </th>
@@ -885,11 +902,11 @@ const Jobs = () => {
                 <th className="border pl-1 text-left font-normal">Email</th>
                 {/* <th className="border pl-1 text-left font-normal">Notes</th> */}
                 <th className="border pl-1 text-left font-normal">
-                  Job Description
+                  Task Description
                 </th>
                 <th className="border pl-1 text-left font-normal">Progress</th>
                 <th className="border pl-1 text-left font-normal">
-                  Job Status
+                  Task Status
                 </th>
               </tr>
             </thead>
@@ -981,9 +998,14 @@ const Jobs = () => {
                     <td className="border px-3 py-2 text-center">
                       {row?.Perc === 100 ? (
                         <button
- onClick={accessGroup === "ADMIN" ? () => onMoveToCompleted(row.Job_id) : undefined}                          className={`px-2 py-1 rounded text-white text-sm bg-green-500`}
+                          onClick={
+                            accessGroup === "ADMIN"
+                              ? () => onMoveToCompleted(row.Job_id)
+                              : undefined
+                          }
+                          className={`px-2 py-1 rounded text-white text-sm bg-green-500`}
                         >
-                          Job Completed
+                          Task Completed
                         </button>
                       ) : (
                         <button
@@ -995,7 +1017,7 @@ const Jobs = () => {
                           className={`px-2 py-1 rounded text-white text-sm ${
                             row.Job_status === "newJob"
                               ? "bg-blue-500"
-                              : row.Job_status === "JOB COMPLETED"
+                              : row.Job_status === "Task COMPLETED"
                               ? "bg-green-500"
                               : row.Job_status === "pending"
                               ? "bg-orange-500"
@@ -1082,7 +1104,7 @@ const Jobs = () => {
                                         <br />
                                         <span className="flex flex-col justify-left">
                                           <strong>
-                                            Job Created Date Time:{" "}
+                                            Task Created Date Time:{" "}
                                           </strong>{" "}
                                           {/* {subJob.Job_entryTime || "—"} */}
                                           {dayjs(subJob.Job_entryTime).format(
@@ -1340,7 +1362,7 @@ const Jobs = () => {
               <div className="relative w-full max-w-lg bg-white rounded-2xl overflow-y-scroll hover:scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent p-6 max-h-[50vh]">
                 {/* Sticky Close Button */}
                 <h2 className="font-semibold ml-6 text-center text-xl">
-                  Are you sure to move this job to completed?
+                  Are you sure to move this task to completed?
                 </h2>
                 <div className="flex justify-center items-center pt-4 gap-8">
                   <button

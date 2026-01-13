@@ -130,6 +130,9 @@ import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
 import BudgetList from "./components/budget/BudgetList.js";
 import WorkOrderList from "./components/workOrder/WorkOrderList.js";
 import DoLogisticList from "./components/invoiceList/DoLogisticList.js";
+import LogisticManagementDashboard from "./components/LogisticManagement/LogisticManagementDashboard.js";
+import SalesDashboard from "./components/SalesDirectory/SalesDashboard.js";
+import FinanceMainDashboard from "./components/FinanceMainDashboardDirectory/FinanceMainDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -384,7 +387,7 @@ function AppContent() {
                     element={<CoordinatorCreation />}
                   />
                   <Route
-                    path="financeDashboard"
+                    path="financeApprovalDashboard"
                     element={<FinanceDashboard />}
                   />
                   {/* jinu latest path dec 13 */}
@@ -408,6 +411,18 @@ function AppContent() {
                   <Route
                     path="financialAnalysisReport"
                     element={<FinancialAnalysisReport />}
+                  />
+                  <Route
+                    path="logisticsManagementDashboard"
+                    element={<LogisticManagementDashboard />}
+                  />
+                  <Route
+                    path="salesDashboard"
+                    element={<SalesDashboard />}
+                  />
+                  <Route
+                    path="financeMainDashboard"
+                    element={<FinanceMainDashboard />}
                   />
                   <Route path="billAllocation" element={<BillAllocation />} />
                   <Route path="vat_report" element={<VATReport />} />
