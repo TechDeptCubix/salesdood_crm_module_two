@@ -33,6 +33,8 @@ const DocumentHeader = ({
   showFilter = true,
   onBarcodeClick = () => {},
   onNewArrivalClick = () => {},
+  showPrint = true,
+  showActivitySidebar = true,
 }) => {
   const inputRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -73,6 +75,7 @@ const DocumentHeader = ({
     SAMPLE_ISSUE: "from-sky-500 via-blue-600 to-indigo-700",
     SAMPLE_RETURN: "from-pink-500 via-rose-600 to-red-600",
     WORKORDER: "from-cyan-500 via-sky-600 to-blue-700",
+    LOGISTICLIST: "from-yellow-500 via-amber-600 to-orange-600",
   };
 
   const gradientClass =
@@ -290,19 +293,21 @@ const DocumentHeader = ({
               </div>
             </div>
 
-            <button
-              onClick={() => setShowSidebar(!showSidebar)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                showSidebar
-                  ? "bg-white text-indigo-700 shadow-md"
-                  : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {showSidebar ? "Hide" : "Show"} Activity
-              </span>
-            </button>
+            {showActivitySidebar && (
+              <button
+                onClick={() => setShowSidebar(!showSidebar)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                  showSidebar
+                    ? "bg-white text-indigo-700 shadow-md"
+                    : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {showSidebar ? "Hide" : "Show"} Activity
+                </span>
+              </button>
+            )}
           </div>
 
           <div className="relative flex-1 max-w-md mx-auto">
@@ -405,55 +410,59 @@ const DocumentHeader = ({
               </div>
             )}
 
-            <div className="w-40">
-              <select
-                value={selectedTemplate}
-                onChange={handleChange}
-                className="w-full px-3 py-2 text-xs border bg-white border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              >
-                <option value="" disabled>
-                  Select Print Option
-                </option>
+            {showPrint && (
+              <div className="w-40">
+                <select
+                  value={selectedTemplate}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 text-xs border bg-white border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                >
+                  <option value="" disabled>
+                    Select Print Option
+                  </option>
 
-                {documentType === "SALES_RETURN" ? (
-                  <option value="sret_template1">Sales Return Note</option>
-                ) : documentType === "PURCHASE_INVOICE" ? (
-                  <>
-                    <option value="purchase_template1">Purchase Invoice</option>
-                    <option value="purchase_template2">
-                      Purchase Invoice FC
+                  {documentType === "SALES_RETURN" ? (
+                    <option value="sret_template1">Sales Return Note</option>
+                  ) : documentType === "PURCHASE_INVOICE" ? (
+                    <>
+                      <option value="purchase_template1">
+                        Purchase Invoice
+                      </option>
+                      <option value="purchase_template2">
+                        Purchase Invoice FC
+                      </option>
+                    </>
+                  ) : documentType === "SAMPLE_ISSUE" ? (
+                    <option value="sample_issue_template1">
+                      Sample Issue Note
                     </option>
-                  </>
-                ) : documentType === "SAMPLE_ISSUE" ? (
-                  <option value="sample_issue_template1">
-                    Sample Issue Note
-                  </option>
-                ) : documentType === "SAMPLE_RETURN" ? (
-                  <option value="sample_return_template1">
-                    Sample Return Note
-                  </option>
-                ) : documentType === "WORKORDER" ? (
-                  <option value="work_order_template1">Work Order</option>
-                ) : documentType === "PURCHASE_ORDER" ? (
-                  <option value="po_template1">Purchase Order</option>
-                ) : (
-                  <>
-                    <option value={`${prefix.toLowerCase()}_template1`}>
-                      {prefix} - Without Header (Plain)
+                  ) : documentType === "SAMPLE_RETURN" ? (
+                    <option value="sample_return_template1">
+                      Sample Return Note
                     </option>
-                    <option value={`${prefix.toLowerCase()}_template2`}>
-                      {prefix} - With Header (Pre-printed)
-                    </option>
-                    <option value={`${prefix.toLowerCase()}_template3`}>
-                      {prefix} - Without Header + Code
-                    </option>
-                    <option value={`${prefix.toLowerCase()}_template4`}>
-                      {prefix} - With Header + Code
-                    </option>
-                  </>
-                )}
-              </select>
-            </div>
+                  ) : documentType === "WORKORDER" ? (
+                    <option value="work_order_template1">Work Order</option>
+                  ) : documentType === "PURCHASE_ORDER" ? (
+                    <option value="po_template1">Purchase Order</option>
+                  ) : (
+                    <>
+                      <option value={`${prefix.toLowerCase()}_template1`}>
+                        {prefix} - Without Header (Plain)
+                      </option>
+                      <option value={`${prefix.toLowerCase()}_template2`}>
+                        {prefix} - With Header (Pre-printed)
+                      </option>
+                      <option value={`${prefix.toLowerCase()}_template3`}>
+                        {prefix} - Without Header + Code
+                      </option>
+                      <option value={`${prefix.toLowerCase()}_template4`}>
+                        {prefix} - With Header + Code
+                      </option>
+                    </>
+                  )}
+                </select>
+              </div>
+            )}
 
             <button
               onClick={onExport}

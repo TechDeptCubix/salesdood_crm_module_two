@@ -270,3 +270,89 @@ export const flagMap = {
   MYR: "https://flagcdn.com/w20/my.png",
   NZD: "https://flagcdn.com/w20/nz.png",
 };
+
+export const mockGroups = [
+  {
+    id: 1,
+    name: "Assets",
+    ledgers: [
+      {
+        type: 1100,
+        description: "Cash",
+        sublist: [{ account: "0001", description: "test1" }],
+      },
+      {
+        type: 1101,
+        description: "Bank",
+        sublist: [{ account: "0001", description: "test2" }],
+      },
+      {
+        type: 1102,
+        description: "Inventory",
+        sublist: [{ account: "0001", description: "test3" }],
+      },
+    ],
+  },
+  {
+    id: 2,
+    name: "Liabilities",
+    ledgers: [
+      {
+        type: 2100,
+        description: "Loans",
+        sublist: [{ account: "0001", description: "test1" }],
+      },
+      {
+        type: 2101,
+        description: "Accounts Payable",
+        sublist: [{ account: "0001", description: "test2" }],
+      },
+    ],
+  },
+  {
+    id: 3,
+    name: "Equities",
+    ledgers: [
+      {
+        type: 3100,
+        description: "Loans",
+        sublist: [{ account: "0001", description: "test1" }],
+      },
+      {
+        type: 2101,
+        description: "Accounts Payable",
+        sublist: [{ account: "0001", description: "test2" }],
+      },
+    ],
+  },
+  {
+    id: 4,
+    name: "Income",
+    ledgers: [
+      {
+        description: "Sales",
+        sublist: [{ account: "42342", description: "3534" }],
+      },
+    ],
+  },
+  {
+    id: 5,
+    name: "Direct Expenses",
+    ledgers: [
+      {
+        description: "Raw materials",
+        sublist: [{ account: "42342", description: "3534" }],
+      },
+    ],
+  },
+  {
+    id: 6,
+    name: "Indirect Expenses",
+    ledgers: [
+      {
+        description: "Rent",
+        sublist: [{ account: "42342", description: "3534" }],
+      },
+    ],
+  },
+];

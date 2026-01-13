@@ -129,6 +129,7 @@ import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
 import BudgetList from "./components/budget/BudgetList.js";
 import WorkOrderList from "./components/workOrder/WorkOrderList.js";
+import DoLogisticList from "./components/invoiceList/DoLogisticList.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -229,6 +230,10 @@ function AppContent() {
                   <Route path="/work_order_list" element={<WorkOrderList />} />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
+                  <Route
+                    path="/document_list_logistic"
+                    element={<DoLogisticList />}
+                  />
                   <Route
                     path="/sales_order_list"
                     element={<SalesOrderList />}

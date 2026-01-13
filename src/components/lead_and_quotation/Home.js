@@ -241,7 +241,7 @@ function Home() {
       {/* --- QUICK ACTION BUTTON (FAB) --- */}
       <div className="fixed bottom-10 right-10 z-[999]">
         <button
-          onClick={() => setIsAssistantOpen(true)}
+          // onClick={() => setIsAssistantOpen(true)}
           className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:shadow-indigo-500/50"
         >
           {/* --- The "Aura" Gradient Background --- */}

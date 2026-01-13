@@ -1,444 +1,458 @@
-// GroupLedgerManager.jsx
-import useApi from '../utils/useApi';
-import React, { useEffect, useState } from 'react';
-import GroupLevelFormPopup from './GroupLevelFormPopup';
-import AccountRegFormPopup from './AccountRegFormPopup';
+import useApi from "../utils/useApi";
+import React, { useEffect, useState } from "react";
+import GroupLevelFormPopup from "./GroupLevelFormPopup";
+import AccountRegFormPopup from "./AccountRegFormPopup";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import InputLabel from "@mui/material/InputLabel";
 import FormControl from "@mui/material/FormControl";
 
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
-import BudgetCreationPopup from './BudgetCreationPopup';
-
-const mockGroups = [
-    {
-        id: 1,
-        name: 'Assets',
-        ledgers: [
-            { type: 1100, description: 'Cash', sublist: [{ account: "0001", description: "test1" }] },
-            { type: 1101, description: 'Bank', sublist: [{ account: "0001", description: "test2" }] },
-            { type: 1102, description: 'Inventory', sublist: [{ account: "0001", description: "test3" }] }
-        ]
-    },
-    {
-        id: 2,
-        name: 'Liabilities',
-        ledgers: [
-            { type: 2100, description: 'Loans', sublist: [{ account: "0001", description: "test1" }] },
-            { type: 2101, description: 'Accounts Payable', sublist: [{ account: "0001", description: "test2" }] },
-
-        ]
-    },
-    {
-        id: 3,
-        name: 'Equities',
-        ledgers: [
-            { type: 3100, description: 'Loans', sublist: [{ account: "0001", description: "test1" }] },
-            { type: 2101, description: 'Accounts Payable', sublist: [{ account: "0001", description: "test2" }] },
-        ]
-    },
-    {
-        id: 4,
-        name: 'Income',
-        ledgers: [
-            { description: 'Sales', sublist: [{ account: "42342", description: "3534" }] }
-        ]
-    },
-    {
-        id: 5,
-        name: 'Direct Expenses',
-        ledgers: [
-            { description: 'Raw materials', sublist: [{ account: "42342", description: "3534" }] }
-        ]
-    },
-    {
-        id: 6,
-        name: 'Indirect Expenses',
-        ledgers: [
-            { description: 'Rent', sublist: [{ account: "42342", description: "3534" }] }
-        ]
-    },
-
-
-];
+import BudgetCreationPopup from "./BudgetCreationPopup";
+import { mockGroups } from "../components/salesInvoice/data";
+import {
+  BookOpen,
+  ChevronRight,
+  Database,
+  Edit2,
+  Edit3,
+  Filter,
+  Folder,
+  Hash,
+  Layers,
+  LayoutGrid,
+  Plus,
+  Search,
+} from "lucide-react";
+import Modal from "../components/common/CommonModal";
 
 const GroupAndLedgerManagement = () => {
+  const [department_to_pass_to_api, setDepartment_to_pass_to_api] =
+    useState("");
 
-    const [department_to_pass_to_api, setDepartment_to_pass_to_api] = useState("")
+  const [userDepartmentList, setUserDepartment] = useState(null);
 
-    const [userDepartmentList, setUserDepartment] = useState(null);
+  const [selectAccGroupRow, setSelectAccGroupRow] = useState(null);
+  const [filteredAccList, setFilteredAccList] = useState(null);
 
-    const [selectAccGroupRow, setSelectAccGroupRow] = useState(null)
-    const [filteredAccList, setFilteredAccList] = useState(null)
+  const [filteredAccListByType, setFilteredAccListByType] = useState(null);
+  const [searchTextFilterTable, setSearchTextFilterTable] = useState("");
+  const [searchTextFilterTableByType, setSearchTextFilterTableByType] =
+    useState("");
+  const [accToEdit, setAccToEdit] = useState(null);
+  const [accToEditAccountForm, setAccToEditAccountForm] = useState(null);
+  const [showGroupLevelForm, setShowGroupLevelForm] = useState(false);
+  const [showAccountRegForm, setShowAccountRegForm] = useState(false);
 
-    const [filteredAccListByType, setFilteredAccListByType] = useState(null)
-    const [searchTextFilterTable, setSearchTextFilterTable] = useState("")
-    const [searchTextFilterTableByType, setSearchTextFilterTableByType] = useState("")
-    const [accToEdit, setAccToEdit] = useState(null)
-    const [accToEditAccountForm, setAccToEditAccountForm] = useState(null)
-    const [showGroupLevelForm, setShowGroupLevelForm] = useState(false)
-    const [showAccountRegForm, setShowAccountRegForm] = useState(false)
+  const [selectedGroup, setSelectedGroup] = useState(mockGroups[0]);
+  const [selectedSubGroup, setSelectedSubGroup] = useState(
+    mockGroups[0].ledgers[0].sublist
+  );
+  const {
+    data: datagetAccTypeList,
+    loading: loadinggetAccTypeList,
+    error: errorgetAccTypeList,
+    get: getAccTypeList,
+  } = useApi();
+  const {
+    data: datagetAccDataByTpe,
+    loading: loadinggetAccDataByTpe,
+    error: errorgetAccDataByTpe,
+    get: getAccDataByTpe,
+  } = useApi();
 
-    const [selectedGroup, setSelectedGroup] = useState(mockGroups[0]);
-    const [selectedSubGroup, setSelectedSubGroup] = useState(mockGroups[0].ledgers[0].sublist);
-    const { data: datagetAccTypeList, loading: loadinggetAccTypeList, error: errorgetAccTypeList, get: getAccTypeList } = useApi()
-    const { data: datagetAccDataByTpe, loading: loadinggetAccDataByTpe, error: errorgetAccDataByTpe, get: getAccDataByTpe } = useApi()
+  useEffect(() => {
+    if (datagetAccTypeList) {
+      setFilteredAccList(datagetAccTypeList);
 
-
-    useEffect(() => {
-
-        if (datagetAccTypeList) {
-            setFilteredAccList(datagetAccTypeList)
-
-            setSelectAccGroupRow(datagetAccTypeList[0])
-
-        }
-    }, [datagetAccTypeList])
-
-
-    useEffect(() => {
-
-        if (datagetAccDataByTpe) {
-            setFilteredAccListByType(datagetAccDataByTpe)
-        }
-    }, [datagetAccDataByTpe])
-
-
-    useEffect(() => {
-
-
-        if (searchTextFilterTable?.length > 0) {
-
-            const filtered = datagetAccTypeList?.filter(user =>
-                user.DESCRIPTION.toLowerCase().includes(searchTextFilterTable.toLowerCase()) ||
-                user.TYPE?.trim()?.toLowerCase().includes(searchTextFilterTable.toLowerCase())
-            );
-            setFilteredAccList(filtered);
-
-        } else {
-            setFilteredAccList(datagetAccTypeList)
-        }
-
-    }, [searchTextFilterTable])
-
-    useEffect(() => {
-
-        console.log("searchTextFilterTableByType -->", searchTextFilterTableByType)
-        if (searchTextFilterTableByType?.length > 0) {
-
-            const filtered = datagetAccDataByTpe?.filter(user =>
-                user.DESCRIPTION.toLowerCase().includes(searchTextFilterTableByType.toLowerCase()) ||
-                user.ACCOUNT?.trim()?.toLowerCase().includes(searchTextFilterTableByType.toLowerCase()) ||
-                user["DEFAULT NARRATION"]?.trim()?.toLowerCase().includes(searchTextFilterTableByType.toLowerCase())
-
-            );
-            setFilteredAccListByType(filtered);
-
-        } else {
-            setFilteredAccListByType(datagetAccDataByTpe)
-        }
-
-    }, [searchTextFilterTableByType])
-
-    const successfullyDone = () => {
-
-
-        alert("Success")
-
-        setShowGroupLevelForm(prev => !prev)
-
-        setAccToEdit(null)
-
-        console.log("successfullyDone")
-        getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/1/-/-/-`)
-
+      setSelectAccGroupRow(datagetAccTypeList[0]);
     }
+  }, [datagetAccTypeList]);
 
+  useEffect(() => {
+    if (datagetAccDataByTpe) {
+      setFilteredAccListByType(datagetAccDataByTpe);
+    }
+  }, [datagetAccDataByTpe]);
 
-    useEffect(() => {
+  useEffect(() => {
+    if (searchTextFilterTable?.length > 0) {
+      const filtered = datagetAccTypeList?.filter(
+        (user) =>
+          user.DESCRIPTION.toLowerCase().includes(
+            searchTextFilterTable.toLowerCase()
+          ) ||
+          user.TYPE?.trim()
+            ?.toLowerCase()
+            .includes(searchTextFilterTable.toLowerCase())
+      );
+      setFilteredAccList(filtered);
+    } else {
+      setFilteredAccList(datagetAccTypeList);
+    }
+  }, [searchTextFilterTable]);
 
-        if (selectAccGroupRow) {
+  useEffect(() => {
+    console.log("searchTextFilterTableByType -->", searchTextFilterTableByType);
+    if (searchTextFilterTableByType?.length > 0) {
+      const filtered = datagetAccDataByTpe?.filter(
+        (user) =>
+          user.DESCRIPTION.toLowerCase().includes(
+            searchTextFilterTableByType.toLowerCase()
+          ) ||
+          user.ACCOUNT?.trim()
+            ?.toLowerCase()
+            .includes(searchTextFilterTableByType.toLowerCase()) ||
+          user["DEFAULT NARRATION"]
+            ?.trim()
+            ?.toLowerCase()
+            .includes(searchTextFilterTableByType.toLowerCase())
+      );
+      setFilteredAccListByType(filtered);
+    } else {
+      setFilteredAccListByType(datagetAccDataByTpe);
+    }
+  }, [searchTextFilterTableByType]);
 
-            let dynamicDept = department_to_pass_to_api?.trim() == "" ? "-" : department_to_pass_to_api?.trim()
+  const successfullyDone = () => {
+    alert("Success");
 
-            let accTypeNumber = selectAccGroupRow?.TYPE?.trim()
-            let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/${dynamicDept}/-`
-            console.log("apiurl ->[[[[]]]] ", selectAccGroupRow, apiUrl)
-            getAccDataByTpe(apiUrl)
+    setShowGroupLevelForm((prev) => !prev);
 
-        }
+    setAccToEdit(null);
 
-
-
-    }, [selectAccGroupRow, department_to_pass_to_api])
-
-
-    useEffect(() => {
-
-        console.log("selectedGroup", selectedGroup)
-        if (selectedGroup) {
-
-            let idTopass = selectedGroup?.id
-            getAccTypeList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`)
-        }
-
-    }, [selectedGroup])
-
-    useEffect(() => {
-        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-        const currentDepartment = localStorage.getItem("currentSelectedDepartment");
-        console.log("currentUser in Header", currentUser);
-
-        if (currentUser) {
-            setUserDepartment(currentUser);
-        } else {
-            console.log("No currentUser found in localStorage");
-            setUserDepartment(null);
-        }
-    }, []);
-
-    const handleDeptChange = (e) => {
-        const userSelectedDepartment = e.target.value;
-        setDepartment_to_pass_to_api(userSelectedDepartment);
-
-    };
-
-
-    return (
-        <div className="flex h-screen bg-gray-100">
-            {/* Left Panel: Group List */}
-            <div className="w-1/5 bg-white shadow-lg p-4">
-                <h2 className="text-xl font-semibold mb-4">Groups</h2>
-                <ul>
-                    {mockGroups.map(group => (
-                        <li
-                            key={group.id}
-                            onClick={() => setSelectedGroup(group)}
-                            className={`cursor-pointer px-3 py-2 rounded mb-2 
-                ${selectedGroup.id === group.id ? 'bg-[#009688] text-white' : 'hover:bg-gray-200'}`}
-                        >
-                            <div>
-                                <p><span className="inline-flex items-center px-2 py-1 rounded text-sm font-medium bg-blue-100 text-blue-800 me-2">{group.id}</span>{group.name}</p>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            {/* Right Panel: Ledger List */}
-            <div className="w-2/5 p-6 bg-white-900 shadow-lg">
-
-
-                <div className='flex justify-between'>
-                    {/* <div className='flex items-center'><label>Corporate Tax Allowable Deduction %</label> <input className="border border-gray-300 rounded px-3 py-2" /> </div> */}
-
-                    <h2 className="text-xl font-semibold">
-                        Group Level
-                    </h2>
-                    <button onClick={() => setShowGroupLevelForm(prev => !prev)} className="text-blue-100 bg-[#009688] hover:text-[#ffffff] px-4 py-2 rounded">
-                        New
-                    </button>
-                </div>
-
-                <div>
-                    <input placeholder='Search' className='border border-gray-300 rounded px-3 py-2 ' onChange={(e) => setSearchTextFilterTable(e.target.value)} />
-                </div>
-
-                <div style={{ height: "calc(100vh - 200px)", overflowY: "scroll" }}>
-                    <table className="mt-2 min-w-full text-sm text-left text-gray-700 bg-white shadow-md rounded-lg overflow-hidden">
-                        <thead className="bg-[#dedede] text-black text-xs uppercase">
-                            <tr>
-                                <th className='p-2'>TYPE</th>
-                                <th>DESCRIPTION</th>
-                                <th>NATURE</th>
-                                <th>UNDER</th>
-                                <th title="Corporate Tax Allowable Deduction %" style={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", maxWidth: "30px" }}>CT_Perc</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-
-                            {filteredAccList?.map((item, idx) => (
-                                <tr key={idx} style={selectAccGroupRow?.TYPE == item.TYPE ? { backgroundColor: "#009688", color: "#ffffff" } : null} className="mb-1 text-gray-700 hover:bg-gray-200 cursor-pointer" onClick={() => setSelectAccGroupRow(item)}>
-                                    <td className='p-2'>{item.TYPE} </td>
-                                    <td>{item.DESCRIPTION}</td>
-                                    <td>{item.NATURE}</td>
-                                    <td>{item.UNDER}</td>
-                                    <td>{item.CT_Perc}</td>
-                                    <td><div className='px-4'>
-                                        <button onClick={() => { setShowGroupLevelForm(prev => !prev); setAccToEdit(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
-                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                        </svg>
-                                            Edit
-                                        </button>
-                                    </div>
-                                    </td>
-
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-
-
-
-            </div>
-
-
-            {/* Right Sub Panel: Ledger List */}
-            <div className="w-2/5 p-6">
-
-                <div className='flex justify-between'>
-                    <h2 className="text-xl font-semibold mb-2">
-                        Accounts Ledger
-                    </h2>
-                    <button onClick={() => setShowAccountRegForm(prev => !prev)} className="text-blue-100 bg-[#009688] hover:text-[#ffffff] px-4 py-2 rounded">
-                        New
-                    </button>
-                </div>
-
-                <div>
-                    <input placeholder='Search' className='border border-gray-300 rounded px-3 py-2 ' onChange={(e) => setSearchTextFilterTableByType(e.target.value)} />
-
-                    {/* <Select
-                        sx={{ width: 250 }}
-                        labelId="department-select-label"
-                        id="department-select"
-                        value={department_to_pass_to_api}
-                        label="Department"
-                        onChange={handleDeptChange}
-                        MenuProps={{
-                            PaperProps: {
-                                sx: {
-                                    boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
-                                    borderRadius: "8px",
-                                },
-                            },
-                        }}
-                    >
-                        <MenuItem value="">
-                            <em className="text-gray-400">Select Department</em>
-                        </MenuItem>
-                        {userDepartmentList?.map((itemDept) => (
-                            <MenuItem key={itemDept.DEPTNO} value={itemDept.DEPTNO?.trim()}>
-                                {itemDept.DEPTNO?.trim()}
-                            </MenuItem>
-                        ))}
-                    </Select> */}
-
-
-                    <FormControl sx={{ width: 150, marginLeft: 2 }}>
-
-
-                        <Select
-                            labelId="department-select-label"
-                            id="department-select"
-                            value={department_to_pass_to_api}
-                            label="Department"
-                            onChange={handleDeptChange}
-                            displayEmpty
-                            renderValue={(selected) =>
-                                selected ? selected : <span className="text-gray-400">Select Department</span>
-                            }
-                            sx={{
-                                height: 40,
-                                '& .MuiSelect-select': {
-                                    padding: '8px 14px',
-                                },
-                            }}
-                            MenuProps={{
-                                PaperProps: {
-                                    sx: {
-                                        boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
-                                        borderRadius: "8px",
-                                    },
-                                },
-                            }}
-                        >
-                            <MenuItem value="">
-                                <em>Select Department</em>
-                            </MenuItem>
-
-                            {userDepartmentList?.map((itemDept) => (
-                                <MenuItem
-                                    key={itemDept.DEPTNO}
-                                    value={itemDept.DEPTNO?.trim()}
-                                >
-                                    {itemDept.DEPTNO?.trim()}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                </div>
-
-                <div style={{ height: "calc(100vh - 200px)", overflowY: "scroll" }}>
-                    <table className="mt-2 min-w-full text-sm text-left text-gray-700 bg-white shadow-md rounded-lg overflow-hidden">
-                        <thead className="bg-[#dedede] text-black text-xs uppercase">
-                            <tr>
-                                <th className='p-2'>ACCOUNT</th>
-                                <th>DESCRIPTION</th>
-                                <th>DEFAULT NARRATION</th>
-                                <th>DEPT</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-
-                            {filteredAccListByType?.map((item, idx) => (
-                                <tr key={idx} className="mb-1 text-gray-700">
-                                    <td className='p-2'>{item.ACCOUNT} </td>
-                                    <td>{item.DESCRIPTION}</td>
-                                    <td>{item["DEFAULT NARRATION"]}</td>
-                                    <td>{item["Deptno"]}</td>
-
-                                    <td><div className='px-4'>
-                                        <button onClick={() => { setShowAccountRegForm(prev => !prev); setAccToEditAccountForm(item) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
-                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                        </svg>
-                                            Edit
-                                        </button>
-
-                                       
-                                    </div>
-                                    </td>
-
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-
-            </div>
-
-
-            {
-                showGroupLevelForm &&
-                <div
-                    className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300`}
-                >
-                    <GroupLevelFormPopup selectedGroup={selectedGroup} setShowGroupLevelForm={setShowGroupLevelForm} successfullyDone={successfullyDone} accToEdit={accToEdit} setAccToEdit={setAccToEdit} />
-                </div>
-            }
-
-
-            {
-                showAccountRegForm &&
-                <div
-                    className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300`}
-                >
-                    <AccountRegFormPopup setShowAccountRegForm={setShowAccountRegForm} selectAccGroupRow={selectAccGroupRow} successfullyDone={successfullyDone} accToEditAccountForm={accToEditAccountForm} setAccToEditAccountForm={setAccToEditAccountForm} />
-                </div>
-            }
-
-           
-
-        </div>
+    console.log("successfullyDone");
+    getAccTypeList(
+      `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/1/-/-/-`
     );
+  };
+
+  useEffect(() => {
+    if (selectAccGroupRow) {
+      let dynamicDept =
+        department_to_pass_to_api?.trim() == ""
+          ? "-"
+          : department_to_pass_to_api?.trim();
+
+      let accTypeNumber = selectAccGroupRow?.TYPE?.trim();
+      let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/${dynamicDept}/-`;
+      console.log("apiurl ->[[[[]]]] ", selectAccGroupRow, apiUrl);
+      getAccDataByTpe(apiUrl);
+    }
+  }, [selectAccGroupRow, department_to_pass_to_api]);
+
+  useEffect(() => {
+    console.log("selectedGroup", selectedGroup);
+    if (selectedGroup) {
+      let idTopass = selectedGroup?.id;
+      getAccTypeList(
+        `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`
+      );
+    }
+  }, [selectedGroup]);
+
+  useEffect(() => {
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    const currentDepartment = localStorage.getItem("currentSelectedDepartment");
+    console.log("currentUser in Header", currentUser);
+
+    if (currentUser) {
+      setUserDepartment(currentUser);
+    } else {
+      console.log("No currentUser found in localStorage");
+      setUserDepartment(null);
+    }
+  }, []);
+
+  const handleDeptChange = (e) => {
+    const userSelectedDepartment = e.target.value;
+    setDepartment_to_pass_to_api(userSelectedDepartment);
+  };
+
+  return (
+    <div className="flex h-screen bg-[#F4F7F9] text-slate-700 font-sans antialiased overflow-hidden">
+      {/* 1. Left Panel: Group Navigation */}
+      <div className="w-[20%] bg-white border-r border-slate-200 flex flex-col shadow-[2px_0_8px_rgba(0,0,0,0.02)] z-10">
+        <div className="p-5 border-b border-slate-100 bg-white">
+          <div className="flex items-center gap-2 text-[#009688]">
+            <Layers className="w-5 h-5" />
+            <h2 className="font-bold text-lg tracking-tight text-slate-800">
+              Groups
+            </h2>
+          </div>
+        </div>
+
+        <div className="overflow-y-auto flex-1 p-3 space-y-1">
+          {mockGroups?.map((group) => (
+            <div
+              key={group.id}
+              onClick={() => setSelectedGroup(group)}
+              className={`flex items-center justify-between cursor-pointer px-4 py-3 rounded-lg transition-all duration-200
+                ${
+                  selectedGroup.id === group.id
+                    ? "bg-[#009688] text-white shadow-md shadow-[#009688]/20"
+                    : "hover:bg-slate-50 text-slate-600 active:bg-slate-100"
+                }`}
+            >
+              <div className="flex items-center gap-3 truncate">
+                <span
+                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                    selectedGroup.id === group.id
+                      ? "bg-white/20"
+                      : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {group.id}
+                </span>
+                <span className="truncate font-semibold text-[14px]">
+                  {group.name}
+                </span>
+              </div>
+              <ChevronRight
+                className={`w-4 h-4 transition-transform ${
+                  selectedGroup.id === group.id ? "rotate-90" : "opacity-30"
+                }`}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Middle Panel: Group Records */}
+      <div className="w-[40%] bg-white border-r border-slate-200 flex flex-col">
+        <div className="p-5 border-b border-slate-100 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
+              <Hash className="w-4 h-4 text-[#009688]" /> Group Level
+            </h2>
+            <button
+              onClick={() => setShowGroupLevelForm((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-bold shadow-sm transition-all active:scale-95"
+            >
+              <Plus className="w-4 h-4" /> New
+            </button>
+          </div>
+
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              placeholder="Search group records..."
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-[#009688]/10 focus:border-[#009688] outline-none transition-all"
+              onChange={(e) => setSearchTextFilterTable(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-auto">
+          <table className="w-full border-separate border-spacing-0">
+            <thead className="sticky top-0 bg-slate-50/90 backdrop-blur-md z-10 border-b border-slate-200">
+              <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                <th className="px-4 py-3 text-left border-b border-slate-200">
+                  Type
+                </th>
+                <th className="px-4 py-3 text-left border-b border-slate-200">
+                  Description
+                </th>
+                <th className="px-4 py-3 text-center border-b border-slate-200">
+                  CT %
+                </th>
+                <th className="px-4 py-3 border-b border-slate-200"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+              {filteredAccList?.map((item, idx) => (
+                <tr
+                  key={idx}
+                  onClick={() => setSelectAccGroupRow(item)}
+                  className={`group cursor-pointer transition-colors
+                    ${
+                      selectAccGroupRow?.TYPE === item.TYPE
+                        ? "bg-[#F0FDFA] border-l-4 border-l-[#009688]"
+                        : "hover:bg-slate-50 border-l-4 border-l-transparent"
+                    }`}
+                >
+                  <td className="px-4 py-3.5 font-bold text-slate-700 whitespace-nowrap">
+                    {item.TYPE}
+                  </td>
+                  <td className="px-4 py-3.5 text-slate-600 truncate max-w-[180px]">
+                    {item.DESCRIPTION}
+                  </td>
+                  <td className="px-4 py-3.5 text-center font-mono text-sm text-slate-500">
+                    {item.CT_Perc}%
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowGroupLevelForm(true);
+                        setAccToEdit(item);
+                      }}
+                      className="p-1.5 rounded-md bg-[#009688]/10 text-[#009688] transition-all"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 3. Right Panel: Accounts Ledger */}
+      <div className="w-[40%] bg-white flex flex-col">
+        <div className="p-5 border-b border-slate-100 space-y-4 bg-slate-50/30">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#009688]" /> Accounts Ledger
+            </h2>
+            <button
+              onClick={() => setShowAccountRegForm(true)}
+              className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-md text-sm font-bold shadow-sm flex items-center gap-1.5 transition-all"
+            >
+              <Plus className="w-4 h-4 text-[#009688]" /> Add Account
+            </button>
+          </div>
+
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                placeholder="Search ledger accounts..."
+                className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-[#009688]/10 outline-none"
+                onChange={(e) => setSearchTextFilterTableByType(e.target.value)}
+              />
+            </div>
+
+            <FormControl size="small" sx={{ minWidth: 140 }}>
+              <Select
+                value={department_to_pass_to_api}
+                onChange={handleDeptChange}
+                displayEmpty
+                sx={{
+                  height: 40,
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  backgroundColor: "white",
+                }}
+              >
+                <MenuItem value="">
+                  <span className="text-slate-400 flex items-center gap-2">
+                    <Filter className="w-3 h-3" /> Department
+                  </span>
+                </MenuItem>
+                {userDepartmentList?.map((itemDept) => (
+                  <MenuItem
+                    key={itemDept.DEPTNO}
+                    value={itemDept.DEPTNO?.trim()}
+                  >
+                    {itemDept.DEPTNO?.trim()}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-auto bg-white">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-slate-50/50">
+                <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100">
+                  Account
+                </th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100">
+                  Description
+                </th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100">
+                  Narration
+                </th>{" "}
+                <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100">
+                  DEPT
+                </th>
+                <th className="px-4 py-3 border-b border-slate-100"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+              {filteredAccListByType?.map((item, idx) => (
+                <tr
+                  key={idx}
+                  className="group hover:bg-slate-50/80 transition-colors"
+                >
+                  <td className="px-4 py-2 font-semibold text-black text-sm">
+                    {item.ACCOUNT}
+                  </td>
+                  <td
+                    title={item.DESCRIPTION}
+                    className="px-4 py-2 text-slate-700  max-w-[190px] text-sm font-medium"
+                  >
+                    {item.DESCRIPTION}
+                  </td>
+                  <td className="px-4 py-2 text-slate-400 truncate max-w-[150px] text-xs ">
+                    {item["DEFAULT NARRATION"]}
+                  </td>{" "}
+                  <td className="px-4 py-2 text-slate-400 truncate max-w-[150px] text-xs ">
+                    {item.Deptno}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <button
+                      onClick={() => {
+                        setShowAccountRegForm(true);
+                        setAccToEditAccountForm(item);
+                      }}
+                      className="text-slate-300 hover:text-blue-600 transition-colors"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showGroupLevelForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40">
+          <GroupLevelFormPopup
+            selectedGroup={selectedGroup}
+            setShowGroupLevelForm={setShowGroupLevelForm}
+            successfullyDone={successfullyDone}
+            accToEdit={accToEdit}
+            setAccToEdit={setAccToEdit}
+          />
+        </div>
+      )}
+
+      {/* {showAccountRegForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40">
+          <AccountRegFormPopup
+            setShowAccountRegForm={setShowAccountRegForm}
+            selectAccGroupRow={selectAccGroupRow}
+            successfullyDone={successfullyDone}
+            accToEditAccountForm={accToEditAccountForm}
+            setAccToEditAccountForm={setAccToEditAccountForm}
+          />
+        </div>
+      )} */}
+      <Modal
+        title={accToEditAccountForm ? "Edit Account" : "New Account"}
+        isOpen={showAccountRegForm}
+        onClose={() => setShowAccountRegForm(false)}
+        header={true}
+        showFullScreen={false}
+        size="xl"
+      >
+        <AccountRegFormPopup
+          setShowAccountRegForm={setShowAccountRegForm}
+          selectAccGroupRow={selectAccGroupRow}
+          successfullyDone={successfullyDone}
+          accToEditAccountForm={accToEditAccountForm}
+          setAccToEditAccountForm={setAccToEditAccountForm}
+        />
+      </Modal>
+    </div>
+  );
 };
 
 export default GroupAndLedgerManagement;

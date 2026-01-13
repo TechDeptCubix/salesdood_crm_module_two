@@ -13,6 +13,7 @@ import {
   FileText,
   CheckCircle,
   XCircle,
+  CalendarClock,
 } from "lucide-react";
 import Modal from "../common/CommonModal";
 import dayjs from "dayjs";
@@ -48,6 +49,9 @@ const InvoiceDataGrid = ({
   showApproveReject = false,
   reviewMode = "SALESORDER",
   isSalesOrderEditable,
+  onSchedule,
+  showSchedule = false,
+  showEdit = true,
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -448,14 +452,26 @@ const InvoiceDataGrid = ({
                 <span className="hidden md:inline">View</span>
               </button>
 
-              <button
-                onClick={() => onEdit?.(selectedRowData)}
-                className="px-2 sm:px-3 py-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
-                title="Edit Invoice"
-              >
-                <Edit size={14} />
-                <span className="hidden md:inline">Edit</span>
-              </button>
+              {showEdit && (
+                <button
+                  onClick={() => onEdit?.(selectedRowData)}
+                  className="px-2 sm:px-3 py-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                  title="Edit Invoice"
+                >
+                  <Edit size={14} />
+                  <span className="hidden md:inline">Edit</span>
+                </button>
+              )}
+              {showSchedule && (
+                <button
+                  onClick={() => onSchedule?.(selectedRowData)}
+                  className="px-2 sm:px-3 py-2 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                  title="Schedule Task"
+                >
+                  <CalendarClock size={14} />
+                  <span className="hidden md:inline">Schedule</span>
+                </button>
+              )}
 
               <button
                 onClick={() => {
