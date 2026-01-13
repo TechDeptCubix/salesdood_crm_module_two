@@ -305,7 +305,7 @@ const menu_list = [
   },
   {
     menu_id: "Finance_Approval",
-    url_path: "/financeDashboard",
+    url_path: "/financeApprovalDashboard",
     image: view_sales_order_list,
   },
 

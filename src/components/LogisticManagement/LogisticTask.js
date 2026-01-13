@@ -23,6 +23,7 @@ const LogisticTask = () => {
 
   useEffect(() => {
     fetchLogisticsTaskList();
+    fetchTaskTimeline();
   }, []);
 
   const fetchLogisticsTaskList = async (page = 1, search) => {
@@ -45,7 +46,8 @@ const LogisticTask = () => {
     //   }/${page}/${limit}`;
     // }
 
-    apiURL = `https://cubixweberp.com:213/api/CRMLogisticTaskList/SUNRISEWEB/LIST/MAIN/-/2025-01-01/2026-12-30/1/20`;
+    // apiURL = `https://cubixweberp.com:213/api/CRMLogisticTaskList/SUNRISEWEB/LIST/MAIN/-/2025-01-01/2026-12-30/1/20`;
+    apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMLogisticTaskList/${companyCode}/LIST/${department}/-/2025-01-01/2026-12-30/1/20`;
 
     try {
       const response = await axios.get(apiURL);
@@ -57,6 +59,23 @@ const LogisticTask = () => {
       setIsLoading(false);
     }
   };
+
+  const fetchTaskTimeline = async (voucherNo) => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let companyCode = localStorage.getItem("companyCode") || "-";
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/LOGITIMELINE/${department}/1001`;
+
+    try {
+      const response = await axios.get(url);
+      console.log("Timeline Data:", response.data);
+      setTaskTimeLineList(response.data || []);
+    } catch (err) {
+      console.error("Error while loading Task Timeline :", err);
+    }
+  };
+
+  
 
   return (
     <div className="mx-2">
@@ -138,28 +157,28 @@ const LogisticTask = () => {
                     {rec.Mode || "-"}
                   </td>
                   <td className="px-4 py-2 w-28  border text-xs text-right">
-                    {rec.From || '-'}
+                    {rec.From || "-"}
                   </td>
                   <td className="px-4 py-2 w-28  border text-xs text-right">
-                    {rec.To || '-'}
+                    {rec.To || "-"}
                   </td>
                   <td className="px-4 py-2  w-28  border text-xs text-center">
-                    {rec["Area-Area"] ||'-'}
+                    {rec["Area-Area"] || "-"}
                   </td>
                   <td className="px-4 py-2 w-28  border text-xs text-right">
-                    {rec["PDD &Time"] || '-'}
+                    {rec["PDD &Time"] || "-"}
                   </td>
                   <td className="px-4 py-2  w-28  border text-xs text-right">
-                    {rec["Time Passed"] || '-'}
+                    {rec["Time Passed"] || "-"}
                   </td>
                   <td className="px-4 py-2  w-28  border text-xs">
                     {rec.Status || "-"}
                   </td>
                   <td className="px-4 py-2  w-28  border text-xs">
-                    {rec['Accepted & Initiated']|| "-"}
+                    {rec["Accepted & Initiated"] || "-"}
                   </td>
                   <td className="px-2 py-1 border-b text-xs text-gray-600 ">
-                    {rec['Received From/Handed To']|| "-"}
+                    {rec["Received From/Handed To"] || "-"}
                   </td>
                 </tr>
               ))
@@ -209,82 +228,73 @@ const LogisticTask = () => {
       </div>
       {/* <SalesDashboard /> */}
 
-
       {/* Timeline  */}
 
       <div className="mt-6 w-[50%]">
-              <label className="block text-sm font-medium mb-1">
-                Task Timeline
-              </label>
-              <div
-                className="bg-[#F3F4F6]  rounded border"
-                style={{
-                  height: "160px",
-                  overflowY: "scroll",
-                  padding: "6px",
-                  // marginRight: "10px",
-                }}
-              >
-                {taskTimeLineList ? (
-                  taskTimeLineList.length > 0 ? (
-                    taskTimeLineList?.map((item) => {
-                      return (
-                        <div className=" bg-white border rounded shadow p-1 m-2">
-                          <p className="flex">
-                            <div>
-                              <img src={ic_timeline_circle_indicator} />
-                            </div>
-                            <div className="ms-2  w-full">
-                              <div className="flex justify-between items-center">
-                                {/* <div> */}
-                                <span className="text-xs font-semibold">
-                                  {format(item.create_date, "dd-MM-yyyy")}{" "}
-                                </span>
-                                <span
-                                  className="text-xs font-semibold"
-                                  style={{ marginLeft: "5px" }}
-                                >
-                                  {format(item.create_date, "hh:mm a")}{" "}
-                                </span>
-                                <span
-                                  className="text-xs font-semibold"
-                                  style={{ marginLeft: "5px" }}
-                                >
-                                  User: {item.userid}
-                                </span>
-                                {/* </div> */}
-                                <div className="px-1">
-                                  <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
-                                    {" "}
-                                    {item.status}{" "}
-                                  </span>
-                                </div>
-                              </div>
-                              {/* <div> */}
-                              {/* <span>{item.Comments}</span> */}
-                              {/* </div> */}
-                            </div>
-                          </p>
+        <label className="block text-sm font-medium mb-1">Task Timeline</label>
+        <div
+          className="bg-[#F3F4F6]  rounded border"
+          style={{
+            height: "160px",
+            overflowY: "scroll",
+            padding: "6px",
+            // marginRight: "10px",
+          }}
+        >
+          {taskTimeLineList ? (
+            taskTimeLineList.length > 0 ? (
+              taskTimeLineList?.map((item) => {
+                return (
+                  <div className=" bg-white border rounded shadow p-1 m-2">
+                    <p className="flex">
+                      <div>
+                        <img src={ic_timeline_circle_indicator} />
+                      </div>
+                      <div className="ms-2  w-full">
+                        <div className="flex justify-between items-center">
+                          {/* <div> */}
+                          <span className="text-xs font-semibold">
+                            {format(item.create_date, "dd-MM-yyyy")}{" "}
+                          </span>
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ marginLeft: "5px" }}
+                          >
+                            {format(item.create_date, "hh:mm a")}{" "}
+                          </span>
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ marginLeft: "5px" }}
+                          >
+                            User: {item.userid}
+                          </span>
+                          {/* </div> */}
+                          <div className="px-1">
+                            <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
+                              {" "}
+                              {item.status}{" "}
+                            </span>
+                          </div>
                         </div>
-                      );
-                    })
-                  ) : (
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <img style={{ width: "90px" }} src={ic_no_data} />
-                      <p className="p-2 text-slate-500">
-                        {" "}
-                        No data in timeline
-                      </p>
-                    </div>
-                  )
-                ) : (
-                  <p>
-                    Unable to fetch timeline, please contact support
-                    team.
-                  </p>
-                )}
+                        {/* <div> */}
+                        {/* <span>{item.Comments}</span> */}
+                        {/* </div> */}
+                      </div>
+                    </p>
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <img style={{ width: "90px" }} src={ic_no_data} />
+                <p className="p-2 text-slate-500"> No data in timeline</p>
               </div>
-            </div>
+            )
+          ) : (
+            <p>Unable to fetch timeline, please contact support team.</p>
+          )}
+        </div>
+      </div>
       {/* SALES OVERVIEW  */}
     </div>
   );

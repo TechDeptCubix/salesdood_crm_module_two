@@ -8,7 +8,7 @@ export default function BasicBars() {
         series={[
           { data: [4, 3, 5] },
           { data: [1, 6, 3], color: "#ecc94b" },
-          { data: [2, 5, 6], color: "#f56565" },
+          { data: [2, 5, 6], color: "#FE165A" },
         ]}
         height={300}
       />
