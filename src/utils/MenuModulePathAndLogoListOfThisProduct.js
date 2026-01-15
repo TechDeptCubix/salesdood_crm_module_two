@@ -7,7 +7,7 @@ import ic_receipt from "../img/receipt.svg";
 import masterImg from "../img/master2.svg";
 import financeIcon from "../img/finance.svg";
 import taskIcon from "../img/taskIcon.svg";
-
+import dashboardIcon from "../img/dashboard.svg";
 import ic_sales_order_submodule from "../img/ic_sales_order_submodule.svg";
 
 import ic_delivery_notes_submodule from "../img/ic_delivery_notes_submodule.svg";
@@ -425,6 +425,10 @@ const module_list = [
   {
     module_id: "MASTER",
     image: masterImg,
+  },
+  {
+    module_id: "Dashboards",
+    image: dashboardIcon,
   },
 ];
 

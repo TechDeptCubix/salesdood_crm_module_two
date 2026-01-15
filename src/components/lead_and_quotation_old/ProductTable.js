@@ -276,10 +276,7 @@ const ProductsTable = ({
   };
 
   return (
-    <div
-      className=" rounded py-4"
-      style={{ minHeight: config.minHeight }}
-    >
+    <div className=" rounded py-4" style={{ minHeight: config.minHeight }}>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-thin">{config.title}</h2>
         <div className="flex gap-2">

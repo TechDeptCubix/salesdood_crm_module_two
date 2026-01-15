@@ -43,15 +43,14 @@ const BasicInformation = ({
     if (!imagePath) return "";
 
     return (
-      baseUrl.replace(/\/+$/, "") +
+      baseUrl?.replace(/\/+$/, "") +
       "/" + // remove trailing slashes
       imagePath
-        .replace(/\\/g, "/") // convert \ → /
-        .replace(/^.*BONDTIME_PRODUCT_IMG\//, "BONDTIME_PRODUCT_IMG") // remove disk path
-        .replace(/^\/+/, "") // remove leading slashes
+        ?.replace(/\\/g, "/") // convert \ → /
+        ?.replace(/^.*BONDTIME_PRODUCT_IMG\//, "BONDTIME_PRODUCT_IMG") // remove disk path
+        ?.replace(/^\/+/, "") // remove leading slashes
     );
   };
-  const fullImageUrl = buildImageUrl(imageViewUrl, imageData);
 
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
 
@@ -67,6 +66,19 @@ const BasicInformation = ({
   }, []);
   // console.log("Image View Url", imageViewUrl);
 
+  const getImageUrl = (itemFilePath) => {
+    if (!itemFilePath) return "";
+
+    // Normalize slashes
+    const normalizedPath = itemFilePath.replace(/\\/g, "/");
+
+    // Extract filename after folder
+    const extractedFileName = normalizedPath.split("BONDTIME_PRODUCT_IMG/")[1];
+
+    if (!extractedFileName) return "";
+
+    return `${imageViewUrl}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
+  };
   useEffect(() => {
     if (formData.code?.length > 0) {
       fetchTransactionLogsData();
@@ -118,27 +130,30 @@ const BasicInformation = ({
   const fetchImage = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
-    //  let url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`
     let url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
 
     try {
       const response = await axios.get(url);
+      console.log("FetchImage response.data:", response.data);
 
-      console.log("FetchImage response.data::", response.data[0].Imagepath);
+      // Process ALL images, not just the first one
+      const images = response.data.map((item) => {
+        const fullPath = item.Imagepath;
+        const relativePath = fullPath.split("BONDTIME_PRODUCT_IMG")[1];
+        return "\\BONDTIME_PRODUCT_IMG\\" + relativePath;
+      });
 
-      const fullPath = response.data[0].Imagepath;
+      console.log("Processed images:", images);
 
-      const relativePath = fullPath.split("BONDTIME_PRODUCT_IMG")[1];
+      // Set as array
+      setImageData(images);
 
-      const data = "\\BONDTIME_PRODUCT_IMG\\" + relativePath;
-      console.log(" data::", data);
-      setImageData(data);
-
-      // setFetchImageAllow(false)
-      // const data = response.data[0];
-      // setImageData(data.imgbase64);
+      // Reset to first image when new images are loaded
+      setCurrentImageIndex(0);
     } catch (error) {
       console.error("Error fetching image:", error);
+      // Set empty array on error
+      setImageData([]);
     }
   };
 
@@ -213,8 +228,8 @@ const BasicInformation = ({
       formData.append("DOC_TYPE", "PRODUCTIMAGE");
       formData.append("file", selectedFile);
       formData.append("cmpcode", company_code_from_local_storage);
-      // formData.append("IMGBASE64", base64String);
-      formData.append("IMGBASE64", "XX");
+      formData.append("IMGBASE64", base64String);
+      // formData.append("IMGBASE64", "XX");
       formData.append(
         "IMAGEPATH",
         `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`
@@ -520,26 +535,27 @@ const BasicInformation = ({
           </div>
         </div>
         <div>
-          {imageData?.length > 0 ? (
+          {imageData && imageData.length > 0 ? (
             <div className="max-w-sm p-4 rounded shadow md:p-6">
               <div className="flex items-center justify-center h-48 mb-4 rounded overflow-hidden">
-                {/* <img
-                  src={imageData[currentImageIndex]?.imgbase64}
-                  alt="Uploaded"
-                  className="object-contain h-full"
-                /> */}
                 <img
-                  src={fullImageUrl}
-                  alt="Uploaded"
+                  src={getImageUrl(imageData[currentImageIndex])}
+                  alt={`Product ${currentImageIndex + 1}`}
                   className="object-contain h-full"
+                  key={currentImageIndex}
+                  onError={(e) => {
+                    console.error("Image load error");
+                    console.log(
+                      "Failed URL:",
+                      getImageUrl(imageData[currentImageIndex])
+                    );
+                  }}
                 />
-                {console.log("Full Image Url", fullImageUrl)}
               </div>
-              {/* <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>
-              <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300"></div>
-              <span class="sr-only">Loading...</span> */}
+              {/* Show image counter */}
+              <div className="text-center text-sm text-gray-600 mb-2">
+                Image {currentImageIndex + 1} of {imageData.length}
+              </div>
             </div>
           ) : (
             <div className="max-w-sm p-4 rounded shadow animate-pulse md:p-6">

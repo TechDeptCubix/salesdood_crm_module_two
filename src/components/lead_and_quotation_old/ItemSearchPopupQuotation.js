@@ -21,6 +21,11 @@ const ItemSearchPopupQuotation = ({
   setProductsInQuotation,
   currentProductEntryRowId,
 }) => {
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const imageApiPath = API_PATHS[0]?.IMG_API_PATH;
+
   const [showLoadingSymbol, setShowLoadingSymbol] = useState(false);
   const timerSearch = useRef();
   const [productDataInfoPopup, setProductDataInfoPopup] = useState(null);
@@ -72,7 +77,7 @@ const ItemSearchPopupQuotation = ({
     const extractedFileName = itemFilePath.split("BONDTIME_PRODUCT_IMG\\")[1];
 
     // Construct the correct URL for the image
-    return `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
+    return `${imageApiPath}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
   };
 
   const {

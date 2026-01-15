@@ -559,96 +559,89 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
 
-    console.log(
-      "handleChange in entry form input value name",
-      e.target.value,
-      name
-    );
+    console.log("handleChange:", name, value);
 
+    // Focus handling for probability → currency
     if (name === "probability" && currencyRef.current) {
-      // We use setTimeout to ensure that MUI's Select internal state
-      // (menu closing) is finished before attempting to move focus.
       setTimeout(() => {
         currencyRef.current.focus();
       }, 0);
     }
 
+    // Fetch org list when lead changes
     if (name === "lead") {
-      console.log("value of lead name only", value);
       fetchOrganizationList(value);
     }
 
+    // Special handling for organization
     if (name === "organization") {
-      console.log("value of organization only", value);
       fetchOrganizationList(value);
-      setFormData({
-        ...formData,
+
+      setFormData((prev) => ({
+        ...prev,
         account: "00000000",
         organization: value,
-        // lead: customer.Custname,
         phone: "",
         salesperson: "",
         email: "",
         streetAddress: "",
-      });
+      }));
 
       return;
     }
 
+    // File input handling
     if (type === "file") {
-      const file = files?.[0]; // Safely access the first file
-      if (file) {
-        setFileName(file.name); // Update the state with the file name
-      } else {
-        setFileName("No file chosen"); // Reset if no file is selected
-      }
-    } else {
-      // Update the form data
+      const file = files?.[0];
+      setFileName(file ? file.name : "No file chosen");
+      return;
+    }
 
-      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
-
-      setFormData({
-        ...formData,
-        [name]: name === "territory" ? value.toLowerCase() : value,
-        // account: name == "organization" ? "00000000" : formData.account,
-        [name]: name === "salesperson" ? value : value,
-      });
-
-      // Update the territory label based on the selected country
+    // Main form update (single source of truth)
+    setFormData((prev) => {
       if (name === "country") {
-        switch (value) {
-          case "United Arab Emirates":
-            setTerritoryLabel("Emirate");
-            break;
-          case "Saudi Arabia":
-            setTerritoryLabel("Territory");
-            break;
-          case "china":
-            setTerritoryLabel("Territory");
-            break;
-          case "unitedStates":
-            setTerritoryLabel("State");
-            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
-            break;
-          case "unitedKingdom":
-            setTerritoryLabel("County");
-            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
-            break;
-          case "india":
-            setTerritoryLabel("State");
-            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
-            break;
-          case "canada":
-            setTerritoryLabel("Province");
-            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
-            break;
-          case "australia":
-            setTerritoryLabel("Region");
-            setFormData((prevFormData) => ({ ...prevFormData, territory: "" }));
-            break;
-          default:
-            setTerritoryLabel("Territory");
-        }
+        return {
+          ...prev,
+          country: value,
+          territory: "",
+        };
+      }
+
+      return {
+        ...prev,
+        [name]: name === "territory" ? value.toLowerCase() : value,
+      };
+    });
+
+    // Territory label handling
+    if (name === "country") {
+      switch (value) {
+        case "United Arab Emirates":
+          setTerritoryLabel("Emirate");
+          break;
+        case "Saudi Arabia":
+          setTerritoryLabel("Territory");
+          break;
+        case "china":
+          setTerritoryLabel("Territory");
+          break;
+        case "unitedStates":
+          setTerritoryLabel("State");
+          break;
+        case "unitedKingdom":
+          setTerritoryLabel("County");
+          break;
+        case "india":
+          setTerritoryLabel("State");
+          break;
+        case "canada":
+          setTerritoryLabel("Province");
+          break;
+        case "australia":
+          setTerritoryLabel("Region");
+          break;
+        default:
+          setTerritoryLabel("Territory");
       }
     }
   };
@@ -935,7 +928,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_id: dataForAPI.id + "",
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
-          lead_coordinator: dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator,
+          lead_coordinator:
+            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator,
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -984,8 +978,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegisterNew`;
 
     console.log("json to send to LEAD REGISTER", jsonToSend);
-
-    
 
     axios
       .post(apiUrl, jsonToSend, {
@@ -1987,35 +1979,6 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
-            {/* <TextField
-              select
-              label={territoryLabel}
-              name="territory"
-              value={formData.territory}
-              onChange={handleChange}
-              onKeyDown={(e) => handleKeyDown(e, "territory")}
-              fullWidth
-              variant="standard"
-              id="territory"
-              sx={{
-                "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif",
-                },
-                "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important",
-                },
-              }}
-            >
-              <MenuItem value="" disabled>
-                Select {territoryLabel}
-              </MenuItem>
-              <MenuItem value="dubai">Dubai</MenuItem>
-              <MenuItem value="abudhabi">Abu Dhabi</MenuItem>
-              <MenuItem value="sharjah">Sharjah</MenuItem>
-              <MenuItem value="ajman">Ajman</MenuItem>
-              <MenuItem value="otherTerritory">Others</MenuItem>
-            </TextField> */}
-
             {["United Arab Emirates"].includes(
               formData.country?.toLowerCase()?.trim()
             ) ? (

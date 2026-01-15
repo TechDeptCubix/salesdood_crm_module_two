@@ -119,7 +119,8 @@ const LoginPage = () => {
 
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          navigate("/salesDashboard");
+          // navigate("/salesDashboard");
+          navigate("/home");
 
           // window.location.href = "/leads";
         } else {

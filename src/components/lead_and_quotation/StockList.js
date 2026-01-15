@@ -8,123 +8,107 @@ import ImageIcon from "../../utils/imageIcon.png";
 import Tooltip from "@mui/material/Tooltip";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import ProductCreation from "../../components/lead_and_quotation/ProductCreation"
+import ProductCreation from "../../components/lead_and_quotation/ProductCreation";
 import { Modal } from "@mui/material";
 import { CiEdit } from "react-icons/ci";
 import ProductCreationEdit from "./ProductCreationEdit";
-import CircularProgress from '@mui/material/CircularProgress';
-
+import CircularProgress from "@mui/material/CircularProgress";
 
 const StockList = () => {
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  console.log(
+    "apiPaths_from_local_storage imgpostpath",
+    apiPaths_from_local_storage[0].IMG_POST_PATH
+  );
 
-  console.log("apiPaths_from_local_storage imgpostpath" , apiPaths_from_local_storage[0].IMG_POST_PATH)
+  let timerObject = useRef();
 
-  let timerObject = useRef()
-
-  
   const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
   const userFromUserObjectInLocalStorage = currentUserObject[0].user?.trim();
 
-  const [loadingitems, setLoadingitems] = useState(false)
+  const [loadingitems, setLoadingitems] = useState(false);
 
-  const [currentItemToEdit, setCurrentItemToEdit] = useState(null)
-  const [showHideEditProductPopup, setShowHideEditProductPopup] = useState(false)
-  const [itemCodeAlreadyPresentInDb, setItemCodeAlreadyPresentInDb] = useState(false)
+  const [currentItemToEdit, setCurrentItemToEdit] = useState(null);
+  const [showHideEditProductPopup, setShowHideEditProductPopup] =
+    useState(false);
+  const [itemCodeAlreadyPresentInDb, setItemCodeAlreadyPresentInDb] =
+    useState(false);
 
-  const [unitList, setUnitList] = useState(null)
-  const [groupList, setGroupList] = useState(null)
-  const [subGroupList, setSubGroupList] = useState(null)
-  const [categoryList, setCategoryList] = useState(null)
-  const [subCategoryList, setSubCategoryList] = useState(null)
+  const [unitList, setUnitList] = useState(null);
+  const [groupList, setGroupList] = useState(null);
+  const [subGroupList, setSubGroupList] = useState(null);
+  const [categoryList, setCategoryList] = useState(null);
+  const [subCategoryList, setSubCategoryList] = useState(null);
 
   const getUnit = () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/unit/-/-`;
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/unit/-/-`
-
-
-    axios.get(apiUrl).then((res) => {
-
-      setUnitList(res.data)
-
-    }).catch((err) => {
-
-    })
-
-  }
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setUnitList(res.data);
+      })
+      .catch((err) => {});
+  };
   const getGroup = () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/group/-/-`;
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/group/-/-`
-
-
-    axios.get(apiUrl).then((res) => {
-
-      setGroupList(res.data)
-
-    }).catch((err) => {
-
-    })
-
-  }
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setGroupList(res.data);
+      })
+      .catch((err) => {});
+  };
 
   const getSubGroup = () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/subgroup/-/-`
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/subgroup/-/-`;
 
-
-    axios.get(apiUrl).then((res) => {
-
-      setSubGroupList(res.data)
-
-    }).catch((err) => {
-
-    })
-  }
-
-
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSubGroupList(res.data);
+      })
+      .catch((err) => {});
+  };
 
   const getCategory = () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/category/-/-`;
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/category/-/-`
-
-
-    axios.get(apiUrl).then((res) => {
-
-      setCategoryList(res.data)
-
-    }).catch((err) => {
-
-    })
-  }
-
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setCategoryList(res.data);
+      })
+      .catch((err) => {});
+  };
 
   const getSubCategory = () => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/subcategory/-/-`;
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/subcategory/-/-`
-
-
-    axios.get(apiUrl).then((res) => {
-
-      setSubCategoryList(res.data)
-
-    }).catch((err) => {
-
-    })
-  }
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSubCategoryList(res.data);
+      })
+      .catch((err) => {});
+  };
 
   useEffect(() => {
-
-    getUnit()
+    getUnit();
     getGroup();
-    getSubGroup()
-    getCategory()
-    getSubCategory()
-
-  }, [])
+    getSubGroup();
+    getCategory();
+    getSubCategory();
+  }, []);
 
   const initialObjectToSendAPI = {
-
     code: "",
     oem: "",
     model_no: "",
@@ -157,17 +141,16 @@ const StockList = () => {
     fixed_cost: "",
     message: "",
     message_2: "",
-    product_type: "service",// or service
+    product_type: "service", // or service
     location: "",
-    store_no: ""
+    store_no: "",
+  };
 
+  const [objectToSendToState, setObjectToSendToState] = useState(
+    initialObjectToSendAPI
+  );
 
-
-  }
-
-  const [objectToSendToState, setObjectToSendToState] = useState(initialObjectToSendAPI)
-
-  const [showHidePopup, setShowHidePopup] = useState(false)
+  const [showHidePopup, setShowHidePopup] = useState(false);
 
   const [isCallingSeachApi, setIsCallingSeachApi] = useState(false);
 
@@ -182,15 +165,15 @@ const StockList = () => {
   const [openItemCodeIndex, setOpenItemCodeIndex] = useState(null);
   const [image, setImage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModalOpenProductCreation, setIsModalOpenProductCreation] = useState(false);
-  const [isImageExistingModalOpen, setIsImageExistingModalOpen] = useState(false);
+  const [isModalOpenProductCreation, setIsModalOpenProductCreation] =
+    useState(false);
+  const [isImageExistingModalOpen, setIsImageExistingModalOpen] =
+    useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
   const [selctedImageItemCode, setSelctedImageItemCode] = useState(null);
   const [existingItemImage, setExistingItemImage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
-
-
 
   useEffect(() => {
     fetchStockList();
@@ -198,25 +181,24 @@ const StockList = () => {
 
   useEffect(() => {
     if (searchResultData?.length == 0) {
-      console.log("searchResult:>>> (searchResultData < 0")
+      console.log("searchResult:>>> (searchResultData < 0");
       setTableData([]);
     } else {
-      console.log("searchResult:>>> searchResultData?.length !== 0")
+      console.log("searchResult:>>> searchResultData?.length !== 0");
       setTableData(searchResultData);
     }
   }, [searchResultData]);
 
   // console.log("image", image);
   const fetchStockList = async () => {
-
-    setLoadingitems(true)
+    setLoadingitems(true);
 
     const response = await axios.get(
       `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem50/12345`
     );
     const data = response.data;
 
-    setLoadingitems(false)
+    setLoadingitems(false);
 
     // console.log("data:", data);
     setStockListData(data);
@@ -238,15 +220,18 @@ const StockList = () => {
     if (searchValue.length < 1) {
       return;
     } else {
-
-      setIsCallingSeachApi(true)
+      setIsCallingSeachApi(true);
       const response = await axios.get(
-        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${encodeURIComponent(searchValue)}`
+        `${
+          apiPaths_from_local_storage[0].API_CONFIG
+        }/api/Search_Items/${company_code_from_local_storage}/Sitem/${encodeURIComponent(
+          searchValue
+        )}`
       );
 
-      setIsCallingSeachApi(false)
+      setIsCallingSeachApi(false);
       const data = response.data;
-      console.log("searchResult:>>>", data)
+      console.log("searchResult:>>>", data);
       setSearchResultData(data);
     }
   };
@@ -258,7 +243,7 @@ const StockList = () => {
 
   const clearSearchItem = () => {
     setSearchItem("");
-    fetchStockList()
+    fetchStockList();
   };
 
   const handleTooltipToggle = (index) => {
@@ -322,12 +307,13 @@ const StockList = () => {
     }
   };
 
-  const toBase64 = file => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-  });
+  const toBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+    });
 
   // original method
   // const handleSave = async () => {
@@ -344,7 +330,7 @@ const StockList = () => {
 
   //   let resultOfBAse64Conversion = await toBase64(selectedImage)
 
-  //   formData.append("Description", resultOfBAse64Conversion); // Add a meaningful description // pass base64 here 
+  //   formData.append("Description", resultOfBAse64Conversion); // Add a meaningful description // pass base64 here
   //   formData.append("Image", selectedImage);
   //   // formData.append("ImagePath", "C:\\bondtime_web_app\\BONDTIME_EMP_IMG");
   //   formData.append("ImagePath", "D:\\bondtime_web_app\\BONDTIME_PRODUCT_IMG"); // Ensure the key matches backend expectations
@@ -376,30 +362,34 @@ const StockList = () => {
   //   }
   // };
 
-  // for manoj sir testing 
+  // for manoj sir testing
   const handleSave = async () => {
     if (!selectedImage) {
       alert("Please select an image!");
       return;
     }
-    setIsImageExistingModalOpen(false)
-    setIsModalOpen(false)
+    setIsImageExistingModalOpen(false);
+    setIsModalOpen(false);
 
     console.log("selctedImageItemCode", selctedImageItemCode);
     const formData = new FormData();
     formData.append("DOC_CODE", selctedImageItemCode); // Replace with actual user ID
-    formData.append("DOC_TYPE", "PRODUCTIMAGE"); 
-    
-    formData.append("IMAGEPATH", "D:\\bondtime_web_app\\BONDTIME_PRODUCT_IMG\\"); // here dynamically path will come from cubot api ie dependant on company and type like EMP_IMAGE , DOC_IMAGE etc path can change  // Ensure the key matches backend expectations
+    formData.append("DOC_TYPE", "PRODUCTIMAGE");
 
-    let resultOfBAse64Conversion = await toBase64(selectedImage)
+    formData.append(
+      "IMAGEPATH",
+      `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`
+    ); // here dynamically path will come from cubot api ie dependant on company and type like EMP_IMAGE , DOC_IMAGE etc path can change  // Ensure the key matches backend expectations
 
-    formData.append("IMGBASE64", resultOfBAse64Conversion); // Add a meaningful description // pass base64 here 
+    let resultOfBAse64Conversion = await toBase64(selectedImage);
+
+    formData.append("IMGBASE64", resultOfBAse64Conversion); // Add a meaningful description // pass base64 here
     formData.append("cmpcode", company_code_from_local_storage);
     formData.append("file", selectedImage);
     // formData.append("ImagePath", "C:\\bondtime_web_app\\BONDTIME_EMP_IMG");
+    formData.append("description", "test");
 
-    console.log("formdata>>> ", formData, selectedImage)
+    console.log("formdata>>> ", formData, selectedImage);
     console.log("Sending FormData...");
     for (let pair of formData.entries()) {
       console.log(pair[0] + ": ", pair[1]); // Debugging
@@ -440,62 +430,65 @@ const StockList = () => {
   console.log("stockListData:", stockListData);
 
   const fetchItemImage = (itemFilePath) => {
-    const extractedFileSplit = itemFilePath?.split("D:\\bondtime_web_app\\")[1];
-    console.log('extractedFileSplit:', extractedFileSplit)
-    const extractedFileName = extractedFileSplit?.split("BONDTIME_PRODUCT_IMG\\")[1];
-    console.log('extractedFileName:', extractedFileName)
-    return `${apiPaths_from_local_storage[0].IMG_API_PATH}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
-  };
+    if (!itemFilePath) return "";
 
+    console.log("item file path:", itemFilePath);
+
+    // Normalize Windows path
+    const normalizedPath = itemFilePath.replace(/\\/g, "/");
+
+    // Split using the known folder
+    const fileName = normalizedPath.split("BONDTIME_PRODUCT_IMG/")[1];
+
+    console.log("extractedFileName:", fileName);
+
+    if (!fileName) return "";
+
+    return `${apiPaths_from_local_storage[0].IMG_API_PATH}/BONDTIME_PRODUCT_IMG/${fileName}`;
+  };
 
   const handleCloseSnackbar = () => {
     setOpenSnackbar(false);
   };
 
   const clickedOnShowHideModalPopup = () => {
-    setIsModalOpenProductCreation(prev => !prev)
-  }
-
-
+    setIsModalOpenProductCreation((prev) => !prev);
+  };
 
   const handleInputChangeProductCreation = (e) => {
-
     if (e.target.name == "code") {
       if (timerObject.current) {
-        clearTimeout(timerObject.current)
+        clearTimeout(timerObject.current);
       }
       timerObject.current = setTimeout(() => {
         if (e.target.value?.length != 0) {
-          checkIfitemCodeExists(e.target.value)
+          checkIfitemCodeExists(e.target.value);
         }
-
-      }, 500)
-
+      }, 500);
     }
 
-    setObjectToSendToState({ ...objectToSendToState, [e.target.name]: e.target.value })
-
-  }
+    setObjectToSendToState({
+      ...objectToSendToState,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const callProductSavingAPI = (modeFromPopup) => {
-
     if (itemCodeAlreadyPresentInDb) {
-      alert("item code already present, please enter another one")
-      return
+      alert("item code already present, please enter another one");
+      return;
     }
 
-    console.log("callProductSavingAPI ", objectToSendToState)
+    console.log("callProductSavingAPI ", objectToSendToState);
 
     if (objectToSendToState.code?.trim() == "") {
-
-      alert("item code cannot be empty")
-      return
+      alert("item code cannot be empty");
+      return;
     }
 
     if (objectToSendToState.description?.trim() == "") {
-
-      alert("item description cannot be empty")
-      return
+      alert("item description cannot be empty");
+      return;
     }
 
     const arrayToSendToApi = [
@@ -512,14 +505,32 @@ const StockList = () => {
         desc: objectToSendToState.description,
         location: objectToSendToState.weblink,
         store_no: objectToSendToState.origin,
-        qty_open: (objectToSendToState.op_qty + "")?.trim() == "" ? "0" : objectToSendToState.op_qty + "",
+        qty_open:
+          (objectToSendToState.op_qty + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.op_qty + "",
         rcvd_ytd: "0",
         issd_ytd: "0",
-        qty_rorder: (objectToSendToState.min_qty + "")?.trim() == "" ? "0" : objectToSendToState.min_qty + "",
-        cost_unit: (objectToSendToState.cost_unit + "")?.trim() == "" ? "0" : objectToSendToState.cost_unit + "",
-        cost_avg: (objectToSendToState.cost_avg + "")?.trim() == "" ? "0" : objectToSendToState.cost_avg + "",
-        price_unit: (objectToSendToState.cash_price + "")?.trim() == "" ? "0" : objectToSendToState.cash_price + "",
-        packing: (objectToSendToState.fixed_cost + "")?.trim() == "" ? "0" : objectToSendToState.fixed_cost + "",
+        qty_rorder:
+          (objectToSendToState.min_qty + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.min_qty + "",
+        cost_unit:
+          (objectToSendToState.cost_unit + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.cost_unit + "",
+        cost_avg:
+          (objectToSendToState.cost_avg + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.cost_avg + "",
+        price_unit:
+          (objectToSendToState.cash_price + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.cash_price + "",
+        packing:
+          (objectToSendToState.fixed_cost + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.fixed_cost + "",
         discount: "0",
         reserveqty: "0",
         po_qty: "0",
@@ -548,26 +559,38 @@ const StockList = () => {
         issd11: "0",
         rcvd12: "0",
         issd12: "0",
-        price2: (objectToSendToState.credit_price + "")?.trim() == "" ? "0" : objectToSendToState.credit_price + "",
+        price2:
+          (objectToSendToState.credit_price + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.credit_price + "",
         min_qty: "0",
         max_qty: "0",
         do_pending: "0",
-        cost_open: (objectToSendToState.cost_open + "")?.trim() == "" ? "0" : objectToSendToState.cost_open + "",
+        cost_open:
+          (objectToSendToState.cost_open + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.cost_open + "",
         packprice1: "0",
         fraction: "0",
         qty2_open: "0",
         qty2: "0",
         perishable: "",
-        cost_fifo: (objectToSendToState.dcp + "")?.trim() == "" ? "0" : objectToSendToState.dcp + "",
+        cost_fifo:
+          (objectToSendToState.dcp + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.dcp + "",
         weight: "0",
         surf_cost: "0",
         supplier: objectToSendToState.message_2,
         dac: objectToSendToState.product_type == "inventory" ? "0" : "1",
-        deptno: userFromUserObjectInLocalStorage, // pass user here so they can know ho entered it also on listing time show created date also so can know time 
+        deptno: userFromUserObjectInLocalStorage, // pass user here so they can know ho entered it also on listing time show created date also so can know time
         packcost: "0",
         phy_qty: "0",
         phy_date: "",
-        price3: (objectToSendToState.block_price + "")?.trim() == "" ? "0" : objectToSendToState.block_price + "",
+        price3:
+          (objectToSendToState.block_price + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.block_price + "",
         fraction2: "0",
         qtyf_open: "0",
         locaphy: "0",
@@ -579,20 +602,31 @@ const StockList = () => {
         locgphy: "0",
         exp_date: "",
         bonus: "0",
-        priced: (objectToSendToState.spl_price + "")?.trim() == "" ? "0" : objectToSendToState.spl_price + "",
+        priced:
+          (objectToSendToState.spl_price + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.spl_price + "",
         pricee: "0",
         pricef: "0",
         priceg: "0",
         priceh: "0",
         pricei: "0",
         pricej: "0",
-        gweight: (objectToSendToState.volume + "")?.trim() == "" ? "0" : objectToSendToState.volume + "",
-        nweight: (objectToSendToState.weight + "")?.trim() == "" ? "0" : objectToSendToState.weight + "",
+        gweight:
+          (objectToSendToState.volume + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.volume + "",
+        nweight:
+          (objectToSendToState.weight + "")?.trim() == ""
+            ? "0"
+            : objectToSendToState.weight + "",
         measment: "",
         upd: "",
         lochphy: "0",
         blkitem: "",
-        modelno1: objectToSendToState.model_no ? objectToSendToState.model_no : "",
+        modelno1: objectToSendToState.model_no
+          ? objectToSendToState.model_no
+          : "",
         modelno2: "",
         modelno3: objectToSendToState.class,
         LPCOST: "0",
@@ -617,69 +651,58 @@ const StockList = () => {
         priceV: "0",
         priceW: "0",
         priceX: "0",
-        priceY: "0"
-      }
-    ]
+        priceY: "0",
+      },
+    ];
 
-    console.log("arrayToSendToApi>>", arrayToSendToApi)
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/productreg`
+    console.log("arrayToSendToApi>>", arrayToSendToApi);
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/productreg`;
 
-    axios.post(apiUrl, arrayToSendToApi).then((res) => {
+    axios
+      .post(apiUrl, arrayToSendToApi)
+      .then((res) => {
+        if (res.data.result == "Saved") {
+          if (modeFromPopup == "EDIT") {
+            alert("Product edited successfully");
+            setSearchItem("");
+            fetchStockList();
+            setCurrentItemToEdit(null);
+            setShowHideEditProductPopup((prev) => !prev);
+          } else {
+            alert("Product added successfully");
+          }
 
-      if (res.data.result == "Saved") {
-
-        if (modeFromPopup == "EDIT") {
-          alert("Product edited successfully")
-          setSearchItem("")
-          fetchStockList()
-          setCurrentItemToEdit(null)
-          setShowHideEditProductPopup(prev => !prev)
-
-
+          setIsModalOpenProductCreation(false);
+          setObjectToSendToState(initialObjectToSendAPI);
         } else {
-          alert("Product added successfully")
+          alert("Something went wrong");
         }
-
-        setIsModalOpenProductCreation(false)
-        setObjectToSendToState(initialObjectToSendAPI)
-
-      } else {
-        alert("Something went wrong")
-      }
-
-    }).catch((err) => {
-      alert("Something went wrong")
-    })
-
-  }
-
+      })
+      .catch((err) => {
+        alert("Something went wrong");
+      });
+  };
 
   const checkIfitemCodeExists = async (valueFromText) => {
-
-    let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`
+    let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`;
 
     axios.get(url).then((res) => {
       if (res.data.length == 0) {
-        setItemCodeAlreadyPresentInDb(false)
+        setItemCodeAlreadyPresentInDb(false);
       } else {
-        setItemCodeAlreadyPresentInDb(true)
+        setItemCodeAlreadyPresentInDb(true);
       }
-    })
-
-  }
+    });
+  };
 
   const getItemDetailsToEdit = (valueFromText) => {
+    let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`;
 
-
-    let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`
-
-    console.log("getItemDetailsToEdit", url)
+    console.log("getItemDetailsToEdit", url);
 
     axios.get(url).then((res) => {
-
       if (res.data.length != 0) {
-
-        let editObject = res.data[0]
+        let editObject = res.data[0];
 
         let editObjectDetails = {
           code: editObject.code,
@@ -714,25 +737,22 @@ const StockList = () => {
           fixed_cost: editObject.packing,
           message: editObject.desc2,
           message_2: editObject.supplier,
-          product_type: editObject.dac == "0" ? "inventory" : "service",// or service
+          product_type: editObject.dac == "0" ? "inventory" : "service", // or service
           location: "",
-          store_no: ""
-        }
-        setObjectToSendToState(editObjectDetails)
+          store_no: "",
+        };
+        setObjectToSendToState(editObjectDetails);
       }
-    })
-  }
+    });
+  };
 
   useEffect(() => {
-
-    console.log("currentItemtoedit ", currentItemToEdit)
+    console.log("currentItemtoedit ", currentItemToEdit);
 
     if (currentItemToEdit) {
-      getItemDetailsToEdit(currentItemToEdit)
+      getItemDetailsToEdit(currentItemToEdit);
     }
-
-
-  }, [currentItemToEdit])
+  }, [currentItemToEdit]);
 
   return (
     <div className="py-4 px-1 rounded-lg mx-2">
@@ -789,37 +809,45 @@ const StockList = () => {
           Top {tableData?.length} Items
         </h2>
 
-
-        <button onClick={() => clickedOnShowHideModalPopup()} class="block text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" type="button">
+        <button
+          onClick={() => clickedOnShowHideModalPopup()}
+          class="block text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          type="button"
+        >
           Add product
         </button>
       </div>
 
-      {
-        isCallingSeachApi &&
-
+      {isCallingSeachApi && (
         <div style={{ display: "flex" }}>
-
           <div role="status">
-            <svg aria-hidden="true" class="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
-              <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
+            <svg
+              aria-hidden="true"
+              class="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+              viewBox="0 0 100 101"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                fill="currentColor"
+              />
+              <path
+                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                fill="currentFill"
+              />
             </svg>
-
           </div>
           <text className="ms-2">Searching</text>
         </div>
-      }
-      <div>
+      )}
+      <div></div>
 
-      </div>
-
-      {
-        loadingitems &&
+      {loadingitems && (
         <div className="flex justify-center">
           <CircularProgress />
         </div>
-      }
+      )}
       <div className="mt-6 max-w-[91vw] overflow-x-auto  scrollbar-thin">
         {tableData?.length > 0 ? (
           <div className="flex items-center gap-2 ">
@@ -882,10 +910,19 @@ const StockList = () => {
                     <tr key={index} className="border-b hover:bg-gray-50 ">
                       <div className="">
                         <td className="w-[220px] px-1 py-2 text-base bg-white sticky left-0 z-10 cursor-pointer flex items-center justify-between hover:bg-gray-50">
-                          <span onClick={() => { setShowHideEditProductPopup(prev => !prev); setCurrentItemToEdit(stock.Code) }} >{stock.Code} <button><CiEdit /></button></span>
+                          <span
+                            onClick={() => {
+                              setShowHideEditProductPopup((prev) => !prev);
+                              setCurrentItemToEdit(stock.Code);
+                            }}
+                          >
+                            {stock.Code}{" "}
+                            <button>
+                              <CiEdit />
+                            </button>
+                          </span>
 
                           <span className="flex">
-
                             <button
                               onClick={() =>
                                 setOpenItemCodeIndex(
@@ -953,16 +990,16 @@ const StockList = () => {
                       </td> */}
 
                       <td>
-                        <div
-                          className="relative cursor-pointer"
-
-                        >
+                        <div className="relative cursor-pointer">
                           {stock.Imagepath ? (
                             <img
-                              onClick={() => handleOpenImageExistingModal(stock.Code, stock.Imagepath)}
-                              src={
-                                fetchItemImage(stock.Imagepath)
+                              onClick={() =>
+                                handleOpenImageExistingModal(
+                                  stock.Code,
+                                  stock.Imagepath
+                                )
                               }
+                              src={fetchItemImage(stock.Imagepath)}
                               alt="Upload"
                               className="w-20 h-20 object-cover border rounded-md"
                             />
@@ -975,7 +1012,18 @@ const StockList = () => {
                             //   alt="Upload"
                             //   className="w-16 h-16 object-cover border rounded-md"
                             // />
-                            <span alt="Upload" onClick={() => handleOpenModal(stock.Code)} style={{backgroundColor:"#f7f7f7",borderWidth:"1px",borderRadius:"4px", width:"80px",height:"60px", display:"block"}}/>
+                            <span
+                              alt="Upload"
+                              onClick={() => handleOpenModal(stock.Code)}
+                              style={{
+                                backgroundColor: "#f7f7f7",
+                                borderWidth: "1px",
+                                borderRadius: "4px",
+                                width: "80px",
+                                height: "60px",
+                                display: "block",
+                              }}
+                            />
                           )}
                         </div>
                       </td>
@@ -1059,7 +1107,6 @@ const StockList = () => {
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-
             <h2 className="text-lg font-semibold mb-4">Upload Image</h2>
 
             {/* File Input */}
@@ -1096,8 +1143,11 @@ const StockList = () => {
       {isImageExistingModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            {console.log('existingItemImage:', existingItemImage)}
-            {console.log('existingItemImage2:', fetchItemImage(existingItemImage))}
+            {console.log("existingItemImage:", existingItemImage)}
+            {console.log(
+              "existingItemImage2:",
+              fetchItemImage(existingItemImage)
+            )}
             <div className="mt-4">
               <img
                 src={fetchItemImage(existingItemImage)}
@@ -1141,7 +1191,6 @@ const StockList = () => {
         </div>
       )}
 
-
       <Snackbar
         open={openSnackbar}
         autoHideDuration={3000}
@@ -1157,24 +1206,58 @@ const StockList = () => {
         </MuiAlert>
       </Snackbar>
 
-
-
-
-
-      {
-        isModalOpenProductCreation &&
-
-        <div style={{ backgroundColor: "#00000080", padding: "20px", position: "fixed", top: "0px", left: "0px", width: "100vw", height: "100vh", zIndex: 100 }}>
-          <div style={{ backgroundColor: "#ffffff", height: "90%", position: 'relative' }}>
-
-            <div style={{ height: "60px", display: "flex", padding: "10px", justifyContent: "space-between", alignItems: "center", backgroundColor: "#f7f7f7" }}>
-              <div><h2 style={{ fontSize: "20px" }}>Add product</h2></div>
-              <button onClick={() => clickedOnShowHideModalPopup()} className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">X</button>
+      {isModalOpenProductCreation && (
+        <div
+          style={{
+            backgroundColor: "#00000080",
+            padding: "20px",
+            position: "fixed",
+            top: "0px",
+            left: "0px",
+            width: "100vw",
+            height: "100vh",
+            zIndex: 100,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              height: "90%",
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                height: "60px",
+                display: "flex",
+                padding: "10px",
+                justifyContent: "space-between",
+                alignItems: "center",
+                backgroundColor: "#f7f7f7",
+              }}
+            >
+              <div>
+                <h2 style={{ fontSize: "20px" }}>Add product</h2>
+              </div>
+              <button
+                onClick={() => clickedOnShowHideModalPopup()}
+                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+              >
+                X
+              </button>
             </div>
 
-            <div style={{ overflowY: "scroll", height: "calc(100% - 130px)", padding: "10px" }}>
+            <div
+              style={{
+                overflowY: "scroll",
+                height: "calc(100% - 130px)",
+                padding: "10px",
+              }}
+            >
               <ProductCreation
-                handleInputChangeProductCreation={handleInputChangeProductCreation}
+                handleInputChangeProductCreation={
+                  handleInputChangeProductCreation
+                }
                 objectToSendToState={objectToSendToState}
                 groupList={groupList}
                 subgroupList={subGroupList}
@@ -1185,34 +1268,87 @@ const StockList = () => {
               />
             </div>
 
-            <div style={{ height: "70px", position: "absolute", width: "100%", padding: "10px", bottom: "0px", display: 'flex', justifyContent: "end", backgroundColor: "#f7f7f7" }}>
-
-              <button className="text-white bg-gray-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2  focus:outline-none dark:focus:ring-blue-800" onClick={() => clickedOnShowHideModalPopup()} >
+            <div
+              style={{
+                height: "70px",
+                position: "absolute",
+                width: "100%",
+                padding: "10px",
+                bottom: "0px",
+                display: "flex",
+                justifyContent: "end",
+                backgroundColor: "#f7f7f7",
+              }}
+            >
+              <button
+                className="text-white bg-gray-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2  focus:outline-none dark:focus:ring-blue-800"
+                onClick={() => clickedOnShowHideModalPopup()}
+              >
                 Cancel
               </button>
-              <button className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" onClick={() => callProductSavingAPI("ENTRY")}>Save</button>
+              <button
+                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                onClick={() => callProductSavingAPI("ENTRY")}
+              >
+                Save
+              </button>
             </div>
-
-
           </div>
         </div>
-      }
+      )}
 
-      {
-        showHideEditProductPopup &&
-
-        <div style={{ backgroundColor: "#00000080", padding: "20px", position: "fixed", top: "0px", left: "0px", width: "100vw", height: "100vh", zIndex: 100 }}>
-          <div style={{ backgroundColor: "#ffffff", height: "90%", position: 'relative' }}>
-
-            <div style={{ height: "60px", display: "flex", padding: "10px", justifyContent: "space-between", alignItems: "center", backgroundColor: "#f7f7f7" }}>
-              <div><h2 style={{ fontSize: "20px" }}>Edit product</h2></div>
-              <button onClick={() => setShowHideEditProductPopup(prev => !prev)} className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">X</button>
+      {showHideEditProductPopup && (
+        <div
+          style={{
+            backgroundColor: "#00000080",
+            padding: "20px",
+            position: "fixed",
+            top: "0px",
+            left: "0px",
+            width: "100vw",
+            height: "100vh",
+            zIndex: 100,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              height: "90%",
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                height: "60px",
+                display: "flex",
+                padding: "10px",
+                justifyContent: "space-between",
+                alignItems: "center",
+                backgroundColor: "#f7f7f7",
+              }}
+            >
+              <div>
+                <h2 style={{ fontSize: "20px" }}>Edit product</h2>
+              </div>
+              <button
+                onClick={() => setShowHideEditProductPopup((prev) => !prev)}
+                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+              >
+                X
+              </button>
             </div>
 
-            <div style={{ overflowY: "scroll", height: "calc(100% - 130px)", padding: "10px" }}>
+            <div
+              style={{
+                overflowY: "scroll",
+                height: "calc(100% - 130px)",
+                padding: "10px",
+              }}
+            >
               <ProductCreationEdit
-
-                handleInputChangeProductCreation={handleInputChangeProductCreation}
+                handleInputChangeProductCreation={
+                  handleInputChangeProductCreation
+                }
                 objectToSendToState={objectToSendToState}
                 groupList={groupList}
                 subgroupList={subGroupList}
@@ -1223,20 +1359,34 @@ const StockList = () => {
               />
             </div>
 
-            <div style={{ height: "70px", position: "absolute", width: "100%", padding: "10px", bottom: "0px", display: 'flex', justifyContent: "end", backgroundColor: "#f7f7f7" }}>
-
-              <button className="text-white bg-gray-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2  focus:outline-none dark:focus:ring-blue-800" onClick={() => setShowHideEditProductPopup(prev => !prev)} >
+            <div
+              style={{
+                height: "70px",
+                position: "absolute",
+                width: "100%",
+                padding: "10px",
+                bottom: "0px",
+                display: "flex",
+                justifyContent: "end",
+                backgroundColor: "#f7f7f7",
+              }}
+            >
+              <button
+                className="text-white bg-gray-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2  focus:outline-none dark:focus:ring-blue-800"
+                onClick={() => setShowHideEditProductPopup((prev) => !prev)}
+              >
                 Cancel
               </button>
-              <button className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" onClick={() => callProductSavingAPI("EDIT")}>Save</button>
+              <button
+                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                onClick={() => callProductSavingAPI("EDIT")}
+              >
+                Save
+              </button>
             </div>
-
-
           </div>
         </div>
-      }
-
-
+      )}
     </div>
   );
 };

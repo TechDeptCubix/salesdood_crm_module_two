@@ -18,8 +18,12 @@ const ProductsInViewLead = ({
   productData,
   productsInQuotationState,
 }) => {
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const imageApiPath = API_PATHS[0]?.IMG_API_PATH;
 
-  console.log("products From API manipulated", productsInQuotationState)
+  console.log("products From API manipulated", productsInQuotationState);
 
   const [selectedRows, setSelectedRows] = useState([]);
 
@@ -77,24 +81,22 @@ const ProductsInViewLead = ({
     };
   }, []);
 
-
   const fetchItemImage = (itemFilePath) => {
     const extractedFileSplit = itemFilePath?.split("D:\\bondtime_web_app\\")[1];
     console.log("extractedFileSplit:", extractedFileSplit);
     const extractedFileName = extractedFileSplit?.split(
       "BONDTIME_PRODUCT_IMG\\"
     )[1];
-    
 
-    let imageUrl = `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`
+    let imageUrl = `${imageApiPath}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
 
     console.log("extractedFileName: imageUrl", imageUrl);
     return imageUrl;
   };
 
   const getStyleOfChip = () => {
-    return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset"
-  }
+    return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset";
+  };
 
   return (
     <div className="productsContainer rounded py-4  min-h-[300px]">
@@ -174,14 +176,15 @@ const ProductsInViewLead = ({
                       // }
                       placeholder="Enter Item Code"
                       // list={`itemCodes-${row.id}`} // Unique list for each row
-                      className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
+                      className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${
+                        row.itemCode?.length > 0
                           ? row.isSelectedItemCodeCorrect
                             ? "bg-transparent"
                             : "bg-red-400"
                           : "bg-transparent"
-                        }  `}
+                      }  `}
                       onFocus={() => setShowDropdown(true)}
-                    // onBlur={() => console.log('clicked outside input')}
+                      // onBlur={() => console.log('clicked outside input')}
                     />
 
                     {currentProductEntryRowId === row.id &&

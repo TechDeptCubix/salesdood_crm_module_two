@@ -35,6 +35,8 @@ const ProductsInQuotation = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
+  const imageApiPath = apiPaths_from_local_storage[0]?.IMG_API_PATH;
+
   const url = window.location.pathname;
 
   console.log(
@@ -96,19 +98,25 @@ const ProductsInQuotation = ({
   }, []);
 
   const fetchItemImage = (itemFilePath) => {
-    const extractedFileSplit = itemFilePath?.split("D:\\bondtime_web_app\\")[1];
-    console.log("extractedFileSplit:", extractedFileSplit);
-    const extractedFileName = extractedFileSplit?.split(
-      "BONDTIME_PRODUCT_IMG\\"
-    )[1];
-    console.log(
-      "extractedFileName: itemFilePath",
-      extractedFileName,
-      itemFilePath
-    );
-    let returnImagePath = `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
-    console.log("returnImagePath>>>", returnImagePath);
-    return returnImagePath;
+    if (!itemFilePath) return "";
+
+    // If backend ever sends a proper URL
+    if (/^https?:\/\//i.test(itemFilePath)) {
+      return itemFilePath;
+    }
+
+    // Normalize Windows backslashes
+    const normalizedPath = itemFilePath.replace(/\\/g, "/");
+
+    // Extract filename after the folder
+    const fileName = normalizedPath.split("BONDTIME_PRODUCT_IMG/")[1];
+
+    if (!fileName) {
+      console.warn("Invalid image path:", itemFilePath);
+      return "";
+    }
+
+    return `${imageApiPath}/BONDTIME_PRODUCT_IMG/${fileName}`;
   };
 
   const getStyleOfChip = () => {
@@ -459,7 +467,7 @@ const ProductsInQuotation = ({
                           }
                         }}
                         variant="standard"
-                        onFocus={(e) =>  setCurrentF2ItemForSearchPopup(row)}
+                        onFocus={(e) => setCurrentF2ItemForSearchPopup(row)}
                         InputProps={{
                           ...params.InputProps,
                           disableUnderline: true,

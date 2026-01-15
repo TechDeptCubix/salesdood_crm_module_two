@@ -94,8 +94,8 @@ function Home() {
             <div className="flex items-center gap-3">
               <div className="h-8 w-1.5 bg-blue-600 rounded-full"></div>
               <div>
-                <h2 className="text-xl font-semibold text-blue-700 tracking-tight">
-                  {currentSelectedMouleObject?.MODULEID}
+                <h2 className="text-xl font-semibold text-blue-700 tracking-tight uppercase">
+                  {currentSelectedMouleObject?.MODULENAME}
                 </h2>
 
                 <p className="text-sm text-gray-500">
@@ -242,26 +242,31 @@ function Home() {
       <div className="fixed bottom-10 right-10 z-[999]">
         <button
           // onClick={() => setIsAssistantOpen(true)}
-          className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:shadow-indigo-500/50"
+          className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_10px_30px_rgba(236,72,153,0.15)] hover:shadow-cyan-400/40"
         >
-          {/* --- The "Aura" Gradient Background --- */}
-          <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#6366f1_180deg,transparent_240deg,transparent_360deg)] opacity-100 group-hover:opacity-100 group-hover:duration-200 transition-opacity"></div>
+          {/* --- The "Aura" Gradient Background (Matched to Logo Colors) --- */}
+          <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#ec4899_180deg,transparent_240deg,#22d3ee_300deg,transparent_360deg)] opacity-100 transition-opacity"></div>
 
-          {/* --- Main Button Surface --- */}
-          <div className="relative flex items-center gap-4 bg-slate-950 px-5 py-3.5 rounded-full transition-colors group-hover:bg-slate-900">
+          {/* --- Main Button Surface (Light Theme) --- */}
+          <div className="relative flex items-center gap-4 bg-white px-5 py-3.5 rounded-full transition-colors group-hover:bg-slate-50">
             {/* Sparkle Icon with Pulse Effect */}
             <div className="relative">
-              <div className="absolute inset-0 bg-indigo-500 blur-md opacity-40 animate-pulse"></div>
-              <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-400 p-2 rounded-full shadow-inner">
+              {/* Glow behind icon matching the pink/cyan vibe */}
+              <div className="absolute inset-0 bg-red-400 blur-md opacity-30 animate-pulse"></div>
+
+              {/* Icon Container Gradient: Pink to Cyan */}
+              <div className="relative bg-gradient-to-tr from-[#f72d4b] via-[#ec4899] to-[#2281ee] p-2 rounded-full shadow-sm">
                 <Sparkles className="w-5 h-5 text-white" strokeWidth={2.5} />
               </div>
             </div>
 
             <div className="flex flex-col items-start leading-none">
-              <span className="text-[9px] uppercase font-black tracking-[0.2em] text-indigo-400 mb-0.5">
-                AI Engine
+              {/* AI Engine Label in Logo Pink */}
+              <span className="text-[9px] uppercase font-black tracking-[0.2em] text-blue-600 mb-0.5">
+                CUBOT
               </span>
-              <span className="font-bold text-sm text-slate-100 tracking-tight">
+              {/* Primary Text in Deep Slate for readability on light background */}
+              <span className="font-bold text-sm text-slate-800 tracking-tight">
                 Ask Assistant
               </span>
             </div>

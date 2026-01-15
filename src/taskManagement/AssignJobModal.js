@@ -77,7 +77,7 @@ const AssignJobModal = ({
         deptno: currentDepartmentFromLocalStorage,
         Status: "ASSIGNED",
         Comments: instruction,
-        UserID: user.EmpId,
+        UserID: user.loginame,
         created_on: scheduledDate,
         target_on: targetDate,
       },
@@ -271,8 +271,8 @@ const AssignJobModal = ({
               className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gray-100 p-3 rounded shadow-sm"
             >
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-gray-800">
-                <span>{user.EmpId}</span>
-                <span>{user.Name}</span>
+                <span>{user.loginame}</span>
+                <span>{user.loginame}</span>
                 <span>{user.JobTitle}</span>
                 <span>{user.Division}</span>
               </div>

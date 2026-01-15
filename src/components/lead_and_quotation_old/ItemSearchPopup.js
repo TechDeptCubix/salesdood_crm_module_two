@@ -22,6 +22,11 @@ const ItemSearchPopup = ({
   currentF2ItemForSearchPopup,
   setDuplicateItemCodeSnackbar,
 }) => {
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const imageApiPath = API_PATHS[0]?.IMG_API_PATH;
+
   const [currentViewingProduct, setCurrentViewingProduct] = useState(
     currentF2ItemForSearchPopup.itemCode
   );
@@ -81,10 +86,10 @@ const ItemSearchPopup = ({
                 itemImage: selectedProduct.Imagepath,
                 // itemUnit: selectedProduct.unit,
                 itemUnit: "PCS",
-                itemCurrentStock: selectedProduct.Stick, 
-                itemPrice: selectedProduct.SelPrice, 
+                itemCurrentStock: selectedProduct.Stick,
+                itemPrice: selectedProduct.SelPrice,
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity,
-                isSelectedItemCodeCorrect: true, 
+                isSelectedItemCodeCorrect: true,
               }
             : entry
         )
@@ -180,7 +185,7 @@ const ItemSearchPopup = ({
     const extractedFileName = itemFilePath.split("BONDTIME_PRODUCT_IMG\\")[1];
 
     // Construct the correct URL for the image
-    return `https://sunrise.dyndns-server.com:92/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
+    return `${imageApiPath}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
   };
 
   const {
