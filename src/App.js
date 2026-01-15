@@ -416,10 +416,7 @@ function AppContent() {
                     path="logisticsManagementDashboard"
                     element={<LogisticManagementDashboard />}
                   />
-                  <Route
-                    path="salesDashboard"
-                    element={<SalesDashboard />}
-                  />
+                  <Route path="salesDashboard" element={<SalesDashboard />} />
                   <Route
                     path="financeMainDashboard"
                     element={<FinanceMainDashboard />}

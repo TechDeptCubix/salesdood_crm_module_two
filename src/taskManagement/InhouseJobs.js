@@ -13,7 +13,7 @@ import {
   RadioGroup,
   Radio,
   FormControlLabel,
-    Snackbar,
+  Snackbar,
   Select,
   MenuItem,
   TextField,
@@ -115,28 +115,27 @@ const InhouseJobs = ({
   const [customTaskChangeView, setCustomTaskChangeView] = useState(false);
   // const [taskStageListFromAPI, setTaskStageListFromAPI] = useState([]);
   const [taskStageData, setTaskStageData] = useState([]);
-  const [disableAddTaskStageButton, setDisableAddTaskStageButton] = useState(true);
+  const [disableAddTaskStageButton, setDisableAddTaskStageButton] =
+    useState(true);
   const [currentJobID, setCurrentJobID] = useState(null);
   const [pendingTask, setPendingTask] = useState(null);
   const [completedTask, setCompletedTask] = useState(null);
   const [taskStageListFromAPI, setTaskStageListFromAPI] = useState(null);
   const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
-    const [submitSnackbarMessage, setSubmitSnackbarMessage] = useState("");
-    const [snackbarMessage, setSnackbarMessage] = useState("");
-      const [openSnackbar, setOpenSnackbar] = useState(false);
-      const [moveJobId, setMoveJobId] = useState("");
+  const [submitSnackbarMessage, setSubmitSnackbarMessage] = useState("");
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [moveJobId, setMoveJobId] = useState("");
   const [filteredLeadRowsInHouse, setFilteredLeadRowsInHouse] = useState([]);
- const [subJobs, setSubJobs] = useState(null);
-   const [accessGroup, setAccessGroup] = useState(null);
- 
+  const [subJobs, setSubJobs] = useState(null);
+  const [accessGroup, setAccessGroup] = useState(null);
 
-    useEffect(() => {
-          fetchJobList();
-      fetchTaskStageList();
-    }, []);
+  useEffect(() => {
+    fetchJobList();
+    fetchTaskStageList();
+  }, []);
 
-
-    const fetchJobList = async () => {
+  const fetchJobList = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -152,9 +151,7 @@ const InhouseJobs = ({
 
     const accessgrp_From_Local = currentUser[0]?.accessgrp;
 
-    let currentUserEmployeeIDRaw = localStorage.getItem(
-      "currentUserEmployeeID"
-    );
+    let currentUserEmployeeIDRaw = currentUser[0]?.user;
     // let currentUserEmployeeID = JSON.parse(currentUserEmployeeIDRaw);
     let currentUserEmployeeID = currentUserEmployeeIDRaw;
     // console.log("currentUserEmployeeID", currentUserEmployeeID);
@@ -162,13 +159,7 @@ const InhouseJobs = ({
     let apiUrl = "";
 
     // if (accessgrp_From_Local === "CADMIN") {
-    if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    } else {
-      // API FOR NON ADMIN USERS HERE
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserName}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    }
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeIDRaw}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -194,7 +185,7 @@ const InhouseJobs = ({
     }
   };
 
-    const fetchTaskStageList = async () => {
+  const fetchTaskStageList = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -203,7 +194,7 @@ const InhouseJobs = ({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-      // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
+    // console.log('apiPaths_from_local_storage:',apiPaths_from_local_storage)
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterList/${company_code_from_local_storage}/TASKSTAGE/-`;
 
@@ -217,17 +208,14 @@ const InhouseJobs = ({
     }
   };
 
-
   const openAssign = (slno) => {
     setAssignTaskSlNo(slno);
     setopenAssignModel(true);
   };
 
-
-    useEffect(() => {
+  useEffect(() => {
     fetchSubJobList(currentJobID);
   }, [shouldRefreshSubJobs, currentJobID]);
-
 
   const fetchSubJobList = async (jobID) => {
     setSubJobs(null);
@@ -261,7 +249,7 @@ const InhouseJobs = ({
     if (accessgrp_From_Local === "ADMIN") {
       apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
     } else {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/${currentUserEmployeeID}/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
     }
 
     try {
@@ -274,14 +262,14 @@ const InhouseJobs = ({
     }
   };
 
-    const openTaskStatusChange = (task) => {
+  const openTaskStatusChange = (task) => {
     // console.log("open task status model clicked :", task);
     setOpenTaskStatusModel(true);
     setPendingTask(task);
     setCompletedTask(task);
   };
 
-    const closeTaskStatusModal = (e) => {
+  const closeTaskStatusModal = (e) => {
     // e.preventDefault();
     // console.log("this move modal is closed");
     setOpenTaskStatusModel(false);
@@ -291,8 +279,7 @@ const InhouseJobs = ({
     setCustomTaskChangeView(false);
   };
 
-
-   const moveToPendingTasks = async (e) => {
+  const moveToPendingTasks = async (e) => {
     e.preventDefault();
     // console.log("this task is moved to pendingTask", pendingTask);
 
@@ -352,117 +339,113 @@ const InhouseJobs = ({
     }
   };
 
+  const moveToCompletedTasks = async (e) => {
+    e.preventDefault();
+    // console.log("this task is moved to completed", completedTask);
 
-   const moveToCompletedTasks = async (e) => {
-      e.preventDefault();
-      // console.log("this task is moved to completed", completedTask);
-  
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
-  
-      const currentDepartmentFromLocalStorage = localStorage.getItem(
-        "currentSelectedDepartment"
-      );
-  
-      const currentUserName = localStorage.getItem("currentUserName");
-  
-      const taskCompletedPayload = [
-        {
-          CmpCode: company_code_from_local_storage,
-          mode: "TASKSTATUS",
-          DocNo: completedTask.slno,
-          deptno: currentDepartmentFromLocalStorage,
-          Status: "COMPLETED",
-          // Comments: completedTask.task_instructions,
-          Comments: selectedStage || selectedCustomStage,
-          // UserID: user.EmpId,
-          UserID: completedTask.task_assignedto,
-          created_on: completedTask.task_scheduledatetime,
-          target_on: completedTask.task_targetdatetime,
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    const currentUserName = localStorage.getItem("currentUserName");
+
+    const taskCompletedPayload = [
+      {
+        CmpCode: company_code_from_local_storage,
+        mode: "TASKSTATUS",
+        DocNo: completedTask.slno,
+        deptno: currentDepartmentFromLocalStorage,
+        Status: "COMPLETED",
+        // Comments: completedTask.task_instructions,
+        Comments: selectedStage || selectedCustomStage,
+        // UserID: user.EmpId,
+        UserID: completedTask.task_assignedto,
+        created_on: completedTask.task_scheduledatetime,
+        target_on: completedTask.task_targetdatetime,
+      },
+    ];
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/JobTaskStatus`;
+    try {
+      const response = await axios.post(apiUrl, taskCompletedPayload, {
+        headers: {
+          "Content-Type": "application/json",
         },
-      ];
-  
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-  
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/JobTaskStatus`;
-      try {
-        const response = await axios.post(apiUrl, taskCompletedPayload, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-  
-        const data = response?.data;
-        // console.log("This task is moved to completed task Succesfully", data);
-        // setopenMoveModel(false);
-        // navigate("/jobs", { state: { defaultTab: "2" } });
-        setShouldRefreshSubJobs((prev) => !prev);
-        setOpenSubmitSnackbar(true);
-        setSubmitSnackbarMessage("Task Status updated to COMPLETED");
-        await fetchJobList();
-  
-        setTimeout(() => {
-          closeTaskStatusModal();
-        }, 1000);
-      } catch (err) {
-        console.error("Error while completing job", err);
-        setOpenSnackbar(true);
-        setSnackbarMessage("Task Status update failed!");
-      }
-    };
-  
+      });
 
-    const onAddTaskStageToMaster = async () => {
-      // console.log("To add selectedCustomStage to master:", selectedCustomStage);
-  
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
-  
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-  
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterReg/ENTRY/${company_code_from_local_storage}/TASKSTAGE/${selectedCustomStage}/612157E4-0322-4C72-AADB-F9EED849697E`;
-  
-      try {
-        const response = await axios.post(apiUrl);
-        const data = response.data;
-        // console.log("Data after adding to master:", data);
-        setDisableAddTaskStageButton(true);
-        setOpenSubmitSnackbar(true);
-        setSubmitSnackbarMessage("Task Stage Added Successfully");
-        await fetchTaskStageList();
-      } catch (err) {
-        console.error("Error while addding to master", err);
-        setOpenSnackbar(true);
-        setSnackbarMessage("Error while adding task stage!");
-      }
-    };
+      const data = response?.data;
+      // console.log("This task is moved to completed task Succesfully", data);
+      // setopenMoveModel(false);
+      // navigate("/jobs", { state: { defaultTab: "2" } });
+      setShouldRefreshSubJobs((prev) => !prev);
+      setOpenSubmitSnackbar(true);
+      setSubmitSnackbarMessage("Task Status updated to COMPLETED");
+      await fetchJobList();
+
+      setTimeout(() => {
+        closeTaskStatusModal();
+      }, 1000);
+    } catch (err) {
+      console.error("Error while completing job", err);
+      setOpenSnackbar(true);
+      setSnackbarMessage("Task Status update failed!");
+    }
+  };
+
+  const onAddTaskStageToMaster = async () => {
+    // console.log("To add selectedCustomStage to master:", selectedCustomStage);
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterReg/ENTRY/${company_code_from_local_storage}/TASKSTAGE/${selectedCustomStage}/612157E4-0322-4C72-AADB-F9EED849697E`;
+
+    try {
+      const response = await axios.post(apiUrl);
+      const data = response.data;
+      // console.log("Data after adding to master:", data);
+      setDisableAddTaskStageButton(true);
+      setOpenSubmitSnackbar(true);
+      setSubmitSnackbarMessage("Task Stage Added Successfully");
+      await fetchTaskStageList();
+    } catch (err) {
+      console.error("Error while addding to master", err);
+      setOpenSnackbar(true);
+      setSnackbarMessage("Error while adding task stage!");
+    }
+  };
 
   const handleCloseSnackbar = () => {
     setOpenSnackbar(false);
   };
 
-    const handleCloseSubmitSnackbar = () => {
+  const handleCloseSubmitSnackbar = () => {
     setOpenSubmitSnackbar(false);
     // setDuplicateItemCodeSnackbar(false);
   };
 
-    useEffect(() => {
-      setDisableAddTaskStageButton(false);
-    }, [selectedCustomStage]);
+  useEffect(() => {
+    setDisableAddTaskStageButton(false);
+  }, [selectedCustomStage]);
 
-
-      const handleStageChange = (event) => {
+  const handleStageChange = (event) => {
     setSelectedStage(event.target.value);
   };
 
-
-    const onMoveToCompleted = (jobID) => {
+  const onMoveToCompleted = (jobID) => {
     setMoveJobId(jobID);
     setopenMoveModel(true);
   };
@@ -598,7 +581,11 @@ const InhouseJobs = ({
                 <td className="border px-3 py-2 text-center">
                   {row?.Perc === 100 ? (
                     <button
-                    onClick={accessGroup === "ADMIN" ? () => onMoveToCompleted(row.Job_id) : undefined}  
+                      onClick={
+                        accessGroup === "ADMIN"
+                          ? () => onMoveToCompleted(row.Job_id)
+                          : undefined
+                      }
                       className={`px-2 py-1 rounded text-white text-sm bg-green-500`}
                     >
                       Job Completed
@@ -1100,37 +1087,37 @@ const InhouseJobs = ({
           </div>
         </div>
       )}
-            <Snackbar
-              open={openSnackbar}
-              autoHideDuration={3000}
-              onClose={handleCloseSnackbar}
-              anchorOrigin={{ vertical: "top", horizontal: "center" }}
-            >
-              <MuiAlert
-                onClose={handleCloseSnackbar}
-                severity="error"
-                sx={{ width: "100%" }}
-              >
-                {/* Error while adding task stage! */}
-                {snackbarMessage}
-              </MuiAlert>
-            </Snackbar>
-      
-            <Snackbar
-              open={openSubmitSnackbar}
-              autoHideDuration={3000}
-              onClose={handleCloseSubmitSnackbar}
-              anchorOrigin={{ vertical: "top", horizontal: "center" }}
-            >
-              <MuiAlert
-                onClose={handleCloseSnackbar}
-                severity="info"
-                sx={{ width: "100%" }}
-              >
-                {/* Task Stage Added Successfully! */}
-                {submitSnackbarMessage}
-              </MuiAlert>
-            </Snackbar>
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={3000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <MuiAlert
+          onClose={handleCloseSnackbar}
+          severity="error"
+          sx={{ width: "100%" }}
+        >
+          {/* Error while adding task stage! */}
+          {snackbarMessage}
+        </MuiAlert>
+      </Snackbar>
+
+      <Snackbar
+        open={openSubmitSnackbar}
+        autoHideDuration={3000}
+        onClose={handleCloseSubmitSnackbar}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <MuiAlert
+          onClose={handleCloseSnackbar}
+          severity="info"
+          sx={{ width: "100%" }}
+        >
+          {/* Task Stage Added Successfully! */}
+          {submitSnackbarMessage}
+        </MuiAlert>
+      </Snackbar>
     </div>
   );
 };

@@ -117,7 +117,7 @@ const GroupAndLedgerManagement = () => {
   const successfullyDone = () => {
     alert("Success");
 
-    setShowGroupLevelForm((prev) => !prev);
+    // setShowGroupLevelForm((prev) => !prev);
 
     setAccToEdit(null);
 
@@ -177,7 +177,7 @@ const GroupAndLedgerManagement = () => {
           <div className="flex items-center gap-2 text-[#009688]">
             <Layers className="w-5 h-5" />
             <h2 className="font-bold text-lg tracking-tight text-slate-800">
-              Groups
+              Account Class
             </h2>
           </div>
         </div>
@@ -223,11 +223,11 @@ const GroupAndLedgerManagement = () => {
         <div className="p-5 border-b border-slate-100 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
-              <Hash className="w-4 h-4 text-[#009688]" /> Group Level
+              <Hash className="w-4 h-4 text-[#009688]" /> Account Group
             </h2>
             <button
               onClick={() => setShowGroupLevelForm((prev) => !prev)}
-              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-bold shadow-sm transition-all active:scale-95"
+              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all active:scale-95"
             >
               <Plus className="w-4 h-4" /> New
             </button>
@@ -246,7 +246,7 @@ const GroupAndLedgerManagement = () => {
         <div className="flex-1 overflow-auto">
           <table className="w-full border-separate border-spacing-0">
             <thead className="sticky top-0 bg-slate-50/90 backdrop-blur-md z-10 border-b border-slate-200">
-              <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+              <tr className="text-[11px] font-bold text-slate-500 uppercase ">
                 <th className="px-4 py-3 text-left border-b border-slate-200">
                   Type
                 </th>
@@ -271,16 +271,19 @@ const GroupAndLedgerManagement = () => {
                         : "hover:bg-slate-50 border-l-4 border-l-transparent"
                     }`}
                 >
-                  <td className="px-4 py-3.5 font-bold text-slate-700 whitespace-nowrap">
+                  <td className="px-4 py-2 font-bold text-slate-700 whitespace-nowrap">
                     {item.TYPE}
                   </td>
-                  <td className="px-4 py-3.5 text-slate-600 truncate max-w-[180px]">
+                  <td
+                    title={item.DESCRIPTION}
+                    className="px-4 py-2 text-slate-600 truncate max-w-[180px]"
+                  >
                     {item.DESCRIPTION}
                   </td>
-                  <td className="px-4 py-3.5 text-center font-mono text-sm text-slate-500">
+                  <td className="px-4 py-2 text-center font-mono text-sm text-slate-500">
                     {item.CT_Perc}%
                   </td>
-                  <td className="px-4 py-3.5 text-right">
+                  <td className="px-4 py-2 text-right">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -304,13 +307,13 @@ const GroupAndLedgerManagement = () => {
         <div className="p-5 border-b border-slate-100 space-y-4 bg-slate-50/30">
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#009688]" /> Accounts Ledger
+              <BookOpen className="w-4 h-4 text-[#009688]" /> Account Ledger
             </h2>
             <button
               onClick={() => setShowAccountRegForm(true)}
-              className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-md text-sm font-bold shadow-sm flex items-center gap-1.5 transition-all"
+              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-semibold  transition-all active:scale-95"
             >
-              <Plus className="w-4 h-4 text-[#009688]" /> Add Account
+              <Plus className="w-4 h-4 text-white" /> Add Account
             </button>
           </div>
 
@@ -388,10 +391,10 @@ const GroupAndLedgerManagement = () => {
                   >
                     {item.DESCRIPTION}
                   </td>
-                  <td className="px-4 py-2 text-slate-400 truncate max-w-[150px] text-xs ">
+                  <td className="px-4 py-2 text-slate-400 truncate max-w-[140px] text-xs ">
                     {item["DEFAULT NARRATION"]}
                   </td>{" "}
-                  <td className="px-4 py-2 text-slate-400 truncate max-w-[150px] text-xs ">
+                  <td className="px-4 py-2 text-slate-400 truncate max-w-[140px] text-xs ">
                     {item.Deptno}
                   </td>
                   <td className="px-4 py-2 text-right">
@@ -400,7 +403,7 @@ const GroupAndLedgerManagement = () => {
                         setShowAccountRegForm(true);
                         setAccToEditAccountForm(item);
                       }}
-                      className="text-slate-300 hover:text-blue-600 transition-colors"
+                      className="p-1 rounded-md bg-[#009688]/10 text-[#009688] transition-all"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -412,33 +415,33 @@ const GroupAndLedgerManagement = () => {
         </div>
       </div>
 
-      {showGroupLevelForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40">
-          <GroupLevelFormPopup
-            selectedGroup={selectedGroup}
-            setShowGroupLevelForm={setShowGroupLevelForm}
-            successfullyDone={successfullyDone}
-            accToEdit={accToEdit}
-            setAccToEdit={setAccToEdit}
-          />
-        </div>
-      )}
-
-      {/* {showAccountRegForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40">
-          <AccountRegFormPopup
-            setShowAccountRegForm={setShowAccountRegForm}
-            selectAccGroupRow={selectAccGroupRow}
-            successfullyDone={successfullyDone}
-            accToEditAccountForm={accToEditAccountForm}
-            setAccToEditAccountForm={setAccToEditAccountForm}
-          />
-        </div>
-      )} */}
+      <Modal
+        title={accToEdit ? "Edit Group" : "New Group"}
+        isOpen={showGroupLevelForm}
+        onClose={() => {
+          setShowGroupLevelForm(false);
+          setAccToEdit(null);
+          setShowGroupLevelForm((prev) => !prev);
+        }}
+        header={true}
+        showFullScreen={false}
+        // size="lg"
+      >
+        <GroupLevelFormPopup
+          selectedGroup={selectedGroup}
+          setShowGroupLevelForm={setShowGroupLevelForm}
+          successfullyDone={successfullyDone}
+          accToEdit={accToEdit}
+          setAccToEdit={setAccToEdit}
+        />
+      </Modal>
       <Modal
         title={accToEditAccountForm ? "Edit Account" : "New Account"}
         isOpen={showAccountRegForm}
-        onClose={() => setShowAccountRegForm(false)}
+        onClose={() => {
+          setShowAccountRegForm(false);
+          setAccToEditAccountForm();
+        }}
         header={true}
         showFullScreen={false}
         size="xl"

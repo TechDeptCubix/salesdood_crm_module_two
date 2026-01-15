@@ -39,6 +39,20 @@ const BasicInformation = ({
     message: "",
     severity: "success",
   });
+  const buildImageUrl = (baseUrl, imagePath) => {
+    if (!imagePath) return "";
+
+    return (
+      baseUrl.replace(/\/+$/, "") +
+      "/" + // remove trailing slashes
+      imagePath
+        .replace(/\\/g, "/") // convert \ → /
+        .replace(/^.*BONDTIME_PRODUCT_IMG\//, "BONDTIME_PRODUCT_IMG") // remove disk path
+        .replace(/^\/+/, "") // remove leading slashes
+    );
+  };
+  const fullImageUrl = buildImageUrl(imageViewUrl, imageData);
+
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
 
   useEffect(() => {
@@ -51,6 +65,7 @@ const BasicInformation = ({
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     setImageViewUrl(apiPaths[0]?.IMG_API_PATH);
   }, []);
+  // console.log("Image View Url", imageViewUrl);
 
   useEffect(() => {
     if (formData.code?.length > 0) {
@@ -514,10 +529,11 @@ const BasicInformation = ({
                   className="object-contain h-full"
                 /> */}
                 <img
-                  src={imageViewUrl+imageData}
+                  src={fullImageUrl}
                   alt="Uploaded"
                   className="object-contain h-full"
                 />
+                {console.log("Full Image Url", fullImageUrl)}
               </div>
               {/* <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-300 w-48 mb-4"></div>
               <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-300 mb-2.5"></div>

@@ -26,6 +26,7 @@ import MuiAlert from "@mui/material/Alert";
 import dayjs from "dayjs";
 import CustomLinearProgress from "./CustomeLinearProgress";
 import InhouseJobs from "./InhouseJobs";
+import MyJobs from "./MyJobs";
 
 const Jobs = () => {
   const IOSSwitch = styled((props) => (
@@ -160,9 +161,7 @@ const Jobs = () => {
 
     const accessgrp_From_Local = currentUser[0]?.accessgrp;
 
-    let currentUserEmployeeIDRaw = localStorage.getItem(
-      "currentUserEmployeeID"
-    );
+    let currentUserEmployeeIDRaw = currentUser[0]?.user;
     // let currentUserEmployeeID = JSON.parse(currentUserEmployeeIDRaw);
     let currentUserEmployeeID = currentUserEmployeeIDRaw;
     // console.log("currentUserEmployeeID", currentUserEmployeeID);
@@ -170,13 +169,7 @@ const Jobs = () => {
     let apiUrl = "";
 
     // if (accessgrp_From_Local === "CADMIN") {
-    if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    } else {
-      // API FOR NON ADMIN USERS HERE
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserName}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    }
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeID}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -307,7 +300,7 @@ const Jobs = () => {
     if (accessgrp_From_Local === "ADMIN") {
       apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
     } else {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/${currentUserEmployeeID}/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
     }
 
     try {
@@ -1631,7 +1624,7 @@ const Jobs = () => {
         </div>
       ) : selectedJobsView === "selfJobs" ? (
         <div className="mt-10">
-          <InhouseJobs
+          <MyJobs
             filteredLeadRowsInHouse={filteredLeadRowsSelf}
             selectedLeads={selectedLeads}
             setSelectedLeads={setSelectedLeads}

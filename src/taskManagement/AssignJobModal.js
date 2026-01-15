@@ -32,9 +32,8 @@ const AssignJobModal = ({
     // console.log('apiPaths_from_local_storage',apiPaths_from_local_storage)
     const companyCode = localStorage.getItem("companyCode");
 
-    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/PersonalInfoList/${companyCode}/ALL/YES/ALL/ALL/ALL/ALL`;
-
-
+    let apiUrlEmployeeList = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${companyCode}/USERLIST/-/-`;
+    // https://cubixweberp.com:213/api/CpaysCount/sunriseweb/USERLIST/-/-
     try {
       // const response = await axios.get(apiUrl)
       const response = await axios.get(apiUrlEmployeeList);
@@ -136,7 +135,7 @@ const AssignJobModal = ({
 
   useEffect(() => {
     const searchedAssignMembers = assignMembersList?.filter((item) =>
-      item?.Name.toLowerCase().includes(searchTerm.toLocaleLowerCase())
+      item?.loginame?.toLowerCase().includes(searchTerm.toLocaleLowerCase())
     );
     setFilteredAssignMembers(searchedAssignMembers);
   }, [searchTerm, assignMembersList]);

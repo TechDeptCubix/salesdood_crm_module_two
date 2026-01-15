@@ -3,8 +3,8 @@ import useApi from "../utils/useApi";
 
 import "../css/User.css";
 import "../css/VoucherNumberSettingsTab.css";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
-import { ChevronDown, Save, Settings2, X } from "lucide-react";
+import { COMPANY_CODE } from "../utils/constants";
+import { Save } from "lucide-react";
 import {
   Autocomplete,
   FormControl,
@@ -14,17 +14,13 @@ import {
 } from "@mui/material";
 
 function AccountRegFormPopup(props) {
-  const [showDepartmentDropdown, setShowDepartmentDropdown] = useState(false);
   const [departmentFilterList, setDepartmentFilterList] = useState(null);
   const [departmentSearchText, setDepartmentSearchText] = useState("");
 
-  const [showDepartmentDropdownLink, setShowDepartmentDropdownLink] =
-    useState(false);
   const [departmentFilterListLink, setDepartmentFilterListLink] =
     useState(null);
   const [departmentSearchTextLink, setDepartmentSearchTextLink] = useState("");
 
-  const [currencyDropdownLink, setCurrencyDropdownLink] = useState(false);
   const [currencyListFiltered, setCurrencyListFiltered] = useState(null);
   const [currencySearchText, setCurrencySearchText] = useState("");
 
@@ -68,15 +64,6 @@ function AccountRegFormPopup(props) {
     get: getDuplicateCheckOnAccSubmit,
   } = useApi();
 
-  const [
-    selectedEmployeeObjectFromAutoComplete,
-    setSelectedEmployeeObjectFromAutoComplete,
-  ] = useState(null);
-  const [
-    selectedEmployeeObjectFromAutoCompleteTo,
-    setSelectedEmployeeObjectFromAutoCompleteTo,
-  ] = useState(null);
-
   const {
     data: getData,
     loading: getLoading,
@@ -111,6 +98,9 @@ function AccountRegFormPopup(props) {
     fc_open_bal: "0",
     fc: "",
     enable_delete: "",
+    expense_type: "exclude",
+    cost_center_req: false,
+    budget_control: "0",
   };
   const [objectDetails, setObjectDetails] = useState(initialObjectDetails);
 
@@ -126,74 +116,6 @@ function AccountRegFormPopup(props) {
       setCurrencyListFiltered(datagetgetCurrencyList);
     }
   }, [datagetgetCurrencyList]);
-
-  useEffect(() => {
-    console.log("setDepartmentFilterList ", departmentSearchText);
-    if (departmentSearchText?.length > 0) {
-      const filtered = datagetDepartmentList?.filter(
-        (user) =>
-          user.deptno
-            ?.trim()
-            .toLowerCase()
-            .includes(departmentSearchText.toLowerCase()) ||
-          user.deptnodesc
-            ?.trim()
-            ?.toLowerCase()
-            .includes(departmentSearchText.toLowerCase()) ||
-          user.deptloc
-            ?.trim()
-            ?.toLowerCase()
-            .includes(departmentSearchText.toLowerCase())
-      );
-      setDepartmentFilterList(filtered);
-    } else {
-      setDepartmentFilterList(datagetDepartmentList);
-    }
-  }, [departmentSearchText]);
-
-  useEffect(() => {
-    console.log("currencySearchText ", currencySearchText);
-    if (currencySearchText?.length > 0) {
-      const filtered = datagetgetCurrencyList?.filter(
-        (user) =>
-          user.curno
-            ?.trim()
-            .toLowerCase()
-            .includes(currencySearchText.toLowerCase()) ||
-          user.cur
-            ?.trim()
-            ?.toLowerCase()
-            .includes(currencySearchText.toLowerCase())
-      );
-      setCurrencyListFiltered(filtered);
-    } else {
-      setCurrencyListFiltered(datagetgetCurrencyList);
-    }
-  }, [currencySearchText]);
-
-  useEffect(() => {
-    console.log("setDepartmentFilterList ", departmentSearchTextLink);
-    if (departmentSearchTextLink?.length > 0) {
-      const filtered = datagetDepartmentList?.filter(
-        (user) =>
-          user.deptno
-            ?.trim()
-            .toLowerCase()
-            .includes(departmentSearchTextLink.toLowerCase()) ||
-          user.deptnodesc
-            ?.trim()
-            ?.toLowerCase()
-            .includes(departmentSearchTextLink.toLowerCase()) ||
-          user.deptloc
-            ?.trim()
-            ?.toLowerCase()
-            .includes(departmentSearchTextLink.toLowerCase())
-      );
-      setDepartmentFilterListLink(filtered);
-    } else {
-      setDepartmentFilterListLink(datagetDepartmentList);
-    }
-  }, [departmentSearchTextLink]);
 
   const checkIfDuplicateAccNumber = (accNumberArrayPassed) => {
     let numberToCheck = accNumberArrayPassed.map((item) => item).join("");
@@ -267,11 +189,22 @@ function AccountRegFormPopup(props) {
         open_bal: datagetDetailOfAccountNumber[0].openbal + "",
         link_dept: datagetDetailOfAccountNumber[0].ipgrp,
         dept_no: datagetDetailOfAccountNumber[0].deptno,
+        fc: datagetDetailOfAccountNumber[0].currency?.trim(),
+        fc_open_bal: datagetDetailOfAccountNumber[0].curopenbal + "" || "0",
+        expense_type:
+          datagetDetailOfAccountNumber[0].QtnStat?.toLowerCase() || "exclude",
+        cost_center_req:
+          datagetDetailOfAccountNumber[0].InvStat === "Y" ||
+          datagetDetailOfAccountNumber[0].InvStat === true ||
+          false,
+        budget_control:
+          datagetDetailOfAccountNumber[0].RetnStat?.toString() || "0",
       };
+      console.log("New object for autofilling", newObject);
       setObjectDetails(newObject);
-      setCurrencySearchText(datagetDetailOfAccountNumber[0]?.currency);
-      setDepartmentSearchText(datagetDetailOfAccountNumber[0]?.deptno);
-      setDepartmentSearchTextLink(datagetDetailOfAccountNumber[0]?.ipgrp);
+      // setCurrencySearchText(datagetDetailOfAccountNumber[0]?.currency);
+      // setDepartmentSearchText(datagetDetailOfAccountNumber[0]?.deptno);
+      // setDepartmentSearchTextLink(datagetDetailOfAccountNumber[0]?.ipgrp);
     }
   }, [datagetDetailOfAccountNumber]);
 
@@ -322,7 +255,7 @@ function AccountRegFormPopup(props) {
               account: accNumberArray.map((item) => item).join(""),
               accdesc: objectDetails.account_description,
               acctype: selectAccGroupRow.TYPE,
-              currency: "AED",
+              currency: objectDetails.fc || "AED",
               openbal:
                 objectDetails.open_bal?.trim() == ""
                   ? 0
@@ -417,9 +350,9 @@ function AccountRegFormPopup(props) {
               GPSCorditate: "",
               PriWhatsapp: "",
               OtWhatsapp: "",
-              QtnStat: "",
-              InvStat: "",
-              RetnStat: "",
+              QtnStat: objectDetails.expense_type || "exclude", //Expense Type
+              InvStat: objectDetails.cost_center_req ? "Y" : "N", //cost center req
+              RetnStat: objectDetails.budget_control || "0", //Budget Control
               UserTrn: "",
               UseForDel: "",
               CustType: "",
@@ -548,9 +481,9 @@ function AccountRegFormPopup(props) {
               GPSCorditate: "",
               PriWhatsapp: "",
               OtWhatsapp: "",
-              QtnStat: "",
-              InvStat: "",
-              RetnStat: "",
+              QtnStat: objectDetails.expense_type || "exclude", //Expense Type
+              InvStat: objectDetails.cost_center_req ? "Y" : "N", //cost center req
+              RetnStat: objectDetails.budget_control || "0", //Budget Control
               UserTrn: "",
               UseForDel: "",
               CustType: "",
@@ -587,6 +520,14 @@ function AccountRegFormPopup(props) {
       if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
         setAccNumberArray(initialAccNumberArray);
         setAccGroupDescription("");
+        // Reset form state
+        setAccNumberArray(initialAccNumberArray);
+        setAccGroupDescription("");
+        setObjectDetails(initialObjectDetails);
+
+        // Close the Account Registration modal
+        setShowAccountRegForm(false);
+        setAccToEditAccountForm(null);
         successfullyDone();
       }
     }
@@ -606,23 +547,23 @@ function AccountRegFormPopup(props) {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-slate-50 rounded-lg shadow-sm overflow-hidden">
       <style>{`
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
-        /* Style for MUI Autocomplete to match your h-9 design */
-        .custom-autocomplete .MuiOutlinedInput-root {
-          padding: 2px 9px !important;
-          height: 36px;
-        }
-      `}</style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .custom-autocomplete .MuiOutlinedInput-root {
+      padding: 2px 9px !important;
+      height: 36px;
+      background-color: white; /* Keep inputs white for contrast */
+    }
+  `}</style>
 
       <div className="p-5 space-y-4">
         {/* Row 1: Account Code & Description */}
         <div className="grid grid-cols-2 gap-4 items-end">
           <div className="shrink-0">
-            <label className="text-[10px] font-semibold text-gray-400   block mb-1">
+            <label className="text-[10px] font-semibold text-gray-400 block mb-1">
               Account Code
             </label>
             <div className="flex gap-1">
@@ -635,7 +576,7 @@ function AccountRegFormPopup(props) {
                         className={`w-8 h-9 flex items-center justify-center border rounded font-mono font-semibold ${
                           index === 0
                             ? "bg-slate-800 text-white border-slate-800"
-                            : "bg-slate-50 text-slate-600 border-slate-200"
+                            : "bg-white text-slate-600 border-slate-200"
                         }`}
                       >
                         {item}
@@ -658,14 +599,14 @@ function AccountRegFormPopup(props) {
             </div>
           </div>
           <div className="flex-1">
-            <label className="text-[10px] font-semibold text-gray-400  tracking-widest block mb-1">
-              Description <span className=" text-red-500">*</span>
+            <label className="text-[10px] font-semibold text-gray-400 tracking-widest block mb-1">
+              Description <span className="text-red-500">*</span>
             </label>
             <input
               name="account_description"
               onChange={handleInputChange}
               value={objectDetails.account_description}
-              className="w-full border border-slate-200 rounded px-3 h-9 text-sm focus:border-[#009688] outline-none"
+              className="w-full border border-slate-200 rounded px-3 h-9 text-sm focus:border-[#009688] outline-none bg-white"
               placeholder="Enter account name..."
             />
           </div>
@@ -683,7 +624,7 @@ function AccountRegFormPopup(props) {
               getOptionLabel={(option) => option.deptnodesc || ""}
               value={
                 departmentFilterList?.find(
-                  (d) => d.deptno?.trim() === objectDetails.dept_no
+                  (d) => d.deptno?.trim() === objectDetails.dept_no?.trim()
                 ) || null
               }
               onChange={(event, newValue) => {
@@ -812,12 +753,12 @@ function AccountRegFormPopup(props) {
         </div>
 
         {/* Row 4: Expense Settings */}
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-6">
+        <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex items-center justify-between gap-6">
           <div className="w-[40%]">
-            <label className="text-[10px] font-semibold text-slate-500  block mb-1.5">
+            <label className="text-[10px] font-semibold text-slate-500 block mb-1.5">
               Classification
             </label>
-            <div className="flex bg-white border border-slate-200 rounded p-0.5">
+            <div className="flex bg-slate-100 border border-slate-200 rounded p-0.5">
               {["Exclude", "Controlled", "Variable"].map((type) => (
                 <label key={type} className="flex-1 cursor-pointer">
                   <input
@@ -826,12 +767,17 @@ function AccountRegFormPopup(props) {
                     className="sr-only"
                     value={type.toLowerCase()}
                     onChange={handleInputChange}
-                    checked={objectDetails.expense_type === type.toLowerCase()}
+                    // If objectDetails.expense_type is empty/null, it defaults to checking 'exclude'
+                    checked={
+                      objectDetails.expense_type === type.toLowerCase() ||
+                      (!objectDetails.expense_type && type === "Exclude")
+                    }
                   />
                   <div
                     className={`text-center py-1 rounded text-[10px] font-semibold transition-all ${
-                      objectDetails.expense_type === type.toLowerCase()
-                        ? "bg-[#009688] text-white"
+                      objectDetails.expense_type === type.toLowerCase() ||
+                      (!objectDetails.expense_type && type === "Exclude")
+                        ? "bg-[#009688] text-white shadow-sm"
                         : "text-gray-400"
                     }`}
                   >
@@ -902,20 +848,20 @@ function AccountRegFormPopup(props) {
                 </MenuItem>
               </Select>
             </FormControl>
-          </div>
+          </div>{" "}
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+      {/* Footer: Changed bg-slate-50 to bg-slate-100 for more depth */}
+      <div className="bg-slate-100 px-5 py-4 border-t border-slate-200 flex justify-end gap-2">
         <button
-          className="px-4 py-1.5 text-sm  text-slate-500 hover:text-slate-800 font-semibold"
+          className="px-4 py-1.5 text-sm text-slate-500 hover:text-slate-800 font-semibold"
           onClick={cancelledPopup}
         >
           Cancel
         </button>
         <button
-          className="flex items-center gap-2 px-6 py-1.5 rounded bg-[#009688] text-white hover:bg-[#00796b] text-sm font-semibold"
+          className="flex items-center gap-2 px-6 py-1.5 rounded bg-[#009688] text-white hover:bg-[#00796b] text-sm font-semibold shadow-md"
           onClick={() => callAPI("I")}
         >
           <Save className="w-4 h-4" /> Save Account
