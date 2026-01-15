@@ -116,10 +116,11 @@ const LoginPage = () => {
             userFirstDeptNo?.trim()
           );
           localStorage.setItem("currentUserLoginStatus", JSON.stringify(true));
-          
+
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          navigate("/home");
+          navigate("/salesDashboard");
+
           // window.location.href = "/leads";
         } else {
           setErrorMessage(

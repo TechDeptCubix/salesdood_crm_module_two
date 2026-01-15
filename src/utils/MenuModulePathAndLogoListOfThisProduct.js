@@ -102,6 +102,16 @@ const menu_list = [
     url_path: "/work_order_list",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Sales_Dashboard",
+    url_path: "/salesDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Finance_Dashboard",
+    url_path: "/financeMainDashboard",
+    image: view_sales_order_list,
+  },
 
   // athul
   {
