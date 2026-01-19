@@ -8,7 +8,6 @@ import axios from "axios";
 import { Select, MenuItem, InputLabel } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
-import ProgressBar from "react-bootstrap/ProgressBar";
 import LinearProgress from "@mui/material/LinearProgress";
 
 import {
