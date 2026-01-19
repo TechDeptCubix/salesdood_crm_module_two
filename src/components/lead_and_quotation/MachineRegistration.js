@@ -101,7 +101,7 @@ function MachineRegistration() {
 
       if (registerMachineData?.length > 0) {
         if (registerMachineData[0].Column1 === "REGISTERED") {
-          localStorage.setItem("companyCode", companyCode);
+          localStorage.setItem("masterCompanyCode", companyCode);
           localStorage.setItem("companyPublicKey", publicKey);
           localStorage.setItem("companyPrivateKey", privateKey);
           navigate("/");
@@ -133,7 +133,6 @@ function MachineRegistration() {
   ];
 
   return (
-
     <div>
       <div className="min-h-screen  bg-white flex items-center justify-center p-2 relative ">
         {/* Grid pattern overlay */}
@@ -147,7 +146,6 @@ function MachineRegistration() {
 
         <div className="lg:max-w-6xl w-full lg:h-[96vh] bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden border border-gray-200 relative z-10 scrollbar-hide">
           <div className="grid lg:grid-cols-5 h-full">
-            
             <div className="lg:col-span-3 p-6 lg:p-8 text-white relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 flex flex-col">
               <div className="flex items-center mb-6">
                 <div>
@@ -182,7 +180,9 @@ function MachineRegistration() {
                       </div>
                       <div>
                         <div className="text-lg font-bold">{stat.value}</div>
-                        <div className="text-blue-100 text-xs">{stat.label}</div>
+                        <div className="text-blue-100 text-xs">
+                          {stat.label}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -292,7 +292,8 @@ function MachineRegistration() {
                         {publicKey}
                       </div>
                       <p className="text-xs text-green-700 mt-1">
-                        Copy this key and share with your admin for license number
+                        Copy this key and share with your admin for license
+                        number
                       </p>
                     </div>
                   )}
@@ -358,14 +359,8 @@ function MachineRegistration() {
               </div>
             </div>
           </div>
-
-
         </div>
       </div>
-
-
-
-
     </div>
   );
 }

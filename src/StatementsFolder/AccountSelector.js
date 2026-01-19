@@ -82,8 +82,7 @@ const AccountSelector = ({
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
-
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/HO/${value}/-/${inputValue}`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/${inputValue}`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -170,7 +169,7 @@ const AccountSelector = ({
     console.log("data:", data);
     setSelectedAccount(data);
     onSelectedAccountParent(data.ACCOUNT);
-    setModalOpen(false)
+    setModalOpen(false);
   };
 
   return (

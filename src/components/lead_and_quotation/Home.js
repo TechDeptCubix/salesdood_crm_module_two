@@ -263,7 +263,7 @@ function Home() {
             <div className="flex flex-col items-start leading-none">
               {/* AI Engine Label in Logo Pink */}
               <span className="text-[9px] uppercase font-black tracking-[0.2em] text-blue-600 mb-0.5">
-                CUBOT
+                CUBINA
               </span>
               {/* Primary Text in Deep Slate for readability on light background */}
               <span className="font-bold text-sm text-slate-800 tracking-tight">

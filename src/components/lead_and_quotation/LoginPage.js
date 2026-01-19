@@ -4,6 +4,8 @@ import Logo from "../../utils/salesDood2.png";
 import useApi from "../../hooks/useApi";
 import { useNavigate } from "react-router-dom";
 import {
+  Building2,
+  ChevronDown,
   Eye,
   EyeOff,
   Mail,
@@ -13,88 +15,107 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+
 const LoginPage = () => {
   const [loginUserName, setLoginUserName] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [showContact, setShowContact] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [companies, setCompanies] = useState([]);
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [isFetchingCompanies, setIsFetchingCompanies] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const navigate = useNavigate();
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-  const DEPARTMENT_NO =
-    localStorage.getItem("currentSelectedDepartment") || "MAIN";
-  const API_PATHS = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+  const MASTER_COMPANY_CODE = localStorage?.getItem("masterCompanyCode") || "-";
 
   const checkIfAlreadyLoggedIn = () => {
-    let token = false;
-
     const loginStatus = JSON.parse(
       localStorage.getItem("currentUserLoginStatus")
     );
 
     if (loginStatus) {
-      token = true;
-    }
-
-    if (token) {
       navigate("/home");
     }
   };
+
+  const getSubCompanies = async () => {
+    if (!MASTER_COMPANY_CODE) return;
+
+    setIsFetchingCompanies(true);
+    try {
+      // Use a default base URL for initial company fetch
+      const defaultBaseUrl = "https://cubixweberp.com:213";
+      const response = await axios.get(
+        `${defaultBaseUrl}/api/companylist/${MASTER_COMPANY_CODE}`
+      );
+      if (response.data && response.data.length > 0) {
+        setCompanies(response.data);
+        setSelectedCompany(response.data[0]);
+      }
+    } catch (err) {
+      console.error("Failed to fetch companies", err);
+    } finally {
+      setIsFetchingCompanies(false);
+    }
+  };
+
+  useEffect(() => {
+    checkIfAlreadyLoggedIn();
+    getSubCompanies();
+  }, []);
+
   const togglePasswordVisibility = (e) => {
     e.preventDefault();
     setShowPassword((prevState) => !prevState);
   };
-  const getApiPaths = async () => {
-    let result = new Promise((resolve) => {
-      axios
-        .get(
-          `${process.env.REACT_APP_BASE_URL}:301/api/clientmanager/${COMPANY_CODE}`
-        )
-        .then((res) => {
-          if (res.data?.length > 0) {
-            localStorage.setItem("apiPaths", JSON.stringify(res.data));
-            resolve(true);
-          } else {
-            localStorage.setItem("apiPaths", JSON.stringify([]));
-            resolve(false);
-          }
-        })
-        .catch((err) => {
-          resolve(false);
-        });
-    });
 
-    let returnResultOfAPIPath = await result;
-    return returnResultOfAPIPath;
+  const getApiPaths = async (companyCode) => {
+    try {
+      const response = await axios.get(
+        `${process.env.REACT_APP_BASE_URL}:213/api/clientSingle/${companyCode}`
+      );
+
+      if (response.data?.length > 0) {
+        localStorage.setItem("apiPaths", JSON.stringify(response.data));
+        return response.data;
+      } else {
+        localStorage.setItem("apiPaths", JSON.stringify([]));
+        return null;
+      }
+    } catch (err) {
+      console.error("Failed to fetch API paths:", err);
+      return null;
+    }
   };
 
-  const getApiPathAndLoginCheck = async () => {
-    console.log("Inside LoginPage component");
-
-    console.log("calling api path ");
-    //first call cubot api to get api url , image saving retrieving path etc placed the function here because if any change in this api path , user just have to logout and login then it will be reset in local storage
-    let result = await getApiPaths();
-
-    console.log(" result of api path", result);
-
-    checkIfAlreadyLoggedIn();
-  };
-
-  useEffect(() => {
-    getApiPathAndLoginCheck();
-  }, []);
   const { request, error, loading, cancel } = useApi();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setIsLoggingIn(true);
+    setErrorMessage("");
 
-    const apiurl = `${BASE_URL}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${COMPANY_CODE}`;
+    const targetCompanyCode = selectedCompany?.COMPID || MASTER_COMPANY_CODE;
 
     try {
+      // Step 1: Fetch API paths for the selected company
+      console.log("Fetching API paths for company:", targetCompanyCode);
+      const apiPaths = await getApiPaths(targetCompanyCode);
+
+      if (!apiPaths || apiPaths.length === 0) {
+        setErrorMessage("Failed to fetch API configuration. Please try again.");
+        setIsLoggingIn(false);
+        return;
+      }
+
+      const BASE_URL = apiPaths[0].API_CONFIG || "https://cubixweberp.com:213";
+      console.log("Base URL:", BASE_URL);
+
+      // Step 2: Proceed with login using the fetched API path
+      const apiurl = `${BASE_URL}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${targetCompanyCode}`;
+
       const loginData = await request({
         url: apiurl,
         method: "GET",
@@ -102,12 +123,14 @@ const LoginPage = () => {
       });
 
       const successUser = loginData.find((user) => user.Userlogin === "Sucess");
-      console.log("Sucess user LOGIn", successUser);
+      console.log("Success user LOGIN", successUser);
       const userEmployeeID = loginData[0]?.EMPID;
       const userFirstDeptNo = loginData[0]?.DEPTNO;
 
       if (successUser) {
         if (userFirstDeptNo?.trim()) {
+          // Store all necessary information
+          localStorage.setItem("companyCode", targetCompanyCode);
           localStorage.setItem("currentUser", JSON.stringify(loginData));
           localStorage.setItem("currentUserName", loginUserName?.trim());
           localStorage.setItem("currentUserEmployeeID", userEmployeeID?.trim());
@@ -119,10 +142,7 @@ const LoginPage = () => {
 
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          // navigate("/salesDashboard");
           navigate("/home");
-
-          // window.location.href = "/leads";
         } else {
           setErrorMessage(
             "Department number is missing. Please contact admin."
@@ -139,6 +159,8 @@ const LoginPage = () => {
       } else {
         setErrorMessage("Login failed. Please check your credentials.");
       }
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
@@ -260,41 +282,80 @@ const LoginPage = () => {
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Select Company *
+                </label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Building2 className="h-4 w-4 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  </div>
+                  <select
+                    value={selectedCompany?.COMPID || ""}
+                    onChange={(e) => {
+                      const comp = companies.find(
+                        (c) => c.COMPID === e.target.value
+                      );
+                      setSelectedCompany(comp);
+                    }}
+                    className="block w-full pl-10 pr-10 py-3 text-sm border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white outline-none transition-all cursor-pointer"
+                    disabled={isFetchingCompanies}
+                  >
+                    {isFetchingCompanies ? (
+                      <option>Loading companies...</option>
+                    ) : (
+                      companies.map((comp) => (
+                        <option key={comp.COMPID} value={comp.COMPID}>
+                          {comp.COMPID} - {comp.COMPNAME}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                    <ChevronDown className="h-4 w-4 text-gray-400" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Username Field */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
                   Username *
                 </label>
-                <input
-                  type="text"
-                  value={loginUserName}
-                  onChange={(e) => setLoginUserName(e.target.value)}
-                  placeholder="Enter your username"
-                  className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-colors"
-                  required
-                  id="loginUsername"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type="text"
+                    value={loginUserName}
+                    onChange={(e) => setLoginUserName(e.target.value)}
+                    placeholder="Enter your username"
+                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+                    required
+                  />
+                </div>
               </div>
 
+              {/* Password Field */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
                   Password *
                 </label>
-                <div className=" relative flex items-center">
+                <div className="relative flex items-center">
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-colors"
+                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                     required
                     id="loginPassword"
                   />
                   <button
+                    type="button"
                     onClick={togglePasswordVisibility}
-                    className=" absolute right-2 text-indigo-600 text-lg"
+                    className="absolute right-3 text-indigo-600"
                   >
-                    {showPassword ? <Eye /> : <EyeOff />}{" "}
+                    {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                   </button>
                 </div>
               </div>
@@ -310,15 +371,15 @@ const LoginPage = () => {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={isLoggingIn}
                 className={`w-full bg-indigo-600 text-white py-3 px-4 rounded-lg text-sm font-medium transition-colors
                   ${
-                    loading
+                    isLoggingIn
                       ? "opacity-50 cursor-not-allowed"
                       : "hover:bg-indigo-700"
                   }`}
               >
-                {loading ? (
+                {isLoggingIn ? (
                   <span className="flex items-center justify-center space-x-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     <span>Logging In...</span>

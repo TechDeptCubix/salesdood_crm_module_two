@@ -401,9 +401,9 @@ const PurchaseOrderTemplate = (
 
   detailY += 6;
   // ORD REF - Map: po_ref
-  doc.text("ORD REF", labelX, detailY);
-  doc.text(":", colonX, detailY);
-  doc.text(firstItem.po_ref || "", valueX, detailY);
+  // doc.text("ORD REF", labelX, detailY);
+  // doc.text(":", colonX, detailY);
+  // doc.text(firstItem.po_ref || "", valueX, detailY);
 
   yPosition += boxHeight + 8;
 

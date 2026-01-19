@@ -1,13 +1,72 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Clock, Target, TrendingUp, ListChecks } from "lucide-react";
 import BasicLineChart from "./BaseLineChart";
 import BasicBars from "./BasicCharts";
 import { useNavigate } from "react-router-dom";
 import PieChartWithPaddingAngle from "./PieChart";
-import ArcDesign from "./ArcDesign";
 
 const SalesDashboard = () => {
   const navigate = useNavigate();
+  const COMPANYCODE = localStorage.getItem("companyCode");
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
+  const APIPATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENTUSEROBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : [];
+  const SALESPERSON = CURRENTUSEROBJECT[0]?.sales_man;
+
+  const [dashboardData, setDashboardData] = useState([]);
+  const [myTaskCount, setMyTaskCount] = useState([]);
+  const [myTopustomers, setMyTopCustomers] = useState([]);
+  const [salesOverviewGraph, setSalesOverviewGraph] = useState([]);
+  const [dailySalesTrend, setDailySalesTrend] = useState([]);
+  const [targetvsAchivements, setTargetvsAchivements] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const BASE_URL = APIPATHS[0]?.API_CONFIG;
+
+  const API_ENDPOINTS = {
+    dashboard: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_MYACHIVEMENT/${SALESPERSON}/${DEPARTMENT}`,
+    myTasks: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_MYTASK/${SALESPERSON}/${DEPARTMENT}`,
+    topCustomers: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_MYTOPCUSTOMERS/${SALESPERSON}/${DEPARTMENT}`,
+    salesOverview: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_SALESTREND/${SALESPERSON}/${DEPARTMENT}`,
+    dailySales: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_DAILYSALESTREND/${SALESPERSON}/${DEPARTMENT}`,
+    targetVsAchievement: `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_TargetvsAchivement/${SALESPERSON}/${DEPARTMENT}`,
+  };
+
+  const fetchApiData = async (url, setter, isSingleObject = false) => {
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (Array.isArray(data) && data.length > 0) {
+        setter(isSingleObject ? data[0] : data);
+      }
+    } catch (error) {
+      console.error(`API failed: ${url}`, error);
+    }
+  };
+
+  useEffect(() => {
+    const fetchAllDashboardData = async () => {
+      setLoading(true);
+
+      await Promise.all([
+        fetchApiData(API_ENDPOINTS.dashboard, setDashboardData, true),
+        fetchApiData(API_ENDPOINTS.myTasks, setMyTaskCount, true),
+        fetchApiData(API_ENDPOINTS.topCustomers, setMyTopCustomers),
+        fetchApiData(API_ENDPOINTS.salesOverview, setSalesOverviewGraph),
+        fetchApiData(API_ENDPOINTS.dailySales, setDailySalesTrend),
+        fetchApiData(API_ENDPOINTS.targetVsAchievement, setTargetvsAchivements),
+      ]);
+
+      setLoading(false);
+    };
+
+    fetchAllDashboardData();
+  }, []);
 
   const onMyTaks = () => {
     navigate("/jobs");
@@ -57,7 +116,9 @@ const SalesDashboard = () => {
         />
 
         <div className="relative z-10 flex flex-col items-start justify-between gap-8 px-4 py-10 ">
-              <h2 className="text-4xl font-semibold ml-4 text-gray-700">Sales Dashboard</h2>
+          <h2 className="text-4xl font-semibold ml-4 text-gray-700">
+            Sales Dashboard
+          </h2>
           <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
             <div
               onClick={onMyTaks}
@@ -72,7 +133,7 @@ const SalesDashboard = () => {
 
               <div className="mt-6">
                 <p className="text-4xl font-light   text-black sm:text-5xl">
-                  12
+                  {myTaskCount?.CNT}
                   <span className="ml-2 text-xl font-medium text-gray-500">
                     total
                   </span>
@@ -89,10 +150,8 @@ const SalesDashboard = () => {
 
               <div className="mt-6">
                 <p className="text-4xl font-light   text-black sm:text-5xl">
-                  125,000
-                  <span className="ml-2 text-xl font-medium text-gray-500">
-                    SAR
-                  </span>
+                  {dashboardData?.MySales}
+                  <span className="ml-2 text-xl font-medium text-gray-500"></span>
                 </p>
               </div>
             </div>
@@ -107,10 +166,8 @@ const SalesDashboard = () => {
 
               <div className="mt-6">
                 <p className="text-4xl font-light   text-black sm:text-5xl">
-                  180,000
-                  <span className="ml-2 text-xl font-medium text-gray-500">
-                    SAR
-                  </span>
+                  {dashboardData?.MyTarget}
+                  <span className="ml-2 text-xl font-medium text-gray-500"></span>
                 </p>
               </div>
             </div>
@@ -125,7 +182,7 @@ const SalesDashboard = () => {
 
               <div className="mt-6">
                 <p className="text-4xl font-light   text-black sm:text-5xl">
-                  69%
+                  {dashboardData?.MyAchievementPerc}%
                 </p>
               </div>
             </div>
@@ -140,7 +197,7 @@ const SalesDashboard = () => {
 
               <div className="mt-6">
                 <p className="text-4xl font-light   text-black sm:text-5xl">
-                  18
+                  {dashboardData?.PendingToTarget}{" "}
                 </p>
               </div>
             </div>
@@ -150,13 +207,13 @@ const SalesDashboard = () => {
               <h2 className="text-xl font-semibold   text-gray-700 ">
                 Daily Sales Trend (MTD)
               </h2>
-              <BasicLineChart />
+              <BasicLineChart apiData={dailySalesTrend} />
             </div>
             <div className="w-1/2 shadow-lg rounded-3xl bg-white p-4">
               <h2 className="text-xl font-semibold   text-gray-700 ">
                 Target vs Achivement
               </h2>
-              <BasicBars />
+              <BasicBars apiData={targetvsAchivements} />
             </div>
           </div>
           <div className="flex justify-center items-center w-full gap-4">
@@ -164,47 +221,24 @@ const SalesDashboard = () => {
               <h2 className="text-xl font-semibold   text-gray-700 ">
                 Sales Overview
               </h2>
-              <PieChartWithPaddingAngle />
+              <PieChartWithPaddingAngle apiData={salesOverviewGraph} />{" "}
             </div>
-           
 
             <div className="w-full shadow-lg rounded-3xl bg-white p-4 ">
               <div className="h-[336px] overflow-y-auto">
                 <h2 className="text-xl font-semibold   text-gray-700 ">
                   My Top Customers
                 </h2>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Al Noor Trading</p>
-                  <p className="text-md text-gray-700 ">SAR 42,000</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
-                <div className="flex justify-between items-center my-2 border-b pb-2">
-                  <p className="text-md text-gray-700 ">Desert Tech</p>
-                  <p className="text-md text-gray-700 ">SAR 31,500</p>
-                </div>
+                {myTopustomers?.map((customer, index) => (
+                  <div className="flex justify-between items-center my-2 border-b pb-2">
+                    <p className="text-md text-gray-700 ">
+                      {customer?.CustomerName}
+                    </p>
+                    <p className="text-md text-gray-700 ">
+                      {customer?.NetSales}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
             {/* Arc Design  */}
@@ -220,7 +254,6 @@ const SalesDashboard = () => {
               </h2>
               <ArcDesign valueFromParent={93} colorFromParent={"#E1C253"} />
             </div> */}
-            
           </div>
           {/* <div className="flex justify-center items-center w-full gap-4">
 
@@ -237,7 +270,6 @@ const SalesDashboard = () => {
               <ArcDesign />
             </div>
           </div> */}
-
         </div>
       </div>
     </>
