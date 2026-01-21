@@ -19,38 +19,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import DetailsTabSaudi from "./Tabs/DetailsTabSaudi";
 
-const CustomTab = ({ label, icon, ...props }) => (
-  <Tab
-    label={
-      <span className="flex items-center space-x-2">
-        <span className="text-lg transition-transform duration-200 group-hover:scale-110 group-[.Mui-selected]:scale-110 group-[.Mui-selected]:text-white">
-          {icon}
-        </span>
-        <span className="font-semibold group-[.Mui-selected]:text-white">
-          {label}
-        </span>
-      </span>
-    }
-    className=" group relative text-sm font-medium 
-               transition-all duration-300 ease-in-out
-               hover:text-blue-500 hover:bg-blue-100 hover:shadow-sm hover:scale-90 hover:rounded-md
-               [&.Mui-selected]:text-white 
-               [&.Mui-selected]:bg-blue-500
-               [&.Mui-selected]:border-b-4 [&.Mui-selected]:border-blue-700
-               [&.Mui-selected]:shadow-md
-               [&.Mui-selected]:rounded-md
-               focus:outline-none focus:ring-0 focus:ring-none focus:ring-opacity-0 text-white
-               px-4 py-3 rounded-t-lg
-               min-w-[120px] md:min-w-[150px]"
-    sx={{
-      "&:focus": {
-        zIndex: 10, // Ensure focus state is visible above other tabs
-      },
-    }}
-    aria-label={label}
-    {...props}
-  />
-);
+
 
 const CustomerCreation = () => {
   const [customerName, setCustomerName] = useState("");

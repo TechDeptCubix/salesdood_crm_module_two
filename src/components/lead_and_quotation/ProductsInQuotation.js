@@ -42,7 +42,7 @@ const ProductsInQuotation = ({
   console.log(
     "productsInQuotationState in ProductsInQuotation ",
     productsInQuotationState,
-    url
+    url,
   );
 
   const [showHideViewLcoationSubstitute, setShowHideViewLcoationSubstitute] =
@@ -70,12 +70,12 @@ const ProductsInQuotation = ({
       (prevSelectedRows) =>
         prevSelectedRows.includes(index)
           ? prevSelectedRows.filter((i) => i !== index) // Remove if already selected
-          : [...prevSelectedRows, index] // Add if not selected
+          : [...prevSelectedRows, index], // Add if not selected
     );
   };
 
   const productsWithImage = productData?.filter(
-    (prod) => prod.Imagepath !== ""
+    (prod) => prod.Imagepath !== "",
   );
   const imagePaths = productsWithImage?.map((prod) => prod.Imagepath);
   // console.log('productsWithImage',productsWithImage)
@@ -128,7 +128,7 @@ const ProductsInQuotation = ({
     let encodedItemCode = encodeURIComponent(itemcode);
     axios
       .get(
-        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`,
       )
       .then((res) => {
         setLocationStockArray(res.data);
@@ -140,7 +140,7 @@ const ProductsInQuotation = ({
     let encodedItemCode = encodeURIComponent(itemcode);
     axios
       .get(
-        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`,
       )
       .then((res) => {
         setSubstituteStockArray(res.data);
@@ -374,7 +374,7 @@ const ProductsInQuotation = ({
                     value={
                       // 1. Try to find the full object in the loaded product list
                       productData?.find(
-                        (p) => p.Code === (row.Prod_code || row.itemCode)
+                        (p) => p.Code === (row.Prod_code || row.itemCode),
                       ) ||
                       // 2. If not found (or data not loaded yet), create a temporary object using the code we have
                       (row.Prod_code || row.itemCode
@@ -393,7 +393,7 @@ const ProductsInQuotation = ({
                         handleInputChange(
                           row.id,
                           row.Prod_code ? "Prod_code" : "itemCode",
-                          newInputValue
+                          newInputValue,
                         );
                       }
                     }}
@@ -407,11 +407,11 @@ const ProductsInQuotation = ({
                       options.filter(
                         (option) =>
                           option.Code?.toLowerCase().includes(
-                            state.inputValue.toLowerCase()
+                            state.inputValue.toLowerCase(),
                           ) ||
                           option.Description?.toLowerCase().includes(
-                            state.inputValue.toLowerCase()
-                          )
+                            state.inputValue.toLowerCase(),
+                          ),
                       )
                     }
                     // 5. Custom Dropdown Item Rendering (Matching your current UI)
@@ -537,7 +537,7 @@ const ProductsInQuotation = ({
                           row.Prod_Description
                             ? "Prod_Description"
                             : "itemDescription",
-                          e.target.value
+                          e.target.value,
                         )
                       }
                     ></textarea>
@@ -558,9 +558,9 @@ const ProductsInQuotation = ({
                 <td className="border w-[70px] text-center p-1">
                   <div className="flex justify-center items-center h-full">
                     <img
-                      onError={(e) => {
-                        e.target.style.display = "none"; //replacement image imported above
-                      }}
+                      // onError={(e) => {
+                      //   e.target.style.display = "none"; //replacement image imported above
+                      // }}
                       src={fetchItemImage(row.prod_imagepath || row.itemImage)}
                       alt="Product"
                       className="w-6 h-6 object-cover rounded-md mx-auto"
@@ -576,7 +576,7 @@ const ProductsInQuotation = ({
                       handleInputChange(
                         row.Prod_code || row.id,
                         row.Prod_code ? "Prod_Unit" : "itemUnit",
-                        e.target.value
+                        e.target.value,
                       )
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -606,7 +606,7 @@ const ProductsInQuotation = ({
                       handleInputChange(
                         row.Prod_code || row.id,
                         row.Prod_code ? "Prod_Qty" : "itemQuantity",
-                        e.target.value
+                        e.target.value,
                       )
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -642,7 +642,7 @@ const ProductsInQuotation = ({
                         handleInputChange(
                           row.Prod_code || row.id,
                           row.Prod_code ? "Prod_Price" : "itemPrice",
-                          e.target.value
+                          e.target.value,
                         )
                       }
                       className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -679,8 +679,8 @@ const ProductsInQuotation = ({
                         row.itemCustRef == "OPT" || row.itemCustRef == "OPTION"
                           ? ""
                           : row.Lead_ID
-                          ? row.Prod_Qty * row.Prod_Price
-                          : row.itemQuantity * row.itemPrice
+                            ? row.Prod_Qty * row.Prod_Price
+                            : row.itemQuantity * row.itemPrice
                       }
                       readOnly
                       className="w-full p-0 border-none cursor-not-allowed focus:outline-none focus:ring-0 text-center"
@@ -703,7 +703,7 @@ const ProductsInQuotation = ({
                           handleInputChange(
                             row.id,
                             "sample_quantity_requested",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
