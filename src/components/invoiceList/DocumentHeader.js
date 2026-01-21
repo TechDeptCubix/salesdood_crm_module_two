@@ -44,6 +44,7 @@ const DocumentHeader = ({
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+  const VATMODE = CURRENT_USER_OBJECT[0]?.VATMODE;
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -85,10 +86,10 @@ const DocumentHeader = ({
     documentType === "SALES_ORDER"
       ? "SO"
       : documentType === "QUOTATION"
-      ? "QT"
-      : documentType === "SALES_RETURN"
-      ? "SRET"
-      : "DO";
+        ? "QT"
+        : documentType === "SALES_RETURN"
+          ? "SRET"
+          : "DO";
 
   const handlePrint = async (selectedTemplate, docNo) => {
     setLoadingPrintData(true);
@@ -108,44 +109,44 @@ const DocumentHeader = ({
         documentType === "SALES_ORDER"
           ? "SORD"
           : documentType === "QUOTATION"
-          ? "QUOT"
-          : documentType === "SALES_RETURN"
-          ? "SRET"
-          : documentType === "PURCHASE_INVOICE"
-          ? "PINV"
-          : documentType === "PURCHASE_ORDER"
-          ? "PORD"
-          : documentType === "SAMPLE_ISSUE"
-          ? "SAMPLEISSUE"
-          : documentType === "SAMPLE_RETURN"
-          ? "SAMPLERETURN"
-          : documentType === "WORKORDER"
-          ? "WORD"
-          : "DORD";
+            ? "QUOT"
+            : documentType === "SALES_RETURN"
+              ? "SRET"
+              : documentType === "PURCHASE_INVOICE"
+                ? "PINV"
+                : documentType === "PURCHASE_ORDER"
+                  ? "PORD"
+                  : documentType === "SAMPLE_ISSUE"
+                    ? "SAMPLEISSUE"
+                    : documentType === "SAMPLE_RETURN"
+                      ? "SAMPLERETURN"
+                      : documentType === "WORKORDER"
+                        ? "WORD"
+                        : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
           : documentType === "QUOTATION"
-          ? "QUOT NO"
-          : documentType === "SALES_RETURN"
-          ? "SR_NO"
-          : documentType === "PURCHASE_INVOICE"
-          ? "SRVNO"
-          : documentType === "PURCHASE_ORDER"
-          ? "PO NO"
-          : documentType === "SAMPLE_ISSUE"
-          ? "DEMNO"
-          : documentType === "SAMPLE_RETURN"
-          ? "DEMNO"
-          : documentType === "WORKORDER"
-          ? "WO NO"
-          : "DO NO";
+            ? "QUOT NO"
+            : documentType === "SALES_RETURN"
+              ? "SR_NO"
+              : documentType === "PURCHASE_INVOICE"
+                ? "SRVNO"
+                : documentType === "PURCHASE_ORDER"
+                  ? "PO NO"
+                  : documentType === "SAMPLE_ISSUE"
+                    ? "DEMNO"
+                    : documentType === "SAMPLE_RETURN"
+                      ? "DEMNO"
+                      : documentType === "WORKORDER"
+                        ? "WO NO"
+                        : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
       if (!response.ok) {
         throw new Error(
-          `Failed to fetch ${documentType} data: ${response.statusText}`
+          `Failed to fetch ${documentType} data: ${response.statusText}`,
         );
       }
 
@@ -181,20 +182,20 @@ const DocumentHeader = ({
         documentType === "SALES_ORDER"
           ? "sales_order"
           : documentType === "QUOTATION"
-          ? "quotation"
-          : documentType === "SALES_RETURN"
-          ? "sales_return"
-          : documentType === "PURCHASE_INVOICE"
-          ? "purchase_invoice"
-          : documentType === "PURCHASE_ORDER"
-          ? "purchase_order"
-          : documentType === "SAMPLE_ISSUE"
-          ? "sample_issue"
-          : documentType === "SAMPLE_RETURN"
-          ? "sample_return"
-          : documentType === "WORKORDER"
-          ? "work_order"
-          : "delivery_order";
+            ? "quotation"
+            : documentType === "SALES_RETURN"
+              ? "sales_return"
+              : documentType === "PURCHASE_INVOICE"
+                ? "purchase_invoice"
+                : documentType === "PURCHASE_ORDER"
+                  ? "purchase_order"
+                  : documentType === "SAMPLE_ISSUE"
+                    ? "sample_issue"
+                    : documentType === "SAMPLE_RETURN"
+                      ? "sample_return"
+                      : documentType === "WORKORDER"
+                        ? "work_order"
+                        : "delivery_order";
 
       generatePDF(
         doc,
@@ -207,7 +208,8 @@ const DocumentHeader = ({
         config.REPORT_HEADER_IMAGE,
         config.REPORT_FOOTER_IMAGE,
         otherCosts,
-        VATPERCENTAGE
+        VATPERCENTAGE,
+        VATMODE,
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);
@@ -215,38 +217,38 @@ const DocumentHeader = ({
         documentType === "SALES_ORDER"
           ? "so_no"
           : documentType === "QUOTATION"
-          ? "so_no"
-          : documentType === "SALES_RETURN"
-          ? "sr_no"
-          : documentType === "PURCHASE_INVOICE"
-          ? "inv_no"
-          : documentType === "PURCHASE_ORDER"
-          ? "po_no"
-          : documentType === "SAMPLE_ISSUE"
-          ? "DEMNO"
-          : documentType === "SAMPLE_RETURN"
-          ? "DEMNO"
-          : documentType === "WORKORDER"
-          ? "WO NO"
-          : "do_no";
+            ? "so_no"
+            : documentType === "SALES_RETURN"
+              ? "sr_no"
+              : documentType === "PURCHASE_INVOICE"
+                ? "inv_no"
+                : documentType === "PURCHASE_ORDER"
+                  ? "po_no"
+                  : documentType === "SAMPLE_ISSUE"
+                    ? "DEMNO"
+                    : documentType === "SAMPLE_RETURN"
+                      ? "DEMNO"
+                      : documentType === "WORKORDER"
+                        ? "WO NO"
+                        : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
           ? "SOPRINT"
           : documentType === "QUOTATION"
-          ? "QOPRINT"
-          : documentType === "SALES_RETURN"
-          ? "SALESRETURNPRINT"
-          : documentType === "PURCHASE_INVOICE"
-          ? "PINVPRINT"
-          : documentType === "PURCHASE_ORDER"
-          ? "POPRINT"
-          : documentType === "SAMPLE_ISSUE"
-          ? "SAMPLEISSUEPRINT"
-          : documentType === "SAMPLE_RETURN"
-          ? "SAMPLE_RETURNPRINT"
-          : documentType === "WORKORDER"
-          ? "WOPRINT"
-          : "DELIVERYPRINT";
+            ? "QOPRINT"
+            : documentType === "SALES_RETURN"
+              ? "SALESRETURNPRINT"
+              : documentType === "PURCHASE_INVOICE"
+                ? "PINVPRINT"
+                : documentType === "PURCHASE_ORDER"
+                  ? "POPRINT"
+                  : documentType === "SAMPLE_ISSUE"
+                    ? "SAMPLEISSUEPRINT"
+                    : documentType === "SAMPLE_RETURN"
+                      ? "SAMPLE_RETURNPRINT"
+                      : documentType === "WORKORDER"
+                        ? "WOPRINT"
+                        : "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,
@@ -458,6 +460,12 @@ const DocumentHeader = ({
                       <option value={`${prefix.toLowerCase()}_template4`}>
                         {prefix} - With Header + Code
                       </option>
+
+                      {documentType === "SALES_ORDER" && (
+                        <option value={`${prefix.toLowerCase()}_template5`}>
+                          {prefix} - No Balance
+                        </option>
+                      )}
                     </>
                   )}
                 </select>

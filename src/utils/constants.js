@@ -30,28 +30,43 @@ export const API_PATHS = getLocalStorageItem("apiPaths", []);
 export const COMPANY_PRIVATE_KEY = getLocalStorageItem("companyPrivateKey");
 export const COMPANY_PUBLIC_KEY = getLocalStorageItem("companyPublicKey");
 export const CURRENT_EDITING_LEADFORM = getLocalStorageItem(
-  "currentEditingLeadForm"
+  "currentEditingLeadForm",
 );
 export const CURRENT_EDITING_PRODUCT_LIST = getLocalStorageItem(
-  "currentEdittingProductsList"
+  "currentEdittingProductsList",
 );
 export const CURRENT_SELECTED_DEPARTMENT = getLocalStorageItem(
-  "currentSelectedDepartment"
+  "currentSelectedDepartment",
 );
 console.log(
   "Current selected department from constants",
-  CURRENT_SELECTED_DEPARTMENT
+  CURRENT_SELECTED_DEPARTMENT,
 );
 export const CURRENT_USER = getLocalStorageItem("currentUser");
 export const CURRENT_USER_EMPLOYEE_ID = getLocalStorageItem(
-  "currentUserEmployeeID"
+  "currentUserEmployeeID",
 );
 export const CURRENT_USER_LOGIN_STATUS = getLocalStorageItem(
-  "currentUserLoginStatus"
+  "currentUserLoginStatus",
 );
 export const CURRENT_USER_NAME = getLocalStorageItem("currentUserName");
 export const LOST_LEADS = getLocalStorageItem("lostLeads");
 export const WON_LEADS = getLocalStorageItem("wonLeads");
+
+const getImageUrl = (itemFilePath) => {
+  if (!itemFilePath || typeof itemFilePath !== "string") return "";
+
+  const normalizedPath = itemFilePath.replace(/\\/g, "/");
+  const fileName = normalizedPath.split("/").pop();
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const IMAGE_BASE_URL = API_PATHS[0]?.IMG_API_PATH;
+  return `${IMAGE_BASE_URL}/BONDTIME_PRODUCT_IMG/${fileName}`.replace(
+    /\/+/g,
+    "/",
+  );
+};
 
 export function generateColumnsFromData(data) {
   if (!Array.isArray(data) || data.length === 0) return [];
@@ -85,12 +100,12 @@ export function generateColumnsFromData(data) {
     .filter((key) =>
       key?.trim()?.toUpperCase()?.includes("COST")
         ? checkIfUserHasAccess("AC")
-        : true
+        : true,
     )
     .filter((key) =>
       key?.trim()?.toUpperCase()?.includes("PRICE")
         ? checkIfUserHasAccess("IN")
-        : true
+        : true,
     )
     .map((key) => {
       const baseColumn = {
@@ -154,6 +169,37 @@ export function generateColumnsFromData(data) {
               >
                 {label}
               </div>
+            );
+          },
+        };
+      }
+      if (key.toUpperCase() === "IMAGEPATH") {
+        return {
+          ...baseColumn,
+          headerName: "Image",
+          minWidth: 120,
+          flex: 0,
+          sortable: false,
+          filterable: false,
+          renderCell: (params) => {
+            const imageUrl = getImageUrl(params.value);
+
+            return imageUrl ? (
+              <img
+                src={imageUrl}
+                alt="Product"
+                style={{
+                  width: 70,
+                  height: 50,
+                  objectFit: "cover",
+                }}
+                loading="lazy"
+                // className=" w-40 h-40 "
+              />
+            ) : (
+              <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
+                No Image
+              </span>
             );
           },
         };

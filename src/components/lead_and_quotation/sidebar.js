@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { AiOutlineExport } from "react-icons/ai";
-import { AlignLeft, X, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import ic_no_logo from "../../img/no_logo.svg";
 import { getAllModuleImages } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
-
+import CubixLogo from "../../img/cubixlogo.png";
 const Sidebar = (props) => {
   const navigate = useNavigate();
   const module_list = getAllModuleImages();
@@ -32,10 +31,9 @@ const Sidebar = (props) => {
     <>
       <aside
         ref={sidebarRef}
-        className="fixed md:relative  h-screen w-20 flex flex-col transition-all duration-300"
+        className="fixed md:relative w-20 flex flex-col  h-[calc(100vh-80px)]"
       >
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-6 px-3 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 px-3 custom-scrollbar ">
           <ul className="space-y-4">
             {groupedModuleSubmoduleMain?.map((item) => {
               const isActive =
@@ -101,8 +99,17 @@ const Sidebar = (props) => {
             })}
           </ul>
         </nav>
+        <div className=" flex flex-col items-center gap-1">
+          <img
+            src={CubixLogo}
+            alt="Parent Company"
+            className="w-20  object-contain cursor-pointer "
+          />
+          <span className="text-[10px] text-slate-400 font-semibold">
+            v {process.env.REACT_APP_VERSION}{" "}
+          </span>
+        </div>
       </aside>
-
       <style>{`
         .custom-scrollbar::-webkit-scrollbar { width: 0px; }
         .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

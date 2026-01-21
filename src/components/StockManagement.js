@@ -40,7 +40,7 @@ const StockManagement = () => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE, request]
+    [BASE_URL, COMPANY_CODE, request],
   );
 
   useEffect(() => {
@@ -56,7 +56,7 @@ const StockManagement = () => {
   };
 
   return (
-    <div className="h-screen max-w-7xl">
+    <div className="h-screen  w-[calc(100vw-13rem)]">
       <ProductListing
         modalSuggestions={products}
         loading={loading}

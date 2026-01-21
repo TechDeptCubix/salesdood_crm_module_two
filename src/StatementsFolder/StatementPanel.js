@@ -901,41 +901,6 @@ export default function StatementPanel({
     }
   };
 
-  const sampleData = {
-    meta: { periodFrom: "2024-11-01", periodTo: "2024-11-05" },
-    account: {
-      name: "Andrea Pitatini",
-      addressLines: ["Address", "East Low"],
-      cityZip: "City, Country - Zip Code",
-      accountNo: "Nick Jonas",
-      iban: "GBPO0556666GH992322",
-      currency: "GBP",
-    },
-    summary: { opening: 500.0, closing: 10618.8 },
-    transactions: [
-      {
-        tid: "T_ID: ABCA35-04",
-        reference: "Reference:",
-        refNote: "Salary Transfer or some long reference",
-        date: "2024-02-26",
-        time: "03:08 PM",
-        party: "Monzo (CLR889995959595)",
-        amount: -4000, // negative = Out (red)
-        closingBalance: 8000,
-      },
-      {
-        tid: "T_ID: ABCA35-05",
-        reference: "Reference:",
-        refNote: "Salary Transfer",
-        date: "2024-02-26",
-        time: "03:08 PM",
-        party: "Monzo (CLR889995959595)",
-        amount: 2000, // positive = In (green)
-        closingBalance: 10000,
-      },
-      // ...more rows
-    ],
-  };
 
   return (
     <div>

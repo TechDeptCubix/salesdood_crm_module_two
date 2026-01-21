@@ -26,7 +26,7 @@ const BankReconciliation = () => {
   const [editedDate, setEditedDate] = useState("");
   const [brDate, setBRDate] = useState(dayjs().format("YYYY-MM-DD"));
   const [reconcileDate, setReconcileDate] = useState(
-    dayjs().format("YYYY-MM-DD")
+    dayjs().format("YYYY-MM-DD"),
   );
   const [bankBalance, setBankBalance] = useState(null);
   const [bookBalance, setBookBalance] = useState(null);
@@ -71,9 +71,9 @@ const BankReconciliation = () => {
       const response = await axios.get(apiUrl);
       console.log("response.data BR List:", response.data);
       setBRList(response.data || []);
-      fetchBankBalance();
-      fetchBookBalance();
-      fetchUnclearedBalance();
+      fetchBalance();
+      // fetchBookBalance();
+      // fetchUnclearedBalance();
       setLoading(false);
     } catch (err) {
       console.error("Error while fetching BR List", err);
@@ -82,59 +82,22 @@ const BankReconciliation = () => {
       setLoading(false);
     }
   };
-
-  const fetchBankBalance = async () => {
+  const fetchBalance = async () => {
     setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocValues/${companyCode}/BR_BALBANK/${account}/${department}/${brDate}/${brDate}`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocValues/${companyCode}/BR_BALANCE/${account}/${department}/${brDate}/${brDate}`;
     try {
       const response = await axios.get(apiUrl);
       console.log("response.data fetchBankBalance:", response.data[0]);
-      setBankBalance(response.data[0].Column1);
+      setBankBalance(response.data[0]?.BALANCE_BANK);
+      setBookBalance(response.data[0]?.BALANCE_BOOK);
+      setUnclearedBalance(response.data[0]?.UNCLEARD_BALANCE);
 
       setLoading(false);
     } catch (err) {
       console.error("Error while fetchBankBalance", err);
-      setLoading(false);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const fetchBookBalance = async () => {
-    setLoading(true);
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let companyCode = localStorage.getItem("companyCode") || "-";
-    let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocValues/${companyCode}/BR_BALBOOK/${account}/${department}/${brDate}/${brDate}`;
-    try {
-      const response = await axios.get(apiUrl);
-      console.log("response.data fetchBookBalance:", response.data[0]);
-      setBookBalance(response.data[0].Column1);
-
-      setLoading(false);
-    } catch (err) {
-      console.error("Error while fetchBookBalance", err);
-      setLoading(false);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const fetchUnclearedBalance = async () => {
-    setLoading(true);
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let companyCode = localStorage.getItem("companyCode") || "-";
-    let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocValues/${companyCode}/BR_BALUNCLEARED/${account}/${department}/${brDate}/${brDate}`;
-    try {
-      const response = await axios.get(apiUrl);
-      console.log("response.data fetchUnclearedBalance:", response.data[0]);
-      setUnclearedBalance(response.data[0].Column1);
-
-      setLoading(false);
-    } catch (err) {
-      console.error("Error while fetchUnclearedBalance", err);
       setLoading(false);
     } finally {
       setLoading(false);
@@ -183,16 +146,16 @@ const BankReconciliation = () => {
   const isShowDisabled = !brDate || !account;
 
   const filteredBRList = brList?.filter((row) =>
-  [
-    // row?.JVType,
-    // row?.Description,
-    // row?.AccountName,
-    row?.type_no,
-  ]
-    .join(" ")
-    .toLowerCase()
-    .includes(searchTerm.toLowerCase())
-);
+    [
+      // row?.JVType,
+      // row?.Description,
+      // row?.AccountName,
+      row?.type_no,
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase()),
+  );
 
   return (
     <div className="">
@@ -268,19 +231,19 @@ const BankReconciliation = () => {
                 <p className="bg-blue-500 text-white text-center rounded-t-lg ">
                   Balance-Bank
                 </p>
-                <p className="text-center">{bankBalance || '-'}</p>
+                <p className="text-center">{bankBalance || "-"}</p>
               </div>
               <div className="bg-gray-100 my-4 mx-2 rounded-lg shadow text-sm">
                 <p className="bg-teal-500 text-white text-center rounded-t-lg">
                   Balance-Book
                 </p>
-                <p className="text-center">{bookBalance || '-'}</p>
+                <p className="text-center">{bookBalance || "-"}</p>
               </div>
               <div className="bg-gray-100 my-4 mx-2  rounded-lg shadow text-sm">
                 <p className="bg-yellow-500 text-white text-center rounded-t-lg">
                   Uncleared Balance with Bank
                 </p>
-                <p className="text-center">{unclearedBalance || '-'}</p>
+                <p className="text-center">{unclearedBalance || "-"}</p>
               </div>
 
               <div className=" py-2 px-1 rounded-md space-y-3 ">

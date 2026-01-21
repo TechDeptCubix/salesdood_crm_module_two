@@ -29,11 +29,13 @@ const StatementTable = ({ tableData }) => {
     (sum, row) => sum + Number(row.DEBIT || 0),
     0
   );
+  console.log("Debit Total from", debitTotal);
 
   const creditTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.CREDIT || 0),
     0
   );
+  console.log("Credit Total from", creditTotal);
 
   const balance = debitTotal - creditTotal;
 
@@ -66,7 +68,7 @@ const StatementTable = ({ tableData }) => {
             {/* {filteredTableData
               ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
               .toFixed(2)} */}
-               {(debitTotal - creditTotal).toFixed(2)}
+            {(debitTotal - creditTotal).toFixed(2)}
           </span>
         </p>
 
@@ -165,7 +167,6 @@ const StatementTable = ({ tableData }) => {
                   <td className="text-sm border px-3 py-2 text-right">
                     {/* {Number(row.BALANCE).toFixed(2)} */}
                     {Number(row.DEBIT - row.CREDIT).toFixed(2)}
-
                   </td>
 
                   {viewMore && (
@@ -220,7 +221,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
                     .toFixed(2)} */}
-                    {debitTotal.toFixed(2)}
+                  {debitTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
@@ -229,7 +230,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.CREDIT || 0), 0)
                     .toFixed(2)} */}
-                    {creditTotal.toFixed(2)}
+                  {creditTotal.toFixed(2)}
                 </span>
               </td>
               <td className="text-sm w-40 px-2 py-1 text-right">
@@ -238,7 +239,7 @@ const StatementTable = ({ tableData }) => {
                   {/* {filteredTableData
                     ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
                     .toFixed(2)} */}
-                    {(debitTotal - creditTotal).toFixed(2)}
+                  {(debitTotal - creditTotal).toFixed(2)}
                 </span>
               </td>
               {viewMore && (

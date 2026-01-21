@@ -3,13 +3,12 @@ import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import StatementDocument from "./StatementDocument";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const StatementPreview = ({statementDataFromAPI , handleCloseStatement}) => {
-
-    const location = useLocation();
-    // const statementDataFromAPI = location.state?.statementData || [];
-    console.log("statementDataFromAPI in print:", statementDataFromAPI);
-    const limitedData = statementDataFromAPI?.apiData?.slice(0, 1000) || [];
-    console.log("limitedData:", limitedData);
+const StatementPreview = ({ statementDataFromAPI, handleCloseStatement }) => {
+  const location = useLocation();
+  // const statementDataFromAPI = location.state?.statementData || [];
+  console.log("statementDataFromAPI in print format:", statementDataFromAPI);
+  const limitedData = statementDataFromAPI?.apiData?.slice(0, 1000) || [];
+  console.log("limitedData:", limitedData);
 
   // // Mock data
   const statementData = {
@@ -53,7 +52,7 @@ const StatementPreview = ({statementDataFromAPI , handleCloseStatement}) => {
     ],
   };
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // const onBack=()=>{
   //   navigate('/statements')
@@ -61,38 +60,46 @@ const StatementPreview = ({statementDataFromAPI , handleCloseStatement}) => {
 
   return (
     <div className="mx-4">
-
-    <div className="flex justify-between items-center">
-      <h2 className="text-xl font-semibold my-4">Statement Preview</h2>
-      <button className="text-white px-2 py-1 rounded  bg-gray-800 hover:bg-black "  
-      // onClick={onBack}
-      onClick={handleCloseStatement}
-      >
-        Back
-    </button>
-      </div>
-
-        <div className="flex flex-col items-center h-screen">
-      {/* PDF Viewer */}
-      <div className="w-full h-screen border border-gray-300 mb-4">
-        <PDFViewer width="100%" height="100%">
-          <StatementDocument statement={statementData} statementDataFromAPI={limitedData}  accountData={statementDataFromAPI} />
-        </PDFViewer>
-      </div>
-
-      {/* Download Button */}
-      <div className="mt-4 mb-6">
-        <PDFDownloadLink
-          document={<StatementDocument statement={statementData} statementDataFromAPI={statementDataFromAPI} />}
-          fileName="statement.pdf"
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold my-4">Statement Preview</h2>
+        <button
+          className="text-white px-2 py-1 rounded  bg-gray-800 hover:bg-black "
+          // onClick={onBack}
+          onClick={handleCloseStatement}
         >
-          {({ loading }) => (loading ? "Loading..." : "Download Statement")}
-        </PDFDownloadLink>
+          Back
+        </button>
+      </div>
+
+      <div className="flex flex-col items-center h-screen">
+        {/* PDF Viewer */}
+        <div className="w-full h-screen border border-gray-300 mb-4">
+          <PDFViewer width="100%" height="100%">
+            <StatementDocument
+              statement={statementData}
+              statementDataFromAPI={statementDataFromAPI}
+              accountData={statementDataFromAPI}
+            />
+          </PDFViewer>
+        </div>
+
+        {/* Download Button */}
+        <div className="mt-4 mb-6">
+          <PDFDownloadLink
+            document={
+              <StatementDocument
+                statement={statementData}
+                statementDataFromAPI={statementDataFromAPI}
+              />
+            }
+            fileName="statement.pdf"
+            className="bg-blue-500 text-white px-4 py-2 rounded"
+          >
+            {({ loading }) => (loading ? "Loading..." : "Download Statement")}
+          </PDFDownloadLink>
+        </div>
       </div>
     </div>
-    </div>
-
   );
 };
 

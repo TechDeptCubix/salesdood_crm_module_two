@@ -57,7 +57,7 @@ const ProductListing = ({
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const { request } = useApi();
-
+  const IMAGE_PATH = API_PATHS[0].IMG_API_PATH;
   // Default column percentages for products table
   const defaultColumnPercents = {
     Code: 15,
@@ -97,8 +97,10 @@ const ProductListing = ({
     baseUrl: BASE_URL,
     companyCode: COMPANY_CODE,
     defaultColumnPercents,
-    generateColumnsFunction: generateColumnsFromData,
+    generateColumnsFunction: (data) =>
+      generateColumnsFromData(data, IMAGE_PATH),
     request,
+    imagePath: BASE_URL,
   });
 
   const processedRows = useMemo(() => {
@@ -469,7 +471,7 @@ const ProductListing = ({
     try {
       const response = await fetch(
         `${BASE_URL}/api/CRMStockRefresh/${COMPANY_CODE}`,
-        { method: "GET" }
+        { method: "GET" },
       );
 
       if (!response.ok) {
@@ -488,7 +490,7 @@ const ProductListing = ({
       } else {
         showSnackbar(
           `Stock refresh failed: ${result[0]?.Column1 || "Unknown response"}`,
-          "warning"
+          "warning",
         );
       }
     } catch (error) {
@@ -509,9 +511,9 @@ const ProductListing = ({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 lg:p-5 p-2">
+      <div className="flex-1 lg:p-5 p-2 min-w-0 w-full">
         {/* Table Section */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-4">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden w-full mb-4">
           <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
             <div className="flex lg:flex-row flex-col items-center justify-between lg:gap-4 gap-y-2">
               <div className="flex-1 lg:max-w-2xl">
@@ -605,8 +607,8 @@ const ProductListing = ({
             </div>
           </div>
 
-          <div className="h-96" ref={tableRef}>
-            <Box sx={{ height: "100%", width: "100%" }}>
+          <div className="h-96 w-full" ref={tableRef}>
+            <Box sx={{ height: "100%", width: "100%", minWidth: "100%" }}>
               <DataGrid
                 ref={dataGridRef}
                 rows={rows}

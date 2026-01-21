@@ -130,7 +130,7 @@ const StatementDocument = ({
   statementDataFromAPI,
   accountData,
 }) => {
-  console.log("statementDataFromAPI::", statementDataFromAPI);
+  console.log("statementDataFromAPI:: StatementDocument", statementDataFromAPI);
   console.log("accountData from documnet::", accountData);
   const [accountDetails, setAccountDetails] = useState(null);
 
@@ -159,7 +159,7 @@ const StatementDocument = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
-  const totals = Object.values(statementDataFromAPI || {}).reduce(
+  const totals = Object.values(statementDataFromAPI?.apiData || {}).reduce(
     (acc, t) => {
       acc.debit += Number(t.DEBIT || 0);
       acc.credit += Number(t.CREDIT || 0);
@@ -168,7 +168,7 @@ const StatementDocument = ({
     },
     { debit: 0, credit: 0, balance: 0 }
   );
-
+  console.log("Total from Print component", totals);
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -245,7 +245,7 @@ const StatementDocument = ({
         </View>
 
         {/* Transactions Loop */}
-        {Object.values(statementDataFromAPI || {})?.map((t, idx) => (
+        {Object.values(statementDataFromAPI.apiData || {})?.map((t, idx) => (
           <View key={idx} style={styles.transactionRow}>
             {/* Date */}
             <Text style={[styles.cell, { flex: 1 }]}>

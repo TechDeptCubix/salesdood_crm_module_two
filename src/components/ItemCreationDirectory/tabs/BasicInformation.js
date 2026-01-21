@@ -67,18 +67,26 @@ const BasicInformation = ({
   // console.log("Image View Url", imageViewUrl);
 
   const getImageUrl = (itemFilePath) => {
-    if (!itemFilePath) return "";
+    if (!itemFilePath || typeof itemFilePath !== "string") return "";
 
-    // Normalize slashes
+    // Normalize backslashes
     const normalizedPath = itemFilePath.replace(/\\/g, "/");
 
-    // Extract filename after folder
-    const extractedFileName = normalizedPath.split("BONDTIME_PRODUCT_IMG/")[1];
+    // Extract filename
+    const splitKey = "BONDTIME_PRODUCT_IMG/";
+    const extractedFileName = normalizedPath.includes(splitKey)
+      ? normalizedPath.split(splitKey)[1]
+      : normalizedPath.split("/").pop();
 
     if (!extractedFileName) return "";
 
-    return `${imageViewUrl}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
+    // ✅ Avoid double slashes
+    return `${imageViewUrl}/BONDTIME_PRODUCT_IMG/${extractedFileName}`.replace(
+      /\/+/g,
+      "/",
+    );
   };
+
   useEffect(() => {
     if (formData.code?.length > 0) {
       fetchTransactionLogsData();
@@ -126,33 +134,30 @@ const BasicInformation = ({
       console.error("Error while loading Voucher Type List:", err);
     }
   };
+  let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  let companyCode = localStorage.getItem("companyCode") || "-";
+  let currentUserName = localStorage.getItem("currentUserName");
 
   const fetchImage = async () => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let companyCode = localStorage.getItem("companyCode") || "-";
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
+    const url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
 
     try {
       const response = await axios.get(url);
       console.log("FetchImage response.data:", response.data);
 
-      // Process ALL images, not just the first one
       const images = response.data.map((item) => {
-        const fullPath = item.Imagepath;
-        const relativePath = fullPath.split("BONDTIME_PRODUCT_IMG")[1];
-        return "\\BONDTIME_PRODUCT_IMG\\" + relativePath;
+        const relativePath = item.Imagepath.split("BONDTIME_PRODUCT_IMG")[1];
+
+        return {
+          slno: item.slno,
+          imagePath: "\\BONDTIME_PRODUCT_IMG\\" + relativePath,
+        };
       });
 
-      console.log("Processed images:", images);
-
-      // Set as array
       setImageData(images);
-
-      // Reset to first image when new images are loaded
       setCurrentImageIndex(0);
     } catch (error) {
       console.error("Error fetching image:", error);
-      // Set empty array on error
       setImageData([]);
     }
   };
@@ -198,6 +203,22 @@ const BasicInformation = ({
       reader.readAsDataURL(file); // ensures prefix is included
     });
   };
+  const updateItemImage = async (companyCode, itemCode) => {
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
+      const BASE_URL = apiPaths[0]?.API_CONFIG;
+
+      const response = await axios.get(
+        `${BASE_URL}/api/CRMItemImageUpdate/${companyCode}/${itemCode}`,
+      );
+
+      console.log("Item image update success:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Item image update failed:", error);
+      throw error;
+    }
+  };
 
   const uploadImage = async (selectedFile, itemCode) => {
     if (!selectedFile) {
@@ -206,51 +227,39 @@ const BasicInformation = ({
     }
 
     try {
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
+      const companyCode = localStorage.getItem("companyCode") || "-";
 
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
 
-      console.log(
-        "apiPaths_from_local_storage[0].IMG_POST_PATH:",
-        apiPaths_from_local_storage[0].IMG_POST_PATH
-      );
-      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-
-      // Convert to base64
       const base64String = await fileToBase64(selectedFile);
 
       const formData = new FormData();
       formData.append("DOC_CODE", itemCode || "");
       formData.append("DOC_TYPE", "PRODUCTIMAGE");
       formData.append("file", selectedFile);
-      formData.append("cmpcode", company_code_from_local_storage);
+      formData.append("cmpcode", companyCode);
       formData.append("IMGBASE64", base64String);
-      // formData.append("IMGBASE64", "XX");
       formData.append(
         "IMAGEPATH",
-        `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`
+        `${apiPaths[0].IMG_SERVERPATH}\\BONDTIME_PRODUCT_IMG`,
       );
-      // formData.append("IMAGEPATH", "C:\\fileupload_common\\DOCUMENT_UPLOAD");
       formData.append("description", "test");
 
       const response = await axios.post(
-        // "https://cubixweberp.com:329/api/Image/upload",
-        `${apiPaths_from_local_storage[0].IMG_POST_PATH}/api/Image/upload`,
+        `${apiPaths[0].IMG_POST_PATH}/api/Image/upload`,
         formData,
         {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
+          headers: { "Content-Type": "multipart/form-data" },
+        },
       );
 
       console.log("Image Upload Success:", response.data);
+
+      await updateItemImage(companyCode, itemCode);
+
       showSnackbar("Image uploaded successfully!", "success");
       fetchImage();
+
       return response.data;
     } catch (error) {
       console.error("Image Upload Failed:", error);
@@ -279,16 +288,51 @@ const BasicInformation = ({
 
     input.click();
   };
+  const handleRemoveItem = async () => {
+    if (!imageData?.length) return;
+
+    const currentImage = imageData[currentImageIndex];
+    if (!currentImage?.slno) return;
+
+    try {
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMImageDelete`;
+
+      const payload = [
+        {
+          CmpCode: companyCode,
+          mode: "DELETE",
+          docuId: currentImage.slno,
+          comments: "Image removed",
+          user: currentUserName,
+        },
+      ];
+
+      await axios.post(url, payload);
+
+      showSnackbar("Image removed successfully", "success");
+
+      // Remove image from UI state
+      setImageData((prev) =>
+        prev.filter((img) => img.slno !== currentImage.slno),
+      );
+
+      // Adjust index safely
+      setCurrentImageIndex((prev) => (prev > 0 ? prev - 1 : 0));
+    } catch (error) {
+      console.error("Failed to delete image:", error);
+      showSnackbar("Failed to remove image", "error");
+    }
+  };
 
   const handlePrev = () => {
     setCurrentImageIndex((prev) =>
-      prev > 0 ? prev - 1 : imageData.length - 1
+      prev > 0 ? prev - 1 : imageData.length - 1,
     );
   };
 
   const handleNext = () => {
     setCurrentImageIndex((prev) =>
-      prev < imageData.length - 1 ? prev + 1 : 0
+      prev < imageData.length - 1 ? prev + 1 : 0,
     );
   };
 
@@ -539,7 +583,7 @@ const BasicInformation = ({
             <div className="max-w-sm p-4 rounded shadow md:p-6">
               <div className="flex items-center justify-center h-48 mb-4 rounded overflow-hidden">
                 <img
-                  src={getImageUrl(imageData[currentImageIndex])}
+                  src={getImageUrl(imageData[currentImageIndex]?.imagePath)}
                   alt={`Product ${currentImageIndex + 1}`}
                   className="object-contain h-full"
                   key={currentImageIndex}
@@ -547,7 +591,7 @@ const BasicInformation = ({
                     console.error("Image load error");
                     console.log(
                       "Failed URL:",
-                      getImageUrl(imageData[currentImageIndex])
+                      getImageUrl(imageData[currentImageIndex]),
                     );
                   }}
                 />
@@ -619,7 +663,7 @@ const BasicInformation = ({
               {canUserSeeThis("AE") && (
                 <span>
                   <button
-                    // onClick={handleAddRow}
+                    onClick={handleRemoveItem}
                     className={`px-4 py-2 text-white rounded  transition flex justify-center items-center gap-2
                   ${
                     !formData.code

@@ -1,14 +1,27 @@
 import { LineChart } from "@mui/x-charts/LineChart";
+import { format } from "date-fns";
 
-export default function BasicLineChart() {
+export default function BasicLineChart({ apiData = [] }) {
+  const xAxisData = apiData.map((item) =>
+    format(new Date(item.SaleDate), "dd MMM")
+  );
+
+  const seriesData = apiData.map((item) => item.DailySales);
+
   return (
-   <div className="bg-white h-[300px] w-full rounded-3xl">
+    <div className="bg-white h-[300px] w-full rounded-3xl">
       <LineChart
-        xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
+        xAxis={[
+          {
+            scaleType: "point",
+            data: xAxisData,
+          },
+        ]}
         series={[
           {
-            data: [2, 5.5, 2, 8.5, 1.5, 5],
-            
+            data: seriesData,
+            label: "Daily Sales",
+            color: "#2563EB",
           },
         ]}
         height={300}
