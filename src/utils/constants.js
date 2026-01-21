@@ -58,14 +58,20 @@ const getImageUrl = (itemFilePath) => {
 
   const normalizedPath = itemFilePath.replace(/\\/g, "/");
   const fileName = normalizedPath.split("/").pop();
+
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  const IMAGE_BASE_URL = API_PATHS[0]?.IMG_API_PATH;
-  return `${IMAGE_BASE_URL}/BONDTIME_PRODUCT_IMG/${fileName}`.replace(
-    /\/+/g,
-    "/",
-  );
+    : null;
+
+  let IMAGE_BASE_URL = API_PATHS?.[0]?.IMG_API_PATH;
+
+  if (!IMAGE_BASE_URL) return "";
+
+  // Remove trailing slash from base URL if it exists
+  const cleanBase = IMAGE_BASE_URL.replace(/\/+$/, "");
+
+  // Construct URL without a global regex that breaks the protocol (http://)
+  return `${cleanBase}/BONDTIME_PRODUCT_IMG/${fileName}`;
 };
 
 export function generateColumnsFromData(data) {

@@ -54,11 +54,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   console.log("toEditLead updated in AllEntriesForm:", toEditLead);
 
   const currentUserfromLocalStorage = JSON.parse(
-    localStorage.getItem("currentUser")
+    localStorage.getItem("currentUser"),
   );
 
   const currentDepartmentFromLocalStorage = localStorage.getItem(
-    "currentSelectedDepartment"
+    "currentSelectedDepartment",
   );
 
   let currentUserEMPID = "-";
@@ -66,13 +66,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   if (currentUserfromLocalStorage) {
     console.log(
       "currentUserfromLocalStorage[0] ",
-      currentUserfromLocalStorage[0]
+      currentUserfromLocalStorage[0],
     );
     currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
   } else {
     console.log(
       "currentUserfromLocalStorage[0] else",
-      currentUserfromLocalStorage[0]
+      currentUserfromLocalStorage[0],
     );
   }
 
@@ -105,21 +105,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const defaultCountryDecidingText = API_PATHS ? API_PATHS[0]?.ADDRESS : null;
 
   let countryName = "United Arab Emirates";
-  
+
   const getCountry = (text) => {
     switch (text?.toLowerCase()) {
       case "dubai":
         countryName = "United Arab Emirates";
-        return countryName
+        return countryName;
       case "saudi":
         countryName = "Saudi Arabia";
-        return countryName
+        return countryName;
       case "china":
-        countryName = "China"; 
-        return countryName
+        countryName = "China";
+        return countryName;
       default:
         countryName = "United Arab Emirates";
-        return countryName
+        return countryName;
     }
   };
 
@@ -155,7 +155,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     departmentNo: "", // ,[deptno]
     // leadDateAndTimeEntry: "",==========
     probability: "", // [lead_probability]
-    currency: "AED",
+    currency: "",
     bookedAmount: "", // [lead_bookedamount]
     territory: "", // [lead_territory]
     country: countryName, // [lead_country]
@@ -400,7 +400,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     console.log("productToDelete::", e.target.value);
 
     const remainingRows = productEntries.filter(
-      (entry) => !selectedRows.includes(entry.id)
+      (entry) => !selectedRows.includes(entry.id),
     );
 
     // Ensure at least one row exists
@@ -447,7 +447,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setTimeout(async () => {
       try {
         const response = await fetch(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`,
         );
 
         console.log("API response status:", response.status); // Log API response status
@@ -466,7 +466,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setIsSubmittingForm(true);
 
     const isDuplicate = productEntries.some(
-      (product) => product.itemCode === setProductCode
+      (product) => product.itemCode === setProductCode,
     );
     if (isDuplicate) {
       // alert('this item already exists')
@@ -476,7 +476,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode
+      (product) => product.Code === setProductCode,
     );
 
     if (selectedProduct) {
@@ -495,8 +495,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry
-        )
+            : entry,
+        ),
       );
     }
     setIsDropdownOpen(false);
@@ -512,7 +512,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     let salesmanNameToPutInForm = "";
 
     let salesPersonNameObject = salespersonList?.find(
-      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim()
+      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim(),
     );
     if (salesPersonNameObject) {
       salesmanNameToPutInForm = customer.sale_man;
@@ -561,16 +561,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     localStorage.setItem(
       "currentEdittingProductsList",
-      JSON.stringify(productEntries)
+      JSON.stringify(productEntries),
     );
     const itemCodeInProducts = productEntries.map(
-      (itemcodeProd) => itemcodeProd.itemCode
+      (itemcodeProd) => itemcodeProd.itemCode,
     );
     console.log("itemCodeInProducts:", itemCodeInProducts);
 
     // Check if any item has isSelectedItemCodeCorrect as false
     const hasIncorrectItemCode = productEntries.some(
-      (item) => !item.isSelectedItemCodeCorrect
+      (item) => !item.isSelectedItemCodeCorrect,
     );
 
     if (hasIncorrectItemCode) {
@@ -683,7 +683,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationList = async (value) => {
     console.log(
       "fetching organization list >>> ---",
-      apiPaths_from_local_storage[0].API_CONFIG
+      apiPaths_from_local_storage[0].API_CONFIG,
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -695,7 +695,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         // );
 
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`,
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -708,7 +708,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationListForF2Search = async (value) => {
     console.log(
       "fetching organization list for f2 customer >>> ",
-      apiPaths_from_local_storage[0].API_CONFIG
+      apiPaths_from_local_storage[0].API_CONFIG,
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -716,7 +716,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     } else {
       try {
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`,
         );
         // console.log("organizationList is fetched success", response.data);
         return response.data;
@@ -786,7 +786,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       .map((prod, index) =>
         !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
           ? index + 1
-          : -1
+          : -1,
       )
       .filter((index) => index !== -1); // Filter out invalid indices (-1)
 
@@ -824,7 +824,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     console.log(
       "Form Data with Lead Entry Time and Title Case:",
-      formDataWithTitleCase
+      formDataWithTitleCase,
     );
 
     //onFormSubmit(formDataWithTitleCase);
@@ -1220,7 +1220,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       if (currentIndex !== -1 && currentIndex < fieldOrder.length - 1) {
         const nextField = fieldOrder[currentIndex + 1];
         const nextElement = document.querySelector(
-          `input[name="${nextField}"], div[id="${nextField}"]`
+          `input[name="${nextField}"], div[id="${nextField}"]`,
         );
         if (nextElement) {
           nextElement.focus();
@@ -1234,13 +1234,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const handleCustomerSelect = async (customer) => {
     let customerList = await fetchOrganizationListForF2Search(
-      customer?.ACCOUNT
+      customer?.ACCOUNT,
     );
 
     console.log(
       "customer on modal select customerList",
       customer,
-      customerList
+      customerList,
     );
 
     selectCustomerOrganization(customerList[0]);
@@ -1301,7 +1301,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
         {productEntries != undefined &&
         productEntries?.some(
-          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
+          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0,
         ) ? (
           <Snackbar
             open={openSnackbar}
@@ -2013,9 +2013,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
-            {"United Arab Emirates" ==
-              formData.country
-             ? (
+            {"United Arab Emirates" == formData.country ? (
               <TextField
                 select
                 label={territoryLabel}
