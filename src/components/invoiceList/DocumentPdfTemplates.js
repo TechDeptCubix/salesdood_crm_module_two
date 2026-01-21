@@ -45,7 +45,7 @@ const getDocumentConfig = (docType) => {
       showPricing: true,
       detailFields: [
         { label: "SALESMAN:", field: "sale_man" },
-        { label: "Lpo No:", field: "Expr8" },
+        { label: "Lpo No:", field: "so_ref" },
       ],
       columns: {
         withCode: [
@@ -486,7 +486,7 @@ const PurchaseOrderTemplate = (
       lineWidth: 0.3,
     },
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin,bottom: 40 },
+    margin: { left: leftMargin, right: rightMargin, bottom: 40 },
     tableWidth: usableWidth,
   });
 

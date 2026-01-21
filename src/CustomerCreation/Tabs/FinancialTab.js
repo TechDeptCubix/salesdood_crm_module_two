@@ -80,6 +80,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
           dueDays: fetched.duedays || "",
           creditLimit: fetched.climit || "",
           creditMethod: fetched.CREDITMETHOD || "",
+          crn: fetched.TRN,
         }));
       }
     } catch (err) {
@@ -109,7 +110,7 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
     fetchCurrencyList();
 
     const currentUserFromLocal = JSON.parse(
-      localStorage.getItem("currentUser") || []
+      localStorage.getItem("currentUser") || [],
     );
     const vatmodeFromLocal = currentUserFromLocal[0].VATMODE;
 
@@ -134,33 +135,6 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
-
-  const dummyOBData = [
-    {
-      amount: 100,
-      type: "D",
-      ref: "",
-      date: "2020-03-15",
-      desc: "",
-      job: "",
-      code: "",
-      cur: 1,
-      rate: 1.0,
-      fcAmount: 100.0,
-    },
-    {
-      amount: 400,
-      type: "D",
-      ref: "",
-      date: "2018-12-31",
-      desc: "",
-      job: "",
-      code: "",
-      cur: 1,
-      rate: 1.0,
-      fcAmount: 400.0,
-    },
-  ];
 
   return (
     <div className="grid grid-cols-2 gap-6 bg-white p-4 rounded-lg shadow-md">
@@ -331,7 +305,6 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
             <div className="w-1/2">
               <label className="block text-sm font-medium mb-1 flex items-center">
                 <FaHashtag className="mr-2 text-gray-600" /> CRN
-                
               </label>
               <input
                 placeholder={`Enter CRN Here...`}

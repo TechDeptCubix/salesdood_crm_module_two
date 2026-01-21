@@ -149,6 +149,11 @@ const DetailsTabSaudi = ({
           note: fetched.dumpfield || "",
           selectedSalesman: fetched.sale_man || "",
           creditMethod: fetched.CREDITMETHOD || "",
+          buildingNumber: fetched.address4,
+          postalZone: fetched.grade,
+          subcity: fetched.shippingadr,
+          buildingName: fetched.adr5,
+          plotId: fetched.fax,
         }));
       }
     } catch (err) {
@@ -166,7 +171,7 @@ const DetailsTabSaudi = ({
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -207,7 +212,7 @@ const DetailsTabSaudi = ({
       <div>
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-gray-700 ">
-            Personal Details 
+            Personal Details
           </h2>
         </div>
 
@@ -255,7 +260,7 @@ const DetailsTabSaudi = ({
               value={selectedSalesman?.EMP_ID || ""}
               onChange={(e) => {
                 const selected = salesmanList.find(
-                  (s) => s.EMP_ID === e.target.value
+                  (s) => s.EMP_ID === e.target.value,
                 );
                 console.log("🚀 ~ DetailsTab ~ selected:", selected);
                 setSelectedSalesman(selected);
@@ -276,10 +281,10 @@ const DetailsTabSaudi = ({
             </select>
           </div>
 
-
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaHashtag className="mr-2 text-gray-600" /> Plot ID <span className="text-red-500 ml-1 ">*</span>
+              <FaHashtag className="mr-2 text-gray-600" /> Plot ID{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.plotId}
@@ -292,10 +297,11 @@ const DetailsTabSaudi = ({
               } `}
             />
           </div>
-        
+
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaHashtag className="mr-2 text-gray-600" /> Postal Zone <span className="text-red-500 ml-1 ">*</span>
+              <FaHashtag className="mr-2 text-gray-600" /> Postal Zone{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.postalZone}
@@ -421,7 +427,7 @@ const DetailsTabSaudi = ({
       {/* RIGHT SIDE */}
       <div>
         <div className="grid grid-cols-2 gap-2 mt-11">
-            <div>
+          <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaLocationArrow className="mr-2 text-gray-600" /> GPS Location
             </label>
@@ -445,7 +451,8 @@ const DetailsTabSaudi = ({
           </div>
           <div className="">
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaMapMarkerAlt className="mr-2 text-gray-600" /> Street <span className="text-red-500 ml-1 ">*</span>
+              <FaMapMarkerAlt className="mr-2 text-gray-600" /> Street{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.streetAddress}
@@ -458,10 +465,11 @@ const DetailsTabSaudi = ({
               } `}
             />
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaBuilding className="mr-2 text-gray-600" /> Building Name <span className="text-red-500 ml-1 ">*</span>
+              <FaBuilding className="mr-2 text-gray-600" /> Building Name{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.buildingName}
@@ -476,7 +484,8 @@ const DetailsTabSaudi = ({
           </div>
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaBuilding className="mr-2 text-gray-600" /> Building Number <span className="text-red-500 ml-1 ">*</span>
+              <FaBuilding className="mr-2 text-gray-600" /> Building Number{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.buildingNumber}
@@ -490,11 +499,10 @@ const DetailsTabSaudi = ({
             />
           </div>
 
-         
-
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaHashtag className="mr-2 text-gray-600" /> Area Code <span className="text-red-500 ml-1 ">*</span>
+              <FaHashtag className="mr-2 text-gray-600" /> Area Code{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <select
               value={form.area}
@@ -585,7 +593,8 @@ const DetailsTabSaudi = ({
 
           <div className="w-full">
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaCity className="mr-2 text-gray-600" /> City Name <span className="text-red-500 ml-1 ">*</span>
+              <FaCity className="mr-2 text-gray-600" /> City Name{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             {form.country === "UAE" ? (
               <select
@@ -616,10 +625,10 @@ const DetailsTabSaudi = ({
             )}
           </div>
 
-
           <div className="w-full">
             <label className="block text-sm font-medium mb-1 flex items-center">
-              <FaCity className="mr-2 text-gray-600" /> Subcity <span className="text-red-500 ml-1 ">*</span>
+              <FaCity className="mr-2 text-gray-600" /> Subcity{" "}
+              <span className="text-red-500 ml-1 ">*</span>
             </label>
             <input
               value={form.subcity}

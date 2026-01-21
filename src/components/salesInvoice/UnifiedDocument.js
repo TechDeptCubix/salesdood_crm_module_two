@@ -325,7 +325,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentNo: String(main[fieldMap.documentNo]),
           customer: main[fieldMap.customerRef] || main[fieldMap.customerAcc],
           salesman: main.sale_man,
-          lpo_no: main.lpo_no || main.jv_num,
+          lpo_no: main.so_ref || main.lpo_no || main.jv_num || main.so_ref,
           do_no: main.do_no,
           areacode: main.area_code,
           duedate: main.due_date,
