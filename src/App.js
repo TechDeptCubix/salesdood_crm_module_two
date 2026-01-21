@@ -127,12 +127,15 @@ import BillAllocation from "./components/BillAllocationDirectory/BillAllocation.
 import PhysicalStockEntry from "./components/physicalStock/PhysicalStockEntry.js";
 import PhysicalStockView from "./components/physicalStock/PhysicalStockView.js";
 import PurchaseReturn from "./components/purchase return/PurchaseReturn.js";
-import BudgetList from "./components/budget/BudgetList.js";
+import BudgetAllocation from "./components/budget/BudgetAllocation.js";
+import BudgetAnalysis from "./components/budget/BudgetAnalysis.js";
 import WorkOrderList from "./components/workOrder/WorkOrderList.js";
 import DoLogisticList from "./components/invoiceList/DoLogisticList.js";
 import LogisticManagementDashboard from "./components/LogisticManagement/LogisticManagementDashboard.js";
 import SalesDashboard from "./components/SalesDirectory/SalesDashboard.js";
 import FinanceMainDashboard from "./components/FinanceMainDashboardDirectory/FinanceMainDashboard.js";
+import AssetRegisterList from "./components/asset/AssetRegisterList.js";
+import RegisterAsset from "./components/asset/RegisterAsset.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -448,7 +451,10 @@ function AppContent() {
                     path="physical_stock_view"
                     element={<PhysicalStockView />}
                   />
-                  <Route path="budget_list" element={<BudgetList />} />
+                  <Route path="budget_allocation" element={<BudgetAllocation />} />
+                  <Route path="budget_analysis" element={<BudgetAnalysis />} />
+                  <Route path="asset_register_list" element={<AssetRegisterList />} />
+                  <Route path="register_asset" element={<RegisterAsset />} />
                   {/* Test Line  */}
                 </Route>
               </Route>

@@ -426,10 +426,10 @@ const CustomerCreation = () => {
         adr1: detailsData.address2 || "",
         adr2: detailsData.streetAddress || "",
         adr3: detailsData.city || "",
-        adr4: "",
-        adr5: "",
+        adr4: detailsData.buildingNumber || "", // building number earlier passing empty
+        adr5: detailsData.buildingName || "", // building name earlier passing empty
         tel: detailsData.alternatePhone || "",
-        fax: "",
+        fax:  detailsData.plotId || "", //plot Id earlier passing empty
         mobile: detailsData.primaryTel || "",
         salesman: detailsData.salesman?.EMP_ID || "",
         areacode: detailsData.area || "",
@@ -447,10 +447,10 @@ const CustomerCreation = () => {
         avtive: "Y",
         colourcode: "",
         price_cat: financialData.priceSlab || "",
-        grade: "",
+        grade: detailsData.postalZone || "", //Postal Zone  earlier passing empty
         vattype: financialData.vatType || "",
-        vatregno: "",
-        shippingadr: "",
+        vatregno: financialData.crn || "", //CRN eralier passing empty
+        shippingadr: detailsData.subcity || "", //Sub city check this also what faizan passed erlier
         create_user: "",
         discount: Number(financialData.discPercent) || 0,
         margin: Number(financialData.marginPercent) || 0,
@@ -472,6 +472,9 @@ const CustomerCreation = () => {
       },
     ];
 
+    console.log("customerPayload", customerPayload)
+    
+    
     try {
       const response = await axios.post(apiURL, customerPayload, {
         headers: {

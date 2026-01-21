@@ -8,8 +8,7 @@ import { COMPANY_CODE } from "../../utils/constants";
 import useApi from "../../utils/useApi";
 
 const BudgetCreationPopup_all_month = (props) => {
-
-  const {currentRowToEdit } = props
+  const { currentRowToEdit, yearFromParent ,refreshListAfterSaving} = props;
 
   const [generatedMonthArray, setgeneratedMonthArray] = useState(null);
   const generateYearList = (count = 100) => {
@@ -19,7 +18,7 @@ const BudgetCreationPopup_all_month = (props) => {
 
   const [year_array_list, set_year_array_list] = useState(generateYearList);
 
-  const [selectedYear, setSelectedYear] = useState(year_array_list[0]);
+  const [selectedYear, setSelectedYear] = useState(yearFromParent);
 
   const [departmentList, setDepartmentList] = useState(null);
   const { setBudgetCreationForm, accountFromparent } = props;
@@ -31,6 +30,21 @@ const BudgetCreationPopup_all_month = (props) => {
     CostCenter: "",
     Description: "",
   });
+
+  useEffect(() => {
+    if (currentRowToEdit && options?.length) {
+      const matched = options.find(
+        (item) => item.CostCenter === currentRowToEdit.costcode
+      );
+
+      if (matched) {
+        setSelectedOption({
+          CostCenter: matched.CostCenter,
+          Description: matched.Decription,
+        });
+      }
+    }
+  }, [options]);
 
   const [selectedDepartment, setSelectedDepartment] = useState({
     deptno: "",
@@ -73,8 +87,6 @@ const BudgetCreationPopup_all_month = (props) => {
 
   // 🔹 Submit form
   const handleSubmit = async (e) => {
-  
-
     let API_PATHS = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
@@ -84,36 +96,26 @@ const BudgetCreationPopup_all_month = (props) => {
     let apiUrl = `${BASE_URL}/api/BudgetCRM`;
     e.preventDefault();
 
-   
-    const hasAnyValue = generatedMonthArray?.some((m) => m.value !== "" && m.value !== null && m.value !== undefined);
-
+    const hasAnyValue = generatedMonthArray?.some(
+      (m) => m.value !== "" && m.value !== null && m.value !== undefined
+    );
 
     if (!hasAnyValue) {
       alert("please enter amount in alteast one month");
       return;
     }
 
-    if (selectedOption.Description == "") {
-      alert("please select cost center ");
-      return;
-    }
-
-    if (selectedDepartment.deptno == "") {
-      alert("please select department ");
-      return;
-    }
-
     setLoading(true);
-  
+
     let payload = generatedMonthArray.map((item) => {
       return {
         CmpCode: COMPANY_CODE,
         mode: "ENTRY",
         account: accountFromparent,
-        budget_monthYear: item.date,
+        budget_monthYear: item.date, // format yyyy-mm-dd
         budget_Amount: Number(item.value),
-        costcenter: selectedOption.Description,
-        DEPTNO: selectedDepartment.deptno,
+        costcenter: selectedOption.CostCenter ? selectedOption.CostCenter : "",
+        DEPTNO: selectedDepartment.deptno, // if dept null from list pass it as dont edit ie from list whatever dept comes pass it here
       };
     });
     try {
@@ -206,12 +208,31 @@ const BudgetCreationPopup_all_month = (props) => {
 
   useEffect(() => {
     if (selectedYear) {
+      const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      const janToDecValues = months.map((month) =>
+        Number(currentRowToEdit[month] || 0)
+      );
+
       let generatedMonthArray = Array.from({ length: 12 }, (_, index) => {
         const month = String(index + 1).padStart(2, "0");
 
         return {
           date: `${selectedYear}-${month}-01`,
-          value: "", // user can enter value later
+          value: janToDecValues[index], // user can enter value later
         };
       });
 
@@ -225,8 +246,6 @@ const BudgetCreationPopup_all_month = (props) => {
     setgeneratedMonthArray(updated);
   };
 
-  
-  
   return (
     <div className="min-h-screen  flex items-center justify-center p-4">
       <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-8">
@@ -238,44 +257,20 @@ const BudgetCreationPopup_all_month = (props) => {
         </div>
 
         <div className="space-y-6">
-          
-          
-
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               Year
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <select
-                value={selectedYear}
-                onChange={(e) => {
-                  const selected = year_array_list.find(
-                    (item) => item === e.target.value
-                  );
-
-                  setSelectedYear(selected);
-                }}
-                required
-                className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition appearance-none bg-white cursor-pointer"
-              >
-                <option value="">Select a year</option>
-                {year_array_list?.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <Calendar className="text-gray-400 w-5 h-5" />
+              {selectedYear}
             </div>
           </div>
-
-         
-          
 
           {/* Searchable Dropdown */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Cost Center
+              Cost Code
             </label>
             <div className="space-y-3">
               {/* <div className="relative">
@@ -306,7 +301,7 @@ const BudgetCreationPopup_all_month = (props) => {
                   required
                   className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition appearance-none bg-white cursor-pointer"
                 >
-                  <option value="">Select cost center</option>
+                  <option value="">Select cost code</option>
                   {options?.map((item) => (
                     <option key={item.CostCenter} value={item.CostCenter}>
                       {item.Decription}
@@ -321,30 +316,7 @@ const BudgetCreationPopup_all_month = (props) => {
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               Department
             </label>
-            <div className="relative">
-              <select
-                value={selectedDepartment.deptno}
-                onChange={(e) => {
-                  const selected = departmentList.find(
-                    (item) => item.deptno === e.target.value
-                  );
-
-                  setSelectedDepartment({
-                    deptno: selected?.deptno || "",
-                    deptnodesc: selected?.deptnodesc || "",
-                  });
-                }}
-                required
-                className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition appearance-none bg-white cursor-pointer"
-              >
-                <option value="">Select a Department</option>
-                {departmentList?.map((item) => (
-                  <option key={item.deptno} value={item.deptno}>
-                    {item.deptnodesc}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="relative">{currentRowToEdit.deptno}</div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -421,7 +393,16 @@ const BudgetCreationPopup_all_month = (props) => {
       <Snackbar
         open={snack.open}
         autoHideDuration={3000}
-        onClose={() => setSnack({ ...snack, open: false })}
+        onClose={() => {
+          setSnack({ ...snack, open: false });
+
+          // Close popup only if snackbar type is success
+          if (snack.type === "success") {
+            setBudgetCreationForm(false);
+            refreshListAfterSaving()
+          }
+
+        }}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
         <MuiAlert

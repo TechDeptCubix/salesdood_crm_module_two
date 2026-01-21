@@ -27,6 +27,15 @@ import {
 import Modal from "../components/common/CommonModal";
 
 const GroupAndLedgerManagement = () => {
+
+
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  const BASE_URL =
+    API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
   const [department_to_pass_to_api, setDepartment_to_pass_to_api] =
     useState("");
 
@@ -121,9 +130,10 @@ const GroupAndLedgerManagement = () => {
 
     setAccToEdit(null);
 
+    let idTopass = selectedGroup?.id;
     console.log("successfullyDone");
     getAccTypeList(
-      `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/1/-/-/-`
+      `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`
     );
   };
 
@@ -135,7 +145,7 @@ const GroupAndLedgerManagement = () => {
           : department_to_pass_to_api?.trim();
 
       let accTypeNumber = selectAccGroupRow?.TYPE?.trim();
-      let apiUrl = `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/${dynamicDept}/-`;
+      let apiUrl = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTSBYTYPE/${accTypeNumber}/-/${dynamicDept}/-`;
       console.log("apiurl ->[[[[]]]] ", selectAccGroupRow, apiUrl);
       getAccDataByTpe(apiUrl);
     }
@@ -146,7 +156,7 @@ const GroupAndLedgerManagement = () => {
     if (selectedGroup) {
       let idTopass = selectedGroup?.id;
       getAccTypeList(
-        `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`
+        `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/ACTYPELIST/${idTopass}/-/-/-`
       );
     }
   }, [selectedGroup]);
@@ -174,7 +184,7 @@ const GroupAndLedgerManagement = () => {
       {/* 1. Left Panel: Group Navigation */}
       <div className="w-[20%] bg-white border-r border-slate-200 flex flex-col shadow-[2px_0_8px_rgba(0,0,0,0.02)] z-10">
         <div className="p-5 border-b border-slate-100 bg-white">
-          <div className="flex items-center gap-2 text-[#009688]">
+        <div className="flex items-center gap-2 text-blue-600">
             <Layers className="w-5 h-5" />
             <h2 className="font-bold text-lg tracking-tight text-slate-800">
               Account Class
@@ -188,19 +198,18 @@ const GroupAndLedgerManagement = () => {
               key={group.id}
               onClick={() => setSelectedGroup(group)}
               className={`flex items-center justify-between cursor-pointer px-4 py-3 rounded-lg transition-all duration-200
-                ${
-                  selectedGroup.id === group.id
-                    ? "bg-[#009688] text-white shadow-md shadow-[#009688]/20"
+                ${selectedGroup.id === group.id
+                  
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
                     : "hover:bg-slate-50 text-slate-600 active:bg-slate-100"
                 }`}
             >
               <div className="flex items-center gap-3 truncate">
                 <span
-                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
-                    selectedGroup.id === group.id
+                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${selectedGroup.id === group.id
                       ? "bg-white/20"
                       : "bg-slate-100 text-slate-500"
-                  }`}
+                    }`}
                 >
                   {group.id}
                 </span>
@@ -209,9 +218,8 @@ const GroupAndLedgerManagement = () => {
                 </span>
               </div>
               <ChevronRight
-                className={`w-4 h-4 transition-transform ${
-                  selectedGroup.id === group.id ? "rotate-90" : "opacity-30"
-                }`}
+                className={`w-4 h-4 transition-transform ${selectedGroup.id === group.id ? "rotate-90" : "opacity-30"
+                  }`}
               />
             </div>
           ))}
@@ -223,11 +231,11 @@ const GroupAndLedgerManagement = () => {
         <div className="p-5 border-b border-slate-100 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
-              <Hash className="w-4 h-4 text-[#009688]" /> Account Group
+            <Hash className="w-4 h-4 text-blue-600" /> Account Group
             </h2>
             <button
               onClick={() => setShowGroupLevelForm((prev) => !prev)}
-              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all active:scale-95"
+              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all active:scale-95"
             >
               <Plus className="w-4 h-4" /> New
             </button>
@@ -265,10 +273,10 @@ const GroupAndLedgerManagement = () => {
                   key={idx}
                   onClick={() => setSelectAccGroupRow(item)}
                   className={`group cursor-pointer transition-colors
-                    ${
-                      selectAccGroupRow?.TYPE === item.TYPE
-                        ? "bg-[#F0FDFA] border-l-4 border-l-[#009688]"
-                        : "hover:bg-slate-50 border-l-4 border-l-transparent"
+                    ${selectAccGroupRow?.TYPE === item.TYPE
+                     
+                      ? "bg-blue-100 border-l-4 border-l-blue-600"
+  : "hover:bg-slate-50 border-l-4 border-l-transparent"
                     }`}
                 >
                   <td className="px-4 py-2 font-bold text-slate-700 whitespace-nowrap">
@@ -290,7 +298,7 @@ const GroupAndLedgerManagement = () => {
                         setShowGroupLevelForm(true);
                         setAccToEdit(item);
                       }}
-                      className="p-1.5 rounded-md bg-[#009688]/10 text-[#009688] transition-all"
+                      className="p-1.5 rounded-md bg-blue-100 text-blue transition-all"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -307,11 +315,11 @@ const GroupAndLedgerManagement = () => {
         <div className="p-5 border-b border-slate-100 space-y-4 bg-slate-50/30">
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-bold text-slate-800 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#009688]" /> Account Ledger
+              <BookOpen className="w-4 h-4 text-blue-500" /> Account Ledger
             </h2>
             <button
               onClick={() => setShowAccountRegForm(true)}
-              className="flex items-center gap-1.5 bg-[#009688] hover:bg-[#00796b] text-white px-3 py-1.5 rounded-md text-sm font-semibold  transition-all active:scale-95"
+              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all active:scale-95"
             >
               <Plus className="w-4 h-4 text-white" /> Add Account
             </button>
@@ -403,7 +411,7 @@ const GroupAndLedgerManagement = () => {
                         setShowAccountRegForm(true);
                         setAccToEditAccountForm(item);
                       }}
-                      className="p-1 rounded-md bg-[#009688]/10 text-[#009688] transition-all"
+                      className="p-1 rounded-md bg-blue-100 text-blue transition-all"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -425,7 +433,7 @@ const GroupAndLedgerManagement = () => {
         }}
         header={true}
         showFullScreen={false}
-        // size="lg"
+      // size="lg"
       >
         <GroupLevelFormPopup
           selectedGroup={selectedGroup}

@@ -570,6 +570,7 @@ const ProductsInQuotation = ({
 
                 <td className=" border w-[70px] text-center">
                   <input
+                 
                     type="text"
                     value={row.Prod_Unit || row.itemUnit}
                     onChange={(e) =>
@@ -599,6 +600,7 @@ const ProductsInQuotation = ({
                 </td> */}
                 <td className=" border w-[40px]">
                   <input
+                   min={"0"}
                     ref={(el) => (qtyInputRefs.current[row.id] = el)}
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
@@ -635,6 +637,7 @@ const ProductsInQuotation = ({
                     </p>
                   ) : (
                     <input
+                    min={"0"}
                       type="number"
                       ref={(el) => (priceInputRefs.current[row.id] = el)}
                       value={row.Prod_Price || row.itemPrice}
