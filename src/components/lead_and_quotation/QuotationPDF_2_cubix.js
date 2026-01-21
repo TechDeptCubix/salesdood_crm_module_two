@@ -737,7 +737,7 @@ const QuotationPDF_2_cubix = ({
               </Text>
             )}
           </View>
-          <View style={[{ fontWeight: "bold", width: "24%" }]}>
+          <View style={[{ fontWeight: "bold", width: "35%" }]}>
             <View
               style={{ flexDirection: "row", justifyContent: "space-between" }}
             >

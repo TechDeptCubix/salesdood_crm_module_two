@@ -11,14 +11,16 @@ export default function BudgetList() {
   const [year_array_list, set_year_array_list] = useState(generateYearList);
 
   let list_of_types = [
+    "EXPENSE",
     "INCOME",
     "ASSETS",
     "LIABILITIES",
-    "EQUITIES",
-    "EXPENSE",
+    "EQUITIES"
   ];
 
   const [selectedYear, setSelectedYear] = useState(year_array_list[0]);
+  const [currentCallingYear, setCurrentCallingYear] = useState("");
+  
 
   const [selectedType, setSelectedType] = useState(list_of_types[0]);
   const [currentRowToEdit, setCurrentRowToEdit] = useState(null)
@@ -39,6 +41,7 @@ export default function BudgetList() {
     setLoading(true);
     setError(null);
 
+    setCurrentCallingYear(selectedYear)
     try {
       let API_PATHS = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -72,14 +75,25 @@ export default function BudgetList() {
     });
   };
 
+  useEffect(()=>{
+    if(selectedYear && selectedType){
+
+      fetchListOfBudget()
+    }
+  },[selectedYear, selectedType])
+
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Budget List</h1>
+              <h1 className="text-2xl font-bold text-gray-800">Budget Allocation</h1>
               <p className="text-gray-600 mt-1 text-sm">Total: {data.length}</p>
+              <p className="text-gray-600 mt-1 text-sm">Showing data of : {currentCallingYear} </p>
+              
+              
+              
             </div>
 
             <div>
@@ -90,11 +104,11 @@ export default function BudgetList() {
                 <select
                   value={selectedYear}
                   onChange={(e) => {
-                    const selected = year_array_list.find(
-                      (item) => item === e.target.value
-                    );
+                   
 
-                    setSelectedYear(selected);
+                    console.log("selected year", e.target.value)
+
+                    setSelectedYear(e.target.value);
                   }}
                   required
                   className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition appearance-none bg-white cursor-pointer"
@@ -189,6 +203,10 @@ export default function BudgetList() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Department
                     </th>
+
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Cost code
+                    </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Type
                     </th>
@@ -260,6 +278,11 @@ export default function BudgetList() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
                           {transfer.deptno}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                          {transfer.costcode}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-700">
@@ -348,6 +371,8 @@ export default function BudgetList() {
             setBudgetCreationForm={setBudgetCreationForm}
             accountFromparent={accountFromparent}
             currentRowToEdit = {currentRowToEdit}
+            yearFromParent = {selectedYear}
+            refreshListAfterSaving = {fetchListOfBudget}
           />
         </div>
       )}

@@ -2408,25 +2408,35 @@ Warranty Terms
               variant="standard"
               type="number"
               inputProps={{ min: 0, style: { textAlign: "right" } }}
-              onChange={(e) =>e.target.value <= productsInQuotationState
-                ?.filter((item) => {
-                  if (
-                    item.itemCustRef == "OPT" ||
-                    item.itemCustRef == "OPTION"
-                  ) {
-                    return false;
-                  } else {
-                    return true;
-                  }
-                })
-                .reduce((acc, curr) => {
-                  if (curr.Lead_ID) {
-                    return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
-                  } else {
-                    return (acc = acc + curr.itemQuantity * curr.itemPrice);
-                  }
-                }, 0)
-                ?.toFixed(2) && setDiscountValue(e.target.value)}
+              
+
+              onChange={(e) => {
+                const inputValue = e.target.value === '' ? 0 : parseFloat(e.target.value);
+                
+                const totalPrice = productsInQuotationState
+                  ?.filter((item) => {
+                    if (
+                      item.itemCustRef == "OPT" ||
+                      item.itemCustRef == "OPTION"
+                    ) {
+                      return false;
+                    } else {
+                      return true;
+                    }
+                  })
+                  .reduce((acc, curr) => {
+                    if (curr.Lead_ID) {
+                      return acc + curr.Prod_Qty * curr.Prod_Price;
+                    } else {
+                      return acc + curr.itemQuantity * curr.itemPrice;
+                    }
+                  }, 0) || 0;
+                
+                // Convert to number for proper numerical comparison
+                if (inputValue <= totalPrice) {
+                  setDiscountValue(e.target.value);
+                }
+              }}
             />
           </div>
           <div className=" flex justify-between ">

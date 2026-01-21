@@ -99,6 +99,40 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     }
   }, [rowToFocusId]);
 
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : null;
+  const defaultCountryDecidingText = API_PATHS ? API_PATHS[0]?.ADDRESS : null;
+
+  let countryName = "United Arab Emirates";
+  
+  const getCountry = (text) => {
+    switch (text?.toLowerCase()) {
+      case "dubai":
+        countryName = "United Arab Emirates";
+        return countryName
+      case "saudi":
+        countryName = "Saudi Arabia";
+        return countryName
+      case "china":
+        countryName = "China"; 
+        return countryName
+      default:
+        countryName = "United Arab Emirates";
+        return countryName
+    }
+  };
+
+  useEffect(() => {
+    if (defaultCountryDecidingText) {
+      setFormData((prev) => ({
+        ...prev,
+        country: getCountry(defaultCountryDecidingText),
+      }));
+    }
+  }, [defaultCountryDecidingText]);
+
+  console.log("countryName", countryName);
   const initialFormData = {
     id: Date.now(), // [lead_id]
     // name: "", // ,[lead_primarycontact]
@@ -123,8 +157,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     probability: "", // [lead_probability]
     currency: "AED",
     bookedAmount: "", // [lead_bookedamount]
-    territory: "dubai", // [lead_territory]
-    country: "United Arab Emirates", // [lead_country]
+    territory: "", // [lead_territory]
+    country: countryName, // [lead_country]
     streetAddress: "", // [lead_streetaddress]
     city: "", // [lead_city]
     apartment: "", // [lead_appartment]
@@ -1082,7 +1116,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setAddProduct(true);
   };
 
-  const [territoryLabel, setTerritoryLabel] = useState("Emirate");
+  const [territoryLabel, setTerritoryLabel] = useState("Territory");
 
   const nameRegex = /^[A-Za-z\s]{2,50}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1979,9 +2013,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
-            {["United Arab Emirates"].includes(
-              formData.country?.toLowerCase()?.trim()
-            ) ? (
+            {"United Arab Emirates" ==
+              formData.country
+             ? (
               <TextField
                 select
                 label={territoryLabel}
