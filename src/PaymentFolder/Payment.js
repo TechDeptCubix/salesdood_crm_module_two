@@ -864,7 +864,7 @@ const Payment = () => {
   };
 
   const isChequeRequired =
-    paymentMethod !== "cash" && paymentMethod !== "creditcard";
+ paymentMethod === "cheque";
 
   const isChequeInvalid =
     isChequeRequired && (!chequeNO || !chequeDate || !chequeBank);

@@ -2,7 +2,7 @@ import { CreditCard, TrendingUp } from "lucide-react";
 import CreditLimitCardSkeleton from "./CreditLimitCardSkelton";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 
-const CreditLimitCard = ({ totals, accountData }) => {
+const CreditLimitCard = ({ totals, accountData, documentData }) => {
   const creditLimit = Number(accountData?.climit) || 0;
   const dr = Number(accountData?.debit ?? accountData?.dr ?? 0);
   const cr = Number(accountData?.credit ?? accountData?.cr ?? 0);
@@ -56,7 +56,7 @@ const CreditLimitCard = ({ totals, accountData }) => {
               </span>
             </div>
             <span className="text-xl font-bold text-white">
-              AED {totals.totalAmount}
+              {documentData?.currency || ""} {totals.totalAmount}
             </span>
           </div>
         </div>
@@ -71,17 +71,19 @@ const CreditLimitCard = ({ totals, accountData }) => {
             </span>
           </div>
           <span className="text-lg font-bold text-blue-900">
-            AED {creditLimit?.toLocaleString()}
+            {documentData?.currency || ""} {creditLimit?.toLocaleString()}
           </span>
         </div>
         {creditLimit > 0 && (
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
               <span className="text-gray-600">
-                Used: AED {usedLimit?.toLocaleString()}
+                Used: {documentData?.currency || ""}{" "}
+                {usedLimit?.toLocaleString()}
               </span>
               <span className="text-green-600 font-medium">
-                Available: AED {availableLimit?.toLocaleString()}
+                Available: {documentData?.currency || ""}{" "}
+                {availableLimit?.toLocaleString()}
               </span>
             </div>
 
@@ -91,8 +93,8 @@ const CreditLimitCard = ({ totals, accountData }) => {
                   usagePercentage > 80
                     ? "bg-gradient-to-r from-red-500 to-red-600"
                     : usagePercentage > 60
-                    ? "bg-gradient-to-r from-yellow-400 to-yellow-500"
-                    : "bg-gradient-to-r from-green-400 to-green-500"
+                      ? "bg-gradient-to-r from-yellow-400 to-yellow-500"
+                      : "bg-gradient-to-r from-green-400 to-green-500"
                 }`}
                 style={{ width: `${usagePercentage}%` }}
               ></div>

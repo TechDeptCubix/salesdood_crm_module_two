@@ -32,13 +32,12 @@ const LoginPage = () => {
   console.log("COMPANY CODE from local storage", COMPANY_CODE);
 
   const checkIfAlreadyLoggedIn = () => {
+    console.log("already logged in ");
 
-    console.log("already logged in ")
-    
     let token = false;
 
     const loginStatus = JSON.parse(
-      localStorage.getItem("currentUserLoginStatus")
+      localStorage.getItem("currentUserLoginStatus"),
     );
 
     if (loginStatus) {
@@ -46,7 +45,7 @@ const LoginPage = () => {
     }
 
     if (token) {
-     // navigate("/leads");  //erlier like this but now we are showing home page first
+      // navigate("/leads");  //erlier like this but now we are showing home page first
       navigate("/home");
     }
   };
@@ -58,7 +57,7 @@ const LoginPage = () => {
     let result = new Promise((resolve) => {
       axios
         .get(
-          `${process.env.REACT_APP_BASE_URL}:301/api/clientmanager/${COMPANY_CODE}`
+          `${process.env.REACT_APP_BASE_URL}:301/api/clientmanager/${COMPANY_CODE}`,
         )
         .then((res) => {
           if (res.data?.length > 0) {
@@ -119,18 +118,18 @@ const LoginPage = () => {
           localStorage.setItem("currentUserEmployeeID", userEmployeeID?.trim());
           localStorage.setItem(
             "currentSelectedDepartment",
-            userFirstDeptNo?.trim()
+            userFirstDeptNo?.trim(),
           );
           localStorage.setItem("currentUserLoginStatus", JSON.stringify(true));
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          // navigate("/leads"); // earlier like this but now we are giving home page 
+          // navigate("/leads"); // earlier like this but now we are giving home page
 
           navigate("/home");
           // window.location.href = "/leads";
         } else {
           setErrorMessage(
-            "Department number is missing. Please contact admin."
+            "Department number is missing. Please contact admin.",
           );
         }
       } else {
@@ -345,7 +344,7 @@ const LoginPage = () => {
                 </button>
               </p>
               <p className="text-xs text-gray-400 mt-2">
-                © 2025 Salesdood. All rights reserved.
+                @2021 Cubix IT Solutions LLC. All rights reserved.{" "}
               </p>
             </div>
           </div>

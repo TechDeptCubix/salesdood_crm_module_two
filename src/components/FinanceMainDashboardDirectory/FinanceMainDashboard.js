@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Clock, Target, TrendingUp, ListChecks } from "lucide-react";
 import BasicLineChart from "../SalesDirectory/BaseLineChart";
 import BasicBars from "../SalesDirectory/BasicCharts";
@@ -28,6 +28,8 @@ const FinanceMainDashboard = () => {
   const [churnAnalysisData, setChurnAnalysisData] = useState([]);
   const [customerAcquisition, setCustomerAcquisition] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [myTaskCount, setMyTaskCount] = useState([]);
+  const [engagementScore, setEngagementScore] = useState([]);
 
   const fetchOutStanding = async () => {
     try {
@@ -57,8 +59,6 @@ const FinanceMainDashboard = () => {
       setLoading(false);
     }
   };
-  const formattedTotal =
-    (outStanding.Total_Outstanding / 1000000).toFixed(1) + "M";
 
   const fetchBudgetPercentage = async (type) => {
     try {
@@ -113,14 +113,67 @@ const FinanceMainDashboard = () => {
       console.error(`Failed to fetch Customer acquisition data`, error);
     }
   };
+  const fetchMyTasks = async () => {
+    try {
+      const response = await fetch(
+        `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/SD_MYTASK/${SALESPERSON}/${DEPARTMENT}`,
+        // {{BASE_URL}}/api/CpaysCount/SUNRISEWEB/FD_CUSTOMERAcquisition/-/-
+      );
+
+      const data = await response.json();
+      console.log("My task count from finance dashboard", data);
+      if (Array.isArray(data) && data.length > 0) {
+        // const values = data?.map((item) => item.NewClients);
+        // setCustomerAcquisition(values);
+        setMyTaskCount(data[0]);
+      }
+    } catch (error) {
+      console.error(`Failed to fetch Customer acquisition data`, error);
+    }
+  };
+  const fetchEngagementScore = async () => {
+    try {
+      const response = await fetch(
+        `${BASE_URL}/api/CpaysCount/${COMPANYCODE}/FD_ENGAGEMENTSCORE/-/-`,
+        // {{BASE_URL}}/api/CpaysCount/SUNRISEWEB/FD_ENGAGEMENTSCORE/-/-
+      );
+
+      const data = await response.json();
+      console.log("My task count from finance dashboard", data);
+      if (Array.isArray(data) && data.length > 0) {
+        setEngagementScore(data);
+      }
+    } catch (error) {
+      console.error(`Failed to fetch Customer acquisition data`, error);
+    }
+  };
   useEffect(() => {
     fetchOutStanding();
     fetchBudgetPercentage("INCOME");
     fetchBudgetPercentage("EXPENSE");
     fetchChurnAnalysis();
     fetchCustomerAcquisition();
+    fetchMyTasks();
+    fetchEngagementScore();
   }, []);
 
+  // Inside your component
+  const totalNewClients = useMemo(() => {
+    if (!customerAcquisition || customerAcquisition.length === 0) return 0;
+
+    return customerAcquisition.reduce((sum, item) => {
+      // Check if the property exists (check spelling/case)
+      const val = item.NewClients ?? 0;
+      return sum + Number(val);
+    }, 0);
+  }, [customerAcquisition]);
+
+  console.log("Total New clients:", totalNewClients);
+  // Calculate Total Churned Customers for Churn Analysis
+  const totalChurned = churnAnalysisData?.reduce(
+    (acc, curr) => acc + (curr.ChurnedCustomers || 0),
+    0,
+  );
   const onMyTaks = () => {
     navigate("/jobs");
   };
@@ -172,13 +225,35 @@ const FinanceMainDashboard = () => {
             Finance Dashboard
           </h2>
           <div className="grid w-full   grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              onClick={onMyTaks}
+              className="cursor-pointer flex flex-col items-center justify-between rounded-3xl bg-white p-6 text-center shadow-lg sm:p-8 bg-red-500"
+            >
+              <div className="flex flex-col items-center justify-center ">
+                <h2 className="text-xl font-semibold   text-gray-700 lg:text-2xl">
+                  My Tasks
+                </h2>
+                <ListChecks className="w-4 h-4 text-red-600 mt-2" />
+              </div>
+
+              <div className="mt-6">
+                <p className="text-4xl font-light   text-black sm:text-5xl">
+                  {myTaskCount?.CNT}
+                  <span className="ml-2 text-xl font-medium text-gray-500">
+                    total
+                  </span>
+                </p>
+              </div>
+            </div>
             <div className="flex w-full items-center justify-between rounded-3xl bg-slate-800 p-8 text-white shadow-xl">
               {/* Left Section */}
               <div className="flex flex-col">
                 <h2 className="text-xl font-medium text-gray-400">
                   Total Outstanding
                 </h2>
-                <p className="mt-4 text-5xl font-bold">{formattedTotal}</p>
+                <p className="mt-4 text-4xl font-bold">
+                  {outStanding?.Total_Outstanding}
+                </p>
               </div>
 
               <div className="h-24 w-1/2">
@@ -197,7 +272,7 @@ const FinanceMainDashboard = () => {
                 <h2 className="text-xl font-medium text-gray-400">
                   Customer Acquisition
                 </h2>
-                <p className="mt-4 text-5xl font-bold"></p>
+                <p className="mt-4 text-5xl font-bold">{totalNewClients}</p>
               </div>
 
               <div className="h-24 w-1/2">
@@ -216,7 +291,7 @@ const FinanceMainDashboard = () => {
                 <h2 className="text-xl font-medium text-gray-400">
                   Churn Analysis
                 </h2>
-                <p className="mt-4 text-5xl font-bold"></p>
+                <p className="mt-4 text-5xl font-bold">{totalChurned}</p>
               </div>
 
               <div className="h-24 w-1/2">
@@ -226,19 +301,6 @@ const FinanceMainDashboard = () => {
                   width={150}
                   height={96}
                 />
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center justify-between rounded-3xl bg-white p-6 text-center shadow-lg sm:p-8">
-              <div className="flex flex-col items-center justify-center ">
-                <h2 className="text-xl font-semibold   text-gray-700 lg:text-2xl">
-                  Overdue 90+ days
-                </h2>
-                <p className="mt-1 text-sm text-gray-500 ">In Basic currency</p>
-
-                <p className="text-4xl font-light mt-6  text-black sm:text-5xl">
-                  146,388
-                </p>
               </div>
             </div>
           </div>
@@ -339,11 +401,11 @@ const FinanceMainDashboard = () => {
             </div>
             {/* Arc Design  */}
             <div className=" shadow-lg rounded-3xl bg-white p-4 w-full">
-              <h2 className="text-xl font-semibold   text-gray-700 ">
+              <h2 className="text-xl font-semibold text-gray-700 ">
                 % of Income Budget
               </h2>
               <ArcDesign
-                valueFromParent={budgetPercentageIncome?.Percentage_of_Budget}
+                valueFromParent={50}
                 colorFromParent={"#52b202"}
               />
             </div>

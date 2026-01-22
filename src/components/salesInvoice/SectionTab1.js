@@ -244,7 +244,7 @@ const SectionTab1 = ({
     setTimeout(() => {
       requestAnimationFrame(() => {
         const firstRowCodeInput = document.querySelector(
-          '[data-field="code"] input'
+          '[data-field="code"] input',
         );
         if (firstRowCodeInput) {
           firstRowCodeInput.focus();
@@ -296,7 +296,7 @@ const SectionTab1 = ({
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
     }
   };
@@ -385,12 +385,12 @@ const SectionTab1 = ({
                   {documentType === DOCUMENT_TYPES.SALES_INVOICE
                     ? "Inv no"
                     : documentType === DOCUMENT_TYPES.SALES_ORDER
-                    ? "SO no"
-                    : documentType === DOCUMENT_TYPES.QUOTATION
-                    ? "QUOT no"
-                    : documentType === DOCUMENT_TYPES.SALES_RETURN
-                    ? "SR no"
-                    : "Do no"}
+                      ? "SO no"
+                      : documentType === DOCUMENT_TYPES.QUOTATION
+                        ? "QUOT no"
+                        : documentType === DOCUMENT_TYPES.SALES_RETURN
+                          ? "SR no"
+                          : "Do no"}
                   :
                 </span>
                 <span className="text-red-500 font-bold truncate max-w-[120px] lg:max-w-[200px]">
@@ -597,7 +597,7 @@ const SectionTab1 = ({
                 {/* If current salesman code is not in the list, show it as disabled */}
                 {invoiceData.salesman &&
                   !salesmanList.some(
-                    (s) => s.EMP_ID === invoiceData.salesman
+                    (s) => s.EMP_ID === invoiceData.salesman,
                   ) && (
                     <MenuItem value={invoiceData.salesman} disabled>
                       {getSalesmanName(invoiceData.salesman)} (Unknown)
@@ -609,7 +609,11 @@ const SectionTab1 = ({
         </div>
         {/* {accountData && ( */}
         <div className="lg:col-span-4 col-span-1">
-          <CreditLimitCard totals={totals} accountData={accountData} />
+          <CreditLimitCard
+            totals={totals}
+            accountData={accountData}
+            documentData={invoiceData}
+          />
         </div>
         {/* )} */}
       </div>
@@ -622,21 +626,21 @@ const SectionTab1 = ({
           modalState.type === "add"
             ? "Add New Customer"
             : modalState.type === "edit"
-            ? "Edit Customer"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "Select Customer"
+              ? "Edit Customer"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "Select Customer"
         }
         size={
           modalState.type === "cr-list"
             ? "xxl"
             : modalState.type === "cash-list"
-            ? "xxl"
-            : modalState.type === "add"
-            ? "xxl"
-            : modalState.type === "job-list"
-            ? "xxl"
-            : "md"
+              ? "xxl"
+              : modalState.type === "add"
+                ? "xxl"
+                : modalState.type === "job-list"
+                  ? "xxl"
+                  : "md"
         }
         header={modalState.type === "add" ? false : true}
       >

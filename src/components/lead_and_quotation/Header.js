@@ -42,6 +42,8 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     error: errorgetAllMenuOfThisRole,
     get: getAllMenuOfThisRole,
   } = useApi();
+  console.log("group module sub module main from header",groupedModuleSubmoduleMain)
+  console.log("Menu list from Header component", datagetAllMenuOfThisRole);
   const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
     useState(null);
 
@@ -51,7 +53,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
           )
         ) {
           return module.MODULEID;
@@ -67,7 +69,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
           )
         ) {
           return module;
@@ -80,7 +82,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     for (const module of groupedModuleSubmoduleMain || []) {
       for (const sub of module.SUBMODULES || []) {
         const menu = sub.MENUS.find(
-          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
         );
         if (menu) {
           return menu.MENUNAME;
@@ -158,7 +160,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     console.log(
       "currentUser in Header currentDepartment",
       currentUser,
-      currentDepartment
+      currentDepartment,
     );
 
     if (currentUser) {
@@ -261,7 +263,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           grouped.push(module);
         }
         let submodule = module.SUBMODULES.find(
-          (sm) => sm.SUBMODULEID === item.SUBMODULEID
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID,
         );
         if (!submodule) {
           submodule = {
@@ -299,7 +301,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch((err) => {
         console.error(
-          `Error trying to enable full-screen mode: ${err.message} (${err.name})`
+          `Error trying to enable full-screen mode: ${err.message} (${err.name})`,
         );
       });
     } else {
@@ -413,7 +415,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                   </span>
                   <span
                     className={`text-xs text-white uppercase ${getModuleColor(
-                      getModuleId(menu.menu_id)
+                      getModuleId(menu.menu_id),
                     )} px-2 py-0.5 rounded-full font-semibold truncate`}
                   >
                     {getModuleId(menu.menu_id)}

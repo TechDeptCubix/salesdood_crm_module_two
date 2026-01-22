@@ -395,6 +395,16 @@ const menu_list = [
     url_path: "/customer_control/g_and_l_management",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Budget_Allocation",
+    url_path: "/budget_allocation",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Budget_Analysis",
+    url_path: "/budget_analysis",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

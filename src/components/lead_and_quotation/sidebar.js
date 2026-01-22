@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import ic_no_logo from "../../img/no_logo.svg";
 import { getAllModuleImages } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
-import CubixLogo from "../../img/cubixlogo.png";
+import CubixLogo from "../../img/cubix-logo_R.png";
 const Sidebar = (props) => {
   const navigate = useNavigate();
   const module_list = getAllModuleImages();
@@ -39,7 +39,7 @@ const Sidebar = (props) => {
               const isActive =
                 currentSelectedMouleObject?.MODULEID === item.MODULEID;
               const moduleIcon = module_list.find(
-                (m) => m.module_id === item.MODULEID
+                (m) => m.module_id === item.MODULEID,
               )?.image;
 
               return (

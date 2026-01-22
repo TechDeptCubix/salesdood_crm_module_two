@@ -11,6 +11,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Settings,
   Shield,
   Users,
   Zap,
@@ -32,7 +33,7 @@ const LoginPage = () => {
 
   const checkIfAlreadyLoggedIn = () => {
     const loginStatus = JSON.parse(
-      localStorage.getItem("currentUserLoginStatus")
+      localStorage.getItem("currentUserLoginStatus"),
     );
 
     if (loginStatus) {
@@ -48,7 +49,7 @@ const LoginPage = () => {
       // Use a default base URL for initial company fetch
       const defaultBaseUrl = "https://cubixweberp.com:213";
       const response = await axios.get(
-        `${defaultBaseUrl}/api/companylist/${MASTER_COMPANY_CODE}`
+        `${defaultBaseUrl}/api/companylist/${MASTER_COMPANY_CODE}`,
       );
       if (response.data && response.data.length > 0) {
         setCompanies(response.data);
@@ -74,7 +75,7 @@ const LoginPage = () => {
   const getApiPaths = async (companyCode) => {
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}:213/api/clientSingle/${companyCode}`
+        `${process.env.REACT_APP_BASE_URL}:213/api/clientSingle/${companyCode}`,
       );
 
       if (response.data?.length > 0) {
@@ -136,7 +137,7 @@ const LoginPage = () => {
           localStorage.setItem("currentUserEmployeeID", userEmployeeID?.trim());
           localStorage.setItem(
             "currentSelectedDepartment",
-            userFirstDeptNo?.trim()
+            userFirstDeptNo?.trim(),
           );
           localStorage.setItem("currentUserLoginStatus", JSON.stringify(true));
 
@@ -145,7 +146,7 @@ const LoginPage = () => {
           navigate("/home");
         } else {
           setErrorMessage(
-            "Department number is missing. Please contact admin."
+            "Department number is missing. Please contact admin.",
           );
         }
       } else {
@@ -185,17 +186,12 @@ const LoginPage = () => {
             <div className="mb-6">
               <h2 className="text-xl font-bold mb-3">Welcome Back,</h2>
               <p className="text-indigo-100 text-sm leading-relaxed mb-4">
-                Empower your sales team with our cutting-edge CRM platform.
-                Optimize workflows and close deals faster.
+                Power your business with a unified ERP solution. Optimize every
+                process and transform real-time data into a competitive
+                advantage.{" "}
               </p>
 
               <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <Users className="w-5 h-5 text-indigo-200" />
-                  <span className="text-sm text-indigo-100">
-                    15,000+ Active Users
-                  </span>
-                </div>
                 <div className="flex items-center space-x-3">
                   <Shield className="w-5 h-5 text-indigo-200" />
                   <span className="text-sm text-indigo-100">
@@ -206,6 +202,12 @@ const LoginPage = () => {
                   <Zap className="w-5 h-5 text-indigo-200" />
                   <span className="text-sm text-indigo-100">
                     Instant Insights
+                  </span>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <Settings className="w-5 h-5 text-indigo-200" />
+                  <span className="text-sm text-indigo-100">
+                    Customizable Workflows{" "}
                   </span>
                 </div>
               </div>
@@ -245,7 +247,7 @@ const LoginPage = () => {
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center space-x-3">
                     <Phone className="w-5 h-5 text-indigo-200" />
-                    <span className="text-indigo-100">+1 (555) 123-4567</span>
+                    <span className="text-indigo-100">+971 4 2677221</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <Mail className="w-5 h-5 text-indigo-200" />
@@ -295,7 +297,7 @@ const LoginPage = () => {
                     value={selectedCompany?.COMPID || ""}
                     onChange={(e) => {
                       const comp = companies.find(
-                        (c) => c.COMPID === e.target.value
+                        (c) => c.COMPID === e.target.value,
                       );
                       setSelectedCompany(comp);
                     }}
@@ -401,7 +403,7 @@ const LoginPage = () => {
                 </button>
               </p>
               <p className="text-xs text-gray-400 mt-2">
-                © 2025 Salesdood. All rights reserved.
+                @2021 Cubix IT Solutions LLC. All rights reserved.{" "}
               </p>
             </div>
           </div>

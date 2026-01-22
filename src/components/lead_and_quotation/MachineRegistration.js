@@ -9,6 +9,7 @@ import {
   Globe,
   Star,
   CheckCircle,
+  Database,
 } from "lucide-react";
 import Logo from "../../utils/salesDood2.png";
 import useApi from "../../hooks/useApi";
@@ -117,10 +118,10 @@ function MachineRegistration() {
     }
   };
   const stats = [
-    { icon: Users, label: "Active Users", value: "15K+" },
+    { icon: Database, label: "Data Accuracy", value: "100%" }, // Focus on "Single Source of Truth"
     { icon: TrendingUp, label: "Conversion Rate", value: "98%" },
-    { icon: Globe, label: "Countries", value: "50+" },
-    { icon: Star, label: "Customer Rating", value: "4.9" },
+    // { icon: Globe, label: "Countries", value: "50+" },
+    // { icon: Star, label: "Customer Rating", value: "4.9" },
   ];
 
   const features = [
@@ -144,7 +145,7 @@ function MachineRegistration() {
           }}
         ></div>
 
-        <div className="lg:max-w-6xl w-full lg:h-[96vh] bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden border border-gray-200 relative z-10 scrollbar-hide">
+        <div className="lg:max-w-6xl w-full  bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden border border-gray-200 relative z-10 scrollbar-hide">
           <div className="grid lg:grid-cols-5 h-full">
             <div className="lg:col-span-3 p-6 lg:p-8 text-white relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 flex flex-col">
               <div className="flex items-center mb-6">
@@ -212,7 +213,7 @@ function MachineRegistration() {
                 <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20 space-y-2">
                   <div className="flex items-center space-x-2 text-xs">
                     <Phone className="w-3 h-3 text-blue-200" />
-                    <span className="text-blue-100">+1 (555) 123-4567</span>
+                    <span className="text-blue-100">+971 4 2677221</span>
                   </div>
                   <div className="flex items-center space-x-2 text-xs">
                     <Mail className="w-3 h-3 text-blue-200" />
@@ -353,7 +354,7 @@ function MachineRegistration() {
                     </a>
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
-                    © 2025 Salesdood. All rights reserved.
+                    @2021 Cubix IT Solutions LLC. All rights reserved.{" "}
                   </p>
                 </div>
               </div>

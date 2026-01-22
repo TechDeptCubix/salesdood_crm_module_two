@@ -156,7 +156,7 @@ const Reciept = () => {
     console.log("editReceiptData:", editReceiptData);
     setIsEditMode(true);
     setInputCreditValue(
-      `${editReceiptData.ACCOUNT} | ${editReceiptData.CUSTOMER}`
+      `${editReceiptData.ACCOUNT} | ${editReceiptData.CUSTOMER}`,
     );
     setSelectedCreditAccount(editReceiptData);
     setInputCreditValueAccount(editReceiptData.ACCOUNT);
@@ -321,7 +321,7 @@ const Reciept = () => {
     : "-";
 
   let currentSelectedDepartment = localStorage.getItem(
-    "currentSelectedDepartment"
+    "currentSelectedDepartment",
   )
     ? localStorage.getItem("currentSelectedDepartment")
     : "-";
@@ -393,7 +393,7 @@ const Reciept = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -458,7 +458,7 @@ const Reciept = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -499,7 +499,7 @@ const Reciept = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -553,7 +553,7 @@ const Reciept = () => {
       console.log(`${paymentMethod} account selected:`, account.ACCOUNT);
     } else {
       console.log(
-        `${paymentMethod} account not found or no account number available`
+        `${paymentMethod} account not found or no account number available`,
       );
     }
   };
@@ -562,7 +562,7 @@ const Reciept = () => {
     setSelectedRows((prev) =>
       prev.includes(voucherNo)
         ? prev.filter((id) => id !== voucherNo)
-        : [...prev, voucherNo]
+        : [...prev, voucherNo],
     );
   };
 
@@ -628,7 +628,7 @@ const Reciept = () => {
       setInputDebitValue(
         `${selectedDebitAccount.ACCOUNT} | ${
           selectedDebitAccount.DESCRIPTION || ""
-        }`
+        }`,
       );
     } else {
       setInputDebitValue("");
@@ -771,7 +771,7 @@ const Reciept = () => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -789,7 +789,7 @@ const Reciept = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
@@ -954,7 +954,7 @@ const Reciept = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -993,8 +993,8 @@ const Reciept = () => {
             .toLowerCase()
             .includes(searchDebitAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchDebitAccountTerm.toLowerCase()
-          )
+            searchDebitAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -1005,8 +1005,8 @@ const Reciept = () => {
             .toLowerCase()
             .includes(searchCreditAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchCreditAccountTerm.toLowerCase()
-          )
+            searchCreditAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -1017,8 +1017,8 @@ const Reciept = () => {
             .toLowerCase()
             .includes(searchDifferenceAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchDifferenceAccountTerm.toLowerCase()
-          )
+            searchDifferenceAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -1066,11 +1066,11 @@ const Reciept = () => {
     // inputCreditValueAccount
     console.log(
       "🚀 ~ Reciept ~ inputCreditValueAccount:",
-      inputCreditValueAccount
+      inputCreditValueAccount,
     );
     console.log(
       "🚀 ~ Reciept ~ inputDebitValueAccount:",
-      inputDebitValueAccount
+      inputDebitValueAccount,
     );
   }, [inputCreditValueAccount, inputDebitValueAccount]);
 
@@ -1099,8 +1099,7 @@ const Reciept = () => {
     setDebitModalOpen(false);
   };
 
-  const isChequeRequired =
-    paymentMethod !== "cash" && paymentMethod !== "creditcard";
+  const isChequeRequired = paymentMethod === "cheque";
 
   const isChequeInvalid =
     isChequeRequired && (!chequeNO || !chequeDate || !chequeBank);
@@ -1252,7 +1251,7 @@ const Reciept = () => {
                 value={selectedSalesman?.EMP_ID || ""}
                 onChange={(e) => {
                   const selected = salesmanList.find(
-                    (s) => s.EMP_ID === e.target.value
+                    (s) => s.EMP_ID === e.target.value,
                   );
                   setSelectedSalesman(selected);
                 }}
@@ -1341,7 +1340,7 @@ const Reciept = () => {
                           setDebitDropdownOpen(false);
                           // setInputCreditValue(`${acc.ACCOUNT} - ${acc.DESCRIPTION}`);
                           setInputDebitValue(
-                            `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                            `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                           );
                           setInputDebitValueAccount(acc.ACCOUNT);
                           setInputDebitValueDescription(acc.DESCRIPTION);
@@ -1426,7 +1425,7 @@ const Reciept = () => {
                         onClick={() => {
                           setCreditDropdownOpen(false);
                           setInputCreditValue(
-                            `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                            `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                           );
                           setInputCreditValueAccount(acc.ACCOUNT);
                           setInputCreditValueDescription(acc.DESCRIPTION);
@@ -1582,7 +1581,7 @@ const Reciept = () => {
                   value={selectedCurrency?.curno || ""}
                   onChange={(e) => {
                     const selected = currencies.find(
-                      (c) => c.curno === e.target.value
+                      (c) => c.curno === e.target.value,
                     );
                     setSelectedCurrency(selected);
                     // setInvoiceData((prev) => ({
@@ -1762,7 +1761,7 @@ const Reciept = () => {
                         (amtRecieved - sumOfAmounts < 0
                           ? Math.abs(
                               Number(amtRecieved || 0) -
-                                Number(sumOfAmounts || 0)
+                                Number(sumOfAmounts || 0),
                             )
                           : -(
                               Number(amtRecieved || 0) -
@@ -1880,14 +1879,15 @@ const Reciept = () => {
                   className={`relative text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer  group
                   ${
                     (!isOnAc &&
-                    transferAccountBlock &&
-                    inputDifferenceValue?.length < 1)|| isChequeInvalid
+                      transferAccountBlock &&
+                      inputDifferenceValue?.length < 1) ||
+                    isChequeInvalid
                       ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                       : "bg-blue-500 text-white hover:bg-blue-600 "
                   } 
                   `}
                 >
-                 {isEditMode ? "Save Edit" : "Save"}
+                  {isEditMode ? "Save Edit" : "Save"}
                   <div
                     className={`absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)]  active:scale-95`}
                   >
@@ -1982,7 +1982,7 @@ const Reciept = () => {
                       onClick={() => {
                         setDifferenceDropdownOpen(false);
                         setinputDifferenceValue(
-                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                         );
                         setinputDifferenceValueAccount(acc.ACCOUNT);
                         setinputDifferenceValueDescription(acc.DESCRIPTION);
@@ -2014,7 +2014,7 @@ const Reciept = () => {
                   // value={differenceAmount}
                   value={(amtRecieved - sumOfAmounts < 0
                     ? Math.abs(
-                        Number(amtRecieved || 0) - Number(sumOfAmounts || 0)
+                        Number(amtRecieved || 0) - Number(sumOfAmounts || 0),
                       )
                     : -(Number(amtRecieved || 0) - Number(sumOfAmounts || 0))
                   ).toFixed(2)}
@@ -2115,7 +2115,7 @@ const Reciept = () => {
                             handleSelectToggle(
                               index,
                               e.target.checked,
-                              outRV?.BALAMT
+                              outRV?.BALAMT,
                             )
                           }
                         />
@@ -2213,191 +2213,6 @@ const Reciept = () => {
         </Modal>
       )}
 
-      {/* {creditModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
-              <h2 className="text-lg font-semibold">Select Credit Account</h2>
-
-              <button
-                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-                onClick={() => {
-                  setCreditModalOpen(false);
-                  setValueToCredit("CUSTOMERS");
-                  setSearchCreditAccountTerm("");
-                }}
-              >
-                <ClearIcon fontSize="small" />
-              </button>
-            </div>
-
-            <div className="flex justify-left gap-8 overflow-y-auto mt-4">
-              <div className=" sticky top-0 z-20">
-                <nav className="space-y-1 mt-2 mr-4">
-                  {types.map(({ name, icon: Icon, disable = false }) => {
-                    const isSelected = valueToCredit === name.toUpperCase();
-                    return (
-                      <button
-                        key={name}
-                        onClick={() => {
-                          if (!disable) {
-                            console.log(
-                              "set the value in credit,",
-                              name.toUpperCase()
-                            );
-                            // setValue(name.toUpperCase());
-                            setValueToCredit(name.toUpperCase());
-                            // handleChange()
-                            // setSearchTerm("");
-                            // if (window.innerWidth < 768) {
-                            //   setSidebarVisible(false);
-                            // }
-                          }
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
-                      ${disable ? "opacity-60 cursor-not-allowed" : ""}
-                      ${
-                        isSelected
-                          ? "bg-blue-100 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                        disabled={disable}
-                      >
-                        <div className="flex items-center">
-                          <Icon className="w-4 h-4 mr-3" />
-                          {name}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
-
-              <div className="mt-2">
-                <div className="relative flex-1 mr-2 mb-4">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <input
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
-                    // className="w-[50%] pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm"
-                    type="text"
-                    ref={creditSearchInputRef}
-                    placeholder="Search Account"
-                    value={searchCreditAccountTerm}
-                    onChange={(e) => setSearchCreditAccountTerm(e.target.value)}
-                  />
-                  {searchCreditAccountTerm && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchCreditAccountTerm("")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
-                </div>
-                {loading ? (
-                  <p className="text-sm text-gray-600">Loading...</p>
-                ) : (
-                  <p className="text-sm text-gray-600">
-                    Showing{" "}
-                    {(filteredSearchedAccounts || filteredAccounts).length}{" "}
-                    accounts {value !== "All" && `in ${valueToCredit}`}
-                  </p>
-                  // <p className="text-sm text-gray-600">
-                  //   Showing{" "}
-                  //   {(filteredSearchedAccounts || filteredAccounts).length}{" "}
-                  //   accounts {value !== "All" && `in ${paymentMethod}`}
-                  // </p>
-                )}
-                <div className="bg-white  mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[78%] pb-2 overflow-y-auto ">
-                  <div className="overflow-x-auto">
-                    <table className="w-full ">
-                      <thead className="border-b border-gray-200 sticky top-0 z-10">
-                        <tr>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Account
-                          </th>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Description
-                          </th>{" "}
-                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                            Balance
-                          </th>
-                        </tr>
-                      </thead>
-                    </table>
-                  </div>
-
-                  <div className="  overflow-y-auto  ">
-                    <table className="w-full">
-                      <tbody className="divide-y divide-gray-200">
-                        {loading ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <div className="flex flex-col items-center justify-center">
-                              </div>
-                            </td>
-                          </tr>
-                        ) : filteredSearchedAccounts.length === 0 ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-                              <p className="text-lg font-medium text-gray-900 mb-1">
-                                No accounts found
-                              </p>
-                              <p className="text-sm text-gray-500">
-                                Try a different filter or search
-                              </p>
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredSearchedAccounts.map((acc, i) => (
-                            <tr
-                              key={i}
-                              onClick={() => {
-                                setInputCreditValue(
-                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
-                                );
-                                setSelectedCreditAccount(acc);
-                                setInputCreditValueAccount(acc.ACCOUNT);
-                                setInputCreditValueDescription(acc.DESCRIPTION);
-                                setSearchCreditAccountTerm("");
-                                setCreditModalOpen(false);
-                                setDebitDropdownOpen(false);
-                              }}
-                              className="hover:bg-gray-50 cursor-pointer"
-                            >
-                              <td className="px-5 py-3 text-sm font-medium text-gray-900">
-                                {acc.ACCOUNT}
-                              </td>
-                              <td className="px-5 py-3 text-sm text-gray-700">
-                                {acc.DESCRIPTION}
-                              </td>
-                              <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${
-                                  acc.BALANCE > 0
-                                    ? "text-green-600"
-                                    : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
-                                }`}
-                              >
-                                {formatBalance(acc.BALANCE)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )} */}
-
       {debitModalOpen && (
         <Modal
           isOpen={debitModalOpen}
@@ -2412,212 +2227,6 @@ const Reciept = () => {
           />
         </Modal>
       )}
-      {/* {debitModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
-              <h2 className="text-lg font-semibold">Select Debit Account</h2>
-
-              <button
-                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-                onClick={() => {
-                  setDebitModalOpen(false);
-                  setSearchDebitAccountTerm("");
-                }}
-              >
-                <ClearIcon fontSize="small" />
-              </button>
-            </div>
-
-            <div className="flex justify-left gap-8 overflow-y-auto mt-4">
-              <div className=" sticky top-0 z-20">
-                <nav className="space-y-1 mt-2 mr-4">
-                  {types.map(({ name, icon: Icon }) => {
-                    const isSelected = value === name.toUpperCase();
-                    const allowedType =
-                      typeMapping[paymentMethod?.toLowerCase()] || null;
-                    const disable = allowedType ? name !== allowedType : true;
-                    return (
-                      <button
-                        key={name}
-                        onClick={() => {
-                          if (!disable) {
-                            // setValue(name);
-                            console.log("set the value,", name.toUpperCase());
-                            setValue(name.toUpperCase());
-                            // fetchAccountList(name.toUpperCase())
-
-                            // setSearchTerm("");
-                            // if (window.innerWidth < 768) {
-                            //   setSidebarVisible(false);
-                            // }
-                          }
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
-                      ${disable ? "opacity-60 cursor-not-allowed" : ""}
-                      ${
-                        isSelected
-                          ? "bg-blue-100 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                        disabled={disable}
-                      >
-                        <div className="flex items-center">
-                          <Icon className="w-4 h-4 mr-3" />
-                          {name}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
-
-              <div className="mt-2">
-                <div className="relative flex-1 mr-2 mb-4">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <input
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
-                    // className="w-[50%] pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm"
-                    type="text"
-                    ref={searchInputRef}
-                    placeholder="Search Account"
-                    value={searchDebitAccountTerm}
-                    onChange={(e) => setSearchDebitAccountTerm(e.target.value)}
-                  />
-                  {searchDebitAccountTerm && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchDebitAccountTerm("")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
-                </div>
-                {loading ? (
-                  <p className="text-sm text-gray-600">Loading...</p>
-                ) : (
-                  <p className="text-sm text-gray-600">
-                    Showing{" "}
-                    {(filteredSearchedAccounts || filteredAccounts).length}{" "}
-                    accounts {value !== "All" && `in ${value}`}
-                  </p>
-                )}
-                <div className="bg-white mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
-                  <div className="overflow-x-auto">
-                    <table className="w-full ">
-                      <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
-                        <tr>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Account
-                          </th>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Description
-                          </th>{" "}
-                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                            Balance
-                          </th>
-                        </tr>
-                      </thead>
-                    </table>
-                  </div>
-
-                  <div className="  overflow-y-auto  ">
-                    <table className="w-full">
-                      <tbody className="divide-y divide-gray-200">
-                        {loading ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <div className="flex flex-col items-center justify-center">
-                                <svg
-                                  className="animate-spin h-8 w-8 text-blue-500 mb-3"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <circle
-                                    className="opacity-25"
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                  ></circle>
-                                  <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8v8z"
-                                  ></path>
-                                </svg>
-                                <p className="text-sm text-gray-500">
-                                  Loading accounts...
-                                </p>
-                              </div>
-                            </td>
-                          </tr>
-                        ) : (filteredSearchedDebitAccounts || filteredAccounts)
-                            ?.length === 0 ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-                              <p className="text-lg font-medium text-gray-900 mb-1">
-                                No accounts found
-                              </p>
-                              <p className="text-sm text-gray-500">
-                                Try a different filter or search
-                              </p>
-                            </td>
-                          </tr>
-                        ) : (
-                          (
-                            filteredSearchedDebitAccounts || filteredAccounts
-                          )?.map((acc, i) => (
-                            <tr
-                              key={i}
-                              onClick={() => {
-                                setSelectedDr("");
-                                setSelectedDrDesc("");
-                                setInputDebitValue(
-                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
-                                );
-                                setInputDebitValueAccount(acc.ACCOUNT);
-                                setInputDebitValueDescription(acc.DESCRIPTION);
-                                setSelectedDebitAccount(acc);
-                                setSearchDebitAccountTerm("");
-                                setDebitModalOpen(false);
-                              }}
-                              className="hover:bg-gray-50 cursor-pointer"
-                            >
-                              <td className="px-5 py-3 text-sm font-medium text-gray-900">
-                                {acc.ACCOUNT}
-                              </td>
-                              <td className="px-5 py-3 text-sm text-gray-700">
-                                {acc.DESCRIPTION}
-                              </td>
-                              <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${
-                                  acc.BALANCE > 0
-                                    ? "text-green-600"
-                                    : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
-                                }`}
-                              >
-                                {formatBalance(acc.BALANCE)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )} */}
 
       {transferAccountPopup && !isOnAc && (
         <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
@@ -2689,7 +2298,7 @@ const Reciept = () => {
                           // setValue(name);
                           console.log(
                             "set the difference value,",
-                            name.toUpperCase()
+                            name.toUpperCase(),
                           );
                           setValueToDifference(name.toUpperCase());
                           // fetchAccountList(name.toUpperCase())
@@ -2824,11 +2433,11 @@ const Reciept = () => {
                                 // setSelectedDr("");
                                 // setSelectedDrDesc("");
                                 setinputDifferenceValue(
-                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
+                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`,
                                 );
                                 setinputDifferenceValueAccount(acc.ACCOUNT);
                                 setinputDifferenceValueDescription(
-                                  acc.DESCRIPTION
+                                  acc.DESCRIPTION,
                                 );
                                 setSearchDifferenceAccountTerm("");
                                 setDifferenceModalOpen(false);
@@ -2846,8 +2455,8 @@ const Reciept = () => {
                                   acc.BALANCE > 0
                                     ? "text-green-600"
                                     : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
+                                      ? "text-red-600"
+                                      : "text-gray-700"
                                 }`}
                               >
                                 {formatBalance(acc.BALANCE)}
@@ -2870,15 +2479,15 @@ const Reciept = () => {
             {/* Header */}
             <div className="px-4 py-3 bg-green-200 border-b border-green-200">
               <h2 className="text-green-700 font-semibold text-base flex items-center gap-2">
-               
-                 {isEditMode ? "Edit Receipt" : " Save Receipt"}
+                {isEditMode ? "Edit Receipt" : " Save Receipt"}
               </h2>
             </div>
 
             {/* Body */}
             <div className="px-5 py-4">
               <p className="text-gray-700 text-sm leading-relaxed">
-                Receipt Voucher #{vNO} {isEditMode ? "Editted" : "Saved"}{" "} Succesfully!
+                Receipt Voucher #{vNO} {isEditMode ? "Editted" : "Saved"}{" "}
+                Succesfully!
               </p>
             </div>
 
