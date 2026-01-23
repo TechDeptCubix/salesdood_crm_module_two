@@ -54,7 +54,7 @@ const PaymentView = () => {
     const filtered = payments?.filter(
       (payment) =>
         payment.SUPPLIER?.toLowerCase().includes(term) ||
-        payment.REMARKS?.toLowerCase().includes(term)
+        payment.REMARKS?.toLowerCase().includes(term),
     );
     setFilteredPayments(filtered);
   };
@@ -63,7 +63,7 @@ const PaymentView = () => {
   const indexOfFirstPayment = indexOfLastPayment - paymentsPerPage;
   const currentPayments = filteredPayments.slice(
     indexOfFirstPayment,
-    indexOfLastPayment
+    indexOfLastPayment,
   );
   const totalPages = Math.ceil(filteredPayments.length / paymentsPerPage);
 
@@ -174,7 +174,7 @@ const PaymentView = () => {
                         {dayjs(payment["PV DATE"]).format("DD/MM/YYYY")}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {payment.SUPPLIER}
+                        {payment.SUPPLIER || payment.CUSTOMER}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.REMARKS}

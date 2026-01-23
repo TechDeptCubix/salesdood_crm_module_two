@@ -126,19 +126,61 @@ const Payment = () => {
   const [isEditMode, setIsEditMode] = useState(false);
 
   const location = useLocation();
+  const mapPVType = (value) => {
+    switch (value) {
+      case "bank":
+      case "creditcard":
+      case "PV-B":
+        return "PV-B";
 
-  useEffect(() => {
-    const editPaymentData = location?.state?.pvEditData;
-    if (!editPaymentData) return;
-    console.log("editPaymentData:", editPaymentData);
-    setIsEditMode(true);
-    setinputDebitValue(
-      `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`
-    );
-    setselectedDebitAccount(editPaymentData);
-    setinputDebitValueAccount(editPaymentData.ACCOUNT);
-    setinputDebitValueDescription(editPaymentData.CUSTOMER);
-  }, [location?.state?.pvEditData]);
+      case "cheque":
+      case "PV-Q":
+        return "PV-Q";
+
+      case "cash":
+      case "PV-C":
+        return "PV-C";
+
+      default:
+        return "";
+    }
+  };
+  const mapJVTypeToPayment = (jvType) => {
+  switch (jvType) {
+    case "PV-C":
+      return "cash";
+    case "PV-B":
+      return "bank"; // OR creditcard (see note below)
+    case "PV-Q":
+      return "cheque";
+    default:
+      return "cash";
+  }
+};
+
+
+useEffect(() => {
+  const editPaymentData = location?.state?.pvEditData;
+  if (!editPaymentData) return;
+
+  console.log("editPaymentData:", editPaymentData);
+
+  setIsEditMode(true);
+  setinputDebitValue(
+    `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`
+  );
+  setselectedDebitAccount(editPaymentData);
+  setinputDebitValueAccount(editPaymentData.ACCOUNT);
+  setinputDebitValueDescription(editPaymentData.CUSTOMER);
+
+  // ✅ Set PV Type (existing flow)
+  setPvType(editPaymentData.JVTYPE);
+
+  // ✅ Set selected radio
+  const paymentMode = mapJVTypeToPayment(editPaymentData.JVTYPE);
+  setSelected(paymentMode);
+
+}, [location?.state?.pvEditData]);
 
   // Reset form function
   const resetForm = () => {
@@ -458,7 +500,7 @@ const Payment = () => {
     setSelectedRows((prev) =>
       prev.includes(voucherNo)
         ? prev.filter((id) => id !== voucherNo)
-        : [...prev, voucherNo]
+        : [...prev, voucherNo],
     );
   };
 
@@ -487,18 +529,11 @@ const Payment = () => {
     setinputCreditValueDescription("");
   };
 
-  const handleChangePVType = (e) => {
-    const newValue = e.target.value;
-    if (newValue === "bank") {
-      setPvType("PV-B");
-    } else if (newValue === "creditcard") {
-      setPvType("PV-B");
-    } else if (newValue === "cheque") {
-      setPvType("PV-Q");
-    } else if (newValue === "cash") {
-      setPvType("PV-C");
-    }
-  };
+const handleChangePVType = (e) => {
+  const newValue = e.target.value;
+  setPvType(mapPVType(newValue));
+};
+
 
   const formatBalance = (balance) =>
     new Intl.NumberFormat("en-US", {
@@ -513,7 +548,7 @@ const Payment = () => {
       setinputCreditValue(
         `${selectedCreditAccount.ACCOUNT} | ${
           selectedCreditAccount.DESCRIPTION || ""
-        }`
+        }`,
       );
     } else {
       setinputCreditValue("-");
@@ -614,6 +649,7 @@ const Payment = () => {
       paymentSaveAPI();
     } else {
       setTransferAccountPopup(true);
+      navigate("/paymentView");
     }
   };
 
@@ -709,7 +745,7 @@ const Payment = () => {
             ...commonFields,
             ACCDESC: outPV?.DESCR || "",
             AMOUNT: Number(amount).toFixed(3),
-            pdc_acc: selectedCr ||  inputCreditValueAccount || "",
+            pdc_acc: selectedCr || inputCreditValueAccount || "",
             account: inputDebitValueAccount || "",
             ref: outPV?.INV + "" || "",
             type: "D",
@@ -796,8 +832,8 @@ const Payment = () => {
             .toLowerCase()
             .includes(searchCreditAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchCreditAccountTerm.toLowerCase()
-          )
+            searchCreditAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -808,8 +844,8 @@ const Payment = () => {
             .toLowerCase()
             .includes(searchDebitAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchDebitAccountTerm.toLowerCase()
-          )
+            searchDebitAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -820,8 +856,8 @@ const Payment = () => {
             .toLowerCase()
             .includes(searchDifferenceAccountTerm.toLowerCase()) ||
           acc.DESCRIPTION.toLowerCase().includes(
-            searchDifferenceAccountTerm.toLowerCase()
-          )
+            searchDifferenceAccountTerm.toLowerCase(),
+          ),
       )
     : filteredAccounts;
 
@@ -863,8 +899,7 @@ const Payment = () => {
     setCreditModalOpen(false);
   };
 
-  const isChequeRequired =
- paymentMethod === "cheque";
+  const isChequeRequired = paymentMethod === "cheque";
 
   const isChequeInvalid =
     isChequeRequired && (!chequeNO || !chequeDate || !chequeBank);
@@ -875,7 +910,6 @@ const Payment = () => {
       <h2 className="text-xl text-gray-800">
         {isEditMode ? "Payment Edit" : "Payment"}
       </h2>
-
 
       <div className="flex flex-col max-w-7xl mx-auto items-start justify-left gap-6">
         <div className="flex justify-between items-end w-full">
@@ -1045,7 +1079,7 @@ const Payment = () => {
                         setselectedCrDesc("");
                         setCreditDropdownOpen(false);
                         setinputCreditValue(
-                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                         );
                         setinputCreditValueAccount(acc.ACCOUNT);
                         setinputCreditValueDescription(acc.DESCRIPTION);
@@ -1086,7 +1120,7 @@ const Payment = () => {
                 onKeyDown={(e) => {
                   if (e.key === "F2") {
                     e.preventDefault();
-                    setinputDebitValue("")
+                    setinputDebitValue("");
 
                     setDebitModalOpen(true);
                     setDebitDropdownOpen(false);
@@ -1118,7 +1152,7 @@ const Payment = () => {
                       onClick={() => {
                         setDebitDropdownOpen(false);
                         setinputDebitValue(
-                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                          `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                         );
                         setinputDebitValueAccount(acc.ACCOUNT);
                         setinputDebitValueDescription(acc.DESCRIPTION);
@@ -1152,7 +1186,7 @@ const Payment = () => {
               value={selectedSalesman?.EMP_ID || ""}
               onChange={(e) => {
                 const selected = salesmanList.find(
-                  (s) => s.EMP_ID === e.target.value
+                  (s) => s.EMP_ID === e.target.value,
                 );
                 setSelectedSalesman(selected);
               }}
@@ -1257,7 +1291,7 @@ const Payment = () => {
                 value={selectedCurrency?.curno || ""}
                 onChange={(e) => {
                   const selected = currencies.find(
-                    (c) => c.curno === e.target.value
+                    (c) => c.curno === e.target.value,
                   );
                   setSelectedCurrency(selected);
                 }}
@@ -1344,7 +1378,9 @@ const Payment = () => {
                     readOnly
                     value={
                       transferAccountBlock
-                        ? (sumOfAmounts + Number(differenceAmount || 0))?.toFixed(2)
+                        ? (
+                            sumOfAmounts + Number(differenceAmount || 0)
+                          )?.toFixed(2)
                         : sumOfAmounts?.toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
@@ -1382,7 +1418,8 @@ const Payment = () => {
                           ).toFixed(2)
                         : (amtPaid - sumOfAmounts < 0
                             ? Math.abs(
-                                Number(amtPaid || 0) - Number(sumOfAmounts || 0)
+                                Number(amtPaid || 0) -
+                                  Number(sumOfAmounts || 0),
                               )
                             : -(
                                 Number(amtPaid || 0) - Number(sumOfAmounts || 0)
@@ -1460,7 +1497,7 @@ const Payment = () => {
                           onClick={() => {
                             setDifferenceDropdownOpen(false);
                             setinputDifferenceValue(
-                              `${acc.ACCOUNT} | ${acc.DESCRIPTION}`
+                              `${acc.ACCOUNT} | ${acc.DESCRIPTION}`,
                             );
                             setinputDifferenceValueAccount(acc.ACCOUNT);
                             setinputDifferenceValueDescription(acc.DESCRIPTION);
@@ -1694,7 +1731,7 @@ const Payment = () => {
                             handleSelectToggle(
                               index,
                               e.target.checked,
-                              outPV?.BalAmt
+                              outPV?.BalAmt,
                             )
                           }
                         />
@@ -2251,7 +2288,7 @@ const Payment = () => {
                           // setValue(name);
                           console.log(
                             "set the difference value,",
-                            name.toUpperCase()
+                            name.toUpperCase(),
                           );
                           setValueToDifference(name.toUpperCase());
                           // fetchAccountList(name.toUpperCase())
@@ -2386,11 +2423,11 @@ const Payment = () => {
                                 // setSelectedDr("");
                                 // setSelectedDrDesc("");
                                 setinputDifferenceValue(
-                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`
+                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`,
                                 );
                                 setinputDifferenceValueAccount(acc.ACCOUNT);
                                 setinputDifferenceValueDescription(
-                                  acc.DESCRIPTION
+                                  acc.DESCRIPTION,
                                 );
                                 setSearchDifferenceAccountTerm("");
                                 setDifferenceModalOpen(false);
@@ -2408,8 +2445,8 @@ const Payment = () => {
                                   acc.BALANCE > 0
                                     ? "text-green-600"
                                     : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
+                                      ? "text-red-600"
+                                      : "text-gray-700"
                                 }`}
                               >
                                 {formatBalance(acc.BALANCE)}

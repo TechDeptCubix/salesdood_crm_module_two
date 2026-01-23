@@ -34,7 +34,7 @@ const ItemListDrawerDeliveryOrder = ({
     setLoadingItems(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/SORDPEND/${soNo}/${DEPARTMENT}`
+        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/SORDPEND/${soNo}/${DEPARTMENT}`,
       );
       if (!response.ok) throw new Error("Failed to fetch SO details");
 
@@ -50,7 +50,7 @@ const ItemListDrawerDeliveryOrder = ({
       itemsData.forEach((item, index) => {
         const itemKey = `so_${index}`;
         initialQuantities[itemKey] = Number(
-          item.Ord_Pend_Qty || item.so_qty || 0
+          item.Ord_Pend_Qty || item.so_qty || 0,
         );
         initialChecked[itemKey] = false;
       });
@@ -67,7 +67,7 @@ const ItemListDrawerDeliveryOrder = ({
   const handleQuantityChange = (itemKey, newQty) => {
     const itemIndex = parseInt(itemKey.split("_")[1]);
     const pendingQty = Number(
-      soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0
+      soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0,
     );
 
     // Only allow values > 0 and ≤ pendingQty
@@ -88,9 +88,13 @@ const ItemListDrawerDeliveryOrder = ({
 
   const handleSelectAll = (selectAll) => {
     const newCheckedItems = {};
-    soItems.forEach((_, index) => {
-      newCheckedItems[`so_${index}`] = selectAll;
+
+    soItems.forEach((item, index) => {
+      const hasStock = Number(item.Current_Stk || 0) > 0;
+
+      newCheckedItems[`so_${index}`] = hasStock ? selectAll : false;
     });
+
     setCheckedItems(newCheckedItems);
   };
 
@@ -131,9 +135,18 @@ const ItemListDrawerDeliveryOrder = ({
 
   const hasAnyChecked = Object.values(checkedItems).some((val) => val);
   const checkedCount = Object.values(checkedItems).filter((val) => val).length;
-  const isAllSelected = () => Object.values(checkedItems).every((val) => val);
+  const selectableKeys = soItems
+    .map((item, index) =>
+      Number(item.Current_Stk || 0) > 0 ? `so_${index}` : null,
+    )
+    .filter(Boolean);
+
+  const isAllSelected = () =>
+    selectableKeys.length > 0 &&
+    selectableKeys.every((key) => checkedItems[key]);
+
   const isSomeSelected = () =>
-    Object.values(checkedItems).some((val) => val) && !isAllSelected();
+    selectableKeys.some((key) => checkedItems[key]) && !isAllSelected();
 
   return (
     <Drawer
@@ -350,8 +363,8 @@ const ItemListDrawerDeliveryOrder = ({
                             currentStock === 0
                               ? "text-red-600"
                               : currentStock < pendingQty
-                              ? "text-amber-600"
-                              : "text-green-600"
+                                ? "text-amber-600"
+                                : "text-green-600"
                           }`}
                         >
                           {currentStock.toFixed(2)}

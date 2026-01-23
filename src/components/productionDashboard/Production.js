@@ -183,7 +183,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -321,34 +321,34 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
     // Filter out inactive items BEFORE processing
     const activeItems = items.filter(
-      (item) => String(item.isActive || "").toLowerCase() !== "no"
+      (item) => String(item.isActive || "").toLowerCase() !== "no",
     );
 
     const processedItems = activeItems.map((item) =>
       calculateRowValues(item, documentData, {
         items: activeItems, // Use filtered items
         otherCosts,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
 
     // Sum of other-cost rows (they have .total)
     const otherCostTotal = round(
-      (otherCosts || []).reduce((sum, c) => sum + (Number(c.total) || 0), 0)
+      (otherCosts || []).reduce((sum, c) => sum + (Number(c.total) || 0), 0),
     );
 
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -413,7 +413,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   useEffect(() => {
     const otherTotal = (otherCosts || []).reduce(
       (s, c) => s + (Number(c.total) || 0),
-      0
+      0,
     );
     setDocumentData((prev) => ({
       ...prev,
@@ -421,6 +421,28 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     }));
   }, [otherCosts]);
 
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department,
+    fieldMap,
+  ) => {
+    const response = await fetch(
+      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap.refreshType}/${documentNumber}/${department}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Stock refresh failed");
+    }
+
+    return response.json();
+  };
   const handleSave = async () => {
     const productCode = documentData.productCode?.toString()?.trim();
     const productDesc = documentData.productDescription?.toString()?.trim();
@@ -446,7 +468,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
     try {
       const calculatedItems = items.map((item) =>
-        calculateRowValues(item, documentData, { items, otherCosts })
+        calculateRowValues(item, documentData, { items, otherCosts }),
       );
 
       const headerProductCode = productCode;
@@ -552,7 +574,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
       if (response?.status === 200) {
         const invoiceNumber = result?.invoiceNo;
-
+        await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
         // Store the saved invoice number
         setSavedInvoiceNumber(invoiceNumber);
 
@@ -567,7 +589,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         // Production.js (inside if response?.status === 200)
         if (otherCosts && otherCosts.length > 0) {
           const hasValidOtherCosts = otherCosts.some(
-            (cost) => cost.empCode && cost.empCode.trim() !== ""
+            (cost) => cost.empCode && cost.empCode.trim() !== "",
           );
 
           if (hasValidOtherCosts) {

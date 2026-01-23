@@ -1059,6 +1059,29 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     runChecks();
   }, [totals?.totalAmount, accountData, documentData?.paymentType]);
 
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department,
+    fieldMap,
+  ) => {
+    const response = await fetch(
+      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap.refreshType}/${documentNumber}/${department}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Stock refresh failed");
+    }
+
+    return response.json();
+  };
+
   // Save handler
   const handleSave = async () => {
     if (!accountData || !accountNumber) {
@@ -1384,6 +1407,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         alert(
           `${config.title} no: ${result?.[docNoField]} saved successfully.`,
         );
+        if (
+          fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_INVOICE ||
+          fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_RETURN
+        ) {
+          await refreshStockDocument(
+            COMPANY_CODE,
+            result?.[docNoField],
+            DEPARTMENT,
+            fieldMap,
+          );
+        }
 
         const listRoute =
           documentType === DOCUMENT_TYPES.SALES_INVOICE

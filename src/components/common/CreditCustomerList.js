@@ -46,7 +46,7 @@ const VirtualList = ({
 
   const totalWidth = Object.values(columnWidths).reduce(
     (sum, width) => sum + width,
-    0
+    0,
   );
 
   // Calculate visible range
@@ -167,8 +167,8 @@ const VirtualList = ({
                       item.BALANCE > 0
                         ? "text-green-600"
                         : item.BALANCE < 0
-                        ? "text-red-600"
-                        : "text-gray-700"
+                          ? "text-red-600"
+                          : "text-gray-700"
                     }`}
                     style={{
                       width: columnWidths.balance,
@@ -222,7 +222,7 @@ const CreditCustomerList = ({
 
   const totalWidth = Object.values(columnWidths).reduce(
     (sum, width) => sum + width,
-    0
+    0,
   );
 
   const types = [
@@ -243,7 +243,7 @@ const CreditCustomerList = ({
   const fetchCustomerList = async (
     type = "All",
     salesperson = "-",
-    freetext = "-"
+    freetext = "-",
   ) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -407,17 +407,26 @@ const CreditCustomerList = ({
       setSelectedIndex(index);
       handleCustomerSelect?.(item);
     },
-    [setSelectedIndex, handleCustomerSelect]
+    [setSelectedIndex, handleCustomerSelect],
   );
 
   const handleTypeChange = useCallback((newType) => {
     setSelectedType(newType);
     setSearchTerm("");
   }, []);
-  const refreshCustomers = useCallback(() => {
-    const freetext = searchTerm.trim() === "" ? "-" : searchTerm.trim();
-    fetchCustomerList(selectedType, "-", freetext);
-  }, [selectedType, searchTerm, COMPANY_CODE, DEPARTMENT_NO]);
+  const refreshCustomers = useCallback(async () => {
+    try {
+      await fetch(`${BASE_URL}/api/CRMAccRefresh/${COMPANY_CODE}`, {
+        method: "GET",
+      });
+
+      // After refresh, reload the list
+      const freetext = searchTerm.trim() === "" ? "-" : searchTerm.trim();
+      fetchCustomerList(selectedType, "-", freetext);
+    } catch (error) {
+      console.error("Customer refresh failed", error);
+    }
+  }, [COMPANY_CODE, selectedType, searchTerm]);
 
   return (
     <div className="bg-gray-50 h-screen flex flex-col">

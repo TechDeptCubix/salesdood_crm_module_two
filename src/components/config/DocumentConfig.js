@@ -59,6 +59,7 @@ export const documentConfigs = {
       documentInvno: "do_no",
       documentNextAction: "head1",
       documentJvNo: "jv_num",
+      refreshType: "SINV",
     },
     defaultValues: {
       documentNo: "",
@@ -242,6 +243,7 @@ export const documentConfigs = {
       documentDelivSite: "Primary_error",
       documentNextAction: "NextAction",
       documentJvNo: "sr_inv_no",
+      refreshType: "SRET",
     },
     defaultValues: {
       documentNo: "",
@@ -293,6 +295,7 @@ export const documentConfigs = {
       documentDelivSite: "Primary_error",
       documentNextAction: "NextAction",
       documentJvNo: "sr_inv_no",
+      refreshType: "PINV",
     },
     defaultValues: {
       documentNo: "",
@@ -395,6 +398,7 @@ export const documentConfigs = {
       documentDelivSite: "Primary_error",
       documentNextAction: "NextAction",
       documentJvNo: "sr_inv_no",
+      refreshType: "PRET",
     },
     defaultValues: {
       documentNo: "",
@@ -548,6 +552,7 @@ export const documentConfigs = {
       documentDelivSite: "Primary_error",
       documentNextAction: "NextAction",
       documentJvNo: "sr_inv_no",
+      refreshType: "LT",
     },
     defaultValues: {
       documentNo: "",
@@ -843,11 +848,11 @@ export const fetchDocumentNumber = async (
   customerType = "cash",
   BASE_URL,
   COMPANY_CODE,
-  DEPARTMENT
+  DEPARTMENT,
 ) => {
   try {
     const countRes = await fetch(
-      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`
+      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`,
     );
     const countData = await countRes.json();
 
@@ -932,7 +937,7 @@ export const fetchDocumentNumber = async (
     console.log("Final voucherType:", voucherType);
 
     const voucherRes = await fetch(
-      `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${voucherType}/-`
+      `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${voucherType}/-`,
     );
 
     const voucherData = await voucherRes.json();
@@ -973,7 +978,7 @@ export const tooltipContent = (
 export const fetchUnitOptionsForItems = async (
   items,
   BASE_URL,
-  COMPANY_CODE
+  COMPANY_CODE,
 ) => {
   const unitOptionsMap = {};
   for (const item of items) {

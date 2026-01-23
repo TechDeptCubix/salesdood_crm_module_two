@@ -53,7 +53,7 @@ const LocationTransfer = ({
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
   const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
+    new Date().toLocaleTimeString(),
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
@@ -114,21 +114,21 @@ const LocationTransfer = ({
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -250,6 +250,28 @@ const LocationTransfer = ({
   //     setDrAccount(documentData.salespersonAcc);
   //   }
   // }, [documentData.salespersonAcc]);
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department,
+    fieldMap,
+  ) => {
+    const response = await fetch(
+      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/LT/${documentNumber}/${department}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Stock refresh failed");
+    }
+
+    return response.json();
+  };
 
   const handleSave = async () => {
     try {
@@ -263,7 +285,7 @@ const LocationTransfer = ({
 
       // Validate items
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -358,21 +380,24 @@ const LocationTransfer = ({
       });
 
       console.log("API Response:", response);
+      // 1️⃣ Refresh stock document
+      await refreshStockDocument(
+        COMPANY_CODE,
+        response.invoiceNo, // use property directly
+        DEPARTMENT,
+      );
 
-      // Handle success response
-      if (response && response.result === "Saved") {
-        // const issueNumber = response.invoiceNo;
-        // alert(`Location Issue #${issueNumber} saved successfully!`);
+      // 2️⃣ Handle success
+      if (response.result === "Saved") {
         alert(`Location Transfer Success`);
+        console.log("Invoice number:", response.invoiceNo);
         navigate("/location_transfer_list");
-      } else if (response && response.result) {
+      } else if (response.result) {
         alert(`Location Transfer Success`);
         navigate("/location_transfer_list");
       } else {
         alert(
-          `Failed to save Location transfer: ${
-            response?.message || "Unknown error"
-          }`
+          `Failed to save Location transfer: ${response?.message || "Unknown error"}`,
         );
       }
     } catch (error) {
@@ -382,14 +407,13 @@ const LocationTransfer = ({
       setIsSaving(false);
     }
   };
-
   const handlePrint = () => {};
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -401,7 +425,7 @@ const LocationTransfer = ({
         setDocumentData((prev) => ({
           ...prev,
           documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || ""
+            main[config.fieldMappings.documentNo] || main.inv_no || "",
           ),
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
@@ -452,7 +476,7 @@ const LocationTransfer = ({
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {

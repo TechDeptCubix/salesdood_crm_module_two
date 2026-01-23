@@ -51,7 +51,7 @@ const PurchaseInvoice = ({
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
   const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
+    new Date().toLocaleTimeString(),
   );
   const [parentTabValue, setParentTabValue] = useState("1");
 
@@ -117,7 +117,7 @@ const PurchaseInvoice = ({
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -178,7 +178,7 @@ const PurchaseInvoice = ({
         }));
 
         setDiscountAmount(
-          header.discount ?? header.disc_amt ?? header.discount_amt ?? 0
+          header.discount ?? header.disc_amt ?? header.discount_amt ?? 0,
         );
         setRoundOff(header.rdoff ?? header.rdoff ?? 0);
 
@@ -298,7 +298,7 @@ const PurchaseInvoice = ({
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -351,21 +351,21 @@ const PurchaseInvoice = ({
       calculateRowValues(item, documentData, {
         items,
         otherCosts,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -416,13 +416,13 @@ const PurchaseInvoice = ({
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
     const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
 
     try {
@@ -433,7 +433,7 @@ const PurchaseInvoice = ({
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
           (acc, row) => acc + (row.so_disc || 0),
-          0
+          0,
         );
         const main = masterData[0];
 
@@ -482,7 +482,7 @@ const PurchaseInvoice = ({
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE
+          COMPANY_CODE,
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -493,6 +493,27 @@ const PurchaseInvoice = ({
   };
   const totals = calculateTotals();
 
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department,
+  ) => {
+    const response = await fetch(
+      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PINV/${documentNumber}/${department}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Stock refresh failed");
+    }
+
+    return response.json();
+  };
   const handleSave = async () => {
     if (!documentData.supplier) {
       alert("Please select a supplier");
@@ -514,7 +535,7 @@ const PurchaseInvoice = ({
     setIsSaving(true);
 
     const calculatedItems = items.map((item) =>
-      calculateRowValues(item, documentData, { items, otherCosts })
+      calculateRowValues(item, documentData, { items, otherCosts }),
     );
 
     const isImport = documentData.purchaseType === "Import";
@@ -638,14 +659,14 @@ const PurchaseInvoice = ({
 
       const result = await response.json();
       console.log("Response from API:", result);
-
+      await refreshStockDocument(COMPANY_CODE, result["invoiceNo"], DEPARTMENT);
       if (response?.status === 200) {
         const invoiceNumber = result?.invoiceNo;
 
         // Second API: Save other costs if enabled and has valid data
         if (isOtherCostEnabled && otherCosts.length > 0) {
           const validOtherCosts = otherCosts.filter(
-            (cost) => cost.drAcc?.trim() && cost.crAcc?.trim()
+            (cost) => cost.drAcc?.trim() && cost.crAcc?.trim(),
           );
 
           if (validOtherCosts.length > 0) {
@@ -762,7 +783,7 @@ const PurchaseInvoice = ({
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify(otherCostPayload),
-                }
+                },
               );
 
               const otherCostResult = await otherCostResponse.json();
@@ -771,7 +792,7 @@ const PurchaseInvoice = ({
               if (otherCostResponse?.status !== 200) {
                 console.error("Failed to save other costs:", otherCostResult);
                 alert(
-                  `${config.title} failed to save other costs. Please check and try again.`
+                  `${config.title} failed to save other costs. Please check and try again.`,
                 );
               }
             } catch (otherCostError) {
