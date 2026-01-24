@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import {
   PlusCircle,
   Package,
@@ -13,8 +13,53 @@ import {
   Save,
 } from "lucide-react"; // npm i lucide-react
 import AssetValuationTabs from "./AssetValuationTabs";
+import { COMPANY_CODE } from "../../utils/constants";
+import useApi from "../../hooks/useApiGetPost";
+import {
+  Autocomplete,
+  Chip,
+  CircularProgress,
+  FormControl,
+  FormControlLabel,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@mui/material";
 
 export default function RegisterAsset() {
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
+
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
+
+  const [suggestions, setSuggestions] = useState([]);
+
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    type: "", // 'add', 'cr-list'
+    customer: null,
+  });
+
+  const autocompleteRef = useRef();
+
+  const {
+    loading: loadingGetSupplierList,
+    data: dataGetSupplierList,
+    get: getSupplierList,
+  } = useApi();
+
+  const {
+    loading: loadinggetVoucherNumber,
+    data: datagetVoucherNumber,
+    get: getVoucherNumber,
+  } = useApi();
+
   const [formData, setFormData] = useState({
     assetNo: "",
     regDate: "",
@@ -28,12 +73,38 @@ export default function RegisterAsset() {
     purchaseValue: "",
     voucherNo: "",
   });
+  const [depreciationList, setDepreciationList] = useState(null);
+  const [supplierList, setSupplierList] = useState(null);
+  const [supplierData, setSupplierData] = useState(null);
+  const [inputValue, setInputValue] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  const handleSupplierChange = (event, newValue) => {
+    console.log("Supplier data new Value", newValue);
+    setSelectedSupplier(newValue);
+    setSupplierData(newValue);
+
+    console.log("Selected Supplier", newValue);
+  };
+
+  const fetchCreditSuppliers = async (query = "-") => {
+    const safeQuery = encodeURIComponent(query);
+    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT}/all/-/${safeQuery}`;
+    try {
+      getSupplierList(url);
+    } catch (err) {
+      console.error("Failed to fetch credit suppliers", err);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (name == "supplier") {
+      fetchCreditSuppliers(value);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -41,6 +112,71 @@ export default function RegisterAsset() {
     setLoading(true);
     // ... logic remains same
     setTimeout(() => setLoading(false), 1500); // Mock delay
+  };
+
+  const generateDepreciationSchedule = async (objectForDepreciation) => {
+    console.log("objectForDepreciation", objectForDepreciation);
+
+    try {
+      const res = await fetch(
+        `${BASE_URL}/api/CRMGenerateDepreciation/${COMPANY_CODE}/${objectForDepreciation.opening_book_value}/${objectForDepreciation.depreciation_months}/${objectForDepreciation.start_date}`
+      );
+      const data = await res.json();
+      setDepreciationList(data);
+    } catch (error) {
+      console.error("API Error", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getVoucherNumber(
+      `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/PE/-`
+    );
+  }, []);
+
+  useEffect(() => {
+    if (datagetVoucherNumber) {
+      setFormData((prev) => ({
+        ...prev,
+        assetNo: datagetVoucherNumber[0]?.NEXT_NO,
+      }));
+    }
+  }, [datagetVoucherNumber]);
+
+  useEffect(() => {
+    if (dataGetSupplierList) {
+      setSupplierList(dataGetSupplierList);
+    }
+  }, [dataGetSupplierList]);
+
+  const fetchSuggestions = useCallback(
+    async (query) => {
+      if (!query || query.trim().length === 0) {
+        setSuggestions([]);
+        return;
+      }
+
+      const freetext = query.trim();
+
+      const result = await fetchCreditSuppliers(freetext);
+      setSuggestions(result || []);
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT]
+  );
+
+  useEffect(() => {
+    const debounceTimeout = setTimeout(() => {
+      fetchSuggestions(inputValue);
+    }, 300);
+
+    return () => clearTimeout(debounceTimeout);
+  }, [inputValue, fetchSuggestions]);
+
+  const getOptionLabel = (option) => {
+    if (!option) return "";
+    return option.DESCRIPTION || option.name || "";
   };
 
   return (
@@ -56,10 +192,8 @@ export default function RegisterAsset() {
               Fill in the details to add a new item to the inventory system.
             </p>
           </div>
-          
-          <div className="flex items-center justify-between pt-4 border-t border-slate-200">
-           
 
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200">
             <button
               type="submit"
               disabled={loading}
@@ -115,22 +249,22 @@ export default function RegisterAsset() {
               <Input
                 icon={<Tag size={16} />}
                 label="Short Name"
-                name="shortname"
-                value={formData.assetName}
+                name="shortName"
+                value={formData.shortName}
                 onChange={handleChange}
                 placeholder=""
               />
 
               <div>
-              <Input
-                icon={<User size={16} />}
-                label="Custodian"
-                name="custodian"
-                value={formData.custodian}
-                onChange={handleChange}
-                placeholder="Employee Name"
-              />
-              <span style={{fontSize:"12px"}}>ID :123</span>
+                <Input
+                  icon={<User size={16} />}
+                  label="Custodian"
+                  name="custodian"
+                  value={formData.custodian}
+                  onChange={handleChange}
+                  placeholder="Employee Name"
+                />
+                <span style={{ fontSize: "12px" }}>ID :123</span>
               </div>
 
               <Input
@@ -147,13 +281,126 @@ export default function RegisterAsset() {
                 onChange={handleChange}
                 placeholder="Condtion"
               />
-              <Input
-                icon={<Truck size={16} />}
-                label="Supplier"
-                name="supplier"
-                value={formData.supplier}
-                onChange={handleChange}
-              />
+              {/* <div >
+
+
+                <Input
+                  icon={<Truck size={16} />}
+                  label="Supplier"
+                  name="supplier"
+                  value={formData.supplier}
+                  onChange={handleChange}
+                />
+                <div style={{height:"100px", top:"100px",overflowY:"scroll"}} className="space-y-2 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm">
+                  {supplierList?.map((item, index) => (
+                    <div
+                      key={index}
+                      className="flex justify-between items-center "
+                    >
+                      <span className="font-medium text-gray-900">
+                        {item.DESCRIPTION}
+                      </span>
+                      <span className="text-gray-500">{item.ACCOUNT}</span>
+                    </div>
+                  ))}
+                </div>
+
+
+              </div> */}
+
+              <div className="lg:col-span-4 col-span-1 flex flex-col gap-4">
+                <Autocomplete
+                  ref={autocompleteRef}
+                  value={selectedSupplier}
+                  onChange={handleSupplierChange}
+                  inputValue={inputValue}
+                  onInputChange={(event, newInputValue) => {
+                    setInputValue(newInputValue);
+                  }}
+                  options={suggestions}
+                  getOptionLabel={getOptionLabel}
+                  loading={loading}
+                  filterOptions={(x) => x} // Disable built-in filtering
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Supplier"
+                      variant="outlined"
+                      size="small"
+                      placeholder="Search supplier..."
+                      onKeyDown={(e) => {
+                        if (e.key === "F2") {
+                          e.preventDefault();
+
+                          // CLOSE AUTOCOMPLETE SUGGESTIONS
+                          if (autocompleteRef.current) {
+                            autocompleteRef.current.blur();
+                          }
+                          setModalState({
+                            isOpen: true,
+                            type: "cr-list",
+                            customer: null,
+                          });
+                        }
+                      }}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {loading && (
+                              <CircularProgress color="inherit" size={20} />
+                            )}
+                            {params.InputProps.endAdornment}
+                          </>
+                        ),
+                      }}
+                    />
+                  )}
+                  renderOption={(props, option) => (
+                    <li {...props}>
+                      <div className="flex items-center justify-between w-full">
+                        <span>{option.DESCRIPTION || option.name}</span>
+                        {option.ACCOUNT && (
+                          <Chip
+                            label={option.ACCOUNT}
+                            size="small"
+                            color={"primary"}
+                            sx={{ height: 20, fontSize: 10 }}
+                          />
+                        )}
+                      </div>
+                    </li>
+                  )}
+                  noOptionsText={
+                    inputValue.length === 0
+                      ? "Start typing to search..."
+                      : "No suppliers found"
+                  }
+                />
+                <div className="p-3 bg-gray-100 flex justify-between rounded-lg">
+                  <div>
+                    <span className="text-sm text-gray-600">Credit A/C:</span>{" "}
+                    <span className="font-bold text-orange-600">
+                      {supplierData?.ACCOUNT || "######"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-600">Balance: </span>
+                    <span
+                      className={`font-bold ${
+                        supplierData?.BALANCE > 0
+                          ? "text-green-600"
+                          : supplierData?.BALANCE < 0
+                          ? "text-red-500"
+                          : "text-gray-600"
+                      }`}
+                    >
+                      {supplierData?.BALANCE ?? "0"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               <Input
                 icon={<FileText size={16} />}
                 label="Voucher No"
@@ -170,7 +417,10 @@ export default function RegisterAsset() {
             </div>
           </section>
 
-          <AssetValuationTabs />
+          <AssetValuationTabs
+            generateDepreciationSchedule={generateDepreciationSchedule}
+            depreciationList={depreciationList}
+          />
         </form>
       </div>
     </div>

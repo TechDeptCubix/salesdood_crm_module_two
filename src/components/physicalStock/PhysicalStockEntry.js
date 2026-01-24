@@ -166,7 +166,7 @@ const PhysicalStockEntry = () => {
   }, [datagetLocationList]);
 
   const callGetLocationList = () => {
-    let apiUrl = `${BASE_URL}/api/CpaysCount/sunriseweb/LOCATONLIST_ALL/-/-`;
+    let apiUrl = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`;
     getLocationList(apiUrl);
   };
 

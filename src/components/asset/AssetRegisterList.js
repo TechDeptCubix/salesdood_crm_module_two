@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { COMPANY_CODE } from "../../utils/constants";
 
 export default function AssetRegisterList() {
   const [assets, setAssets] = useState([]);
@@ -11,7 +12,15 @@ export default function AssetRegisterList() {
 
   const fetchAssets = async () => {
     try {
-      const res = await fetch("https://your-api-url/assets");
+
+      let API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const BASE_URL =
+      API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+      const res = await fetch(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`);
       const data = await res.json();
       setAssets(data);
     } catch (error) {
@@ -20,6 +29,8 @@ export default function AssetRegisterList() {
       setLoading(false);
     }
   };
+
+ 
 
   return (
     <div className="p-6">
