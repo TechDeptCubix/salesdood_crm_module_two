@@ -4,9 +4,9 @@ import { Search } from "lucide-react";
 import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const RecieptView = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [receipts, setReceipts] = useState([]);
   const [filteredReceipts, setFilteredReceipts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");

@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import React from "react";
 import {
   Document,
   Page,
@@ -10,507 +9,281 @@ import {
   Image,
 } from "@react-pdf/renderer";
 import dayjs from "dayjs";
-import salesDood2 from "../utils/salesDood2.png";
-import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
+// Font Registration - Stick to weights we have URLs for
 Font.register({
   family: "Manrope",
   fonts: [
     {
-      src: "/fonts/Manrope-Regular.ttf", // Regular weight
+      src: "https://fonts.gstatic.com/s/manrope/v15/xn7_tHE41ni1AdIRqXPExKno.ttf",
       fontWeight: "normal",
     },
     {
-      src: "/fonts/Manrope-Bold.ttf", // Bold weight
+      src: "https://fonts.gstatic.com/s/manrope/v15/xn7_tHE41ni1AdIRqYPExKno.ttf",
       fontWeight: "bold",
-    },
-    {
-      src: "/fonts/Manrope-Medium.ttf", // Medium weight
-      fontWeight: 500,
     },
   ],
 });
 
 const styles = StyleSheet.create({
   page: {
-    padding: 20,
+    paddingTop: 5,
+    paddingBottom: 70,
     fontSize: 10,
     fontFamily: "Manrope",
+    color: "#333",
   },
   headerSpace: {
+    width: "100%",
     height: 80,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    marginBottom: 10,
+    marginBottom: 20,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 12,
+  header_image: {
+    width: "95%",
+    height: "100%",
+    objectFit: "contain",
   },
-  smallText: {
-    fontSize: 9,
-    color: "grey",
-  },
-  customerDetails: {
-    marginTop: 8,
-  },
-  customerName: {
-    fontSize: 11,
-    fontWeight: "bold",
-  },
-  accountDetails: {
-    textAlign: "right",
-  },
-  logo: {
-    width: 70,
-    height: 20,
-    marginBottom: 8,
+  contentWrapper: {
+    paddingHorizontal: 30,
   },
   mainTitle: {
-    fontSize: 14,
-    fontWeight: "bold",
-    marginBottom: 4,
-  },
-  sectionTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    marginBottom: 2,
-  },
-  summaryBox: {
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-  },
-  transactionRow: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
-  },
-  tid: {
-    fontSize: 9,
-    fontWeight: "bold",
-  },
-  ref: {
-    fontSize: 9,
-    color: "grey",
-  },
-  cell: {
-    fontSize: 10,
-  },
-  cellCredit: {
-    color: "green",
-    fontWeight: "bold",
-  },
-  cellDebit: {
-    color: "red",
-    fontWeight: "bold",
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#ccc",
-    paddingTop: 8,
-    position: "absolute",
-    bottom: 20,
-    left: 20,
-    right: 20,
-  },
-  // footer: {
-  //   fontSize: 9,
-  //   color: "grey",
-  //   marginTop: 10, // Reduced margin to bring signatures closer to footer
-  // },
-  footer: {
-    position: "absolute",
-    bottom: 120,
-    left: 20,
-    right: 20,
-    marginTop: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  footerMessage: {
-    position: "absolute",
-    bottom: 70,
-    left: 180,
-    right: 20,
-    marginTop: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  pageNumber: {
-    fontSize: 9,
-    color: "grey",
-  },
-  dateTime: {
-    fontSize: 9,
-    color: "grey",
-  },
-  title: {
-    fontSize: 10,
-    fontWeight: "normal",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  titleBold: {
-    fontSize: 10,
+    fontSize: 16,
     fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 10,
+    textTransform: "uppercase",
+    marginBottom: 15,
+    borderBottomWidth: 1.5,
+    borderBottomColor: "#000",
+    paddingBottom: 3,
   },
-  section: {
-    marginBottom: 10,
+  infoSection: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: "#000",
+  },
+  infoBox: {
+    flex: 1,
+    borderRightWidth: 1,
+    borderRightColor: "#000",
+    padding: 6,
+  },
+  rightBox: {
+    width: 120,
+    padding: 6,
   },
   label: {
-    fontSize: 9,
-    color: "grey",
+    fontSize: 7,
+    color: "#666",
+    textTransform: "uppercase",
+    marginBottom: 2,
+    fontWeight: "bold",
   },
   value: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: "bold",
   },
-  row: {
-    flexDirection: "row",
-    marginBottom: 5,
-  },
-  voucherTitleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 5,
-  },
-  PaidToTitleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 5,
-  },
-  cell: {
-    flex: 1,
-    fontSize: 9,
-    padding: 2,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-  },
-  amountcell: {
-    textAlign: "right",
-    flex: 1,
-    fontSize: 9,
-    padding: 2,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+  fullWidthBox: {
+    width: "100%",
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: "#000",
+    padding: 6,
+    marginBottom: 15,
   },
   tableHeader: {
-    fontWeight: "bold",
-    backgroundColor: "#f0f0f0",
+    flexDirection: "row",
+    backgroundColor: "#f2f2f2",
+    borderWidth: 1,
+    borderColor: "#000",
   },
-  amounttableHeader: {
+  tableRow: {
+    flexDirection: "row",
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#000",
+    minHeight: 22,
+    alignItems: "center",
+  },
+  cell: { flex: 1, padding: 4, fontSize: 8 },
+  cellRight: {
+    flex: 0.8,
+    padding: 4,
+    fontSize: 8,
     textAlign: "right",
     fontWeight: "bold",
-    backgroundColor: "#f0f0f0",
   },
-  signCell: {
+  signatureSection: {
+    position: "absolute",
+    bottom: 60,
+    left: 30,
+    right: 30,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  signBox: {
+    width: "20%",
     borderTopWidth: 1,
-    borderTopColor: "#ccc",
-    marginHorizontal: 8,
-    marginTop: 2,
-    paddingTop: 8,
-    flex: 1,
-    fontSize: 9,
+    borderTopColor: "#000",
+    paddingTop: 5,
     textAlign: "center",
+    fontSize: 8,
+    fontWeight: "bold",
+  },
+  disclaimer: {
+    position: "absolute",
+    bottom: 35,
+    left: 30,
+    fontSize: 7,
+    color: "#666",
+    // REMOVED fontStyle: "italic" to prevent the font resolution error
+  },
+  footerPageInfo: {
+    position: "absolute",
+    bottom: 15,
+    left: 30,
+    right: 30,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    fontSize: 7,
+    color: "grey",
   },
 });
 
-
 const RecieptDocument = ({ accountData }) => {
+  const reciept = Array.isArray(accountData) ? accountData : [];
+  const data = reciept[0] || {};
 
-  const reciept = accountData;
+  let headerImage = null;
+  try {
+    const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    headerImage = apiPaths[0]?.REP_HEADER;
+  } catch (e) {
+    console.error("Local storage error:", e);
+  }
 
+  const filteredReceiptData = reciept.filter(
+    (inv) => String(inv?.type).trim().toUpperCase() === "C",
+  );
+  console.log("Filtered Receipt Data:", filteredReceiptData);
 
-  const recieptJVDATE   = reciept[0]?.JVDATE || "";
-  const recieptChqNo    = reciept[0]?.chqno || "";
-  const recieptChqdate  = reciept[0]?.chqdate || "";
-  const recieptExpr1   = reciept[0]?.Expr1 || "";
-  const recieptTypeNo  = reciept[0]?.TYPE_NO || "";
-  const recieptDeptNo  = reciept[0]?.DEPTNO || "";
-  const recieptaccDesc = reciept[0]?.ACCDESC || "";
-  const recieptCUST_ACC = reciept[0]?.CUST_ACC || "";
-  const recieptAMOUNT  = reciept[0]?.AMOUNT || "";
-  const recieptpdc_acc = reciept[0]?.pdc_acc || "";
-  const recieptjvnum   = reciept[0]?.jvnum || "";
-
-
-// const RecieptDocument = ({ statement, rvPrintDataFromAPI, accountData }) => {
-
-//   // console.log('statement:',statement)
-//   // console.log('rvPrintDataFromAPI:',rvPrintDataFromAPI)
-//   console.log('accountData:',accountData)
-//   const [accountDetails, setAccountDetails] = useState(null);
-//   const [reciept, setReciept] = useState([]);
-//   const [recieptChqNo, setRecieptChqNo] = useState("");
-//   const [recieptJVDATE, setRecieptJVDATE] = useState("");
-//   const [recieptChqdate, setRecieptChqdate] = useState("");
-//   const [recieptExpr1, setRecieptExpr1] = useState("");
-//   const [recieptTypeNo, setRecieptTypeNo] = useState("");
-//   const [recieptDeptNo, setRecieptDeptNo] = useState("");
-//   const [recieptaccDesc, setRecieptAccDesc] = useState("");
-//   const [recieptCUST_ACC, setRecieptCUST_ACC] = useState("");
-//   const [recieptAMOUNT, setRecieptAMOUNT] = useState("");
-//   const [recieptpdc_acc, setRecieptpdc_acc] = useState("");
-//   const [recieptjvnum, setRecieptjvnum] = useState("");
-
-  // useEffect(() => {
-  //   console.log('hai')
-  //   fetchRecieptReport();
-  // }, []);
-
-  // const fetchRecieptReport = async () => {
-  //   try {
-  //     const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-  //       ? JSON.parse(localStorage.getItem("apiPaths"))
-  //       : null;
-
-  //     if (!apiPaths_from_local_storage || !apiPaths_from_local_storage[0]) {
-  //       console.error("API paths not found in localStorage");
-  //       return;
-  //     }
-
-  //     const currentSelectedDepartment =
-  //       localStorage.getItem("currentSelectedDepartment") || "C";
-  //     const company_code_from_local_storage =
-  //       localStorage.getItem("companyCode") || "-";
-
-      
-  //     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
-
-  //     const response = await axios.get(apiUrl);
-  //     const data = response.data;
-
-  //     console.log("get reciept report details:", data);
-
-  //     if (data && data.length > 0) {
-  //       setReciept(data);
-  //       setRecieptJVDATE(data[0]?.JVDATE || "");
-  //       setRecieptChqNo(data[0]?.chqno || "");
-  //       setRecieptChqdate(data[0]?.chqdate || "");
-  //       setRecieptTypeNo(data[0]?.TYPE_NO || "");
-  //       setRecieptDeptNo(data[0]?.DEPTNO || "");
-  //       setRecieptAccDesc(data[0]?.ACCDESC || "");
-  //       setRecieptCUST_ACC(data[0]?.CUST_ACC || "");
-  //       setRecieptExpr1(data[0]?.Expr1 || "");
-  //       setRecieptAMOUNT(data[0]?.AMOUNT || "");
-  //       setRecieptpdc_acc(data[0]?.pdc_acc || "");
-  //       setRecieptjvnum(data[0]?.jvnum || "");
-  //     }
-  //   } catch (err) {
-  //     console.error("Error while getting reciept details:", err);
-  //     // Set default empty values in case of error
-  //     setReciept([]);
-  //   }
-  // };
-
-  const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : null;
-
-  const formatDate = (date) => {
-    if (!date) return "";
-    try {
-      return dayjs(date).format("MMM D, YYYY");
-    } catch (error) {
-      console.error("Error formatting date:", error);
-      return "";
-    }
-  };
-
-  const formatDateTime = (date) => {
-    if (!date) return "";
-    try {
-      return dayjs(date).format("DD-MM-YYYY");
-    } catch (error) {
-      console.error("Error formatting date time:", error);
-      return "";
-    }
-  };
+  const formatCurrency = (amt) =>
+    Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Reserved header space for letterhead */}
         <View style={styles.headerSpace} fixed>
-          {apiPaths_from_local_storage &&
-          apiPaths_from_local_storage[0] &&
-          apiPaths_from_local_storage[0].REP_HEADER &&
-          apiPaths_from_local_storage[0].REP_HEADER.includes("data:image/") ? (
-            <Image
-              src={apiPaths_from_local_storage[0].REP_HEADER}
-              style={styles.header_image}
-            />
-          ) : null}
+          {headerImage && (
+            <Image src={headerImage} style={styles.header_image} />
+          )}
         </View>
 
-        {/* Header (below letterhead space) */}
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <View style={styles.customerDetails}>
-              <Text style={styles.customerName}></Text>
-              {/* <Text>{accountDetails?.address1 || ""}</Text> */}
-              {/* <Text>{accountDetails?.address2 || ""}</Text> */}
+        <View style={styles.contentWrapper}>
+          <Text style={styles.mainTitle}>Receipt Voucher</Text>
+
+          {/* Info Section Grid */}
+          <View style={styles.infoSection}>
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Voucher No</Text>
+              <Text style={styles.value}>{data?.TYPE_NO?.trim()}</Text>
             </View>
-          </View>
-
-          <View style={styles.accountDetails}>
-            <Text style={styles.mainTitle}>Receipt Voucher</Text>
-          </View>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.title}>
-            Voucher: # <Text style={styles.titleBold}>{recieptTypeNo}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Department:{" "}<Text style={styles.titleBold}>{recieptDeptNo}</Text>
-          </Text>
-          <Text>
-            Date:{" "}
-            <Text style={styles.sectionTitle}>
-              {dayjs(recieptJVDATE).format("DD-MM-YYYY")}
-            </Text>
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.title}>
-            Received with Thanks! From{" "}
-            <Text style={styles.titleBold}>{recieptaccDesc}</Text>
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.title}>
-            Account No <Text style={styles.titleBold}>{recieptCUST_ACC}</Text>
-          </Text>
-          <Text style={styles.titleBold}>
-            AED <Text style={styles.titleBold}>{recieptAMOUNT}</Text>
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.title}>
-            Cheque No <Text style={styles.titleBold}>{recieptChqNo}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Cheque Date:{" "}
-            <Text style={styles.titleBold}>
-              {formatDateTime(recieptChqdate)}
-            </Text>
-          </Text>
-          <Text style={styles.title}>
-            Bank <Text style={styles.titleBold}>{recieptExpr1}</Text>
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.titleBold}>
-            Details: <Text style={styles.titleBold}>{/* ??? */}</Text>
-          </Text>
-          <Text style={styles.titleBold}>
-            <Text style={styles.titleBold}>{recieptpdc_acc}</Text>
-            {/* <Text style={styles.titleBold}>{recieptpdc_cdc}</Text> ???*/}
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.titleBold}>
-            Comments:{" "}
-            <Text style={styles.titleBold}>
-              <Text style={styles.titleBold}>{recieptjvnum}</Text>
-            </Text>
-          </Text>
-        </View>
-
-        <View style={styles.PaidToTitleRow}>
-          <Text style={styles.titleBold}>Invoice Details</Text>
-        </View>
-
-        {/* Invoice Table */}
-        <View style={[styles.row, { borderBottomWidth: 1, borderTopWidth: 1 }]}>
-          <Text style={[styles.cell, styles.tableHeader]}>Inv Ref.</Text>
-          <Text style={[styles.cell, styles.tableHeader]}>Inv Date</Text>
-          <Text style={[styles.cell, styles.tableHeader]}>Description</Text>
-          <Text style={[styles.cell, styles.amounttableHeader]}>Amount</Text>
-        </View>
-
-        {reciept && reciept.length > 0 ? (
-          <>
-            {reciept.map((inv, idx) => (
-              <View style={styles.row} key={idx}>
-                <Text style={styles.cell}>{inv.ref || ""}</Text>
-                <Text style={styles.cell}>{formatDateTime(inv.Expr2)}</Text>
-                <Text style={styles.cell}>{inv?.entry_ref || ""}</Text>
-                <Text style={styles.amountcell}>
-                  {inv?.type === "C"
-                    ? Number(inv?.VAMT).toFixed(2)
-                    : (-1 * Number(inv?.VAMT)).toFixed(2)}
-                </Text>
-              </View>
-            ))}
-
-            <View
-              style={[styles.row, { borderTopWidth: 1, borderBottomWidth: 1 }]}
-            >
-              <Text style={[styles.cell, { fontWeight: "bold" }]}>Total</Text>
-              <Text style={styles.cell}></Text>
-              <Text style={styles.cell}></Text>
-              <Text style={[styles.amountcell, { fontWeight: "bold" }]}>
-                {reciept
-                  .reduce(
-                    (sum, inv) =>
-                      sum +
-                      (inv?.type === "C"
-                        ? Number(inv?.VAMT)
-                        : -1 * Number(inv?.VAMT)),
-                    0
-                  )
-                  .toFixed(2)}
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Date</Text>
+              <Text style={styles.value}>
+                {data?.JVDATE ? dayjs(data.JVDATE).format("DD-MM-YYYY") : "-"}
               </Text>
             </View>
-          </>
-        ) : (
-          <View style={styles.row}>
-            <Text style={styles.cell}>-</Text>
-            <Text style={styles.cell}>-</Text>
-            <Text style={styles.cell}>-</Text>
-            <Text style={styles.amountcell}>0.00</Text>
+            <View style={styles.rightBox}>
+              <Text style={styles.label}>Currency</Text>
+              <Text style={styles.value}>{data?.curno || "AED"}</Text>
+            </View>
           </View>
-        )}
 
-        {/* Signatures */}
-        <View style={styles.footer}>
-          <Text style={styles.signCell}>Prepared By</Text>
-          <Text style={styles.signCell}>Checked By</Text>
-          <Text style={styles.signCell}>Approved By</Text>
-          <Text style={styles.signCell}>Received By</Text>
-        </View>
-        <View style={styles.footerMessage}>
-          <Text style={styles.sectionTitle}>
-            "This Receipt is valid subject to realization of Cheques."
-          </Text>
+          <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
+            <View style={[styles.infoBox, { flex: 2 }]}>
+              <Text style={styles.label}>Received with thanks from</Text>
+              <Text style={styles.value}>{data?.ACCDESC || "-"}</Text>
+            </View>
+            <View style={[styles.rightBox, { backgroundColor: "#f9f9f9" }]}>
+              <Text style={styles.label}>Amount Received</Text>
+              <Text style={[styles.value, { fontSize: 11 }]}>
+                {formatCurrency(data?.AMOUNT)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Account Code</Text>
+              <Text style={styles.value}>{data?.CUST_ACC || "-"}</Text>
+            </View>
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Cheque / Ref No</Text>
+              <Text style={styles.value}>{data?.chqno || "Cash"}</Text>
+            </View>
+            <View style={styles.rightBox}>
+              <Text style={styles.label}>Bank / Source</Text>
+              <Text style={styles.value}>{data?.Expr1 || "-"}</Text>
+            </View>
+          </View>
+
+          <View style={styles.fullWidthBox}>
+            <Text style={styles.label}>Being payment for / Comments</Text>
+            <Text style={styles.value}>
+              {data?.jvnum || data?.DESCRIPT || "Against outstanding invoices"}
+            </Text>
+          </View>
+
+          {/* Table */}
+          <View style={styles.tableHeader}>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>
+              Inv Reference
+            </Text>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Inv Date</Text>
+            <Text style={[styles.cell, { flex: 1.5, fontWeight: "bold" }]}>
+              Description
+            </Text>
+            <Text style={[styles.cellRight, { fontWeight: "bold" }]}>
+              Settled Amt
+            </Text>
+          </View>
+
+          {filteredReceiptData.map((inv, idx) => (
+            <View style={styles.tableRow} key={idx}>
+              <Text style={styles.cell}>{inv.ref || "N/A"}</Text>
+              <Text style={styles.cell}>
+                {inv.JVDATE ? dayjs(inv.JVDATE).format("DD-MMM-YYYY") : "-"}
+              </Text>
+              <Text style={[styles.cell, { flex: 1.5 }]}>
+                {inv?.entry_ref || "-"}
+              </Text>
+              <Text style={styles.cellRight}>{formatCurrency(inv.VAMT)}</Text>
+            </View>
+          ))}
         </View>
 
-        {/* Footer */}
-        <View style={styles.footerRow} fixed>
-          <Text style={styles.dateTime}>
-            {dayjs().format("MMM D, YYYY        h:mm A")}
-          </Text>
+        {/* Disclaimer - Normal style now to prevent font error */}
+        <Text style={styles.disclaimer} fixed>
+          * This receipt is valid subject to realization of cheques.
+        </Text>
+
+        <View style={styles.signatureSection} fixed>
+          <Text style={styles.signBox}>Prepared By</Text>
+          <Text style={styles.signBox}>Checked By</Text>
+          <Text style={styles.signBox}>Approved By</Text>
+          <Text style={styles.signBox}>Receiver's Sign</Text>
+        </View>
+
+        <View style={styles.footerPageInfo} fixed>
+          <Text>{dayjs().format("DD-MM-YYYY h:mm A")} | System Generated</Text>
           <Text
-            style={styles.pageNumber}
             render={({ pageNumber, totalPages }) =>
               `Page ${pageNumber} of ${totalPages}`
             }
-            fixed
           />
         </View>
       </Page>
