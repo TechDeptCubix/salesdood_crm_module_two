@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const PaymentView = () => {
   const [payments, setPayments] = useState([]);
@@ -15,7 +14,7 @@ const PaymentView = () => {
   const [error, setError] = useState(null);
   const paymentsPerPage = 10;
   const [selectedPV, setSelectedPV] = useState(null);
-
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     fetchPayments();
   }, []);

@@ -73,7 +73,7 @@ const SalesOrderList = () => {
         onExport={handleExport}
         config={config}
         selectedRowData={selectedRowData}
-        showFilter={false}
+        showFilter={true}
         doctype="SO NO"
       />
       <div className="max-w-full mx-auto py-2 space-y-4">
