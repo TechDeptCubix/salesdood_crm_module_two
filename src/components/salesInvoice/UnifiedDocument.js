@@ -1270,7 +1270,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           fob: "",
           repeat: "",
           comm: "0",
-          date_paid: `${todayDate} ${currentTime}`,
+          date_paid: `${todayDate}`,
           commdue: "0",
           comm_paid: "0",
           commp: "0",
