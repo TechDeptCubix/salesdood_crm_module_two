@@ -5,7 +5,6 @@ import { FaArrowLeft, FaPrint, FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
-
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PettyCashView = () => {
@@ -54,7 +53,7 @@ const PettyCashView = () => {
     const filtered = pettyCashList.filter(
       (item) =>
         item.DESRIPTION?.toLowerCase().includes(term) ||
-        item.V_NO?.toLowerCase().includes(term)
+        item.V_NO?.toLowerCase().includes(term),
     );
 
     setFilteredList(filtered);
@@ -75,7 +74,7 @@ const PettyCashView = () => {
 
     // fetchPCPrintData(vNo, vType, vDate);
 
-     navigate(`/pettyCashPrint`, { state: { pcPrintData: vNo }});
+    navigate(`/pettyCashPrint`, { state: { pcPrintData: vNo } });
   };
 
   // const fetchPCPrintData = async (jvNo, jvType, jvDate) => {
@@ -101,12 +100,15 @@ const PettyCashView = () => {
   //   }
   // };
 
-  const onEdit = (modifyVoucherNo, modifyVoucherType) => {
-    console.log("🚀 ~ onEdit ~ modifyVoucherNo:", modifyVoucherNo);
-    console.log("🚀 ~ onEdit ~ modifyVoucherType:", modifyVoucherType);
+  const onEdit = (rec) => {
+    console.log("🚀 ~ onEdit ~ rec:", rec);
+
     const modifyVoucherData = {
-      modifyVNO: modifyVoucherNo,
-      modifyVType: modifyVoucherType,
+      modifyVNO: rec.V_NO?.trim(),
+      modifyVType: rec.JVTYPE,
+      modifyVDate: dayjs(rec.V_DATE).format("YYYY-MM-DD"),
+      amount: rec.AMOUNT,
+      description: rec.DESRIPTION,
     };
 
     navigate("/voucher", { state: { modifyVoucherData } });
@@ -215,7 +217,7 @@ const PettyCashView = () => {
                     <td className="px-4 py-2 text-sm text-right">
                       <div className="flex justify-end items-center gap-2">
                         <button
-                          onClick={() => onEdit(item.V_NO.trim(), item.JVTYPE)}
+                          onClick={() => onEdit(item)}
                           className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                         >
                           <FaEdit className="text-white" size={12} />

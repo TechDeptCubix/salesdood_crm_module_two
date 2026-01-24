@@ -8,6 +8,7 @@ import axios from "axios";
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PettyCashPrint = () => {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const location = useLocation();
   const printPCNo = location.state?.pcPrintData || "-";
   const [pcPrintDataFromAPI, setPCPrintDataFromAPI] = useState([]);
@@ -26,7 +27,7 @@ const PettyCashPrint = () => {
         return;
       }
 
-      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/PYMT_PRINT/${printPCNo}/MAIN/PC/-/-/-/-`;
+      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/PYMT_PRINT/${printPCNo}/${DEPARTMENT}/PC/-/-/-/-`;
 
       const { data } = await axios.get(apiUrl);
       console.log("PC Print Data in PCPrint:", data);

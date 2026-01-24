@@ -57,7 +57,7 @@ const RecieptView = () => {
     const filtered = receipts?.filter(
       (receipt) =>
         receipt.SUPPLIER?.toLowerCase().includes(term) ||
-        receipt.REMARKS?.toLowerCase().includes(term)
+        receipt.REMARKS?.toLowerCase().includes(term),
     );
     setFilteredReceipts(filtered);
   };
@@ -74,9 +74,23 @@ const RecieptView = () => {
   const onBack = () => {
     navigate("/reciept");
   };
-  const onEdit = (data) => {
-    console.log("Edit RV :", data);
-    navigate(`/reciept`, { state: { rvEditData: data } });
+  // const onEdit = (data) => {
+  //   console.log("Edit RV :", data);
+  //   navigate(`/reciept`, { state: { rvEditData: data } });
+  // };
+  const onEdit = (rec) => {
+    console.log("🚀 ~ onEdit ~ rec:", rec);
+
+    const modifyVoucherData = {
+      modifyVNO: rec.RV_NO?.trim(),
+      modifyVType: rec.JVTYPE,
+      modifyVDate: dayjs(rec.RV_DATE).format("YYYY-MM-DD"),
+      customer: rec.CUSTOMER,
+      amount: rec.AMOUNT,
+      description: rec.COMMENTS,
+    };
+
+    navigate("/voucher", { state: { modifyVoucherData } });
   };
   const onPrint = (data) => {
     console.log("Print RV :", data);

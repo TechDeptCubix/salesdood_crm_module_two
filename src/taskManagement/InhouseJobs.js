@@ -103,7 +103,7 @@ const InhouseJobs = ({
       }),
     },
   }));
-
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
   const [openAssignModel, setopenAssignModel] = useState(false);
   const [assignTaskSlNo, setAssignTaskSlNo] = useState(null);
   const [shouldRefreshSubJobs, setShouldRefreshSubJobs] = useState(false);
@@ -167,7 +167,7 @@ const InhouseJobs = ({
       // console.log("Job List :", data);
       // setFilteredLeadRows(data);
       const inHouseJobs = data.filter(
-        (item, index) => item.Job_location === "In-house"
+        (item, index) => item.Job_location === "In-house",
       );
       //  console.log('inHouseJobs:',inHouseJobs)
       setFilteredLeadRowsInHouse(inHouseJobs);
@@ -247,9 +247,9 @@ const InhouseJobs = ({
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ASSIGNED/${empID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
     if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
     } else {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
     }
 
     try {
@@ -288,7 +288,7 @@ const InhouseJobs = ({
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -348,7 +348,7 @@ const InhouseJobs = ({
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -465,7 +465,7 @@ const InhouseJobs = ({
                     setSelectedLeads(
                       e.target.checked
                         ? filteredLeadRowsInHouse.map((row) => row.lead_id)
-                        : []
+                        : [],
                     )
                   }
                   checked={
@@ -533,7 +533,7 @@ const InhouseJobs = ({
                         setSelectedLeads((prev) =>
                           prev.includes(row.Job_id)
                             ? prev.filter((id) => id !== row.Job_id)
-                            : [...prev, row.Job_id]
+                            : [...prev, row.Job_id],
                         )
                       }
                     />
@@ -601,12 +601,12 @@ const InhouseJobs = ({
                         row.Job_status === "newJob"
                           ? "bg-blue-500"
                           : row.Job_status === "JOB COMPLETED"
-                          ? "bg-green-500"
-                          : row.Job_status === "pending"
-                          ? "bg-orange-500"
-                          : row.Job_status === "assigned"
-                          ? "bg-blue-500"
-                          : "bg-gray-400"
+                            ? "bg-green-500"
+                            : row.Job_status === "pending"
+                              ? "bg-orange-500"
+                              : row.Job_status === "assigned"
+                                ? "bg-blue-500"
+                                : "bg-gray-400"
                       }`}
                     >
                       {/* completed for approval  */}
@@ -690,7 +690,7 @@ const InhouseJobs = ({
                                       <strong>Job Created Date Time: </strong>{" "}
                                       {/* {subJob.Job_entryTime || "—"} */}
                                       {dayjs(subJob.Job_entryTime).format(
-                                        "DD-MMM-YYYY hh:mm A"
+                                        "DD-MMM-YYYY hh:mm A",
                                       )}
                                       {""}
                                     </span>
@@ -708,7 +708,7 @@ const InhouseJobs = ({
                                         Scheduled Date Time:{" "}
                                       </strong>{" "}
                                       {dayjs(
-                                        subJob.task_scheduledatetime
+                                        subJob.task_scheduledatetime,
                                       ).format("DD-MMM-YYYY hh:mm A")}
                                       {""}
                                     </span>
@@ -725,7 +725,7 @@ const InhouseJobs = ({
                                       </strong>{" "}
                                       {/* {subJob.task_targetdatetime || "—"} */}
                                       {dayjs(subJob.task_targetdatetime).format(
-                                        "DD-MMM-YYYY hh:mm A"
+                                        "DD-MMM-YYYY hh:mm A",
                                       )}
                                       {""}
                                     </span>
@@ -747,7 +747,7 @@ const InhouseJobs = ({
                                       <strong>Assigned Time:</strong>{" "}
                                       {/* {subJob.task_scheduledatetime || "—"} */}
                                       {dayjs(
-                                        subJob.task_scheduledatetime
+                                        subJob.task_scheduledatetime,
                                       ).format("DD-MMM-YYYY hh:mm A")}
                                       {""}
                                     </span>
@@ -781,85 +781,29 @@ const InhouseJobs = ({
                                     </ul>
                                   </div>
 
-                                  {accessGroup === "ADMIN" ? (
-                                    // <button
-                                    //   onClick={() =>
-                                    //     // openAssign(subJob.task_serial)
-                                    //     openAssign(subJob.slno)
-                                    //   }
-                                    //   className={`px-2 py-1 rounded text-sm font-medium ${
-                                    //     subJob.task_status === "ASSIGNED"
-                                    //       ? "bg-blue-500 hover:bg-blue-600 text-white"
-                                    //       : "bg-gray-400 hover:bg-gray-500 text-white"
-                                    //   }`}
-                                    // >
-                                    //   {subJob.task_status === "ASSIGNED"
-                                    //     ? "Assigned"
-                                    //     : "Unassigned"}
-                                    // </button>
-                                    <button
-                                      onClick={() =>
-                                        // openAssign(subJob.task_serial)
-                                        openAssign(subJob.slno)
-                                      }
-                                      className={`px-2 py-1 rounded text-sm font-medium ${
-                                        subJob.task_status === "ASSIGNED"
-                                          ? "bg-blue-500 hover:bg-blue-600 text-white"
-                                          : subJob.task_status === "PENDING"
+                                  <button
+                                    onClick={() =>
+                                      // openAssign(subJob.task_serial)
+                                      openAssign(subJob.slno)
+                                    }
+                                    className={`px-2 py-1 rounded text-sm font-medium ${
+                                      subJob.task_status === "ASSIGNED"
+                                        ? "bg-blue-500 hover:bg-blue-600 text-white"
+                                        : subJob.task_status === "PENDING"
                                           ? "bg-yellow-500 hover:bg-yellow-600 text-white"
                                           : subJob.task_status === "COMPLETED"
-                                          ? "bg-green-500 hover:bg-green-600 text-white"
-                                          : "bg-gray-400 hover:bg-gray-500 text-white"
-                                      }`}
-                                    >
-                                      {subJob.task_status === "ASSIGNED"
-                                        ? "Assigned"
-                                        : subJob.task_status === "PENDING"
+                                            ? "bg-green-500 hover:bg-green-600 text-white"
+                                            : "bg-gray-400 hover:bg-gray-500 text-white"
+                                    }`}
+                                  >
+                                    {subJob.task_status === "ASSIGNED"
+                                      ? "Assigned"
+                                      : subJob.task_status === "PENDING"
                                         ? "In Progress"
                                         : subJob.task_status === "COMPLETED"
-                                        ? "Completed"
-                                        : "Unassigned"}
-                                    </button>
-                                  ) : (
-                                    // <button
-                                    //   onClick={() =>
-                                    //     // openAssign(subJob.task_serial)
-                                    //     // openAssign(subJob.slno)
-                                    //   }
-                                    //   className={`px-2 py-1 rounded text-sm font-medium ${
-                                    //     subJob.task_status === "ASSIGNED"
-                                    //       ? "bg-blue-500 hover:bg-blue-600 text-white"
-                                    //       : "bg-gray-400 hover:bg-gray-500 text-white"
-                                    //   }`}
-                                    // >
-                                    //   {subJob.task_status === "ASSIGNED"
-                                    //     ? "Assigned"
-                                    //     : "Unassigned"}
-                                    // </button>
-
-                                    <button
-                                      onClick={() =>
-                                        openTaskStatusChange(subJob)
-                                      }
-                                      className={`px-2 py-1 rounded text-sm font-medium ${
-                                        subJob.task_status === "ASSIGNED"
-                                          ? "bg-blue-500 hover:bg-blue-600 text-white"
-                                          : subJob.task_status === "PENDING"
-                                          ? "bg-yellow-500 hover:bg-yellow-600 text-white"
-                                          : subJob.task_status === "COMPLETED"
-                                          ? "bg-green-500 hover:bg-green-600 text-white"
-                                          : "bg-gray-400 hover:bg-gray-500 text-white"
-                                      }`}
-                                    >
-                                      {subJob.task_status === "ASSIGNED"
-                                        ? "Assigned"
-                                        : subJob.task_status === "PENDING"
-                                        ? "In Progress"
-                                        : subJob.task_status === "COMPLETED"
-                                        ? "Completed"
-                                        : "Unassigned"}
-                                    </button>
-                                  )}
+                                          ? "Completed"
+                                          : "Unassigned"}
+                                  </button>
                                 </li>
                               ))}
                             </ul>

@@ -77,9 +77,18 @@ const PaymentView = () => {
   const onBack = () => {
     navigate("/payment");
   };
-  const onEdit = (data) => {
-    console.log("Edit PV :", data);
-    navigate(`/payment`, { state: { pvEditData: data } });
+  const onEdit = (rec) => {
+    console.log("🚀 ~ onEdit ~ rec:", rec);
+
+    const modifyVoucherData = {
+      modifyVNO: rec.PV_NO?.trim(),
+      modifyVType: rec.JVTYPE,
+      modifyVDate: dayjs(rec.RV_DATE).format("YYYY-MM-DD"),
+      amount: rec.AMOUNT,
+      description: rec.COMMENTS,
+    };
+
+    navigate("/voucher", { state: { modifyVoucherData } });
   };
   const onPrint = (data) => {
     console.log("PRint PV :", data);
@@ -141,7 +150,7 @@ const PaymentView = () => {
                     SUPPLIER
                   </th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    REMARKS
+                    COMMENTS
                   </th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
                     AMOUNT
@@ -177,7 +186,7 @@ const PaymentView = () => {
                         {payment.SUPPLIER || payment.CUSTOMER}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {payment.REMARKS}
+                        {payment.COMMENTS}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.AMOUNT?.toFixed(2)}

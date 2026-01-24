@@ -91,7 +91,7 @@ const Jobs = () => {
       }),
     },
   }));
-
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
   const [openAssignModel, setopenAssignModel] = useState(false);
   const [openMoveModel, setopenMoveModel] = useState(false);
   const [selectedLeads, setSelectedLeads] = useState([]);
@@ -100,6 +100,7 @@ const Jobs = () => {
   const [subJobs, setSubJobs] = useState(null);
   const [assignTaskSerial, setAssignTaskSerial] = useState(null);
   const [assignTaskSlNo, setAssignTaskSlNo] = useState(null);
+
   const [filteredLeadRows, setFilteredLeadRows] = useState([]); //client jobs
   const [filteredLeadRowsInHouse, setFilteredLeadRowsInHouse] = useState([]);
   const [filteredLeadRowsSelf, setFilteredLeadRowsSelf] = useState([]);
@@ -123,7 +124,7 @@ const Jobs = () => {
   const location = useLocation();
   const { jobViewFromState } = location.state || {};
   // const [selectedJobsView, setSelectedJobsView] = useState(jobViewFromState || 'clientJobs');
-  const [selectedJobsView, setSelectedJobsView] = useState("clientJobs");
+  const [selectedJobsView, setSelectedJobsView] = useState("selfJobs");
   const [attachFileName, setAttachFileName] = useState("");
   const [attachFileEmpId, setAttachFileEmpId] = useState("");
   // const [disableAttachBtn, setDisableAttachBtn] = useState(true);
@@ -175,11 +176,8 @@ const Jobs = () => {
       const data = response.data;
       console.log("Job List :", data);
       // setFilteredLeadRows(data);
-      const selfJobs = data.filter(
-        (item, index) => item.Job_location === "self"
-      );
       const inHouseJobs = data.filter(
-        (item, index) => item.Job_location === "In-house"
+        (item, index) => item.Job_location === "In-house",
       );
       //  console.log('inHouseJobs:',inHouseJobs)
       // setFilteredLeadRowsSelf(selfJobs);
@@ -208,21 +206,12 @@ const Jobs = () => {
 
     const currentUserRaw = localStorage.getItem("currentUser");
     const currentUser = JSON.parse(currentUserRaw);
-    // console.log("currentUser", currentUser);
-    // console.log("Access Group:", currentUser[0]?.accessgrp);
 
-    const accessgrp_From_Local = currentUser[0]?.accessgrp;
-
-    let currentUserEmployeeIDRaw = localStorage.getItem(
-      "currentUserEmployeeID"
-    );
-    // let currentUserEmployeeID = JSON.parse(currentUserEmployeeIDRaw);
-    let currentUserEmployeeID = currentUserEmployeeIDRaw;
-    // console.log("currentUserEmployeeID", currentUserEmployeeID);
+    const USER = currentUser[0]?.user;
 
     let apiUrl = "";
 
-    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${USER}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -296,11 +285,8 @@ const Jobs = () => {
     let apiUrl = "";
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ASSIGNED/${empID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    } else {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    }
+
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -450,7 +436,7 @@ const Jobs = () => {
     // console.log("this job is moved to completed moveJobId", moveJobId);
 
     const jobToMove = filteredLeadRows?.find(
-      (item) => item.Job_id == moveJobId
+      (item) => item.Job_id == moveJobId,
     );
 
     const jobEntryTime = jobToMove?.Job_entryTime;
@@ -463,7 +449,7 @@ const Jobs = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -532,7 +518,7 @@ const Jobs = () => {
 
     const diffInDays = Math.floor(diffInMilliseconds / (1000 * 60 * 60 * 24));
     const diffInHours = Math.floor(
-      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
     );
 
     return `Aged Days: ${diffInDays} d, ${diffInHours} h`;
@@ -547,7 +533,7 @@ const Jobs = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -607,7 +593,7 @@ const Jobs = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -796,7 +782,7 @@ const Jobs = () => {
       const response = await axios.post(
         `${apiPaths_from_local_storage[0].IMG_POST_PATH}/api/Image/upload`,
         formData,
-        config
+        config,
       );
 
       // Handle response
@@ -887,7 +873,7 @@ const Jobs = () => {
           className="bg-red-500 text-white text-xl px-1 pb-1 mb-2 rounded"
           onClick={() =>
             setFilteredLeadRows((prev) =>
-              prev.filter((row) => !selectedLeads.includes(row.lead_id))
+              prev.filter((row) => !selectedLeads.includes(row.lead_id)),
             )
           }
         >
@@ -910,7 +896,7 @@ const Jobs = () => {
                         setSelectedLeads(
                           e.target.checked
                             ? filteredLeadRows.map((row) => row.lead_id)
-                            : []
+                            : [],
                         )
                       }
                       checked={
@@ -964,7 +950,7 @@ const Jobs = () => {
                           setCurrentJobID(row.Job_id);
                           fetchSubJobList(row.Job_id);
                           setOpenRow(
-                            openRow === row.Job_id ? null : row.Job_id
+                            openRow === row.Job_id ? null : row.Job_id,
                           );
                         }}
                         className="text-gray-600 hover:text-black"
@@ -986,7 +972,7 @@ const Jobs = () => {
                             setSelectedLeads((prev) =>
                               prev.includes(row.Job_id)
                                 ? prev.filter((id) => id !== row.Job_id)
-                                : [...prev, row.Job_id]
+                                : [...prev, row.Job_id],
                             )
                           }
                         />
@@ -1056,12 +1042,12 @@ const Jobs = () => {
                             row.Job_status === "newJob"
                               ? "bg-blue-500"
                               : row.Job_status === "Task COMPLETED"
-                              ? "bg-green-500"
-                              : row.Job_status === "pending"
-                              ? "bg-orange-500"
-                              : row.Job_status === "assigned"
-                              ? "bg-blue-500"
-                              : "bg-gray-400"
+                                ? "bg-green-500"
+                                : row.Job_status === "pending"
+                                  ? "bg-orange-500"
+                                  : row.Job_status === "assigned"
+                                    ? "bg-blue-500"
+                                    : "bg-gray-400"
                           }`}
                         >
                           {/* completed for approval  */}
@@ -1146,7 +1132,7 @@ const Jobs = () => {
                                           </strong>{" "}
                                           {/* {subJob.Job_entryTime || "—"} */}
                                           {dayjs(subJob.Job_entryTime).format(
-                                            "DD-MMM-YYYY hh:mm A"
+                                            "DD-MMM-YYYY hh:mm A",
                                           )}
                                           {""}
                                         </span>
@@ -1164,7 +1150,7 @@ const Jobs = () => {
                                             Scheduled Date Time:{" "}
                                           </strong>{" "}
                                           {dayjs(
-                                            subJob.task_scheduledatetime
+                                            subJob.task_scheduledatetime,
                                           ).format("DD-MMM-YYYY hh:mm A")}
                                           {""}
                                         </span>
@@ -1181,7 +1167,7 @@ const Jobs = () => {
                                           </strong>{" "}
                                           {/* {subJob.task_targetdatetime || "—"} */}
                                           {dayjs(
-                                            subJob.task_targetdatetime
+                                            subJob.task_targetdatetime,
                                           ).format("DD-MMM-YYYY hh:mm A")}
                                           {""}
                                         </span>
@@ -1203,7 +1189,7 @@ const Jobs = () => {
                                           <strong>Assigned Time:</strong>{" "}
                                           {/* {subJob.task_scheduledatetime || "—"} */}
                                           {dayjs(
-                                            subJob.task_scheduledatetime
+                                            subJob.task_scheduledatetime,
                                           ).format("DD-MMM-YYYY hh:mm A")}
                                           {""}
                                         </span>
@@ -1245,7 +1231,7 @@ const Jobs = () => {
                                             onChange={(e) =>
                                               handleFileAttachment(
                                                 e,
-                                                subJob.task_assignedto
+                                                subJob.task_assignedto,
                                               )
                                             }
                                             className="mt-1 block w-full text-sm text-gray-700
@@ -1306,20 +1292,21 @@ const Jobs = () => {
                                             subJob.task_status === "ASSIGNED"
                                               ? "bg-blue-500 hover:bg-blue-600 text-white"
                                               : subJob.task_status === "PENDING"
-                                              ? "bg-yellow-500 hover:bg-yellow-600 text-white"
-                                              : subJob.task_status ===
-                                                "COMPLETED"
-                                              ? "bg-green-500 hover:bg-green-600 text-white"
-                                              : "bg-gray-400 hover:bg-gray-500 text-white"
+                                                ? "bg-yellow-500 hover:bg-yellow-600 text-white"
+                                                : subJob.task_status ===
+                                                    "COMPLETED"
+                                                  ? "bg-green-500 hover:bg-green-600 text-white"
+                                                  : "bg-gray-400 hover:bg-gray-500 text-white"
                                           }`}
                                         >
                                           {subJob.task_status === "ASSIGNED"
                                             ? "Assigned"
                                             : subJob.task_status === "PENDING"
-                                            ? "In Progress"
-                                            : subJob.task_status === "COMPLETED"
-                                            ? "Completed"
-                                            : "Unassigned"}
+                                              ? "In Progress"
+                                              : subJob.task_status ===
+                                                  "COMPLETED"
+                                                ? "Completed"
+                                                : "Unassigned"}
                                         </button>
                                       ) : (
                                         // <button
@@ -1346,20 +1333,21 @@ const Jobs = () => {
                                             subJob.task_status === "ASSIGNED"
                                               ? "bg-blue-500 hover:bg-blue-600 text-white"
                                               : subJob.task_status === "PENDING"
-                                              ? "bg-yellow-500 hover:bg-yellow-600 text-white"
-                                              : subJob.task_status ===
-                                                "COMPLETED"
-                                              ? "bg-green-500 hover:bg-green-600 text-white"
-                                              : "bg-gray-400 hover:bg-gray-500 text-white"
+                                                ? "bg-yellow-500 hover:bg-yellow-600 text-white"
+                                                : subJob.task_status ===
+                                                    "COMPLETED"
+                                                  ? "bg-green-500 hover:bg-green-600 text-white"
+                                                  : "bg-gray-400 hover:bg-gray-500 text-white"
                                           }`}
                                         >
                                           {subJob.task_status === "ASSIGNED"
                                             ? "Assigned"
                                             : subJob.task_status === "PENDING"
-                                            ? "In Progress"
-                                            : subJob.task_status === "COMPLETED"
-                                            ? "Completed"
-                                            : "Unassigned"}
+                                              ? "In Progress"
+                                              : subJob.task_status ===
+                                                  "COMPLETED"
+                                                ? "Completed"
+                                                : "Unassigned"}
                                         </button>
                                       )}
                                     </li>

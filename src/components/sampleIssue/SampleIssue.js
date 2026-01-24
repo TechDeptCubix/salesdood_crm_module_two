@@ -212,7 +212,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   }, [transferredData, todayDate]);
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/MAIN/-`;
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/${DEPARTMENT}/-`;
 
     try {
       const response = await request({ url, method: "GET", timeout: 10000 });

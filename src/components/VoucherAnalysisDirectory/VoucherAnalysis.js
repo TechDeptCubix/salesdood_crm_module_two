@@ -7,6 +7,9 @@ import dayjs from "dayjs";
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const VoucherAnalysis = () => {
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedVoucherType, setSelectedVoucherType] = useState("JV");
   const [selectedVoucherDescription, setSelectedVoucherDescription] =
@@ -39,7 +42,7 @@ const VoucherAnalysis = () => {
 
   const fetchVoucherTypeList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/VOUCHER/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -68,7 +71,7 @@ const VoucherAnalysis = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -100,7 +103,6 @@ const VoucherAnalysis = () => {
     const p4 = showRecurring ? "RECUR" : "-";
     const p5 = searchTerm || "-";
 
-    
     const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherAnalysis/${COMPANY_CODE}/VOUCHER/${startDate}/${endDate}/${deptCode}/${selectedVoucherType}/${p2}/${p3}/${p4}/${p5}`;
 
     try {
@@ -118,7 +120,7 @@ const VoucherAnalysis = () => {
   const handleVoucherTypeChange = (e) => {
     const value = e.target.value;
     const selectedVoucher = voucherTypeList.find(
-      (voucher) => voucher.VTYPE === value
+      (voucher) => voucher.VTYPE === value,
     );
 
     setSelectedVoucherType(value);
@@ -158,7 +160,7 @@ const VoucherAnalysis = () => {
             <select
               onChange={(e) => {
                 const selectedDept = deptCodeList.find(
-                  (dept) => dept.deptno === e.target.value
+                  (dept) => dept.deptno === e.target.value,
                 );
                 setDeptCode(e.target.value);
                 setDeptDesc(selectedDept ? selectedDept.deptnodesc : "");

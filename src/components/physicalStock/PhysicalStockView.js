@@ -4,6 +4,7 @@ import { COMPANY_CODE } from "../../utils/constants";
 import * as XLSX from 'xlsx';
 
 export default function PhysicalStockView() {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -24,7 +25,7 @@ export default function PhysicalStockView() {
       const BASE_URL =
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/PHYSICALSTOCK/-/-/-/-/-/MAIN/1/50`
+        `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/PHYSICALSTOCK/-/-/-/-/-/${DEPARTMENT}/1/50`
       );
 
       if (!response.ok) {

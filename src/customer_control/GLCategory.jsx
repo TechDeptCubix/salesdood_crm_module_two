@@ -4,7 +4,7 @@ import GLSettingsTabPopup from "./GLSettingsTabPopup";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function GLCategory() {
-
+const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentEditingAccountGL, setCurrentEditingAccountGL] = useState(null)
     const currentEditingAccountGLRef = useRef()
@@ -22,7 +22,7 @@ function GLCategory() {
 
     useEffect(() => {
 
-        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/GLCATEGORY/-/-/MAIN/-`)
+        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/GLCATEGORY/-/-/${DEPARTMENT}/-`)
 
         const handleKeyDown = (e) => {
             console.log("e -->>+++", e, currentEditingAccountGL, typedAccountNumber)

@@ -638,7 +638,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
       if (detailData && detailData.length > 0) {
         const items = detailData.map((row, idx) => {
-          // Determine sono and quotno based on the docType being transferred
+          //  sono and quotno based on the docType being transferred
           let sono = "0";
           let quotno = "0";
 

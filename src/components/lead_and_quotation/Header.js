@@ -521,12 +521,12 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
 
         <div className="flex items-center justify-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-6 max-sm:mt-4">
           <div className="flex items-center justify-center gap-3 max-sm:justify-around max-sm:py-4 max-sm:border-t max-sm:border-b max-sm:border-gray-200">
-            <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
+            {/* <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
               <AiOutlineMail className="text-xl" />
               <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                 4
               </span>
-            </button>
+            </button> */}
             <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
               <AiOutlineBell className="text-xl" />
               <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">

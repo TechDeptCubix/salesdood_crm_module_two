@@ -14,7 +14,7 @@ function GLSettingsTab() {
     const { data: datapostUpdateGLSettings, loading: loadingpostUpdateGLSettings, error: errorpostUpdateGLSettings, post: postUpdateGLSettings } = useApi();
 
     const [searchText, setSearchText] = useState("")
-
+const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
     // Sync ref with state
     useEffect(() => {
         currentEditingAccountGLRef.current = currentEditingAccountGL;
@@ -22,7 +22,7 @@ function GLSettingsTab() {
 
     useEffect(() => {
 
-        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ALL/-/-/MAIN/-`)
+        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ALL/-/-/${DEPARTMENT}/-`)
 
         const handleKeyDown = (e) => {
             console.log("e -->>+++", e, currentEditingAccountGL, typedAccountNumber)

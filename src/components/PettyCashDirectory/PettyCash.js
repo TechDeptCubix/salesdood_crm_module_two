@@ -49,6 +49,7 @@ import Modal from "../common/CommonModal";
 import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PettyCash = () => {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
   const [selectedVoucherType, setSelectedVoucherType] = useState("PC");
   const [selectedVoucherDescription, setSelectedVoucherDescription] =
     useState("Voucher");
@@ -351,7 +352,7 @@ const PettyCash = () => {
 
   const fetchVoucherNo = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GetNew/${selectedVoucherType}/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GetNew/${selectedVoucherType}/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -368,7 +369,7 @@ const PettyCash = () => {
 
   const fetchVoucherTypeList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/VOUCHER/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -382,7 +383,7 @@ const PettyCash = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/PETTYCASH/-/-/${selectedVoucherType}/${voucherNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/PETTYCASH/-/-/${selectedVoucherType}/${voucherNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
    
 
     try {
@@ -1022,7 +1023,7 @@ const PettyCash = () => {
         AMOUNT: row.AMOUNT + "" || "0",
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: row.JOBCODE || "",
@@ -1085,7 +1086,7 @@ const PettyCash = () => {
         ACCDESC: selectedAccountDesc.trim() || "",
         AMOUNT: Number(pcAmount || 0).toFixed(2),
         DESCRIPT: comment || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: jobCode || "",
@@ -1209,7 +1210,7 @@ const PettyCash = () => {
         AMOUNT: row.amount + "" || "0",
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: row.job_code || "",
@@ -1454,7 +1455,7 @@ const PettyCash = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/${selectedVoucherType}/-/-/MAIN/${newVNO}/-`;
+    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/${selectedVoucherType}/-/-/${DEPARTMENT}/${newVNO}/-`;
 
     try {
       const response = await axios.get(apiURL);

@@ -1,506 +1,395 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
-import "../css/VoucherNumberSettingsTab.css";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { COMPANY_CODE } from "../utils/constants";
+import Modal from "../components/common/CommonModal";
 
 function VoucherNumberSettingsTab() {
-  const [is_common_checked, set_is_common_checked] = useState(false);
-
+  const [isCommonMode, setIsCommonMode] = useState(false);
   const [searchText, setSearchText] = useState("");
-  const [currentEditingVoucher, setCurrentEditingVoucher] = useState(null);
-  const {
-    data: datagetVoucherNumberList,
-    loading: loadinggetVoucherNumberList,
-    error: errorgetVoucherNumberList,
-    get: getVoucherNumberList,
-  } = useApi();
-  const {
-    data: datagetCommonNumber,
-    loading: loadinggetCommonNumber,
-    error: errorgetCommonNumber,
-    get: getCommonNumber,
-  } = useApi();
-  const {
-    data: datapost,
-    loading: loadingpost,
-    error: errorpost,
-    post: post,
-  } = useApi();
-  console.log(
-    "Vouchur number list from vouchur number list api",
-    datagetVoucherNumberList,
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingVoucher, setEditingVoucher] = useState(null);
+  const [nextNumber, setNextNumber] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState(
+    localStorage.getItem("currentSelectedDepartment") || "MAIN",
   );
+
+  const {
+    data: voucherList,
+    loading: loadingList,
+    get: fetchVoucherList,
+  } = useApi();
+  const {
+    data: commonList,
+    loading: loadingCommon,
+    get: fetchCommonList,
+  } = useApi();
+  const { data: saveResponse, post: saveVoucher } = useApi();
+  const { data: departmentList, get: fetchDepartments } = useApi();
+
+  const baseUrl = "https://cubixweberp.com:213/api/CRMVoucherSettings";
+
+  // Fetch department list on mount
   useEffect(() => {
-    getVoucherNumberList(
-      `https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/-`,
+    fetchDepartments(
+      `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`,
     );
   }, []);
 
+  // Fetch voucher list when department, mode, or search changes
   useEffect(() => {
-    if (searchText?.length > 0) {
-      getVoucherNumberList(
-        `https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/${searchText}`,
-      );
-    } else {
-      getVoucherNumberList(
-        `https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/ALL/-/-`,
+    const mode = isCommonMode ? "COMMON" : selectedDepartment;
+    const search = searchText || "-";
+    fetchVoucherList(
+      `${baseUrl}/${COMPANY_CODE}/VOUCHERNUMBERS/${mode}/ALL/-/${search}`,
+    );
+  }, [isCommonMode, selectedDepartment, searchText]);
+
+  // Handle save response
+  useEffect(() => {
+    if (saveResponse?.result?.trim()?.toUpperCase() === "SAVED") {
+      alert("Updated successfully!");
+      setIsModalOpen(false);
+      setEditingVoucher(null);
+      // Refresh list
+      const mode = isCommonMode ? "COMMON" : selectedDepartment;
+      const search = searchText || "-";
+      fetchVoucherList(
+        `${baseUrl}/${COMPANY_CODE}/VOUCHERNUMBERS/${mode}/ALL/-/${search}`,
       );
     }
-  }, [searchText]);
+  }, [saveResponse]);
 
-  const commonButtonClicked = () => {
-    set_is_common_checked((prev) => !prev);
+  const handleEdit = (voucher) => {
+    setEditingVoucher(voucher);
+    setNextNumber(voucher.NEXT_NO);
+    setIsModalOpen(true);
   };
 
-  useEffect(() => {
-    if (is_common_checked) {
-      getCommonNumber(
-        `https://cubixweberp.com:213/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/COMMON/ALL/-/-`,
-      );
-    }
-  }, [is_common_checked]);
+  const handleUpdate = () => {
+    if (!editingVoucher || !nextNumber) return;
 
-  useEffect(() => {
-    if (datapost) {
-      if (datapost?.result?.trim()?.toUpperCase() == "SAVED") {
-        alert("Success");
-      }
-    }
-  }, [datapost]);
-
-  useEffect(() => {
-    if (datagetCommonNumber) {
-      let newObject = { "NEXT NO": datagetCommonNumber[0].NEXT_NO };
-      setCurrentEditingVoucher(newObject);
-    }
-  }, [datagetCommonNumber]);
-
-  const onChangeInputNextNumber = (e) => {
-    if (currentEditingVoucher) {
-      setCurrentEditingVoucher({
-        ...currentEditingVoucher,
-        NEXT_NO: e.target.value,
-      });
-    }
-  };
-
-  const updateVoucher = (objectFromClick) => {
-    if (is_common_checked) {
-      let arrayToSend = datagetCommonNumber?.map((item) => {
-        return {
+    const payload = isCommonMode
+      ? (currentList || []).map((item) => ({
           CmpCode: COMPANY_CODE,
           mod: "M",
           vrtype: item["V.TYPE"],
           vrdesc: item["V.DESCRIPTION"],
-          deptno: "COMMON", // now hardcoded get from common api list
-          next_vno: currentEditingVoucher.NEXT_NO,
+          deptno: item.DEPTNO,
+          next_vno: nextNumber,
           categ: item.CATEGORY,
           appLevel: item.Approval_Level,
           appEmail: item.Approval_emails,
-        };
-      });
-
-      console.log("arrayToSend", arrayToSend);
-
-      let arraytoPassStringified = JSON.stringify(arrayToSend);
-
-      post(
-        "https://cubixweberp.com:213/api/CRMvouchersettingsReg",
-        arraytoPassStringified,
-        {
-          headers: {
-            "Content-Type": "application/json",
+        }))
+      : [
+          {
+            CmpCode: COMPANY_CODE,
+            mod: "M",
+            vrtype: editingVoucher["V.TYPE"],
+            vrdesc: editingVoucher["V.DESCRIPTION"],
+            deptno: selectedDepartment,
+            next_vno: nextNumber,
+            categ: editingVoucher.CATEGORY,
+            appLevel: editingVoucher.Approval_Level,
+            appEmail: editingVoucher.Approval_emails,
           },
-        },
-      );
-    } else {
-      let arrayToSend = [
-        {
-          CmpCode: COMPANY_CODE,
-          mod: "M",
-          vrtype: objectFromClick["V.TYPE"],
-          vrdesc: objectFromClick["V.DESCRIPTION"],
-          deptno: "MAIN", // now hardcoded get from common api list
-          next_vno: currentEditingVoucher.NEXT_NO,
-          categ: objectFromClick.CATEGORY,
-          appLevel: objectFromClick.Approval_Level,
-          appEmail: objectFromClick.Approval_emails,
-        },
-      ];
+        ];
 
-      console.log("arrayToSend", arrayToSend);
-
-      let arraytoPassStringified = JSON.stringify(arrayToSend);
-
-      post(
-        "https://cubixweberp.com:213/api/CRMvouchersettingsReg",
-        arraytoPassStringified,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-    }
+    saveVoucher(
+      "https://cubixweberp.com:213/api/CRMvouchersettingsReg",
+      JSON.stringify(payload),
+      { headers: { "Content-Type": "application/json" } },
+    );
   };
 
-  return (
-    <div className="p-4">
-      <div className="flex items-center justify-between">
-        <p>
-          DEPTNO : {currentEditingVoucher ? currentEditingVoucher.DEPTNO : "--"}
-        </p>
+  const handleDepartmentChange = (e) => {
+    const newDept = e.target.value;
+    setSelectedDepartment(newDept);
+    // localStorage.setItem("currentSelectedDepartment", newDept);
+  };
 
-        <div className="flex">
+  const currentList = isCommonMode ? commonList : voucherList;
+  const isLoading = isCommonMode ? loadingCommon : loadingList;
+
+  return (
+    <div className="p-6">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800">
+            Voucher Number Settings
+          </h2>
+          <p className="text-sm text-gray-600 mt-1">
+            {isCommonMode ? "Common Mode" : `Department: ${selectedDepartment}`}
+          </p>
+        </div>
+
+        <div className="flex gap-3">
           <button
-            onClick={() => commonButtonClicked()}
-            className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4 flex ms-4"
+            onClick={() => setIsCommonMode(!isCommonMode)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+              isCommonMode
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
           >
-            {is_common_checked ? (
-              <svg
-                className="me-1"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect width="24" height="24" rx="4" fill="#4CAF50" />
-                <path
-                  d="M17 8L10 15L7 12"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : (
-              <svg
-                className="me-1"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  x="1"
-                  y="1"
-                  width="22"
-                  height="22"
-                  rx="4"
-                  stroke="#9E9E9E"
-                  strokeWidth="2"
-                  fill="white"
-                />
-              </svg>
-            )}{" "}
-            Common number
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d={
+                  isCommonMode
+                    ? "M5 13l4 4L19 7"
+                    : "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                }
+              />
+            </svg>
+            Common Number
           </button>
-          <button className="ms-2 bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4">
+
+          <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors">
             Transfer Master
           </button>
         </div>
       </div>
 
-      <div>
-        {/* <div className="flex items-center space-x-2">
-                    <span className="text-gray-500 font-medium">Vr.Type:</span>
-                    <span className="text-gray-900">{currentEditingVoucher ? currentEditingVoucher["V.TYPE"] : "--"}</span>
-                </div>
-                <div className="flex items-center space-x-2 mt-4">
-                    <span className="text-gray-500 font-medium">Vr.Desc:</span>
-                    <span className="text-gray-900">{currentEditingVoucher ? currentEditingVoucher["V.DESCRIPTION"] : "--"}</span>
-                </div> */}
-        {is_common_checked && (
-          <div className="flex items-center space-x-2 mt-4">
-            <span className="text-gray-500 font-medium">Next Number:</span>
-
-            <input
-              onChange={(e) => onChangeInputNextNumber(e)}
-              className="border border-gray-300 rounded px-3 py-2"
-              value={
-                currentEditingVoucher ? currentEditingVoucher.NEXT_NO : "--"
-              }
-            />
+      {/* Filters */}
+      <div className="mb-4 flex gap-4">
+        {/* Department Dropdown */}
+        {!isCommonMode && (
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Department
+            </label>
+            <div className="relative">
+              <select
+                value={selectedDepartment}
+                onChange={handleDepartmentChange}
+                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+              >
+                {departmentList?.map((dept) => (
+                  <option key={dept.deptno} value={dept.deptno}>
+                    {dept.deptno} - {dept.deptnodesc}
+                  </option>
+                ))}
+              </select>
+              <svg
+                className="w-5 h-5 text-gray-400 absolute right-3 top-2.5 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </div>
           </div>
         )}
 
-        {/* <div className="flex items-center space-x-2 mt-4">
-                    <span className="text-gray-500 font-medium">Approval Level:</span>
-                    <span className="text-gray-900">{currentEditingVoucher ? currentEditingVoucher["Approval_Level"] : "--"}</span>
-                </div> */}
-
-        {is_common_checked && currentEditingVoucher ? (
-          currentEditingVoucher.NEXT_NO != datagetCommonNumber[0].NEXT_NO && (
-            <button
-              onClick={() => updateVoucher()}
-              className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4"
+        {/* Search */}
+        <div className="flex-1">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Search
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search vouchers..."
+              className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <svg
+              className="w-5 h-5 text-gray-400 absolute left-3 top-2.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              Update
-            </button>
-          )
-        ) : (
-          <></>
-        )}
-
-        {!is_common_checked && currentEditingVoucher ? (
-          currentEditingVoucher.NEXT_NO !=
-            datagetVoucherNumberList[0].NEXT_NO && (
-            <button
-              onClick={() => updateVoucher()}
-              className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4"
-            >
-              Update
-            </button>
-          )
-        ) : (
-          <></>
-        )}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between">
-        <h4 className="text-xl mt-6">List</h4>
-
-        <input
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Search"
-          className="border border-gray-300 rounded px-3 py-2"
-        />
-      </div>
-
-      <div className="mt-4" style={{ height: "500px", overflowY: "scroll" }}>
-        <table
-          class="min-w-full divide-y divide-gray-200 border border-gray-300"
-          style={{ "border-collapse": "collapse" }}
+      {/* Table */}
+      <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div
+          className="overflow-x-auto"
+          style={{ maxHeight: "500px", overflowY: "auto" }}
         >
-          <thead>
-            <tr
-              class="bg-gray-100"
-              style={{ position: "sticky", top: "0px", zIndex: 3 }}
-            >
-              {/* <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                                                    Code
-                                                </th> */}
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                CATEGORY
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                DEPTNO
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                V.TYPE
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                V.DESCRIPTION
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                NEXT NO
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                ACTION
-              </th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            {(is_common_checked
-              ? datagetCommonNumber
-              : datagetVoucherNumberList
-            )?.map((item) => {
-              return (
-                <tr class="hover:bg-gray-50">
-                  {/* <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.code}</td> */}
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item.CATEGORY}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item.DEPTNO}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item["V.TYPE"]}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item["V.DESCRIPTION"]}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {
-                      <div>
-                        {is_common_checked ? (
-                          is_common_checked && currentEditingVoucher ? (
-                            currentEditingVoucher["V.DESCRIPTION"] ==
-                            item["V.DESCRIPTION"] ? (
-                              <div className="flex">
-                                <input
-                                  value={
-                                    currentEditingVoucher
-                                      ? currentEditingVoucher.NEXT_NO
-                                      : "--"
-                                  }
-                                  onChange={(e) => onChangeInputNextNumber(e)}
-                                  className="border border-gray-300 rounded px-3 py-0"
-                                />
-                              </div>
-                            ) : (
-                              <p> {item.NEXT_NO}</p>
-                            )
-                          ) : (
-                            <p> {item.NEXT_NO}</p>
-                          )
-                        ) : !is_common_checked && currentEditingVoucher ? (
-                          <div className="text-right">
-                            {currentEditingVoucher["V.DESCRIPTION"] ==
-                            item["V.DESCRIPTION"] ? (
-                              <input
-                                value={
-                                  currentEditingVoucher
-                                    ? currentEditingVoucher.NEXT_NO
-                                    : "--"
-                                }
-                                onChange={(e) => onChangeInputNextNumber(e)}
-                                type="number"
-                                className="border border-red-300 rounded px-3 py-0 text-right no-spinner"
-                              />
-                            ) : (
-                              <p> {item.NEXT_NO}</p>
-                            )}
-                          </div>
-                        ) : (
-                          <p> {item.NEXT_NO}</p>
-                        )}
-                      </div>
-                    }
-                    {/* {item.NEXT_NO} */}
-                  </td>
-                  <td>
-                    <div className="flex">
-                      {is_common_checked ? (
-                        is_common_checked && currentEditingVoucher ? (
-                          currentEditingVoucher.NEXT_NO !=
-                            datagetCommonNumber[0].NEXT_NO &&
-                          currentEditingVoucher["V.DESCRIPTION"] ==
-                            item["V.DESCRIPTION"] && (
-                            <div className="flex">
-                              <button
-                                onClick={() => {
-                                  setCurrentEditingVoucher(null);
-                                }}
-                                className="bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                onClick={() => updateVoucher({})}
-                                className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4"
-                              >
-                                Update
-                              </button>
-                            </div>
-                          )
-                        ) : (
-                          <button
-                            onClick={() => setCurrentEditingVoucher(item)}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              fontSize: "14px",
-                              marginLeft: "10px",
-                            }}
-                            className="  px-1"
-                            class="text-blue-600 hover:text-blue-900"
-                          >
-                            <svg
-                              style={{ marginRight: "4px" }}
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              class="feather feather-edit"
-                            >
-                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                            </svg>
-                            Edit
-                          </button>
-                        )
-                      ) : !is_common_checked && currentEditingVoucher ? (
-                        currentEditingVoucher.NEXT_NO !=
-                        datagetVoucherNumberList[0].NEXT_NO ? (
-                          currentEditingVoucher.NEXT_NO !=
-                            datagetVoucherNumberList[0].NEXT_NO &&
-                          currentEditingVoucher["V.DESCRIPTION"] ==
-                            item["V.DESCRIPTION"] && (
-                            <div>
-                              <button
-                                onClick={() => {
-                                  setCurrentEditingVoucher(null);
-                                }}
-                                className="bg-gray-100 text-gray-700 font-semibold rounded p-1 my-4"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                onClick={() => updateVoucher(item)}
-                                className="ms-2 bg-blue-100 text-blue-700 font-semibold rounded p-1 my-4"
-                              >
-                                Update
-                              </button>
-                            </div>
-                          )
-                        ) : (
-                          <div>
-                            <button
-                              onClick={() => {
-                                setCurrentEditingVoucher(null);
-                              }}
-                              className="bg-gray-100 text-gray-700 font-semibold rounded p-1 my-4"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        )
-                      ) : (
-                        <button
-                          onClick={() => setCurrentEditingVoucher(item)}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            fontSize: "14px",
-                            marginLeft: "10px",
-                          }}
-                          className="  px-1"
-                          class="text-blue-600 hover:text-blue-900"
-                        >
-                          <svg
-                            style={{ marginRight: "4px" }}
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            class="feather feather-edit"
-                          >
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                          </svg>
-                          Edit
-                        </button>
-                      )}
-                    </div>
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50 sticky top-0 z-10">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Category
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Department
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Type
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Description
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Next No
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Action
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {isLoading ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-6 py-8 text-center text-gray-500"
+                  >
+                    Loading...
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ) : !currentList || currentList.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-6 py-8 text-center text-gray-500"
+                  >
+                    No vouchers found
+                  </td>
+                </tr>
+              ) : (
+                currentList.map((item, index) => (
+                  <tr
+                    key={index}
+                    className="hover:bg-gray-50 transition-colors"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {item.CATEGORY}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {item.DEPTNO}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {item["V.TYPE"]}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-600">
+                      {item["V.DESCRIPTION"]}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {item.NEXT_NO}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      {/* Edit Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingVoucher(null);
+        }}
+        title="Edit Voucher Number"
+      >
+        {editingVoucher && (
+          <div className="space-y-4 p-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Type
+              </label>
+              <p className="text-gray-900">{editingVoucher["V.TYPE"]}</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <p className="text-gray-900">{editingVoucher["V.DESCRIPTION"]}</p>
+            </div>
+
+            {isCommonMode && (
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm text-yellow-800">
+                  ⚠️ This will update all vouchers in common mode
+                </p>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Next Number
+              </label>
+              <input
+                type="number"
+                value={nextNumber}
+                onChange={(e) => setNextNumber(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter next number"
+              />
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setEditingVoucher(null);
+                }}
+                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUpdate}
+                disabled={!nextNumber || nextNumber === editingVoucher.NEXT_NO}
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+              >
+                Update
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

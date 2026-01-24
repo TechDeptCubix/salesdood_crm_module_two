@@ -235,7 +235,7 @@ const SupplierCreation = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
 
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/MAIN/SUPPLIERS/-/-`;
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/${department}/SUPPLIERS/-/-`;
 
     try {
       const response = await axios.get(apiURL);

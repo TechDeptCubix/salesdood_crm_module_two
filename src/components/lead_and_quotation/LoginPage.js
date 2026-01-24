@@ -43,7 +43,7 @@ const LoginPage = () => {
 
   const getSubCompanies = async () => {
     if (!MASTER_COMPANY_CODE) return;
-
+    const previousCompanyCode = localStorage.getItem("companyCode");
     setIsFetchingCompanies(true);
     try {
       // Use a default base URL for initial company fetch
@@ -53,7 +53,13 @@ const LoginPage = () => {
       );
       if (response.data && response.data.length > 0) {
         setCompanies(response.data);
-        setSelectedCompany(response.data[0]);
+        setSelectedCompany(
+          previousCompanyCode
+            ? response.data?.find(
+                (company) => company?.COMPID === previousCompanyCode,
+              )
+            : response.data[0],
+        );
       }
     } catch (err) {
       console.error("Failed to fetch companies", err);

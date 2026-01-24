@@ -39,14 +39,13 @@ import ic_timeline_circle_indicator from "../utils/ic_timeline_icon.svg";
 import ModifyVoucher from "./ModifyVoucher";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { use } from "react";
-
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 
 const Voucher = () => {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
   const [selectedVoucherType, setSelectedVoucherType] = useState("JV");
   const [selectedVoucherDescription, setSelectedVoucherDescription] =
     useState("Voucher");
@@ -60,7 +59,7 @@ const Voucher = () => {
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
   const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
   const [jvRecurringDate, setJvRecurringDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [accounts, setAccounts] = useState([]);
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
@@ -112,7 +111,7 @@ const Voucher = () => {
   const [generatedEntriesState, setGeneratedEntriesState] = useState([]);
 
   const [docDate, setDocDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
 
   const initialVoucherEntries = [
@@ -205,23 +204,22 @@ const Voucher = () => {
 
   useEffect(() => {
     if (modifyVoucherDataFromView) {
-      console.log(
-        "modifyVType from list: ",
-        modifyVoucherDataFromView.modifyVType
-      );
+      console.log("modifyVType from list: ", modifyVoucherDataFromView);
       setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
       setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
       onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
+      setJvDate(modifyVoucherDataFromView.modifyVDate);
+      setComment(modifyVoucherDataFromView.description || "");
     }
     setDataFromEdit(true);
   }, [modifyVoucherDataFromView, pvnoFromAPI]);
 
   const isAnyAccountLength = entries.some(
-    (entry) => entry.account?.length !== 8
+    (entry) => entry.account?.length !== 8,
   );
 
   const isSelectedAccount = selectedAccountsState.some(
-    (state) => state === false
+    (state) => state === false,
   );
 
   useEffect(() => {
@@ -268,13 +266,13 @@ const Voucher = () => {
         ? accounts.filter(
             (acc) =>
               acc.ACCOUNT.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
+                searchVoucherAccountTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
-              )
+                searchVoucherAccountTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [accounts, searchVoucherAccountTerm]);
 
@@ -284,13 +282,13 @@ const Voucher = () => {
         ? accounts?.filter(
             (acc) =>
               acc.ACCOUNT?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
+                pdcSearchTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
-              )
+                pdcSearchTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [pdcSearchTerm, accounts]);
 
@@ -303,10 +301,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = voucherDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = accountRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -321,10 +319,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = pdcDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = pdcAccRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -338,7 +336,7 @@ const Voucher = () => {
 
   const fetchVoucherNo = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GetNew/${selectedVoucherType}/-`;
+    let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GetNew/${selectedVoucherType}/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -355,7 +353,7 @@ const Voucher = () => {
 
   const fetchVoucherTypeList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/VOUCHER/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/VOUCHER/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -370,7 +368,7 @@ const Voucher = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     // let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${pvnoFromAPI}/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${voucherNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/VOUCHERTIMELINE/-/-/${selectedVoucherType}/${voucherNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -450,7 +448,7 @@ const Voucher = () => {
         DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
         ty: lastRow?.ty === "D" ? "C" : "D",
         AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
-        CUR: "AED",
+        CUR: selectedCurrency || "",
         rate: 1,
         FCBalAmt: 0,
         chqNo: "",
@@ -515,7 +513,7 @@ const Voucher = () => {
         const matchedAccount = filteredAccounts?.find(
           (acc) =>
             acc.account?.toLowerCase() === value?.toLowerCase() ||
-            acc.description?.toLowerCase() === value?.toLowerCase()
+            acc.description?.toLowerCase() === value?.toLowerCase(),
         );
 
         setSetupBillAccount(matchedAccount ? matchedAccount.ACCOUNT : value);
@@ -746,8 +744,8 @@ const Voucher = () => {
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
-        i === index ? (value === "D" ? "C" : "D") : value
-      )
+        i === index ? (value === "D" ? "C" : "D") : value,
+      ),
     );
     setEntries((prevEntries) => {
       const newEntries = [...prevEntries];
@@ -826,12 +824,12 @@ const Voucher = () => {
 
   const totalDebit = entries.reduce(
     (sum, row) => sum + (row?.ty === "D" ? Number(row.AMOUNT) || 0 : 0),
-    0
+    0,
   );
   const totalCredit = entries.reduce(
     (sum, row) =>
       sum + (row?.ty === "C" ? Number(row.amount ?? row.AMOUNT) || 0 : 0),
-    0
+    0,
   );
 
   //   const totalCredit = entries.reduce(
@@ -845,7 +843,7 @@ const Voucher = () => {
     console.log("Entries:", entries);
     console.log(
       "Entries:",
-      entries.filter((entry) => entry?.selected)
+      entries.filter((entry) => entry?.selected),
     );
 
     // console.log(
@@ -880,7 +878,7 @@ const Voucher = () => {
   useEffect(() => {
     console.log("selectedAccountsState:", selectedAccountsState);
     const isCorrectAcclen = entries.some(
-      (entry) => entry?.account.length === 8
+      (entry) => entry?.account.length === 8,
     );
 
     setIsCorrectLength(isCorrectAcclen);
@@ -916,7 +914,7 @@ const Voucher = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -940,7 +938,7 @@ const Voucher = () => {
       // Default currency from the fetched data
       if (response && response.length > 0) {
         // const defaultCurrency = response[0];
-        const defaultCurrency = response.find((item) => item.rate === 1);
+        const defaultCurrency = response?.find((item) => item?.rate === 1);
         // console.log("🚀 ~ fetchCurrencyList ~ defaultCurrency:", defaultCurrency)
 
         setSelectedCurrency(defaultCurrency);
@@ -981,7 +979,7 @@ const Voucher = () => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -999,11 +997,11 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
-      console.log('entries while saving voucher:',entries);
+      console.log("entries while saving voucher:", entries);
       const journalVoucherEntry = entries.map((row) => ({
         cmpcode: company_code_from_local_storage,
 
@@ -1016,7 +1014,7 @@ const Voucher = () => {
         AMOUNT: row.AMOUNT + "" || "0",
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT || "",
         COMMENTS: comment || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: row.JOBCODE || "",
@@ -1035,7 +1033,7 @@ const Voucher = () => {
         type: row.ty || "",
         curno: row.curno || "AED",
         // curamount: row?.curamount || row?.FCBalAmt ,
-        curamount: row?.curamount ? row?.curamount : 0 ,
+        curamount: row?.curamount ? row?.curamount : 0,
         user_id: user_from_local_storage?.trim() || "",
         accountype: row.ty || "",
         depn_p: "0",
@@ -1107,7 +1105,7 @@ const Voucher = () => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1125,7 +1123,7 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       // console.log(user_from_local_storage); // "ADMIN"
 
@@ -1143,7 +1141,7 @@ const Voucher = () => {
         AMOUNT: row.amount + "" || "0",
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: row.job_code || "",
@@ -1163,7 +1161,7 @@ const Voucher = () => {
         type: row.type || "",
         curno: row.curno || "AED",
         // curamount: row?.curamount || row?.FCBalAmt,
-         curamount: row?.curamount ? row?.curamount : 0 ,
+        curamount: row?.curamount ? row?.curamount : 0,
         user_id: user_from_local_storage?.trim() || "",
         // accountype: row.type || "",
         accountype: row.ty === "D" ? "1" : "2" || "0",
@@ -1298,22 +1296,22 @@ const Voucher = () => {
           selectedPlan === "daily"
             ? new Date(
                 new Date(jvRecurringDate).setDate(
-                  new Date(jvRecurringDate).getDate() + i
-                )
+                  new Date(jvRecurringDate).getDate() + i,
+                ),
               )
             : selectedPlan === "monthly"
-            ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i
+              ? new Date(
+                  new Date(jvRecurringDate).setMonth(
+                    new Date(jvRecurringDate).getMonth() + i,
+                  ),
                 )
-              )
-            : selectedPlan === "yearly"
-            ? new Date(
-                new Date(jvRecurringDate).setFullYear(
-                  new Date(jvRecurringDate).getFullYear() + i
-                )
-              )
-            : new Date(jvRecurringDate);
+              : selectedPlan === "yearly"
+                ? new Date(
+                    new Date(jvRecurringDate).setFullYear(
+                      new Date(jvRecurringDate).getFullYear() + i,
+                    ),
+                  )
+                : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
         // const formattedDate = rawDate.toLocaleDateString("en-GB");
@@ -1323,7 +1321,7 @@ const Voucher = () => {
           ...entry,
           docDate: formattedDate,
         };
-      })
+      }),
     ).flat();
 
     console.log("Generated entries:", generatedEntries);
@@ -1377,7 +1375,7 @@ const Voucher = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1386,7 +1384,7 @@ const Voucher = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/${selectedVoucherType}/-/-/MAIN/${newVNO}/-`;
+    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/${selectedVoucherType}/-/-/${DEPARTMENT}/${newVNO}/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -1511,7 +1509,7 @@ const Voucher = () => {
   const handleVoucherTypeChange = (e) => {
     const value = e.target.value;
     const selectedVoucher = voucherTypeList.find(
-      (voucher) => voucher.VTYPE === value
+      (voucher) => voucher.VTYPE === value,
     );
 
     setSelectedVoucherType(value);
@@ -1720,8 +1718,7 @@ const Voucher = () => {
                   <option value="">Select Voucher Type</option>
                   {voucherTypeList?.map((voucher) => (
                     <option key={voucher.VTYPE} value={voucher.VTYPE}>
-                      {voucher.VDESCRIPTION}
-                      {/* {voucher.VTYPE} */}
+                      {voucher.VDESCRIPTION} - {voucher.VTYPE}
                     </option>
                   ))}
                 </select>
@@ -2287,7 +2284,7 @@ const Voucher = () => {
                               prev.map((entry) => ({
                                 ...entry,
                                 selected: checked,
-                              }))
+                              })),
                             );
                           }}
                         />
@@ -2410,15 +2407,15 @@ const Voucher = () => {
                                   ? generatedEntriesState?.length > 0
                                     ? dayjs(row.docDate).format("YYYY-MM-DD")
                                     : dayjs(jvRecurringDate).format(
-                                        "YYYY-MM-DD"
+                                        "YYYY-MM-DD",
                                       )
                                   : isRecurringInModifyData
-                                  ? dayjs(row.docDate).format("YYYY-MM-DD")
-                                  : ""
+                                    ? dayjs(row.docDate).format("YYYY-MM-DD")
+                                    : ""
                               }
                               onChange={(e) => {
                                 const formatted = dayjs(e.target.value).format(
-                                  "YYYY-MM-DD"
+                                  "YYYY-MM-DD",
                                 );
                                 handleChange(index, "docDate", formatted);
                               }}
@@ -2527,14 +2524,14 @@ const Voucher = () => {
                                     setHighlightedIndex((prev) =>
                                       prev > 0
                                         ? prev - 1
-                                        : filteredAccounts.length - 1
+                                        : filteredAccounts.length - 1,
                                     );
                                   } else if (e.key === "ArrowDown") {
                                     e.preventDefault();
                                     setHighlightedIndex((prev) =>
                                       prev < filteredAccounts.length - 1
                                         ? prev + 1
-                                        : 0
+                                        : 0,
                                     );
                                   } else if (e.key === "Enter") {
                                     e.preventDefault();
@@ -2544,7 +2541,7 @@ const Voucher = () => {
                                       // handleSelectAccount(index, selectedAcc);
                                       handleDropdownSelectAccount(
                                         index,
-                                        selectedAcc
+                                        selectedAcc,
                                       );
                                   } else if (e.key === "Escape") {
                                     setDropdownOpenIndex(null);
@@ -2852,13 +2849,13 @@ const Voucher = () => {
                             value={
                               row?.chqdate || row?.chqDate
                                 ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
-                                    "YYYY-MM-DD"
+                                    "YYYY-MM-DD",
                                   ) // HTML expects this format
                                 : ""
                             }
                             onChange={(e) => {
                               const formatted = dayjs(e.target.value).format(
-                                "YYYY-MM-DD"
+                                "YYYY-MM-DD",
                               ); // ✅ store in backend format
                               handleChange(index, "chqDate", formatted);
                             }}
@@ -2925,7 +2922,7 @@ const Voucher = () => {
                                 handleChangePdcAcc(
                                   index,
                                   "pdcAcc",
-                                  e.target.value
+                                  e.target.value,
                                 );
                                 setPdcDropdownOpenIndex(index);
                               }}
@@ -2962,14 +2959,14 @@ const Voucher = () => {
                                     setPdcHighlightedIndex((prev) =>
                                       prev > 0
                                         ? prev - 1
-                                        : filteredPDCAccounts.length - 1
+                                        : filteredPDCAccounts.length - 1,
                                     );
                                   } else if (e.key === "ArrowDown") {
                                     e.preventDefault();
                                     setPdcHighlightedIndex((prev) =>
                                       prev < filteredPDCAccounts.length - 1
                                         ? prev + 1
-                                        : 0
+                                        : 0,
                                     );
                                   } else if (e.key === "Enter") {
                                     e.preventDefault();
@@ -2978,7 +2975,7 @@ const Voucher = () => {
                                     if (selectedAcc)
                                       handleDropdownSelectPdcAccount(
                                         index,
-                                        selectedAcc
+                                        selectedAcc,
                                       );
                                   } else if (e.key === "Escape") {
                                     setPdcDropdownOpenIndex(null);
@@ -3003,7 +3000,7 @@ const Voucher = () => {
                                       onClick={() =>
                                         handleDropdownSelectPdcAccount(
                                           index,
-                                          acc
+                                          acc,
                                         )
                                       }
                                       className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${
@@ -3128,7 +3125,7 @@ const Voucher = () => {
                             value={
                               row?.v_amt || row?.vatOn
                                 ? Number(
-                                    (row?.amount ?? row?.AMOUNT) * 0.05
+                                    (row?.amount ?? row?.AMOUNT) * 0.05,
                                   ).toFixed(3)
                                 : ""
                             }
@@ -3259,7 +3256,7 @@ const Voucher = () => {
                       className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
                       onClick={() => {
                         setEntries((prev) =>
-                          prev.filter((row) => !row?.selected)
+                          prev.filter((row) => !row?.selected),
                         );
                       }}
                     >
@@ -3380,20 +3377,20 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                      ? "Credit must not be zero"
-                      : isDebitZero
-                      ? "Debit must not be zero"
-                      : !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : // : isCorrectLength
-                        // ? "Account length is not 8"
-                        ""
+                        ? "Credit must not be zero"
+                        : isDebitZero
+                          ? "Debit must not be zero"
+                          : !isDifferenceZero
+                            ? "Credit and Debit must be equal"
+                            : isAnyAccountEmpty
+                              ? "Account must not be empty"
+                              : isAnyAccountLength
+                                ? "Account length must be equal to 8"
+                                : isSelectedAccount
+                                  ? "Select Account from list"
+                                  : // : isCorrectLength
+                                    // ? "Account length is not 8"
+                                    ""
                   }
                   arrow
                 >
@@ -3429,18 +3426,18 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                      ? "Credit must not be zero"
-                      : isDebitZero
-                      ? "Debit must not be zero"
-                      : !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : ""
+                        ? "Credit must not be zero"
+                        : isDebitZero
+                          ? "Debit must not be zero"
+                          : !isDifferenceZero
+                            ? "Credit and Debit must be equal"
+                            : isAnyAccountEmpty
+                              ? "Account must not be empty"
+                              : isAnyAccountLength
+                                ? "Account length must be equal to 8"
+                                : isSelectedAccount
+                                  ? "Select Account from list"
+                                  : ""
                   }
                   arrow
                 >
