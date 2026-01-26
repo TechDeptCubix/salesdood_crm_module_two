@@ -236,7 +236,7 @@ const PaymentDocument = ({ paymentData }) => {
           <View style={styles.fullWidthBox}>
             <Text style={styles.label}>Remarks</Text>
             <Text style={styles.value}>
-              {data?.DESCRIPT || data?.COMMENTS || "-"}
+              {data?.COMMENTS || data?.COMMENTS || "-"}
             </Text>
           </View>
 
