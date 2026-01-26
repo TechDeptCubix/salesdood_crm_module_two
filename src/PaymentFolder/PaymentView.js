@@ -77,7 +77,7 @@ const PaymentView = () => {
     navigate("/payment");
   };
   const onEdit = (rec) => {
-    console.log("🚀 ~ onEdit ~ rec:", rec);
+    console.log(" ~ onEdit ~ rec:", rec);
 
     const modifyVoucherData = {
       modifyVNO: rec.PV_NO?.trim(),

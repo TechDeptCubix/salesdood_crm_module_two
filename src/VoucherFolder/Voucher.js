@@ -1126,7 +1126,7 @@ const Voucher = () => {
         localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       // console.log(user_from_local_storage); // "ADMIN"
-
+      console.log("entries while modifying voucher:", entries);
       const journalVoucherEntry = entries.map((row) => ({
         // row.chqdate
         // console.log(row.chqdate)
@@ -1241,40 +1241,10 @@ const Voucher = () => {
     window.location.reload();
   };
 
-  const fullHistoryOfStatusChange = [
-    {
-      create_date: new Date(2025, 9, 10, 10, 15),
-      status: "Pending Approval",
-      Comments: "Voucher submitted for review",
-    },
-    {
-      create_date: new Date(2025, 9, 11, 14, 30),
-      status: "Approved",
-      Comments: " Voucher Approved",
-    },
-    {
-      create_date: new Date(2025, 9, 12, 9, 45),
-      status: "In Progress",
-      Comments: "Work has started on the approved voucher",
-    },
-    {
-      create_date: new Date(2025, 9, 13, 17, 10),
-      status: "Completed",
-      Comments: "Voucher successfully completed",
-    },
-  ];
-
   const onModify = () => {
     setPdcDropdownOpenIndex(null);
     setModifyPopup(true);
   };
-
-  useEffect(() => {
-    // selectedPlan
-    console.log("🚀 ~ Voucher ~ selectedPlan:", selectedPlan);
-
-    console.log("🚀 ~ Voucher ~ entries:", entries);
-  }, [selectedPlan]);
 
   const onGenerate = () => {
     console.log("Generate clicked");
@@ -1389,7 +1359,7 @@ const Voucher = () => {
     try {
       const response = await axios.get(apiURL);
       const apiData = response.data;
-
+      console.log(" ~ fetchModifyVNoData ~ apiData:", apiData);
       // Map API fields to expected format
       const mappedData = apiData.map((row) => ({
         ...row,
@@ -1397,7 +1367,7 @@ const Voucher = () => {
         DESCR: row.DESCR || row.entry_ref || row.description || "",
         AMOUNT: row.AMOUNT || row.amount || 0,
         ty: row.type || row.accountype || row.ty || "D",
-        account: row.account || row.CUST_ACC || "",
+        account: row.CUST_ACC || row.account || "",
         description: row.ACCDESC || row.description || "",
         // Add other mappings as needed
         chqNo: row.chqno || row.chqNo || "",
@@ -3464,172 +3434,6 @@ const Voucher = () => {
           ""
         )}
         {voucherModalOpen && (
-          // <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          //   <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-          //     <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
-          //       <h2 className="text-lg font-semibold">
-          //         Select Voucher Account
-          //       </h2>
-          //       <button
-          //         className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-          //         onClick={() => {
-          //           setVoucherModalOpen(false);
-          //           setSearchVoucherAccountTerm("");
-          //         }}
-          //       >
-          //         <ClearIcon fontSize="small" />
-          //       </button>
-          //     </div>
-          //     <div className="flex justify-left gap-8 overflow-y-auto mt-4">
-          //       <div className="sticky top-0 z-20">
-          //         <nav className="space-y-1 mt-2 mr-4">
-          //           {types?.map(({ name, icon: Icon }) => (
-          //             <button
-          //               key={name}
-          //               onClick={() => setValue(name.toUpperCase())}
-          //               className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-          //                 value === name.toUpperCase()
-          //                   ? "bg-blue-100 text-blue-700 border border-blue-200"
-          //                   : "text-gray-700 hover:bg-gray-100"
-          //               }`}
-          //             >
-          //               <div className="flex items-center">
-          //                 <Icon className="w-4 h-4 mr-3" />
-          //                 {name}
-          //               </div>
-          //             </button>
-          //           ))}
-          //         </nav>
-          //       </div>
-          //       <div className="mt-2">
-          //         <div className="relative flex-1 mr-2 mb-4">
-          //           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          //           <input
-          //             className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
-          //             type="text"
-          //             placeholder="Search Account"
-          //             value={searchVoucherAccountTerm}
-          //             onChange={(e) =>
-          //               setSearchVoucherAccountTerm(e.target.value)
-          //             }
-          //           />
-          //           {searchVoucherAccountTerm && (
-          //             <button
-          //               type="button"
-          //               onClick={() => setSearchVoucherAccountTerm("")}
-          //               className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          //             >
-          //               <ClearIcon fontSize="small" />
-          //             </button>
-          //           )}
-          //         </div>
-          //         {loading ? (
-          //           <p className="text-sm text-gray-600">Loading...</p>
-          //         ) : (
-          //           <p className="text-sm text-gray-600">
-          //             Showing {(filteredAccounts || accounts)?.length} accounts{" "}
-          //             {value !== "ALL" && `in ${value}`}
-          //           </p>
-          //         )}
-          //         <div className="bg-white mt-2 rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
-          //           <div className="overflow-x-auto">
-          //             <table className="w-full">
-          //               <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
-          //                 <tr>
-          //                   <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-          //                     Account
-          //                   </th>
-          //                   <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-          //                     Description
-          //                   </th>
-          //                   <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-          //                     Balance
-          //                   </th>
-          //                 </tr>
-          //               </thead>
-          //               <tbody className="divide-y divide-gray-200">
-          //                 {loading ? (
-          //                   <tr>
-          //                     <td colSpan="4" className="py-12 text-center">
-          //                       <div className="flex flex-col items-center justify-center">
-          //                         <svg
-          //                           className="animate-spin h-8 w-8 text-blue-500 mb-3"
-          //                           xmlns="http://www.w3.org/2000/svg"
-          //                           fill="none"
-          //                           viewBox="0 0 24 24"
-          //                         >
-          //                           <circle
-          //                             className="opacity-25"
-          //                             cx="12"
-          //                             cy="12"
-          //                             r="10"
-          //                             stroke="currentColor"
-          //                             strokeWidth="4"
-          //                           ></circle>
-          //                           <path
-          //                             className="opacity-75"
-          //                             fill="currentColor"
-          //                             d="M4 12a8 8 0 018-8v8z"
-          //                           ></path>
-          //                         </svg>
-          //                         <p className="text-sm text-gray-500">
-          //                           Loading accounts...
-          //                         </p>
-          //                       </div>
-          //                     </td>
-          //                   </tr>
-          //                 ) : (filteredAccounts || accounts)?.length === 0 ? (
-          //                   <tr>
-          //                     <td colSpan="4" className="py-12 text-center">
-          //                       <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-          //                       <p className="text-lg font-medium text-gray-900 mb-1">
-          //                         No accounts found
-          //                       </p>
-          //                       <p className="text-sm text-gray-500">
-          //                         Try a different filter or search
-          //                       </p>
-          //                     </td>
-          //                   </tr>
-          //                 ) : (
-          //                   (filteredAccounts || accounts)?.map((acc, i) => (
-          //                     <tr
-          //                       key={i}
-          //                       onClick={() =>
-          //                         // handleDropdownSelectAccount(i, acc)
-          //                         // handleSelectAccount(i, acc)
-          //                         handleSelectAccount(selectedRowIndex, acc)
-          //                       }
-          //                       className="hover:bg-gray-50 cursor-pointer"
-          //                     >
-          //                       <td className="px-5 py-3 text-sm font-medium text-gray-900">
-          //                         {acc.ACCOUNT}
-          //                       </td>
-          //                       <td className="px-5 py-3 text-sm text-gray-700">
-          //                         {acc.DESCRIPTION}
-          //                       </td>
-          //                       <td
-          //                         className={`px-5 py-3 text-sm text-right font-medium ${
-          //                           acc.BALANCE > 0
-          //                             ? "text-green-600"
-          //                             : acc.BALANCE < 0
-          //                             ? "text-red-600"
-          //                             : "text-gray-700"
-          //                         }`}
-          //                       >
-          //                         {formatBalance(acc.BALANCE)}
-          //                       </td>
-          //                     </tr>
-          //                   ))
-          //                 )}
-          //               </tbody>
-          //             </table>
-          //           </div>
-          //         </div>
-          //       </div>
-          //     </div>
-          //   </div>
-          // </div>
-
           <Modal
             isOpen={voucherModalOpen}
             onClose={() => setVoucherModalOpen(false)}
@@ -3647,152 +3451,6 @@ const Voucher = () => {
         )}
 
         {pdcModalOpen && (
-          // <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          //   <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-          //     {/* Header */}
-          //     <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
-          //       <h2 className="text-lg font-semibold">Select PDC Account</h2>
-          //       <button
-          //         className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-          //         onClick={() => {
-          //           setPdcModalOpen(false);
-          //           setPdcSearchTerm("");
-          //         }}
-          //       >
-          //         <ClearIcon fontSize="small" />
-          //       </button>
-          //     </div>
-
-          //     {/* Search */}
-          //     <div className="mt-4 flex flex-col">
-          //       <div className="relative flex-1 mr-2 mb-4">
-          //         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          //         <input
-          //           className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
-          //           type="text"
-          //           placeholder="Search PDC Account"
-          //           value={pdcSearchTerm}
-          //           onChange={(e) => setPdcSearchTerm(e.target.value)}
-          //         />
-          //         {pdcSearchTerm && (
-          //           <button
-          //             type="button"
-          //             onClick={() => setPdcSearchTerm("")}
-          //             className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          //           >
-          //             <ClearIcon fontSize="small" />
-          //           </button>
-          //         )}
-          //       </div>
-
-          //       {/* Info label */}
-          //       <p className="text-sm text-gray-600 mb-2">
-          //         Showing {(filteredPDCAccounts || accounts)?.length} PDC
-          //         accounts
-          //       </p>
-
-          //       {/* Table */}
-          //       <div className="bg-white mt-2 rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
-          //         <div className="overflow-x-auto">
-          //           <table className="w-full">
-          //             <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
-          //               <tr>
-          //                 <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-          //                   Account
-          //                 </th>
-          //                 <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-          //                   Description
-          //                 </th>
-          //                 <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-          //                   Balance
-          //                 </th>
-          //               </tr>
-          //             </thead>
-          //             <tbody className="divide-y divide-gray-200">
-          //               {loading ? (
-          //                 <tr>
-          //                   <td colSpan="3" className="py-12 text-center">
-          //                     <div className="flex flex-col items-center justify-center">
-          //                       <svg
-          //                         className="animate-spin h-8 w-8 text-blue-500 mb-3"
-          //                         xmlns="http://www.w3.org/2000/svg"
-          //                         fill="none"
-          //                         viewBox="0 0 24 24"
-          //                       >
-          //                         <circle
-          //                           className="opacity-25"
-          //                           cx="12"
-          //                           cy="12"
-          //                           r="10"
-          //                           stroke="currentColor"
-          //                           strokeWidth="4"
-          //                         ></circle>
-          //                         <path
-          //                           className="opacity-75"
-          //                           fill="currentColor"
-          //                           d="M4 12a8 8 0 018-8v8z"
-          //                         ></path>
-          //                       </svg>
-          //                       <p className="text-sm text-gray-500">
-          //                         Loading PDC accounts...
-          //                       </p>
-          //                     </div>
-          //                   </td>
-          //                 </tr>
-          //               ) : (filteredPDCAccounts || accounts)?.length === 0 ? (
-          //                 <tr>
-          //                   <td colSpan="3" className="py-12 text-center">
-          //                     <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-          //                     <p className="text-lg font-medium text-gray-900 mb-1">
-          //                       No PDC accounts found
-          //                     </p>
-          //                     <p className="text-sm text-gray-500">
-          //                       Try a different filter or search term
-          //                     </p>
-          //                   </td>
-          //                 </tr>
-          //               ) : (
-          //                 (filteredPDCAccounts || accounts)?.map((acc, i) => (
-          //                   <tr
-          //                     key={i}
-          //                     onClick={() => {
-          //                       handleChangePdcAcc(
-          //                         pdcDropdownOpenIndex,
-          //                         "pdcAcc",
-          //                         acc.ACCOUNT
-          //                       );
-          //                       setPdcModalOpen(false);
-          //                     }}
-          //                     className="hover:bg-gray-50 cursor-pointer"
-          //                   >
-          //                     <td className="px-5 py-3 text-sm font-medium text-gray-900">
-          //                       {acc.ACCOUNT}
-          //                     </td>
-          //                     <td className="px-5 py-3 text-sm text-gray-700">
-          //                       {acc.DESCRIPTION}
-          //                     </td>
-          //                     <td
-          //                       className={`px-5 py-3 text-sm text-right font-medium ${
-          //                         acc.BALANCE > 0
-          //                           ? "text-green-600"
-          //                           : acc.BALANCE < 0
-          //                           ? "text-red-600"
-          //                           : "text-gray-700"
-          //                       }`}
-          //                     >
-          //                       {formatBalance(acc.BALANCE)}
-          //                     </td>
-          //                   </tr>
-          //                 ))
-          //               )}
-          //             </tbody>
-          //           </table>
-          //         </div>
-          //       </div>
-          //     </div>
-          //   </div>
-          // </div>
-
           <Modal
             isOpen={pdcModalOpen}
             onClose={() => setPdcModalOpen(false)}

@@ -150,9 +150,10 @@ const PaymentDocument = ({ paymentData }) => {
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
   const headerImage = apiPaths[0]?.REP_HEADER;
   const data = paymentData?.[0] || {};
-
+  console.log("Data[0]:", data);
   const filteredPaymentData = (paymentData || []).filter(
-    (inv) => String(inv?.type).trim().toUpperCase() === "D",
+    (inv) =>
+      String(inv?.type).trim().toUpperCase() === "D" && inv?.pdc_acc === "Y",
   );
 
   const formatCurrency = (amt) =>
@@ -170,7 +171,7 @@ const PaymentDocument = ({ paymentData }) => {
         <View style={styles.contentWrapper}>
           <Text style={styles.mainTitle}>Payment Voucher</Text>
 
-          {/* Top Row */}
+          {/* Top Row: Voucher Info */}
           <View style={styles.infoSection}>
             <View style={styles.infoBox}>
               <Text style={styles.label}>Voucher No</Text>
@@ -182,20 +183,20 @@ const PaymentDocument = ({ paymentData }) => {
                 {data?.JVDATE ? dayjs(data.JVDATE).format("DD-MM-YYYY") : "-"}
               </Text>
             </View>
-            {/* Using rightBox to match width below */}
             <View style={styles.rightBox}>
               <Text style={styles.label}>Currency</Text>
               <Text style={styles.value}>{data?.curno || "AED"}</Text>
             </View>
           </View>
 
-          {/* Middle Row */}
+          {/* Middle Row: Paid To (Debit) & Total Amount */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 2 }]}>
-              <Text style={styles.label}>Paid To / Account Name</Text>
-              <Text style={styles.value}>{data?.ACCDESC}</Text>
+              <Text style={styles.label}>Paid To / Account Name (Dr)</Text>
+              <Text style={styles.value}>
+                {data?.CUST_ACC} - {data?.ACCDESC}
+              </Text>
             </View>
-            {/* Matching rightBox width with Currency box */}
             <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
               <Text style={styles.label}>Total Amount</Text>
               <Text style={[styles.value, { fontSize: 11 }]}>
@@ -204,21 +205,33 @@ const PaymentDocument = ({ paymentData }) => {
             </View>
           </View>
 
-          {/* Account/Bank Row */}
+          {/* Bank/Cash Account Row (Credit) */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
-            <View style={styles.infoBox}>
-              <Text style={styles.label}>Account No</Text>
-              <Text style={styles.value}>{data?.CUST_ACC || "-"}</Text>
-            </View>
-            <View style={styles.infoBox}>
-              <Text style={styles.label}>Cheque No</Text>
-              <Text style={styles.value}>{data?.chqno || "-"}</Text>
-            </View>
-            <View style={styles.rightBox}>
-              <Text style={styles.label}>Bank</Text>
-              <Text style={styles.value}>{data?.jvnum || "-"}</Text>
+            <View style={[styles.infoBox, { flex: 1 }]}>
+              <Text style={styles.label}>Paid From / Bank Account (Cr)</Text>
+              <Text style={styles.value}>
+                {data?.account || "Cash/Bank Account"} - {data?.jvnum}
+              </Text>
             </View>
           </View>
+
+          {/* Conditional Cheque Details Row */}
+          {data?.chqno && (
+            <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
+              <View style={styles.infoBox}>
+                <Text style={styles.label}>Cheque No</Text>
+                <Text style={styles.value}>{data.chqno}</Text>
+              </View>
+              <View style={styles.infoBox}>
+                <Text style={styles.label}>Cheque Date</Text>
+                <Text style={styles.value}>
+                  {data.chqdate
+                    ? dayjs(data.chqdate).format("DD-MM-YYYY")
+                    : "-"}
+                </Text>
+              </View>
+            </View>
+          )}
 
           <View style={styles.fullWidthBox}>
             <Text style={styles.label}>Remarks</Text>
@@ -227,7 +240,7 @@ const PaymentDocument = ({ paymentData }) => {
             </Text>
           </View>
 
-          {/* Table with Header Border Fixed */}
+          {/* Table Header */}
           <View style={styles.tableHeader}>
             <Text style={[styles.cell, { fontWeight: "bold" }]}>
               Inv Reference
@@ -241,6 +254,7 @@ const PaymentDocument = ({ paymentData }) => {
             </Text>
           </View>
 
+          {/* Table Data */}
           {filteredPaymentData.map((inv, idx) => (
             <View style={styles.tableRow} key={idx}>
               <Text style={styles.cell}>{inv.ref?.trim() || "-"}</Text>
@@ -253,6 +267,7 @@ const PaymentDocument = ({ paymentData }) => {
           ))}
         </View>
 
+        {/* Static Bottom Sections */}
         <View style={styles.signatureSection} fixed>
           <Text style={styles.signBox}>Prepared By</Text>
           <Text style={styles.signBox}>Verified By</Text>

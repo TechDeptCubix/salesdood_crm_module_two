@@ -41,11 +41,11 @@ const PaymentPreview = () => {
 
       // setPaymentData(response.data);
 
-      const filteredData = Array.isArray(response.data)
-        ? response.data.filter((item) => item.pdc_acc === "Y")
-        : [];
+      // const filteredData = Array.isArray(response.data)
+      //   ? response.data.filter((item) => item.pdc_acc === "Y")
+      //   : [];
 
-      setPaymentData(filteredData);
+      setPaymentData(response.data);
     } catch (err) {
       console.error("Error fetching payment report:", err);
     } finally {

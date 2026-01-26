@@ -34,11 +34,12 @@ import {
   TbLayoutSidebarLeftExpand,
 } from "react-icons/tb";
 import { useLocation, useNavigate } from "react-router-dom";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
 const Payment = () => {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [selectedRows, setSelectedRows] = useState([]);
   const [isFilterByDate, setIsFilterByDate] = useState(false);
   const [isOnAc, setIsOnAc] = useState(false);
@@ -146,41 +147,39 @@ const Payment = () => {
     }
   };
   const mapJVTypeToPayment = (jvType) => {
-  switch (jvType) {
-    case "PV-C":
-      return "cash";
-    case "PV-B":
-      return "bank"; // OR creditcard (see note below)
-    case "PV-Q":
-      return "cheque";
-    default:
-      return "cash";
-  }
-};
+    switch (jvType) {
+      case "PV-C":
+        return "cash";
+      case "PV-B":
+        return "bank"; // OR creditcard (see note below)
+      case "PV-Q":
+        return "cheque";
+      default:
+        return "cash";
+    }
+  };
 
+  useEffect(() => {
+    const editPaymentData = location?.state?.pvEditData;
+    if (!editPaymentData) return;
 
-useEffect(() => {
-  const editPaymentData = location?.state?.pvEditData;
-  if (!editPaymentData) return;
+    console.log("editPaymentData:", editPaymentData);
 
-  console.log("editPaymentData:", editPaymentData);
+    setIsEditMode(true);
+    setinputDebitValue(
+      `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`,
+    );
+    setselectedDebitAccount(editPaymentData);
+    setinputDebitValueAccount(editPaymentData.ACCOUNT);
+    setinputDebitValueDescription(editPaymentData.CUSTOMER);
 
-  setIsEditMode(true);
-  setinputDebitValue(
-    `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`
-  );
-  setselectedDebitAccount(editPaymentData);
-  setinputDebitValueAccount(editPaymentData.ACCOUNT);
-  setinputDebitValueDescription(editPaymentData.CUSTOMER);
+    // ✅ Set PV Type (existing flow)
+    setPvType(editPaymentData.JVTYPE);
 
-  // ✅ Set PV Type (existing flow)
-  setPvType(editPaymentData.JVTYPE);
-
-  // ✅ Set selected radio
-  const paymentMode = mapJVTypeToPayment(editPaymentData.JVTYPE);
-  setSelected(paymentMode);
-
-}, [location?.state?.pvEditData]);
+    // ✅ Set selected radio
+    const paymentMode = mapJVTypeToPayment(editPaymentData.JVTYPE);
+    setSelected(paymentMode);
+  }, [location?.state?.pvEditData]);
 
   // Reset form function
   const resetForm = () => {
@@ -440,14 +439,14 @@ useEffect(() => {
   }, [pvType]);
 
   const fetchPVList = async () => {
-    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/PV/-`;
+    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${pvType}/-`;
     try {
       const response = await axios.get(apiUrlPV);
       const pvNumberFromAPI = response.data[0].NEXT_NO;
       if (pvNumberFromAPI > 0) {
         setPVnoFromAPI(pvNumberFromAPI);
       } else {
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${pvType}/-`;
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${pvType}/-`;
         try {
           const response = await axios.get(apiUrl2);
           setPVnoFromAPI(response.data[0].NEXT_NO);
@@ -529,11 +528,10 @@ useEffect(() => {
     setinputCreditValueDescription("");
   };
 
-const handleChangePVType = (e) => {
-  const newValue = e.target.value;
-  setPvType(mapPVType(newValue));
-};
-
+  const handleChangePVType = (e) => {
+    const newValue = e.target.value;
+    setPvType(mapPVType(newValue));
+  };
 
   const formatBalance = (balance) =>
     new Intl.NumberFormat("en-US", {
@@ -694,7 +692,7 @@ const handleChangePVType = (e) => {
         account: "",
         jvnum: pvnoFromAPI || "",
         ref: "",
-        entry_ref: "entry_ref",
+        entry_ref: "",
         type: "",
         curno: selectedCurrency?.curno || "",
         curamount: (amtPaid * (selectedCurrency?.rate ?? 1)).toFixed(3) || "",
@@ -1809,7 +1807,7 @@ const handleChangePVType = (e) => {
           header={true}
         >
           <CreditCustomerList
-            defaultType="Bank"
+            defaultType="Suppliers"
             handleCustomerSelect={handleDrAccountSelect}
           />
         </Modal>
