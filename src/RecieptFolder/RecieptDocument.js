@@ -166,7 +166,8 @@ const RecieptDocument = ({ accountData }) => {
   }
 
   const filteredReceiptData = reciept.filter(
-    (inv) => String(inv?.type).trim().toUpperCase() === "C",
+    (inv) =>
+      String(inv?.type).trim().toUpperCase() === "C" && inv?.pdc_acc === "X",
   );
   console.log("Filtered Receipt Data:", filteredReceiptData);
 
@@ -185,7 +186,7 @@ const RecieptDocument = ({ accountData }) => {
         <View style={styles.contentWrapper}>
           <Text style={styles.mainTitle}>Receipt Voucher</Text>
 
-          {/* Info Section Grid */}
+          {/* Top Row: Voucher Info */}
           <View style={styles.infoSection}>
             <View style={styles.infoBox}>
               <Text style={styles.label}>Voucher No</Text>
@@ -203,42 +204,58 @@ const RecieptDocument = ({ accountData }) => {
             </View>
           </View>
 
+          {/* Middle Row: Paid To (Debit) & Total Amount */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 2 }]}>
-              <Text style={styles.label}>Received with thanks from</Text>
-              <Text style={styles.value}>{data?.ACCDESC || "-"}</Text>
+              <Text style={styles.label}>Paid To / Account Name (Dr)</Text>
+              <Text style={styles.value}>
+                {data?.CUST_ACC} - {data?.ACCDESC}
+              </Text>
             </View>
-            <View style={[styles.rightBox, { backgroundColor: "#f9f9f9" }]}>
-              <Text style={styles.label}>Amount Received</Text>
+            <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
+              <Text style={styles.label}>Total Amount</Text>
               <Text style={[styles.value, { fontSize: 11 }]}>
                 {formatCurrency(data?.AMOUNT)}
               </Text>
             </View>
           </View>
 
+          {/* Bank/Cash Account Row (Credit) */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
-            <View style={styles.infoBox}>
-              <Text style={styles.label}>Account Code</Text>
-              <Text style={styles.value}>{data?.CUST_ACC || "-"}</Text>
-            </View>
-            <View style={styles.infoBox}>
-              <Text style={styles.label}>Cheque / Ref No</Text>
-              <Text style={styles.value}>{data?.chqno || "Cash"}</Text>
-            </View>
-            <View style={styles.rightBox}>
-              <Text style={styles.label}>Bank / Source</Text>
-              <Text style={styles.value}>{data?.Expr1 || "-"}</Text>
+            <View style={[styles.infoBox, { flex: 1 }]}>
+              <Text style={styles.label}>Paid From / Bank Account (Cr)</Text>
+              <Text style={styles.value}>
+                {data?.account || "Cash/Bank Account"} - {data?.jvnum}
+              </Text>
             </View>
           </View>
 
+          {/* Conditional Cheque Details Row */}
+          {data?.chqno && (
+            <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
+              <View style={styles.infoBox}>
+                <Text style={styles.label}>Cheque No</Text>
+                <Text style={styles.value}>{data.chqno}</Text>
+              </View>
+              <View style={styles.infoBox}>
+                <Text style={styles.label}>Cheque Date</Text>
+                <Text style={styles.value}>
+                  {data.chqdate
+                    ? dayjs(data.chqdate).format("DD-MM-YYYY")
+                    : "-"}
+                </Text>
+              </View>
+            </View>
+          )}
+
           <View style={styles.fullWidthBox}>
-            <Text style={styles.label}>Being payment for / Comments</Text>
+            <Text style={styles.label}>Remarks</Text>
             <Text style={styles.value}>
-              {data?.jvnum || data?.DESCRIPT || "Against outstanding invoices"}
+              {data?.COMMENTS || data?.COMMENTS || "-"}
             </Text>
           </View>
 
-          {/* Table */}
+          {/* Table Header */}
           <View style={styles.tableHeader}>
             <Text style={[styles.cell, { fontWeight: "bold" }]}>
               Inv Reference
@@ -248,19 +265,18 @@ const RecieptDocument = ({ accountData }) => {
               Description
             </Text>
             <Text style={[styles.cellRight, { fontWeight: "bold" }]}>
-              Settled Amt
+              Amount
             </Text>
           </View>
 
-          {filteredReceiptData.map((inv, idx) => (
+          {/* Table Data */}
+          {filteredReceiptData?.map((inv, idx) => (
             <View style={styles.tableRow} key={idx}>
-              <Text style={styles.cell}>{inv.ref || "N/A"}</Text>
+              <Text style={styles.cell}>{inv.ref?.trim() || "-"}</Text>
               <Text style={styles.cell}>
-                {inv.JVDATE ? dayjs(inv.JVDATE).format("DD-MMM-YYYY") : "-"}
+                {inv.Expr2 ? dayjs(inv.Expr2).format("DD-MMM-YYYY") : "-"}
               </Text>
-              <Text style={[styles.cell, { flex: 1.5 }]}>
-                {inv?.entry_ref || "-"}
-              </Text>
+              <Text style={[styles.cell, { flex: 1.5 }]}>{inv.entry_ref}</Text>
               <Text style={styles.cellRight}>{formatCurrency(inv.VAMT)}</Text>
             </View>
           ))}
