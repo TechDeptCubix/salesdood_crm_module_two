@@ -72,7 +72,7 @@ const QuotationsListViewFull = () => {
     console.log("currentPageNumber ", currentPageNumber);
 
     const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
     const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
@@ -90,7 +90,7 @@ const QuotationsListViewFull = () => {
     fetchQuotationList(
       userAccessGroup,
       currentUserDepartment,
-      initialFilterObject
+      initialFilterObject,
     );
   };
 
@@ -115,12 +115,12 @@ const QuotationsListViewFull = () => {
   const fetchQuotationList = async (
     userAccessGroup,
     currentUserDepartment,
-    filterObjectFromModal
+    filterObjectFromModal,
   ) => {
     console.log(
       "filterObjectFrom Modal and userAccessGroup>>",
       filterObjectFromModal,
-      userAccessGroup
+      userAccessGroup,
     );
 
     setLoading(true);

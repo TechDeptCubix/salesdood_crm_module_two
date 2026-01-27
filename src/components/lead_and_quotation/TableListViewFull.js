@@ -95,6 +95,10 @@ const ReusableTable = ({
 
       case "Won -Sales Order":
         return "inline-flex items-center rounded-md bg-green-500 px-2 py-1 text-xs font-medium text-green-50 ";
+      case "Lost-Customer Rejection":
+        return "inline-flex items-center rounded-md bg-red-500 px-2 py-1 text-xs font-medium text-red-50";
+      case "Lost-Customer REjection":
+        return "inline-flex items-center rounded-md bg-red-500 px-2 py-1 text-xs font-medium text-red-50";
 
       default:
         return "inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset";

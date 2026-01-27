@@ -1,5 +1,5 @@
 import { TbFileDownload } from "react-icons/tb";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   FormControl,
   InputLabel,
@@ -13,6 +13,7 @@ import Modal from "../common/CommonModal";
 import TransferOrderModal from "./TransferOrderModal";
 import { ListCheck } from "lucide-react";
 import TransferInvoiceListModal from "../salesReturn/TransferInvoiceListModal";
+import * as XLSX from "xlsx";
 
 const ConfigCard = ({
   invoiceData,
@@ -48,6 +49,7 @@ const ConfigCard = ({
   const [selectedOrders, setSelectedOrders] = useState([]);
   const [modalData, setModalData] = useState([]);
   const [modalSearchTerm, setModalSearchTerm] = useState("");
+  const fileInputRef = useRef(null);
 
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
@@ -69,6 +71,117 @@ const ConfigCard = ({
     }
   };
 
+  const handleExcelFileUpload = async (event) => {
+    const file = event.target.files[0];
+    
+    if (!file) {
+      console.log("No file selected");
+      return;
+    }
+
+    // Validate file type
+    const allowedExtensions = ['.xlsx', '.xls', '.csv'];
+    const fileName = file.name.toLowerCase();
+    const hasValidExtension = allowedExtensions.some(ext => fileName.endsWith(ext));
+
+    if (!hasValidExtension) {
+      alert("Please upload an Excel file (.xlsx, .xls) or CSV file");
+      return;
+    }
+
+    try {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+          if (jsonData.length === 0) {
+            alert("Excel file is empty");
+            return;
+          }
+
+          // Validate column headers
+          const headers = jsonData[0];
+          const expectedHeaders = ['item name', 'description', 'qty', 'unit', 'price'];
+          const normalizedHeaders = headers.map(h => h?.toString().toLowerCase().trim());
+
+          const isValidFormat = expectedHeaders.every(header => 
+            normalizedHeaders.includes(header)
+          );
+
+          if (!isValidFormat) {
+            alert(
+              `Invalid Excel format. Please use the correct column headers:\n\n${expectedHeaders.join(', ')}\n\nDownload the format template for reference.`
+            );
+            return;
+          }
+
+          // Process the data rows (skip header row)
+          const processedItems = [];
+          for (let i = 1; i < jsonData.length; i++) {
+            const row = jsonData[i];
+            
+            // Skip empty rows
+            if (!row || row.every(cell => cell === undefined || cell === null || cell === '')) {
+              continue;
+            }
+
+            // Map columns based on headers
+            const itemNameIdx = normalizedHeaders.indexOf('item name');
+            const descIdx = normalizedHeaders.indexOf('description');
+            const qtyIdx = normalizedHeaders.indexOf('qty');
+            const unitIdx = normalizedHeaders.indexOf('unit');
+            const priceIdx = normalizedHeaders.indexOf('price');
+
+            const processedItem = {
+              code: row[itemNameIdx]?.toString().trim() || '',
+              description: row[descIdx]?.toString().trim() || '',
+              qty: parseFloat(row[qtyIdx]) || 0,
+              unit: row[unitIdx]?.toString().trim() || '',
+              unitPrice: parseFloat(row[priceIdx]) || 0,
+              id: `temp_${Date.now()}_${i}`,
+            };
+
+            // Validate required fields
+            if (!processedItem.code || !processedItem.description || processedItem.qty <= 0 || !processedItem.unit || processedItem.unitPrice <= 0) {
+              console.warn(`Skipping row ${i} due to missing or invalid data:`, processedItem);
+              continue;
+            }
+
+            processedItems.push(processedItem);
+          }
+
+          if (processedItems.length === 0) {
+            alert("No valid items found in the Excel file");
+            return;
+          }
+
+          // Call onPickItems with processed items
+          if (onPickItems) {
+            onPickItems(null, processedItems);
+            alert(`Successfully imported ${processedItems.length} items from Excel`);
+          }
+
+          // Reset file input
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+        } catch (parseError) {
+          console.error("Error parsing Excel file:", parseError);
+          alert("Error parsing Excel file. Please ensure it's in the correct format.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } catch (err) {
+      console.error("Error reading file:", err);
+      alert("Error reading file. Please try again.");
+    }
+  };
+
   const handleOpenModal = async () => {
     if (
       documentType !== "SALESRETURN" &&
@@ -87,10 +200,17 @@ const ConfigCard = ({
   };
 
   const excelFormatTooltip = (
-    <div style={{ fontSize: "0.85rem", maxWidth: 200 }}>
-      <strong>Download Excel Format:</strong>
-      <div style={{ margin: "4px 0 0 0", padding: 0, display: "flex" }}>
-        <p>Code,Desc,Qty,Price,Unit,Group</p>
+    <div style={{ fontSize: "0.85rem", maxWidth: 250 }}>
+      <strong>Excel Format Required:</strong>
+      <div style={{ margin: "8px 0", padding: "8px", backgroundColor: "#f0f0f0", borderRadius: "4px" }}>
+        <p style={{ margin: "4px 0", fontFamily: "monospace", fontSize: "0.8rem" }}>
+          item name,description,qty,unit,price
+        </p>
+      </div>
+      <div style={{ margin: "8px 0", fontSize: "0.75rem" }}>
+        <p><strong>Example:</strong></p>
+        <p style={{ fontFamily: "monospace", margin: "2px 0" }}>Item001,Product Description,10,PCS,50.00</p>
+        <p style={{ fontFamily: "monospace", margin: "2px 0" }}>Item002,Another Product,5,KG,100.50</p>
       </div>
     </div>
   );
@@ -529,30 +649,34 @@ const ConfigCard = ({
                   {/* Show only if selected type is "IMPXL" */}
                   {selectedDocType === "IMPXL" && (
                     <div className="flex flex-col items-start gap-1">
-                      {/* Dummy Upload Button */}
+                      {/* File input (hidden) */}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".xlsx,.xls,.csv"
+                        onChange={handleExcelFileUpload}
+                        style={{ display: "none" }}
+                      />
+
+                      {/* Upload Button */}
                       <button
                         type="button"
-                        className="text-sm p-2 bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
-                        onClick={() => {
-                          // later you can open file picker here
-                          console.log("Upload clicked");
-                        }}
+                        className="text-sm p-2 bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg transition"
+                        onClick={() => fileInputRef.current?.click()}
                       >
                         Upload File
                       </button>
 
-                      {/* Download link */}
+                      {/* Download Format Help Link */}
                       <Tooltip title={excelFormatTooltip} placement="top">
                         <a
                           href="#"
                           onClick={(e) => {
                             e.preventDefault();
-                            // call your download handler here
-                            console.log("Download format");
                           }}
-                          className="text-xs text-green-700 underline hover:text-green-900 flex items-center gap-1"
+                          className="text-xs text-green-700 underline hover:text-green-900 flex items-center gap-1 cursor-help"
                         >
-                          Download Format
+                          View Format
                           <TbFileDownload size={14} />
                         </a>
                       </Tooltip>
