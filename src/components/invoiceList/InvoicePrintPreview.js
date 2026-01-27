@@ -11,6 +11,7 @@ import { CURRENT_USER_NAME } from "../../utils/constants";
 import QRCode from "qrcode";
 import SaudiArabicBilingualInvoice from "./SaudiPrintLayout";
 import AmiriRegular from "../../utils/Amri-Regular";
+import TaxInvoiceDocument from "../test";
 const InvoicePrintPreview = ({
   invoiceNo,
   BASE_URL,
@@ -42,7 +43,7 @@ const InvoicePrintPreview = ({
   ];
   const saudiTemplates = [
     { id: "template1", name: "Saudi Template with Header" },
-    // { id: "template2", name: "Without Header" },
+    { id: "template2", name: "Without Header" },
   ];
   useEffect(() => {
     if (invoiceNo) {
@@ -150,7 +151,7 @@ const InvoicePrintPreview = ({
         pageWidth,
         pageHeight,
         selectedPrintTemplate,
-        qrCodeImage
+        qrCodeImage,
       );
     } else if (selectedTemplate === "Sales Invoice") {
       generateSalesInvoicePDF(
@@ -158,7 +159,7 @@ const InvoicePrintPreview = ({
         pageWidth,
         pageHeight,
         selectedPrintTemplate,
-        qrCodeImage
+        qrCodeImage,
       );
     } else if (selectedTemplate === "Saudi") {
       generateSaudiTemplates(
@@ -166,7 +167,7 @@ const InvoicePrintPreview = ({
         pageWidth,
         pageHeight,
         selectedPrintTemplate,
-        qrCodeImage
+        qrCodeImage,
       );
     }
 
@@ -203,7 +204,7 @@ const InvoicePrintPreview = ({
     pageWidth,
     pageHeight,
     templateId,
-    qrCodeImage
+    qrCodeImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -216,7 +217,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
       case "template2":
@@ -227,7 +228,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
       default:
@@ -238,7 +239,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
     }
   };
@@ -247,7 +248,7 @@ const InvoicePrintPreview = ({
     pageWidth,
     pageHeight,
     templateId,
-    qrCodeImage
+    qrCodeImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -262,10 +263,22 @@ const InvoicePrintPreview = ({
           REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           qrCodeImage,
-          AmiriRegular
+          AmiriRegular,
         );
         break;
-
+      case "template2":
+        TaxInvoiceDocument(
+          doc,
+          pageWidth,
+          pageHeight,
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME,
+          qrCodeImage,
+          AmiriRegular,
+        );
+        break;
       default:
         SaudiArabicBilingualInvoice(
           doc,
@@ -276,7 +289,7 @@ const InvoicePrintPreview = ({
           REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           qrCodeImage,
-          AmiriRegular
+          AmiriRegular,
         );
     }
   };
@@ -285,7 +298,7 @@ const InvoicePrintPreview = ({
     pageWidth,
     pageHeight,
     templateId,
-    qrCodeImage
+    qrCodeImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -298,7 +311,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
       case "template2":
@@ -309,7 +322,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
       case "template3":
@@ -320,7 +333,7 @@ const InvoicePrintPreview = ({
           invoiceData,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
       case "template4":
@@ -333,7 +346,7 @@ const InvoicePrintPreview = ({
           REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
         break;
 
@@ -347,7 +360,7 @@ const InvoicePrintPreview = ({
           REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
-          qrCodeImage
+          qrCodeImage,
         );
     }
   };

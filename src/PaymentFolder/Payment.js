@@ -784,6 +784,8 @@ const Payment = () => {
     };
 
     const finalReceiptpayload = buildReceiptPayload();
+    console.log("finalReceiptpayload:", finalReceiptpayload);
+    // return;
     const config = {
       headers: {
         "Content-Type": "application/json",

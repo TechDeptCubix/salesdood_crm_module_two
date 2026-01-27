@@ -1,567 +1,348 @@
 import autoTable from "jspdf-autotable";
-
 import { convertAmountToWords } from "./NumberWordHelper";
+import dayjs from "dayjs";
 
 const SaudiArabicBilingualInvoice = (
   doc,
-
   pageWidth,
-
   pageHeight,
-
   invoiceData,
-
   REPORT_FOOTER_IMAGE,
-
   REPORT_HEADER_IMAGE,
-
   COMPANY_NAME,
-
   qrCodeImage = null,
-
   ARABIC_FONT = null,
 ) => {
-  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-    ? JSON.parse(localStorage.getItem("currentUser"))
-    : "";
-
-  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
-
   if (!invoiceData || invoiceData.length === 0) return;
 
-  // --- 1. Load Arabic Font ---
-
+  // --- Font Setup ---
   if (ARABIC_FONT) {
-    try {
-      doc.addFileToVFS("Amiri-Regular.ttf", ARABIC_FONT);
-
-      doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
-    } catch (err) {
-      console.error("Error loading Arabic font:", err);
-    }
+    doc.addFileToVFS("Amiri-Regular.ttf", ARABIC_FONT);
+    doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
   }
 
   const firstItem = invoiceData[0];
-
-  const isVatApplied = firstItem.deliv_site === "VAT Applied";
-
-  const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
-
-  const vatRate = vatPercent / 100;
-
-  const margin = 6;
-
+  const margin = 10;
   const contentWidth = pageWidth - 2 * margin;
-
-  let yPosition = 0;
-
-  // --- 1. Header Image ---
-
-  const headerHeight = 30;
-
-  doc.addImage(
-    REPORT_HEADER_IMAGE,
-
-    "PNG",
-
-    margin,
-
-    yPosition,
-
-    contentWidth,
-
-    headerHeight,
-  );
-
-  yPosition += headerHeight + 10;
-
-  // --- 2. Centered Title & Static VAT ---
-
-  doc.setFontSize(14);
-
-  // --- 2. Centered Title & Static VAT ---
-
-  const centerY = yPosition;
-
-  const centerX = pageWidth / 2;
-
-  const gap = 4; // Space between English and Arabic text
-
-  // 1. Calculate widths to ensure the total block is perfectly centered
-
-  doc.setFont("helvetica", "bold");
-
-  doc.setFontSize(14);
-
-  const enWidth = doc.getTextWidth("TAX INVOICE");
-
-  let arWidth = 0;
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    arWidth = doc.getTextWidth("فاتورة ضريبية");
-  }
-
-  const totalWidth = enWidth + gap + arWidth;
-
-  const startX = centerX - totalWidth / 2;
-
-  // 2. Print English (Helvetica)
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("TAX INVOICE", startX, centerY);
-
-  // 3. Print Arabic (Amiri) on the same line
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("فاتورة ضريبية", startX + enWidth + gap, centerY);
-  }
-
-  // 4. Print Static VAT Number centered underneath
-
-  yPosition += 8;
-
-  doc.setFontSize(11);
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text("311580444700003", centerX, yPosition, { align: "center" });
-
-  yPosition += 10; // --- 3. Invoice Details (No Borders, Reduced Padding) ---
-
-  doc.setFontSize(10);
-
-  const leftCol = margin + 3;
-
-  const arabicOffset = 70; // Position for Arabic labels
-
-  // Invoice Number Row
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("Invoice Number /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("رقم الفاتورة", leftCol + 32, yPosition);
-  }
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text(`: ${firstItem.inv_no || "-"}`, leftCol + 55, yPosition);
-
-  yPosition += 6; // Reduced padding
-
-  // Invoice Date Row
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("Invoice Date /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("تاريخ الفاتورة", leftCol + 28, yPosition);
-  }
-
-  const dateStr = firstItem.inv_date
-    ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
-    : "-";
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text(`: ${dateStr}`, leftCol + 55, yPosition);
-
-  yPosition += 10;
-
-  // --- 4. Customer Information (Boxy Style - Fixed Arabic) ---
-
-  doc.setFont("helvetica", "bold");
-
-  doc.setFontSize(11);
-
-  doc.text("Customer Information /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("معلومات العميل", leftCol + 45, yPosition);
-  }
-
-  yPosition += 2;
-
-  const custBoxHeight = 24; // Increased slightly for better spacing
-
-  doc.rect(margin, yPosition, contentWidth, custBoxHeight);
-
-  yPosition += 7;
-
-  doc.setFontSize(10);
-
-  // Row 1: Name
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("Name /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("الاسم", leftCol + 15, yPosition); // Print Arabic separately
-  }
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text(`: ${firstItem.custref || "-"}`, leftCol + 55, yPosition);
-
-  yPosition += 6;
-
-  // Row 2: City
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("City /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("المدينة", leftCol + 12, yPosition); // Print Arabic separately
-  }
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text(`: ${firstItem.address1 || "-"}`, leftCol + 55, yPosition);
-
-  yPosition += 6;
-
-  // Row 3: VAT Reg No
-
-  doc.setFont("helvetica", "bold");
-
-  doc.text("VAT Reg No /", leftCol, yPosition);
-
-  if (ARABIC_FONT) {
-    doc.setFont("Amiri", "normal");
-
-    doc.text("الرقم الضريبي", leftCol + 26, yPosition); // Print Arabic separately
-  }
-
-  doc.setFont("helvetica", "normal");
-
-  doc.text(`: ${firstItem.governor || "-"}`, leftCol + 55, yPosition);
-
-  yPosition += 8; // Move safely below the box
-
-  const mainHead = [
-    [
-      "SL NO\nرقم",
-
-      "Code\nالرمز",
-
-      "Description\nالوصف",
-
-      "Qty\nالكمية",
-
-      "Price Unit\nسعر الوحدة",
-
-      "Unit\nالوحدة",
-
-      "Taxable Amount\nالمبلغ الخاضع للضريبة",
-
-      "VAT %\nنسبة الضريبة",
-
-      "VAT Amount\nمبلغ الضريبة",
-
-      "Total (VAT Incl)\nالإجمالي شامل الضريبة",
-    ],
-  ];
-
-  // Filter out FOC items and map to line items
-  const lineItems = invoiceData
-    .filter((item) => item.unit !== "FOC")
-    .map((item, index) => {
-      const unitPrice = item.funit_pric || 0;
-
-      const qty = item.tr_qty || 0;
-
-      const amount = unitPrice * qty;
-
-      const lineVat = amount * vatRate;
-
-      const total = amount + lineVat;
-
-      return [
-        index + 1,
-
-        item.code || item.code || "-",
-
-        item.idesc || item.tr_desc || "",
-
-        qty,
-
-        unitPrice.toFixed(2),
-
-        item.unit,
-
-        amount.toFixed(2),
-
-        `${vatPercent}%`,
-
-        lineVat.toFixed(2),
-
-        total.toFixed(2),
-      ];
-    });
-
-  // Maintain layout with empty rows
-
-  // Add minimal empty rows only if needed for aesthetics (max 3-5 rows)
-  const minRows = Math.min(5, lineItems.length + 3); // Only add up to 3 extra rows
-  // while (lineItems.length < minRows) {
-  //   lineItems.push(["", "", "", "", "", "", "", "", "", ""]);
-  // }
-  autoTable(doc, {
-    startY: yPosition,
-
-    head: mainHead,
-
-    body: lineItems,
-
-    theme: "plain",
-
-    // Ensure both margins are explicitly set
-
-    margin: { left: margin, right: margin },
-
-    styles: {
-      fontSize: 8,
-
-      font: "Amiri",
-
-      cellPadding: [1.5, 1], // Small padding for internal spacing
-
-      valign: "middle",
-
-      textColor: [0, 0, 0],
-
-      overflow: "linebreak",
-      minCellHeight: 6,
-    },
-
-    tableLineColor: [0, 0, 0],
-
-    tableLineWidth: 0.1,
-
-    headStyles: {
-      fillColor: [255, 255, 255],
-
-      font: "Amiri",
-
-      fontStyle: "normal",
-
-      halign: "center",
-    },
-
-    columnStyles: {
-      // Totaling 198mm for perfect fit
-
-      0: { halign: "center", cellWidth: 10 }, // SL NO
-
-      1: { halign: "center", cellWidth: 15 }, // Code
-
-      2: { halign: "left", cellWidth: 50 }, // Description (Expanded)
-
-      3: { halign: "center", cellWidth: 12 }, // Qty
-
-      4: { halign: "right", cellWidth: 20 }, // Price Unit
-
-      5: { halign: "center", cellWidth: 12 }, // Unit
-
-      6: { halign: "right", cellWidth: 24 }, // Taxable Amount
-
-      7: { halign: "center", cellWidth: 15 }, // VAT %
-
-      8: { halign: "right", cellWidth: 15 }, // VAT Amount
-
-      9: { halign: "right", cellWidth: 25 }, // Total (VAT Incl)
-    },
-
-    didParseCell: (data) => {
-      if (ARABIC_FONT) {
-        data.cell.styles.font = "Amiri";
-      }
-
-      if (data.section === "head") {
-        data.cell.styles.halign = "center";
-
-        data.cell.styles.lineWidth = { bottom: 0.2 };
-
-        data.cell.styles.lineColor = [0, 0, 0];
-      }
-
-      if (data.section === "body") {
-        if ([0, 1, 3, 5, 7].includes(data.column.index)) {
-          data.cell.styles.halign = "center";
-        }
-      }
-    },
-
-    didDrawPage: (data) => {
-      yPosition = data.cursor.y;
-    },
-  });
-
-  // --- 7. Summary, QR, and Footer Block Logic ---
-
-  const qrSectionHeight = 45;
-  const signatureSpace = 15;
-  const footerImgHeight = 30;
-
-  // Calculate the total height needed for everything remaining
-  const totalRemainingHeight =
-    qrSectionHeight + signatureSpace + footerImgHeight + 8;
-
-  // **KEY FIX: Use the actual table end position**
-  const tableEndY = doc.lastAutoTable.finalY || yPosition;
-
-  // Calculate where the footer should ideally be positioned (at the bottom)
-  const idealFooterStartY =
-    pageHeight -
-    margin -
-    footerImgHeight -
-    signatureSpace -
-    qrSectionHeight -
-    8;
-
-  // Determine the actual starting position for the footer block
-  let footerStartY;
-
-  // Check if we can fit the footer at the bottom of the current page
-  if (tableEndY + 8 <= idealFooterStartY) {
-    // Table ends with enough space to place footer at the bottom
-    footerStartY = idealFooterStartY;
-  } else if (tableEndY + totalRemainingHeight <= pageHeight - margin) {
-    // Table is too close to ideal position, but everything still fits on current page
-    footerStartY = tableEndY + 4;
-  } else {
-    // Doesn't fit on current page, move to next page and place at bottom
-    doc.addPage();
-    footerStartY = idealFooterStartY;
-  }
-
-  yPosition = footerStartY;
-
-  // Draw the Summary Box (QR + Totals)
-  doc.rect(margin, yPosition, contentWidth, qrSectionHeight);
-
-  // --- QR Code ---
-  const qrSize = 32;
-  const qrX = margin + 5;
-  const qrY = yPosition + 4;
-
-  if (qrCodeImage) {
-    doc.addImage(qrCodeImage, "PNG", qrX, qrY, qrSize, qrSize);
-    doc.setFontSize(7);
-    doc.setFont("Amiri", "normal");
-    doc.text("Scan / امسح", qrX + qrSize / 2, qrY + qrSize + 4, {
-      align: "center",
-    });
-  }
-
-  // --- Remarks & Totals Calculation ---
-  const textStartX = qrX + qrSize + 8;
-  const summaryTop = yPosition + 7;
-
-  // Calculate Totals (excluding FOC items)
-  const subtotal = invoiceData
-    .filter((item) => item.unit !== "FOC")
-    .reduce(
-      (sum, item) =>
-        sum + (Number(item.funit_pric) || 0) * (Number(item.tr_qty) || 0),
-      0,
-    );
-  const discount = Number(firstItem.disc_amt || 0);
-  const taxable = subtotal - discount;
-  const vatAmount = taxable * vatRate;
-  const grandTotal = taxable + vatAmount;
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "SAR");
-
-  // Print Amount in Words
-  doc.setFontSize(8);
-  doc.setFont("helvetica", "bold");
-  doc.text(amountInWords.toUpperCase(), textStartX, summaryTop + 15, {
-    maxWidth: 75,
-    lineHeightFactor: 1.2,
-  });
-
-  // Print Totals Section (Right Aligned)
-  let totalsY = summaryTop;
-  const valueX = margin + contentWidth - 3;
-  const labelX = valueX - 75;
-
-  const printRightLine = (labelEn, labelAr, value, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(9);
-    doc.text(labelEn, labelX, totalsY);
-    if (ARABIC_FONT) {
-      doc.setFont("Amiri", "normal");
-      const enLabelWidth = doc.getTextWidth(labelEn);
-      doc.text(labelAr, labelX + enLabelWidth + 3, totalsY);
+  let yPosition = margin;
+
+  // --- Helper: Draw Header ---
+  const drawHeader = () => {
+    const headerHeight = 35;
+    if (REPORT_HEADER_IMAGE) {
+      doc.addImage(
+        REPORT_HEADER_IMAGE,
+        "PNG",
+        margin,
+        margin,
+        contentWidth,
+        headerHeight,
+      );
     }
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.text(
-      value.toLocaleString(undefined, { minimumFractionDigits: 2 }),
-      valueX,
-      totalsY,
-      { align: "right" },
-    );
-    totalsY += 6;
+    return margin + headerHeight + 5;
   };
 
-  printRightLine("Subtotal", "المجموع الفرعي", subtotal);
-  if (discount > 0) printRightLine("Discount", "الخصم", discount);
-  printRightLine("Taxable", "الخاضع للضريبة", taxable);
-  printRightLine(`VAT ${vatPercent}%`, "ضريبة", vatAmount);
-  doc.line(labelX, totalsY - 4, valueX, totalsY - 4);
-  printRightLine("Grand Total", "الإجمالي الكلي", grandTotal, true);
+  yPosition = drawHeader();
 
-  // --- 8. Signatures & Footer Image ---
-  // Move yPosition to just below the box we just drew
-  yPosition += qrSectionHeight + gap;
+  // --- 2. Title & VAT/Contact Info ---
+  const titleBoxHeight = 15;
+  doc.rect(margin, yPosition, contentWidth, titleBoxHeight); // Title Box
 
-  // Receiver Signature
-  doc.setFontSize(9);
-  doc.line(margin + 5, yPosition, margin + 50, yPosition);
-  doc.text("Receiver's Signature", margin + 27, yPosition + 5, {
-    align: "center",
+  // 2a. Print Title (Left Aligned)
+  if (ARABIC_FONT) {
+    doc.setFont("Amiri", "normal");
+  } else {
+    doc.setFont("helvetica", "bold");
+  }
+  doc.setFontSize(14);
+  // Center vertically: yPosition + (height / 2) + offset
+  doc.text("TAX INVOICE - فاتورة ضريبية", margin + 5, yPosition + 10);
+
+  // 2b. Print VAT NO (Right Aligned)
+  // Positioned at yPosition + 10 to stay on the same baseline as the title
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10); // Slightly increased size since there is more room now
+  doc.text(`VAT NO : 311580444700003`, pageWidth - margin - 5, yPosition + 10, {
+    align: "right",
   });
 
-  // Company Signature
-  doc.line(
-    margin + contentWidth - 50,
+  yPosition += titleBoxHeight; // Standardized increment
+
+  // --- 3. Information Grid ---
+  const gridHeight = 42;
+  const cellHeightRight = 14; // 42 / 3 = 14 (Equal height for Customer, Address, TRN)
+  const cellHeightLeft = 7; // 42 / 6 = 7
+
+  // Draw main outer box and vertical split
+  doc.setDrawColor(0);
+  doc.rect(margin, yPosition, contentWidth, gridHeight);
+  doc.line(pageWidth / 2, yPosition, pageWidth / 2, yPosition + gridHeight);
+
+  const drawGridCell = (x, y, w, h, labelEn, labelAr, value) => {
+    // 1. Labels (English Left, Arabic Right)
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "bold"); // Labels stay bold
+    doc.text(labelEn, x + 2, y + h / 2 + 1.5, { baseline: "middle" });
+
+    doc.setFont("Amiri", "normal");
+    doc.text(labelAr, x + w - 2, y + h / 2 + 1.5, {
+      align: "right",
+      baseline: "middle",
+    });
+
+    // 2. Central Value - CHANGED TO BOLD HERE
+    doc.setFont("helvetica", "bold"); // <--- Change "normal" to "bold"
+    doc.setFontSize(8);
+
+    const valWidth = w - 40;
+    const splitValue = doc.splitTextToSize(String(value || ""), valWidth);
+
+    doc.text(splitValue, x + w / 2, y + h / 2 + 1, {
+      align: "center",
+      baseline: "middle",
+    });
+
+    // 3. Internal Border Line
+    if (y + h < yPosition + gridHeight) {
+      doc.line(x, y + h, x + w, y + h);
+    }
+  };
+
+  const colW = contentWidth / 2;
+
+  // --- Left Column (6 Rows) ---
+  const leftLabels = [
+    ["INVOICE NO", "رقم الفاتورة", firstItem.inv_no],
+    ["DATE", "تاريخ الفاتورة", dayjs(firstItem.inv_date).format("DD-MM-YYYY")],
+    ["LPO NO", "رقم أمر الشراء", firstItem.lpo_no],
+    ["DO NO", "رقم إشعار التسليم", firstItem.do_no],
+    ["SALESMAN", "رجل المبيعات", firstItem.sale_man],
+    ["PROJECT", "مشروع", firstItem.project],
+  ];
+
+  leftLabels.forEach((item, i) => {
+    drawGridCell(
+      margin,
+      yPosition + i * cellHeightLeft,
+      colW,
+      cellHeightLeft,
+      item[0],
+      item[1],
+      item[2],
+      true,
+    );
+  });
+
+  // --- Right Column (3 Rows - Equal Height) ---
+  const rightX = pageWidth / 2;
+
+  drawGridCell(
+    rightX,
     yPosition,
-    margin + contentWidth - 5,
-    yPosition,
+    colW,
+    cellHeightRight,
+    "CUSTOMER",
+    "عميل",
+    firstItem.custref,
+    true,
   );
-  doc.text(`For ${COMPANY_NAME}`, margin + contentWidth - 27, yPosition + 5, {
+  drawGridCell(
+    rightX,
+    yPosition + cellHeightRight,
+    colW,
+    cellHeightRight,
+    "CITY",
+    "عنوان",
+    firstItem.address1,
+    true,
+  );
+  drawGridCell(
+    rightX,
+    yPosition + cellHeightRight * 2,
+    colW,
+    cellHeightRight,
+    "TRN",
+    "الرقم الضريبي",
+    firstItem.governor,
+    true,
+  );
+
+  yPosition += gridHeight + 5; // --- 4. Main Items Table (Filtered for FOC) ---
+  const printableData = invoiceData.filter((item) => item.unit !== "FOC");
+
+  autoTable(doc, {
+    startY: yPosition,
+    margin: { left: margin, right: margin },
+    tableWidth: contentWidth,
+    head: [
+      [
+        "S.NO\nرقم",
+        "ITEM CODE\nرقم الصنف",
+        "PRODUCT DESCRIPTION\nوصف المنتج",
+        "UNIT\nالوحدة",
+        "QTY\nالكمية",
+        "PRICE SAR\nسعر",
+        "AMOUNT SAR\nمبلغ",
+        "VAT\nالضريبة",
+      ],
+    ],
+    body: printableData.map((item, i) => [
+      i + 1,
+      item.code || "",
+      item.idesc || "",
+      item.unit || "NOS",
+      item.tr_qty || 0,
+      (item.funit_pric || 0).toFixed(2),
+      (item.tr_qty * item.funit_pric).toFixed(2),
+      "15.00%",
+    ]),
+    theme: "grid",
+    styles: {
+      font: "Amiri", // Default to Amiri to handle Arabic in headers
+      fontSize: 7,
+      halign: "center",
+      valign: "middle",
+      lineColor: [0, 0, 0],
+      lineWidth: 0.1,
+      cellPadding: 2,
+    },
+    headStyles: {
+      fillColor: [240, 240, 240],
+      textColor: [0, 0, 0],
+      font: "Amiri",
+      fontStyle: "normal",
+      fontSize: 7,
+    },
+    columnStyles: {
+      0: { cellWidth: 12, font: "helvetica" }, // S.NO (Narrow)
+      1: { cellWidth: 25, font: "helvetica" }, // ITEM CODE
+      2: { cellWidth: "auto", halign: "left" }, // DESCRIPTION (Expands)
+      3: { cellWidth: 15 }, // UNIT
+      4: { cellWidth: 15, font: "helvetica" }, // QTY
+      5: { cellWidth: 22, font: "helvetica" }, // PRICE
+      6: { cellWidth: 22, font: "helvetica" }, // AMOUNT
+      7: { cellWidth: 15, font: "helvetica" }, // VAT
+    },
+    didParseCell: (data) => {
+      // Re-confirm Amiri for Arabic content to prevent "extra character" boxes
+      if (data.section === "head" || /[\u0600-\u06FF]/.test(data.cell.text)) {
+        data.cell.styles.font = "Amiri";
+      } else if (data.section === "body") {
+        // Use Helvetica for numbers in body for the clean look in your image
+        data.cell.styles.font = "helvetica";
+      }
+    },
+  });
+
+  yPosition = doc.lastAutoTable.finalY + 5;
+
+  // --- 5. Pagination Check & Summary ---
+  const summaryHeight = 80; // Estimated height for summary + bank + signatures
+  if (yPosition + summaryHeight > pageHeight - 40) {
+    doc.addPage();
+    yPosition = drawHeader();
+  }
+  const discountAmount = parseFloat(firstItem.disc_amt || 0);
+  const subtotal = printableData.reduce(
+    (acc, item) => acc + item.tr_qty * item.funit_pric,
+    0,
+  );
+  // Calculate VAT based on (Subtotal - Discount)
+  const taxableAmount = subtotal - discountAmount;
+  const vatAmount = taxableAmount * 0.15;
+  const grandTotal = taxableAmount + vatAmount;
+  const currency = firstItem.fc || "SAR";
+  autoTable(doc, {
+    startY: yPosition,
+    margin: { left: margin, right: margin },
+    tableWidth: contentWidth,
+    body: [
+      ["Subtotal", subtotal.toFixed(2) + ` ${currency}`, "الإجمالي الفرعي"],
+      ["Discount", discountAmount.toFixed(2) + ` ${currency}`, "الخصم"],
+      ["VAT 15%", vatAmount.toFixed(2) + ` ${currency}`, "قيمة الضريبة"],
+      ["Grand Total", grandTotal.toFixed(2) + ` ${currency}`, "المجموع الكلي"],
+    ],
+    theme: "grid",
+    styles: {
+      font: "helvetica",
+      fontSize: 8,
+      cellPadding: 2,
+      lineColor: [0, 0, 0],
+      lineWidth: 0.1,
+    },
+    columnStyles: {
+      0: {
+        fillColor: [240, 240, 240],
+        fontStyle: "bold",
+        halign: "left",
+        cellWidth: 50,
+      },
+      1: { halign: "center", fontStyle: "bold" },
+      2: {
+        fillColor: [240, 240, 240],
+        font: "Amiri",
+        halign: "right",
+        cellWidth: 50,
+      },
+    },
+  });
+
+  yPosition = doc.lastAutoTable.finalY + 8;
+
+  // --- 6. Bank Info, QR, and Amount Words ---
+  const textWidth = contentWidth - 45;
+  const qrSize = 30;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  const amountWords = `Amount Chargeable (in words): ${convertAmountToWords(grandTotal, firstItem.fc || "SAR").toUpperCase()}`;
+  const splitWords = doc.splitTextToSize(amountWords, textWidth);
+  doc.text(splitWords, margin, yPosition);
+
+  const bankY = yPosition + splitWords.length * 4 + 2;
+  doc.setFont("helvetica", "normal");
+  doc.text("Bank Name : ALRAJHI BANK", margin, bankY);
+  doc.text("IBAN : SA5780000458608015855007", margin, bankY + 5);
+  doc.text("Account Number : 458000010006085855007", margin, bankY + 10);
+
+  if (qrCodeImage) {
+    doc.addImage(
+      qrCodeImage,
+      "PNG",
+      pageWidth - margin - qrSize,
+      yPosition - 2,
+      qrSize,
+      qrSize,
+    );
+  }
+
+  // --- 7. Signatures & Footer ---
+  const footerTop = pageHeight - 35;
+  const sigY = footerTop - 15;
+
+  // Line for Receiver
+  doc.line(margin, sigY, margin + 50, sigY);
+  doc.setFont("helvetica", "normal");
+  doc.text("Received By", margin + 25, sigY + 5, { align: "center" });
+
+  // Line for Authorised Signature
+  const authSignX = pageWidth - margin - 60;
+  doc.line(authSignX, sigY, pageWidth - margin, sigY);
+  doc.setFont("helvetica", "bold");
+  doc.text(`For ${COMPANY_NAME}`, authSignX + 30, sigY + 5, {
     align: "center",
   });
 
-  // Footer Image
   if (REPORT_FOOTER_IMAGE) {
     doc.addImage(
       REPORT_FOOTER_IMAGE,
       "PNG",
       margin,
-      yPosition + 10,
+      footerTop,
       contentWidth,
-      footerImgHeight,
+      20,
     );
   }
 };
+
 export default SaudiArabicBilingualInvoice;

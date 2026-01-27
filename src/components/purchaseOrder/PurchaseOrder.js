@@ -3,7 +3,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save, View } from "lucide-react";
+import { Loader, Printer, Save, Sparkles, View } from "lucide-react";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
@@ -67,6 +67,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [transferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
+  const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
@@ -107,7 +108,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -205,7 +206,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -249,21 +250,21 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -298,7 +299,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   async function fetchRefCount(accountId) {
     try {
       const res = await fetch(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`,
       );
       const data = await res.json();
       return Number(data?.[0]?.RefCount || 0);
@@ -368,7 +369,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       const { blocked, exceeded, overdue } = isCreditLimitExceeded(
         accountData,
         totalAmount,
-        refCount
+        refCount,
       );
 
       if (blocked) {
@@ -395,7 +396,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       setIsSaving(true);
 
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -519,7 +520,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         navigate("/purchase_order_list");
       } else {
         alert(
-          `Failed to save Purchase Order: ${result?.message || "Unknown error"}`
+          `Failed to save Purchase Order: ${result?.message || "Unknown error"}`,
         );
       }
     } catch (error) {
@@ -555,13 +556,13 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
     const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
 
     try {
@@ -572,7 +573,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
           (acc, row) => acc + (row.so_disc || 0),
-          0
+          0,
         );
         const main = masterData[0];
 
@@ -616,7 +617,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE
+          COMPANY_CODE,
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -669,6 +670,15 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                     <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
+                    <button
+                      onClick={() => {
+                        setIsAiDocumentUploader(true);
+                      }}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-medium rounded-lg shadow hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-purple-400 transition"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Ai Uploader
+                    </button>
                     <button
                       //   onClick={handlePrint}
                       onClick={() => {
@@ -817,6 +827,27 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
           BASE_URL={BASE_URL}
           setIsModificationModalOpen={setIsModificationModalOpen}
         />
+      </Modal>
+      <Modal
+        isOpen={aiDocumentUploader}
+        onClose={() => setIsAiDocumentUploader(false)}
+        size="xl"
+        header={true}
+        title="AI Document Uploader"
+        showFullScreen={false}
+      >
+        {/* <ModificationCommentModal
+          isOpen={isModificationModalOpen}
+          onClose={() => setIsModificationModalOpen(false)}
+          handleSave={handleSave}
+          documentData={documentData}
+          documentType={documentType}
+          COMPANY_CODE={COMPANY_CODE}
+          DEPARTMENT={DEPARTMENT}
+          CURRENT_USER={CURRENT_USER}
+          BASE_URL={BASE_URL}
+          setIsModificationModalOpen={setIsModificationModalOpen}
+        /> */}
       </Modal>
     </div>
   );
