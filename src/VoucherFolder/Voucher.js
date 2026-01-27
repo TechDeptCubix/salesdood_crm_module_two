@@ -1117,6 +1117,14 @@ const Voucher = () => {
     const user_from_local_storage = currentUser_from_local_storage?.user;
     // const salesman_from_local_storage =  currentUser_from_local_storage?.sales_man
 
+    let mainEntryType = null;
+
+    if (selectedVoucherType?.startsWith("PV")) {
+      mainEntryType = "D";
+    } else if (selectedVoucherType?.startsWith("RV")) {
+      mainEntryType = "C";
+    }
+
     const buildJVPayload = () => {
       let currentUser_from_local_storage = localStorage.getItem("currentUser")
         ? localStorage.getItem("currentUser")
@@ -1127,6 +1135,12 @@ const Voucher = () => {
       )[0]?.user;
       // console.log(user_from_local_storage); // "ADMIN"
       console.log("entries while modifying voucher:", entries);
+      const mainEntry = mainEntryType
+        ? entries.find((row) => row.type === mainEntryType)
+        : null;
+
+      const mainAccount = mainEntry?.account?.trim() || "0";
+
       const journalVoucherEntry = entries.map((row) => ({
         // row.chqdate
         // console.log(row.chqdate)
@@ -1136,7 +1150,7 @@ const Voucher = () => {
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
         JVDATE: jvDate || null,
-        CUST_ACC: row.account.trim() || "0",
+        CUST_ACC: mainAccount || "0",
         ACCDESC: row.accdesc || "",
         AMOUNT: row.amount + "" || "0",
         DESCRIPT: row.DESCR || "",
@@ -1200,7 +1214,8 @@ const Voucher = () => {
     };
 
     const finalJVload = buildJVPayload();
-
+    console.log("JV Payload being sent:", finalJVload);
+    // return;
     const config = {
       headers: {
         "Content-Type": "application/json",
@@ -2671,14 +2686,12 @@ const Voucher = () => {
                               }
                             }}
                             className={`w-full text-center px-2 py-1 text-sm rounded ${
-                              // (ty[index] || row.ty) === "D"
-                              (row?.type || row?.ty) === "D"
+                              row?.ty === "D"
                                 ? "bg-green-400"
                                 : "bg-red-400"
                             }`}
                           >
-                            {/* {ty[index] || row.ty} */}
-                            {row?.type || row?.ty}
+                            {row?.ty}
                           </button>
                         </td>
                         <td className="border px-2 py-1 text-sm font-normal text-right">

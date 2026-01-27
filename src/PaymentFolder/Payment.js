@@ -99,7 +99,7 @@ const Payment = () => {
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
   const [selectedToggle, setSelectedToggle] = useState([]);
-  const [fcType, setFcType] = useState("AED");
+  const [fcType, setFcType] = useState("");
   const [amtPaid, setAmtPaid] = useState(null);
   const [isTableVisible, setIsTableVisible] = useState(false);
   const [currencies, setCurrencies] = useState([]);
@@ -224,7 +224,7 @@ const Payment = () => {
     setFromDate(null);
     setToDate(null);
     setSelectedToggle([]);
-    setFcType("AED");
+    setFcType(currencies[0]?.curno || "");
     setAmtPaid("");
     setIsTableVisible(false);
     setSelectedCurrency(currencies[0] || null); // Reset to default currency
@@ -641,19 +641,29 @@ const Payment = () => {
       alert("Please fill Cheque No, Date and Bank");
       return;
     }
+
+    // 1. If balanced, save immediately
     if (sumOfAmounts - amtPaid === 0) {
       paymentSaveAPI();
-    } else if (transferAccountBlock && inputDifferenceValue.length > 0) {
+    }
+    // 2. If there's a difference and user already confirmed the transfer account
+    else if (transferAccountBlock && inputDifferenceValue.length > 0) {
       paymentSaveAPI();
-    } else {
+    }
+    // 3. If there's a difference but user hasn't confirmed where to put it yet
+    else {
       setTransferAccountPopup(true);
-      navigate("/paymentView");
+      // REMOVED: navigate("/paymentView");
+      // Stay on the page so the user can see the popup and pick an account
     }
   };
 
   const onConfirmPaymentTransferPopup = () => {
     setTransferAccountBlock(true);
     setTransferAccountPopup(false);
+
+    // Optional: Automatically trigger save after confirmation
+    // paymentSaveAPI();
   };
 
   const paymentSaveAPI = async () => {
@@ -677,7 +687,7 @@ const Payment = () => {
         ACCDESC: "",
         AMOUNT: "0",
         DESCRIPT: descriptionInput || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT || "",
         COMMENTS: commentsInput || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: jobCodeInput || "",
@@ -763,7 +773,7 @@ const Payment = () => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: differenceAmount < 0 ? "D" : "C",
-          curno: "AED",
+          curno: selectedCurrency?.curno || "",
           accountype: "3",
         };
       }

@@ -179,7 +179,7 @@ const PaymentView = () => {
                         {payment.PV_NO?.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {dayjs(payment["PV DATE"]).format("DD/MM/YYYY")}
+                        {dayjs(payment.RV_DATE).format("DD/MM/YYYY")}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.SUPPLIER || payment.CUSTOMER}
