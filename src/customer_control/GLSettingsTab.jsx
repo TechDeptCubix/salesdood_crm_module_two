@@ -85,7 +85,7 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
                 mod: "M",
                 glcode: currentEditingAccountGL.SCRN_CODE,
                 gldesc: currentEditingAccountGL.DESCRIPTION,
-                deptno: "MAIN",
+                deptno: DEPARTMENT,
                 glaccountcode: typedAccountNumber
             }
         ];

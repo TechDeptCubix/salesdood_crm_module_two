@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   Document,
   Page,
@@ -13,243 +13,253 @@ import dayjs from "dayjs";
 Font.register({
   family: "Manrope",
   fonts: [
-    { src: "/fonts/Manrope-Regular.ttf", fontWeight: "normal" },
-    { src: "/fonts/Manrope-Bold.ttf", fontWeight: "bold" },
-    { src: "/fonts/Manrope-Medium.ttf", fontWeight: 500 },
+    {
+      src: "https://fonts.gstatic.com/s/manrope/v15/xn7_tHE41ni1AdIRqXPExKno.ttf",
+      fontWeight: "normal",
+    },
+    {
+      src: "https://fonts.gstatic.com/s/manrope/v15/xn7_tHE41ni1AdIRqYPExKno.ttf",
+      fontWeight: "bold",
+    },
   ],
 });
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 10,
-    paddingBottom: 30,
-    paddingHorizontal: 20,
+    paddingTop: 5,
+    paddingBottom: 70,
     fontSize: 10,
     fontFamily: "Manrope",
+    color: "#333",
   },
-  // headerSpace: { height: 80, borderBottomWidth: 1, borderBottomColor: "#ccc", marginBottom: 10 },
-  headerSpace: { marginBottom: 4 },
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 2,
-  },
-  headerColumn: {
-    flexDirection: "column",
+  headerSpace: {
+    width: "100%",
+    height: 80,
+    marginBottom: 20,
+    display: "flex",
     justifyContent: "center",
-    marginBottom: 12,
-    gap: 4,
+    alignItems: "center",
   },
-  mainTitle: { fontSize: 14, fontWeight: "bold", marginBottom: 4 },
-  title: { fontSize: 10, marginBottom: 5 },
-  righttitle: {
-    fontSize: 10,
-    marginBottom: 2,
-    marginTop: 6,
-    textAlign: "right",
+  header_image: {
+    width: "95%",
+    height: "100%",
+    objectFit: "contain",
   },
-  titleBold: { fontSize: 10, fontWeight: "bold" },
-  row: { flexDirection: "row", marginBottom: 8 },
-  cell: {
-    flex: 1,
-    fontSize: 9,
-    padding: 1,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+  contentWrapper: {
+    paddingHorizontal: 30,
   },
-  descriptioncell: {
-    flex: 1,
-    fontSize: 9,
-    padding: 2,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    width: "90%",
-  },
-  amountcell: {
-    flex: 1,
-    fontSize: 9,
-    textAlign: "right",
-    padding: 2,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-  },
-  tableHeader: { fontWeight: "bold", backgroundColor: "#f0f0f0" },
-  footer: {
-    position: "absolute",
-    bottom: 60,
-    left: 20,
-    right: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  signCell: {
-    borderTopWidth: 1,
-    borderTopColor: "#ccc",
-    marginHorizontal: 8,
-    marginTop: 2,
-    paddingTop: 8,
-    flex: 1,
-    fontSize: 9,
+  mainTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
     textAlign: "center",
+    textTransform: "uppercase",
+    marginBottom: 15,
+    borderBottomWidth: 1.5,
+    borderBottomColor: "#000",
+    paddingBottom: 3,
   },
-  footerRow: {
+  infoSection: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: "#000",
+  },
+  infoBox: {
+    flex: 1,
+    borderRightWidth: 1,
+    borderRightColor: "#000",
+    padding: 6,
+  },
+  rightBox: {
+    width: 120,
+    padding: 6,
+  },
+  label: {
+    fontSize: 7,
+    color: "#666",
+    textTransform: "uppercase",
+    marginBottom: 2,
+    fontWeight: "bold",
+  },
+  value: {
+    fontSize: 9,
+    fontWeight: "bold",
+  },
+  fullWidthBox: {
+    width: "100%",
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: "#000",
+    padding: 6,
+    marginBottom: 15,
+  },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: "#f2f2f2",
+    borderWidth: 1,
+    borderColor: "#000",
+  },
+  tableRow: {
+    flexDirection: "row",
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#000",
+    minHeight: 22,
+    alignItems: "center",
+  },
+  cell: { flex: 1, padding: 4, fontSize: 8 },
+  cellRight: {
+    flex: 0.8,
+    padding: 4,
+    fontSize: 8,
+    textAlign: "right",
+    fontWeight: "bold",
+  },
+  signatureSection: {
+    position: "absolute",
+    bottom: 40,
+    left: 30,
+    right: 30,
     flexDirection: "row",
     justifyContent: "space-between",
-    position: "absolute",
-    bottom: 20,
-    left: 20,
-    right: 20,
   },
-  pageNumber: { fontSize: 9, color: "grey" },
-  dateTime: { fontSize: 9, color: "grey" },
+  signBox: {
+    width: "20%",
+    borderTopWidth: 1,
+    borderTopColor: "#000",
+    paddingTop: 5,
+    textAlign: "center",
+    fontSize: 8,
+    fontWeight: "bold",
+  },
+  footerPageInfo: {
+    position: "absolute",
+    bottom: 15,
+    left: 30,
+    right: 30,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    fontSize: 7,
+    color: "grey",
+  },
 });
 
-const PettyCashDocument = ({ printPCNo, pcPrintDataFromAPI, sumOfAmounts }) => {
-  const [headerData, setHeaderData] = useState(null);
-  const [invoiceList, setInvoiceList] = useState([]);
-
-  useEffect(() => {
-    if (pcPrintDataFromAPI?.length > 0) {
-      // Assuming first item is header, rest are line items
-      setHeaderData(pcPrintDataFromAPI[0]);
-      setInvoiceList(pcPrintDataFromAPI);
-    }
-  }, []);
-
-  if (!headerData) return null;
-
-  const {
-    TYPE_NO,
-    DEPTNO,
-    JVDATE,
-    ACCDESC,
-    CUST_ACC,
-    AMOUNT,
-    chqno,
-    chqdate,
-    Expr1,
-    pdc_acc,
-  } = headerData;
-
-  console.log("headerData:", headerData);
-
+const PettyCashDocument = ({ pcPrintDataFromAPI }) => {
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const headerImage = apiPaths[0]?.REP_HEADER;
+
+  const data = pcPrintDataFromAPI?.[0] || {};
+
+  // 2. Apply filtering logic (Debit rows where pdc_acc is 'Y')
+  const filteredInvoiceList = (pcPrintDataFromAPI || []).filter(
+    (inv) =>
+      String(inv?.type).trim().toUpperCase() === "D" &&
+      String(inv?.pdc_acc).trim().toUpperCase() === "Y",
+  );
+
+  const calculatedTotal = filteredInvoiceList.reduce((acc, curr) => {
+    return acc + (Number(curr.VAMT) || 0);
+  }, 0);
+
+  const formatCurrency = (amt) =>
+    Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+  if (!pcPrintDataFromAPI || pcPrintDataFromAPI.length === 0) return null;
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.headerSpace} fixed>
-          {apiPaths[0]?.REP_HEADER?.includes("data:image/") && (
-            <Image src={apiPaths[0].REP_HEADER} />
+          {headerImage && (
+            <Image src={headerImage} style={styles.header_image} />
           )}
         </View>
 
-        <View style={styles.headerRow}>
+        <View style={styles.contentWrapper}>
           <Text style={styles.mainTitle}>Petty Cash Voucher</Text>
-        </View>
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>
-            {" "}
-            Voucher: <Text style={styles.titleBold}>{TYPE_NO}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Dept: <Text style={styles.titleBold}>{DEPTNO}</Text>
-          </Text>
-        </View>
 
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>
-            Date:{" "}
-            <Text style={styles.titleBold}>
-              {dayjs(JVDATE).format("DD-MM-YYYY")}
-            </Text>
-          </Text>
+          {/* Info Section */}
+          <View style={styles.infoSection}>
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Voucher No</Text>
+              <Text style={styles.value}>{data?.TYPE_NO}</Text>
+            </View>
+            <View style={styles.infoBox}>
+              <Text style={styles.label}>Date</Text>
+              <Text style={styles.value}>
+                {data?.JVDATE ? dayjs(data.JVDATE).format("DD-MM-YYYY") : "-"}
+              </Text>
+            </View>
+            <View style={styles.rightBox}>
+              <Text style={styles.label}>Dept</Text>
+              <Text style={styles.value}>{data?.DEPTNO || "-"}</Text>
+            </View>
+          </View>
 
-          <Text style={styles.title}>
-            Amount : Paid To:{" "}
-            <Text style={styles.titleBold}>{Number(AMOUNT).toFixed(2)}</Text>
-          </Text>
-        </View>
+          <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
+            <View style={[styles.infoBox, { flex: 2 }]}>
+              <Text style={styles.label}>Paid From / Account Name</Text>
+              <Text style={styles.value}>
+                {data?.CUST_ACC} - {data?.ACCDESC}
+              </Text>
+            </View>
+            <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
+              <Text style={styles.label}>Total Amount</Text>
+              <Text style={[styles.value, { fontSize: 11 }]}>
+                {/* Use the internally calculated total here */}
+                {formatCurrency(calculatedTotal)}
+              </Text>
+            </View>
+          </View>
 
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>
-            Account No: <Text style={styles.titleBold}>{CUST_ACC}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Account Desc: <Text style={styles.titleBold}>{ACCDESC}</Text>
-          </Text>
-        </View>
-        {/* 
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>
-            Cheque No: <Text style={styles.titleBold}>{chqno}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Cheque Date:{" "}
-            <Text style={styles.titleBold}>
-              {dayjs(chqdate).format("DD-MM-YYYY")}
-            </Text>
-          </Text>
-        </View> */}
-        {/* <View style={styles.headerRow}>
-          <Text style={styles.title}>
-            Bank: <Text style={styles.titleBold}>{Expr1}</Text>
-          </Text>
-          <Text style={styles.title}>
-            Details: <Text style={styles.titleBold}>{pdc_acc || "CASH"}</Text>
-          </Text>
-        </View> */}
-
-        {/* Table Header */}
-        <View
-          style={[
-            styles.row,
-            { borderTopWidth: 1, borderBottomWidth: 1, marginTop: 10 },
-          ]}
-        >
-          <Text style={[styles.cell, styles.tableHeader]}>Inv Ref</Text>
-          <Text style={[styles.cell, styles.tableHeader]}>Inv Date</Text>
-          <Text style={[styles.cell, styles.tableHeader]}>Description</Text>
-          <Text style={[styles.amountcell, styles.tableHeader]}>
-            Allocated Amt
-          </Text>
-        </View>
-
-        {/* Table Rows */}
-        {invoiceList.map((inv, idx) => (
-          <View style={styles.row} key={idx}>
-            <Text style={styles.cell}>{inv.ref}</Text>
-            <Text style={styles.cell}>
-              {dayjs(inv.JVDATE).format("DD-MM-YYYY")}
-            </Text>
-            <Text style={styles.descriptioncell}>{inv.entry_ref}</Text>
-            <Text style={styles.amountcell}>
-              {inv.type === "D" ? Number(inv.VAMT).toFixed(2) : "0.00"}
+          <View style={styles.fullWidthBox}>
+            <Text style={styles.label}>Description / Remarks</Text>
+            <Text style={styles.value}>
+              {data?.COMMENTS || data?.entry_ref || "-"}
             </Text>
           </View>
-        ))}
-        <View>
-          <Text style={styles.righttitle}>
-            Total:{" "}
-            <Text style={styles.titleBold}>{sumOfAmounts?.toFixed(2)}</Text>
-          </Text>
+
+          {/* Table Header */}
+          <View style={styles.tableHeader}>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Ref</Text>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Date</Text>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Account</Text>
+            <Text style={[styles.cell, { flex: 1.5, fontWeight: "bold" }]}>
+              Description
+            </Text>
+            <Text style={[styles.cellRight, { fontWeight: "bold" }]}>
+              Allocated Amt
+            </Text>
+          </View>
+
+          {/* Filtered Table Data */}
+          {filteredInvoiceList.map((inv, idx) => (
+            <View style={styles.tableRow} key={idx}>
+              <Text style={styles.cell}>{inv.ref?.trim() || "-"}</Text>
+              <Text style={styles.cell}>
+                {inv.JVDATE ? dayjs(inv.JVDATE).format("DD-MM-YYYY") : "-"}
+              </Text>
+              <Text style={styles.cell}>{inv.account || "-"}</Text>
+              <Text style={[styles.cell, { flex: 1.5 }]}>{inv.entry_ref}</Text>
+              <Text style={styles.cellRight}>{formatCurrency(inv.VAMT)}</Text>
+            </View>
+          ))}
         </View>
 
-        {/* Signatures */}
-        {/* <View style={styles.footer}>
-          <Text style={styles.signCell}>Prepared By</Text>
-          <Text style={styles.signCell}>Verified By</Text>
-          <Text style={styles.signCell}>Approved By</Text>
-          <Text style={styles.signCell}>Received By</Text>
-        </View> */}
+        {/* Static Bottom Sections */}
+        <View style={styles.signatureSection} fixed>
+          <Text style={styles.signBox}>Prepared By</Text>
+          <Text style={styles.signBox}>Verified By</Text>
+          <Text style={styles.signBox}>Approved By</Text>
+          <Text style={styles.signBox}>Received By</Text>
+        </View>
 
-        {/* Footer */}
-        <View style={styles.footerRow} fixed>
-          <Text style={styles.dateTime}>
-            {dayjs().format("MMM D, YYYY  h:mm A")}
+        <View style={styles.footerPageInfo} fixed>
+          <Text>
+            {dayjs().format("DD-MM-YYYY h:mm A")} | User:{" "}
+            {data?.user_id || "System"}
           </Text>
           <Text
-            style={styles.pageNumber}
             render={({ pageNumber, totalPages }) =>
               `Page ${pageNumber} of ${totalPages}`
             }

@@ -46,10 +46,11 @@ import VoucherSetupBill from "../../VoucherFolder/VoucherSetupBill";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
-
 const PettyCash = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const USEROBJECT = JSON.parse(localStorage.getItem("currentUser")) || {};
+  const USER = USEROBJECT[0];
   const [selectedVoucherType, setSelectedVoucherType] = useState("PC");
   const [selectedVoucherDescription, setSelectedVoucherDescription] =
     useState("Voucher");
@@ -63,7 +64,7 @@ const PettyCash = () => {
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
   const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
   const [jvRecurringDate, setJvRecurringDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [accounts, setAccounts] = useState([]);
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
@@ -121,7 +122,7 @@ const PettyCash = () => {
   const [selectedAccountBal, setSelectedAccountBal] = useState("");
 
   const [docDate, setDocDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
 
   const initialVoucherEntries = [
@@ -208,7 +209,7 @@ const PettyCash = () => {
     if (modifyVoucherDataFromView) {
       console.log(
         "modifyVType from list: ",
-        modifyVoucherDataFromView.modifyVType
+        modifyVoucherDataFromView.modifyVType,
       );
       setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
       onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
@@ -216,11 +217,11 @@ const PettyCash = () => {
   }, [modifyVoucherDataFromView, pvnoFromAPI]);
 
   const isAnyAccountLength = entries.some(
-    (entry) => entry.account?.length !== 8
+    (entry) => entry.account?.length !== 8,
   );
 
   const isSelectedAccount = selectedAccountsState.some(
-    (state) => state === false
+    (state) => state === false,
   );
 
   useEffect(() => {
@@ -267,13 +268,13 @@ const PettyCash = () => {
         ? accounts.filter(
             (acc) =>
               acc.ACCOUNT.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
+                searchVoucherAccountTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
-              )
+                searchVoucherAccountTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [accounts, searchVoucherAccountTerm]);
 
@@ -283,13 +284,13 @@ const PettyCash = () => {
         ? accounts?.filter(
             (acc) =>
               acc.ACCOUNT?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
+                pdcSearchTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
-              )
+                pdcSearchTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [pdcSearchTerm, accounts]);
 
@@ -317,10 +318,10 @@ const PettyCash = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = voucherDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = accountRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -335,10 +336,10 @@ const PettyCash = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = pdcDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = pdcAccRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -382,9 +383,8 @@ const PettyCash = () => {
   const fetchVoucherTimeline = async (voucherNo) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
-    
+
     let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/PETTYCASH/-/-/${selectedVoucherType}/${voucherNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
-   
 
     try {
       const response = await axios.get(url);
@@ -400,7 +400,7 @@ const PettyCash = () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
-    
+
     let apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${department}/${valueToAPI}/-/-`;
 
     try {
@@ -531,7 +531,7 @@ const PettyCash = () => {
         const matchedAccount = filteredAccounts?.find(
           (acc) =>
             acc.account?.toLowerCase() === value?.toLowerCase() ||
-            acc.description?.toLowerCase() === value?.toLowerCase()
+            acc.description?.toLowerCase() === value?.toLowerCase(),
         );
 
         setSetupBillAccount(matchedAccount ? matchedAccount.ACCOUNT : value);
@@ -758,8 +758,8 @@ const PettyCash = () => {
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
-        i === index ? (value === "D" ? "C" : "D") : value
-      )
+        i === index ? (value === "D" ? "C" : "D") : value,
+      ),
     );
     setEntries((prevEntries) => {
       const newEntries = [...prevEntries];
@@ -828,16 +828,16 @@ const PettyCash = () => {
 
   const totalDebit = entries.reduce(
     (sum, row) => sum + (row?.ty === "D" ? Number(row.AMOUNT) || 0 : 0),
-    0
+    0,
   );
   const totalCredit = entries.reduce(
     (sum, row) =>
       sum + (row?.ty === "C" ? Number(row.amount ?? row.AMOUNT) || 0 : 0),
-    0
+    0,
   );
   const totalAmount = entries.reduce(
     (sum, row) => sum + Number(row?.AMOUNT || 0),
-    0
+    0,
   );
 
   //   const totalCredit = entries.reduce(
@@ -852,7 +852,7 @@ const PettyCash = () => {
     console.log("Entries:", entries);
     console.log(
       "Entries:",
-      entries.filter((entry) => entry?.selected)
+      entries.filter((entry) => entry?.selected),
     );
 
     // console.log(
@@ -887,7 +887,7 @@ const PettyCash = () => {
   useEffect(() => {
     console.log("selectedAccountsState:", selectedAccountsState);
     const isCorrectAcclen = entries.some(
-      (entry) => entry?.account.length === 8
+      (entry) => entry?.account.length === 8,
     );
 
     setIsCorrectLength(isCorrectAcclen);
@@ -923,7 +923,7 @@ const PettyCash = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -932,9 +932,8 @@ const PettyCash = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    
     const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
-   
+
     try {
       const response = await requestCurrencyList({
         url: url,
@@ -989,7 +988,7 @@ const PettyCash = () => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1007,13 +1006,13 @@ const PettyCash = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
       const debitEntries = entries.map((row) => ({
         cmpcode: company_code_from_local_storage,
-        
+
         operation: "ENTRY",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1174,7 +1173,7 @@ const PettyCash = () => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1192,7 +1191,7 @@ const PettyCash = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       // console.log(user_from_local_storage); // "ADMIN"
 
@@ -1200,7 +1199,7 @@ const PettyCash = () => {
         // row.chqdate
         // console.log(row.chqdate)
         cmpcode: company_code_from_local_storage,
-        
+
         operation: "EDIT",
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
@@ -1260,7 +1259,9 @@ const PettyCash = () => {
         appl_dramt: "0",
         pgroup: "",
         upd: "",
-        v_amt: row.vatOn ? Number(row.amount * 0.05).toFixed(3) : "0",
+        v_amt: row.vatOn
+          ? ((Number(row.amount) * USER.vatp) / 100).toFixed(3)
+          : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
 
@@ -1364,22 +1365,22 @@ const PettyCash = () => {
           selectedPlan === "daily"
             ? new Date(
                 new Date(jvRecurringDate).setDate(
-                  new Date(jvRecurringDate).getDate() + i
-                )
+                  new Date(jvRecurringDate).getDate() + i,
+                ),
               )
             : selectedPlan === "monthly"
-            ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i
+              ? new Date(
+                  new Date(jvRecurringDate).setMonth(
+                    new Date(jvRecurringDate).getMonth() + i,
+                  ),
                 )
-              )
-            : selectedPlan === "yearly"
-            ? new Date(
-                new Date(jvRecurringDate).setFullYear(
-                  new Date(jvRecurringDate).getFullYear() + i
-                )
-              )
-            : new Date(jvRecurringDate);
+              : selectedPlan === "yearly"
+                ? new Date(
+                    new Date(jvRecurringDate).setFullYear(
+                      new Date(jvRecurringDate).getFullYear() + i,
+                    ),
+                  )
+                : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
         // const formattedDate = rawDate.toLocaleDateString("en-GB");
@@ -1389,7 +1390,7 @@ const PettyCash = () => {
           ...entry,
           docDate: formattedDate,
         };
-      })
+      }),
     ).flat();
 
     console.log("Generated entries:", generatedEntries);
@@ -1420,7 +1421,6 @@ const PettyCash = () => {
 
   const onSubmitVoucherDeleteNo = async (deleteVoucherNo) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-   
   };
 
   // const onModifyClose = () => {
@@ -1438,15 +1438,13 @@ const PettyCash = () => {
     setModifyButton(true);
   };
 
-  
-
   const fetchModifyVNoData = async (newVNO) => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1573,13 +1571,12 @@ const PettyCash = () => {
   const handleVoucherTypeChange = (mod) => {
     const value = mod;
     const selectedVoucher = voucherTypeList.find(
-      (voucher) => voucher.VTYPE === value
+      (voucher) => voucher.VTYPE === value,
     );
 
     setSelectedVoucherType(value);
     setSelectedVoucherDescription(selectedVoucher?.VDESCRIPTION || "");
   };
-
 
   useEffect(() => {
     if (setupBillAccount) {
@@ -1698,7 +1695,7 @@ const PettyCash = () => {
     // setSelectedAccountBal(data.BALANCE);
     console.log("data from voucher list:", data);
 
-    handleDropdownSelectAccount(selectedRowIndex,data)
+    handleDropdownSelectAccount(selectedRowIndex, data);
     setDrPCModalOpen(false);
   };
 
@@ -1876,7 +1873,7 @@ const PettyCash = () => {
                     value={jobCode}
                     onChange={(e) => {
                       const selectedDept = jobCodeList.find(
-                        (dept) => dept.deptno === e.target.value
+                        (dept) => dept.deptno === e.target.value,
                       );
                       setJobCode(e.target.value);
                       // setDeptDesc(
@@ -2141,7 +2138,7 @@ const PettyCash = () => {
                               prev.map((entry) => ({
                                 ...entry,
                                 selected: checked,
-                              }))
+                              })),
                             );
                           }}
                         />
@@ -2353,7 +2350,7 @@ const PettyCash = () => {
                                   fetchAccountList("CASH");
                                   setSelectedRowIndex(index);
                                   // setVoucherModalOpen(true);
-                                   setDrPCModalOpen(true);
+                                  setDrPCModalOpen(true);
                                   setDropdownOpenIndex(null);
                                 }
 
@@ -2383,14 +2380,14 @@ const PettyCash = () => {
                                     setHighlightedIndex((prev) =>
                                       prev > 0
                                         ? prev - 1
-                                        : filteredAccounts.length - 1
+                                        : filteredAccounts.length - 1,
                                     );
                                   } else if (e.key === "ArrowDown") {
                                     e.preventDefault();
                                     setHighlightedIndex((prev) =>
                                       prev < filteredAccounts.length - 1
                                         ? prev + 1
-                                        : 0
+                                        : 0,
                                     );
                                   } else if (e.key === "Enter") {
                                     e.preventDefault();
@@ -2400,7 +2397,7 @@ const PettyCash = () => {
                                       // handleSelectAccount(index, selectedAcc);
                                       handleDropdownSelectAccount(
                                         index,
-                                        selectedAcc
+                                        selectedAcc,
                                       );
                                   } else if (e.key === "Escape") {
                                     setDropdownOpenIndex(null);
@@ -2962,7 +2959,7 @@ const PettyCash = () => {
                         <td className="border px-2 py-1 text-sm text-right">
                           <div className="flex justify-between items-center">
                             <label className="text-md font-semibold mr-2">
-                              {row?.vatOn ? "5" : "0"}
+                              {row?.vatOn ? USER.vatp : "0"}
                             </label>
                             <div className="flex items-center gap-2">
                               <label className="relative inline-block w-[3.5em] h-[2em]">
@@ -3011,9 +3008,10 @@ const PettyCash = () => {
                               e.target.select();
                             }}
                             value={
-                              row?.v_amt || row?.vatOn
-                                ? Number(
-                                    (row?.amount ?? row?.AMOUNT) * 0.05
+                              row?.v_amt || row.vatOn
+                                ? (
+                                    (Number(row.amount) * USER.vatp) /
+                                    100
                                   ).toFixed(3)
                                 : ""
                             }
@@ -3117,7 +3115,7 @@ const PettyCash = () => {
                       className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
                       onClick={() => {
                         setEntries((prev) =>
-                          prev.filter((row) => !row?.selected)
+                          prev.filter((row) => !row?.selected),
                         );
                       }}
                     >
@@ -3240,20 +3238,20 @@ const PettyCash = () => {
                     isCommentEmpty
                       ? "Please enter description"
                       : // : isCreditZero
-                      // ? "Credit must not be zero"
-                      // : isDebitZero
-                      // ? "Debit must not be zero"
-                      !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : // : isCorrectLength
-                        // ? "Account length is not 8"
-                        ""
+                        // ? "Credit must not be zero"
+                        // : isDebitZero
+                        // ? "Debit must not be zero"
+                        !isDifferenceZero
+                        ? "Credit and Debit must be equal"
+                        : isAnyAccountEmpty
+                          ? "Account must not be empty"
+                          : isAnyAccountLength
+                            ? "Account length must be equal to 8"
+                            : isSelectedAccount
+                              ? "Select Account from list"
+                              : // : isCorrectLength
+                                // ? "Account length is not 8"
+                                ""
                   }
                   arrow
                 >
@@ -3289,18 +3287,18 @@ const PettyCash = () => {
                     isCommentEmpty
                       ? "Please enter a description"
                       : isCreditZero
-                      ? "Enter PC Amount"
-                      : isDebitZero
-                      ? "Debit must not be zero"
-                      : !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : ""
+                        ? "Enter PC Amount"
+                        : isDebitZero
+                          ? "Debit must not be zero"
+                          : !isDifferenceZero
+                            ? "Credit and Debit must be equal"
+                            : isAnyAccountEmpty
+                              ? "Account must not be empty"
+                              : isAnyAccountLength
+                                ? "Account length must be equal to 8"
+                                : isSelectedAccount
+                                  ? "Select Account from list"
+                                  : ""
                   }
                   arrow
                 >
@@ -3507,8 +3505,8 @@ const PettyCash = () => {
                                     acc.BALANCE > 0
                                       ? "text-green-600"
                                       : acc.BALANCE < 0
-                                      ? "text-red-600"
-                                      : "text-gray-700"
+                                        ? "text-red-600"
+                                        : "text-gray-700"
                                   }`}
                                 >
                                   {formatBalance(acc.BALANCE)}
@@ -3639,7 +3637,7 @@ const PettyCash = () => {
                                 handleChangePdcAcc(
                                   pdcDropdownOpenIndex,
                                   "pdcAcc",
-                                  acc.ACCOUNT
+                                  acc.ACCOUNT,
                                 );
                                 setPdcModalOpen(false);
                               }}
@@ -3656,8 +3654,8 @@ const PettyCash = () => {
                                   acc.BALANCE > 0
                                     ? "text-green-600"
                                     : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
+                                      ? "text-red-600"
+                                      : "text-gray-700"
                                 }`}
                               >
                                 {formatBalance(acc.BALANCE)}

@@ -178,7 +178,7 @@ const PettyCashView = () => {
                   Mode
                 </th> */}
                 <th className="px-4 py-2 text-right text-sm font-medium text-gray-700 border-b">
-                  Amount (AED)
+                  Amount 
                 </th>
                 <th className="px-4 py-2 text-right text-sm font-medium text-gray-700 border-b">
                   Action
