@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { COMPANY_CODE } from "../../utils/constants";
 
+import { useNavigate } from "react-router-dom";
+
 export default function AssetRegisterList() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAssets();
@@ -12,15 +15,16 @@ export default function AssetRegisterList() {
 
   const fetchAssets = async () => {
     try {
-
       let API_PATHS = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
 
-    const BASE_URL =
-      API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+      const BASE_URL =
+        API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
-      const res = await fetch(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`);
+      const res = await fetch(
+        `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`
+      );
       const data = await res.json();
       setAssets(data);
     } catch (error) {
@@ -30,7 +34,13 @@ export default function AssetRegisterList() {
     }
   };
 
- 
+  const formatDate = (isoDateString) => {
+    const date = new Date(isoDateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
 
   return (
     <div className="p-6">
@@ -47,7 +57,9 @@ export default function AssetRegisterList() {
 
         <button
           className="mt-4 sm:mt-0 inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-indigo-700"
-          onClick={() => alert("Navigate to Add Asset")}
+          onClick={() =>
+            navigate("/register_asset", { state: { asset_object: null } })
+          }
         >
           + Add New Asset
         </button>
@@ -69,8 +81,10 @@ export default function AssetRegisterList() {
                 "Purchased On",
                 "Supplier",
                 "Purchase Value",
+                "Salvage Value",
                 "Voucher No",
-                "Action",
+                "DEPR MONTHS",
+                "DEPR OPENING",
               ].map((head) => (
                 <th
                   key={head}
@@ -92,29 +106,37 @@ export default function AssetRegisterList() {
             ) : (
               assets.map((asset, index) => (
                 <tr key={index} className="hover:bg-gray-50">
-                  <td className="px-4 py-2">{asset.assetNo}</td>
-                  <td className="px-4 py-2">{asset.regDate}</td>
-                  <td className="px-4 py-2">{asset.barcode}</td>
-                  <td className="px-4 py-2">{asset.category}</td>
-                  <td className="px-4 py-2 font-medium text-gray-900">
-                    {asset.assetName}
-                  </td>
-                  <td className="px-4 py-2">{asset.shortName}</td>
-                  <td className="px-4 py-2">{asset.custodian}</td>
-                  <td className="px-4 py-2">{asset.purchasedOn}</td>
-                  <td className="px-4 py-2">{asset.supplier}</td>
                   <td className="px-4 py-2">
-                    {asset.purchaseValue}
-                  </td>
-                  <td className="px-4 py-2">{asset.voucherNo}</td>
-                  <td className="px-4 py-2">
+                    {asset.ASSET_NO}
                     <button
-                      onClick={() => setSelectedAsset(asset)}
+                      onClick={() =>
+                        navigate("/register_asset", {
+                          state: { asset_object: asset },
+                        })
+                      }
                       className="text-indigo-600 hover:text-indigo-900 font-medium"
                     >
-                      View
+                      Edit
                     </button>
                   </td>
+                  <td className="px-4 py-2">{formatDate(asset.REGDATE)}</td>
+                  <td className="px-4 py-2">{asset.BARCODE}</td>
+                  <td className="px-4 py-2">{asset.CATEGORY}</td>
+                  <td className="px-4 py-2 font-medium text-gray-900">
+                    {asset["ASSET NAME"]}
+                  </td>
+                  <td className="px-4 py-2">{asset["SHORT NAME"]}</td>
+                  <td className="px-4 py-2">{asset.CUSTODIAN}</td>
+                  <td className="px-4 py-2">
+                    {formatDate(asset.PURCHASED_ON)}
+                  </td>
+                  <td className="px-4 py-2">{asset.SUPPLIER}</td>
+                  <td className="px-4 py-2">{asset.PURCH_VALUE}</td>
+                  <td className="px-4 py-2">{asset["SALVAGE-VALUE"]}</td>
+
+                  <td className="px-4 py-2">{asset.VOUCHER_NO}</td>
+                  <td className="px-4 py-2">{asset.DEPR_MONTHS}</td>
+                  <td className="px-4 py-2">{asset.DEPR_OPENING}</td>
                 </tr>
               ))
             )}

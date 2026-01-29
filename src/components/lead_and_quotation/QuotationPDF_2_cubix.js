@@ -381,7 +381,6 @@ const QuotationPDF_2_cubix = ({
                   return acc + curr.itemQuantity * curr.itemPrice;
                 }, 0) -
                 (discountValue ? discountValue : 0) +
-                
                 ((productsInQuotationFromAPI
                   ?.filter((item) => {
                     if (
@@ -397,7 +396,8 @@ const QuotationPDF_2_cubix = ({
                     return acc + curr.itemQuantity * curr.itemPrice;
                   }, 0) -
                   (discountValue ? discountValue : 0)) *
-                  productsInQuotationFromAPI[0]?.dynamicVatFromAPI)/100
+                  productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
+                  100
             )
           : setNetValueState(
               productsInQuotationFromAPI
@@ -418,8 +418,6 @@ const QuotationPDF_2_cubix = ({
       }
     }
   }, [productsInQuotationFromAPI]);
-
-  
 
   return (
     <Document>
@@ -455,16 +453,14 @@ const QuotationPDF_2_cubix = ({
 
             {/* <Text style={styles.headerText}>{apiPaths_from_local_storage[0].COMPNAME} </Text> */}
 
-            {( productsInQuotationFromAPI[0].salespersonName) && (
+            {productsInQuotationFromAPI[0].salespersonName && (
               <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
             )}
 
             <View style={{ flexDirection: "column", marginTop: 4 }}>
-              {(productsInQuotationFromAPI[0].salespersonName) &&
+              {productsInQuotationFromAPI[0].salespersonName &&
                 arrangeSalesPersonNameArray(
-                  splitText(
-                    productsInQuotationFromAPI[0].salespersonName
-                  )
+                  splitText(productsInQuotationFromAPI[0].salespersonName)
                 )?.map((item) => {
                   return (
                     <Text style={{ fontWeight: "bold", marginRight: 4 }}>
@@ -482,7 +478,7 @@ const QuotationPDF_2_cubix = ({
           <View
             style={{ flexDirection: "row", justifyContent: "space-between" }}
           >
-            <View style={{width:"50%"}}>
+            <View style={{ width: "50%" }}>
               {salesOrderYesOrNo?.isthisSalesOrder ? (
                 <Text style={styles.quotationTitleText}>Sales Order</Text>
               ) : (
@@ -490,21 +486,16 @@ const QuotationPDF_2_cubix = ({
               )}
               <Text>To:</Text>
 
-              <Text style={{fontWeight:"bold"}}>
-                  {
-                    productsInQuotationFromAPI[0].customer_name_from_details?.toUpperCase()
-                  }
+              <Text style={{ fontWeight: "bold" }}>
+                {productsInQuotationFromAPI[0].customer_name_from_details?.toUpperCase()}
               </Text>
 
-              <Text>
-                Attn:{" "}
-                {productsInQuotationFromAPI[0].head1}
+              <Text>Attn: {productsInQuotationFromAPI[0].head1}</Text>
+
+              <Text style={{ wrap: "w" }}>
+                {productsInQuotationFromAPI[0].Address}
               </Text>
 
-              <Text style={{wrap:"w"}}>{productsInQuotationFromAPI[0].Address}</Text>
-
-             
-              
               {/* <Text>
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
@@ -732,7 +723,7 @@ const QuotationPDF_2_cubix = ({
                     / 100 ONLY
                   </Text>
                 ) : (
-                  <Text></Text>
+                  <Text>ONLY</Text>
                 )}
               </Text>
             )}
@@ -811,32 +802,36 @@ const QuotationPDF_2_cubix = ({
                 marginTop: 4,
               }}
             >
-              <Text>
-                VAT {productsInQuotationFromAPI[0]?.dynamicVatFromAPI}%:{" "}
-              </Text>
-              <Text>
-                {isVatpresent
-                  ? parseFloat(
-                      ((productsInQuotationFromAPI
-                        ?.filter((item) => {
-                          if (
-                            item.itemCustRef == "OPT" ||
-                            item.itemCustRef == "OPTION"
-                          ) {
-                            return false;
-                          } else {
-                            return true;
-                          }
-                        })
-                        .reduce((acc, curr) => {
-                          return acc + curr.itemQuantity * curr.itemPrice;
-                        }, 0) -
-                        (discountValue ? discountValue : 0)) *
-                        productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
-                        100
-                    ).toFixed(2)
-                  : 0}
-              </Text>
+              {isVatpresent && (
+                <Text>
+                  VAT {productsInQuotationFromAPI[0]?.dynamicVatFromAPI}%:{" "}
+                </Text>
+              )}
+              {isVatpresent && (
+                <Text>
+                  {isVatpresent
+                    ? parseFloat(
+                        ((productsInQuotationFromAPI
+                          ?.filter((item) => {
+                            if (
+                              item.itemCustRef == "OPT" ||
+                              item.itemCustRef == "OPTION"
+                            ) {
+                              return false;
+                            } else {
+                              return true;
+                            }
+                          })
+                          .reduce((acc, curr) => {
+                            return acc + curr.itemQuantity * curr.itemPrice;
+                          }, 0) -
+                          (discountValue ? discountValue : 0)) *
+                          productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
+                          100
+                      ).toFixed(2)
+                    : 0}
+                </Text>
+              )}
             </View>
 
             <View
@@ -922,24 +917,21 @@ const QuotationPDF_2_cubix = ({
               productsInQuotationFromAPI
             )}
 
-            { 
-            productsInQuotationFromAPI[0].Coordinator?.trim() != ""  && productsInQuotationFromAPI[0].Coordinator?.trim() != "-" && productsInQuotationFromAPI[0].lead_CoordinatorName != null  // confirmed only blank will come else value 
-              ? (productsInQuotationFromAPI[0].lead_CoordinatorName) &&
+            {productsInQuotationFromAPI[0].Coordinator?.trim() != "" &&
+            productsInQuotationFromAPI[0].Coordinator?.trim() != "-" &&
+            productsInQuotationFromAPI[0].lead_CoordinatorName != null // confirmed only blank will come else value
+              ? productsInQuotationFromAPI[0].lead_CoordinatorName &&
                 arrangeSalesPersonNameArray(
-                  splitText(
-                    productsInQuotationFromAPI[0].lead_CoordinatorName
-                  )
+                  splitText(productsInQuotationFromAPI[0].lead_CoordinatorName)
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })
               : // <Text>1st</Text>
 
                 // <Text>2nds</Text>
-                (productsInQuotationFromAPI[0].salespersonName) &&
+                productsInQuotationFromAPI[0].salespersonName &&
                 arrangeSalesPersonNameArray(
-                  splitText(
-                    productsInQuotationFromAPI[0].salespersonName
-                  )
+                  splitText(productsInQuotationFromAPI[0].salespersonName)
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })}

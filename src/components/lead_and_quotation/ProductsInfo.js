@@ -460,6 +460,7 @@ const ProductsInfo = ({
                 </td>
                 <td className=" border w-[40px]">
                   <input
+                  min={0}
                     ref={(el) => (qtyInputRefs.current[row.id] = el)}
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
@@ -481,6 +482,7 @@ const ProductsInfo = ({
                 </td>
                 <td className=" border w-[40px]">
                   <input
+                  min={0}
                     type="number"
                     ref={(el) => (priceInputRefs.current[row.id] = el)}
                     value={row.Prod_Price || row.itemPrice}

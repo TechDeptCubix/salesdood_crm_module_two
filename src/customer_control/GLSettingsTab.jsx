@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import useApi from "../utils/useApi";
 import GLSettingsTabPopup from "./GLSettingsTabPopup";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import AutoCompleteCommon from "../components/asset/AutoCompleteCommon";
 
 function GLSettingsTab() {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentEditingAccountGL, setCurrentEditingAccountGL] = useState(null)
     const currentEditingAccountGLRef = useRef()
-    const [typedAccountNumber, setTypedAccountNumber] = useState("")
+    const [typedAccountNumber, setTypedAccountNumber] = useState(null)
     const [filteredRightsList, setFilteredRightsList] = useState(null)
     const { data: datagetVoucherNumberList, loading: loadinggetVoucherNumberList, error: errorgetVoucherNumberList, get: getVoucherNumberList } = useApi();
     const { data: datapostUpdateGLSettings, loading: loadingpostUpdateGLSettings, error: errorpostUpdateGLSettings, post: postUpdateGLSettings } = useApi();
@@ -20,26 +21,33 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
         currentEditingAccountGLRef.current = currentEditingAccountGL;
     }, [currentEditingAccountGL]);
 
+
+  let API_PATHS = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
     useEffect(() => {
 
-        getVoucherNumberList(`https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ALL/-/-/${DEPARTMENT}/-`)
+        getVoucherNumberList(`${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/ALL/-/-/${DEPARTMENT}/-`)
 
-        const handleKeyDown = (e) => {
-            console.log("e -->>+++", e, currentEditingAccountGL, typedAccountNumber)
-            if (e.key === 'F2') {
-                e.preventDefault();
+        // using athuls common f2 popup
+        // const handleKeyDown = (e) => {
+        //     console.log("e -->>+++", e, currentEditingAccountGL, typedAccountNumber)
+        //     if (e.key === 'F2') {
+        //         e.preventDefault();
 
-                if (currentEditingAccountGLRef.current) {
-                    setIsModalOpen(true)
-                } else {
-                    alert("please Edit a GL first")
-                }
+        //         if (currentEditingAccountGLRef.current) {
+        //             setIsModalOpen(true)
+        //         } else {
+        //             alert("please Edit a GL first")
+        //         }
 
-            }
-        };
+        //     }
+        // };
 
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        // window.addEventListener('keydown', handleKeyDown);
+        // return () => window.removeEventListener('keydown', handleKeyDown);
 
     }, [])
 
@@ -79,14 +87,19 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
     const updateGLSettings = () => {
 
+        if(!typedAccountNumber){
+            alert("Please select account")
+            return
+        }
+
         let arraytoPass = [
             {
                 CmpCode: COMPANY_CODE,
                 mod: "M",
                 glcode: currentEditingAccountGL.SCRN_CODE,
                 gldesc: currentEditingAccountGL.DESCRIPTION,
-                deptno: "MAIN",
-                glaccountcode: typedAccountNumber
+                deptno: DEPARTMENT, // earlier MAIN was hardcodedly passed here 
+                glaccountcode: typedAccountNumber?.ACCOUNT
             }
         ];
 
@@ -94,7 +107,9 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
         console.log("arraytoPass>>. ", arraytoPass)
 
-        postUpdateGLSettings(`https://cubixweberp.com:213/api/CRMGLsettingsReg`, serialize, {
+        
+
+        postUpdateGLSettings(`${BASE_URL}/api/CRMGLsettingsReg`, serialize, {
             headers: {
                 "Content-Type": "application/json",
             },
@@ -106,6 +121,10 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
         if (datapostUpdateGLSettings) {
             if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() == "SAVED") {
                 alert("Success")
+                setCurrentEditingAccountGL(null); 
+                setTypedAccountNumber(null)
+                getVoucherNumberList(`${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/ALL/-/-/${DEPARTMENT}/-`)
+
             }
         }
 
@@ -179,7 +198,11 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
                                             {currentEditingAccountGL ?
                                                 currentEditingAccountGL?.DESCRIPTION == item?.DESCRIPTION ?
-                                                    <input onChange={(e) => handleInputAccountNumber(e)} value={typedAccountNumber} className="border border-red-300 rounded px-3 py-0 text-right no-spinner" />
+                                                    // <input onChange={(e) => handleInputAccountNumber(e)} value={typedAccountNumber} className="border border-red-300 rounded px-3 py-0 text-right no-spinner" />
+                                                    <AutoCompleteCommon typeOfAutocomplete={"Choose A/C"}
+                                                    setMethod={setTypedAccountNumber}
+                                                    selectedvalue={typedAccountNumber}
+                                                    accountSearchText={item?.ACCOUNT}/>
                                                     :
                                                     <p>{item?.ACCOUNT}</p>
                                                 :
@@ -191,17 +214,20 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
                                                 <div>
                                                     {currentEditingAccountGL ?
-                                                        currentEditingAccountGL.ACCOUNT != typedAccountNumber ?
+                                                        // currentEditingAccountGL.ACCOUNT != typedAccountNumber.ACCOUNT ?
+                                                        currentEditingAccountGL?.DESCRIPTION == item?.DESCRIPTION ?
                                                             <div className="flex">
-                                                                <button onClick={() => { setCurrentEditingAccountGL(null); setTypedAccountNumber("") }} className='bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4' >Cancel</button>
+                                                                <button onClick={() => { setCurrentEditingAccountGL(null); setTypedAccountNumber(null) }} className='bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4' >Cancel</button>
                                                                 <button onClick={() => updateGLSettings({})} className='ms-2 bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4' >Update</button>
                                                             </div>
                                                             :
-                                                            <button onClick={() => { setCurrentEditingAccountGL(null); setTypedAccountNumber("") }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4'>
-                                                                Cancel
-                                                            </button>
+
+                                                            null
+                                                            // <button onClick={() => { setCurrentEditingAccountGL(null); setTypedAccountNumber("") }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4'>
+                                                            //     Cancel
+                                                            // </button>
                                                         :
-                                                        <button onClick={() => { setCurrentEditingAccountGL(item); setTypedAccountNumber(item.ACCOUNT) }} style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
+                                                        <button onClick={() => { setCurrentEditingAccountGL(item); } } style={{ display: "flex", alignItems: "center", fontSize: "14px", marginLeft: "10px" }} className='  px-1' class="text-blue-600 hover:text-blue-900"><svg style={{ marginRight: "4px" }} xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="feather feather-edit">
                                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                                                         </svg>
@@ -228,6 +254,9 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
                 </table>
             </div>
 
+
+            {/* jinu previous account selection not needed using athuls common f2 account popup
+            
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
                     <div className="bg-white p-6 rounded shadow-lg w-full" style={{maxWidth:"900px"}}>
@@ -246,7 +275,7 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
                         <GLSettingsTabPopup typedAccountNumber={typedAccountNumber} setTypedAccountNumber={setTypedAccountNumber} />
                     </div>
                 </div>
-            )}
+            )} */}
 
         </div>
     )
