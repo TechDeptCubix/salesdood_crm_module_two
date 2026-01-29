@@ -5,8 +5,6 @@ import { FaArrowLeft, FaPrint, FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
-
 const PettyCashView = () => {
   const [pettyCashList, setPettyCashList] = useState([]);
   const [filteredList, setFilteredList] = useState([]);
@@ -14,6 +12,7 @@ const PettyCashView = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   useEffect(() => {
     fetchPettyCashList();
@@ -178,7 +177,7 @@ const PettyCashView = () => {
                   Mode
                 </th> */}
                 <th className="px-4 py-2 text-right text-sm font-medium text-gray-700 border-b">
-                  Amount (AED)
+                  Amount
                 </th>
                 <th className="px-4 py-2 text-right text-sm font-medium text-gray-700 border-b">
                   Action

@@ -3,7 +3,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save, View } from "lucide-react";
+import { Loader, Printer, Save, Sparkles, View } from "lucide-react";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
@@ -26,6 +26,7 @@ import PurchaseOrderGeneral from "./PurchaseOrderGeneral";
 import PurchaseOrderTermsAndDelivery from "./PurchaseOrderTerms";
 import { calculateRowValues } from "../config/PurchaseOrderTableConfig";
 import PurchaseOrderTable from "./PurchaseOrderTable";
+import AiDocumentUploader from "./AiDocumentUploader";
 
 const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const location = useLocation();
@@ -67,6 +68,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [transferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
+  const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
@@ -107,7 +109,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -205,7 +207,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -249,21 +251,21 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -298,7 +300,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   async function fetchRefCount(accountId) {
     try {
       const res = await fetch(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`,
       );
       const data = await res.json();
       return Number(data?.[0]?.RefCount || 0);
@@ -368,7 +370,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       const { blocked, exceeded, overdue } = isCreditLimitExceeded(
         accountData,
         totalAmount,
-        refCount
+        refCount,
       );
 
       if (blocked) {
@@ -395,7 +397,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       setIsSaving(true);
 
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -519,7 +521,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         navigate("/purchase_order_list");
       } else {
         alert(
-          `Failed to save Purchase Order: ${result?.message || "Unknown error"}`
+          `Failed to save Purchase Order: ${result?.message || "Unknown error"}`,
         );
       }
     } catch (error) {
@@ -555,13 +557,13 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
     const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
 
     try {
@@ -572,7 +574,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
           (acc, row) => acc + (row.so_disc || 0),
-          0
+          0,
         );
         const main = masterData[0];
 
@@ -616,7 +618,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE
+          COMPANY_CODE,
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -642,9 +644,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
           </IconButton>
         </Tooltip>
       </div>
-
       <ModeIndicator mode={mode} documentType={documentType} />
-
       <div className="w-full rounded-lg">
         <div className="lg:px-10">
           <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-6">
@@ -669,6 +669,34 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                     <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
+                    <button
+                      onClick={() => setIsAiDocumentUploader(true)}
+                      className="relative group flex items-center gap-2 px-5 py-2.5 bg-[#1e1b4b] hover:bg-[#2e2a70] border border-indigo-400/30 text-white rounded-lg transition-all duration-300 shadow-[0_4px_12px_rgba(49,46,129,0.3)] hover:shadow-[0_6px_20px_rgba(99,102,241,0.4)] active:scale-95 overflow-hidden"
+                    >
+                      {/* The "Neural Network" Glow effect */}
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent transition-opacity duration-500" />
+
+                      {/* Animated Shimmer Streak */}
+                      <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+                      {/* Sparkle Icon */}
+                      <div className="relative">
+                        <Sparkles className="w-4 h-4 text-indigo-300 group-hover:text-white group-hover:rotate-12 transition-all" />
+                        {/* Intelligent Pulse Dot */}
+                        <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-300"></span>
+                        </span>
+                      </div>
+
+                      {/* Button Text */}
+                      <span className="relative text-sm font-bold tracking-tight text-indigo-50">
+                        AI Smart Upload
+                      </span>
+
+                      {/* Subtle "Active" Indicator at the bottom */}
+                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 group-hover:w-1/2 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent transition-all duration-500" />
+                    </button>
                     <button
                       //   onClick={handlePrint}
                       onClick={() => {
@@ -818,6 +846,16 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
           setIsModificationModalOpen={setIsModificationModalOpen}
         />
       </Modal>
+      <Modal
+        isOpen={aiDocumentUploader}
+        onClose={() => setIsAiDocumentUploader(false)}
+        size="xxl"
+        header={true}
+        title="AI Document Uploader"
+        showFullScreen={true}
+      >
+        <AiDocumentUploader onClose={() => setIsAiDocumentUploader(false)} />
+      </Modal>{" "}
     </div>
   );
 };

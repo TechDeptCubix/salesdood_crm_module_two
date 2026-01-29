@@ -176,7 +176,7 @@ const CustomerCreation = () => {
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/TYPELIST/${department}/CUSTOMERS/-/-`;
     let apiURL = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/MAIN/${
+    }/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/${department}/${
       customerType === "Supplier" ? "SUPPLIERS" : "CUSTOMERS"
     }/-/-`;
 

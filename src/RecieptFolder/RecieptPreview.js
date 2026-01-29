@@ -30,11 +30,11 @@ const RecieptPreview = () => {
 
       // setReceiptData(res.data || []);
 
-      const filteredData = Array.isArray(res.data)
-        ? res.data.filter((item) => item.pdc_acc === "Y")
-        : [];
+      // const filteredData = Array.isArray(res.data)
+      //   ? res.data.filter((item) => item.pdc_acc === "X")
+      //   : [];
 
-      setReceiptData(filteredData);
+      setReceiptData(res.data || []);
     } catch (err) {
       console.error("Error fetching receipt:", err);
       setReceiptData([]);

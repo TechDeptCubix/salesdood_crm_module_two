@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const PaymentView = () => {
   const [payments, setPayments] = useState([]);
@@ -15,7 +14,7 @@ const PaymentView = () => {
   const [error, setError] = useState(null);
   const paymentsPerPage = 10;
   const [selectedPV, setSelectedPV] = useState(null);
-
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     fetchPayments();
   }, []);
@@ -78,7 +77,7 @@ const PaymentView = () => {
     navigate("/payment");
   };
   const onEdit = (rec) => {
-    console.log("🚀 ~ onEdit ~ rec:", rec);
+    console.log(" ~ onEdit ~ rec:", rec);
 
     const modifyVoucherData = {
       modifyVNO: rec.PV_NO?.trim(),
@@ -180,7 +179,7 @@ const PaymentView = () => {
                         {payment.PV_NO?.trim()}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {dayjs(payment["PV DATE"]).format("DD/MM/YYYY")}
+                        {dayjs(payment.RV_DATE).format("DD/MM/YYYY")}
                       </td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         {payment.SUPPLIER || payment.CUSTOMER}

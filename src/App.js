@@ -50,7 +50,6 @@ import SalesReturnList from "./components/salesReturn/SalesReturnList.js";
 import PurchaseInvoice from "./components/purchaseInvoice/PurchaseInvoice.js";
 import PurchaseInvoiceList from "./components/purchaseInvoice/PurchaseInvoiceList.js";
 import ProductListing from "./components/salesInvoice/ProductsModal.js";
-import StockManagement from "./components/StockManagement.js";
 
 import Roles from "./customer_control/Roles";
 import Users from "./customer_control/Users";
@@ -136,6 +135,8 @@ import SalesDashboard from "./components/SalesDirectory/SalesDashboard.js";
 import FinanceMainDashboard from "./components/FinanceMainDashboardDirectory/FinanceMainDashboard.js";
 import AssetRegisterList from "./components/asset/AssetRegisterList.js";
 import RegisterAsset from "./components/asset/RegisterAsset.js";
+import StockUpload from "./components/stock/StockUpload.js";
+import StockManagement from "./components/stock/StockManagement.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -254,6 +255,7 @@ function AppContent() {
                     element={<PurchaseInvoiceList />}
                   />
                   <Route path="/stock-list" element={<StockManagement />} />
+                  <Route path="/stock_upload" element={<StockUpload />} />
                   <Route
                     path="/purchase_order_list"
                     element={<PurchaseOrderList />}
@@ -451,9 +453,15 @@ function AppContent() {
                     path="physical_stock_view"
                     element={<PhysicalStockView />}
                   />
-                  <Route path="budget_allocation" element={<BudgetAllocation />} />
+                  <Route
+                    path="budget_allocation"
+                    element={<BudgetAllocation />}
+                  />
                   <Route path="budget_analysis" element={<BudgetAnalysis />} />
-                  <Route path="asset_register_list" element={<AssetRegisterList />} />
+                  <Route
+                    path="asset_register_list"
+                    element={<AssetRegisterList />}
+                  />
                   <Route path="register_asset" element={<RegisterAsset />} />
                   {/* Test Line  */}
                 </Route>

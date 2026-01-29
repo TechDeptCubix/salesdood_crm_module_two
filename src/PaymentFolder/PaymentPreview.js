@@ -34,18 +34,18 @@ const PaymentPreview = () => {
 
       const apiUrl = `${
         apiPaths[0].API_CONFIG
-      }/api/CRMReportGenerator/${companyCode}/PYMT_PRINT/${pvPrintData.PV_NO.trim()}/MAIN/PV-C/-/-/-/-`;
+      }/api/CRMReportGenerator/${companyCode}/PYMT_PRINT/${pvPrintData.PV_NO.trim()}/${department}/${pvPrintData.JVTYPE}/-/-/-/-`;
 
       const response = await axios.get(apiUrl);
       // console.log("Payment Report Data:", response.data);
 
       // setPaymentData(response.data);
 
-      const filteredData = Array.isArray(response.data)
-        ? response.data.filter((item) => item.pdc_acc === "X")
-        : [];
+      // const filteredData = Array.isArray(response.data)
+      //   ? response.data.filter((item) => item.pdc_acc === "Y")
+      //   : [];
 
-      setPaymentData(filteredData);
+      setPaymentData(response.data);
     } catch (err) {
       console.error("Error fetching payment report:", err);
     } finally {

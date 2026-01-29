@@ -34,11 +34,12 @@ import {
   TbLayoutSidebarLeftExpand,
 } from "react-icons/tb";
 import { useLocation, useNavigate } from "react-router-dom";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
 const Payment = () => {
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [selectedRows, setSelectedRows] = useState([]);
   const [isFilterByDate, setIsFilterByDate] = useState(false);
   const [isOnAc, setIsOnAc] = useState(false);
@@ -98,7 +99,7 @@ const Payment = () => {
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
   const [selectedToggle, setSelectedToggle] = useState([]);
-  const [fcType, setFcType] = useState("AED");
+  const [fcType, setFcType] = useState("");
   const [amtPaid, setAmtPaid] = useState(null);
   const [isTableVisible, setIsTableVisible] = useState(false);
   const [currencies, setCurrencies] = useState([]);
@@ -146,41 +147,39 @@ const Payment = () => {
     }
   };
   const mapJVTypeToPayment = (jvType) => {
-  switch (jvType) {
-    case "PV-C":
-      return "cash";
-    case "PV-B":
-      return "bank"; // OR creditcard (see note below)
-    case "PV-Q":
-      return "cheque";
-    default:
-      return "cash";
-  }
-};
+    switch (jvType) {
+      case "PV-C":
+        return "cash";
+      case "PV-B":
+        return "bank"; // OR creditcard (see note below)
+      case "PV-Q":
+        return "cheque";
+      default:
+        return "cash";
+    }
+  };
 
+  useEffect(() => {
+    const editPaymentData = location?.state?.pvEditData;
+    if (!editPaymentData) return;
 
-useEffect(() => {
-  const editPaymentData = location?.state?.pvEditData;
-  if (!editPaymentData) return;
+    console.log("editPaymentData:", editPaymentData);
 
-  console.log("editPaymentData:", editPaymentData);
+    setIsEditMode(true);
+    setinputDebitValue(
+      `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`,
+    );
+    setselectedDebitAccount(editPaymentData);
+    setinputDebitValueAccount(editPaymentData.ACCOUNT);
+    setinputDebitValueDescription(editPaymentData.CUSTOMER);
 
-  setIsEditMode(true);
-  setinputDebitValue(
-    `${editPaymentData.ACCOUNT} | ${editPaymentData.CUSTOMER}`
-  );
-  setselectedDebitAccount(editPaymentData);
-  setinputDebitValueAccount(editPaymentData.ACCOUNT);
-  setinputDebitValueDescription(editPaymentData.CUSTOMER);
+    // ✅ Set PV Type (existing flow)
+    setPvType(editPaymentData.JVTYPE);
 
-  // ✅ Set PV Type (existing flow)
-  setPvType(editPaymentData.JVTYPE);
-
-  // ✅ Set selected radio
-  const paymentMode = mapJVTypeToPayment(editPaymentData.JVTYPE);
-  setSelected(paymentMode);
-
-}, [location?.state?.pvEditData]);
+    // ✅ Set selected radio
+    const paymentMode = mapJVTypeToPayment(editPaymentData.JVTYPE);
+    setSelected(paymentMode);
+  }, [location?.state?.pvEditData]);
 
   // Reset form function
   const resetForm = () => {
@@ -225,7 +224,7 @@ useEffect(() => {
     setFromDate(null);
     setToDate(null);
     setSelectedToggle([]);
-    setFcType("AED");
+    setFcType(currencies[0]?.curno || "");
     setAmtPaid("");
     setIsTableVisible(false);
     setSelectedCurrency(currencies[0] || null); // Reset to default currency
@@ -440,14 +439,14 @@ useEffect(() => {
   }, [pvType]);
 
   const fetchPVList = async () => {
-    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/PV/-`;
+    const apiUrlPV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${pvType}/-`;
     try {
       const response = await axios.get(apiUrlPV);
       const pvNumberFromAPI = response.data[0].NEXT_NO;
       if (pvNumberFromAPI > 0) {
         setPVnoFromAPI(pvNumberFromAPI);
       } else {
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${pvType}/-`;
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${pvType}/-`;
         try {
           const response = await axios.get(apiUrl2);
           setPVnoFromAPI(response.data[0].NEXT_NO);
@@ -529,11 +528,10 @@ useEffect(() => {
     setinputCreditValueDescription("");
   };
 
-const handleChangePVType = (e) => {
-  const newValue = e.target.value;
-  setPvType(mapPVType(newValue));
-};
-
+  const handleChangePVType = (e) => {
+    const newValue = e.target.value;
+    setPvType(mapPVType(newValue));
+  };
 
   const formatBalance = (balance) =>
     new Intl.NumberFormat("en-US", {
@@ -643,19 +641,29 @@ const handleChangePVType = (e) => {
       alert("Please fill Cheque No, Date and Bank");
       return;
     }
+
+    // 1. If balanced, save immediately
     if (sumOfAmounts - amtPaid === 0) {
       paymentSaveAPI();
-    } else if (transferAccountBlock && inputDifferenceValue.length > 0) {
+    }
+    // 2. If there's a difference and user already confirmed the transfer account
+    else if (transferAccountBlock && inputDifferenceValue.length > 0) {
       paymentSaveAPI();
-    } else {
+    }
+    // 3. If there's a difference but user hasn't confirmed where to put it yet
+    else {
       setTransferAccountPopup(true);
-      navigate("/paymentView");
+      // REMOVED: navigate("/paymentView");
+      // Stay on the page so the user can see the popup and pick an account
     }
   };
 
   const onConfirmPaymentTransferPopup = () => {
     setTransferAccountBlock(true);
     setTransferAccountPopup(false);
+
+    // Optional: Automatically trigger save after confirmation
+    // paymentSaveAPI();
   };
 
   const paymentSaveAPI = async () => {
@@ -679,7 +687,7 @@ const handleChangePVType = (e) => {
         ACCDESC: "",
         AMOUNT: "0",
         DESCRIPT: descriptionInput || "",
-        DEPTNO: "MAIN",
+        DEPTNO: DEPARTMENT || "",
         COMMENTS: commentsInput || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: jobCodeInput || "",
@@ -694,7 +702,7 @@ const handleChangePVType = (e) => {
         account: "",
         jvnum: pvnoFromAPI || "",
         ref: "",
-        entry_ref: "entry_ref",
+        entry_ref: "",
         type: "",
         curno: selectedCurrency?.curno || "",
         curamount: (amtPaid * (selectedCurrency?.rate ?? 1)).toFixed(3) || "",
@@ -765,7 +773,7 @@ const handleChangePVType = (e) => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: differenceAmount < 0 ? "D" : "C",
-          curno: "AED",
+          curno: selectedCurrency?.curno || "",
           accountype: "3",
         };
       }
@@ -776,6 +784,8 @@ const handleChangePVType = (e) => {
     };
 
     const finalReceiptpayload = buildReceiptPayload();
+    console.log("finalReceiptpayload:", finalReceiptpayload);
+    // return;
     const config = {
       headers: {
         "Content-Type": "application/json",
@@ -1809,7 +1819,7 @@ const handleChangePVType = (e) => {
           header={true}
         >
           <CreditCustomerList
-            defaultType="Bank"
+            defaultType="Suppliers"
             handleCustomerSelect={handleDrAccountSelect}
           />
         </Modal>

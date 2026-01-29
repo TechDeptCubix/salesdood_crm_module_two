@@ -405,6 +405,16 @@ const menu_list = [
     url_path: "/budget_analysis",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Register_Asset",
+    url_path: "/register_asset",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Asset_Register_List",
+    url_path: "/asset_register_list",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

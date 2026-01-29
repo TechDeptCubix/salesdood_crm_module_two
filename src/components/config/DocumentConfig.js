@@ -251,9 +251,9 @@ export const documentConfigs = {
       deliveryType: "CUST_COLLECT",
     },
     features: {
-      showReceipt: true,
+      showReceipt: false,
       showCommission: false,
-      showAdvance: true,
+      showAdvance: false,
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: true,
