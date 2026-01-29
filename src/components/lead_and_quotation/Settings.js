@@ -1,106 +1,131 @@
-import React, { useState } from "react";
+import {
+  ListOrdered,
+  Printer,
+  Settings2,
+  ShieldCheck,
+  Upload,
+  Users,
+  X, // Added X icon for closing the modal
+} from "lucide-react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../common/CommonModal";
+import { set } from "date-fns";
 
 const Settings = ({ rowsPerPage, setRowsPerPage }) => {
+  const navigate = useNavigate();
 
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const fileInputRef = useRef(null);
 
-  let navigate = useNavigate()
+  const requiredHeaders = [
+    "Code",
+    "description",
+    "opnQty",
+    "opCost",
+    "Price1",
+    "Price2",
+    "Price3",
+    "Oem",
+    "Group",
+    "SubGroup",
+    "Category",
+    "SubCategory",
+    "Unit",
+    "Modelno",
+    "Origin",
+    "Specification",
+    "FixedCost",
+  ];
 
-  const [isPrintPopupOpen, setIsPrintPopupOpen] = useState(false);
-  const [includeHeaders, setIncludeHeaders] = useState(true);
-  const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-  const userAccessGroup = currentUserObject[0].accessgrp;
-
-  let stateForShowingMenu = userAccessGroup ?  userAccessGroup?.trim()?.toUpperCase() == "ADMIN" ? true : false : false
-  const [showAdminMenu, setShowAdminMenu] = useState(stateForShowingMenu)
-
-  const handleRowsPerPageChange = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedFile(file);
+      // You can add validation here for .xls or .xlsx
+    }
   };
 
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "[]");
+  const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
+
+  const adminActions = [
+    {
+      title: "Roles",
+      icon: <ShieldCheck />,
+      path: "/customer_control/roles",
+      desc: "Manage user permissions and access levels.",
+    },
+    {
+      title: "Users",
+      icon: <Users />,
+      path: "/customer_control/users",
+      desc: "View, edit, and manage system users.",
+    },
+    {
+      title: "GL Voucher Settings",
+      icon: <Settings2 />,
+      path: "/customer_control/gl_voucher_settings",
+      desc: "Configure general ledger parameters.",
+    },
+    {
+      title: "Inventory Master Upload",
+      icon: <Upload />,
+      path: "/stock_upload",
+      desc: "Bulk upload stock and inventory data.",
+    },
+  ];
+
   return (
-    <>
-      <h3 className="p-4 text-xl font-normal text-gray-800 mb-4">Settings</h3>
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className=" mx-auto">
+        <header className="mb-8">
+          <h3 className="text-3xl font-bold text-gray-900">Settings</h3>
+          <p className="text-gray-500">
+            Manage your application preferences and administrative controls.
+          </p>
+        </header>
 
-{
-  showAdminMenu ?
-
-      <div>
-        <ul className="space-y-4 ms-6">
-          <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/roles")}>Roles</li>
-          <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/users")}>Users</li>
-          <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/gl_voucher_settings")}>GL Voucher Settings</li>
-          {/* <li className="hover:text-blue-400 cursor-pointer" onClick={() => navigate("/customer_control/g_and_l_management")}>Group and Ledger Voucher Settings</li> */}
-        </ul>
-      </div>
-
-      :
-      <div className="p-4">
-        <p>You dont have access</p>
-      </div>
-}
-      {/* <div className="p-4 bg-gray-100 rounded-lg shadow-md max-w-xs mx-4">
-        <div className="flex items-center justify-between">
-          <label htmlFor="rowsPerPage" className="text-sm text-gray-600">
-            Rows per page on Deals:
-          </label>
-          <select
-            id="rowsPerPage"
-            value={rowsPerPage}
-            onChange={handleRowsPerPageChange}
-            className="block w-28 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-800"
-          >
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-          </select>
-        </div>
-
-        <button
-          onClick={() => setIsPrintPopupOpen(true)}
-          className="mt-4 w-full px-4 py-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700"
-        >
-          Print Settings
-        </button>
-      </div> */}
-
-      {isPrintPopupOpen && (
-        <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            <h4 className="text-lg font-medium text-gray-800 mb-4">Print Settings</h4>
-            <div className="flex items-center justify-between mb-4">
-              <label htmlFor="includeHeaders" className="text-sm text-gray-600">
-                Include headers on all pages:
-              </label>
-              <input
-                id="includeHeaders"
-                type="checkbox"
-                checked={includeHeaders}
-                onChange={() => setIncludeHeaders(!includeHeaders)}
-                className="w-5 h-5"
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setIsPrintPopupOpen(false)}
-                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg shadow-md hover:bg-gray-400"
+        {isAdmin ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {adminActions.map((item) => (
+              <div
+                key={item.title}
+                // 3. Logic: If it's a modal, open it; otherwise, navigate
+                onClick={() =>
+                  item.isModal
+                    ? setIsUploadModalOpen(true)
+                    : navigate(item.path)
+                }
+                className="group p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
-                onClick={() => setIsPrintPopupOpen(false)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700"
-              >
-                Save
-              </button>
-            </div>
+                <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  {item.icon}
+                </div>
+                <h4 className="text-lg font-semibold text-gray-800">
+                  {item.title}
+                </h4>
+                <p className="text-sm text-gray-500 mt-1">{item.desc}</p>
+              </div>
+            ))}
           </div>
+        ) : (
+          <div className="bg-yellow-50 border border-yellow-100 p-6 rounded-xl text-center">
+            <p className="text-yellow-700 font-medium">Access Restricted</p>
+            <p className="text-yellow-600 text-sm">
+              Please contact your administrator for permission to view these
+              settings.
+            </p>
+          </div>
+        )}
 
-
-        </div>
-      )}
-    </>
+      
+      </div>
+    </div>
   );
 };
 

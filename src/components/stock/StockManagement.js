@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import useApi from "../hooks/useApi";
-import ProductListing from "./salesInvoice/ProductsModal";
+import useApi from "../../hooks/useApi";
+import ProductListing from "../salesInvoice/ProductsModal";
 
 const StockManagement = () => {
   const [products, setProducts] = useState([]);
