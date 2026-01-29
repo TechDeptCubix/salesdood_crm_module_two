@@ -25,16 +25,18 @@ function GLSettingsTabPopup(props) {
 
   useEffect(() => {
     if (searchTextPopup?.length > 0) {
+
+      console.log("datagetVoucherNumberListPopup", datagetVoucherNumberListPopup)
       const filtered = datagetVoucherNumberListPopup?.filter(
         (user) =>
-          user.DESCRIPTION.toLowerCase().includes(
+          user.DESCRIPTION?.toLowerCase().includes(
             searchTextPopup.toLowerCase(),
           ) ||
-          user.SCRN_CODE.toLowerCase().includes(
+          user.SCRN_CODE?.toLowerCase().includes(
             searchTextPopup.toLowerCase(),
           ) ||
-          user.DEPTNO.toLowerCase().includes(searchTextPopup.toLowerCase()) ||
-          user.ACCOUNT.toLowerCase().includes(searchTextPopup.toLowerCase()),
+          user.DEPTNO?.toLowerCase().includes(searchTextPopup.toLowerCase()) ||
+          user.ACCOUNT?.toLowerCase().includes(searchTextPopup.toLowerCase()),
       );
       setFilteredRightsPopup(filtered);
     } else {

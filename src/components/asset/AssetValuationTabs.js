@@ -1,8 +1,36 @@
-import { useState } from "react";
-import { COMPANY_CODE } from "../../utils/constants";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { COMPANY_CODE, getTodayDate } from "../../utils/constants";
+import useApi from "../../hooks/useApi";
+import {
+  Autocomplete,
+  Chip,
+  CircularProgress,
+  FormControl,
+  FormControlLabel,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@mui/material";
+
+import AutoCompleteCommon from "./AutoCompleteCommon";
 
 export default function AssetValuationTabs(props) {
-  const { generateDepreciationSchedule, depreciationList } = props;
+  const {
+    generateDepreciationSchedule,
+    depreciationList,
+    setDepreciationList,
+    setSelectedDepreciationAccount,
+    selectedDepreciationAccount,
+    setSelectedAccumulatedDepreciationAccount,
+    selectedAccumulatedDepreciationAccount,
+    setSelectedAssetAccount,
+    selectedAssetAccount,
+    setDepreciationObject,
+    depreciationObject,
+  } = props;
   const [activeTab, setActiveTab] = useState("valuation");
 
   return (
@@ -28,6 +56,19 @@ export default function AssetValuationTabs(props) {
         <div className={activeTab === "valuation" ? "block" : "hidden"}>
           <ValuationTab
             generateDepreciationSchedule={generateDepreciationSchedule}
+            setDepreciationList={setDepreciationList}
+            setSelectedDepreciationAccount={setSelectedDepreciationAccount}
+            selectedDepreciationAccount={selectedDepreciationAccount}
+            setSelectedAccumulatedDepreciationAccount={
+              setSelectedAccumulatedDepreciationAccount
+            }
+            selectedAccumulatedDepreciationAccount={
+              selectedAccumulatedDepreciationAccount
+            }
+            setSelectedAssetAccount={setSelectedAssetAccount}
+            selectedAssetAccount={selectedAssetAccount}
+            setDepreciationObject={setDepreciationObject}
+            depreciationObject={depreciationObject}
           />
         </div>
 
@@ -59,7 +100,16 @@ function Tab({ label, active, onClick }) {
 }
 
 /* ---------- REUSABLE INPUT ---------- */
-function Input({ label, type = "text", name, value, onChange }) {
+function Input({
+  label,
+  type = "text",
+  name,
+  value,
+  onChange,
+  min,
+  max,
+  disabled = false,
+}) {
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -70,7 +120,11 @@ function Input({ label, type = "text", name, value, onChange }) {
         onChange={onChange}
         value={value}
         type={type}
+        min={type === "number" ? min : undefined}
         className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+        disabled={disabled}
+        max={type === "date" ? max : undefined}
+        onWheel={(e) => e.target.blur()}
       />
     </div>
   );
@@ -78,54 +132,183 @@ function Input({ label, type = "text", name, value, onChange }) {
 
 /* ---------- TAB 1 : ASSET VALUATION ---------- */
 function ValuationTab(props) {
-  const { generateDepreciationSchedule } = props;
-
-  const initialDepreciationObject = {
-    purchase_date: "",
-    start_date: "",
-    purchase_value: "",
-    estimated_salvage_value: "",
-    opening_book_value: "",
-    depreciation_months: "",
-    periodic_depreciation_amount: "",
-  };
-
-  const [depreciationObject, setDepreciationObject] = useState(
-    initialDepreciationObject
-  );
+  const {
+    generateDepreciationSchedule,
+    setDepreciationList,
+    setSelectedDepreciationAccount,
+    selectedDepreciationAccount,
+    setSelectedAccumulatedDepreciationAccount,
+    selectedAccumulatedDepreciationAccount,
+    setSelectedAssetAccount,
+    selectedAssetAccount,
+    setDepreciationObject,
+    depreciationObject,
+  } = props;
 
   const handleInputChange = (e) => {
-    console.log("e", e.target.name, e.target.value);
-    setDepreciationObject((prev) => ({
-      ...prev, // keep all previous fields
-      [e.target.name]: e.target.value,
-    }));
+    const { name, value } = e.target;
+
+    console.log("value", value);
+
+    // Prevent direct editing of calculated field
+    if (name === "opening_book_value") {
+      return;
+    }
+
+    // Parse numeric values
+    const numValue = value === "" ? "" : parseFloat(value);
+
+    // Validate salvage value
+    if (name === "estimated_salvage_value") {
+      const purchaseValue = parseFloat(depreciationObject.purchase_value) || 0;
+      if (numValue > purchaseValue) {
+        return;
+      }
+    }
+
+    if (name === "purchase_value") {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        [name]: value,
+        estimated_salvage_value: "0",
+        periodic_depreciation_amount: "0",
+      }));
+    } else {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
   };
 
+  useEffect(() => {
+    const purchaseValue = parseFloat(depreciationObject.purchase_value) || 0;
+    const salvageValue =
+      parseFloat(depreciationObject.estimated_salvage_value) || 0;
+
+    if (purchaseValue && salvageValue <= purchaseValue) {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        opening_book_value: (purchaseValue - salvageValue).toString(),
+      }));
+    } else {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        opening_book_value: "0",
+      }));
+    }
+  }, [
+    depreciationObject.purchase_value,
+    depreciationObject.estimated_salvage_value,
+  ]);
+
+  useEffect(() => {
+    const depreciationMonths = parseFloat(
+      depreciationObject.depreciation_months
+    );
+
+    console.log("depreciationMonths", depreciationMonths);
+    if (!depreciationMonths || depreciationMonths <= 0) {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        periodic_depreciation_amount: "0",
+      }));
+    }
+  }, [depreciationObject.depreciation_months]);
+
+  useEffect(() => {
+    const opening_book_value =
+      parseFloat(depreciationObject.opening_book_value) || 0;
+    const depreciation_months =
+      parseFloat(depreciationObject.depreciation_months) || 0;
+
+    if (depreciation_months == 0) {
+      return;
+    }
+
+    if (opening_book_value && depreciation_months) {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        periodic_depreciation_amount: (opening_book_value / depreciation_months)
+          .toFixed(2)
+          .toString(),
+      }));
+    } else {
+      setDepreciationObject((prev) => ({
+        ...prev,
+        periodic_depreciation_amount: "0",
+      }));
+    }
+  }, [
+    depreciationObject.opening_book_value,
+    depreciationObject.depreciation_months,
+  ]);
+
+  useEffect(() => {
+    setDepreciationList(null);
+  }, [
+    depreciationObject.purchase_value,
+    depreciationObject.opening_book_value,
+    depreciationObject.depreciation_months,
+  ]);
+
+  useEffect(() => {
+    if (
+      depreciationObject.start_date &&
+      depreciationObject.depreciation_months != 0 &&
+      depreciationObject.opening_book_value != 0
+    ) {
+      generateDepreciationSchedule(depreciationObject);
+    }
+  }, [
+    depreciationObject.start_date,
+    depreciationObject.depreciation_months,
+    depreciationObject.opening_book_value,
+  ]);
+
   const checkIfValidObject = () => {
-    if(depreciationObject.opening_book_value?.trim() == "" || depreciationObject.opening_book_value == "0" ){
-      alert("Enter valid opening book value")
-      return
-    }
-    if(depreciationObject.start_date?.trim() == ""  ){
-      alert("Enter valid start date")
-      return
-    }
-    if(depreciationObject.depreciation_months?.trim() == ""  ){
-      alert("Enter valid depreciation months")
-      return
-    }
-    generateDepreciationSchedule(depreciationObject);
+    // const periodicAmount = parseFloat(
+    //   depreciationObject.periodic_depreciation_amount
+    // );
+    // if (!periodicAmount || periodicAmount <= 0) {
+    //   alert("Periodic depreciation amount not set");
+    //   return false;
+    // }
+    // if (depreciationObject.start_date?.trim() == "") {
+    //   alert("Enter valid start date");
+    //   return;
+    // }
+    // const depreciationMonths = parseFloat(
+    //   depreciationObject.depreciation_months
+    // );
+    // if (!depreciationMonths || depreciationMonths <= 0) {
+    //   alert("Enter valid depreciation months");
+    //   return;
+    // }
+    // if (!selectedDepreciationAccount) {
+    //   alert("Enter Depreciation Account");
+    //   return;
+    // }
+    // if (!selectedAccumulatedDepreciationAccount) {
+    //   alert("Enter Accumulated Depreciation Account");
+    //   return;
+    // }
+    // if (!selectedAssetAccount) {
+    //   alert("Enter Asset Account");
+    //   return;
+    // }
+    //generateDepreciationSchedule(depreciationObject);
   };
+
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-6">
-      <button
-      type="button"
+      {/* <button
+        type="button"
         onClick={() => checkIfValidObject(depreciationObject)}
         className="flex items-center gap-2 px-8 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-xl shadow-lg shadow-indigo-200 transition-all disabled:opacity-70 disabled:pointer-events-none"
       >
         Generate Schedule
-      </button>
+      </button> */}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
         <Input
@@ -134,27 +317,32 @@ function ValuationTab(props) {
           name="purchase_date"
           value={depreciationObject.purchase_date}
           onChange={handleInputChange}
+          max={getTodayDate()}
         />
+
         <Input
           type="date"
-          label="Start Date"
+          label="Start Date * "
           name="start_date"
           value={depreciationObject.start_date}
-          onChange={handleInputChange}
+          onChange={handleInputChange} // Always returns "YYYY-MM-DD" also for setting ALWAYS use YYYY-MM-DD format in different browser may show in ui in different format
         />
         <Input
           type="number"
-          label="Purchase Value"
+          label="Purchase Value * "
           name="purchase_value"
           value={depreciationObject.purchase_value}
           onChange={handleInputChange}
         />
         <Input
+          min={0}
           type="number"
           label="Estimated Salvage Value"
           name="estimated_salvage_value"
           value={depreciationObject.estimated_salvage_value}
           onChange={handleInputChange}
+          max={depreciationObject.purchase_value || undefined} // cannot exceed purchase
+          disabled={!depreciationObject.purchase_value} // force purchase first
         />
 
         <Input
@@ -166,7 +354,7 @@ function ValuationTab(props) {
         />
         <Input
           type="number"
-          label="Depreciation Months"
+          label="Depreciation Months *"
           name="depreciation_months"
           value={depreciationObject.depreciation_months}
           onChange={handleInputChange}
@@ -177,25 +365,42 @@ function ValuationTab(props) {
           name="periodic_depreciation_amount"
           value={depreciationObject.periodic_depreciation_amount}
           onChange={handleInputChange}
+          disabled={true}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <Input label="Depreciation A/C" />
-        <Input label="Accumulated Depreciation A/C" />
-        <Input label="Asset A/C" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 mt-4">
+        <AutoCompleteCommon
+          typeOfAutocomplete={"Depreciation A/C *"}
+          setMethod={setSelectedDepreciationAccount}
+          selectedvalue={selectedDepreciationAccount}
+        />
 
-        <Input type="date" label="Sold Date" />
-        <Input type="number" label="Sold Value" />
-      </div>
+        <AutoCompleteCommon
+          typeOfAutocomplete={"Accumulated Depreciation A/C *"}
+          setMethod={setSelectedAccumulatedDepreciationAccount}
+          selectedvalue={selectedAccumulatedDepreciationAccount}
+        />
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Notes
-        </label>
-        <textarea
-          rows="3"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+        <AutoCompleteCommon
+          typeOfAutocomplete={"Asset A/C *"}
+          setMethod={setSelectedAssetAccount}
+          selectedvalue={selectedAssetAccount}
+        />
+
+        <Input
+          type="date"
+          label="Sold Date"
+          name="sold_date"
+          value={depreciationObject.sold_date}
+          onChange={handleInputChange}
+        />
+        <Input
+          type="number"
+          label="Sold Value"
+          name="sold_value"
+          value={depreciationObject.sold_value}
+          onChange={handleInputChange}
         />
       </div>
     </div>
@@ -207,6 +412,15 @@ function DepreciationTab(props) {
   const { depreciationList } = props;
 
   const [loading, setLoading] = useState(true);
+
+  const formatDate = (isoString) => {
+    if (!isoString) return "";
+    return new Date(isoString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-6">
@@ -220,11 +434,12 @@ function DepreciationTab(props) {
           <thead className="bg-gray-50">
             <tr>
               {[
-                "PeriodNo",
+                "Sl No",
                 "Description",
-                "FromDate",
-                "ToDate",
-                "DepAmount",
+                "From Date",
+                "To Date",
+                "Dep Amount",
+                "Period Caption",
               ].map((head) => (
                 <th
                   key={head}
@@ -241,9 +456,10 @@ function DepreciationTab(props) {
               <tr key={index} className="hover:bg-gray-50">
                 <td className="px-4 py-2">{asset.PeriodNo}</td>
                 <td className="px-4 py-2">{asset.Description}</td>
-                <td className="px-4 py-2">{asset.FromDate}</td>
-                <td className="px-4 py-2">{asset.ToDate}</td>
+                <td className="px-4 py-2">{formatDate(asset.FromDate)}</td>
+                <td className="px-4 py-2">{formatDate(asset.ToDate)}</td>
                 <td className="px-4 py-2">{asset.DepAmount}</td>
+                <td className="px-4 py-2">{asset.PeriodCaption}</td>
               </tr>
             ))}
           </tbody>
