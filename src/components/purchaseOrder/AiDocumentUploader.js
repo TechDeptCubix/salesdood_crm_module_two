@@ -78,7 +78,8 @@ const AiDocumentUploader = ({ onClose }) => {
     formData.append("file", selectedFile);
     try {
       const res = await fetch(
-        `${BASE_URL}/api/CRMUploadInvoiceAIControllerDummy/upload-invoice`,
+        `${BASE_URL}/api/CRMUploadInvoiceAI/upload-invoice`,
+        // https://localhost:7063/api/CRMUploadInvoiceAI/upload-invoice
         {
           method: "POST",
           body: formData,
