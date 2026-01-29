@@ -43,7 +43,7 @@ const InvoicePrintPreview = ({
   ];
   const saudiTemplates = [
     { id: "template1", name: "Saudi Template with Header" },
-    { id: "template2", name: "Without Header" },
+    // { id: "template2", name: "Without Header" },
   ];
   useEffect(() => {
     if (invoiceNo) {

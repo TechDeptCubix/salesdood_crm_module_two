@@ -115,9 +115,9 @@ const SaudiArabicBilingualInvoice = (
     ["INVOICE NO", "رقم الفاتورة", firstItem.inv_no],
     ["DATE", "تاريخ الفاتورة", dayjs(firstItem.inv_date).format("DD-MM-YYYY")],
     ["LPO NO", "رقم أمر الشراء", firstItem.lpo_no],
-    ["DO NO", "رقم إشعار التسليم", firstItem.do_no],
+    ["DO NO", "رقم إشعار التسليم", firstItem.do_data],
     ["SALESMAN", "رجل المبيعات", firstItem.sale_man],
-    ["PROJECT", "مشروع", firstItem.project],
+    ["PROJECT", "مشروع", firstItem.insurance],
   ];
 
   leftLabels.forEach((item, i) => {
