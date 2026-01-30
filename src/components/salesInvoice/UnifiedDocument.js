@@ -128,6 +128,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     voucherType: "",
     jv_num: "",
     tr_refno: "",
+    project: "",
   });
 
   const [receiptData, setReceiptData] = useState({
@@ -208,6 +209,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       remarks: master.comments || prev.remarks,
       jv_num: master.jv_num || prev.jv_num,
       tr_refno: "SORD",
+      project: master.insurance || "",
     }));
 
     // Discount/account related autofill
@@ -347,6 +349,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           jv_num: main.jv_num || "0",
           job: main.job_code || "",
           tr_refno: main.tr_refno,
+          project: main.insurance || "",
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -461,6 +464,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           currencyRate: main.rate || 1,
           remarks: main.comments || "",
           governor: main.governor,
+          project: main.insurance || "",
         }));
         handleAccountSelect(
           main.cashcred === "C" ? main.type_no || main.autoid : main.cust_acc,
@@ -620,6 +624,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           lpo_no: main.lpo_no,
           governor: main.governor,
           tr_refno: docType,
+          project: main.insurance || "",
         }));
 
         setDiscountAmount(totalDiscount);
@@ -1253,14 +1258,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           status: documentData.status || "",
           tr_refno: documentData.tr_refno || "",
           payment: documentData.paymentType || "",
-          manuf: "",
+          manuf:"",
           origin: "",
           shipment: "",
           delivery: "",
           packing: "",
           netwt: "",
           grosswt: "",
-          insurance: "",
+          insurance:  documentData.project || "",
           custom: "",
           validity: "",
           foot1: "",

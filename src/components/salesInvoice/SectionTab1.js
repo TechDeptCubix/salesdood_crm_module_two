@@ -487,11 +487,24 @@ const SectionTab1 = ({
                 />
               </div>
 
-              <div className="flex flex-col">
+              {/* <div className="flex flex-col">
                 <label className="mb-1 font-medium text-gray-700">Time</label>
                 <div className="px-3 py-2 border border-gray-300 border-b-gray-500 rounded-t-md rounded-b-none bg-gray-100 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   {currentTime}
                 </div>
+              </div> */}
+              <div className="flex flex-col">
+                <label className="mb-1 font-medium text-gray-700">
+                  Due Date
+                </label>
+                <input
+                  type="date"
+                  value={todayDate}
+                  onChange={(e) =>
+                    setInvoiceData({ ...invoiceData, duedate: e.target.value })
+                  }
+                  className="px-3 py-2  border border-gray-300  border-b-gray-500 bg-gray-100 rounded-b-none rounded-t-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
               </div>
             </div>
 
@@ -540,7 +553,22 @@ const SectionTab1 = ({
                   ),
                 }}
               />
-              <div className="flex flex-col">
+              <TextField
+                label="Project"
+                name="project"
+                value={invoiceData.project}
+                onChange={(e) =>
+                  setInvoiceData({
+                    ...invoiceData,
+                    project: e.target.value,
+                  })
+                }
+                fullWidth
+                variant="filled"
+                size="small"
+                autoComplete="off"
+              />
+              {/* <div className="flex flex-col">
                 <label className="mb-1 font-medium text-gray-700">
                   Due Date
                 </label>
@@ -552,7 +580,7 @@ const SectionTab1 = ({
                   }
                   className="px-3 py-2  border border-gray-300  border-b-gray-500 bg-gray-100 rounded-b-none rounded-t-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className=" grid grid-cols-2 gap-5 items-center">
