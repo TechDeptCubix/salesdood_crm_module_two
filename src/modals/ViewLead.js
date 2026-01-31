@@ -293,6 +293,57 @@ const ViewLead = ({
 
   const productEntryInAllEntries = () => {};
 
+  const splitText = (stringReceived) => {
+
+    console.log("stringReceived ", stringReceived)
+
+    let n = 10; // insert a character after every 5 characters
+    let insertChar = "\n";
+    let outputString = stringReceived.split(",")
+
+    return (outputString)
+
+  }
+
+  const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
+
+
+    console.log("arrayToBeOrdered ", arrayToBeOrdered)
+
+    let newArray = arrayToBeOrdered.map((textToBeEdited) => {
+
+      if (textToBeEdited.includes("@")) {
+
+        return "Email : " + textToBeEdited
+
+      } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
+        return "Mob : " + textToBeEdited
+      } else {
+        return textToBeEdited
+      }
+
+    })
+
+    let mobObject = newArray.filter((itemFilter) => {
+      return itemFilter.includes("Mob")
+    })
+
+    let emailObject = newArray.filter((itemFilter) => {
+      return itemFilter.includes("@")
+    })
+
+
+    let nameObject = newArray.filter((itemFilter) => {
+      return !itemFilter.includes("@") && !itemFilter.includes("Mob")
+    })
+
+    console.log("arrayToBeOrdered newArray mobObject--", newArray, mobObject, emailObject)
+
+    return [newArray]
+
+
+  }
+
   return (
     <div className="z-50 fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center lg:w-full  ">
       <div className="bg-white p-6 rounded-lg shadow-xl min-w-[95vw] max-w-lg max-h-[80vh] overflow-y-auto scrollbar-hide">
@@ -368,6 +419,23 @@ const ViewLead = ({
                     .slice(1)
                 : "N/A"}
             </button>
+          </div>
+
+          <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
+            <span className="text-sm font-medium text-gray-700 tracking-wide">
+              SalesPerson
+            </span>
+            <span className="text-md font-normal text-gray-900 truncate max-w-[60%]">
+              {selectedLeadSingle?.lead_salespersonName  ?
+                        arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
+                        )) ?
+                          arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
+                          ))[0][0]
+                          : "--"
+                        :
+                        "--"
+              }
+            </span>
           </div>
 
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
