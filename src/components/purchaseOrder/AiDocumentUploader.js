@@ -79,7 +79,6 @@ const AiDocumentUploader = ({ onClose }) => {
     try {
       const res = await fetch(
         `${BASE_URL}/api/CRMUploadInvoiceAI/upload-invoice`,
-        // https://localhost:7063/api/CRMUploadInvoiceAI/upload-invoice
         {
           method: "POST",
           body: formData,
@@ -140,7 +139,7 @@ const AiDocumentUploader = ({ onClose }) => {
               Document Intelligence
             </h2>
             <p className="text-slate-500 text-sm">
-              Fast, accurate data extraction from your PDFs and images
+              Fast, accurate data extraction from your PDFs using AI.
             </p>
           </div>
           <div

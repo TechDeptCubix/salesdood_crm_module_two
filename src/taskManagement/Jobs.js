@@ -169,7 +169,7 @@ const Jobs = () => {
     let apiUrl = "";
 
     // if (accessgrp_From_Local === "CADMIN") {
-    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeID}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeID}/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -211,7 +211,7 @@ const Jobs = () => {
 
     let apiUrl = "";
 
-    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${USER}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${USER}/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);

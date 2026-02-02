@@ -56,13 +56,13 @@ const CustomerView = () => {
     if (customerType === "Supplier") {
       apiURL = `${
         apiPaths[0]?.API_CONFIG
-      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/MAIN/SUPPLIERS/-/${
+      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/${department}/SUPPLIERS/-/${
         search || "-"
       }/${page}/${limit}`;
     } else {
       apiURL = `${
         apiPaths[0]?.API_CONFIG
-      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/MAIN/CUSTOMERS/-/${
+      }/api/CRMAccountListPage/${COMPANY_CODE}/ACCOUNTLIST/${department}/CUSTOMERS/-/${
         search || "-"
       }/${page}/${limit}`;
     }

@@ -13,7 +13,7 @@ const CompletedJobs = () => {
   const [subJobs, setSubJobs] = useState(null);
 
   const [filteredLeadRows, setFilteredLeadRows] = useState([]);
-
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
   useEffect(() => {
     fetchCompletedJobList();
   }, []);
@@ -43,10 +43,10 @@ const CompletedJobs = () => {
     let apiUrl = "";
 
     if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/COMPLETED/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/COMPLETED/-/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
     } else {
       // API FOR NON ADMIN USERS HERE
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/COMPLETED/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/COMPLETED/${currentUserEmployeeID}/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
     }
 
     try {
@@ -69,7 +69,7 @@ const CompletedJobs = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ASSIGNED/${empID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -161,7 +161,7 @@ const CompletedJobs = () => {
           className="bg-red-500 text-white text-xl px-1 pb-1 mb-2 rounded"
           onClick={() =>
             setFilteredLeadRows((prev) =>
-              prev.filter((row) => !selectedLeads.includes(row.lead_id))
+              prev.filter((row) => !selectedLeads.includes(row.lead_id)),
             )
           }
         >
@@ -182,7 +182,7 @@ const CompletedJobs = () => {
                     setSelectedLeads(
                       e.target.checked
                         ? filteredLeadRows.map((row) => row.lead_id)
-                        : []
+                        : [],
                     )
                   }
                   checked={
@@ -244,7 +244,7 @@ const CompletedJobs = () => {
                         setSelectedLeads((prev) =>
                           prev.includes(row.Job_id)
                             ? prev.filter((id) => id !== row.Job_id)
-                            : [...prev, row.Job_id]
+                            : [...prev, row.Job_id],
                         )
                       }
                     />
@@ -282,12 +282,12 @@ const CompletedJobs = () => {
                         row.lead_status === "newLead"
                           ? "bg-red-500"
                           : row.Job_status === "COMPLETED"
-                          ? "bg-green-500"
-                          : row.lead_status === "pending"
-                          ? "bg-orange-500"
-                          : row.lead_status === "assigned"
-                          ? "bg-blue-500"
-                          : "bg-gray-400"
+                            ? "bg-green-500"
+                            : row.lead_status === "pending"
+                              ? "bg-orange-500"
+                              : row.lead_status === "assigned"
+                                ? "bg-blue-500"
+                                : "bg-gray-400"
                       }`}
                     >
                       {statusMapping[row.Job_status] || row.Job_status}
@@ -360,10 +360,12 @@ const CompletedJobs = () => {
                                       </span>
                                       <br />
                                       <span className="flex flex-col justify-left">
-                                        <strong>Task Created Date Time: </strong>{" "}
+                                        <strong>
+                                          Task Created Date Time:{" "}
+                                        </strong>{" "}
                                         {/* {subJob.Job_entryTime || "—"} */}
                                         {dayjs(subJob.Job_entryTime).format(
-                                          "DD-MMM-YYYY hh:mm A"
+                                          "DD-MMM-YYYY hh:mm A",
                                         )}
                                         {""}
                                       </span>
@@ -378,7 +380,7 @@ const CompletedJobs = () => {
                                       <span className="flex flex-col justify-left">
                                         <strong> Scheduled Date Time: </strong>{" "}
                                         {dayjs(
-                                          subJob.task_scheduledatetime
+                                          subJob.task_scheduledatetime,
                                         ).format("DD-MMM-YYYY hh:mm A")}
                                         {""}
                                       </span>
@@ -412,7 +414,7 @@ const CompletedJobs = () => {
                                         <strong>Task Target Date:</strong>{" "}
                                         {/* {subJob.task_targetdatetime || "—"} */}
                                         {dayjs(
-                                          subJob.task_targetdatetime
+                                          subJob.task_targetdatetime,
                                         ).format("DD-MMM-YYYY")}
                                         {""}
                                       </span>
@@ -438,7 +440,7 @@ const CompletedJobs = () => {
                                                         ({file.uploadedAt})
                                                       </span> */}
                                               </li>
-                                            )
+                                            ),
                                           )
                                         ) : (
                                           <li className="text-gray-500">

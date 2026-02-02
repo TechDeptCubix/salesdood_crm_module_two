@@ -44,7 +44,7 @@ const GenericInvoiceTable = ({
     : "-";
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
   const [departmentLocation, setDepartmentLocation] = useState(
-    localStorage.getItem("departmentLocation") || "A"
+    localStorage.getItem("departmentLocation") || "A",
   );
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -108,7 +108,7 @@ const GenericInvoiceTable = ({
   const validateRequiredFields = useCallback(() => {
     const fieldDisplayNames = Object.entries(columnFieldMap).reduce(
       (acc, [label, field]) => ({ ...acc, [field]: label }),
-      {}
+      {},
     );
 
     for (let i = 0; i < items.length; i++) {
@@ -126,12 +126,12 @@ const GenericInvoiceTable = ({
           alert(
             `Please fill in the ${
               fieldDisplayNames[field] || field
-            } field for row ${i + 1} before adding a new row.`
+            } field for row ${i + 1} before adding a new row.`,
           );
 
           setTimeout(() => {
             const fieldInput = document.querySelector(
-              `[data-row-id="${item.id}"][data-field="${field}"] input, [data-row-id="${item.id}"][data-field="${field}"] .MuiSelect-select`
+              `[data-row-id="${item.id}"][data-field="${field}"] input, [data-row-id="${item.id}"][data-field="${field}"] .MuiSelect-select`,
             );
             if (fieldInput) {
               fieldInput.focus();
@@ -148,12 +148,12 @@ const GenericInvoiceTable = ({
   // Calculate mapped fields and default column percentages
   const allFields = useMemo(
     () => [...defaultColumnsOrder, ...extraFields],
-    [extraFields, defaultColumnsOrder]
+    [extraFields, defaultColumnsOrder],
   );
 
   const mappedFields = useMemo(
     () => allFields.map((label) => columnFieldMap[label] || label),
-    [allFields, columnFieldMap]
+    [allFields, columnFieldMap],
   );
 
   // Function to generate columns from data
@@ -161,7 +161,7 @@ const GenericInvoiceTable = ({
     (data) => {
       return mappedFields.map((field) => ({ field }));
     },
-    [mappedFields]
+    [mappedFields],
   );
 
   const {
@@ -198,18 +198,18 @@ const GenericInvoiceTable = ({
 
   const validateCodeField = useCallback(() => {
     const emptyCodeItems = items.filter(
-      (item) => !item.code || item.code.trim() === ""
+      (item) => !item.code || item.code.trim() === "",
     );
 
     if (emptyCodeItems.length > 0) {
       alert(
-        "Please fill in the code field for all existing items before adding a new row."
+        "Please fill in the code field for all existing items before adding a new row.",
       );
 
       const firstEmptyItem = emptyCodeItems[0];
       setTimeout(() => {
         const codeInput = document.querySelector(
-          `[data-row-id="${firstEmptyItem.id}"][data-field="code"] input`
+          `[data-row-id="${firstEmptyItem.id}"][data-field="code"] input`,
         );
         if (codeInput) {
           codeInput.focus();
@@ -259,7 +259,7 @@ const GenericInvoiceTable = ({
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE, request]
+    [searchBy, BASE_URL, COMPANY_CODE, request],
   );
 
   // For Suggestions (with pagination)
@@ -291,7 +291,7 @@ const GenericInvoiceTable = ({
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE, request, PAGE_SIZE]
+    [searchBy, BASE_URL, COMPANY_CODE, request, PAGE_SIZE],
   );
 
   const debouncedFetchSuggestions = useCallback(
@@ -334,7 +334,7 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE]
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE],
   );
 
   const loadMoreSuggestions = useCallback(
@@ -366,7 +366,7 @@ const GenericInvoiceTable = ({
       isFetchingMore,
       hasMoreSuggestions,
       fetchSuggestionsWithPagination,
-    ]
+    ],
   );
 
   const openProductModal = async (rowId, query = "-") => {
@@ -381,7 +381,7 @@ const GenericInvoiceTable = ({
       const data = await fetchProductDataForModal(query);
       setModalSuggestions(data);
     },
-    [fetchProductDataForModal]
+    [fetchProductDataForModal],
   );
 
   useEffect(() => {
@@ -421,7 +421,7 @@ const GenericInvoiceTable = ({
   const calculatedItems = useMemo(() => {
     // supply items and otherCosts to the calculator
     return items?.map((item) =>
-      calculateRowValues(item, documentData, { items, otherCosts })
+      calculateRowValues(item, documentData, { items, otherCosts }),
     );
   }, [items, documentData, calculateRowValues, otherCosts]);
 
@@ -462,7 +462,7 @@ const GenericInvoiceTable = ({
       unitsFetchedForRows,
       setRowUnitOptions,
       setUnitsFetchedForRows,
-    ]
+    ],
   );
 
   useEffect(() => {
@@ -476,7 +476,7 @@ const GenericInvoiceTable = ({
       try {
         // First, fetch all locations
         const locationRes = await fetch(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`,
         );
         const locationData = await locationRes.json();
         const mappedLocations = mapLocationApiResponse(locationData);
@@ -485,18 +485,18 @@ const GenericInvoiceTable = ({
 
         // Second, fetch department list to get deptloc for current department
         const deptRes = await fetch(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`,
         );
         const departmentList = await deptRes.json();
         const currentDept = departmentList.find(
-          (dept) => dept.deptno.trim() === DEPARTMENT.trim()
+          (dept) => dept.deptno.trim() === DEPARTMENT.trim(),
         );
         console.log("Current Department Data:", currentDept);
         if (currentDept && currentDept.deptloc) {
           const deptLocationCode = currentDept.deptloc.trim();
 
           const locationExists = mappedLocations.some(
-            (loc) => loc.value === deptLocationCode
+            (loc) => loc.value === deptLocationCode,
           );
 
           if (locationExists) {
@@ -505,21 +505,21 @@ const GenericInvoiceTable = ({
           } else {
             // Fallback to first location if department location doesn't exist
             console.warn(
-              `Department location "${deptLocationCode}" not found in location list. Using first available location.`
+              `Department location "${deptLocationCode}" not found in location list. Using first available location.`,
             );
             localStorage.setItem(
               "departmentLocation",
-              mappedLocations[0]?.value || ""
+              mappedLocations[0]?.value || "",
             );
           }
         } else {
           // Fallback if department not found
           console.warn(
-            `Department "${DEPARTMENT}" not found in department list. Using first available location.`
+            `Department "${DEPARTMENT}" not found in department list. Using first available location.`,
           );
           localStorage.setItem(
             "departmentLocation",
-            mappedLocations[0]?.value || ""
+            mappedLocations[0]?.value || "",
           );
         }
       } catch (err) {
@@ -565,7 +565,7 @@ const GenericInvoiceTable = ({
       if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
         onItemsChange(updatedItems);
         console.log(
-          `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`
+          `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`,
         );
       }
     }
@@ -598,7 +598,7 @@ const GenericInvoiceTable = ({
         setFocusedRowId(newRowId);
 
         const newInput = document.querySelector(
-          `[data-row-id="${newRowId}"][data-field="code"] input`
+          `[data-row-id="${newRowId}"][data-field="code"] input`,
         );
         if (newInput) {
           newInput.focus();
@@ -616,7 +616,7 @@ const GenericInvoiceTable = ({
     const newItem = newItemTemplate(
       newRowId,
       items.length + 1,
-      departmentLocation
+      departmentLocation,
     );
 
     onItemsChange([...items, newItem]);
@@ -626,7 +626,7 @@ const GenericInvoiceTable = ({
       setFocusedRowId(newRowId);
 
       const newInput = document.querySelector(
-        `[data-row-id="${newRowId}"][data-field="code"] input`
+        `[data-row-id="${newRowId}"][data-field="code"] input`,
       );
       if (newInput) {
         newInput.focus();
@@ -670,14 +670,14 @@ const GenericInvoiceTable = ({
         }
       }
     },
-    [items, onItemsChange, setCurrentLocation]
+    [items, onItemsChange, setCurrentLocation],
   );
 
   const deleteSelectedItems = useCallback(() => {
     if (selectedRowIds.length === 0) return;
 
     const updatedItems = items.filter(
-      (item) => !selectedRowIds.includes(item.id)
+      (item) => !selectedRowIds.includes(item.id),
     );
 
     const reindexedItems = updatedItems.map((item, index) => ({
@@ -728,7 +728,7 @@ const GenericInvoiceTable = ({
       // }
       setShowSidebar(true);
     },
-    [setCurrentLocation, setShowSidebar, clearHoverTimeout]
+    [setCurrentLocation, setShowSidebar, clearHoverTimeout],
   );
 
   const hideSidebarWithDelay = useCallback(() => {
@@ -748,13 +748,13 @@ const GenericInvoiceTable = ({
       showSidebarWithItem(item);
       console.log(
         "[GenericInvoiceTable] handleCellFocus. Item code is:",
-        item.code
+        item.code,
       );
       if (setFocusedProductCode) {
         setFocusedProductCode(item.code || null);
       }
     },
-    [showSidebarWithItem, setFocusedProductCode]
+    [showSidebarWithItem, setFocusedProductCode],
   );
 
   const handleCellBlur = useCallback(() => {
@@ -768,12 +768,12 @@ const GenericInvoiceTable = ({
         (item) =>
           item.id !== rowId &&
           item.code &&
-          item.code.toLowerCase() === selectedItem.Code.toLowerCase()
+          item.code.toLowerCase() === selectedItem.Code.toLowerCase(),
       );
 
       if (existingItem) {
         const confirmed = window.confirm(
-          `Item "${selectedItem.Code}" already exists.\n\nDo you want to continue and add this duplicate item?`
+          `Item "${selectedItem.Code}" already exists.\n\nDo you want to continue and add this duplicate item?`,
         );
 
         if (!confirmed) {
@@ -803,7 +803,7 @@ const GenericInvoiceTable = ({
               unit: codeHasChanged ? defaultUnit : item.unit,
               [priceField]: selectedItem.Cost || 0,
             }
-          : item
+          : item,
       );
 
       onItemsChange(updatedItems);
@@ -832,14 +832,14 @@ const GenericInvoiceTable = ({
 
       setTimeout(() => {
         const qtyInput = document.querySelector(
-          `[data-row-id="${rowId}"][data-field="qty"] input`
+          `[data-row-id="${rowId}"][data-field="qty"] input`,
         );
         if (qtyInput) {
           qtyInput.focus();
         }
       }, 100);
     },
-    [items, onItemsChange, config.columnFieldMap]
+    [items, onItemsChange, config.columnFieldMap],
   );
 
   const getVisibleFields = useCallback(() => {
@@ -851,7 +851,7 @@ const GenericInvoiceTable = ({
       const visibleFields = getVisibleFields();
       const currentFieldIndex = visibleFields.indexOf(currentField);
       const currentRowIndex = items.findIndex(
-        (item) => item.id === currentRowId
+        (item) => item.id === currentRowId,
       );
 
       // If user pressed Enter on amount/total => handle differently
@@ -865,7 +865,7 @@ const GenericInvoiceTable = ({
             setFocusedRowId(nextRowId);
             setTimeout(() => {
               const nextInput = document.querySelector(
-                `[data-row-id="${nextRowId}"][data-field="code"] input`
+                `[data-row-id="${nextRowId}"][data-field="code"] input`,
               );
               if (nextInput) nextInput.focus();
             }, 50);
@@ -882,7 +882,7 @@ const GenericInvoiceTable = ({
         const newItem = newItemTemplate(
           newRowId,
           items.length + 1,
-          departmentLocation
+          departmentLocation,
         );
 
         onItemsChange([...items, newItem]);
@@ -892,7 +892,7 @@ const GenericInvoiceTable = ({
           setFocusedRowId(newRowId);
 
           const newInput = document.querySelector(
-            `[data-row-id="${newRowId}"][data-field="code"] input`
+            `[data-row-id="${newRowId}"][data-field="code"] input`,
           );
           if (newInput) newInput.focus();
         }, 100);
@@ -907,7 +907,7 @@ const GenericInvoiceTable = ({
 
         setTimeout(() => {
           const nextInput = document.querySelector(
-            `[data-row-id="${currentRowId}"][data-field="${nextField}"] input, [data-row-id="${currentRowId}"][data-field="${nextField}"] .MuiSelect-select`
+            `[data-row-id="${currentRowId}"][data-field="${nextField}"] input, [data-row-id="${currentRowId}"][data-field="${nextField}"] .MuiSelect-select`,
           );
           if (nextInput) {
             nextInput.focus();
@@ -926,7 +926,7 @@ const GenericInvoiceTable = ({
           const newItem = newItemTemplate(
             newRowId,
             items.length + 1,
-            departmentLocation
+            departmentLocation,
           );
 
           onItemsChange([...items, newItem]);
@@ -936,7 +936,7 @@ const GenericInvoiceTable = ({
             setFocusedRowId(newRowId);
 
             const newInput = document.querySelector(
-              `[data-row-id="${newRowId}"][data-field="code"] input`
+              `[data-row-id="${newRowId}"][data-field="code"] input`,
             );
             if (newInput) {
               newInput.focus();
@@ -948,7 +948,7 @@ const GenericInvoiceTable = ({
 
           setTimeout(() => {
             const nextInput = document.querySelector(
-              `[data-row-id="${nextRowId}"][data-field="code"] input`
+              `[data-row-id="${nextRowId}"][data-field="code"] input`,
             );
             if (nextInput) {
               nextInput.focus();
@@ -965,7 +965,7 @@ const GenericInvoiceTable = ({
       validateCodeField,
       newItemTemplate,
       hideAddButton,
-    ]
+    ],
   );
 
   const navigateWithArrowKeys = useCallback(
@@ -973,7 +973,7 @@ const GenericInvoiceTable = ({
       const visibleFields = getVisibleFields();
       const currentFieldIndex = visibleFields.indexOf(currentField);
       const currentRowIndex = items.findIndex(
-        (item) => item.id === currentRowId
+        (item) => item.id === currentRowId,
       );
 
       let targetRowIndex = currentRowIndex;
@@ -1011,7 +1011,7 @@ const GenericInvoiceTable = ({
 
         setTimeout(() => {
           const targetInput = document.querySelector(
-            `[data-row-id="${targetRowId}"][data-field="${targetField}"] input, [data-row-id="${targetRowId}"][data-field="${targetField}"] .MuiSelect-select`
+            `[data-row-id="${targetRowId}"][data-field="${targetField}"] input, [data-row-id="${targetRowId}"][data-field="${targetField}"] .MuiSelect-select`,
           );
           if (targetInput) {
             targetInput.focus();
@@ -1019,7 +1019,7 @@ const GenericInvoiceTable = ({
         }, 50);
       }
     },
-    [getVisibleFields, items, setFocusedCell, setFocusedRowId]
+    [getVisibleFields, items, setFocusedCell, setFocusedRowId],
   );
 
   const updateItemWithTotalRecalculation = useCallback(
@@ -1041,7 +1041,7 @@ const GenericInvoiceTable = ({
 
       onItemsChange(updatedItems);
     },
-    [items, onItemsChange]
+    [items, onItemsChange],
   );
 
   const updateItemWithFlagReset = useCallback(
@@ -1094,7 +1094,7 @@ const GenericInvoiceTable = ({
         });
       }
     },
-    [items, onItemsChange] // 'items' is already a dependency
+    [items, onItemsChange], // 'items' is already a dependency
   );
 
   const renderEditableCell = useCallback(
@@ -1177,14 +1177,14 @@ const GenericInvoiceTable = ({
                   e.preventDefault();
                   e.stopPropagation();
                   setSelectedSuggestionIndex((prevIndex) =>
-                    prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0
+                    prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0,
                   );
                   return;
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
                   e.stopPropagation();
                   setSelectedSuggestionIndex((prevIndex) =>
-                    prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1
+                    prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1,
                   );
                   return;
                 } else if (e.key === "Enter" && selectedSuggestionIndex >= 0) {
@@ -1192,7 +1192,7 @@ const GenericInvoiceTable = ({
                   e.stopPropagation();
                   selectCodeSuggestion(
                     activeSuggestionRowId,
-                    suggestions[selectedSuggestionIndex]
+                    suggestions[selectedSuggestionIndex],
                   );
                   return;
                 } else if (e.key === "Escape") {
@@ -1207,7 +1207,7 @@ const GenericInvoiceTable = ({
 
               if (
                 ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-                  e.key
+                  e.key,
                 )
               ) {
                 e.preventDefault();
@@ -1263,7 +1263,7 @@ const GenericInvoiceTable = ({
       setShowSuggestions,
       setActiveSuggestionRowId,
       onItemsChange,
-    ]
+    ],
   );
 
   // MODIFIED: renderSelectCell now handles lazy loading for unit field
@@ -1283,7 +1283,7 @@ const GenericInvoiceTable = ({
 
       // Check if current value exists in options
       const isValidValue = validOptions.some(
-        (opt) => opt.value === params.value
+        (opt) => opt.value === params.value,
       );
 
       // For unit field, always use the params.value (even if not in options yet)
@@ -1291,8 +1291,8 @@ const GenericInvoiceTable = ({
       const safeValue = isUnitField
         ? params.value || ""
         : isValidValue
-        ? params.value
-        : "";
+          ? params.value
+          : "";
 
       return (
         <div data-row-id={rowId} data-field={field}>
@@ -1325,12 +1325,12 @@ const GenericInvoiceTable = ({
               onKeyDown={(e) => {
                 if (
                   ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-                    e.key
+                    e.key,
                   ) &&
                   !e.altKey
                 ) {
                   const isDropdownOpen = document.querySelector(
-                    ".MuiMenu-root, .MuiPopover-root"
+                    ".MuiMenu-root, .MuiPopover-root",
                   );
                   if (!isDropdownOpen) {
                     e.preventDefault();
@@ -1428,7 +1428,7 @@ const GenericInvoiceTable = ({
       navigateWithArrowKeys,
       fetchUnitOptions,
       unitsFetchedForRows,
-    ]
+    ],
   );
 
   const renderVatToggle = useCallback(
@@ -1463,7 +1463,7 @@ const GenericInvoiceTable = ({
             onKeyDown={(e) => {
               if (
                 ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-                  e.key
+                  e.key,
                 )
               ) {
                 e.preventDefault();
@@ -1500,7 +1500,7 @@ const GenericInvoiceTable = ({
         </div>
       );
     },
-    [updateItem, navigateToNextCell, navigateWithArrowKeys, documentData]
+    [updateItem, navigateToNextCell, navigateWithArrowKeys, documentData],
   );
 
   const columns = useMemo(() => {
@@ -1512,7 +1512,7 @@ const GenericInvoiceTable = ({
           field,
           { [field]: column.width },
           { renderEditableCell, renderSelectCell, renderVatToggle },
-          locationOptions
+          locationOptions,
         );
       } else if (field === "unit") {
         return getBaseColumn(
@@ -1524,10 +1524,10 @@ const GenericInvoiceTable = ({
               renderSelectCell(
                 params,
                 field,
-                rowUnitOptions[params.row.id] || []
+                rowUnitOptions[params.row.id] || [],
               ),
             renderVatToggle,
-          }
+          },
         );
       } else if (field === "salesperson") {
         return getBaseColumn(
@@ -1538,13 +1538,13 @@ const GenericInvoiceTable = ({
             renderSelectCell: (params, field) =>
               renderSelectCell(params, field, salesmanOptions || []),
             renderVatToggle,
-          }
+          },
         );
       } else {
         return getBaseColumn(
           field,
           { [field]: column.width },
-          { renderEditableCell, renderSelectCell, renderVatToggle }
+          { renderEditableCell, renderSelectCell, renderVatToggle },
         );
       }
     });
@@ -1579,7 +1579,7 @@ const GenericInvoiceTable = ({
           oc.drAcc &&
           oc.crAcc &&
           oc.drAcc.toString().trim() !== "" &&
-          oc.crAcc.toString().trim() !== ""
+          oc.crAcc.toString().trim() !== "",
       )
       .reduce((s, oc) => s + (Number(oc.amount) || 0), 0);
 
@@ -1589,7 +1589,7 @@ const GenericInvoiceTable = ({
   return (
     <div
       ref={tableRef}
-      className="lg:w-[calc(100vw-10vw)] w-dvw overflow-x-auto lg:px-10"
+      className="lg:w-[calc(100vw-6vw)] w-dvw overflow-x-auto lg:px-10"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "F2" && focusedRowId !== null) {

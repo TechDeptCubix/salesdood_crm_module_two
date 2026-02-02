@@ -460,7 +460,7 @@ const Payment = () => {
   };
 
   const fetchInitialDrList = async () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/PV/-/MAIN/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/PV/-/${currentSelectedDepartment}/-`;
     try {
       const response = await axios.get(apiUrl);
       setInitialDrList(response.data);

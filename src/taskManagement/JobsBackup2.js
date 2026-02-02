@@ -46,6 +46,9 @@ const JobsBackup2 = () => {
   useEffect(() => {
     fetchSubJobList(currentJobID);
   }, [shouldRefreshSubJobs, currentJobID]);
+  const currentSelectedDepartment = localStorage.getItem(
+    "currentSelectedDepartment",
+  );
 
   const fetchJobList = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -64,7 +67,7 @@ const JobsBackup2 = () => {
     const accessgrp_From_Local = currentUser[0]?.accessgrp;
 
     let currentUserEmployeeIDRaw = localStorage.getItem(
-      "currentUserEmployeeID"
+      "currentUserEmployeeID",
     );
     // let currentUserEmployeeID = JSON.parse(currentUserEmployeeIDRaw);
     let currentUserEmployeeID = currentUserEmployeeIDRaw;
@@ -74,10 +77,10 @@ const JobsBackup2 = () => {
 
     // if (accessgrp_From_Local === "CADMIN") {
     if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/-/-/${currentSelectedDepartment}/1900-01-01/1900-01-01/-/-/-`;
     } else {
       // API FOR NON ADMIN USERS HERE
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/${currentUserEmployeeID}/-/-/${currentSelectedDepartment}/1900-01-01/1900-01-01/-/-/-`;
       // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserName}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
     }
 
@@ -141,9 +144,9 @@ const JobsBackup2 = () => {
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ASSIGNED/${empID}/-/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
     if (accessgrp_From_Local === "ADMIN") {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/-/-/${jobID}/${currentSelectedDepartment}/1900-01-01/1900-01-01/-/-/-`;
     } else {
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/${currentUserEmployeeID}/-/${jobID}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/subjob/${currentUserEmployeeID}/-/${jobID}/${currentSelectedDepartment}/1900-01-01/1900-01-01/-/-/-`;
     }
 
     try {
@@ -235,7 +238,7 @@ const JobsBackup2 = () => {
     console.log("this job is moved to completed moveJobId", moveJobId);
 
     const jobToMove = filteredLeadRows?.find(
-      (item) => item.Job_id == moveJobId
+      (item) => item.Job_id == moveJobId,
     );
 
     const jobEntryTime = jobToMove?.Job_entryTime;
@@ -248,7 +251,7 @@ const JobsBackup2 = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -304,9 +307,9 @@ const JobsBackup2 = () => {
     e.preventDefault();
     console.log("this move modal is closed");
     setOpenTaskStatusModel(false);
-    setSelectedStage('')
-    setSelectedCustomStage('')
-    setCustomTaskChangeView(false)
+    setSelectedStage("");
+    setSelectedCustomStage("");
+    setCustomTaskChangeView(false);
   };
 
   const calculateAgedDays = (leadEntryTime) => {
@@ -316,7 +319,7 @@ const JobsBackup2 = () => {
 
     const diffInDays = Math.floor(diffInMilliseconds / (1000 * 60 * 60 * 24));
     const diffInHours = Math.floor(
-      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
     );
 
     return `Aged Days: ${diffInDays} d, ${diffInHours} h`;
@@ -387,7 +390,7 @@ const JobsBackup2 = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -437,7 +440,7 @@ const JobsBackup2 = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     const currentUserName = localStorage.getItem("currentUserName");
@@ -508,7 +511,7 @@ const JobsBackup2 = () => {
           className="bg-red-500 text-white text-xl px-1 pb-1 mb-2 rounded"
           onClick={() =>
             setFilteredLeadRows((prev) =>
-              prev.filter((row) => !selectedLeads.includes(row.lead_id))
+              prev.filter((row) => !selectedLeads.includes(row.lead_id)),
             )
           }
         >
@@ -529,7 +532,7 @@ const JobsBackup2 = () => {
                     setSelectedLeads(
                       e.target.checked
                         ? filteredLeadRows.map((row) => row.lead_id)
-                        : []
+                        : [],
                     )
                   }
                   checked={
@@ -594,7 +597,7 @@ const JobsBackup2 = () => {
                         setSelectedLeads((prev) =>
                           prev.includes(row.Job_id)
                             ? prev.filter((id) => id !== row.Job_id)
-                            : [...prev, row.Job_id]
+                            : [...prev, row.Job_id],
                         )
                       }
                     />
@@ -629,12 +632,12 @@ const JobsBackup2 = () => {
                         row.Job_status === "New"
                           ? "bg-blue-500"
                           : row.Job_status === "JOB COMPLETED"
-                          ? "bg-green-500"
-                          : row.Job_status === "pending"
-                          ? "bg-orange-500"
-                          : row.Job_status === "assigned"
-                          ? "bg-blue-500"
-                          : "bg-gray-400"
+                            ? "bg-green-500"
+                            : row.Job_status === "pending"
+                              ? "bg-orange-500"
+                              : row.Job_status === "assigned"
+                                ? "bg-blue-500"
+                                : "bg-gray-400"
                       }`}
                     >
                       {/* completed for approval  */}
@@ -716,7 +719,7 @@ const JobsBackup2 = () => {
                                         <strong>Job Created Date Time: </strong>{" "}
                                         {/* {subJob.Job_entryTime || "—"} */}
                                         {dayjs(subJob.Job_entryTime).format(
-                                          "DD-MMM-YYYY hh:mm A"
+                                          "DD-MMM-YYYY hh:mm A",
                                         )}
                                         {""}
                                       </span>
@@ -731,7 +734,7 @@ const JobsBackup2 = () => {
                                       <span className="flex flex-col justify-left">
                                         <strong> Scheduled Date Time: </strong>{" "}
                                         {dayjs(
-                                          subJob.task_scheduledatetime
+                                          subJob.task_scheduledatetime,
                                         ).format("DD-MMM-YYYY hh:mm A")}
                                         {""}
                                       </span>
@@ -765,7 +768,7 @@ const JobsBackup2 = () => {
                                         <strong>Task Target Date:</strong>{" "}
                                         {/* {subJob.task_targetdatetime || "—"} */}
                                         {dayjs(
-                                          subJob.task_targetdatetime
+                                          subJob.task_targetdatetime,
                                         ).format("DD-MMM-YYYY")}
                                         {""}
                                       </span>
@@ -791,7 +794,7 @@ const JobsBackup2 = () => {
                                               ({file.uploadedAt})
                                             </span> */}
                                               </li>
-                                            )
+                                            ),
                                           )
                                         ) : (
                                           <li className="text-gray-500">
@@ -952,60 +955,59 @@ const JobsBackup2 = () => {
                       </Select>
                     </FormControl>
                     <button
-                      onClick={()=>{
-                        setCustomTaskChangeView(true)  
-                        setSelectedStage('')
+                      onClick={() => {
+                        setCustomTaskChangeView(true);
+                        setSelectedStage("");
                       }}
                       // disabled={!selectedStage}
                       className={`rounded px-4 py-2 w-[220px] bg-[#A01FF0] hover:bg-purple-700 text-white }`}
                     >
                       Custom Task Stage
                     </button>
-
                   </div>
-                  {customTaskChangeView &&
-                  <div className="flex justify-between items-center gap-4 items-center">
-                    <TextField
-                      label="Task Stage"
-                      // value={taskStageData}
-                      value={selectedCustomStage}
-                      // onChange={(e) => setTaskStageData(e.target.value)}
-                      onChange={(e) => setSelectedCustomStage(e.target.value)}
-                      placeholder="Enter Custom Task Stage"
-                      variant="standard"
-                      size="small"
-                      fullWidth
-                      error={taskStageData === ""}
-                      helperText={
-                        taskStageData === "" ? "Enter Custom Task Stage" : ""
-                      }
-                      multiline
-                      rows={3}
-                      sx={{
-                        "& .MuiOutlinedInput-root": { borderRadius: "8px" },
-                        "& .MuiInputLabel-root": {
-                          fontFamily: "Figtree, sans-serif", // Force Figtree font for label
-                        },
-                        "& .MuiInputBase-input:focus": {
-                          boxShadow: "none !important", // Removes any shadow applied
-                        },
-                      }}
-                    />
+                  {customTaskChangeView && (
+                    <div className="flex justify-between items-center gap-4 items-center">
+                      <TextField
+                        label="Task Stage"
+                        // value={taskStageData}
+                        value={selectedCustomStage}
+                        // onChange={(e) => setTaskStageData(e.target.value)}
+                        onChange={(e) => setSelectedCustomStage(e.target.value)}
+                        placeholder="Enter Custom Task Stage"
+                        variant="standard"
+                        size="small"
+                        fullWidth
+                        error={taskStageData === ""}
+                        helperText={
+                          taskStageData === "" ? "Enter Custom Task Stage" : ""
+                        }
+                        multiline
+                        rows={3}
+                        sx={{
+                          "& .MuiOutlinedInput-root": { borderRadius: "8px" },
+                          "& .MuiInputLabel-root": {
+                            fontFamily: "Figtree, sans-serif", // Force Figtree font for label
+                          },
+                          "& .MuiInputBase-input:focus": {
+                            boxShadow: "none !important", // Removes any shadow applied
+                          },
+                        }}
+                      />
 
-                                        <button
-                      // onClick={handleAddNewGrade}
-                      disabled={!selectedCustomStage}
-                      className={`rounded px-4 py-2 w-[220px] ${
-                        selectedCustomStage
-                          ? "bg-blue-500 hover:bg-blue-700 text-white"
-                          : "bg-blue-300 text-white cursor-not-allowed"
-                      }`}
-                    >
-                      {/* Add New Task Stage */}
-                      Add To Master (optional)
-                    </button>
-                  </div>
-}
+                      <button
+                        // onClick={handleAddNewGrade}
+                        disabled={!selectedCustomStage}
+                        className={`rounded px-4 py-2 w-[220px] ${
+                          selectedCustomStage
+                            ? "bg-blue-500 hover:bg-blue-700 text-white"
+                            : "bg-blue-300 text-white cursor-not-allowed"
+                        }`}
+                      >
+                        {/* Add New Task Stage */}
+                        Add To Master (optional)
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex justify-end gap-4 mt-6">

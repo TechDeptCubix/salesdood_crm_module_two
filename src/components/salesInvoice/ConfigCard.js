@@ -1,5 +1,6 @@
 import { TbFileDownload } from "react-icons/tb";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
+import * as XLSX from "xlsx";
 import {
   FormControl,
   InputLabel,
@@ -11,8 +12,9 @@ import useApi from "../../hooks/useApi";
 import { flagMap, returnReasons } from "./data";
 import Modal from "../common/CommonModal";
 import TransferOrderModal from "./TransferOrderModal";
-import { ListCheck } from "lucide-react";
+import { AlertCircle, FileSpreadsheet, ListCheck, Upload } from "lucide-react";
 import TransferInvoiceListModal from "../salesReturn/TransferInvoiceListModal";
+import ExcelImportModal from "./ExcelImportModal";
 
 const ConfigCard = ({
   invoiceData,
@@ -30,6 +32,7 @@ const ConfigCard = ({
   setTransferInvNo,
   fetchDocumentDetail,
   onPickItems,
+  onImportExcel,
   config,
   showCurrency = true,
   showVatAutoCalculation = true,
@@ -48,6 +51,91 @@ const ConfigCard = ({
   const [selectedOrders, setSelectedOrders] = useState([]);
   const [modalData, setModalData] = useState([]);
   const [modalSearchTerm, setModalSearchTerm] = useState("");
+
+  // Excel upload refs / state (initialised to avoid undefined errors)
+  const fileInputRef = useRef(null);
+  const [excelData, setExcelData] = useState([]);
+  const [excelFileName, setExcelFileName] = useState("");
+  const [loadingExcel, setLoadingExcel] = useState(false);
+  const [excelError, setExcelError] = useState(null);
+  const [showExcelModal, setShowExcelModal] = useState(false);
+
+  // Handle file selection and parsing
+  const handleFileChange = (e) => {
+    const file = e?.target?.files && e.target.files[0];
+    if (!file) return;
+    setExcelFileName(file.name);
+    setExcelError(null);
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const bstr = evt.target.result;
+        const wb = XLSX.read(bstr, { type: "binary" });
+        const wsname = wb.SheetNames[0];
+        const ws = wb.Sheets[wsname];
+        const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        setExcelData(json);
+      } catch (err) {
+        console.error("Failed to parse Excel:", err);
+        setExcelError("Failed to parse file. Ensure a valid Excel file.");
+        setExcelData([]);
+      }
+    };
+    reader.readAsBinaryString(file);
+  };
+
+  const handleImport = async () => {
+    if (!excelData || excelData.length === 0) {
+      setExcelError("No data to import");
+      return;
+    }
+
+    setLoadingExcel(true);
+    setExcelError(null);
+
+    try {
+      // 1. Prepare data (Ensure row.code matches your Excel header name)
+      const checkPayload = excelData.map((row) => ({
+        cmpcode: COMPANY_CODE,
+        code: String(row.code || row.Code || "").trim(),
+      }));
+
+      // 2. Call the StockCheck API
+      const response = await fetch(`${BASE_URL}/api/StockCheck`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checkPayload),
+      });
+
+      if (!response.ok)
+        throw new Error("Failed to verify items with the server.");
+
+      const data = await response.json();
+
+      // 3. Check the specific 'notMatchingItems' property from your response
+      if (data.notMatchingItems && data.notMatchingItems.length > 0) {
+        const missingCodes = data.notMatchingItems
+          .map((item) => item.code)
+          .join(", ");
+        setExcelError(`The following items are not in stock: ${missingCodes}`);
+        setLoadingExcel(false);
+        return; // Halt the process here
+      }
+
+      // 4. If result is "Success" and no missing items, proceed
+      await onImportExcel(excelData);
+
+      setExcelData([]);
+      setExcelFileName("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setShowExcelModal(false);
+    } catch (err) {
+      console.error("Import/Validation failed:", err);
+      setExcelError(err?.message || "An error occurred during verification.");
+    } finally {
+      setLoadingExcel(false);
+    }
+  };
 
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
@@ -147,7 +235,7 @@ const ConfigCard = ({
       invoiceNoFromState // only when loading from existing invoice
     ) {
       const matchedCurrency = currencies.find(
-        (c) => c.curno === invoiceData.currency
+        (c) => c.curno === invoiceData.currency,
       );
 
       if (matchedCurrency) {
@@ -204,7 +292,7 @@ const ConfigCard = ({
     setSelectedOrders((prev) =>
       prev.includes(orderId)
         ? prev.filter((id) => id !== orderId)
-        : [...prev, orderId]
+        : [...prev, orderId],
     );
   };
 
@@ -237,7 +325,7 @@ const ConfigCard = ({
     if (documentType === "SALESINVOICE" && selectedDocType) {
       const newJv = selectedDocType;
       console.log(
-        `[ConfigCard] Preparing to set jv_num to "${newJv}" (documentType=${documentType})`
+        `[ConfigCard] Preparing to set jv_num to "${newJv}" (documentType=${documentType})`,
       );
       // Set jv_num using the deterministic variable
       setInvoiceData((prev) => ({
@@ -247,7 +335,7 @@ const ConfigCard = ({
 
       // Immediate clear, accurate log using newJv (not reading state immediately)
       console.log(
-        `[ConfigCard] Setting jv_num -> "${newJv}" (documentType=${documentType})`
+        `[ConfigCard] Setting jv_num -> "${newJv}" (documentType=${documentType})`,
       );
     }
   };
@@ -255,7 +343,7 @@ const ConfigCard = ({
     if (documentType === "SALES_INVOICE") {
       console.log(
         "[ConfigCard] invoiceData.jv_num changed:",
-        invoiceData?.jv_num
+        invoiceData?.jv_num,
       );
     }
   }, [invoiceData?.jv_num, documentType]);
@@ -278,7 +366,7 @@ const ConfigCard = ({
                     label="Foreign Currency"
                     renderValue={(value) => {
                       const selected = currencies?.find(
-                        (c) => c.curno === value
+                        (c) => c.curno === value,
                       );
                       return (
                         <div className="flex items-center gap-2">
@@ -424,7 +512,7 @@ const ConfigCard = ({
                                   <option key={idx} value={opt}>
                                     {opt}
                                   </option>
-                                )
+                                ),
                               )}
                             </select>
                           </div>
@@ -450,7 +538,7 @@ const ConfigCard = ({
                                   <option key={idx} value={opt}>
                                     {opt}
                                   </option>
-                                )
+                                ),
                               )}
                             </select>
                           </div>
@@ -476,7 +564,7 @@ const ConfigCard = ({
                                   <option key={idx} value={opt}>
                                     {opt}
                                   </option>
-                                )
+                                ),
                               )}
                             </select>
                           </div>
@@ -528,34 +616,14 @@ const ConfigCard = ({
 
                   {/* Show only if selected type is "IMPXL" */}
                   {selectedDocType === "IMPXL" && (
-                    <div className="flex flex-col items-start gap-1">
-                      {/* Dummy Upload Button */}
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
                         className="text-sm p-2 bg-blue-600 hover:bg-blue-700 font-semibold flex items-center gap-1 text-white rounded-lg"
-                        onClick={() => {
-                          // later you can open file picker here
-                          console.log("Upload clicked");
-                        }}
+                        onClick={() => setShowExcelModal(true)}
                       >
                         Upload File
                       </button>
-
-                      {/* Download link */}
-                      <Tooltip title={excelFormatTooltip} placement="top">
-                        <a
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            // call your download handler here
-                            console.log("Download format");
-                          }}
-                          className="text-xs text-green-700 underline hover:text-green-900 flex items-center gap-1"
-                        >
-                          Download Format
-                          <TbFileDownload size={14} />
-                        </a>
-                      </Tooltip>
                     </div>
                   )}
 
@@ -647,6 +715,29 @@ const ConfigCard = ({
             />
           </>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={showExcelModal}
+        onClose={() => {
+          setShowExcelModal(false);
+          setExcelData([]);
+          setExcelFileName("");
+        }}
+        size="xl"
+        header={true}
+        title={"Import Items"}
+      >
+        <ExcelImportModal
+          excelData={excelData}
+          setExcelData={setExcelData}
+          fileInputRef={fileInputRef}
+          handleFileChange={handleFileChange}
+          handleImport={handleImport}
+          loadingExcel={loadingExcel}
+          excelError={excelError}
+          excelFileName={excelFileName}
+        />
       </Modal>
     </div>
   );

@@ -171,6 +171,11 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Stock_Upload",
+    url_path: "/stock_upload",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Create_Purchase_Order",
     url_path: "/purchase_order",
     image: view_sales_order_list,

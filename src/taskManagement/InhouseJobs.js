@@ -159,7 +159,7 @@ const InhouseJobs = ({
     let apiUrl = "";
 
     // if (accessgrp_From_Local === "CADMIN") {
-    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeIDRaw}/-/MAIN/1900-01-01/1900-01-01/-/-/-`;
+    apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMJobMainList/${company_code_from_local_storage}/ALL/-/${currentUserEmployeeIDRaw}/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
 
     try {
       const response = await axios.get(apiUrl);

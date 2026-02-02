@@ -82,7 +82,7 @@ const PurchaseOrderGeneral = ({
       const result = await fetchCreditSuppliers(freetext);
       setSuggestions(result || []);
     },
-    [BASE_URL, COMPANY_CODE, DEPARTMENT_NO]
+    [BASE_URL, COMPANY_CODE, DEPARTMENT_NO],
   );
 
   useEffect(() => {
@@ -272,8 +272,8 @@ const PurchaseOrderGeneral = ({
                 supplierData?.BALANCE > 0
                   ? "text-green-600"
                   : supplierData?.BALANCE < 0
-                  ? "text-red-500"
-                  : "text-gray-600"
+                    ? "text-red-500"
+                    : "text-gray-600"
               }`}
             >
               {supplierData?.BALANCE ?? "0"}
@@ -389,10 +389,10 @@ const PurchaseOrderGeneral = ({
           modalState.type === "add"
             ? "Add New Supplier"
             : modalState.type === "cr-list"
-            ? "Select Supplier"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "Supplier"
+              ? "Select Supplier"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "Supplier"
         }
         size={modalState.type === "add" ? "xxl" : "xxl"}
         header={modalState.type === "add" ? false : true}

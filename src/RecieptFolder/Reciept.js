@@ -508,7 +508,7 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/RV/-/MAIN/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/RV/-/${currentSelectedDepartment}/-`;
 
     try {
       const response = await axios.get(apiUrl);
@@ -803,7 +803,7 @@ const Reciept = () => {
         ACCDESC: "", // will be overridden per entry
         AMOUNT: "0", // will be overridden per entry
         DESCRIPT: descriptionInput || "",
-        DEPTNO: "MAIN",
+        DEPTNO: currentSelectedDepartment_from_local_storage || "",
         COMMENTS: commentsInput || "",
         USERID: user_from_local_storage?.trim() || "",
         job_code: jobCodeInput || "",

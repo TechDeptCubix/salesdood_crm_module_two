@@ -545,6 +545,71 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     }
   };
 
+  // Import items from parsed Excel rows (expects array of row objects)
+  const handleImportExcel = async (rows = []) => {
+    if (!rows || rows.length === 0) {
+      alert("No rows found in the uploaded file.");
+      return;
+    }
+
+    try {
+      // Normalize keys to lowercase for flexible header names
+      const normalized = rows.map((r) => {
+        const n = {};
+        Object.keys(r || {}).forEach((k) => {
+          n[k.toLowerCase().trim()] = r[k];
+        });
+        return n;
+      });
+
+      const first = normalized[0] || {};
+      const hasCode = "code" in first || "prod_code" in first || "icode" in first;
+      const hasDesc = "description" in first || "desc" in first || "idesc" in first;
+      const hasQty = "qty" in first || "quantity" in first;
+
+      if (!hasCode || !hasDesc || !hasQty) {
+        alert("Excel must contain at least these columns (case-insensitive): code, description, qty (optional unit price).");
+        return;
+      }
+
+      const mappedItems = normalized.map((r, idx) => {
+        const code = r.code || r.prod_code || r.icode || "";
+        const description = r.description || r.desc || r.idesc || "";
+        const qty = Number(r.qty || r.quantity || 0) || 0;
+        const unitPrice = Number(r["unit price"] || r.unitprice || r.price || 0) || 0;
+        const unit = (r.unit || r["unit"] || "").toString().trim();
+
+        return {
+          id: Date.now() + idx,
+          sino: idx + 1,
+          code: String(code).trim(),
+          description: String(description).trim(),
+          location: "A",
+          unit,
+          qty,
+          unitPrice,
+          discount: 0,
+          fraction: "1",
+        };
+      });
+
+      // fetch unit options for these items and set into state
+      const initialRowUnitOptions = await fetchUnitOptionsForItems(
+        mappedItems,
+        BASE_URL,
+        COMPANY_CODE,
+      );
+
+      setItems(mappedItems);
+      setInitialRowUnitOptions(initialRowUnitOptions);
+
+      alert(`Imported ${mappedItems.length} rows from Excel.`);
+    } catch (err) {
+      console.error("Error importing excel rows", err);
+      alert("Import failed. Check console for details.");
+    }
+  };
+
   // Fetch payment modes (only for Sales Invoice)
   useEffect(() => {
     if (!config.features.showPaymentModes) return;
@@ -1795,6 +1860,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               setTransferInvNo={setTransferInvNo}
               fetchDocumentDetail={fetchDocumentDetail}
               onPickItems={onPickItems}
+              onImportExcel={handleImportExcel}
             />
 
             <SummaryTotalCard

@@ -79,7 +79,23 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const [coordinatorList, setCoordinatorList] = useState(null);
   const [salespersonList, setSalesPersonList] = useState(null);
   const [rowToFocusId, setRowToFocusId] = useState(null);
+  const [countries, setCountries] = useState([]);
 
+  useEffect(() => {
+    fetch("https://restcountries.com/v3.1/all?fields=name,cca2")
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data
+          .map((c) => ({
+            label: c.name.common,
+            value: c.name.common,
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+
+        setCountries(formatted);
+      })
+      .catch(console.error);
+  }, []);
   const rowInputRefs = useRef({});
 
   useEffect(() => {
@@ -1998,22 +2014,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 },
               }}
             >
-              <MenuItem value="United Arab Emirates">
-                United Arab Emirates
-              </MenuItem>
-              <MenuItem value="Saudi Arabia">Saudi Arabia</MenuItem>
-              <MenuItem value="china">China</MenuItem>
-              <MenuItem value="unitedStates">United States</MenuItem>
-              <MenuItem value="unitedKingdom">United Kingdom</MenuItem>
-              <MenuItem value="india">India</MenuItem>
-              <MenuItem value="canada">Canada</MenuItem>
-              <MenuItem value="australia">Australia</MenuItem>
-              <MenuItem value="OtherCurrency">Others</MenuItem>
+              {countries.map((country) => (
+                <MenuItem key={country.value} value={country.value}>
+                  {country.label}
+                </MenuItem>
+              ))}
             </TextField>
           </div>
 
           <div className="mb-0">
-            {"United Arab Emirates" == formData.country ? (
+            {"United Arab Emirates" === formData.country ? (
               <TextField
                 select
                 label={territoryLabel}

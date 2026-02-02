@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { TextField } from "@mui/material";
+import {
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@mui/material";
 import useApi from "../../hooks/useApi";
 import ProductionOtherCostModal from "./ProductionOtherCostModal";
 const ProductionGeneral = ({
@@ -18,6 +25,7 @@ const ProductionGeneral = ({
 }) => {
   const { request, loading } = useApi();
   const [glSettings, setGlSettings] = useState([]);
+  const [productionType, setProductionType] = useState("ASSEMBLING");
 
   const fetchGLSettings = useCallback(async () => {
     const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IN/-/${DEPARTMENT}/-`;

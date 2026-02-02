@@ -7,8 +7,8 @@ import {
   TextField,
 } from "@mui/material";
 import { Building, MapPin, Phone, Save, User } from "lucide-react";
-import React from "react";
-import { countries, countriesList } from "./data";
+import React, { useEffect, useState } from "react";
+import { countries } from "./data";
 
 const EditCashCustomerList = ({
   handleCancel,
@@ -18,6 +18,30 @@ const EditCashCustomerList = ({
   updateFormData,
   errors,
 }) => {
+  const [countriesList, setCountriesList] = useState([]);
+  useEffect(() => {
+    fetch("https://restcountries.com/v3.1/all?fields=name,flags,cca2,idd")
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data
+          .map((country) => {
+            const root = country.idd?.root || "";
+            const suffix = country.idd?.suffixes?.[0] || "";
+
+            return {
+              code: country.cca2.toLowerCase(),
+              label: country.name.common,
+              value: country.name.common,
+              flag: country.flags.png,
+              phoneCode: root + suffix, // "+91"
+            };
+          })
+          .filter((c) => c.phoneCode) // remove weird edge cases
+          .sort((a, b) => a.label.localeCompare(b.label));
+
+        setCountriesList(formatted);
+      });
+  }, []);
   return (
     <div className="lg:p-3 p-2">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
@@ -120,18 +144,17 @@ const EditCashCustomerList = ({
                         }
                         label="Code"
                       >
-                        {countries?.map((option) => (
-                          <MenuItem key={option.code} value={option.code}>
+                        {countriesList?.map((option) => (
+                          <MenuItem key={option.code} value={option.phoneCode}>
                             <Box sx={{ display: "flex", alignItems: "center" }}>
                               <img
                                 src={option.flag}
                                 alt={option.label}
                                 width="20"
-                                loading="lazy"
                                 height="15"
                                 style={{ marginRight: 8 }}
                               />
-                              {option.label}
+                              {option.phoneCode}
                             </Box>
                           </MenuItem>
                         ))}
@@ -166,8 +189,8 @@ const EditCashCustomerList = ({
                         }
                         label="Code"
                       >
-                        {countries?.map((option) => (
-                          <MenuItem key={option.code} value={option.code}>
+                        {countriesList?.map((option) => (
+                          <MenuItem key={option.code} value={option.phoneCode}>
                             <Box sx={{ display: "flex", alignItems: "center" }}>
                               <img
                                 src={option.flag}
@@ -176,7 +199,7 @@ const EditCashCustomerList = ({
                                 height="15"
                                 style={{ marginRight: 8 }}
                               />
-                              {option.label}
+                              {option.phoneCode}
                             </Box>
                           </MenuItem>
                         ))}
@@ -256,12 +279,11 @@ const EditCashCustomerList = ({
                         }
                         label="Country"
                       >
-                        {countriesList?.map((country) => (
-                          <MenuItem key={country.value} value={country.value}>
+                        {countriesList.map((country) => (
+                          <MenuItem key={country.code} value={country.code}>
                             <img
-                              src={`https://flagcdn.com/w40/${country.code}.png`}
+                              src={country.flag}
                               alt={country.label}
-                              loading="lazy"
                               width="20"
                               className="mr-2 inline-block align-middle"
                             />

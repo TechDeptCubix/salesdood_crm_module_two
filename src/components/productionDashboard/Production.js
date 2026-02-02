@@ -68,7 +68,6 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [otherCosts, setOtherCosts] = useState([]);
   const [isOtherCostEnabled, setIsOtherCostEnabled] = useState(false);
   const [supplierData, setSupplierData] = useState(null);
-  const [transferModalOpen, setIsTransferModalOpen] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
   const [bomLoading, setBomLoading] = useState(false);

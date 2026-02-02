@@ -17,7 +17,7 @@ const TableGrouped = ({
   onDeleteChecked, //
   editingRowId,
   setEditingRowId,
-  leadsWithProducts
+  leadsWithProducts,
 }) => {
   // const [editingRowId, setEditingRowId] = useState(null);
   const newRowRef = useRef();
@@ -43,55 +43,49 @@ const TableGrouped = ({
   };
 
   const splitText = (stringReceived) => {
-
-    console.log("stringReceived ", stringReceived)
+    console.log("stringReceived ", stringReceived);
 
     let n = 10; // insert a character after every 5 characters
     let insertChar = "\n";
-    let outputString = stringReceived.split(",")
+    let outputString = stringReceived.split(",");
 
-    return (outputString)
-
-  }
+    return outputString;
+  };
 
   const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
-
-
-    console.log("arrayToBeOrdered ", arrayToBeOrdered)
+    console.log("arrayToBeOrdered ", arrayToBeOrdered);
 
     let newArray = arrayToBeOrdered.map((textToBeEdited) => {
-
       if (textToBeEdited.includes("@")) {
-
-        return "Email : " + textToBeEdited
-
+        return "Email : " + textToBeEdited;
       } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
-        return "Mob : " + textToBeEdited
+        return "Mob : " + textToBeEdited;
       } else {
-        return textToBeEdited
+        return textToBeEdited;
       }
-
-    })
+    });
 
     let mobObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("Mob")
-    })
+      return itemFilter.includes("Mob");
+    });
 
     let emailObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("@")
-    })
-
+      return itemFilter.includes("@");
+    });
 
     let nameObject = newArray.filter((itemFilter) => {
-      return !itemFilter.includes("@") && !itemFilter.includes("Mob")
-    })
+      return !itemFilter.includes("@") && !itemFilter.includes("Mob");
+    });
 
-    console.log("arrayToBeOrdered newArray mobObject", newArray, mobObject, emailObject)
+    console.log(
+      "arrayToBeOrdered newArray mobObject",
+      newArray,
+      mobObject,
+      emailObject,
+    );
 
-    return [nameObject, mobObject, emailObject]
-
-
-  }
+    return [nameObject, mobObject, emailObject];
+  };
 
   return (
     <div className="overflow-x-auto mt-0 ">
@@ -126,7 +120,7 @@ const TableGrouped = ({
                     className="rounded border border-sm shadow"
                     onChange={(e) =>
                       setSelectedLeads(
-                        e.target.checked ? leads.map((row) => row.lead_id) : []
+                        e.target.checked ? leads.map((row) => row.lead_id) : [],
                       )
                     }
                     checked={
@@ -169,7 +163,7 @@ const TableGrouped = ({
                   Entry Location
                 </th>
                 <th className="shadow-sm px-1 py-0.5 w-[50px] text-left font-normal">
-                  Probability
+                  Source
                 </th>
               </tr>
             </thead>
@@ -178,8 +172,9 @@ const TableGrouped = ({
                 <tr
                   key={row.lead_id}
                   ref={row.lead_id === editingRowId ? newRowRef : null}
-                  className={`${selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
-                    }`}
+                  className={`${
+                    selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
+                  }`}
                 >
                   <td className="shadow-sm px-1 py-0.5  text-left">
                     <div className="flex justify-between items-center w-auto">
@@ -191,13 +186,13 @@ const TableGrouped = ({
                           setSelectedLeads((prev) =>
                             prev.includes(row.lead_id)
                               ? prev.filter((id) => id !== row.lead_id)
-                              : [...prev, row.lead_id]
+                              : [...prev, row.lead_id],
                           )
                         }
                       />
 
                       {leadsWithProducts.has(row.lead_id) && (
-                        // {row.leadIsItemAdded && ( 
+                        // {row.leadIsItemAdded && (
                         <div className="w-1 h-1 bg-green-500 text-xs ml-1 p-1 rounded-lg"></div>
                         //  )}
 
@@ -211,33 +206,25 @@ const TableGrouped = ({
                   </td>
 
                   <td className="shadow-sm px-1 py-0.5 w-[100px] ">
-                    <div>
-                      {row.lead_id}
-                    </div>
+                    <div>{row.lead_id}</div>
                   </td>
                   <td className="shadow-sm px-1 py-0.5 w-[200px] ">
-                    <div>
-                      {
-                        format(row.lead_entryTime, "dd-MM-yyyy")}
-                    </div>
+                    <div>{format(row.lead_entryTime, "dd-MM-yyyy")}</div>
                   </td>
 
                   <td className="shadow-sm px-1 py-0.5 w-[300px] ">
                     <div>
-
                       {row.lead_salespersonName
-                        ?
-                        arrangeSalesPersonNameArray(splitText(row.lead_salespersonName
-                        )) ?
-                          arrangeSalesPersonNameArray(splitText(row.lead_salespersonName
-                          ))[0]
+                        ? arrangeSalesPersonNameArray(
+                            splitText(row.lead_salespersonName),
+                          )
+                          ? arrangeSalesPersonNameArray(
+                              splitText(row.lead_salespersonName),
+                            )[0]
                           : "--"
-                        :
-                        "--"
-                      }
+                        : "--"}
                     </div>
                   </td>
-
 
                   <td className="shadow-sm px-1 py-0.5 w-[300px] ">
                     <div className="flex items-center justify-between ">
@@ -245,7 +232,6 @@ const TableGrouped = ({
                         type="text"
                         // value={row.lead_primarycontact}
                         value={row.lead_organization}
-
                         onChange={(e) =>
                           handleChange(row.lead_id, "lead", e.target.value)
                         }
@@ -274,24 +260,24 @@ const TableGrouped = ({
                   >
                     {row.lead_status && (
                       <button
-                        className={`w-full text-white text-center p-1 rounded ${row.lead_status === "newLead"
-                          ? "bg-orange-400"
-                          : row.lead_status === "contacted"
-                            ? "bg-blue-600"
-                            : row.lead_status === "attemptedToContact"
-                              ? "bg-red-400"
-                              : row.lead_status === "qualified"
-                                ? "bg-green-400"
-                                : row.lead_status === "unQualified"
-                                  ? "bg-red-600"
-                                  : "bg-gray-300"
-                          }`}
+                        className={`w-full text-white text-center p-1 rounded ${
+                          row.lead_status === "newLead"
+                            ? "bg-orange-400"
+                            : row.lead_status === "contacted"
+                              ? "bg-blue-600"
+                              : row.lead_status === "attemptedToContact"
+                                ? "bg-red-400"
+                                : row.lead_status === "qualified"
+                                  ? "bg-green-400"
+                                  : row.lead_status === "unQualified"
+                                    ? "bg-red-600"
+                                    : "bg-gray-300"
+                        }`}
                       >
                         {statusMapping[row.lead_status] || row.lead_status}{" "}
                       </button>
                     )}
                   </td>
-
 
                   <td className="shadow-sm px-1 py-0.5 ">
                     {row.lead_CampaignId}
@@ -302,12 +288,11 @@ const TableGrouped = ({
                       type="text"
                       // value={row.lead_organization}
                       value={row.lead_primarycontact}
-
                       onChange={(e) =>
                         handleChange(
                           row.lead_id,
                           "organization",
-                          e.target.value
+                          e.target.value,
                         )
                       }
                       // autoFocus={row.lead_id === editingRowId}
@@ -355,29 +340,81 @@ const TableGrouped = ({
 
                     {/* {row.phone} */}
                   </td>
-                  <td className="shadow-sm px-1 py-0.5  ">
-                    {/* <input
-                      type="text"
-                      value={row.lead_notes}
-                      onChange={(e) =>
-                        handleChange(row.lead_id, "notes", e.target.value)
-                      }
-                      // autoFocus={row.lead_id === editingRowId}
-                      className=" outline-none  w-full p-0 border-none text-sm  bg-transparent text-ellipsis overflow-hidden whitespace-nowrap"
-                    /> */}
-
-                    {row.lead_assignedto?.length > 0 ? <a href={`http://maps.google.com/?q=${row.lead_assignedto}`}>View</a> : ""}
+                  {/* View Button Column */}
+                  <td className="px-4 py-2 text-center">
+                    {row.lead_assignedto?.length > 0 ? (
+                      <a
+                        href={`https://www.google.com/maps?q=${row.lead_assignedto}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded shadow-sm transition-colors duration-200"
+                      >
+                        <svg
+                          className="w-3 h-3 mr-1"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
+                        </svg>
+                        View
+                      </a>
+                    ) : (
+                      <span className="text-gray-400 text-xs italic">
+                        Not assigned
+                      </span>
+                    )}
                   </td>
-                  <td className="shadow-sm px-1 py-0.5 ">
-                    <input
-                      type="text"
-                      value={row.lead_probability}
-                      onChange={(e) =>
-                        handleChange(row.lead_id, "probability", e.target.value)
-                      }
-                      // autoFocus={row.lead_id === editingRowId}
-                      className=" outline-none  w-full p-0 border-none text-sm  bg-transparent text-ellipsis overflow-hidden whitespace-nowrap text-center"
-                    />
+
+                  <td className="px-4 py-2">
+                    <div className="flex flex-wrap gap-2">
+                      {row.lead_source?.split(",").map((source, index) => {
+                        const name = source.trim();
+                        const isAI = name.toLowerCase().includes("ai");
+                        const isWhatsApp = name.toLowerCase() === "whatsapp";
+
+                        if (isAI) {
+                          return (
+                            <button
+                              key={index}
+                              // onClick={() => handleAIFeature(row)}
+                              className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide
+                   bg-gradient-to-r from-purple-600 to-indigo-600
+                   text-white shadow-sm hover:shadow-md
+                   hover:from-purple-700 hover:to-indigo-700
+                   transition-all duration-200"
+                            >
+                              ✨ AI
+                            </button>
+                          );
+                        }
+
+                        return (
+                          <span
+                            key={index}
+                            className={`px-2.5 py-0.5 rounded text-[11px] font-semibold tracking-wide border
+        ${
+          isWhatsApp
+            ? "bg-green-50 text-green-700 border-green-200"
+            : "bg-slate-50 text-slate-600 border-slate-200"
+        }`}
+                          >
+                            {name}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </td>
                 </tr>
               ))}

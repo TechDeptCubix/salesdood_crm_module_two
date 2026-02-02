@@ -137,6 +137,10 @@ import AssetRegisterList from "./components/asset/AssetRegisterList.js";
 import RegisterAsset from "./components/asset/RegisterAsset.js";
 import StockUpload from "./components/stock/StockUpload.js";
 import StockManagement from "./components/stock/StockManagement.js";
+import VisitManager from "./components/customerVisitEntry/VisitManager.js";
+import AssembleDisamble from "./components/productionDashboard/AssembleDisamble.js";
+import CRMStageReport from "./components/SalesOrderReportsDirectory/CRMStageReport.js";
+import SalesmanPerformanceReport from "./components/SalesOrderReportsDirectory/SalesmanPerformanceReport.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -278,7 +282,15 @@ function AppContent() {
                     element={<ProductionDashboard />}
                   />
                   <Route path="/production" element={<Production />} />
+                  <Route
+                    path="/assemble_disamble"
+                    element={<AssembleDisamble />}
+                  />
                   <Route path="/sample_issue" element={<SampleIssue />} />
+                  <Route
+                    path="/customer_visit_entry"
+                    element={<VisitManager />}
+                  />
                   <Route
                     path="/stock_transfer_in"
                     element={
@@ -408,6 +420,14 @@ function AppContent() {
                   <Route
                     path="salesOrderReports"
                     element={<SalesOrderReports />}
+                  />
+                  <Route
+                    path="crm_stage_report"
+                    element={<CRMStageReport />}
+                  />
+                   <Route
+                    path="salesman_performance_report"
+                    element={<SalesmanPerformanceReport />}
                   />
                   <Route
                     path="bankReconciliation"

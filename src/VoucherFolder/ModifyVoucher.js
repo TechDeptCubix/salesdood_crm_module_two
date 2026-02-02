@@ -26,7 +26,7 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/RV-C/-/-/MAIN/${modifyVoucherNo}/-`;
+    let apiURL = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/VOUCHERMODIFY/RV-C/-/-/${currentSelectedDepartment}/${modifyVoucherNo}/-`;
 
     try {
       const response = await axios.get(apiURL);

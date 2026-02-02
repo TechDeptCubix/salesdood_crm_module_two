@@ -101,20 +101,7 @@ const SalesDashboard = () => {
         }
       `}</style>
 
-      <div className="relative w-full  overflow-hidden bg-gradient-to-br from-[#ffe8f3] to-[#d9f3ff] flex items-start justify-center">
-        <div
-          className="absolute inset-0  
-            before:content-[''] before:absolute before:inset-0
-            before:bg-[conic-gradient(from_0deg,#ff9aa2,#ffb7b2,#ffdac1,#e2f0cb,#a2e4ff,#c9afff,#ffb7b2,#ff9aa2)]
-            before:animate-rotate before:blur-[50px] before:opacity-80 before:scale-[2]
-            before:-translate-x-1/2 before:-translate-y-1/2 before:left-1/2 before:top-1/2
-
-            after:content-[''] after:absolute after:inset-0
-            after:bg-[conic-gradient(from_0deg,#ff9aa2,#ffb7b2,#ffdac1,#e2f0cb,#a2e4ff,#c9afff,#ffb7b2,#ff9aa2)]
-            after:animate-rotate-reverse after:blur-[50px] after:opacity-60 after:scale-[1.8]
-            after:-translate-x-1/2 after:-translate-y-1/2 after:left-1/2 after:top-1/2"
-        />
-
+      <div className="relative w-full  overflow-hidden bg-gradient-to-br from-[#e8f4ff] to-[#d9f3ff] flex items-start justify-center">
         <div className="relative z-10 flex flex-col items-start justify-between gap-8 px-4 py-10 ">
           <h2 className="text-4xl font-semibold ml-4 text-gray-700">
             Sales Dashboard

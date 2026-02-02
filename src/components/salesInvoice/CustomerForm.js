@@ -9,7 +9,6 @@ import {
 } from "@mui/material";
 import { Building, MapPin, Phone, Save, User } from "lucide-react";
 import whatsAppIcon from "../../utils/whatsapp.svg";
-import { countries, countriesList } from "./data";
 
 const titles = ["Mr.", "Ms.", "Dr.", "Engr.", "Prof.", "Capt.", "None"];
 
@@ -40,7 +39,7 @@ const UnifiedCustomerForm = ({
     trn: "",
     invoice: false,
     city: "",
-    country: "UAE",
+    country: "United Arab Emirates",
     territory: "Dubai",
     location: "",
     streetAddress: "",
@@ -55,6 +54,7 @@ const UnifiedCustomerForm = ({
 
   const [errors, setErrors] = useState({});
   const isSupplier = formData.custtype === "s";
+  const [countriesList, setCountriesList] = useState([]);
 
   // Set default area code when areaCodes are available
   useEffect(() => {
@@ -129,7 +129,7 @@ const UnifiedCustomerForm = ({
         areacode: formData.areaCode,
         email: formData.email || "-",
         remarks: formData.comment || "-",
-        country: formData.country || "UAE",
+        country: formData.country || "united arab emirates",
         state: "-",
         crlimit: parseFloat(formData.creditLimit) || 0.0,
         duedays: parseInt(formData.creditExpiry) || 30,
@@ -171,6 +171,29 @@ const UnifiedCustomerForm = ({
       [field]: value,
     }));
   };
+  useEffect(() => {
+    fetch("https://restcountries.com/v3.1/all?fields=name,flags,cca2,idd")
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data
+          .map((country) => {
+            const root = country.idd?.root || "";
+            const suffix = country.idd?.suffixes?.[0] || "";
+
+            return {
+              code: country.cca2.toLowerCase(),
+              label: country.name.common,
+              value: country.name.common,
+              flag: country.flags.png,
+              phoneCode: root + suffix, // "+91"
+            };
+          })
+          .filter((c) => c.phoneCode) // remove weird edge cases
+          .sort((a, b) => a.label.localeCompare(b.label));
+
+        setCountriesList(formatted);
+      });
+  }, []);
 
   const isRegisterMode = mode === "register";
   const headerTitle = isRegisterMode
@@ -352,33 +375,16 @@ const UnifiedCustomerForm = ({
               </div>
 
               <div className="grid grid-cols-1 items-center gap-2">
-                {isRegisterMode ? (
-                  <TextField
-                    select
-                    fullWidth
-                    variant="standard"
-                    label="Area Code"
-                    value={formData.areaCode}
-                    onChange={(e) => updateFormData("areaCode", e.target.value)}
-                    size="small"
-                    InputLabelProps={{ shrink: true }}
-                  >
-                    {areaCodes.map((area) => (
-                      <MenuItem key={area.ACODE_KEY} value={area.ACODE_KEY}>
-                        {area.acode_name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                ) : (
-                  <TextField
-                    size="small"
-                    fullWidth
-                    label="Area Code"
-                    value={formData.areaCode}
-                    onChange={(e) => updateFormData("areaCode", e.target.value)}
-                    variant="outlined"
-                  />
-                )}
+                <TextField
+                  fullWidth
+                  variant={isRegisterMode ? "standard" : "outlined"}
+                  label="Area Code"
+                  value={formData.areaCode}
+                  onChange={(e) => updateFormData("areaCode", e.target.value)}
+                  size="small"
+                  InputLabelProps={{ shrink: true }}
+                  placeholder="Enter area code"
+                />
               </div>
             </div>
 
@@ -418,17 +424,23 @@ const UnifiedCustomerForm = ({
               <TextField
                 select
                 fullWidth
-                variant={isRegisterMode ? "standard" : "outlined"}
                 label="Country"
                 value={formData.country}
-                onChange={(e) => updateFormData("country", e.target.value)}
+                onChange={(e) => {
+                  const selected = countriesList.find(
+                    (c) => c.code === e.target.value,
+                  );
+
+                  updateFormData("country", selected.code);
+                  updateFormData("primaryCountryCode", selected.phoneCode);
+                  updateFormData("altCountryCode", selected.phoneCode);
+                }}
                 size="small"
-                InputLabelProps={{ shrink: true }}
               >
                 {countriesList.map((country) => (
-                  <MenuItem key={country.value} value={country.value}>
+                  <MenuItem key={country.code} value={country.code}>
                     <img
-                      src={`https://flagcdn.com/w40/${country.code}.png`}
+                      src={country.flag}
                       alt={country.label}
                       width="20"
                       className="mr-2 inline-block align-middle"
@@ -439,7 +451,6 @@ const UnifiedCustomerForm = ({
               </TextField>
 
               <TextField
-                select
                 fullWidth
                 variant={isRegisterMode ? "standard" : "outlined"}
                 label="Territory"
@@ -447,14 +458,8 @@ const UnifiedCustomerForm = ({
                 onChange={(e) => updateFormData("territory", e.target.value)}
                 size="small"
                 InputLabelProps={{ shrink: true }}
-              >
-                <MenuItem value="Dubai">Dubai</MenuItem>
-                <MenuItem value="Abu Dhabi">Abu Dhabi</MenuItem>
-                <MenuItem value="Sharjah">Sharjah</MenuItem>
-                <MenuItem value="Area 2">Area 2</MenuItem>
-                <MenuItem value="Area 3">Area 3</MenuItem>
-                <MenuItem value="Area 4">Area 4</MenuItem>
-              </TextField>
+                placeholder="Enter territory"
+              />
             </div>
 
             <TextField
@@ -512,8 +517,8 @@ const UnifiedCustomerForm = ({
                     }
                     variant="standard"
                   >
-                    {countries?.map((option) => (
-                      <MenuItem key={option.code} value={option.code}>
+                    {countriesList?.map((option) => (
+                      <MenuItem key={option.code} value={option.phoneCode}>
                         <Box sx={{ display: "flex", alignItems: "center" }}>
                           <img
                             src={option.flag}
@@ -522,7 +527,7 @@ const UnifiedCustomerForm = ({
                             height="15"
                             style={{ marginRight: 8 }}
                           />
-                          {option.label}
+                          {option.phoneCode}
                         </Box>
                       </MenuItem>
                     ))}
@@ -553,8 +558,8 @@ const UnifiedCustomerForm = ({
                       }
                       label="Code"
                     >
-                      {countries?.map((option) => (
-                        <MenuItem key={option.code} value={option.code}>
+                      {countriesList?.map((option) => (
+                        <MenuItem key={option.code} value={option.phoneCode}>
                           <Box sx={{ display: "flex", alignItems: "center" }}>
                             <img
                               src={option.flag}
@@ -563,7 +568,7 @@ const UnifiedCustomerForm = ({
                               height="15"
                               style={{ marginRight: 8 }}
                             />
-                            {option.label}
+                            {option.phoneCode}
                           </Box>
                         </MenuItem>
                       ))}
@@ -621,8 +626,8 @@ const UnifiedCustomerForm = ({
                     }
                     variant="standard"
                   >
-                    {countries?.map((option) => (
-                      <MenuItem key={option.code} value={option.code}>
+                    {countriesList?.map((option) => (
+                      <MenuItem key={option.code} value={option.phoneCode}>
                         <Box sx={{ display: "flex", alignItems: "center" }}>
                           <img
                             src={option.flag}
@@ -631,7 +636,7 @@ const UnifiedCustomerForm = ({
                             height="15"
                             style={{ marginRight: 8 }}
                           />
-                          {option.label}
+                          {option.phoneCode}
                         </Box>
                       </MenuItem>
                     ))}
@@ -660,7 +665,7 @@ const UnifiedCustomerForm = ({
                       }
                       label="Code"
                     >
-                      {countries?.map((option) => (
+                      {countriesList?.map((option) => (
                         <MenuItem key={option.code} value={option.code}>
                           <Box sx={{ display: "flex", alignItems: "center" }}>
                             <img

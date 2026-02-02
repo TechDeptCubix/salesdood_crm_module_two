@@ -20,7 +20,7 @@ const FinancialPopup = ({ data, setOBPopup }) => {
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
   const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
   const [jvRecurringDate, setJvRecurringDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [accounts, setAccounts] = useState([]);
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
@@ -183,7 +183,7 @@ const FinancialPopup = ({ data, setOBPopup }) => {
   //   });
   // };
 
-const recalculateRow = (row) => {
+  const recalculateRow = (row) => {
     const amount = parseFloat(row.amount) || 0;
     const rate = parseFloat(row.rate) || 1;
     const fcBalAmt = parseFloat(row.FCBalAmt) || 0;
@@ -243,8 +243,8 @@ const recalculateRow = (row) => {
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
-        i === index ? (value === "D" ? "C" : "D") : value
-      )
+        i === index ? (value === "D" ? "C" : "D") : value,
+      ),
     );
     setEntries((prevEntries) => {
       const newEntries = [...prevEntries];
@@ -338,7 +338,7 @@ const recalculateRow = (row) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -348,7 +348,7 @@ const recalculateRow = (row) => {
       : "-";
 
     // const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${company_code_from_local_storage}/ACCOPENING/-/-/${data.accountNo}/${currentSelectedDepartment}/-/-`;
-    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/ACCOPENING/-/-/${data.accountNo}/MAIN/-/-`;
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMDocTransfer/${COMPANY_CODE}/ACCOPENING/-/-/${data.accountNo}/${currentSelectedDepartment}/-/-`;
 
     try {
       const response = await axios.get(url);
@@ -384,7 +384,7 @@ const recalculateRow = (row) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -393,7 +393,6 @@ const recalculateRow = (row) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    
     const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
@@ -446,7 +445,7 @@ const recalculateRow = (row) => {
       : "-";
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -618,7 +617,7 @@ const recalculateRow = (row) => {
                         prev.map((entry) => ({
                           ...entry,
                           selected: checked,
-                        }))
+                        })),
                       );
                     }}
                   />
@@ -935,9 +934,13 @@ const recalculateRow = (row) => {
                     <input
                       ref={(el) => (amountRefs.current[index] = el)}
                       value={row.amount}
-                      onChange={(e) => handleAmountChange(index, e.target.value)}
+                      onChange={(e) =>
+                        handleAmountChange(index, e.target.value)
+                      }
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && curRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && curRefs.current[index]?.focus()
+                      }
                       className="w-full text-right px-1 py-0.5 text-sm border-none"
                     />
                   </td>
@@ -947,8 +950,12 @@ const recalculateRow = (row) => {
                     <select
                       ref={(el) => (curRefs.current[index] = el)}
                       value={row.curno}
-                      onChange={(e) => handleCurrencyChange(index, e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && rateRefs.current[index]?.focus()}
+                      onChange={(e) =>
+                        handleCurrencyChange(index, e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && rateRefs.current[index]?.focus()
+                      }
                       className="w-full px-1 py-0.5 text-sm bg-transparent border-none"
                     >
                       {currencies.map((c) => (
@@ -966,7 +973,9 @@ const recalculateRow = (row) => {
                       value={row.rate}
                       onChange={(e) => handleRateChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && fcBalRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && fcBalRefs.current[index]?.focus()
+                      }
                       className="w-full text-right px-1 py-0.5 text-sm border-none"
                     />
                   </td>
@@ -978,7 +987,9 @@ const recalculateRow = (row) => {
                       value={row.FCBalAmt}
                       onChange={(e) => handleFCChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && jobCodeRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && jobCodeRefs.current[index]?.focus()
+                      }
                       className="w-full text-right px-1 py-0.5 text-sm border-none"
                     />
                   </td>

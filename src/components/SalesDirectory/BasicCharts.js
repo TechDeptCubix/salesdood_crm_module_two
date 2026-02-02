@@ -13,7 +13,7 @@ export default function BasicBars({ apiData = [] }) {
   const pendingData = apiData.map((item) => item.PendingAmount);
 
   return (
-    <div className="bg-white h-[300px] w-full rounded-3xl">
+    <div className="bg-white h-[300px] w-full rounded-3xl ">
       <BarChart
         xAxis={[
           {

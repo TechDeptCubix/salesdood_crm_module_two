@@ -18,6 +18,8 @@ const ProductsDetails = ({
   onSaveProducts,
 }) => {
   console.log("productDetails from ProductDetails component:", productDetails);
+  const currentSelectedDepartment =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const [products, setProducts] = useState([]);
   const [interestedProducts, setInterestedProducts] = useState([]);
   const [currentProductEntryRowId, setCurrentProductEntryRowId] =
@@ -146,7 +148,7 @@ const ProductsDetails = ({
       prod_imagepath: "",
       Imagebase64: "",
       WebLink: "",
-      deptno: "MAIN",
+      deptno: currentSelectedDepartment || "",
       // Local field names
       itemCode: "",
       itemDescription: "",
@@ -213,41 +215,41 @@ const ProductsDetails = ({
           return updatedRow;
         }
         return row;
-      })
+      }),
     );
   };
 
   const selectProduct = (productCode) => {
     if (currentF2ItemForSearchPopup) {
       const selectedProduct = interestedProducts.find(
-        (p) => p.Code === productCode
+        (p) => p.Code === productCode,
       );
       if (selectedProduct) {
         handleInputChange(
           currentF2ItemForSearchPopup.id,
           "Prod_code",
-          selectedProduct.Code
+          selectedProduct.Code,
         );
         handleInputChange(
           currentF2ItemForSearchPopup.id,
           "Prod_Description",
-          selectedProduct.Description
+          selectedProduct.Description,
         );
         handleInputChange(
           currentF2ItemForSearchPopup.id,
           "Prod_Unit",
-          selectedProduct.Unit || ""
+          selectedProduct.Unit || "",
         );
         handleInputChange(
           currentF2ItemForSearchPopup.id,
           "Prod_Price",
-          selectedProduct.SelPrice || ""
+          selectedProduct.SelPrice || "",
         );
         if (selectedProduct.Stock) {
           handleInputChange(
             currentF2ItemForSearchPopup.id,
             "itemCurrentStock",
-            selectedProduct.Stock
+            selectedProduct.Stock,
           );
         }
       }
@@ -258,7 +260,7 @@ const ProductsDetails = ({
 
   const deleteSelectedRows = (selectedRowIndexes) => {
     setProducts((prev) =>
-      prev.filter((_, index) => !selectedRowIndexes.includes(index))
+      prev.filter((_, index) => !selectedRowIndexes.includes(index)),
     );
   };
 

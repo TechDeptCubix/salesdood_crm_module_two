@@ -11,7 +11,8 @@ const RecieptPreview3 = () => {
   const location = useLocation();
 
   const [receiptData, setReceiptData] = useState([]);
-
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
   useEffect(() => {
     fetchRecieptReport();
   }, []);
@@ -21,7 +22,7 @@ const RecieptPreview3 = () => {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
       if (!apiPaths[0]) return;
 
-      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/MAIN/RV-C/-/-/-/-`;
+      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/2/${DEPARTMENT}/RV-C/-/-/-/-`;
       const res = await axios.get(apiUrl);
 
       setReceiptData(res.data || []);
