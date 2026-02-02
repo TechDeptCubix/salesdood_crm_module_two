@@ -1775,6 +1775,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="" disabled>
                 Select Status
               </MenuItem>
+              
+              <MenuItem value="Email-AI">Email-AI</MenuItem>
               <MenuItem value="walkin">Walk-in</MenuItem>
               <MenuItem value="phone">Phone</MenuItem>
               <MenuItem value="whatsapp">Whatsapp</MenuItem>

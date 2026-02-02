@@ -2,9 +2,11 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import ProductsInViewLead from "../components/lead_and_quotation/ProductsInViewLead";
 
+import { format } from "date-fns";
+
 const ViewLead = ({
-  selectedLead,
   onClose,
+  selectedLead,
   onEditLeadFromViewLead,
   clickedOnEditLead,
 }) => {
@@ -15,7 +17,9 @@ const ViewLead = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
-  console.log("selectedLead:in view Lead", selectedLead);
+  //console.log("selectedLead:in view Lead", selectedLead);
+
+  const [selectedLeadSingle, setSelectedLeadSingle] = useState(null);
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [productEntries, setProductEntries] = useState([]);
@@ -34,8 +38,8 @@ const ViewLead = ({
   console.log("userDepartment", userDepartment);
 
   useEffect(() => {
-    if (selectedLead && selectedLead.Cnt > 0) {
-      const leadId = selectedLead.lead_id;
+    if (selectedLeadSingle && selectedLeadSingle.Cnt > 0) {
+      const leadId = selectedLeadSingle.lead_id;
       const masterCountApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/LEADITEMS/${leadId}/${userDepartment}`;
 
       console.log("Fetching lead items from:", masterCountApiUrl);
@@ -72,7 +76,70 @@ const ViewLead = ({
           console.error("Error fetching lead items:", error);
         });
     }
-  }, [selectedLead]);
+  }, [selectedLeadSingle]);
+
+  useEffect(() => {
+    let textToSearch = "-";
+
+    let currentUserEMPID = "-";
+
+    const currentUserfromLocalStorage = JSON.parse(
+      localStorage.getItem("currentUser")
+    );
+
+    if (currentUserfromLocalStorage) {
+      console.log(
+        "currentUserfromLocalStorage[0] ",
+        currentUserfromLocalStorage[0]
+      );
+      currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
+    } else {
+      console.log(
+        "currentUserfromLocalStorage[0] else",
+        currentUserfromLocalStorage[0]
+      );
+    }
+
+    const todayDate = format(new Date(), "yyyy-MM-dd");
+    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+
+    console.log("currentUserObject", currentUserObject);
+
+    const userFromUserObjectInLocalStorage = currentUserObject[0].user?.trim();
+
+    const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
+
+    const userAccessGroup = currentUserObject[0].accessgrp;
+
+    const filterObjectFromModal = {
+      fromDate: "1900-01-01",
+      toDate: todayDate,
+      task_coordinator:
+        userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+          ? empIDFromUserObjectInLocalStorage
+          : "-",
+      task_salesperson:
+        userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
+        userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
+        userAccessGroup?.trim().toUpperCase() != "CADMIN"
+          ? empIDFromUserObjectInLocalStorage
+          : "-",
+      task_creator_id: "-",
+      lead_status: "-",
+    };
+
+    const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/-/-/-/${selectedLead.lead_id}/${userDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
+
+    axios
+      .get(apiurl)
+      .then((res) => {
+        setSelectedLeadSingle(res.data[0]);
+        // console.log("res.data:", res.data);
+      })
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+      });
+  }, []);
 
   const handleAddRow = (e) => {
     e.preventDefault();
@@ -226,12 +293,82 @@ const ViewLead = ({
 
   const productEntryInAllEntries = () => {};
 
+  const splitText = (stringReceived) => {
+
+    console.log("stringReceived ", stringReceived)
+
+    let n = 10; // insert a character after every 5 characters
+    let insertChar = "\n";
+    let outputString = stringReceived.split(",")
+
+    return (outputString)
+
+  }
+
+  const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
+
+
+    console.log("arrayToBeOrdered ", arrayToBeOrdered)
+
+    let newArray = arrayToBeOrdered.map((textToBeEdited) => {
+
+      if (textToBeEdited.includes("@")) {
+
+        return "Email : " + textToBeEdited
+
+      } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
+        return "Mob : " + textToBeEdited
+      } else {
+        return textToBeEdited
+      }
+
+    })
+
+    let mobObject = newArray.filter((itemFilter) => {
+      return itemFilter.includes("Mob")
+    })
+
+    let emailObject = newArray.filter((itemFilter) => {
+      return itemFilter.includes("@")
+    })
+
+
+    let nameObject = newArray.filter((itemFilter) => {
+      return !itemFilter.includes("@") && !itemFilter.includes("Mob")
+    })
+
+    console.log("arrayToBeOrdered newArray mobObject--", newArray, mobObject, emailObject)
+
+    return [newArray]
+
+
+  }
+
   return (
     <div className="z-50 fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center lg:w-full  ">
       <div className="bg-white p-6 rounded-lg shadow-xl min-w-[95vw] max-w-lg max-h-[80vh] overflow-y-auto scrollbar-hide">
         {/* Header */}
         <div className="flex justify-between items-center border-b pb-3">
-          <h2 className="text-2xl font-normal text-gray-800 ">Lead Details</h2>
+          <div style={{display:"flex",alignItems:"center"}}>
+            <h2 className="text-2xl font-normal text-gray-800 ">
+              Lead Details
+            </h2>
+            <div className="mt-2 text-center">
+              <button
+                // onClick={() => onEditLeadFromViewLead(selectedLead, productsInQuotationState)}
+                onClick={() =>
+                  clickedOnEditLead(
+                    selectedLeadSingle,
+                    productsInQuotationState
+                  )
+                }
+                className="ms-4 px-5 py-2.5 bg-gradient-to-r from-gray-700 to-gray-900 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 ease-in-out"
+              >
+                Edit Lead
+              </button>
+            </div>
+          </div>
+
           <button
             className="text-gray-500 hover:text-gray-700"
             onClick={onClose}
@@ -246,38 +383,38 @@ const ViewLead = ({
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Lead ID:</span>
             <span className="text-gray-800">
-              {selectedLead?.lead_id || "N/A"}
+              {selectedLeadSingle?.lead_id || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Lead:</span>
             <span className="text-gray-800">
-              {selectedLead?.lead_primarycontact || "N/A"}
+              {selectedLeadSingle?.lead_primarycontact || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Status:</span>
             <button
               className={`cursor-arrow text-sm font-semibold px-2 py-1 rounded-md font-thin ${
-                selectedLead?.lead_status === "newLead"
+                selectedLeadSingle?.lead_status === "newLead"
                   ? "bg-orange-400 text-white"
-                  : selectedLead?.lead_status === "contacted"
+                  : selectedLeadSingle?.lead_status === "contacted"
                   ? "bg-blue-600 text-white"
-                  : selectedLead?.lead_status === "attemptedToContact"
+                  : selectedLeadSingle?.lead_status === "attemptedToContact"
                   ? "bg-red-400 text-white"
-                  : selectedLead?.lead_status === "qualified"
+                  : selectedLeadSingle?.lead_status === "qualified"
                   ? "bg-green-400 text-white"
-                  : selectedLead?.lead_status === "unQualified"
+                  : selectedLeadSingle?.lead_status === "unQualified"
                   ? "bg-red-600 text-white"
                   : "bg-gray-200 text-gray-800"
               }`}
             >
-              {selectedLead?.lead_status
-                ? selectedLead.lead_status
+              {selectedLeadSingle?.lead_status
+                ? selectedLeadSingle.lead_status
                     .replace(/([a-z])([A-Z])/g, "$1 $2") // Add space before uppercase letters
                     .charAt(0)
                     .toUpperCase() +
-                  selectedLead.lead_status
+                  selectedLeadSingle.lead_status
                     .replace(/([a-z])([A-Z])/g, "$1 $2") // Add space before uppercase letters
                     .slice(1)
                 : "N/A"}
@@ -286,10 +423,27 @@ const ViewLead = ({
 
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="text-sm font-medium text-gray-700 tracking-wide">
+              SalesPerson
+            </span>
+            <span className="text-md font-normal text-gray-900 truncate max-w-[60%]">
+              {selectedLeadSingle?.lead_salespersonName  ?
+                        arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
+                        )) ?
+                          arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
+                          ))[0][0]
+                          : "--"
+                        :
+                        "--"
+              }
+            </span>
+          </div>
+
+          <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
+            <span className="text-sm font-medium text-gray-700 tracking-wide">
               Organization
             </span>
             <span className="text-md font-normal text-gray-900 truncate max-w-[60%]">
-              {selectedLead?.lead_organization || (
+              {selectedLeadSingle?.lead_organization || (
                 <span className="italic text-gray-400">Not specified</span>
               )}
             </span>
@@ -298,19 +452,19 @@ const ViewLead = ({
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Title:</span>
             <span className="text-gray-800">
-              {selectedLead?.lead_primarycontacttitle || "N/A"}
+              {selectedLeadSingle?.lead_primarycontacttitle || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Email:</span>
             <span className="text-gray-800">
-              {selectedLead?.lead_email || "N/A"}
+              {selectedLeadSingle?.lead_email || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600">Phone:</span>
             <span className="text-gray-800">
-              {selectedLead?.lead_phone || "N/A"}
+              {selectedLeadSingle?.lead_phone || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
@@ -318,7 +472,7 @@ const ViewLead = ({
               isPhoneWhatsApp:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_isphonewhatsapp || "N/A"}
+              {selectedLeadSingle?.lead_isphonewhatsapp || "N/A"}
             </span>
           </div>
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
@@ -326,7 +480,7 @@ const ViewLead = ({
               alternatePhone:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_alt_phone || "N/A"}
+              {selectedLeadSingle?.lead_alt_phone || "N/A"}
             </span>
           </div>
 
@@ -335,7 +489,7 @@ const ViewLead = ({
               isAlternateWhatsApp:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_alt_isphonewhatsapp || "N/A"}
+              {selectedLeadSingle?.lead_alt_isphonewhatsapp || "N/A"}
             </span>
           </div>
 
@@ -344,7 +498,7 @@ const ViewLead = ({
               Lead Source:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_source || "N/A"}
+              {selectedLeadSingle?.lead_source || "N/A"}
             </span>
           </div>
 
@@ -353,7 +507,7 @@ const ViewLead = ({
               Coordinator:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_coordinator || "N/A"}
+              {selectedLeadSingle?.lead_coordinator || "N/A"}
             </span>
           </div>
 
@@ -362,14 +516,14 @@ const ViewLead = ({
               assignTo:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_assignedto || "N/A"}
+              {selectedLeadSingle?.lead_assignedto || "N/A"}
             </span>
           </div>
 
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600 block mb-1">docs:</span>
             <span className="text-gray-800 ">
-              {selectedLead?.docs || "N/A"}
+              {selectedLeadSingle?.docs || "N/A"}
             </span>
           </div>
 
@@ -378,7 +532,7 @@ const ViewLead = ({
               campaignId:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.campaignId || "N/A"}
+              {selectedLeadSingle?.campaignId || "N/A"}
             </span>
           </div>
 
@@ -387,7 +541,7 @@ const ViewLead = ({
               departmentNo:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.departmentNo || "N/A"}
+              {selectedLeadSingle?.departmentNo || "N/A"}
             </span>
           </div>
 
@@ -396,7 +550,7 @@ const ViewLead = ({
               probability:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_probability || "N/A"}
+              {selectedLeadSingle?.lead_probability || "N/A"}
             </span>
           </div>
 
@@ -405,7 +559,7 @@ const ViewLead = ({
               bookedAmount:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_bookedamount || "N/A"}
+              {selectedLeadSingle?.lead_bookedamount || "N/A"}
             </span>
           </div>
 
@@ -414,7 +568,7 @@ const ViewLead = ({
               territory:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_territory || "N/A"}
+              {selectedLeadSingle?.lead_territory || "N/A"}
             </span>
           </div>
 
@@ -423,7 +577,7 @@ const ViewLead = ({
               country:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_country || "N/A"}
+              {selectedLeadSingle?.lead_country || "N/A"}
             </span>
           </div>
 
@@ -433,14 +587,14 @@ const ViewLead = ({
               street:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_streetaddress || "N/A"}
+              {selectedLeadSingle?.lead_streetaddress || "N/A"}
             </span>
           </div>
 
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600 block mb-1">city:</span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_city || "N/A"}
+              {selectedLeadSingle?.lead_city || "N/A"}
             </span>
           </div>
 
@@ -449,7 +603,7 @@ const ViewLead = ({
               apartment:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_appartment || "N/A"}
+              {selectedLeadSingle?.lead_appartment || "N/A"}
             </span>
           </div>
 
@@ -458,14 +612,14 @@ const ViewLead = ({
               location:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_location || "N/A"}
+              {selectedLeadSingle?.lead_location || "N/A"}
             </span>
           </div>
 
           <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
             <span className="font-medium text-gray-600 block mb-1">area:</span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_area || "N/A"}
+              {selectedLeadSingle?.lead_area || "N/A"}
             </span>
           </div>
 
@@ -474,18 +628,19 @@ const ViewLead = ({
               priority:
             </span>
             <span className="text-gray-800 ">
-              {selectedLead?.lead_priority || "N/A"}
+              {selectedLeadSingle?.lead_priority || "N/A"}
             </span>
           </div>
 
           <div>
             <span className="font-medium text-gray-600 block mb-1">Notes:</span>
             <p className="text-gray-800 bg-gray-50 rounded-lg p-3 border border-gray-200">
-              {selectedLead?.notes || "No additional notes available."}
+              {selectedLeadSingle?.lead_notes ||
+                "No additional notes available."}
             </p>
           </div>
 
-          {selectedLead.Cnt > 0 && (
+          {selectedLeadSingle?.Cnt > 0 && (
             <div className="flex justify-between items-baseline py-2 px-4 w-full hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200 last:border-b-0 rounded-lg">
               <span className="font-medium text-gray-600 block mb-1">
                 Product:
@@ -517,17 +672,6 @@ const ViewLead = ({
         ) : null}
 
         {/* Footer */}
-        <div className="mt-2 text-center">
-          <button
-            // onClick={() => onEditLeadFromViewLead(selectedLead, productsInQuotationState)}
-            onClick={() =>
-              clickedOnEditLead(selectedLead, productsInQuotationState)
-            }
-            className="px-5 py-2.5 bg-gradient-to-r from-gray-700 to-gray-900 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 ease-in-out"
-          >
-            Edit Lead
-          </button>
-        </div>
       </div>
     </div>
   );
