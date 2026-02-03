@@ -744,8 +744,13 @@ const Reciept = () => {
   }, [outstandingRV]);
 
   const onSaveReceipt = () => {
+    console.log("onSaveReceipt called");
     if (isChequeInvalid) {
       alert("Please fill Cheque No, Date and Bank");
+      return;
+    }
+    if (isOnAc) {
+      receiptSaveAPI();
       return;
     }
     if (sumOfAmounts - amtRecieved === 0) {
@@ -857,45 +862,64 @@ const Reciept = () => {
         AMOUNT: Number(amtRecieved).toFixed(3) || "",
         pdc_acc: inputCreditValueAccount || "",
         account: selectedDr || inputDebitValueAccount || "",
-        ref: rvnoFromAPI + "" || "",
+        ref: isOnAc ? "ON A/C" : rvnoFromAPI + "" || "",
         type: "D",
         curno: selectedCurrency?.curno || "",
         accountype: "1",
       };
 
       // Credit entries
-      const creditEntries = outstandingRV
-        .map((outRV, index) => {
-          const amount = Number(amounts[index]);
-          // if (!amount && !selectedToggle[index]) return null;
-          if (!amount || amount === 0) return null;
+      let creditEntries = [];
 
-          return {
+      if (isOnAc) {
+        // When On A/C is checked, create a single credit entry with the full amount
+        creditEntries = [
+          {
             ...commonFields,
-            ACCDESC: outRV?.DESCR || "",
-            AMOUNT: Number(amount).toFixed(3) || "",
+            ACCDESC: inputCreditValueDescription || "",
+            AMOUNT: Number(amtRecieved).toFixed(3) || "",
             pdc_acc: selectedDr || inputDebitValueAccount || "",
             account: inputCreditValueAccount || "",
-            ref: outRV?.INV + "" || "",
+            ref: "ON A/C",
             type: "C",
-            curno: outRV?.CUR || "",
+            curno: selectedCurrency?.curno || "",
             accountype: "2",
-          };
-        })
-        .filter(Boolean);
+          },
+        ];
+      } else {
+        // Normal flow - create credit entries from outstanding invoices
+        creditEntries = (outstandingRV || [])
+          .map((outRV, index) => {
+            const amount = Number(amounts[index]);
+            if (!amount || amount === 0) return null;
 
+            return {
+              ...commonFields,
+              ACCDESC: outRV?.DESCR || "",
+              AMOUNT: Number(amount).toFixed(3) || "",
+              pdc_acc: selectedDr || inputDebitValueAccount || "",
+              account: inputCreditValueAccount || "",
+              ref: outRV?.INV + "" || "",
+              type: "C",
+              curno: outRV?.CUR || "",
+              accountype: "2",
+            };
+          })
+          .filter(Boolean);
+      }
+
+      // Difference entry (only for non-OnAc receipts)
       let differenceEntry = null;
-      if (transferAccountBlock && inputDifferenceValue.length > 0) {
+      if (!isOnAc && transferAccountBlock && inputDifferenceValue.length > 0) {
         differenceEntry = {
           ...commonFields,
           ACCDESC: inputDifferenceValueDescription || "",
-          // AMOUNT: Math.abs(amtRecieved - sumOfAmounts) || "",
           AMOUNT: Math.abs(differenceAmount) || "",
           pdc_acc: inputDebitValueAccount || "",
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: differenceAmount < 0 ? "D" : "C",
-          curno: "AED",
+          curno: selectedCurrency?.curno || "",
           accountype: "3",
         };
       }
@@ -904,8 +928,6 @@ const Reciept = () => {
         ? [debitEntry, ...creditEntries, differenceEntry]
         : [debitEntry, ...creditEntries];
     };
-
-    const finalReceiptpayload = buildReceiptPayload();
 
     const config = {
       headers: {
@@ -918,7 +940,12 @@ const Reciept = () => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMRVPVReg`;
+
     try {
+      const finalReceiptpayload = buildReceiptPayload();
+      console.log("Final receipt payload:", finalReceiptpayload);
+      console.log("API URL:", apiUrl);
+
       const response = await axios.post(apiUrl, finalReceiptpayload, config);
 
       console.log("Receipt data Saved:", response.data);
@@ -927,6 +954,7 @@ const Reciept = () => {
       setReceiptSavedPopup(true);
     } catch (error) {
       console.log("error while saving reciept", error);
+      alert("Error saving receipt (see console)");
     }
   };
 
@@ -1876,7 +1904,7 @@ const Reciept = () => {
                       inputDifferenceValue?.length < 1) ||
                     isChequeInvalid
                   }
-                  className={`relative text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer  group
+                  className={`relative text-white font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer  group disabled:opacity-100 disabled:cursor-not-allowed
                   ${
                     (!isOnAc &&
                       transferAccountBlock &&

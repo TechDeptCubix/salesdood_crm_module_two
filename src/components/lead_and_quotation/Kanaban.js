@@ -88,11 +88,11 @@ const KanbanViewLeads = ({
   const [selectedLead, setSelectedLead] = useState(null); // Track selected lead for the modal
   const [viewLeadModal, setViewLeadModal] = useState(false);
 
-  const handleViewLead = (selectedLead) => {
+  const handleViewLead = (lead) => {
     console.log("view opened");
     handleKebabMenuClose();
-    setSelectedLead(selectedLead);
-    console.log("selectedlead 195 handle view:", selectedLead);
+    setSelectedLead(lead);
+    console.log("selectedlead 195 handle view:", lead);
     setViewLeadModal(true);
   };
 
@@ -125,8 +125,9 @@ const KanbanViewLeads = ({
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
 
-  const handleKebabMenuClick = (event) => {
+  const handleKebabMenuClick = (event, lead) => {
     setAnchorEl(event.currentTarget);
+    if (lead) setSelectedLead(lead);
   };
 
   const handleKebabMenuClose = () => {
@@ -164,7 +165,6 @@ const KanbanViewLeads = ({
                   </h3>
 
                   <div className="flex items-center gap-1.5">
-                    {/* Source Icons displayed next to menu */}
                     <div className="flex gap-1">
                       {lead.lead_source?.split(",").map((source, sIdx) => {
                         const name = source.trim().toLowerCase();
@@ -210,12 +210,12 @@ const KanbanViewLeads = ({
                     )}
 
                     <IconButton
-                      onClick={handleKebabMenuClick}
+                      onClick={(e) => handleKebabMenuClick(e, lead)}
                       sx={{ padding: "0px" }}
                     >
                       <MoreVertIcon />
                     </IconButton>
-                    {/* <Menu
+                    <Menu
                       sx={{
                         "& .MuiPaper-root": {
                           boxShadow: "0px 2px 2px 0px rgba(74, 74, 86, 0.2)",
@@ -225,11 +225,8 @@ const KanbanViewLeads = ({
                       open={open}
                       onClose={handleKebabMenuClose}
                     >
-                      <MenuItem onClick={handleKebabMenuClose}>
-                        <div
-                          onClick={() => handleDeleteLead(selectedLead)}
-                          className="flex justify-between items-center gap-2"
-                        >
+                      <MenuItem onClick={() => handleDeleteLead(selectedLead)}>
+                        <div className="flex justify-between items-center gap-2">
                           <span>Delete</span>
                           <img
                             src={deleteIcon}
@@ -248,7 +245,7 @@ const KanbanViewLeads = ({
                           />
                         </div>
                       </MenuItem>
-                    </Menu> */}
+                    </Menu>
                   </div>
                 </div>
 
@@ -257,7 +254,10 @@ const KanbanViewLeads = ({
                   <p className="text-xs text-gray-500 truncate">
                     {lead.lead_organization || "No organization"}
                   </p>
-                  <p className="text-xs text-gray-500 truncate">
+                  <p
+                    className="text-xs text-gray-500  max-w-sm line-clamp-3"
+                    title={lead.lead_primarycontacttitle || "No title"}
+                  >
                     {lead.lead_primarycontacttitle || "No title"}
                   </p>
                   <p className="text-xs text-blue-600 truncate">
