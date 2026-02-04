@@ -100,11 +100,11 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   cellCredit: {
-    color: "green",
+    color: "red",
     fontWeight: "bold",
   },
   cellDebit: {
-    color: "red",
+    color: "green",
     fontWeight: "bold",
   },
   footerRow: {
@@ -256,7 +256,7 @@ const StatementDocument = ({
               style={{
                 flex: 1.2,
                 borderLeftWidth: 1,
-                borderLeftColor: t.DEBIT ? "red" : "green",
+                borderLeftColor: t.DEBIT ? "green" : "red",
                 paddingLeft: 4,
                 marginLeft: 6,
               }}
@@ -277,7 +277,7 @@ const StatementDocument = ({
             <Text
               style={[
                 styles.cell,
-                { flex: 1, color: "red", textAlign: "right" },
+                { flex: 1, color: "green", textAlign: "right" },
               ]}
             >
               {t.DEBIT ? Number(t.DEBIT).toFixed(2) : "-"}
@@ -288,7 +288,7 @@ const StatementDocument = ({
             <Text
               style={[
                 styles.cell,
-                { flex: 1, color: "green", textAlign: "right" },
+                { flex: 1, color: "red", textAlign: "right" },
               ]}
             >
               {t.CREDIT ? Number(t.CREDIT).toFixed(2) : "-"}
@@ -326,7 +326,7 @@ const StatementDocument = ({
           <Text
             style={[
               styles.cell,
-              { flex: 1, textAlign: "right", fontWeight: "bold", color: "red" },
+              { flex: 1, textAlign: "right", fontWeight: "bold", color: "green" },
             ]}
           >
             {totals.debit.toFixed(2)}
@@ -340,7 +340,7 @@ const StatementDocument = ({
                 flex: 1,
                 textAlign: "right",
                 fontWeight: "bold",
-                color: "green",
+                color: "red",
               },
             ]}
           >

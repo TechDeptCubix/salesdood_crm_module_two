@@ -772,7 +772,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       try {
         const endpoint =
           accountType === "cash"
-            ? `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfoWalkin/-/${accountNumber}`
+            ? `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfoWalkin/-/${accountNumber}` //autoid for cash accounts
             : `${BASE_URL}/api/CRMAccountInfo/${COMPANY_CODE}/Single_BillInfo/-/${accountNumber}`;
 
         const response = await requestAccountData({

@@ -39,6 +39,7 @@ export default function StatementPanel({
   onAgeingStatementDataFetched,
   isGroup,
   setIsGroup,
+  initialAccountData,
 }) {
   const [expanded, setExpanded] = useState("panel1");
   const [value, setValue] = useState("ALL");
@@ -543,7 +544,7 @@ export default function StatementPanel({
     // selectedAccountToAPI
     console.log(
       "🚀 ~ StatementPanel ~ selectedAccountToAPI:",
-      selectedAccountToAPI
+      selectedAccountToAPI,
     );
     console.log("🚀 ~ searchTerm ~ searchTerm:", searchTerm);
 
@@ -561,6 +562,22 @@ export default function StatementPanel({
     searchTerm,
   ]);
 
+
+  useEffect(() => {
+    if (initialAccountData && initialAccountData.ACCOUNT) {
+      console.log("Auto-filling account from navigation:", initialAccountData);
+      const accountCode = initialAccountData.ACCOUNT;
+
+      // Set the selected account
+      setSelectedAccountToAPI(accountCode);
+
+      // Auto-fetch the statement after a brief delay
+      // setTimeout(() => {
+      //   fetchStatementForInitialAccount(accountCode);
+      // }, 500);
+    }
+  }, [initialAccountData]);
+
   const callSalesPersonListAPI = () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
@@ -570,7 +587,7 @@ export default function StatementPanel({
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
     axios
@@ -629,7 +646,7 @@ export default function StatementPanel({
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -658,7 +675,7 @@ export default function StatementPanel({
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -772,7 +789,7 @@ export default function StatementPanel({
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-
+    console.log("onShowOutstandingStatement apiUrl:", apiUrl);
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
@@ -783,12 +800,37 @@ export default function StatementPanel({
     }
   };
 
+  const fetchStatementForAccount = async (accountCode) => {
+    if (!accountCode) return;
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${accountCode}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    try {
+      const response = await axios.get(apiUrl);
+      const data = response.data;
+      console.log("auto-get statement:", accountCode, data);
+      setSelectedAccountToAPI(accountCode);
+      setSearchTerm(accountCode);
+      onStatementDataFetched(data);
+    } catch (err) {
+      console.error("Error while auto getting statement:", err);
+    }
+  };
+
+  // initial-account autofill removed — selection is handled by the AccountSelector
+
   const [intervals, setIntervals] = useState([30, 60, 90, 120, 130]);
 
   useEffect(() => {
     // Check if any interval is invalid
     const hasInvalid = intervals?.some(
-      (interval, index) => index > 0 && interval <= intervals[index - 1]
+      (interval, index) => index > 0 && interval <= intervals[index - 1],
     );
     setAgeingShowDisabled(hasInvalid);
   }, [intervals]);
@@ -901,7 +943,6 @@ export default function StatementPanel({
     }
   };
 
-
   return (
     <div>
       <div className="flex flex-col gap-2 bg-[#ECF6FE]   pb-[6px] pl-[8px] mb-4">
@@ -962,6 +1003,7 @@ export default function StatementPanel({
                 value={value}
                 setValue={setValue}
                 onSelectedAccountParent={selectedAccountFromChild}
+                initialAccountData={initialAccountData}
                 // setSelectedAccountToAPI={setSelectedAccountToAPI}
               />
             </div>
@@ -1538,8 +1580,8 @@ export default function StatementPanel({
                     index === 0
                       ? "Starting value"
                       : isInvalid
-                      ? `Must be greater than ${intervals[index - 1]}`
-                      : "Valid"
+                        ? `Must be greater than ${intervals[index - 1]}`
+                        : "Valid"
                   }
                   sx={{
                     "& .MuiInputLabel-root": {

@@ -8,9 +8,10 @@ import { COMPANY_CODE } from "../utils/constants";
 
 const RecieptPreview = () => {
   const location = useLocation();
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
   const navigate = useNavigate();
   const rvPrintData = location.state?.rvPrintData;
-
+  console.log("RV Print Data:", rvPrintData);
   const [receiptData, setReceiptData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +26,7 @@ const RecieptPreview = () => {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
       if (!apiPaths[0]) return;
 
-      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/${rvNo}/MAIN/RV-C/-/-/-/-`;
+      const apiUrl = `${apiPaths[0].API_CONFIG}/api/CRMReportGenerator/${COMPANY_CODE}/RCPT_PRINT/${rvNo}/${DEPARTMENT}/${rvPrintData?.JVTYPE}/-/-/-/-`;
       const res = await axios.get(apiUrl);
 
       // setReceiptData(res.data || []);

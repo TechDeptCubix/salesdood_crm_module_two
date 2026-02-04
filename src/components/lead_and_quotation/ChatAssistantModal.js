@@ -1,6 +1,16 @@
 import axios from "axios";
-import { FolderOpen, Mic, Plus, Send, Sparkles, Square, X } from "lucide-react";
-import React, { useRef, useState } from "react";
+import {
+  FolderOpen,
+  Mic,
+  Plus,
+  Send,
+  Sparkles,
+  Square,
+  SquareArrowOutUpRight,
+  X,
+} from "lucide-react";
+import React, { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -8,7 +18,9 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "SUNRISEWEB";
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
+
   const [isRecording, setIsRecording] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [transcription, setTranscription] = useState("");
   const [inputValue, setInputValue] = useState("");
   const [audioMessages, setAudioMessages] = useState([]);
@@ -16,6 +28,8 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const streamRef = useRef(null);
   const chunksRef = useRef([]);
   const assistantRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const navigate = useNavigate();
 
   function bufferToWave(abuffer, len) {
     let numOfChan = abuffer.numberOfChannels,
@@ -94,13 +108,13 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
 
     return bufferToWave(mockBuffer, newLength);
   }
-  // Minimal WAV encoder
 
   const toggleRecording = async () => {
     if (!isRecording) {
       // ===== START RECORDING =====
       try {
         setTranscription("");
+        setInputValue(""); // Clear input when starting
 
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: true,
@@ -114,22 +128,27 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
         mediaRecorder.ondataavailable = (e) => {
           if (e.data.size > 0) chunksRef.current.push(e.data);
         };
+
         mediaRecorder.onstop = async () => {
+          // Set processing state immediately
+          setIsProcessing(true);
+          setIsRecording(false);
+
           const recordedBlob = new Blob(chunksRef.current);
-          const audioUrl = URL.createObjectURL(recordedBlob); // For UI Playback
+          const audioUrl = URL.createObjectURL(recordedBlob);
           const arrayBuffer = await recordedBlob.arrayBuffer();
 
           const audioContext = new AudioContext();
           const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
 
-          // 1. Convert for Backend (60Hz Mono)
+          // 1. Convert for Backend (16000Hz Mono)
           const wav60HzBlob = await convertToMonoWav(decodedBuffer, 16000);
 
           // 2. Update State to show in Chat
           const newMessage = {
             id: Date.now(),
-            blob: recordedBlob, // Keep original for reference
-            url: audioUrl, // This works in the <audio> tag
+            blob: recordedBlob,
+            url: audioUrl,
             createdAt: new Date().toLocaleTimeString(),
           };
 
@@ -146,14 +165,23 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
               { headers: { "Content-Type": "multipart/form-data" } },
             );
 
-            // If you want to show the transcription in the input or a state:
-            setTranscription(response.data.transcription || "");
+            // Show the transcription in the input
+            const text = response.data.transcription || "";
+            setTranscription(text);
+            setInputValue(text);
+
+            // Focus the input so user can review/send
+            setTimeout(() => {
+              const el = document.querySelector("#cubina-input");
+              el?.focus();
+            }, 50);
           } catch (err) {
             console.error("Backend upload failed:", err);
+            setInputValue(""); // Clear on error
           } finally {
             // Clean up mic and state
             streamRef.current?.getTracks().forEach((track) => track.stop());
-            setIsRecording(false);
+            setIsProcessing(false);
           }
         };
 
@@ -166,10 +194,28 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
       }
     } else {
       // ===== STOP RECORDING =====
-      mediaRecorderRef.current?.stop();
+      // Request data and stop immediately to reduce delay
+      if (
+        mediaRecorderRef.current &&
+        mediaRecorderRef.current.state !== "inactive"
+      ) {
+        mediaRecorderRef.current.stop();
+      }
     }
   };
-  // Add a messages state to track the conversation
+  // Logic for suggestion pills
+  const showSuggestions = inputValue.trim().length > 0;
+
+  const handleSuggestionClick = (type) => {
+    const text =
+      type === "statement"
+        ? `show statement of ${inputValue}`
+        : `show outstanding of ${inputValue}`;
+
+    setInputValue(text);
+    // Optional: Auto-send the message immediately
+    // handleSendText(text);
+  };
   const [messages, setMessages] = useState([
     {
       role: "assistant",
@@ -179,11 +225,15 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   ]);
   const [loading, setLoading] = useState(false);
 
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
   const handleSendText = async (textOverride = "") => {
     const query = textOverride || inputValue;
     if (!query.trim()) return;
 
-    // 1. Add user message to UI
     const userMessage = {
       role: "user",
       text: query,
@@ -201,40 +251,69 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
         Question: query,
         CmpCode: COMPANY_CODE,
         DeptNo: DEPARTMENT,
-        //     History: messages
-        //       .map((m) => ({ role: m.role, content: m.text }))
-        //       .slice(-5), // Send last 5 messages for context
-        //   };
         History: [],
       };
 
       const response = await axios.post(`${BASE_URL}/api/chatbot/ask`, payload);
+      const resData = response.data;
+      const intent = resData.intent?.intent || resData.intent;
 
-      const assistantMessage = {
+      let assistantMessage = {
         role: "assistant",
-        text: `Here is the ${response.data.intent?.intent || "requested data"}:`,
-        tableData: response.data.data || [], // Store the actual array here
         time: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
         }),
+        intent: intent,
+        tableData: resData.data || [],
       };
+
+      if (intent === "STATEMENT_OF_ACCOUNT" && resData.data?.length > 0) {
+        // 1. Identify the last row to get the final Closing Balance
+        const lastRow = resData.data[resData.data.length - 1];
+
+        // 2. Map the data using the root-level keys from your JSON
+        assistantMessage.text = `Statement of ${resData.customerName || "Account"}`;
+        assistantMessage.accountInfo = {
+          name: resData.customerName,
+          code: resData.account,
+          // Use the BALANCE from the very last entry in the list
+          balance: lastRow.BALANCE || 0,
+        };
+      } else if (
+        intent === "OUTSTANDING_OF_ACCOUNT" &&
+        resData.data?.length > 0
+      ) {
+        // Extracting the single value from the Outstanding Balance key
+        const outstandingVal = resData.data[0]["Outstanding Balance"] || 0;
+        assistantMessage.text = `Outstanding Balance for ${resData.customerName || "Account"}`;
+        assistantMessage.accountInfo = {
+          name: resData.customerName,
+          code: resData.account,
+          balance: outstandingVal,
+          isOutstanding: true,
+        };
+        // We can clear tableData if we only want to show the balance card for this intent
+        assistantMessage.tableData = [];
+      } else if (intent === "unknown") {
+        assistantMessage.text =
+          "I'm sorry, I couldn't find that information. Could you try rephrasing?";
+      } else {
+        assistantMessage.text = `Here is the ${intent?.replace(/_/g, " ") || "requested data"}:`;
+      }
 
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err) {
       console.error("Chat Error:", err);
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          text: "Sorry, I'm having trouble connecting right now.",
-          time: "Now",
-        },
+        { role: "assistant", text: "Connection error.", time: "Now" },
       ]);
     } finally {
       setLoading(false);
     }
   };
+
   const ChatTable = ({ data }) => {
     if (!data || data.length === 0) return null;
 
@@ -280,6 +359,14 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
       </div>
     );
   };
+
+  // Helper function to get input placeholder text
+  const getPlaceholderText = () => {
+    if (isRecording) return "Listening...";
+    if (isProcessing) return "Processing audio...";
+    return "Type your request...";
+  };
+
   return (
     <div
       ref={assistantRef}
@@ -311,16 +398,79 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             key={idx}
             className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
           >
+            {/* Inside messages.map */}
             <div
-              className={`p-3 rounded-2xl text-sm shadow-sm max-w-[85%] ${
+              className={`p-3 rounded-2xl text-sm shadow-sm ${
+                msg.tableData?.length > 0 ? "max-w-[95%] w-full" : "max-w-[85%]"
+              } ${
                 msg.role === "user"
                   ? "bg-blue-600 text-white rounded-tr-none"
                   : "bg-white border border-slate-200 text-slate-700 rounded-tl-none"
               }`}
             >
-              {msg.text}
+              <div className=" flex items-center justify-between">
+                <p
+                  className={
+                    msg.role === "user"
+                      ? "text-white"
+                      : "text-slate-700 font-medium"
+                  }
+                >
+                  {msg.text}
+                </p>
+                {msg.role === "assistant" && msg.accountInfo && (
+                  <button
+                    onClick={() => {
+                      navigate("/statements", {
+                        state: {
+                          accountCode: msg.accountInfo.code,
+                          accountName: msg.accountInfo.name,
+                          accountBalance: msg.accountInfo.balance,
+                        },
+                      });
+                    }}
+                    title="Open Statement Page"
+                    className="mt-0.5 p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                  >
+                    <SquareArrowOutUpRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              {/* Account Summary - Minimalist Layout */}
+              {msg.accountInfo && (
+                <>
+                  <div className="mt-2 py-2 border-t border-slate-100 flex justify-between items-end">
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase tracking-tight">
+                        Account
+                      </span>
+                      <p className="text-xs text-slate-600 leading-none">
+                        {msg.accountInfo.name} ({msg.accountInfo.code})
+                      </p>
+                    </div>
+                    <div className="flex flex-col text-right">
+                      <span className="text-[10px] text-slate-400 uppercase tracking-tight">
+                        {msg.accountInfo.isOutstanding
+                          ? "Total Outstanding"
+                          : "Closing Balance"}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold ${msg.accountInfo.balance < 0 ? "text-red-500" : "text-slate-700"}`}
+                      >
+                        {msg.accountInfo.balance.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Table Rendering */}
               {msg.tableData && msg.tableData.length > 0 && (
-                <ChatTable data={msg.tableData} />
+                <div className="mt-1">
+                  <ChatTable data={msg.tableData} />
+                </div>
               )}
             </div>
             <span className="text-[10px] text-slate-400 mt-1 mx-1">
@@ -336,52 +486,53 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             </div>
           </div>
         )}
+
+        {/* Invisible element for auto-scroll */}
+        <div ref={messagesEndRef} />
       </div>
-      {audioMessages?.map((audio) => (
-        <div key={audio.id} className="flex flex-col items-end">
-          <div className="bg-white border border-slate-200 p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
-            <audio controls src={audio.url} className="w-full" />
-
-            <div className="flex justify-between items-center mt-2">
-              <span className="text-[10px] text-slate-400">
-                {audio.createdAt}
-              </span>
-
-              {/* Download button */}
-              <a
-                href={audio.url}
-                download="recorded.wav"
-                className="text-[10px] font-semibold text-blue-600 hover:underline"
-              >
-                Download
-              </a>
-            </div>
-          </div>
-        </div>
-      ))}
 
       {/* Chat input Area */}
       <div className="p-4 bg-white border-t border-slate-100">
+        {!showSuggestions && !isRecording && !isProcessing && (
+          <div className="flex gap-2 mb-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <button
+              onClick={() => handleSuggestionClick("statement")}
+              className="px-3 py-1.5 bg-blue-50 border border-blue-100 text-blue-600 rounded-full text-[10px] font-bold uppercase tracking-wide hover:bg-blue-600 hover:text-white transition-all shadow-sm flex items-center gap-1"
+            >
+              <Plus className="w-3 h-3" /> View Statement
+            </button>
+            <button
+              onClick={() => handleSuggestionClick("outstanding")}
+              className="px-3 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-600 rounded-full text-[10px] font-bold uppercase tracking-wide hover:bg-indigo-600 hover:text-white transition-all shadow-sm flex items-center gap-1"
+            >
+              <Plus className="w-3 h-3" /> Show Outstanding
+            </button>
+          </div>
+        )}
         <div className="relative flex items-center gap-2">
           <div className="relative flex-1">
             <input
+              id="cubina-input"
               autoFocus
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              disabled={isRecording}
-              onKeyDown={(e) => e.key === "Enter" && handleSendText()}
-              placeholder={
-                isRecording ? "Recording audio..." : "Type your request..."
+              disabled={isRecording || isProcessing}
+              onKeyDown={(e) =>
+                e.key === "Enter" &&
+                !isRecording &&
+                !isProcessing &&
+                handleSendText()
               }
+              placeholder={getPlaceholderText()}
               className={`w-full pl-4 pr-12 py-3 bg-slate-100 border-none rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none ${
-                isRecording
-                  ? "text-red-500 font-medium animate-pulse"
+                isRecording || isProcessing
+                  ? "text-blue-500 font-medium animate-pulse"
                   : "text-slate-700"
               }`}
             />
 
             {/* Send Button (Text) */}
-            {!isRecording && (
+            {!isRecording && !isProcessing && (
               <button
                 onClick={() => handleSendText()}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
@@ -394,10 +545,13 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
           {/* Voice Recorder Button */}
           <button
             onClick={toggleRecording}
+            disabled={isProcessing}
             className={`p-3 rounded-2xl transition-all duration-300 ${
               isRecording
-                ? "bg-red-500 text-white animate-bounce shadow-lg shadow-red-200"
-                : "bg-slate-100 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-200"
+                : isProcessing
+                  ? "bg-slate-300 text-slate-400 cursor-not-allowed"
+                  : "bg-slate-100 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
             }`}
           >
             {isRecording ? (
@@ -407,15 +561,6 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             )}
           </button>
         </div>
-
-        {isRecording && (
-          <div className="flex justify-center mt-2">
-            <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest flex items-center gap-1">
-              <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
-              Live Recording... Click square to send
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );

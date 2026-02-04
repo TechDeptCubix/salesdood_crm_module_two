@@ -149,7 +149,7 @@ const LoginPage = () => {
 
           console.log("Login successful, navigating...");
           console.log({ loginData });
-          navigate("/home");
+          navigate("/salesDashboard");
         } else {
           setErrorMessage(
             "Department number is missing. Please contact admin.",

@@ -7,7 +7,6 @@ import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
 import AccountTimelineDrawer from "./CashAccountTimeline";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 
-// Main Component
 const CashCustomerList = ({
   handleCustomerSelect,
   customer = {},

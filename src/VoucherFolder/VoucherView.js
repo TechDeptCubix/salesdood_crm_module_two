@@ -37,7 +37,7 @@ const VoucherView = () => {
       // const limit = receiptsPerPage;
       const limit = 50; // same as your page size
       // const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${companyCode}/JOURNAL/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
-      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/JOURNAL/JV/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/JOURNAL/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
 
       const response = await axios.get(apiUrl);
       setReceipts(response.data);

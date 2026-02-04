@@ -417,6 +417,7 @@ const Voucher = () => {
 
     // Update the row fields
     handleChange(rowIndex, "account", acc.ACCOUNT);
+    handleChange(rowIndex, "accdesc", acc.DESCRIPTION);
     handleChange(rowIndex, "description", acc.DESCRIPTION);
 
     // Mark this row's account as selected (remove red background)
@@ -864,6 +865,7 @@ const Voucher = () => {
   const handleDropdownSelectAccount = (rowIndex, acc) => {
     setSelectedVoucherAccount(acc);
     handleChange(rowIndex, "account", acc.ACCOUNT);
+    handleChange(rowIndex, "accdesc", acc.DESCRIPTION);
     handleChange(rowIndex, "description", acc.DESCRIPTION);
     setDropdownOpenIndex(null);
     setHighlightedIndex(-1);
@@ -958,6 +960,8 @@ const Voucher = () => {
 
   const handleDropdownSelectPdcAccount = (index, selectedAcc) => {
     handleChangePdcAcc(index, "pdcAcc", selectedAcc?.ACCOUNT || "");
+    handleChange(index, "Bank", selectedAcc?.DESCRIPTION || "");
+    handleChange(index, "description", selectedAcc?.DESCRIPTION || "");
     // setPdcDropdownOpenIndex(null);
   };
 
@@ -1605,6 +1609,9 @@ const Voucher = () => {
     console.log("pdcModalOpenIndex:", pdcModalOpenIndex);
 
     handleChangePdcAcc(pdcModalOpenIndex, "pdcAcc", data?.ACCOUNT);
+    // keep description/bank in sync for the selected pdc account
+    handleChange(pdcModalOpenIndex, "Bank", data?.DESCRIPTION || "");
+    handleChange(pdcModalOpenIndex, "description", data?.DESCRIPTION || "");
   };
 
   return (
@@ -2687,9 +2694,7 @@ const Voucher = () => {
                               }
                             }}
                             className={`w-full text-center px-2 py-1 text-sm rounded ${
-                              row?.ty === "D"
-                                ? "bg-green-400"
-                                : "bg-red-400"
+                              row?.ty === "D" ? "bg-green-400" : "bg-red-400"
                             }`}
                           >
                             {row?.ty}

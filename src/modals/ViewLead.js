@@ -67,7 +67,7 @@ const ViewLead = ({
                 revision_number: "",
                 foot1: "",
               };
-            }
+            },
           );
 
           setProductsInQuotation(productListFromAlreadySendQuotation);
@@ -84,19 +84,19 @@ const ViewLead = ({
     let currentUserEMPID = "-";
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("currentUser"),
     );
 
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
     }
 
@@ -189,7 +189,7 @@ const ViewLead = ({
       "handleInputChange row id productsInQuotationState",
       id,
       field,
-      productsInQuotationState
+      productsInQuotationState,
     );
 
     // Set the current value being typed
@@ -235,7 +235,7 @@ const ViewLead = ({
     setTimeout(async () => {
       try {
         const response = await fetch(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`,
         );
 
         console.log("API response status:", response.status); // Log API response status
@@ -254,7 +254,7 @@ const ViewLead = ({
     setIsSubmittingForm(true);
 
     const isDuplicate = productEntries.some(
-      (product) => product.itemCode === setProductCode
+      (product) => product.itemCode === setProductCode,
     );
     if (isDuplicate) {
       // alert('this item already exists')
@@ -264,7 +264,7 @@ const ViewLead = ({
     }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode
+      (product) => product.Code === setProductCode,
     );
 
     if (selectedProduct) {
@@ -283,8 +283,8 @@ const ViewLead = ({
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry
-        )
+            : entry,
+        ),
       );
     }
     setIsDropdownOpen(false);
@@ -294,62 +294,56 @@ const ViewLead = ({
   const productEntryInAllEntries = () => {};
 
   const splitText = (stringReceived) => {
-
-    console.log("stringReceived ", stringReceived)
+    console.log("stringReceived ", stringReceived);
 
     let n = 10; // insert a character after every 5 characters
     let insertChar = "\n";
-    let outputString = stringReceived.split(",")
+    let outputString = stringReceived.split(",");
 
-    return (outputString)
-
-  }
+    return outputString;
+  };
 
   const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
-
-
-    console.log("arrayToBeOrdered ", arrayToBeOrdered)
+    console.log("arrayToBeOrdered ", arrayToBeOrdered);
 
     let newArray = arrayToBeOrdered.map((textToBeEdited) => {
-
       if (textToBeEdited.includes("@")) {
-
-        return "Email : " + textToBeEdited
-
+        return "Email : " + textToBeEdited;
       } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
-        return "Mob : " + textToBeEdited
+        return "Mob : " + textToBeEdited;
       } else {
-        return textToBeEdited
+        return textToBeEdited;
       }
-
-    })
+    });
 
     let mobObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("Mob")
-    })
+      return itemFilter.includes("Mob");
+    });
 
     let emailObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("@")
-    })
-
+      return itemFilter.includes("@");
+    });
 
     let nameObject = newArray.filter((itemFilter) => {
-      return !itemFilter.includes("@") && !itemFilter.includes("Mob")
-    })
+      return !itemFilter.includes("@") && !itemFilter.includes("Mob");
+    });
 
-    console.log("arrayToBeOrdered newArray mobObject--", newArray, mobObject, emailObject)
+    console.log(
+      "arrayToBeOrdered newArray mobObject--",
+      newArray,
+      mobObject,
+      emailObject,
+    );
 
-    return [newArray]
-
-
-  }
+    return [newArray];
+  };
 
   return (
     <div className="z-50 fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center lg:w-full  ">
       <div className="bg-white p-6 rounded-lg shadow-xl min-w-[95vw] max-w-lg max-h-[80vh] overflow-y-auto scrollbar-hide">
         {/* Header */}
         <div className="flex justify-between items-center border-b pb-3">
-          <div style={{display:"flex",alignItems:"center"}}>
+          <div style={{ display: "flex", alignItems: "center" }}>
             <h2 className="text-2xl font-normal text-gray-800 ">
               Lead Details
             </h2>
@@ -359,7 +353,7 @@ const ViewLead = ({
                 onClick={() =>
                   clickedOnEditLead(
                     selectedLeadSingle,
-                    productsInQuotationState
+                    productsInQuotationState,
                   )
                 }
                 className="ms-4 px-5 py-2.5 bg-gradient-to-r from-gray-700 to-gray-900 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 ease-in-out"
@@ -399,14 +393,14 @@ const ViewLead = ({
                 selectedLeadSingle?.lead_status === "newLead"
                   ? "bg-orange-400 text-white"
                   : selectedLeadSingle?.lead_status === "contacted"
-                  ? "bg-blue-600 text-white"
-                  : selectedLeadSingle?.lead_status === "attemptedToContact"
-                  ? "bg-red-400 text-white"
-                  : selectedLeadSingle?.lead_status === "qualified"
-                  ? "bg-green-400 text-white"
-                  : selectedLeadSingle?.lead_status === "unQualified"
-                  ? "bg-red-600 text-white"
-                  : "bg-gray-200 text-gray-800"
+                    ? "bg-blue-600 text-white"
+                    : selectedLeadSingle?.lead_status === "attemptedToContact"
+                      ? "bg-red-400 text-white"
+                      : selectedLeadSingle?.lead_status === "qualified"
+                        ? "bg-green-400 text-white"
+                        : selectedLeadSingle?.lead_status === "unQualified"
+                          ? "bg-red-600 text-white"
+                          : "bg-gray-200 text-gray-800"
               }`}
             >
               {selectedLeadSingle?.lead_status
@@ -426,15 +420,15 @@ const ViewLead = ({
               SalesPerson
             </span>
             <span className="text-md font-normal text-gray-900 truncate max-w-[60%]">
-              {selectedLeadSingle?.lead_salespersonName  ?
-                        arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
-                        )) ?
-                          arrangeSalesPersonNameArray(splitText(selectedLeadSingle.lead_salespersonName
-                          ))[0][0]
-                          : "--"
-                        :
-                        "--"
-              }
+              {selectedLeadSingle?.lead_salespersonName
+                ? arrangeSalesPersonNameArray(
+                    splitText(selectedLeadSingle.lead_salespersonName),
+                  )
+                  ? arrangeSalesPersonNameArray(
+                      splitText(selectedLeadSingle.lead_salespersonName),
+                    )[0][0]
+                  : "--"
+                : "--"}
             </span>
           </div>
 
@@ -632,9 +626,9 @@ const ViewLead = ({
             </span>
           </div>
 
-          <div>
+          <div className="">
             <span className="font-medium text-gray-600 block mb-1">Notes:</span>
-            <p className="text-gray-800 bg-gray-50 rounded-lg p-3 border border-gray-200">
+            <p className="text-gray-800 bg-gray-50 rounded-lg p-3 border border-gray-200 ">
               {selectedLeadSingle?.lead_notes ||
                 "No additional notes available."}
             </p>

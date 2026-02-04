@@ -22,23 +22,38 @@ const Statements = () => {
     useState(false);
   const [showAgeingStatement, setShowAgeingStatement] = useState(false);
   const [isGroup, setIsGroup] = useState(false);
+  const location = useLocation();
+  const [initialAccountData, setInitialAccountData] = useState(null);
 
   useEffect(() => {
     console.log("IsGroup: in statement parent", isGroup);
     // console.log('setIsGroup: in statement parent',setIsGroup)
   }, [isGroup]);
 
-  const location = useLocation()
+  useEffect(() => {
+    const soNo = location.state?.soNo;
+    const accountCode = location.state?.accountCode;
+    const accountName = location.state?.accountName;
+    const accountBalance = location.state?.accountBalance;
+    console.log("Account from navigation:", {
+      accountCode,
+      accountName,
+      accountBalance,
+    });
+    if (accountCode) {
+      setInitialAccountData({
+        ACCOUNT: accountCode,
+        DESCRIPTION: accountName,
+        BALANCE: accountBalance,
+      });
+    }
 
-
-useEffect(() => {
-  const soNo = location.state?.soNo;
-  console.log("soNo:", soNo);
-  setSONumber(soNo)
-  if(soNo){
-    // 
-  }
-}, [location.state]);
+    console.log("soNo:", soNo);
+    setSONumber(soNo);
+    if (soNo) {
+      //
+    }
+  }, [location.state]);
 
   function CustomTabPanel(props) {
     const { children, value, index, ...other } = props;
@@ -129,6 +144,7 @@ useEffect(() => {
             onAgeingStatementDataFetched={handleAgeingStatementsData}
             isGroup={isGroup}
             setIsGroup={setIsGroup}
+            initialAccountData={initialAccountData}
           />
         </div>
 

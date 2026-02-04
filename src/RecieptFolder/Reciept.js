@@ -467,7 +467,7 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/RV/-`;
+    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
     try {
       const response = await axios.get(apiUrlRV);
       const data = response.data;
