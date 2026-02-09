@@ -212,7 +212,7 @@ const Voucher = () => {
       setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
       setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
       onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
-      setJvDate(modifyVoucherDataFromView.modifyVDate);
+      // setJvDate(modifyVoucherDataFromView.modifyVDate);
       setComment(modifyVoucherDataFromView.description || "");
     }
     setDataFromEdit(true);
@@ -828,15 +828,22 @@ const Voucher = () => {
       maximumFractionDigits: 2,
     }).format(balance);
 
-  const totalDebit = entries.reduce(
-    (sum, row) => sum + (row?.ty === "D" ? Number(row.AMOUNT) || 0 : 0),
-    0,
-  );
-  const totalCredit = entries.reduce(
-    (sum, row) =>
-      sum + (row?.ty === "C" ? Number(row.amount ?? row.AMOUNT) || 0 : 0),
-    0,
-  );
+  const totalDebit = entries.reduce((sum, row) => {
+    if (row?.ty === "D") {
+      const amount = Number(row.AMOUNT) || 0;
+      const vatAmount = row?.vatOn ? amount * (vatPercentage / 100) : 0;
+      return sum + amount + vatAmount;
+    }
+    return sum;
+  }, 0);
+  const totalCredit = entries.reduce((sum, row) => {
+    if (row?.ty === "C") {
+      const amount = Number(row.amount ?? row.AMOUNT) || 0;
+      const vatAmount = row?.vatOn ? amount * (vatPercentage / 100) : 0;
+      return sum + amount + vatAmount;
+    }
+    return sum;
+  }, 0);
 
   //   const totalCredit = entries.reduce(
   //   (sum, row) => sum + (row.ty === "C" ? Number(row.amount ?? row.AMOUNT || 0) : 0),
@@ -1047,7 +1054,7 @@ const Voucher = () => {
         accountype: row.ty === "D" ? "1" : "2" || "0",
         depn_p: "0",
         status1: "",
-        status: row.vatOn ? "V" : "",
+        status: "",
         appl_amt1: "0",
         appl_amt: "0",
         bank: row.Bank || "",
@@ -1192,7 +1199,7 @@ const Voucher = () => {
         accountype: row.ty === "D" ? "1" : "2" || "0",
         depn_p: "0",
         status1: "",
-        status: row.vatOn ? "V" : "",
+        status: "",
         appl_amt1: "0",
         appl_amt: "0",
         bank: row.bank || "",
@@ -1401,6 +1408,7 @@ const Voucher = () => {
         chqNo: row.chqno || row.chqNo || "",
         chqDate: row.chqdate || row.chqDate || "",
         JOBCODE: row.job_code || row.JOBCODE || "",
+        jvDate: new Date(row.jvdate).toISOString().split("T")[0],
         // ... map all other fields
       }));
 
@@ -3122,13 +3130,23 @@ const Voucher = () => {
                             value={
                               row?.v_amt || row?.vatOn
                                 ? Number(
-                                    (row?.amount ?? row?.AMOUNT) * 0.05,
+                                    (row?.amount ?? row?.AMOUNT) *
+                                      (vatPercentage / 100),
                                   ).toFixed(3)
                                 : ""
                             }
-                            onChange={(e) =>
-                              handleChange(index, "vatAmt", e.target.value)
-                            }
+                            onChange={(e) => {
+                              handleChange(index, "vatAmt", e.target.value);
+                              // Auto-toggle VAT on when VAT amount is entered
+                              if (
+                                e.target.value &&
+                                Number(e.target.value) > 0
+                              ) {
+                                const updatedEntries = [...entries];
+                                updatedEntries[index].vatOn = true;
+                                setEntries(updatedEntries);
+                              }
+                            }}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
                                 e.preventDefault(); // prevent form submission or newline
@@ -3147,8 +3165,11 @@ const Voucher = () => {
                             }}
                             value={
                               row?.vatOn
-                                ? Number(row?.amount ?? row?.AMOUNT) +
-                                  Number(row?.amount ?? row?.AMOUNT) * 0.05
+                                ? (
+                                    Number(row?.amount ?? row?.AMOUNT) +
+                                    Number(row?.amount ?? row?.AMOUNT) *
+                                      (vatPercentage / 100)
+                                  ).toFixed(2)
                                 : Number(row?.amount ?? row?.AMOUNT)
                             }
                             onChange={(e) =>
