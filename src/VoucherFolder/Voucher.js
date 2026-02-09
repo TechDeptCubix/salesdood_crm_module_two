@@ -39,13 +39,17 @@ import ic_timeline_circle_indicator from "../utils/ic_timeline_icon.svg";
 import ModifyVoucher from "./ModifyVoucher";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
-
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 
 const Voucher = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  // Get VAT percentage from currentUser object
+  const currentUserData =
+    JSON.parse(localStorage.getItem("currentUser") || "[]")[0] || {};
+  const vatPercentage = currentUserData?.vatp || 5; // Default to 5 if not found
+
   const [selectedVoucherType, setSelectedVoucherType] = useState("JV");
   const [selectedVoucherDescription, setSelectedVoucherDescription] =
     useState("Voucher");
@@ -1066,7 +1070,9 @@ const Voucher = () => {
         appl_dramt: "0",
         pgroup: recurringJournal ? "R" : "",
         upd: "",
-        v_amt: row.vatOn ? Number(row.AMOUNT * 0.05).toFixed(3) : "0",
+        v_amt: row.vatOn
+          ? Number(row.AMOUNT * (vatPercentage / 100)).toFixed(3)
+          : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
 
@@ -1211,7 +1217,9 @@ const Voucher = () => {
         appl_dramt: "0",
         pgroup: "",
         upd: "",
-        v_amt: row.vatOn ? Number(row.amount * 0.05).toFixed(3) : "0",
+        v_amt: row.vatOn
+          ? Number(row.amount * (vatPercentage / 100)).toFixed(3)
+          : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
 
@@ -3180,7 +3188,7 @@ const Voucher = () => {
                         <td className="border px-2 py-1 text-sm text-right">
                           <div className="flex justify-between items-center">
                             <label className="text-md font-semibold mr-2">
-                              {row?.vatOn ? "5" : "0"}
+                              {row?.vatOn ? vatPercentage : "0"}
                             </label>
                             <div className="flex items-center gap-2">
                               <label className="relative inline-block w-[3.5em] h-[2em]">

@@ -9,12 +9,9 @@ const StockManagement = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState(
-    // Initialize search query from navigation state when available
     (location && location.state && location.state.searchQuery) || "",
   );
-  const [searchBy, setSearchBy] = useState(
-    (location && location.state && location.state.filterBy) || "UNIVERSAL",
-  );
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
   const { request } = useApi();
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -82,6 +79,7 @@ const StockManagement = () => {
         searchBy={searchBy}
         setSearchBy={setSearchBy}
         onSearchQueryChange={setSearchQuery}
+        searchQuery={searchQuery}
         handleProductSelect={handleProductSelect}
         onRefresh={refreshProducts}
       />

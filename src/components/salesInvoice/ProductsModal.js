@@ -33,8 +33,10 @@ const ProductListing = ({
   setSearchBy,
   searchBy,
   onRefresh,
+  // Optional controlled search value from parent
+  searchQuery,
 }) => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(searchQuery || "");
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stockSideBarOpen, setStockSidebarOpen] = useState(false);
@@ -153,6 +155,13 @@ const ProductListing = ({
 
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
+
+  // Sync parent-provided `searchQuery` into local input when it changes
+  useEffect(() => {
+    if (typeof searchQuery === "string") {
+      setSearchTerm(searchQuery === "-" ? "" : searchQuery);
+    }
+  }, [searchQuery]);
 
   // Arrow key navigation
   useEffect(() => {

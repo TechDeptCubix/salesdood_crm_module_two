@@ -5,8 +5,6 @@ import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
-
 const VoucherView = () => {
   const [receipts, setReceipts] = useState([]);
   const [filteredReceipts, setFilteredReceipts] = useState([]);
@@ -16,7 +14,7 @@ const VoucherView = () => {
   const [error, setError] = useState(null);
   const receiptsPerPage = 10;
   const [selectedRV, setSelectedRV] = useState(null);
-
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     fetchReceipts();
   }, []);
