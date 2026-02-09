@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Search } from "lucide-react";
-import { FaArrowLeft, FaEdit, FaPrint } from "react-icons/fa";
+import { FaArrowLeft, FaEdit, FaMoneyCheckAlt, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
@@ -163,7 +163,7 @@ const PaymentView = () => {
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
                     JVTYPE
                   </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
+                  <th className="px-4 py-3 text-sm text-center font-medium text-gray-700 border-b">
                     Action
                   </th>
                 </tr>
@@ -214,6 +214,13 @@ const PaymentView = () => {
                           >
                             <FaPrint className="text-white" size={12} />
                             Print
+                          </button>
+                          <button
+                            // onClick={() => onPrintCheque(payment)}
+                            className="px-2 py-1 rounded text-white bg-green-600 hover:bg-green-700 flex items-center gap-1 text-sm"
+                          >
+                            <FaMoneyCheckAlt size={12} />
+                            Cheque
                           </button>
                         </div>
                       </td>

@@ -1,17 +1,24 @@
 import axios from "axios";
 import {
+  ExternalLink,
   FolderOpen,
+  Globe,
+  ImageIcon,
   Mic,
   Plus,
   Send,
+  ShoppingBag,
   Sparkles,
+  Speaker,
   Square,
-  SquareArrowOutUpRight,
+  Volume2,
   X,
 } from "lucide-react";
 import React, { useRef, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-
+import googleIcon from "../../img/googleIcon.svg";
+import wikipediaIcon from "../../img/wikipidiaIcon.svg";
+import amazonIcon from "../../img/amazonIcon.svg";
+import alibabaIcon from "../../img/alibabaIcon.svg";
 const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
@@ -24,12 +31,15 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const [transcription, setTranscription] = useState("");
   const [inputValue, setInputValue] = useState("");
   const [audioMessages, setAudioMessages] = useState([]);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [targetCategory, setTargetCategory] = useState("");
+  const fileInputRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const streamRef = useRef(null);
   const chunksRef = useRef([]);
   const assistantRef = useRef(null);
   const messagesEndRef = useRef(null);
-  const navigate = useNavigate();
 
   function bufferToWave(abuffer, len) {
     let numOfChan = abuffer.numberOfChannels,
@@ -168,8 +178,13 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             // Show the transcription in the input
             const text = response.data.transcription || "";
             setTranscription(text);
-            setInputValue(text);
-
+            if (imagePreview) {
+              // If an image is being uploaded, fill the category field
+              setTargetCategory(text);
+            } else {
+              // Otherwise, fill the standard chat input
+              setInputValue(text);
+            }
             // Focus the input so user can review/send
             setTimeout(() => {
               const el = document.querySelector("#cubina-input");
@@ -203,6 +218,135 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
       }
     }
   };
+  const PlatformLinks = ({ links }) => {
+    if (!links) return null;
+
+    const platforms = [
+      {
+        id: "google",
+        label: "Google",
+        icon: <img src={googleIcon} alt="Google" className="w-5 h-5" />,
+      },
+      {
+        id: "amazon",
+        label: "Amazon",
+        icon: <img src={amazonIcon} alt="Amazon" className="w-5 h-5" />,
+      },
+      {
+        id: "alibaba",
+        label: "Alibaba",
+        icon: <img src={alibabaIcon} alt="Alibaba" className="w-5 h-5" />,
+      },
+      {
+        id: "wikipedia",
+        label: "Wiki",
+        icon: <img src={wikipediaIcon} alt="Wikipedia" className="w-5 h-5" />,
+      },
+    ];
+
+    return (
+      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-slate-100">
+        {platforms.map(
+          (p) =>
+            links[p.id] && (
+              <a
+                key={p.id}
+                href={links[p.id]}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={p.label}
+                className=" opacity-90 hover:grayscale-0 hover:opacity-100 transition-all duration-200 transform hover:scale-110"
+              >
+                {p.icon}
+              </a>
+            ),
+        )}
+      </div>
+    );
+  };
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+  const handleImageSubmit = async () => {
+    if (!selectedImage) {
+      alert("Please select an image first");
+      return;
+    }
+
+    const preview = imagePreview;
+    const imageFile = selectedImage;
+
+    // If targetCategory is empty, we default to "General"
+    const category = targetCategory.trim() || "General";
+
+    setSelectedImage(null);
+    setImagePreview(null);
+    setTargetCategory("");
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "user",
+        text: `Identify image in: ${category}`,
+        image: preview,
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      },
+    ]);
+
+    setLoading(true);
+
+    const formData = new FormData();
+    formData.append("Image", imageFile);
+    // Ensure the API receives "General" if no input was provided
+    formData.append("TargetCategory", category);
+    formData.append("Prompt", "Identify object and provide details");
+
+    try {
+      const response = await axios.post(
+        `${BASE_URL}/api/ai/object-recognition/identify`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+
+      const res = response.data;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          isRichResponse: true,
+          objectName: res.object_name,
+          confidence: res.confidence,
+          category: res.target_category || category,
+          description: res.description,
+          links: res.reference_links,
+          time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: "Image identification failed.",
+          time: "Now",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Logic for suggestion pills
   const showSuggestions = inputValue.trim().length > 0;
 
@@ -317,7 +461,6 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const ChatTable = ({ data }) => {
     if (!data || data.length === 0) return null;
 
-    // Get headers from the keys of the first object
     const headers = Object.keys(data[0]);
 
     return (
@@ -360,9 +503,9 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
     );
   };
 
-  // Helper function to get input placeholder text
   const getPlaceholderText = () => {
-    if (isRecording) return "Listening...";
+    if (isRecording)
+      return imagePreview ? "Listening for category..." : "Listening...";
     if (isProcessing) return "Processing audio...";
     return "Type your request...";
   };
@@ -370,7 +513,7 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   return (
     <div
       ref={assistantRef}
-      className="mb-4 w-[380px] h-[500px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
+      className="mb-2 w-[380px] h-[540px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
     >
       {/* Chat Header */}
       <div className="p-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between shadow-md">
@@ -398,84 +541,83 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             key={idx}
             className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
           >
-            {/* Inside messages.map */}
             <div
-              className={`p-3 rounded-2xl text-sm shadow-sm ${
-                msg.tableData?.length > 0 ? "max-w-[95%] w-full" : "max-w-[85%]"
-              } ${
-                msg.role === "user"
-                  ? "bg-blue-600 text-white rounded-tr-none"
-                  : "bg-white border border-slate-200 text-slate-700 rounded-tl-none"
-              }`}
+              className={`p-3 rounded-2xl text-sm max-w-[90%] shadow-sm ${msg.role === "user" ? "bg-blue-600 text-white rounded-tr-none" : "bg-white border border-slate-200 text-slate-700 rounded-tl-none"}`}
             >
-              <div className=" flex items-center justify-between">
-                <p
-                  className={
-                    msg.role === "user"
-                      ? "text-white"
-                      : "text-slate-700 font-medium"
-                  }
-                >
-                  {msg.text}
-                </p>
-                {msg.role === "assistant" && msg.accountInfo && (
-                  <button
-                    onClick={() => {
-                      navigate("/statements", {
-                        state: {
-                          accountCode: msg.accountInfo.code,
-                          accountName: msg.accountInfo.name,
-                          accountBalance: msg.accountInfo.balance,
-                        },
-                      });
-                    }}
-                    title="Open Statement Page"
-                    className="mt-0.5 p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                  >
-                    <SquareArrowOutUpRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-              {/* Account Summary - Minimalist Layout */}
-              {msg.accountInfo && (
-                <>
-                  <div className="mt-2 py-2 border-t border-slate-100 flex justify-between items-end">
-                    <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-tight">
-                        Account
-                      </span>
-                      <p className="text-xs text-slate-600 leading-none">
-                        {msg.accountInfo.name} ({msg.accountInfo.code})
-                      </p>
-                    </div>
-                    <div className="flex flex-col text-right">
-                      <span className="text-[10px] text-slate-400 uppercase tracking-tight">
-                        {msg.accountInfo.isOutstanding
-                          ? "Total Outstanding"
-                          : "Closing Balance"}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold ${msg.accountInfo.balance < 0 ? "text-red-500" : "text-slate-700"}`}
-                      >
-                        {msg.accountInfo.balance.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                </>
+              {msg.image && (
+                <img
+                  src={msg.image}
+                  className="w-full h-32 object-cover rounded-lg mb-2 border"
+                  alt="upload"
+                />
               )}
 
-              {/* Table Rendering */}
-              {msg.tableData && msg.tableData.length > 0 && (
-                <div className="mt-1">
-                  <ChatTable data={msg.tableData} />
+              {msg.isRichResponse ? (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-start gap-2">
+                    <h4 className="font-bold text-blue-600 leading-tight">
+                      {msg.objectName}
+                    </h4>
+                    <span className="text-[9px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full font-bold">
+                      {Math.round(msg.confidence * 100)}% Match
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                    {msg.category}
+                  </p>
+                  <p className="text-xs leading-relaxed text-slate-600 mt-1">
+                    {msg.description}
+                  </p>
+                  <PlatformLinks links={msg.links} />
+                </div>
+              ) : (
+                /* 2. Standard Text Response */
+                <div className="space-y-2">
+                  <p className="whitespace-pre-wrap">{msg.text}</p>
+
+                  {/* Account Info Card (For Statements/Outstanding) */}
+                  {msg.accountInfo && (
+                    <>
+                      <div className="py-1 border-t border-slate-100 flex justify-between items-center">
+                        <div className=" ">
+                          <span className="text-[10px] text-slate-400 uppercase tracking-tight">
+                            Account
+                          </span>
+                          <p className="text-xs text-slate-600 leading-none">
+                            {msg.accountInfo.code}
+                          </p>
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-[10px] text-slate-400 uppercase tracking-tight">
+                            {msg.accountInfo.isOutstanding
+                              ? "Total Outstanding"
+                              : "Closing Balance"}
+                          </span>
+                          <p
+                            className={`text-xs font-semibold ${msg.accountInfo.balance < 0 ? "text-red-500" : "text-slate-700"}`}
+                          >
+                            {msg.accountInfo.balance.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {msg.tableData && msg.tableData.length > 0 && (
+                    <div className="mt-1">
+                      <ChatTable data={msg.tableData} />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 mt-1 mx-1">
-              {msg.time}
-            </span>
+            <div className=" flex items-center">
+              <span className="text-[10px] text-slate-400 mt-1 mx-1">
+                {msg.time}
+              </span>
+            </div>
           </div>
         ))}
 
@@ -491,9 +633,50 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Chat input Area */}
       <div className="p-4 bg-white border-t border-slate-100">
-        {!showSuggestions && !isRecording && !isProcessing && (
+        {/* Hidden File Input */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          hidden
+          accept="image/*"
+          onChange={handleImageSelect}
+        />
+
+        {/* 1. Compact Image Preview 
+      Appears only when an image is selected. 
+      Keeps the main input visible and functional. */}
+        {imagePreview && (
+          <div className="flex items-center gap-3 mb-3 p-2 bg-indigo-50 border border-indigo-100 rounded-xl animate-in fade-in slide-in-from-bottom-2">
+            <div className="relative h-12 w-12 flex-shrink-0">
+              <img
+                src={imagePreview}
+                className="h-full w-full object-cover rounded-lg border border-white shadow-sm"
+                alt="preview"
+              />
+              <button
+                onClick={() => {
+                  setSelectedImage(null);
+                  setImagePreview(null);
+                  setTargetCategory("");
+                }}
+                className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600 shadow-sm"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="flex-1">
+              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-tight">
+                Image Identification Mode
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Specify industry in the box below
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!showSuggestions && !isRecording && !isProcessing && !imagePreview && (
           <div className="flex gap-2 mb-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
             <button
               onClick={() => handleSuggestionClick("statement")}
@@ -509,40 +692,71 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             </button>
           </div>
         )}
+
+        {/* 3. Main Action Row */}
         <div className="relative flex items-center gap-2">
+          {/* Upload Trigger */}
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isRecording || isProcessing}
+            className={`p-3 rounded-2xl transition-all ${
+              imagePreview
+                ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
+                : "bg-slate-100 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            title="Upload Image"
+          >
+            <ImageIcon className="w-5 h-5" />
+          </button>
+
           <div className="relative flex-1">
             <input
               id="cubina-input"
               autoFocus
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              disabled={isRecording || isProcessing}
-              onKeyDown={(e) =>
-                e.key === "Enter" &&
-                !isRecording &&
-                !isProcessing &&
-                handleSendText()
+              value={imagePreview ? targetCategory : inputValue}
+              onChange={(e) =>
+                imagePreview
+                  ? setTargetCategory(e.target.value)
+                  : setInputValue(e.target.value)
               }
-              placeholder={getPlaceholderText()}
-              className={`w-full pl-4 pr-12 py-3 bg-slate-100 border-none rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none ${
+              disabled={isProcessing}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !isRecording && !isProcessing) {
+                  imagePreview ? handleImageSubmit() : handleSendText();
+                }
+              }}
+              placeholder={
+                imagePreview
+                  ? "Enter target industry (e.g. Auto)..."
+                  : getPlaceholderText()
+              }
+              className={`w-full pl-4 pr-12 py-3 bg-slate-100 border-none rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none text-slate-700 ${
                 isRecording || isProcessing
-                  ? "text-blue-500 font-medium animate-pulse"
-                  : "text-slate-700"
+                  ? "text-blue-500 font-medium animate-pulse placeholder:text-blue-300"
+                  : ""
               }`}
             />
 
-            {/* Send Button (Text) */}
+            {/* Unified Send Button 
+          Intelligently calls the correct function based on mode */}
             {!isRecording && !isProcessing && (
               <button
-                onClick={() => handleSendText()}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+                onClick={() =>
+                  imagePreview ? handleImageSubmit() : handleSendText()
+                }
+                className={`absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-xl text-white transition-all transform active:scale-95 ${
+                  imagePreview
+                    ? "bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+                    : "bg-blue-600 hover:bg-blue-700 shadow-sm"
+                }`}
               >
                 <Send className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          {/* Voice Recorder Button */}
+          {/* Voice Recorder Button 
+        Indicator remains here to avoid disrupting the input area */}
           <button
             onClick={toggleRecording}
             disabled={isProcessing}

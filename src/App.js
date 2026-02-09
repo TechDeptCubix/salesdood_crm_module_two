@@ -141,6 +141,8 @@ import VisitManager from "./components/customerVisitEntry/VisitManager.js";
 import AssembleDisamble from "./components/productionDashboard/AssembleDisamble.js";
 import CRMStageReport from "./components/SalesOrderReportsDirectory/CRMStageReport.js";
 import SalesmanPerformanceReport from "./components/SalesOrderReportsDirectory/SalesmanPerformanceReport.js";
+import ContractQuotationScreen from "./contractQuotation/ContractQuotation.js";
+import ChequeRegister from "./components/chequePrint/ChequeRegister.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -364,7 +366,11 @@ function AppContent() {
                   <Route path="payment" element={<Payment />} />
                   <Route path="templates" element={<Templates />} />
                   <Route path="newJobForm" element={<NewJobForm />} />
-                  {/* <Route path="statementDocument" element={<StatementDocument />} /> */}
+                  <Route
+                    path="contract_quot"
+                    element={<ContractQuotationScreen />}
+                  />
+                  <Route path="cheque_register" element={<ChequeRegister />} />
                   <Route
                     path="statementDocument"
                     element={<StatementPreview />}
@@ -421,11 +427,8 @@ function AppContent() {
                     path="salesOrderReports"
                     element={<SalesOrderReports />}
                   />
+                  <Route path="crm_stage_report" element={<CRMStageReport />} />
                   <Route
-                    path="crm_stage_report"
-                    element={<CRMStageReport />}
-                  />
-                   <Route
                     path="salesman_performance_report"
                     element={<SalesmanPerformanceReport />}
                   />
