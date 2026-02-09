@@ -82,7 +82,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const [countries, setCountries] = useState([]);
 
   useEffect(() => {
-    fetch(" ")
+    fetch("https://restcountries.com/v3.1/all?fields=name,cca2")
       .then((res) => res.json())
       .then((data) => {
         const formatted = data
@@ -120,32 +120,35 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     : null;
   const defaultCountryDecidingText = API_PATHS ? API_PATHS[0]?.ADDRESS : null;
 
-  const getCountry = (text = "") => {
-    switch (text.toLowerCase()) {
+  let countryName = "United Arab Emirates";
+
+  const getCountry = (text) => {
+    switch (text?.toLowerCase()) {
       case "dubai":
-        return "United Arab Emirates";
+        countryName = "United Arab Emirates";
+        return countryName;
       case "saudi":
-        return "Saudi Arabia";
+        countryName = "Saudi Arabia";
+        return countryName;
       case "china":
-        return "China";
+        countryName = "China";
+        return countryName;
       default:
-        return "United Arab Emirates";
+        countryName = "United Arab Emirates";
+        return countryName;
     }
   };
 
   useEffect(() => {
-    if (!defaultCountryDecidingText || countries.length === 0) return;
-
-    const resolvedCountry = getCountry(defaultCountryDecidingText);
-
-    if (countries.some((c) => c.value === resolvedCountry)) {
+    if (defaultCountryDecidingText) {
       setFormData((prev) => ({
         ...prev,
-        country: resolvedCountry,
+        country: getCountry(defaultCountryDecidingText),
       }));
     }
-  }, [defaultCountryDecidingText, countries]);
+  }, [defaultCountryDecidingText]);
 
+  console.log("countryName", countryName);
   const initialFormData = {
     id: Date.now(), // [lead_id]
     // name: "", // ,[lead_primarycontact]
@@ -171,7 +174,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     currency: "",
     bookedAmount: "", // [lead_bookedamount]
     territory: "", // [lead_territory]
-    country: defaultCountryDecidingText, // [lead_country]
+    country: countryName, // [lead_country]
     streetAddress: "", // [lead_streetaddress]
     city: "", // [lead_city]
     apartment: "", // [lead_appartment]
@@ -1772,7 +1775,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="" disabled>
                 Select Status
               </MenuItem>
-
+              
               <MenuItem value="Email-AI">Email-AI</MenuItem>
               <MenuItem value="walkin">Walk-in</MenuItem>
               <MenuItem value="phone">Phone</MenuItem>

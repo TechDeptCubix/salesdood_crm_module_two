@@ -1,9 +1,11 @@
 import axios from "axios";
 import {
+  Copy,
   ExternalLink,
   FolderOpen,
   Globe,
   ImageIcon,
+  Link,
   Mic,
   Plus,
   Send,
@@ -19,6 +21,7 @@ import googleIcon from "../../img/googleIcon.svg";
 import wikipediaIcon from "../../img/wikipidiaIcon.svg";
 import amazonIcon from "../../img/amazonIcon.svg";
 import alibabaIcon from "../../img/alibabaIcon.svg";
+import { useNavigate } from "react-router-dom";
 const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
@@ -40,7 +43,7 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   const chunksRef = useRef([]);
   const assistantRef = useRef(null);
   const messagesEndRef = useRef(null);
-
+  const navigate = useNavigate();
   function bufferToWave(abuffer, len) {
     let numOfChan = abuffer.numberOfChannels,
       length = len * numOfChan * 2 + 44,
@@ -327,6 +330,8 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
           category: res.target_category || category,
           description: res.description,
           links: res.reference_links,
+          OemPartNumber: res.oem_part_number,
+          alternativePartNumbers: res.aftermarket_part_numbers,
           time: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -565,6 +570,77 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                     {msg.category}
                   </p>
+                  {/* Conditional Container: Only renders if OEM or Alternative exists */}
+                  {(msg.OemPartNumber ||
+                    (msg.alternativePartNumbers &&
+                      msg.alternativePartNumbers.length > 0)) && (
+                    <div className="grid grid-cols-1 gap-1.5 py-2 border-y border-slate-100 my-2 animate-in fade-in duration-300">
+                      {/* 1. OEM Part Number Row */}
+                      {msg.OemPartNumber && (
+                        <div className="flex items-center justify-between bg-slate-50 p-1.5 rounded-lg border border-slate-100 group/item">
+                          <div className="flex flex-col">
+                            <span className="text-[9px] font-bold text-slate-400 uppercase leading-none mb-0.5">
+                              OEM Part #
+                            </span>
+                            <span className="text-[11px] font-mono font-bold text-slate-700">
+                              {msg.OemPartNumber}
+                            </span>
+                          </div>
+                          <div>
+                            <button
+                              onClick={() =>
+                                navigator.clipboard.writeText(msg.OemPartNumber)
+                              }
+                              className="p-1 hover:bg-white rounded border border-transparent hover:border-slate-200 text-slate-400 hover:text-blue-600 transition-all"
+                              title="Copy Number"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                            <button
+                              title="View Stock List"
+                              onClick={() =>
+                                navigate("/stock-list", {
+                                  state: {
+                                    searchQuery: msg.OemPartNumber,
+                                    filterBy: "OEM",
+                                  },
+                                })
+                              }
+                              className="p-1 hover:bg-white rounded border border-transparent hover:border-slate-200 text-slate-400 hover:text-blue-600 transition-all"
+                            >
+                              <Link className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* 2. Aftermarket Row */}
+                      {msg.alternativePartNumbers &&
+                        msg.alternativePartNumbers.length > 0 && (
+                          <div className="flex flex-col bg-blue-50/50 p-1.5 rounded-lg border border-blue-100">
+                            <span className="text-[9px] font-bold text-blue-400 uppercase mb-1">
+                              Aftermarket / Alternatives
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {Array.isArray(msg.alternativePartNumbers) ? (
+                                msg.alternativePartNumbers.map((num, i) => (
+                                  <span
+                                    key={i}
+                                    className="text-[10px] bg-white px-1.5 py-0.5 rounded border border-blue-100 text-blue-700 font-medium shadow-sm"
+                                  >
+                                    {num}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-[11px] font-mono text-blue-700">
+                                  {msg.alternativePartNumbers}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                    </div>
+                  )}
                   <p className="text-xs leading-relaxed text-slate-600 mt-1">
                     {msg.description}
                   </p>

@@ -1,12 +1,20 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import ProductListing from "../salesInvoice/ProductsModal";
 
 const StockManagement = () => {
+  const location = useLocation();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+  const [searchQuery, setSearchQuery] = useState(
+    // Initialize search query from navigation state when available
+    (location && location.state && location.state.searchQuery) || "",
+  );
+  const [searchBy, setSearchBy] = useState(
+    (location && location.state && location.state.filterBy) || "UNIVERSAL",
+  );
   const { request } = useApi();
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -46,6 +54,17 @@ const StockManagement = () => {
   useEffect(() => {
     fetchProductData(searchQuery, searchBy);
   }, [searchQuery, searchBy]);
+
+  // Update query and searchBy when navigated with state (e.g., from ChatAssistantModal)
+  useEffect(() => {
+    if (location && location.state) {
+      const { searchQuery: navQuery, filterBy } = location.state;
+      if (typeof navQuery === "string" && navQuery.trim() !== "") {
+        setSearchQuery(navQuery);
+      }
+      if (filterBy) setSearchBy(filterBy);
+    }
+  }, [location]);
 
   const refreshProducts = useCallback(() => {
     fetchProductData(searchQuery, searchBy);

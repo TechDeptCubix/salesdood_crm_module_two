@@ -497,3 +497,4 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
 };
 
 export default ChatAssistantModal;
+
