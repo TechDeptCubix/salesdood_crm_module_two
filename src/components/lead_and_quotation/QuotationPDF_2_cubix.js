@@ -492,9 +492,9 @@ const QuotationPDF_2_cubix = ({
 
               <Text>Attn: {productsInQuotationFromAPI[0].head1}</Text>
 
-              <Text style={{ wrap: "w" }}>
+              {/* <Text style={{ wrap: "w" }}>
                 {productsInQuotationFromAPI[0].Address}
-              </Text>
+              </Text> */}
 
               {/* <Text>
                 {productsInQuotationFromAPI[0].Lead_email
@@ -509,6 +509,15 @@ const QuotationPDF_2_cubix = ({
                   ? selectedLead.lead_phone
                   : ""}
               </Text> */}
+              <Text>
+                {productsInQuotationFromAPI[0].Lead_email
+                  ? productsInQuotationFromAPI[0].Lead_email
+                  : ""}{" "}
+                |
+                {productsInQuotationFromAPI[0].Lead_Phone
+                  ? productsInQuotationFromAPI[0].Lead_Phone
+                  : ""}
+              </Text>
             </View>
             <View>
               <View style={{ marginTop: "auto", marginRight: "20%" }}>

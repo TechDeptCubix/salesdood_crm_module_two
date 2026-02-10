@@ -174,7 +174,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     currency: "",
     bookedAmount: "", // [lead_bookedamount]
     territory: "", // [lead_territory]
-    country: countryName, // [lead_country]
+    country: getCountry(defaultCountryDecidingText), // [lead_country]
     streetAddress: "", // [lead_streetaddress]
     city: "", // [lead_city]
     apartment: "", // [lead_appartment]
@@ -859,7 +859,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const clearLeadList = () => {
     localStorage.removeItem("currentEdittingLeadList");
-    setFormData(initialFormData);
+    // setFormData(initialFormData);
   };
 
   const clearProductsList = () => {
@@ -1775,7 +1775,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               <MenuItem value="" disabled>
                 Select Status
               </MenuItem>
-              
+
               <MenuItem value="Email-AI">Email-AI</MenuItem>
               <MenuItem value="walkin">Walk-in</MenuItem>
               <MenuItem value="phone">Phone</MenuItem>
