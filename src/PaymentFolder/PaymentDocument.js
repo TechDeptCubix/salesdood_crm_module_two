@@ -151,9 +151,13 @@ const PaymentDocument = ({ paymentData }) => {
   const headerImage = apiPaths[0]?.REP_HEADER;
   const data = paymentData?.[0] || {};
   console.log("Data[0]:", data);
+  console.log("payment data", paymentData);
   const filteredPaymentData = (paymentData || []).filter(
     (inv) =>
       String(inv?.type).trim().toUpperCase() === "D" && inv?.pdc_acc === "Y",
+  );
+  const creditEntry = (paymentData || []).find(
+    (inv) => String(inv?.type).trim().toUpperCase() === "C",
   );
 
   const formatCurrency = (amt) =>
@@ -210,7 +214,9 @@ const PaymentDocument = ({ paymentData }) => {
             <View style={[styles.infoBox, { flex: 1 }]}>
               <Text style={styles.label}>Paid From / Bank Account (Cr)</Text>
               <Text style={styles.value}>
-                {data?.account || "Cash/Bank Account"} - {data?.jvnum}
+                {creditEntry
+                  ? `${creditEntry.account} - ${creditEntry.jvnum}`
+                  : "N/A"}{" "}
               </Text>
             </View>
           </View>
@@ -242,9 +248,7 @@ const PaymentDocument = ({ paymentData }) => {
 
           {/* Table Header */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.cell, { fontWeight: "bold" }]}>
-              Inv Reference
-            </Text>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Reference</Text>
             <Text style={[styles.cell, { fontWeight: "bold" }]}>Inv Date</Text>
             <Text style={[styles.cell, { flex: 1.5, fontWeight: "bold" }]}>
               Description

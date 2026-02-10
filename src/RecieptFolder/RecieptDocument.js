@@ -170,7 +170,10 @@ const RecieptDocument = ({ accountData }) => {
       String(inv?.type).trim().toUpperCase() === "C" && inv?.pdc_acc === "X",
   );
   console.log("Filtered Receipt Data:", filteredReceiptData);
-
+  console.log("account data", accountData);
+  const creditEntry = (accountData || []).find(
+    (inv) => String(inv?.type).trim().toUpperCase() === "D",
+  );
   const formatCurrency = (amt) =>
     Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
 
@@ -225,7 +228,9 @@ const RecieptDocument = ({ accountData }) => {
             <View style={[styles.infoBox, { flex: 1 }]}>
               <Text style={styles.label}>Paid From / Bank Account (Cr)</Text>
               <Text style={styles.value}>
-                {data?.account || "Cash/Bank Account"} - {data?.jvnum}
+                {creditEntry
+                  ? `${creditEntry.account} - ${creditEntry.jvnum}`
+                  : "N/A"}{" "}
               </Text>
             </View>
           </View>
@@ -257,9 +262,7 @@ const RecieptDocument = ({ accountData }) => {
 
           {/* Table Header */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.cell, { fontWeight: "bold" }]}>
-              Inv Reference
-            </Text>
+            <Text style={[styles.cell, { fontWeight: "bold" }]}>Reference</Text>
             <Text style={[styles.cell, { fontWeight: "bold" }]}>Inv Date</Text>
             <Text style={[styles.cell, { flex: 1.5, fontWeight: "bold" }]}>
               Description

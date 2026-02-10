@@ -192,6 +192,7 @@ const Voucher = () => {
   const location = useLocation();
 
   const modifyVoucherDataFromView = location.state?.modifyVoucherData;
+  console.log("Modify Vouchur data from view", modifyVoucherDataFromView);
   const [dataFromEdit, setDataFromEdit] = useState(false);
 
   useEffect(() => {
@@ -949,12 +950,10 @@ const Voucher = () => {
       // console.log("Response", response);
       setCurrencies(response || []);
 
-      // Default currency from the fetched data
+      // Default currency from the fetched data - use first item
       if (response && response.length > 0) {
-        // const defaultCurrency = response[0];
-        const defaultCurrency = response?.find((item) => item?.rate === 1);
-        // console.log("🚀 ~ fetchCurrencyList ~ defaultCurrency:", defaultCurrency)
-
+        const defaultCurrency =
+          response?.find((item) => item?.rate === 1) || response[0];
         setSelectedCurrency(defaultCurrency);
       }
     } catch (err) {
@@ -1409,6 +1408,8 @@ const Voucher = () => {
         chqDate: row.chqdate || row.chqDate || "",
         JOBCODE: row.job_code || row.JOBCODE || "",
         jvDate: new Date(row.jvdate).toISOString().split("T")[0],
+        // Enable VAT toggle if v_amt has a value greater than 0
+        vatOn: row.v_amt && Number(row.v_amt) > 0 ? true : false,
         // ... map all other fields
       }));
 

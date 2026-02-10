@@ -1005,7 +1005,8 @@ const Reciept = () => {
 
       // Default currency from the fetched data
       if (response && response.length > 0) {
-        const defaultCurrency = response[0];
+        const defaultCurrency =
+          response?.find((item) => item?.rate === 1) || response[0];
         setSelectedCurrency(defaultCurrency);
       }
     } catch (err) {

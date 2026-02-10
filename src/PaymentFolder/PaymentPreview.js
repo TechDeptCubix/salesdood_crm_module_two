@@ -83,8 +83,8 @@ const PaymentPreview = () => {
             <div className="w-full h-screen border border-gray-300 mb-4">
               <PDFViewer width="100%" height="100%">
                 <PaymentDocument
-                  pvPrintData={pvPrintData}
                   paymentData={paymentData}
+                  
                 />
               </PDFViewer>
             </div>

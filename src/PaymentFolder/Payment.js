@@ -404,6 +404,7 @@ const Payment = () => {
     try {
       const response = await axios.get(apiUrl);
       setOutstandingPV(response.data);
+      console.log("Outstanding response for print",response.data)
     } catch (err) {
       console.error("Error while fetchOutstandingPV", err);
     }
@@ -827,7 +828,9 @@ const Payment = () => {
       });
       setCurrencies(response || []);
       if (response && response.length > 0) {
-        setSelectedCurrency(response[0]);
+        const defaultCurrency =
+          response?.find((item) => item?.rate === 1) || response[0];
+        setSelectedCurrency(defaultCurrency);
       }
     } catch (err) {
       console.error("Error loading data:", err);
