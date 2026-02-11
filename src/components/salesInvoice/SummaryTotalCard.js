@@ -230,7 +230,7 @@ const SummaryTotalCard = ({
                                 Number(value) <= 100)
                             ) {
                               setAdvancePercentage(
-                                value === "" ? "" : Number(value)
+                                value === "" ? "" : Number(value),
                               );
                             }
                           }}
@@ -248,7 +248,7 @@ const SummaryTotalCard = ({
                           onChange={(e) =>
                             setAdvanceAmount(Number(e.target.value || 0))
                           }
-                          readOnly
+                          // readOnly
                           className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>

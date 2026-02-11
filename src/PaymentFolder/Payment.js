@@ -404,7 +404,7 @@ const Payment = () => {
     try {
       const response = await axios.get(apiUrl);
       setOutstandingPV(response.data);
-      console.log("Outstanding response for print",response.data)
+      console.log("Outstanding response for print", response.data);
     } catch (err) {
       console.error("Error while fetchOutstandingPV", err);
     }
@@ -643,6 +643,12 @@ const Payment = () => {
       return;
     }
 
+    // If user chose "On A/C", treat this as an immediate save
+    if (isOnAc) {
+      paymentSaveAPI();
+      return;
+    }
+
     // 1. If balanced, save immediately
     if (sumOfAmounts - amtPaid === 0) {
       paymentSaveAPI();
@@ -745,6 +751,26 @@ const Payment = () => {
         curno: selectedCurrency?.curno || "",
         accountype: "1",
       };
+
+      // If "On A/C" is selected, create a matching debit entry for the full amount
+      if (isOnAc) {
+        const debitOnAc = {
+          ...commonFields,
+          ACCDESC: inputDebitValueDescription || "",
+          AMOUNT: Number(amtPaid).toFixed(3) || "",
+          pdc_acc: selectedCr || inputCreditValueAccount || "",
+          account: inputDebitValueAccount || "",
+          ref: "ON A/C",
+          type: "D",
+          curno: selectedCurrency?.curno || "",
+          accountype: "2",
+        };
+
+        // ensure credit entry also carries ON A/C ref so API sees the pair
+        const creditWithOnAcRef = { ...creditEntry, ref: "ON A/C" };
+
+        return [creditWithOnAcRef, debitOnAc];
+      }
 
       const debitEntries = outstandingPV
         .map((outPV, index) => {

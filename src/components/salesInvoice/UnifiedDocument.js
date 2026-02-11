@@ -158,7 +158,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [deliveryTabValue, setDeliveryTabValue] = useState("1");
   const [parentTabValue, setParentTabValue] = useState("1");
   const [advancePercentage, setAdvancePercentage] = useState("");
-  const [advanceAmount, setAdvanceAmount] = useState("");
+  const [advanceAmount, setAdvanceAmount] = useState(0);
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
   const [isOtherFieldModalOpen, setIsOtherFieldOpen] = useState(false);
@@ -374,12 +374,19 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             commissionAmount: main.commi_amt || 0,
           }));
         }
-
         if (config.features.showAdvance) {
-          setAdwanceIsOn(main.awb?.trim() === "ADVANCE");
-          setAdvanceAmount(main[fieldMap.documentQty] || 0);
-          setAdvancePercentage(main.paid_amt || "0");
-          console.log("Advance Amount fetched:", main[fieldMap.documentQty]);
+          const isAdvance = main.awb?.trim() === "ADVANCE";
+
+          const rawAmount = main[fieldMap.documentQty];
+          const amount = rawAmount ? parseFloat(rawAmount) : 0;
+
+          const percentage = main.paid_amt ? Number(main.paid_amt) : "";
+
+          setAdwanceIsOn(isAdvance);
+          setAdvanceAmount(amount);
+          setAdvancePercentage(percentage);
+
+          console.log("Advance Amount fetched:", amount);
         }
 
         setMasterModalData((prev) => ({
@@ -487,9 +494,18 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
 
         if (config.features.showAdvance) {
-          setAdwanceIsOn(main.awb?.trim() === "ADVANCE");
-          setAdvanceAmount(main[fieldMap.documentQty] || 0);
-          setAdvancePercentage(main.paid_amt || "0");
+          const isAdvance = main.awb?.trim() === "ADVANCE";
+
+          const rawAmount = main[fieldMap.documentQty];
+          const amount = rawAmount ? parseFloat(rawAmount) : 0;
+
+          const percentage = main.paid_amt ? Number(main.paid_amt) : "";
+
+          setAdwanceIsOn(isAdvance);
+          setAdvanceAmount(amount);
+          setAdvancePercentage(percentage);
+
+          console.log("Advance Amount fetched:", amount);
         }
 
         setMasterModalData((prev) => ({
@@ -563,12 +579,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       });
 
       const first = normalized[0] || {};
-      const hasCode = "code" in first || "prod_code" in first || "icode" in first;
-      const hasDesc = "description" in first || "desc" in first || "idesc" in first;
+      const hasCode =
+        "code" in first || "prod_code" in first || "icode" in first;
+      const hasDesc =
+        "description" in first || "desc" in first || "idesc" in first;
       const hasQty = "qty" in first || "quantity" in first;
 
       if (!hasCode || !hasDesc || !hasQty) {
-        alert("Excel must contain at least these columns (case-insensitive): code, description, qty (optional unit price).");
+        alert(
+          "Excel must contain at least these columns (case-insensitive): code, description, qty (optional unit price).",
+        );
         return;
       }
 
@@ -576,7 +596,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const code = r.code || r.prod_code || r.icode || "";
         const description = r.description || r.desc || r.idesc || "";
         const qty = Number(r.qty || r.quantity || 0) || 0;
-        const unitPrice = Number(r["unit price"] || r.unitprice || r.price || 0) || 0;
+        const unitPrice =
+          Number(r["unit price"] || r.unitprice || r.price || 0) || 0;
         const unit = (r.unit || r["unit"] || "").toString().trim();
 
         return {
@@ -1199,9 +1220,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
     // Advance validation (Sales Invoice only)
     if (config.features.showAdvance && adwanceIsOn) {
-      const advValue = Number(advancePercentage);
+      const advValue = Number(advanceAmount);
       if (!advValue || isNaN(advValue)) {
-        alert("Advance percentage must be set when Advance is ON.");
+        alert("Advance value must be set when Advance is ON.");
         return;
       }
     }
@@ -1323,14 +1344,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           status: documentData.status || "",
           tr_refno: documentData.tr_refno || "",
           payment: documentData.paymentType || "",
-          manuf:"",
+          manuf: "",
           origin: "",
           shipment: "",
           delivery: "",
           packing: "",
           netwt: "",
           grosswt: "",
-          insurance:  documentData.project || "",
+          insurance: documentData.project || "",
           custom: "",
           validity: "",
           foot1: "",

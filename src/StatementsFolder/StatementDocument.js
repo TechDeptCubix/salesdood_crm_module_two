@@ -150,6 +150,7 @@ const StatementDocument = ({
       const data = response.data;
       console.log("get account details:", data);
       setAccountDetails(data[0]);
+      
     } catch (err) {
       console.error("Error while getting account detials:", err);
     }
