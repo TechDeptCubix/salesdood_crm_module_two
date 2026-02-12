@@ -15,8 +15,9 @@ const StockLedger = ({ issueStoreAccounts }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const { request } = useApi();
   const newDate = new Date();
-  const [fromDate, setFromDate] = useState(today);
   const today = newDate.toISOString().split("T")[0];
+  const [fromDate, setFromDate] = useState(today);
+
   const [toDate, setToDate] = useState(today);
   const [stockLedgerList, setStockLedgerList] = useState([]);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -71,7 +72,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -200,7 +201,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE]
+    [BASE_URL, COMPANY_CODE],
   );
   useEffect(() => {
     if (!searchQuery && searchBy === "UNIVERSAL") return;
@@ -231,12 +232,12 @@ const StockLedger = ({ issueStoreAccounts }) => {
 
   const totalQtyReceived = stockLedgerList?.reduce(
     (acc, row) => acc + Number(row.QTY_RCVD || 0),
-    0
+    0,
   );
 
   const totalQtyIssued = stockLedgerList?.reduce(
     (acc, row) => acc + Number(row.QTY_ISSD || 0),
-    0
+    0,
   );
 
   // const balanceQty = totalQtyReceived - totalQtyIssued;
@@ -289,7 +290,7 @@ const StockLedger = ({ issueStoreAccounts }) => {
         }
 
         return `"${String(value).replace(/"/g, '""')}"`;
-      })
+      }),
     );
 
     // Combine header + data

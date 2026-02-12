@@ -53,6 +53,8 @@ import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 
 const Reciept = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
   const [selectedRows, setSelectedRows] = useState([]);
   const [isFilterByDate, setIsFilterByDate] = useState(false);
   const [isOnAc, setIsOnAc] = useState(false);
@@ -467,17 +469,18 @@ const Reciept = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
+    const apiUrlRV = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${rvType}/-`;
     try {
       const response = await axios.get(apiUrlRV);
       const data = response.data;
       console.log("fetched RV List when > 0 :", data);
       const rvNumberFromAPI = data[0].NEXT_NO;
-
+      console.log("Rv No From API", rvNumberFromAPI);
       if (rvNumberFromAPI > 0) {
+        console.log("RV Number Greater than 0", rvNumberFromAPI > 0);
         setRVnoFromAPI(rvNumberFromAPI);
       } else {
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/MAIN/GET/${rvType}/-`;
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/RV/-`;
         try {
           const response = await axios.get(apiUrl2);
           const data = response.data;
