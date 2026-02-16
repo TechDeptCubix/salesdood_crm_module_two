@@ -219,10 +219,10 @@ const Payment = () => {
     setAmounts([]);
     setSumOfAmounts(null);
     setDrWrapperFocus(true);
-    // setFromDate(today);
-    // setToDate(today);
-    setFromDate(null);
-    setToDate(null);
+    setFromDate(today);
+    setToDate(today);
+    // setFromDate(null);
+    // setToDate(null);
     setSelectedToggle([]);
     setFcType(currencies[0]?.curno || "");
     setAmtPaid("");
@@ -447,10 +447,11 @@ const Payment = () => {
       if (pvNumberFromAPI > 0) {
         setPVnoFromAPI(pvNumberFromAPI);
       } else {
-        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/${pvType}/-`;
+        let apiUrl2 = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/PV/-`;
         try {
           const response = await axios.get(apiUrl2);
           setPVnoFromAPI(response.data[0].NEXT_NO);
+          setPvType("PV");
         } catch (err) {
           console.error("Error while fetching PV List", err);
         }
@@ -772,8 +773,7 @@ const Payment = () => {
         return [creditWithOnAcRef, debitOnAc];
       }
 
-      const debitEntries = outstandingPV
-        .map((outPV, index) => {
+      const debitEntries = outstandingPV?.map((outPV, index) => {
           const amount = Number(amounts[index]);
           if (!amount || amount === 0) return null;
           return {

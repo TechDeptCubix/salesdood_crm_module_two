@@ -487,6 +487,7 @@ const Reciept = () => {
           console.log("fetched RV List when < 0 :", data);
           const rvNumberFromAPI2 = data[0].NEXT_NO;
           setRVnoFromAPI(rvNumberFromAPI2);
+          setRvType("RV");
         } catch (err) {
           console.error("Error while fetching RV List", err);
         }
