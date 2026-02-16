@@ -29,7 +29,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const masterCompanyCode = localStorage.getItem("masterCompanyCode");
-  const isEmailRequired = company_code_from_local_storage !== masterCompanyCode;
+  const isEmailRequired =
+    masterCompanyCode?.toUpperCase() !== "FORUMGROUP" &&
+    company_code_from_local_storage?.toUpperCase() !==
+      masterCompanyCode?.toUpperCase();
 
   const [f2CustomerSearch, setF2CustomerSearch] = useState(false);
   const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false);
@@ -38,8 +41,21 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
   const userAccessGroup = currentUserObject[0].accessgrp;
+
+  useEffect(() => {
+    const savedSalesperson = currentUserObject[0].sales_man;
+
+    if (savedSalesperson) {
+      setFormData((prev) => ({
+        ...prev,
+        salesperson: savedSalesperson,
+      }));
+    }
+  }, []);
+
   const [accessgroupFromLocal, setAccessgroupFromLocal] =
     useState(userAccessGroup);
+  const isAdmin = accessgroupFromLocal === "ADMIN";
 
   useEffect(() => {
     console.log("currentF2ItemForSearchPopup", currentF2ItemForSearchPopup);
@@ -1520,7 +1536,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="email"
               type="email"
               value={formData.email}
-              onChange={handleChange}
+              // onChange={handleChange}
               onKeyDown={(e) => handleKeyDown(e, "email")}
               placeholder="Enter lead Email"
               fullWidth
@@ -1529,7 +1545,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               error={
                 isEmailRequired &&
                 (!formData.email || !emailRegex.test(formData.email))
-              } // ← conditional
+              }
               helperText={
                 isEmailRequired &&
                 formData.email &&
@@ -1843,6 +1859,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               onKeyDown={(e) => handleKeyDown(e, "salesperson")}
               fullWidth
               required
+              disabled={!isAdmin}
               variant="standard"
               id="salesperson"
               error={!formData.salesperson}
