@@ -22,13 +22,14 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
   const currencyRef = useRef(null);
-
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
     : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+  const masterCompanyCode = localStorage.getItem("masterCompanyCode");
+  const isEmailRequired = company_code_from_local_storage !== masterCompanyCode;
 
   const [f2CustomerSearch, setF2CustomerSearch] = useState(false);
   const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false);
@@ -1523,12 +1524,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               onKeyDown={(e) => handleKeyDown(e, "email")}
               placeholder="Enter lead Email"
               fullWidth
-              required
+              required={isEmailRequired}
               variant="standard"
-              id="standard"
-              error={!formData.email || !emailRegex.test(formData.email)}
+              error={
+                isEmailRequired &&
+                (!formData.email || !emailRegex.test(formData.email))
+              } // ← conditional
               helperText={
-                formData.email && !emailRegex.test(formData.email)
+                isEmailRequired &&
+                formData.email &&
+                !emailRegex.test(formData.email)
                   ? "Enter a valid email address (e.g., example@domain.com)"
                   : ""
               }

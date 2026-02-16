@@ -687,7 +687,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
-          (acc, row) => acc + (row.so_disc || 0),
+          (acc, row) => acc + (row.so_disc || row.disc_amt || 0),
           0,
         );
         const main = masterData[0];
