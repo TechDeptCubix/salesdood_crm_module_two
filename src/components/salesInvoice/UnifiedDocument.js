@@ -110,7 +110,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     appendDO: false,
     partialDO: false,
     directToPrint: false,
-    cashMode: documentType === DOCUMENT_TYPES.SALES_INVOICE,
+    cashMode: false,
     salesman: "",
     notes: "",
     currencyRate: "",
@@ -1436,7 +1436,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           x: item.x || "",
           cntrl: item.cntrl || "",
           Fraction: item.fraction || "1",
-          "vat%": item.vatPercent?.toString() || "5",
+          "vat%": item.vatPercent?.toString() || VATPERCENTAGE,
           "Unit Cost":
             item.unitCost?.toString() || item["Unit Cost"]?.toString() || "0",
           dono: item.dono || "0",
