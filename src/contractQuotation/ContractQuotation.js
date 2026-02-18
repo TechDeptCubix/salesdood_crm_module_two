@@ -18,6 +18,7 @@ import { pdf } from "@react-pdf/renderer";
 import PdfViewer from "./ContractQuotationPdfDocument";
 import QuotationPdfDocument from "./QuotationPdfDocument";
 import EmailPreviewModal from "./EmailPreviewModal";
+import { useParams } from "react-router-dom";
 
 const ContractingQuotation = () => {
   const [customerType, setCustomerType] = useState("registered");
@@ -27,8 +28,9 @@ const ContractingQuotation = () => {
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [importView, setImportView] = useState(null);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
-
-  // Customer and Quotation Details State
+  const [leadListModal, setLeadListModal] = useState(false);
+  const LeadIdFromParams = useParams();
+  console.log("Params from URL", LeadIdFromParams?.leadId);
   const [customerDetails, setCustomerDetails] = useState({
     customerName: "",
     engineer: "",
@@ -97,6 +99,7 @@ const ContractingQuotation = () => {
     const items = [];
     let itemId = 1;
 
+    // 1. PROJECT OVERVIEW SECTION
     items.push({
       id: `phase-${itemId++}`,
       level: 1,
@@ -108,6 +111,20 @@ const ContractingQuotation = () => {
       tenderRate: 0,
     });
 
+    if (apiData.projectDescription) {
+      items.push({
+        id: `desc-${itemId++}`,
+        level: 2,
+        label: apiData.projectDescription,
+        qty: 0,
+        rate: 0,
+        costCode: "DESC-001",
+        margin: 0,
+        tenderRate: 0,
+      });
+    }
+
+    // 2. BREAKDOWN SECTIONS (Materials, Labour, Certifications, Overheads)
     const breakdownConfigs = [
       {
         key: "materialBreakdown",
@@ -115,56 +132,66 @@ const ContractingQuotation = () => {
         margin: 15,
         prefix: "MAT",
       },
-      { key: "laborBreakdown", label: "Labor", margin: 20, prefix: "LAB" },
+      { key: "labourBreakdown", label: "Labor", margin: 20, prefix: "LAB" },
       {
-        key: "equipmentBreakdown",
-        label: "Equipment",
+        key: "certificationBreakdown",
+        label: "Certification",
         margin: 10,
-        prefix: "EQP",
+        prefix: "CRT",
+      },
+      {
+        key: "overheadBreakdown",
+        label: "Overheads",
+        margin: 5,
+        prefix: "OVH",
       },
     ];
 
     breakdownConfigs.forEach((config) => {
-      items.push({
-        id: `group-${itemId++}`,
-        level: 2,
-        label: config.label,
-        qty: 0,
-        rate: 0,
-        costCode: "",
-        margin: 0,
-        tenderRate: 0,
-      });
-
-      (apiData[config.key] || []).forEach((item, index) => {
-        const rate = item.unitPrice || item.ratePerHour || 0;
-        const qty = item.qty || item.hours || 0;
-        const tenderRate = rate * (1 + config.margin / 100);
-
+      const dataArray = apiData[config.key] || [];
+      if (dataArray.length > 0) {
         items.push({
-          id: `item-${itemId++}`,
-          level: 3,
-          label: item.material || item.activity || item.equipment,
-          qty: qty,
-          rate: rate,
-          costCode: `${config.prefix}-${String(index + 1).padStart(3, "0")}`,
-          margin: config.margin,
-          tenderRate: tenderRate,
+          id: `group-${itemId++}`,
+          level: 2,
+          label: config.label,
+          qty: 0,
+          rate: 0,
+          costCode: "",
+          margin: 0,
+          tenderRate: 0,
         });
-      });
+
+        dataArray.forEach((item, index) => {
+          const rate = item.unitCost || 0;
+          const qty = item.quantity || 0;
+          const tenderRate = rate * (1 + config.margin / 100);
+
+          items.push({
+            id: `item-${itemId++}`,
+            level: 3,
+            label: item.item || item.description || "Unnamed Item",
+            qty: qty,
+            rate: rate,
+            costCode: `${config.prefix}-${String(index + 1).padStart(3, "0")}`,
+            margin: config.margin,
+            tenderRate: tenderRate,
+          });
+        });
+      }
     });
 
+    // 3. DYNAMIC TEXT SECTIONS (Phases, Terms, Assumptions, etc.)
     const targetKeys = [
-      "projectPhases",
-      "workPackages",
-      "assumptions",
-      "exclusions",
-      "deliveryTimeline",
-      "paymentTerms",
+      { key: "manufacturingPhases", label: "MANUFACTURING PHASES" },
+      { key: "workPackages", label: "WORK PACKAGES" },
+      { key: "deliveryTimeline", label: "DELIVERY TIMELINE" },
+      { key: "paymentTerms", label: "PAYMENT TERMS" },
+      { key: "assumptions", label: "ASSUMPTIONS" },
+      { key: "exclusions", label: "EXCLUSIONS" },
     ];
 
-    targetKeys.forEach((key) => {
-      const dataValue = apiData[key];
+    targetKeys.forEach((target) => {
+      const dataValue = apiData[target.key];
 
       if (
         dataValue &&
@@ -173,7 +200,7 @@ const ContractingQuotation = () => {
         items.push({
           id: `dynamic-h-${itemId++}`,
           level: 1,
-          label: key.replace(/([A-Z])/g, " $1").toUpperCase(),
+          label: target.label,
           qty: 0,
           rate: 0,
           costCode: "",
@@ -186,22 +213,16 @@ const ContractingQuotation = () => {
             const subLabel =
               typeof val === "string"
                 ? val
-                : val.label ||
-                  val.name ||
-                  val.description ||
-                  `Item ${index + 1}`;
-
+                : val.item || val.label || `Item ${index + 1}`;
             items.push({
               id: `dynamic-sub-${itemId++}`,
               level: 2,
               label: subLabel,
-              qty: val.qty || 0,
-              rate: val.rate || 0,
-              costCode:
-                val.costCode ||
-                `${key.substring(0, 3).toUpperCase()}-${String(index + 1).padStart(3, "0")}`,
+              qty: val.quantity || 0,
+              rate: val.unitCost || 0,
+              costCode: `${target.key.substring(0, 3).toUpperCase()}-${String(index + 1).padStart(3, "0")}`,
               margin: 0,
-              tenderRate: val.rate || 0,
+              tenderRate: val.unitCost || 0,
             });
           });
         } else {
@@ -211,7 +232,7 @@ const ContractingQuotation = () => {
             label: dataValue,
             qty: 0,
             rate: 0,
-            costCode: `${key.substring(0, 3).toUpperCase()}-001`,
+            costCode: `${target.key.substring(0, 3).toUpperCase()}-001`,
             margin: 0,
             tenderRate: 0,
           });
@@ -227,7 +248,8 @@ const ContractingQuotation = () => {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/CRMQuotation/generate/${COMPANY_CODE}/${leadId}/${DEPARTMENT}`,
+        `${BASE_URL}/api/ManufacturingQuotation/generate/${COMPANY_CODE}/${leadId}/${DEPARTMENT}`,
+        // https://localhost:7063/api/ManufacturingQuotation/generate/SUNRISEWEB/1681/MAIN
       );
 
       if (!response.ok) {
@@ -246,6 +268,11 @@ const ContractingQuotation = () => {
       setIsLoading(false);
     }
   };
+  useEffect(() => {
+    if (LeadIdFromParams?.leadId) {
+      fetchQuotationData(LeadIdFromParams?.leadId);
+    }
+  }, [LeadIdFromParams?.leadId]);
 
   const handleAIRephrase = async (index) => {
     const updatedItems = [...items];
@@ -669,8 +696,8 @@ const ContractingQuotation = () => {
                 DRAFT QUOTATION
               </span>
             </div>
-            <button
-              onClick={() => fetchQuotationData(1672)}
+            {/* <button
+              onClick={() => fetchQuotationData(LeadIdFromParams?.leadId)}
               className="px-1 py-2 bg-green-600 text-center text-white rounded-lg font-bold hover:bg-green-700 flex items-center justify-center gap-2"
             >
               {isLoading ? (
@@ -681,7 +708,7 @@ const ContractingQuotation = () => {
               ) : (
                 "Load from API"
               )}
-            </button>
+            </button> */}
           </div>
 
           {/* Main BOQ Table */}
@@ -772,7 +799,7 @@ const ContractingQuotation = () => {
       >
         {modalType === "emailPreview" ? (
           <EmailPreviewModal
-            leadId={1672}
+            leadId={1679}
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT={DEPARTMENT}
@@ -807,6 +834,16 @@ const ContractingQuotation = () => {
           onRetry={generatePdf}
           quotationDetails={quotationDetails}
         />
+      </Modal>
+      <Modal
+        isOpen={leadListModal}
+        onClose={() => {
+          setLeadListModal(false);
+        }}
+        title="Lead List"
+        size="xl"
+      >
+        Lead List Modal
       </Modal>
     </div>
   );

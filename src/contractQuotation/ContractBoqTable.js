@@ -20,6 +20,7 @@ const ContractBoqTable = ({
   setSelectedRowIndex,
   selectedTemplates,
   setItems,
+  loading,
 }) => {
   const [collapsedIds, setCollapsedIds] = React.useState(new Set());
 
@@ -139,7 +140,14 @@ const ContractBoqTable = ({
         <div></div>
       </div>
 
-      {items.length === 0 ? (
+      {loading ? (
+        <div className="p-12 flex flex-col items-center justify-center text-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-4 border-blue-500 border-t-transparent mb-4"></div>
+          <p className="text-sm text-slate-500 font-medium">
+            Generating Bill of Quantities...
+          </p>
+        </div>
+      ) : items.length === 0 ? (
         <div className="p-12 flex flex-col items-center justify-center text-center">
           <div className="bg-slate-50 p-6 rounded-full mb-4">
             <Layout size={40} className="text-slate-300" />

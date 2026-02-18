@@ -813,8 +813,6 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
               }`}
             />
 
-            {/* Unified Send Button 
-          Intelligently calls the correct function based on mode */}
             {!isRecording && !isProcessing && (
               <button
                 onClick={() =>

@@ -116,7 +116,7 @@ const QuotationPdfDocument = ({
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.mainTitle}>Contracting Quotation</Text>
+            <Text style={styles.mainTitle}>Quotation</Text>
             <Text style={{ marginTop: 4, color: "#64748b" }}>
               Ref: {quotationDetails.enquiryNo}
             </Text>

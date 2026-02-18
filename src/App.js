@@ -143,6 +143,7 @@ import CRMStageReport from "./components/SalesOrderReportsDirectory/CRMStageRepo
 import SalesmanPerformanceReport from "./components/SalesOrderReportsDirectory/SalesmanPerformanceReport.js";
 import ContractQuotationScreen from "./contractQuotation/ContractQuotation.js";
 import ChequeRegister from "./components/chequePrint/ChequeRegister.js";
+import ContractDashboard from "./contractQuotation/ContractDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -367,8 +368,12 @@ function AppContent() {
                   <Route path="templates" element={<Templates />} />
                   <Route path="newJobForm" element={<NewJobForm />} />
                   <Route
-                    path="contract_quot"
+                    path="contract_quot/:leadId"
                     element={<ContractQuotationScreen />}
+                  />
+                  <Route
+                    path="contract_dashboard"
+                    element={<ContractDashboard />}
                   />
                   <Route path="cheque_register" element={<ChequeRegister />} />
                   <Route

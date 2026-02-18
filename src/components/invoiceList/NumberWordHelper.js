@@ -59,7 +59,6 @@ function numberToWords(num) {
   return words.trim();
 }
 
-// Map of supported currencies with words
 const currencyMap = {
   AED: { main: "Dirhams", sub: "Fils" },
   USD: { main: "Dollars", sub: "Cents" },
