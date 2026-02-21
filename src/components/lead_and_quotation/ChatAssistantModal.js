@@ -1,5 +1,6 @@
 import axios from "axios";
 import {
+  Camera,
   Copy,
   ExternalLink,
   FolderOpen,
@@ -352,6 +353,39 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
     }
   };
 
+  const videoRef = useRef(null);
+  const [showCamera, setShowCamera] = useState(false);
+  const [stream, setStream] = useState(null);
+
+  const startCamera = async () => {
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+      });
+      setStream(mediaStream);
+      if (videoRef.current) videoRef.current.srcObject = mediaStream;
+      setShowCamera(true);
+    } catch (err) {
+      console.error("Camera access denied", err);
+      alert("Please allow camera access.");
+    }
+  };
+
+  const capturePhoto = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = videoRef.current.videoWidth;
+    canvas.height = videoRef.current.videoHeight;
+    canvas.getContext("2d").drawImage(videoRef.current, 0, 0);
+
+    const base64Image = canvas.toDataURL("image/jpeg");
+    setImagePreview(base64Image); // Use your existing logic to show preview
+    stopCamera();
+  };
+
+  const stopCamera = () => {
+    stream?.getTracks().forEach((track) => track.stop());
+    setShowCamera(false);
+  };
   // Logic for suggestion pills
   const showSuggestions = inputValue.trim().length > 0;
 
@@ -784,6 +818,13 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
           >
             <ImageIcon className="w-5 h-5" />
           </button>
+          <button
+            onClick={startCamera}
+            disabled={isRecording || isProcessing}
+            className="p-3 rounded-2xl bg-slate-100 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 transition-all"
+          >
+            <Camera className="w-5 h-5" />
+          </button>
 
           <div className="relative flex-1">
             <input
@@ -829,8 +870,6 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             )}
           </div>
 
-          {/* Voice Recorder Button 
-        Indicator remains here to avoid disrupting the input area */}
           <button
             onClick={toggleRecording}
             disabled={isProcessing}
@@ -849,6 +888,30 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
             )}
           </button>
         </div>
+        {showCamera && (
+          <div className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-4">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              className="rounded-xl w-full max-w-md"
+            />
+            <div className="flex gap-4 mt-6">
+              <button
+                onClick={stopCamera}
+                className="px-6 py-2 bg-white/20 text-white rounded-full"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={capturePhoto}
+                className="px-8 py-4 bg-emerald-500 text-white rounded-full font-bold shadow-lg"
+              >
+                CAPTURE
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -200,6 +200,11 @@ const menu_list = [
     url_path: "/production",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Contract_Dashboard",
+    url_path: "/contract_dashboard",
+    image: view_sales_order_list,
+  },
 
   // faizan
 
