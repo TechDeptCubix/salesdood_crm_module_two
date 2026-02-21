@@ -425,6 +425,11 @@ const menu_list = [
     url_path: "/asset_register_list",
     image: view_sales_order_list,
   },
+    {
+    menu_id: "Projects_Dashboard",
+    url_path: "/projectsDashboard",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

@@ -147,7 +147,7 @@ const DetailsTabSaudi = ({
           country: fetched.country || "",
           city: fetched.hide || "",
           note: fetched.dumpfield || "",
-          selectedSalesman: fetched.sale_man || "",
+          // selectedSalesman: fetched.sale_man || "", 
           creditMethod: fetched.CREDITMETHOD || "",
           buildingNumber: fetched.address4,
           postalZone: fetched.grade,
@@ -160,6 +160,15 @@ const DetailsTabSaudi = ({
       console.error("Error fetching details data", err);
     }
   };
+
+    useEffect(() => {
+    if (detailsData?.sale_man && salesmanList.length > 0) {
+      const matchedSalesman = salesmanList.find(
+        (s) => s.EMP_ID === detailsData.sale_man
+      );
+      setSelectedSalesman(matchedSalesman || null);
+    }
+  }, [detailsData, salesmanList]);
 
   const fetchSalesmanList = async () => {
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")

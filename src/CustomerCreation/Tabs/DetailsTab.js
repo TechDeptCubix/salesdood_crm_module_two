@@ -30,7 +30,8 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
     address2: "",
     whatsappLocation: "",
     area: "",
-    buildingType: "Office", // default radio
+    buildingType: "Villa", // default radio
+    // buildingType: "", // default radio
     country: "",
     city: "",
     whatsapp: false,
@@ -90,7 +91,11 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
       if (data && data.length > 0) {
         const fetched = data[0];
         setDetailsData(fetched);
-
+        console.log("fetched edit data in customer:", fetched);
+        console.log(
+          "fetched edit data salesman in customer:",
+          fetched.sale_man,
+        );
         // Directly set the form data here
         setForm((prev) => ({
           ...prev,
@@ -98,11 +103,21 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
           email: fetched.email || "",
           creditMethod: fetched.CREDITMETHOD || "",
         }));
+        // setSelectedSalesman(fetched.sale_man);
       }
     } catch (err) {
       console.error("Error fetching details data", err);
     }
   };
+
+  useEffect(() => {
+  if (detailsData?.sale_man && salesmanList.length > 0) {
+    const matchedSalesman = salesmanList.find(
+      (s) => s.EMP_ID === detailsData.sale_man
+    );
+    setSelectedSalesman(matchedSalesman || null);
+  }
+}, [detailsData, salesmanList]);
 
   const fetchDetailsDataList = async (selectedAccountNo) => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -128,12 +143,13 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
           email: fetched.email || "",
           whatsapp: fetched.PriWhatsapp || "",
           useTrnForAll: fetched.InvStat || "",
-          // delivery
-          // transactions
+          deliveryCollection: fetched.QtnStat || "",
+          transactions: fetched.RetnStat  || "",
           streetAddress: fetched.address3 || "",
           address2: fetched.address2 || "",
           whatsappLocation: fetched.GPSCorditate || "",
           area: fetched.area_code || "",
+          buildingType: fetched.area_code || "",
           country: fetched.country || "",
           city: fetched.hide || "",
           note: fetched.dumpfield || "",
@@ -156,7 +172,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -245,7 +261,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
               value={selectedSalesman?.EMP_ID || ""}
               onChange={(e) => {
                 const selected = salesmanList.find(
-                  (s) => s.EMP_ID === e.target.value
+                  (s) => s.EMP_ID === e.target.value,
                 );
                 console.log("🚀 ~ DetailsTab ~ selected:", selected);
                 setSelectedSalesman(selected);

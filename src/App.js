@@ -144,6 +144,7 @@ import SalesmanPerformanceReport from "./components/SalesOrderReportsDirectory/S
 import ContractQuotationScreen from "./contractQuotation/ContractQuotation.js";
 import ChequeRegister from "./components/chequePrint/ChequeRegister.js";
 import ContractDashboard from "./contractQuotation/ContractDashboard.js";
+import ProjectsDashboard from "./components/ProjectsDashboardDirectory/ProjectsDashboard.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -491,6 +492,7 @@ function AppContent() {
                     element={<AssetRegisterList />}
                   />
                   <Route path="register_asset" element={<RegisterAsset />} />
+                  <Route path="projectsDashboard" element={<ProjectsDashboard />} />
                   {/* Test Line  */}
                 </Route>
               </Route>
