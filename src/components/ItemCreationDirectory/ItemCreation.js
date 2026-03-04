@@ -110,10 +110,13 @@ const ItemCreation = () => {
     setTabIndex(newValue);
   };
 
+   const itemFromRequest = location?.state?.requestData;
+  console.log("Item from request:", itemFromRequest);
+
   const initialFormData = {
     code: "",
     oem: "",
-    description: "",
+    description: itemFromRequest?.description || "",
     baseUnit: "",
     group: "",
     subGroup: "",
@@ -424,8 +427,7 @@ const ItemCreation = () => {
   //     setSnackbarOpen(true);
   //   }
   // };
-  const itemFromRequest = location?.state?.requestData;
-  console.log("Item from request:", itemFromRequest);
+ 
 
   const save = async () => {
     console.log("Saving item...", formData);
@@ -1187,6 +1189,7 @@ const ItemCreation = () => {
       <div className="">
         <div hidden={tabIndex !== 0}>
           <BasicInformation
+          itemFromRequest={itemFromRequest}
             formData={formData}
             setFormData={setFormData}
             equivalentEntries={equivalentEntries}

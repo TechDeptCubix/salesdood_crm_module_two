@@ -14,6 +14,7 @@ import { Tooltip } from "@mui/material";
 import canUserSeeThis from "../../common/CheckCanUserSeeThis";
 
 const BasicInformation = ({
+  itemFromRequest,
   formData,
   setFormData,
   handleSaveEquivalent,
@@ -88,19 +89,22 @@ const BasicInformation = ({
   };
 
   useEffect(() => {
-    if (formData.code?.length > 0) {
+    if (itemFromRequest) {
+      // console.log("itemFromRequest in basic information:", itemFromRequest);
+      console.log("itemFromRequest in basic information.code:", itemFromRequest.code);
+      fetchImage(itemFromRequest.code);
+    } else if (formData.code?.length > 0) {
       fetchTransactionLogsData();
-      fetchImage();
+      console.log("itemFromRequest in basic information not present:", itemFromRequest);
+      fetchImage(formData.code);
     }
-  }, [formData.code]);
+  }, [formData.code, itemFromRequest]);
 
   // useEffect(() => {
-  //   if (formData.code?.length > 1 ) {
-  //     if (fetchImageAllow) {
-  //       fetchImage();
-  //     }
+  //   if (itemFromRequest) {
+  //     console.log("itemFromRequest in basic information:", itemFromRequest);
   //   }
-  // }, [formData.code]);
+  // }, [itemFromRequest]);
 
   useEffect(() => {
     // If code becomes empty or invalid → remove image immediately
@@ -112,7 +116,7 @@ const BasicInformation = ({
     // Only fetch when allowed
     if (fetchImageAllow) {
       const timer = setTimeout(() => {
-        fetchImage();
+        fetchImage(formData.code);
         setFetchImageAllow(false);
       }, 400);
 
@@ -138,8 +142,9 @@ const BasicInformation = ({
   let companyCode = localStorage.getItem("companyCode") || "-";
   let currentUserName = localStorage.getItem("currentUserName");
 
-  const fetchImage = async () => {
-    const url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
+  const fetchImage = async (code) => {
+    // const url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${formData?.code}/PRODUCTIMAGE`;
+    const url = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${companyCode}/DOCIMAGE/${code}/PRODUCTIMAGE`;
 
     try {
       const response = await axios.get(url);
@@ -258,7 +263,7 @@ const BasicInformation = ({
       await updateItemImage(companyCode, itemCode);
 
       showSnackbar("Image uploaded successfully!", "success");
-      fetchImage();
+      // fetchImage();
 
       return response.data;
     } catch (error) {
@@ -653,6 +658,7 @@ const BasicInformation = ({
                     <Plus className="w-3 h-4" />
                     <span className="text-sm">Add</span>
                   </button>
+                  
                 </span>
               )}
             </Tooltip>
@@ -689,6 +695,11 @@ const BasicInformation = ({
               </button>
             )}
           </div>
+          
+  <p className="mt-2 text-xs text-gray-400 text-center">
+    Only <span className="font-medium">JPG</span> and{" "}
+    <span className="font-medium">PNG</span> formats are allowed!
+  </p>
         </div>
       </div>
 
