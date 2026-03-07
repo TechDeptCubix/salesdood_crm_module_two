@@ -198,7 +198,9 @@ const PurchaseAnalysisReport = () => {
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
   const salesModes = [
-    { label: "Purchase Supplier", value: "PURCHASE_SUPPLIER" },
+    // { label: "Purchase Supplier", value: "PURCHASE_SUPPLIER" },
+    { label: "Supplierwise purchase", value: "PURCHASE_SUPPLIER" },
+
     { label: "Purchase List", value: "PURCHASELIST" },
 
     { label: "Purchase Local", value: "PURCHASE_LOCAL" },
@@ -223,7 +225,6 @@ const PurchaseAnalysisReport = () => {
 
     { label: "Monthwise Group", value: "PURCHASE_GROUP_MONTH" },
 
-    { label: "Supplierwise purchase", value: "PURCHASE_SUPPLIER" },//
 
     // { label: "Non stock purchase", value: "NONSTOCK_PURCHASE" },//not needed removed
   ];
