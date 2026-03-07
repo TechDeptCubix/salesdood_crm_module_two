@@ -787,7 +787,13 @@ const GenericInvoiceTable = ({
       // MODIFIED: Don't fetch units immediately, just set the default unit
       const defaultUnit = selectedItem.Unit || "";
 
-      const priceField = config.columnFieldMap["Unit Cost"]
+      // Determine which field holds the price for the current document
+      // earlier we checked for the header string "Unit Cost", which fails when
+      // the column map uses a key like "UnitCost" (no space) as in some configs
+      // (e.g. stock transfer). Instead, look at the mapped field values.
+      const priceField = Object.values(config.columnFieldMap).includes(
+        "unitCost",
+      )
         ? "unitCost"
         : "unitPrice";
 
@@ -1811,6 +1817,7 @@ const GenericInvoiceTable = ({
             <ProductListing
               modalSuggestions={modalSuggestions}
               handleProductSelect={(product) => {
+                console.log("Selected product in modal:", product);
                 if (focusedRowId) {
                   selectCodeSuggestion(focusedRowId, product);
                   setIsModalOpen(false);

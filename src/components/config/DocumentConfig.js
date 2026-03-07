@@ -725,9 +725,60 @@ export const documentConfigs = {
   [DOCUMENT_TYPES.STOCKTRANSFERIN]: {
     title: "Stock Transfer In",
     apiEndpoints: {
-      save: "/api/ProductionCRM",
+      save: "/api/StockTransferCRM",
       detail: (companyCode, orderNo, department) =>
-        `/api/DocumentEditDetails/${companyCode}/PINV/${orderNo}/${department}`,
+        `/api/DocumentEditDetails/${companyCode}/TRANSFERIN/${orderNo}/${department}`,
+      invoiceDetail: (companyCode, orderNo, department) =>
+        `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
+      transfer: {
+        master: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}MASTER/-/-/${department}/${invoiceNos}/-`,
+        detail: (companyCode, department, invoiceNos, docType) =>
+          `/api/CRMDocTransfer/${companyCode}/TRANSFER/${docType}DETAIL/-/-/${department}/${invoiceNos}/-`,
+      },
+    },
+    fieldMappings: {
+      documentNo: "sr_no",
+      documentDate: "sr_date",
+      documentTotal: "sr_total",
+      documentCost: "sr_cost",
+      documentType: "inv_type",
+      documentQty: "ret_qty",
+      customerAcc: "cust_acc",
+      customerRef: "custref",
+      altDateKey: "do_date",
+      documentFctota: "sr_fctota",
+      documentSono: "so_no",
+      documentQuotno: "quotno",
+      documentInvno: "do_no",
+      documentLpoNo: "sr_tr_ref",
+      documentVehicleNo: "Reason_of_Return",
+      documentDriverName: "Condition_of_Part",
+      documentDelivSite: "Primary_error",
+      documentNextAction: "NextAction",
+      documentJvNo: "sr_inv_no",
+    },
+    defaultValues: {
+      documentNo: "",
+      paymentType: "credit",
+      deliveryType: "CUST_COLLECT",
+    },
+    features: {
+      showReceipt: false,
+      showCommission: false,
+      showAdvance: false,
+      showVAT: true,
+      showPaymentModes: false,
+      showCashCheckBox: true,
+      showTransferModule: true,
+    },
+  },
+  [DOCUMENT_TYPES.STOCKTRANSFEROUT]: {
+    title: "Stock Transfer Out",
+    apiEndpoints: {
+      save: "/api/StockTransferCRM",
+      detail: (companyCode, orderNo, department) =>
+        `/api/DocumentEditDetails/${companyCode}/TRANSFEROUT/${orderNo}/${department}`,
       invoiceDetail: (companyCode, orderNo, department) =>
         `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
       transfer: {

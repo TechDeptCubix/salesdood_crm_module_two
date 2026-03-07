@@ -5,6 +5,8 @@ import {
   generateRowsWithIds,
 } from "../utils/constants";
 import useApi from "./useApi";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
+import canUserSeeThis from "../components/common/CheckCanUserSeeThis";
 
 const useDocumentList = (config) => {
   const {
@@ -62,7 +64,7 @@ const useDocumentList = (config) => {
     p1 = "TOP",
     p2 = p2Value,
     p3 = "-",
-    query = "-"
+    query = "-",
   ) => {
     const safeQuery = encodeURIComponent(query || "-");
     const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/-/${DEPARTMENT_NO}/${pageNumber}/${pageSize}`;
@@ -156,6 +158,21 @@ const useDocumentList = (config) => {
     }
   };
 
+  const isDeliveryOrderEditable = async (doNo) => {
+    if (!doNo) return false;
+
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DOEDITSTATUS/${doNo}/${DEPARTMENT_NO}`;
+    try {
+      const response = await request({ url, method: "GET" });
+
+      const status = response?.[0]?.Column1?.toUpperCase() ?? "";
+      return status === "OPEN"; // editable only if status is OPEN
+    } catch (err) {
+      console.error("Failed to check if DO is editable:", err);
+      return false;
+    }
+  };
+
   // Handle edit navigation
   const handleEdit = async () => {
     if (!selectedRowData || !selectedRowData[docNoField]) {
@@ -165,14 +182,34 @@ const useDocumentList = (config) => {
 
     const docNo = selectedRowData[docNoField];
 
-    // Only check if the document type is Sales Order
+    // Check if the document type is Sales Order
     if (docType === "SORD") {
       const editable = await isSalesOrderEditable(docNo);
       if (!editable) {
         alert(
-          `Sales Order ${docNo} cannot be edited because a delivery order has already been created.`
+          `Sales Order ${docNo} cannot be edited because a delivery order has already been created.`,
         );
         return;
+      }
+    }
+    console.log("User has HZ access", canUserSeeThis("HZ"));
+
+    // Check if the document type is Delivery Order and user has access to edit (Do modification after invoicing)
+    if (docType === "DORD") {
+      const editable = await isDeliveryOrderEditable(docNo);
+
+      if (!editable) {
+        if (canUserSeeThis("HZ")) {
+          alert(
+            `Delivery Order ${docNo} is already invoiced.\n\nYou have special access to modify it.`,
+          );
+          // Allow edit (do NOT return)
+        } else {
+          alert(
+            `Delivery Order ${docNo} cannot be edited because an invoice has already been created.`,
+          );
+          return; // Block normal users
+        }
       }
     }
 
@@ -257,6 +294,7 @@ const useDocumentList = (config) => {
     currentStart,
     currentEnd,
     isSalesOrderEditable,
+    isDeliveryOrderEditable,
   };
 };
 
@@ -272,7 +310,7 @@ export const exportToCSV = (columns, exportData, exportFileName = "export") => {
 
   const csvString = csvContent
     .map((row) =>
-      row.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(",")
+      row.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(","),
     )
     .join("\n");
 

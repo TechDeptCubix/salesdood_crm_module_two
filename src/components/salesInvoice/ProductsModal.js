@@ -16,6 +16,7 @@ import ProductsModalBottomTables from "./ProductsModalBottomTables";
 import AllDoSidebar from "./AllDoSidebar";
 import GenericComponent from "./GenericComponent";
 import ReuseSidebar from "./ReuseSidebar";
+import CommonModal from "../common/CommonModal";
 import ProductInfoSidebar from "./ProductsInfoSidebar";
 import ColumnManagingModal from "./ColumnManagingModal";
 import { generateColumnsFromData } from "../../utils/constants";
@@ -24,6 +25,7 @@ import useColumnManager from "../../hooks/useColumnManager";
 import useApi from "../../hooks/useApi";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
+import SalesmanRequestModal from "./SalesmanRequestModal";
 
 const ProductListing = ({
   handleProductSelect,
@@ -33,7 +35,6 @@ const ProductListing = ({
   setSearchBy,
   searchBy,
   onRefresh,
-  // Optional controlled search value from parent
   searchQuery,
 }) => {
   const [searchTerm, setSearchTerm] = useState(searchQuery || "");
@@ -41,6 +42,7 @@ const ProductListing = ({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stockSideBarOpen, setStockSidebarOpen] = useState(false);
   const [activeComponent, setActiveComponent] = useState(null);
+  const [showCommonModal, setShowCommonModal] = useState(false);
   const [selectedRowIds, setSelectedRowIds] = useState([]);
   const [rows, setRows] = useState([]);
   const [currentRowIndex, setCurrentRowIndex] = useState(0);
@@ -169,17 +171,13 @@ const ProductListing = ({
       // Handle arrow keys for row navigation
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-
         if (rows.length === 0) return;
-
         let newIndex = currentRowIndex;
-
         if (event.key === "ArrowDown") {
           newIndex = Math.min(currentRowIndex + 1, rows.length - 1);
         } else if (event.key === "ArrowUp") {
           newIndex = Math.max(currentRowIndex - 1, 0);
         }
-
         if (newIndex !== currentRowIndex) {
           setCurrentRowIndex(newIndex);
           const newSelectedRow = rows[newIndex];
@@ -190,11 +188,22 @@ const ProductListing = ({
         return;
       }
 
+      // Handle Alt+O for Salesman Request
+      if (
+        event.altKey &&
+        (event.key === "o" || event.key === "O") &&
+        selectedProduct
+      ) {
+        event.preventDefault();
+        // Open CommonModal for Salesman Request
+        setShowCommonModal(true);
+        return;
+      }
+
       // Handle function keys
       if (event.key.startsWith("F") && selectedProduct) {
         event.preventDefault();
         console.log("event.key.startsWith && selectedProduct", event.key);
-
         if (event.key === "F3") {
           if (canUserSeeThis("JM")) {
             handleNavigateEdit(selectedProduct);
@@ -203,82 +212,6 @@ const ProductListing = ({
             console.log("no access");
           }
         }
-
-        // const functionKeys = {
-        //   F1: {
-        //     component: "DeliveryOrder",
-        //     label: "All D.O",
-        //     fullLabel: "All Delivery Orders",
-        //     button: "F1",
-        //   },
-        //   F2: {
-        //     component: "PendingOrder",
-        //     label: "Pending Order",
-        //     fullLabel: "Pending Orders",
-        //     button: "F2",
-        //   },
-        //   F3: {
-        //     component: "Quotations",
-        //     label: "Quotations",
-        //     fullLabel: "Quotations",
-        //     button: "F3",
-        //   },
-        //   F4: {
-        //     component: "OrderRequest",
-        //     label: " Order request",
-        //     fullLabel: " Order Request",
-        //     button: "F4",
-        //   },
-        //   F5: {
-        //     component: "SalesOrder",
-        //     label: "Pending S.O",
-        //     fullLabel: " Sales Orders",
-        //     button: "F5",
-        //   },
-        //   F6: {
-        //     component: "Sales",
-        //     label: "Sales ",
-        //     fullLabel: "Sales ",
-        //     button: "F6",
-        //   },
-        //   F7: {
-        //     component: "SalesmanRequest",
-        //     label: "Salesman Request",
-        //     fullLabel: "Salesman Request",
-        //     button: "F7",
-        //   },
-        //   F8: {
-        //     component: "Purchase",
-        //     label: "Purchase",
-        //     fullLabel: "Purchase ",
-        //     button: "F8",
-        //   },
-        //   F9: {
-        //     component: "AllTransactions",
-        //     label: "All Transaction",
-        //     fullLabel: "All Transaction",
-        //     button: "F9",
-        //   },
-        //   F10: {
-        //     component: "Claim",
-        //     label: "Claim",
-        //     fullLabel: "Claim",
-        //     button: "F10",
-        //   },
-        //   F11: {
-        //     component: "QuotationTrack",
-        //     label: "Quotations Track",
-        //     fullLabel: "Quotation Track",
-        //     button: "F11",
-        //   },
-        //   F12: {
-        //     component: "Transit",
-        //     label: "Transit",
-        //     fullLabel: "Transit",
-        //     button: "F12",
-        //   },
-        // };
-
         const functionKeys = {
           F1: {
             component: "SalesOrder",
@@ -341,7 +274,6 @@ const ProductListing = ({
             button: "F12",
           },
         };
-
         // F10 AND F12 HIDE IF NO JO IE F6 SALES HISTORY // F11 NOT SHOWN BY ATHUL BUT I JUST PUT JO
         let accessKeyAndFunctionKeyMap = {
           F1: "JT",
@@ -358,7 +290,6 @@ const ProductListing = ({
           F12: "JO",
         };
         let result = canUserSeeThis(accessKeyAndFunctionKeyMap[event.key]);
-
         if (result) {
           const buttonConfig = functionKeys[event.key];
           if (buttonConfig) {
@@ -377,7 +308,6 @@ const ProductListing = ({
         }
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedProduct, rows, currentRowIndex, handleProductSelect]);
@@ -425,7 +355,6 @@ const ProductListing = ({
     if (!activeComponent) return null;
 
     const mode = modeMap[activeComponent.component];
-
     const componentProps = { selectedProduct, mode };
 
     switch (activeComponent.component) {
@@ -723,6 +652,18 @@ const ProductListing = ({
           moveColumn={moveColumn}
         />
       </div>
+      {/* CommonModal for Salesman Request (Alt+O) */}
+      <CommonModal
+        isOpen={showCommonModal}
+        onClose={() => setShowCommonModal(false)}
+        title="Salesman Request"
+        size="xl"
+      >
+        <SalesmanRequestModal
+          selectedProduct={selectedProduct}
+          BASE_URL={BASE_URL}
+        />
+      </CommonModal>
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}

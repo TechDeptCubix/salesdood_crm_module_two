@@ -1536,7 +1536,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               name="email"
               type="email"
               value={formData.email}
-              // onChange={handleChange}
+              onChange={handleChange}
               onKeyDown={(e) => handleKeyDown(e, "email")}
               placeholder="Enter lead Email"
               fullWidth

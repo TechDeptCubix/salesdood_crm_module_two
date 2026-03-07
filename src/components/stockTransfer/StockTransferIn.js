@@ -127,21 +127,21 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -242,10 +242,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       setGlSettings(settings);
 
       const dr = settings.find(
-        (item) => item.Scrn_code === transferConfig.glSettingKeys.debit
+        (item) => item.Scrn_code === transferConfig.glSettingKeys.debit,
       );
       const cr = settings.find(
-        (item) => item.Scrn_code === transferConfig.glSettingKeys.credit
+        (item) => item.Scrn_code === transferConfig.glSettingKeys.credit,
       );
 
       setDrAccount(dr?.ACCOUNT || "");
@@ -298,7 +298,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
       // Validate items
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -309,7 +309,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
       // Determine cap value based on document type
       const capValue =
-        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "O" : "IN";
+        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "OT" : "IN";
 
       // Map line items to payload format
       const lineItemsPayload = filteredItems.map((item, index) => ({
@@ -330,7 +330,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         cntrl: item.cntrl || "",
         Fraction: Number(item.fraction) || 1,
         "vat%": Number(item.vatPercent) || 0,
-        "Unit Cost": "0",
+        "Unit Cost": Number(item.unitCost) || 0,
         dono: "0",
         sono: "0",
         quotno: "0",
@@ -370,7 +370,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         do_no: "0",
         due_date: documentData.date || todayDate,
         area_code: "",
-        type: "I",
+        type: documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "O" : "I",
         do_data: documentData.requestedBy || "",
         q_no: "0",
         inv_type: "",
@@ -482,7 +482,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         alert(
           `Failed to save Stock Transfer: ${
             response?.message || "Unknown error"
-          }`
+          }`,
         );
       }
     } catch (error) {
@@ -499,7 +499,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -511,7 +511,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         setDocumentData((prev) => ({
           ...prev,
           documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || ""
+            main[config.fieldMappings.documentNo] || main.inv_no || "",
           ),
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
@@ -562,7 +562,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -712,7 +712,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             purchaseData={documentData}
             initialRowUnitOptions={initialRowUnitOptions}
             setInitialRowUnitOptions={setInitialRowUnitOptions}
-            calculateWorkOrderRow={calculateSampleIssueRow}
+            calculateWorkOrderRow={calculateRowValues}
             invoiceData={documentData}
             getVatPercent={getWorkOrderVatPercent}
             BASE_URL={BASE_URL}
@@ -782,15 +782,15 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           modalState.type === "job-list"
             ? "Select Job Code"
             : modalState.type === "cost-center-list"
-            ? "Select Cost Center"
-            : "Select Customer"
+              ? "Select Cost Center"
+              : "Select Customer"
         }
         size={
           modalState.type === "job-list"
             ? "xxl"
             : "credit-customer"
-            ? "xxl"
-            : "md"
+              ? "xxl"
+              : "md"
         }
         header={modalState.type === "add" ? false : true}
       >

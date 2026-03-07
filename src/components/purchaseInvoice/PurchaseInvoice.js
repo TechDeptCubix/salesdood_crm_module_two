@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, Loader, View } from "lucide-react";
+import { Save, Printer, Loader, View, Sparkles } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
@@ -27,6 +27,7 @@ import { getTodayDate } from "../../utils/constants";
 import { calculateRowValues } from "../config/PurchaseInvoiceTableConfig";
 import Modal from "../common/CommonModal";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
+import AiDocumentUploader from "./AiDocumentUploader";
 
 const PurchaseInvoice = ({
   documentType = DOCUMENT_TYPES.PURCHASE_INVOICE,
@@ -45,6 +46,7 @@ const PurchaseInvoice = ({
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const todayDate = getTodayDate();
+  const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
 
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
@@ -491,6 +493,88 @@ const PurchaseInvoice = ({
       console.error("Error fetching transfer data:", err);
     }
   };
+  const handleAiDocumentFinalize = async (finalizedData) => {
+    console.log("AI Document Finalized Data:", finalizedData);
+
+    // 1. Set payment mode to CREDIT automatically
+    // 2. Search for supplier by vendor name
+    // 3. Auto-select vendor account
+    // 4. Populate all fields
+
+    const vendorName = finalizedData.vendorName || "";
+    const vendorAccount = finalizedData.vendorAccount || "";
+
+    const invoiceNumber = finalizedData.invoiceNumber || "";
+    const invoiceDate = finalizedData.invoiceDate
+      ? finalizedData.invoiceDate.split("T")[0]
+      : getTodayDate();
+
+    try {
+      // Fetch credit suppliers matching vendor name
+      const vendorQuery = encodeURIComponent(vendorAccount);
+      const supplierUrl = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT}/Suppliers/-/${vendorQuery}`;
+
+      const supplierResponse = await fetch(supplierUrl);
+      const suppliers = await supplierResponse.json();
+
+      console.log("Suppliers found:", suppliers);
+
+      let selectedVendor = null;
+      if (suppliers && suppliers.length > 0) {
+        // Auto-select first matching supplier
+        selectedVendor = suppliers[0];
+      }
+
+      // Set document data with all fields
+      setDocumentData((prev) => ({
+        ...prev,
+        paymentMode: "credit", // Auto-set to credit
+        supplier: selectedVendor || vendorName,
+        invNumber: invoiceNumber,
+        date: invoiceDate,
+        docDate: invoiceDate,
+        dueDate: invoiceDate,
+        trn: selectedVendor?.TRN || "",
+        creditAcc: selectedVendor?.ACCOUNT || "######",
+      }));
+
+      // Set supplier data and selected supplier
+      if (selectedVendor) {
+        setSupplierData(selectedVendor);
+        setSelectedSupplier(selectedVendor);
+      }
+
+      // Populate items from AI extraction
+      if (finalizedData.items && finalizedData.items.length > 0) {
+        const aiItems = finalizedData.items.map((item, idx) => ({
+          id: idx + 1,
+          sino: idx + 1,
+          code: item.code || "",
+          description: item.description || "",
+          qty: item.quantity || 0,
+          unitCost: item.unitPrice || 0,
+          unit: "Nos",
+          amount: item.total || 0,
+          remarks: "",
+          vatEnabled: true,
+          vatPercent: 5,
+        }));
+        setItems(aiItems);
+      }
+
+      // Set discount if available
+      if (finalizedData.discount && finalizedData.discount > 0) {
+        setDiscountAmount(finalizedData.discount.toString());
+      }
+
+      // Close the modal
+      setIsAiDocumentUploader(false);
+    } catch (error) {
+      console.error("Error processing AI finalized data:", error);
+      alert("Error processing finalized document. Please check the details.");
+    }
+  };
+
   const totals = calculateTotals();
 
   const refreshStockDocument = async (
@@ -513,7 +597,7 @@ const PurchaseInvoice = ({
     }
 
     return response.json();
-  };
+};
   const handleSave = async () => {
     if (!documentData.supplier) {
       alert("Please select a supplier");
@@ -872,9 +956,7 @@ const PurchaseInvoice = ({
           </IconButton>
         </Tooltip>
       </div>
-
       <ModeIndicator mode={mode} documentType={documentType} />
-
       <div className="w-full rounded-lg">
         <div className="lg:px-10">
           <div className="bg-gray-50 border lg:p-3 rounded-lg shadow pb-6">
@@ -895,6 +977,34 @@ const PurchaseInvoice = ({
                     <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
+                    <button
+                      onClick={() => setIsAiDocumentUploader(true)}
+                      className="relative group flex items-center gap-2 px-5 py-2.5 bg-[#1e1b4b] hover:bg-[#2e2a70] border border-indigo-400/30 text-white rounded-lg transition-all duration-300 shadow-[0_4px_12px_rgba(49,46,129,0.3)] hover:shadow-[0_6px_20px_rgba(99,102,241,0.4)] active:scale-95 overflow-hidden"
+                    >
+                      {/* The "Neural Network" Glow effect */}
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent transition-opacity duration-500" />
+
+                      {/* Animated Shimmer Streak */}
+                      <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+                      {/* Sparkle Icon */}
+                      <div className="relative">
+                        <Sparkles className="w-4 h-4 text-indigo-300 group-hover:text-white group-hover:rotate-12 transition-all" />
+                        {/* Intelligent Pulse Dot */}
+                        <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-300"></span>
+                        </span>
+                      </div>
+
+                      {/* Button Text */}
+                      <span className="relative text-sm font-bold tracking-tight text-indigo-50">
+                        AI Smart Upload
+                      </span>
+
+                      {/* Subtle "Active" Indicator at the bottom */}
+                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 group-hover:w-1/2 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent transition-all duration-500" />
+                    </button>
                     <button
                       onClick={handlePrint}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1057,6 +1167,19 @@ const PurchaseInvoice = ({
           setIsModificationModalOpen={setIsModificationModalOpen}
         />
       </Modal>
+      <Modal
+        isOpen={aiDocumentUploader}
+        onClose={() => setIsAiDocumentUploader(false)}
+        size="xxl"
+        header={true}
+        title="AI Document Uploader"
+        showFullScreen={true}
+      >
+        <AiDocumentUploader
+          onClose={() => setIsAiDocumentUploader(false)}
+          onFinalize={handleAiDocumentFinalize}
+        />
+      </Modal>{" "}
     </div>
   );
 };

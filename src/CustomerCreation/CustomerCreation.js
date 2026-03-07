@@ -19,8 +19,6 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import DetailsTabSaudi from "./Tabs/DetailsTabSaudi";
 
-
-
 const CustomerCreation = () => {
   const [customerName, setCustomerName] = useState("");
   const [deptCode, setDeptCode] = useState("");
@@ -97,13 +95,16 @@ const CustomerCreation = () => {
     fetchAccountListCustomer();
     fetchDeptCodeList();
     const currentUserFromLocal = JSON.parse(
-      localStorage.getItem("currentUser") || []
+      localStorage.getItem("currentUser") || [],
     );
     const vatmodeFromLocal = currentUserFromLocal[0].VATMODE;
     console.log("vatmodeFromLocal:", vatmodeFromLocal);
 
     // if (vatmodeFromLocal === "UAE") {
-    if (vatmodeFromLocal === "SAUDIPHASE1" || vatmodeFromLocal ===  "SAUDIPHASE2") {
+    if (
+      vatmodeFromLocal === "SAUDIPHASE1" ||
+      vatmodeFromLocal === "SAUDIPHASE2"
+    ) {
       setSaudiPhase(true);
     }
   }, []);
@@ -133,7 +134,7 @@ const CustomerCreation = () => {
           isBuildingNumber ||
           isPlotId ||
           isSubcity ||
-          isPostalZone
+          isPostalZone,
       );
     }
   }, [financialData, detailsData]);
@@ -223,7 +224,7 @@ const CustomerCreation = () => {
       console.log("SELECTED PREFIX:", selectedPrefix);
       console.log(
         "ACCOUNT LIST:",
-        accountListCustomer.map((a) => a.glcat)
+        accountListCustomer.map((a) => a.glcat),
       );
     } catch (err) {
       console.error("Error while fetching accountlist", err);
@@ -284,7 +285,7 @@ const CustomerCreation = () => {
   const handleAccountListSelect = (selectedAccountNo) => {
     console.log(
       "🚀 ~ handleAccountListSelect ~ selectedAccountNo:",
-      selectedAccountNo
+      selectedAccountNo,
     );
 
     fetchAccountCutomerNewNum(selectedAccountNo);
@@ -301,8 +302,6 @@ const CustomerCreation = () => {
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountReg`;
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMCustSupptCRMReg`;
 
-    ////////////////////////////////////
-    //     account: sendAccountNo || "",
     const customerPayload = [
       {
         cmpcode: companyCode,
@@ -429,7 +428,7 @@ const CustomerCreation = () => {
         adr4: detailsData.buildingNumber || "", // building number earlier passing empty
         adr5: detailsData.buildingName || "", // building name earlier passing empty
         tel: detailsData.alternatePhone || "",
-        fax:  detailsData.plotId || "", //plot Id earlier passing empty
+        fax: detailsData.plotId || "", //plot Id earlier passing empty
         mobile: detailsData.primaryTel || "",
         salesman: detailsData.salesman?.EMP_ID || "",
         areacode: detailsData.area || "",
@@ -472,9 +471,8 @@ const CustomerCreation = () => {
       },
     ];
 
-    console.log("customerPayload", customerPayload)
-    
-    
+    console.log("customerPayload", customerPayload);
+
     try {
       const response = await axios.post(apiURL, customerPayload, {
         headers: {
@@ -664,7 +662,7 @@ const CustomerCreation = () => {
               // }}
               onChange={(e) => {
                 const selectedDept = deptCodeList.find(
-                  (dept) => dept.deptno === e.target.value
+                  (dept) => dept.deptno === e.target.value,
                 );
                 setDeptCode(e.target.value);
                 setDeptDesc(selectedDept ? selectedDept.deptnodesc : "");

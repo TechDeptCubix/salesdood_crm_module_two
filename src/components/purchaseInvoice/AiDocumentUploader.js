@@ -17,7 +17,7 @@ import {
   Calendar,
 } from "lucide-react";
 
-const AiDocumentUploader = ({ onClose }) => {
+const AiDocumentUploader = ({ onClose, onFinalize }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -124,6 +124,38 @@ const AiDocumentUploader = ({ onClose }) => {
       month: "short",
       year: "numeric",
     });
+  };
+
+  const handleFinalize = () => {
+    if (!response) return;
+
+    // Build the data payload from the form
+    const finalizedData = {
+      vendorName: response.vendorName,
+      vendorAccount: verifiedVendor?.account || "",
+      invoiceNumber: response.invoiceNumber,
+      invoiceDate: response.invoiceDate,
+      items: response.items.map((item) => ({
+        code: item.code || "",
+        description: item.description,
+        quantity: item.quantity || 0,
+        unitPrice: item.unitPrice || 0,
+        total: (item.quantity || 0) * (item.unitPrice || 0),
+      })),
+      subtotal: response.total || 0,
+      taxAmount: response.taxAmount || 0,
+      discount: response.discount || 0,
+      netTotal: response.netTotal || 0,
+      vatPercentage: calculateVatPercentage(),
+    };
+
+    // Call the parent callback to populate PurchaseInvoice
+    if (onFinalize && typeof onFinalize === "function") {
+      onFinalize(finalizedData);
+    }
+
+    // Close the modal
+    onClose();
   };
 
   return (
@@ -517,7 +549,10 @@ const AiDocumentUploader = ({ onClose }) => {
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Reset
               </button>
-              <button className="flex-[2] py-2 px-3 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 transition shadow-md shadow-purple-200 flex items-center justify-center gap-2">
+              <button
+                onClick={handleFinalize}
+                className="flex-[2] py-2 px-3 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 transition shadow-md shadow-purple-200 flex items-center justify-center gap-2"
+              >
                 <Save className="w-3.5 h-3.5" /> Finalize Purchase Order
               </button>
             </div>

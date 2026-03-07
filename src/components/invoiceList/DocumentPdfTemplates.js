@@ -1442,19 +1442,39 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.text(amountLines, leftX, leftY);
     leftY += amountLines.length * 4;
 
-    leftY += 3;
-    doc.setFontSize(9);
-    doc.setFont(undefined, "bold");
-    doc.text("Payment:", leftX, leftY);
-    doc.setFont(undefined, "normal");
-    doc.text(firstItem.payment_terms || "-", leftX + 20, leftY);
+    if (COMPANY_NAME === "SHUROOQ AL WAHHA TRADING CO.") {
+      leftY += 3;
+      doc.setFontSize(9);
+      doc.setFont(undefined, "bold");
+      doc.text("Bank Name:", leftX, leftY);
+      doc.setFont(undefined, "normal");
+      doc.text("ALRAJHI BANK", leftX + 30, leftY);
 
-    leftY += 5;
-    doc.setFont(undefined, "bold");
-    doc.text("Delivery:", leftX, leftY);
-    doc.setFont(undefined, "normal");
-    doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
+      leftY += 5;
+      doc.setFont(undefined, "bold");
+      doc.text("IBAN:", leftX, leftY);
+      doc.setFont(undefined, "normal");
+      doc.text("SA5780000458608015855007", leftX + 30, leftY);
 
+      leftY += 5;
+      doc.setFont(undefined, "bold");
+      doc.text("Account Number:", leftX, leftY);
+      doc.setFont(undefined, "normal");
+      doc.text("458000010006085855007", leftX + 30, leftY);
+    } else {
+      leftY += 3;
+      doc.setFontSize(9);
+      doc.setFont(undefined, "bold");
+      doc.text("Payment:", leftX, leftY);
+      doc.setFont(undefined, "normal");
+      doc.text(firstItem.payment_terms || "-", leftX + 20, leftY);
+
+      leftY += 5;
+      doc.setFont(undefined, "bold");
+      doc.text("Delivery:", leftX, leftY);
+      doc.setFont(undefined, "normal");
+      doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
+    }
     // Right section
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;

@@ -153,8 +153,7 @@ const PaymentDocument = ({ paymentData }) => {
   console.log("Data[0]:", data);
   console.log("payment data", paymentData);
   const filteredPaymentData = (paymentData || []).filter(
-    (inv) =>
-      String(inv?.type).trim().toUpperCase() === "D" && inv?.pdc_acc === "Y",
+    (inv) => inv?.pdc_acc === "Y",
   );
   const creditEntry = (paymentData || []).find(
     (inv) => String(inv?.type).trim().toUpperCase() === "C",
@@ -248,7 +247,12 @@ const PaymentDocument = ({ paymentData }) => {
 
           {/* Table Header */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.cell, { fontWeight: "bold" }]}>Reference</Text>
+            <Text style={[styles.cell, { fontWeight: "bold", flex: 0.8 }]}>
+              Reference
+            </Text>
+            <Text style={[styles.cell, { fontWeight: "bold", flex: 0.5 }]}>
+              Type
+            </Text>
             <Text style={[styles.cell, { fontWeight: "bold" }]}>Inv Date</Text>
             <Text style={[styles.cell, { flex: 1.5, fontWeight: "bold" }]}>
               Description
@@ -261,7 +265,19 @@ const PaymentDocument = ({ paymentData }) => {
           {/* Table Data */}
           {filteredPaymentData.map((inv, idx) => (
             <View style={styles.tableRow} key={idx}>
-              <Text style={styles.cell}>{inv.ref?.trim() || "-"}</Text>
+              <Text style={[styles.cell, { flex: 0.8 }]}>
+                {inv.ref?.trim() || "-"}
+              </Text>
+
+              <Text
+                style={[
+                  styles.cell,
+                  { flex: 0.5, color: inv.type === "D" ? "blue" : "red" },
+                ]}
+              >
+                {inv.type === "D" ? "Dr" : inv.type === "C" ? "Cr" : "-"}
+              </Text>
+
               <Text style={styles.cell}>
                 {inv.Expr2 ? dayjs(inv.Expr2).format("DD-MMM-YYYY") : "-"}
               </Text>

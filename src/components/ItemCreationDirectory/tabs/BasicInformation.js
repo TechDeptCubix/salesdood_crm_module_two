@@ -70,10 +70,8 @@ const BasicInformation = ({
   const getImageUrl = (itemFilePath) => {
     if (!itemFilePath || typeof itemFilePath !== "string") return "";
 
-    // Normalize backslashes
     const normalizedPath = itemFilePath.replace(/\\/g, "/");
 
-    // Extract filename
     const splitKey = "BONDTIME_PRODUCT_IMG/";
     const extractedFileName = normalizedPath.includes(splitKey)
       ? normalizedPath.split(splitKey)[1]
@@ -81,11 +79,10 @@ const BasicInformation = ({
 
     if (!extractedFileName) return "";
 
-    // ✅ Avoid double slashes
-    return `${imageViewUrl}/BONDTIME_PRODUCT_IMG/${extractedFileName}`.replace(
-      /\/+/g,
-      "/",
-    );
+    // ✅ Only remove trailing slash from base URL
+    const cleanBase = imageViewUrl.replace(/\/$/, "");
+
+    return `${cleanBase}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
   };
 
   useEffect(() => {

@@ -284,7 +284,7 @@ const InvoiceDataGrid = ({
       const editable = await isSalesOrderEditable(docNo);
       if (!editable) {
         alert(
-          `Sales Order ${docNo} cannot be approved/rejected because a delivery order has already been created.`
+          `Sales Order ${docNo} cannot be approved/rejected because a delivery order has already been created.`,
         );
         return; // Exit early, don't open modal
       }
@@ -332,7 +332,7 @@ const InvoiceDataGrid = ({
       alert(
         `${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order ${
           approvalStatus === "approve" ? "Approved" : "Rejected"
-        } successfully!`
+        } successfully!`,
       );
       setIsApproveRejectModalOpen(false);
       setRejectionReason("");
@@ -394,6 +394,8 @@ const InvoiceDataGrid = ({
                     selectedRowData["Wo_No"] ||
                     selectedRowData["WO NO"] ||
                     selectedRowData["PROD_NO"] ||
+                    selectedRowData.TROUT_NO ||
+                    selectedRowData.TRIN_NO ||
                     "N/A"}
                 </div>
                 <div
@@ -404,6 +406,9 @@ const InvoiceDataGrid = ({
                     selectedRowData?.SUPPLIER ||
                     selectedRowData?.SALESPERSON ||
                     selectedRowData?.Customer ||
+                    selectedRowData?.Customer ||
+                    selectedRowData?.TROUT_NO ||
+                    selectedRowData.TRIN_NO ||
                     `${docLabel} Selected`
                   }
                 >
@@ -415,6 +420,8 @@ const InvoiceDataGrid = ({
                       selectedRowData?.SUPPLIER ||
                       selectedRowData?.SALESPERSON ||
                       selectedRowData?.Customer ||
+                      selectedRowData?.TROUT_NO ||
+                      selectedRowData?.TRIN_NO ||
                       `${docLabel} Selected`}
                 </div>
               </div>

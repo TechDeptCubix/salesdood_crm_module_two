@@ -116,6 +116,7 @@ const DoList = () => {
               f5Mode={"DOSETTLEMENT"}
               modalType="close"
               setModalType={setModalType}
+
             />
           </div>
         </div>

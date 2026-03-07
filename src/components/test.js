@@ -1,494 +1,295 @@
-import axios from "axios";
-import {
-  FolderOpen,
-  Mic,
-  Plus,
-  Send,
-  Sparkles,
-  Square,
-  SquareArrowOutUpRight,
-  X,
-  Image as ImageIcon,
-  Paperclip,
-  Loader2,
-  Globe,
-  ExternalLink,
-  ShoppingBag,
-} from "lucide-react";
-import React, { useRef, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useRef, Suspense, useMemo, useEffect } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useGLTF, Environment, OrbitControls, Html } from "@react-three/drei";
+import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import { Loader2, MessageSquare, X, Volume2 } from "lucide-react";
 
-const ChatAssistantModal = ({ setIsAssistantOpen }) => {
-  // --- CONFIGURATION ---
-  const API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "SUNRISEWEB";
-  const DEPARTMENT =
-    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+const VISEME_MAP = {
+  1: "mouthOpen",
+  2: "mouthOpen",
+  3: "mouthOpen",
+  4: "mouthOpen",
+  5: "mouthOpen",
+  6: "mouthOpen",
+  7: "mouthOpen",
+  8: "mouthOpen",
+  9: "mouthOpen",
+  10: "mouthOpen",
+  11: "mouthOpen",
+  12: "mouthOpen",
+  13: "mouthOpen",
+  14: "mouthOpen",
+  21: "viseme_sil",
+};
 
-  // --- STATE MANAGEMENT ---
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Hello! I'm Cubina. Upload an image and I'll identify the part for you!",
-      time: "Just now",
-    },
-  ]);
-  const [inputValue, setInputValue] = useState("");
-  const [targetCategory, setTargetCategory] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [recordingTarget, setRecordingTarget] = useState("main");
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+function AvatarModel({ url, visemeRef }) {
+  const { scene } = useGLTF(url);
+  // 1. Add state at top of AiTutor component
 
-  const mediaRecorderRef = useRef(null);
-  const streamRef = useRef(null);
-  const chunksRef = useRef([]);
-  const messagesEndRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading, imagePreview]);
-
-  // --- AUDIO UTILITIES ---
-  function bufferToWave(abuffer, len) {
-    let numOfChan = abuffer.numberOfChannels,
-      length = len * numOfChan * 2 + 44,
-      buffer = new ArrayBuffer(length),
-      view = new DataView(buffer),
-      channels = [],
-      i,
-      sample,
-      pos = 0;
-    const setUint16 = (data) => {
-      view.setUint16(pos, data, true);
-      pos += 2;
-    };
-    const setUint32 = (data) => {
-      view.setUint32(pos, data, true);
-      pos += 4;
-    };
-    setUint32(0x46464952);
-    setUint32(length - 8);
-    setUint32(0x45564157);
-    setUint32(0x20746d66);
-    setUint32(16);
-    setUint16(1);
-    setUint16(numOfChan);
-    setUint32(abuffer.sampleRate);
-    setUint32(abuffer.sampleRate * 2 * numOfChan);
-    setUint16(numOfChan * 2);
-    setUint16(16);
-    setUint32(0x61746164);
-    setUint32(length - pos - 4);
-    for (i = 0; i < abuffer.numberOfChannels; i++)
-      channels.push(abuffer.getChannelData(i));
-    let offset = 0;
-    while (pos < length) {
-      for (i = 0; i < numOfChan; i++) {
-        sample = Math.max(-1, Math.min(1, channels[i][offset]));
-        sample = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-        view.setInt16(pos, sample, true);
-        pos += 2;
+  // 1. Memoize the target mesh once
+  const mesh = useMemo(() => {
+    let target = null;
+    scene.traverse((child) => {
+      if (child.isMesh && child.morphTargetDictionary) {
+        if (
+          child.name.toLowerCase().includes("head") ||
+          child.name.toLowerCase().includes("avatar")
+        ) {
+          target = child;
+        }
       }
-      offset++;
-    }
-    return new Blob([buffer], { type: "audio/wav" });
-  }
-
-  async function convertToMonoWav(audioBuffer, targetSampleRate = 16000) {
-    const rawData = audioBuffer.getChannelData(0);
-    const ratio = audioBuffer.sampleRate / targetSampleRate;
-    const newLength = Math.max(1, Math.floor(rawData.length / ratio));
-    const resampledData = new Float32Array(newLength);
-    for (let i = 0; i < newLength; i++)
-      resampledData[i] = rawData[Math.floor(i * ratio)];
-    const mockBuffer = {
-      numberOfChannels: 1,
-      sampleRate: targetSampleRate,
-      getChannelData: () => resampledData,
-      length: newLength,
-    };
-    return bufferToWave(mockBuffer, newLength);
-  }
-
-  const toggleRecording = async (target = "main") => {
-    if (!isRecording) {
-      try {
-        setRecordingTarget(target);
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-        });
-        streamRef.current = stream;
-        const mediaRecorder = new MediaRecorder(stream);
-        mediaRecorderRef.current = mediaRecorder;
-        chunksRef.current = [];
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) chunksRef.current.push(e.data);
-        };
-        mediaRecorder.onstop = async () => {
-          setIsProcessing(true);
-          setIsRecording(false);
-          const recordedBlob = new Blob(chunksRef.current);
-          const arrayBuffer = await recordedBlob.arrayBuffer();
-          const audioContext = new AudioContext();
-          const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
-          const wavBlob = await convertToMonoWav(decodedBuffer, 16000);
-          const formData = new FormData();
-          formData.append("audioFile", wavBlob, "recorded.wav");
-          try {
-            const response = await axios.post(
-              `${BASE_URL}/api/CRMAIAssistantRequestAIAVoice/transcribe?userId=admin`,
-              formData,
-            );
-            const text = response.data.transcription || "";
-            if (target === "category") setTargetCategory(text);
-            else setInputValue(text);
-          } catch (err) {
-            console.error("Transcription failed", err);
-          } finally {
-            streamRef.current?.getTracks().forEach((track) => track.stop());
-            setIsProcessing(false);
-          }
-        };
-        mediaRecorder.start();
-        setIsRecording(true);
-      } catch (err) {
-        alert("Microphone access denied");
-      }
-    } else {
-      mediaRecorderRef.current?.stop();
-    }
-  };
-
-  const handleImageSelect = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setSelectedImage(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
-
-  // --- NEW: LINK DISPLAY COMPONENT ---
-  const PlatformLinks = ({ links }) => {
-    if (!links) return null;
-    const platforms = [
-      {
-        id: "google",
-        label: "Google",
-        icon: <Globe className="w-3 h-3" />,
-        color: "bg-blue-50 text-blue-600",
-      },
-      {
-        id: "amazon",
-        label: "Amazon",
-        icon: <ShoppingBag className="w-3 h-3" />,
-        color: "bg-orange-50 text-orange-600",
-      },
-      {
-        id: "alibaba",
-        label: "Alibaba",
-        icon: <ShoppingBag className="w-3 h-3" />,
-        color: "bg-red-50 text-red-600",
-      },
-      {
-        id: "wikipedia",
-        label: "Wiki",
-        icon: <ExternalLink className="w-3 h-3" />,
-        color: "bg-slate-50 text-slate-600",
-      },
-    ];
-
-    return (
-      <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
-        {platforms.map(
-          (p) =>
-            links[p.id] && (
-              <a
-                key={p.id}
-                href={links[p.id]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold uppercase transition-transform hover:scale-105 ${p.color}`}
-              >
-                {p.icon} {p.label}
-              </a>
-            ),
-        )}
-      </div>
-    );
-  };
-
-  const handleImageSubmit = async () => {
-    if (!selectedImage || !targetCategory.trim()) {
-      alert("Please provide both an image and a target industry.");
-      return;
-    }
-    setLoading(true);
-    const timeNow = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
     });
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "user",
-        text: `Identifying in: ${targetCategory}`,
-        image: imagePreview,
-        time: timeNow,
-      },
-    ]);
+    if (!target) {
+      scene.traverse((child) => {
+        if (child.isMesh && child.morphTargetDictionary && !target)
+          target = child;
+      });
+    }
+    return target;
+  }, [scene]);
 
-    const formData = new FormData();
-    formData.append("Image", selectedImage);
-    formData.append("TargetCategory", targetCategory);
-    formData.append("Prompt", "Identify object and provide marketplace links");
+  // 2. High-performance Animation Loop (Ref-based)
+  useFrame((state, delta) => {
+    if (!mesh || !mesh.morphTargetDictionary) return;
+
+    const influences = mesh.morphTargetInfluences;
+    const dictionary = mesh.morphTargetDictionary;
+    const currentVisemeId = visemeRef.current;
+
+    // Smoothly decay all morphs (standard mouth "cooldown")
+    Object.values(VISEME_MAP).forEach((name) => {
+      const index = dictionary[name];
+      if (index !== undefined) {
+        influences[index] = Math.max(0, influences[index] - delta * 15);
+      }
+    });
+
+    // Apply active viseme from Ref
+    const targetName = VISEME_MAP[currentVisemeId];
+    const targetIndex = dictionary[targetName];
+
+    if (targetIndex !== undefined) {
+      // Logic for varying intensity based on vowel types
+      const intensity = [10, 13, 14].includes(currentVisemeId) ? 1.0 : 0.7;
+      influences[targetIndex] = intensity;
+    }
+
+    // Static friendly expression
+    if (dictionary["mouthSmile"] !== undefined) {
+      influences[dictionary["mouthSmile"]] = 0.2;
+    }
+  });
+
+  return <primitive object={scene} position={[0, -1.5, 0]} />;
+}
+
+const AiTutor = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [script, setScript] = useState("");
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [audioReady, setAudioReady] = useState(false);
+
+  // REFS for performance
+  const playerRef = useRef(null);
+  const visemeRef = useRef(21); // Default to silence
+  const timeoutsRef = useRef([]); // To clear timeouts if session ends
+
+  const MODEL_URL =
+    "https://models.readyplayer.me/699853ff8c4f96df511ab97c.glb";
+
+  const clearAllScheduledVisemes = () => {
+    timeoutsRef.current.forEach(clearTimeout);
+    timeoutsRef.current = [];
+    visemeRef.current = 21;
+  };
+
+  // Replace your audio-related state and refs with these:
+  const synthesizerRef = useRef(null);
+  const audioContextRef = useRef(null);
+
+  // Add this unlock function — call it on ANY button click before synthesis:
+  const unlockAudioContext = async () => {
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+    }
+    if (audioContextRef.current.state === "suspended") {
+      await audioContextRef.current.resume();
+    }
+  };
+  const startTutorSession = async () => {
+    setIsOpen(true);
+    setIsSyncing(true);
+    setScript("Connecting to ERP Tutor...");
+    clearAllScheduledVisemes();
+
+    // CRITICAL: Unlock AudioContext on this user gesture click
+    await unlockAudioContext();
 
     try {
-      const response = await axios.post(
-        `${BASE_URL}/api/ai/object-recognition/identify`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
+      const [tutorRes, tokenRes] = await Promise.all([
+        fetch("https://cubixweberp.com:213/api/avatar/tutor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            Module: "Sales",
+            Screen: "SalesOrder",
+            Role: "Sales Executive",
+            UserQuestion: "Explain Sales Order step by step.",
+            UserId: "U12345",
+            CompanyCode: "SUNRISEWEB",
+            Mode: "Training",
+            FocusField: "Header Section",
+            UserLevel: "Beginner",
+            Language: "EN",
+          }),
+        }),
+        fetch("https://cubixweberp.com:213/api/avatar/speech-token"),
+      ]);
+
+      const tutorData = await tutorRes.json();
+      const { token, region } = await tokenRes.json();
+      setScript(tutorData.script);
+
+      const speechConfig = SpeechSDK.SpeechConfig.fromAuthorizationToken(
+        token,
+        region,
+      );
+      speechConfig.speechSynthesisOutputFormat =
+        SpeechSDK.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3;
+
+      // Use null audio config — we'll handle playback ourselves
+      const synthesizer = new SpeechSDK.SpeechSynthesizer(speechConfig, null);
+      synthesizerRef.current = synthesizer;
+
+      // Viseme sync (unchanged)
+      synthesizer.visemeReceived = (s, e) => {
+        const offsetMs = e.audioOffset / 10000;
+        const timeoutId = setTimeout(() => {
+          visemeRef.current = e.visemeId;
+        }, offsetMs);
+        timeoutsRef.current.push(timeoutId);
+      };
+
+      synthesizer.speakSsmlAsync(
+        tutorData.ssml,
+        async (result) => {
+          if (
+            result.reason === SpeechSDK.ResultReason.SynthesizingAudioCompleted
+          ) {
+            try {
+              // Decode and play via unlocked AudioContext
+              const audioData = result.audioData; // ArrayBuffer
+              const audioBuffer =
+                await audioContextRef.current.decodeAudioData(audioData);
+              const source = audioContextRef.current.createBufferSource();
+              source.buffer = audioBuffer;
+              source.connect(audioContextRef.current.destination);
+              source.start(0);
+              source.onended = () => {
+                setIsSyncing(false);
+                visemeRef.current = 21;
+              };
+            } catch (decodeErr) {
+              console.error("Audio decode error:", decodeErr);
+              setIsSyncing(false);
+            }
+            synthesizer.close();
+          } else {
+            console.error("Synthesis failed:", result.errorDetails);
+            setIsSyncing(false);
+            synthesizer.close();
+          }
+        },
+        (err) => {
+          console.error("Synthesis Error:", err);
+          setIsSyncing(false);
+          synthesizer.close();
         },
       );
-
-      const res = response.data; // This matches your provided JSON structure
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          isRichResponse: true,
-          objectName: res.object_name,
-          category: res.category,
-          description: res.description,
-          confidence: res.confidence,
-          links: res.reference_links,
-        },
-      ]);
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: "Failed to identify image.", time: "Now" },
-      ]);
-    } finally {
-      setLoading(false);
-      setSelectedImage(null);
-      setImagePreview(null);
-      setTargetCategory("");
+    } catch (error) {
+      console.error("Session Error:", error);
+      setScript("Failed to load tutor.");
+      setIsSyncing(false);
     }
   };
+  // 3. Add a click handler to enable audio (user gesture)
+  const enableAudio = async () => {
+    if (!playerRef.current || !playerRef.current.htmlAudio) return;
 
-  const handleSendText = async () => {
-    if (!inputValue.trim()) return;
-    const query = inputValue;
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", text: query, time: "Just now" },
-    ]);
-    setInputValue("");
-    setLoading(true);
     try {
-      const response = await axios.post(`${BASE_URL}/api/chatbot/ask`, {
-        Question: query,
-        CmpCode: COMPANY_CODE,
-        DeptNo: DEPARTMENT,
-        History: [],
-      });
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: response.data.intent?.intent || "Request processed.",
-          tableData: response.data.data,
-          time: "Just now",
-        },
-      ]);
+      // Resume internal AudioContext if SDK exposes it
+      if (
+        playerRef.current.context &&
+        playerRef.current.context.state === "suspended"
+      ) {
+        await playerRef.current.context.resume();
+      }
+
+      // Play the audio element (this must be run from a user gesture)
+      await playerRef.current.htmlAudio.play();
+      setAudioEnabled(true);
+      // optional: remove visual hint once enabled
     } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+      console.error("Failed to enable audio:", err);
+      // keep audioEnabled false; show a message to the user if desired
     }
   };
 
   return (
-    <div className="mb-4 w-[420px] h-[550px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
-      {/* Header */}
-      <div className="p-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4" />
-          <h3 className="text-sm font-bold leading-none">
-            Cubina AI{" "}
-            <span className="text-[10px] opacity-70 font-normal ml-1">
-              Vision
-            </span>
-          </h3>
-        </div>
-        <button
-          onClick={() => setIsAssistantOpen(false)}
-          className="hover:bg-white/10 p-1 rounded-full"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-100 p-4">
+      <button
+        onClick={startTutorSession}
+        className="flex items-center gap-3 px-8 py-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg"
+      >
+        <MessageSquare /> Start Learning
+      </button>
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
-          >
-            <div
-              className={`p-3 rounded-2xl text-sm max-w-[90%] shadow-sm ${msg.role === "user" ? "bg-blue-600 text-white rounded-tr-none" : "bg-white border border-slate-200 text-slate-700 rounded-tl-none"}`}
-            >
-              {msg.image && (
-                <img
-                  src={msg.image}
-                  className="w-full h-32 object-cover rounded-lg mb-2 border"
-                  alt="upload"
-                />
-              )}
-
-              {/* Render Rich Identification Response */}
-              {msg.isRichResponse ? (
-                <div className="space-y-1">
-                  <div className="flex justify-between items-start gap-2">
-                    <h4 className="font-bold text-blue-600 leading-tight">
-                      {msg.objectName}
-                    </h4>
-                    <span className="text-[9px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full font-bold">
-                      {Math.round(msg.confidence * 100)}% Match
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                    {msg.category}
-                  </p>
-                  <p className="text-xs leading-relaxed text-slate-600 mt-1">
-                    {msg.description}
-                  </p>
-                  <PlatformLinks links={msg.links} />
-                </div>
-              ) : (
-                <p className="whitespace-pre-wrap">{msg.text}</p>
-              )}
-            </div>
-            <span className="text-[10px] text-slate-400 mt-1 mx-1">
-              {msg.time}
-            </span>
-          </div>
-        ))}
-        {loading && (
-          <div className="text-xs text-slate-400 flex items-center gap-2 px-2">
-            <Loader2 className="w-3 h-3 animate-spin" /> Identifying object...
-          </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Image Preview Interaction */}
-      {imagePreview && (
-        <div className="p-3 bg-indigo-50 border-t border-indigo-100 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-indigo-600 uppercase">
-              Image Identification
-            </span>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="relative w-full max-w-5xl h-[80vh] bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row">
             <button
               onClick={() => {
-                setSelectedImage(null);
-                setImagePreview(null);
+                setIsOpen(false);
+                clearAllScheduledVisemes();
               }}
+              className="absolute top-6 right-6 z-30 p-2 bg-white/10 text-white rounded-full"
             >
-              <X className="w-3 h-3 text-indigo-400" />
+              <X size={20} />
             </button>
-          </div>
-          <div className="flex gap-2">
-            <div className="relative w-12 h-12 flex-shrink-0">
-              <img
-                src={imagePreview}
-                className="w-full h-full object-cover rounded border-2 border-white shadow-sm"
-                alt="pre"
-              />
-            </div>
-            <div className="flex-1 relative">
-              <input
-                value={targetCategory}
-                onChange={(e) => setTargetCategory(e.target.value)}
-                placeholder="Target industry (e.g. Auto)"
-                className="w-full h-12 pl-3 pr-10 text-xs border-none rounded-xl shadow-inner bg-white focus:ring-2 focus:ring-indigo-400"
-              />
-              <button
-                onClick={() => toggleRecording("category")}
-                className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg ${isRecording && recordingTarget === "category" ? "bg-red-500 text-white animate-pulse" : "text-slate-400 hover:bg-slate-100"}`}
-              >
-                <Mic className="w-4 h-4" />
-              </button>
-            </div>
-            <button
-              onClick={handleImageSubmit}
-              className="bg-indigo-600 text-white p-3 rounded-xl hover:bg-indigo-700 transition-shadow shadow-md"
-            >
-              <Send className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
 
-      {/* Standard Input Area */}
-      {!imagePreview && (
-        <div className="p-4 bg-white border-t border-slate-100">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => fileInputRef.current.click()}
-              className="p-3 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-2xl transition-all"
-            >
-              <ImageIcon className="w-5 h-5" />
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              hidden
-              accept="image/*"
-              onChange={handleImageSelect}
-            />
-
-            <div className="relative flex-1">
-              <input
-                id="cubina-input"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSendText()}
-                placeholder={isRecording ? "Listening..." : "Ask Cubina..."}
-                disabled={isProcessing}
-                className="w-full pl-4 pr-12 py-3 bg-slate-100 border-none rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-              <button
-                onClick={handleSendText}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-blue-600 text-white rounded-xl"
-              >
-                <Send className="w-4 h-4" />
-              </button>
+            <div className="w-full md:w-1/2 h-[40%] md:h-full relative bg-slate-800">
+              <Canvas camera={{ position: [0, 0, 0.7], fov: 45 }}>
+                <Suspense
+                  fallback={
+                    <Html center>
+                      <Loader2 className="animate-spin text-white" size={40} />
+                    </Html>
+                  }
+                >
+                  <ambientLight intensity={1} />
+                  <pointLight position={[5, 5, 5]} intensity={1} />
+                  <Environment preset="city" />
+                  <AvatarModel url={MODEL_URL} visemeRef={visemeRef} />
+                  <OrbitControls enableZoom={false} target={[0, 0, 0]} />
+                </Suspense>
+              </Canvas>
             </div>
 
-            <button
-              onClick={() => toggleRecording("main")}
-              className={`p-3 rounded-2xl transition-all ${isRecording && recordingTarget === "main" ? "bg-red-500 text-white animate-pulse" : "bg-slate-100 text-slate-500 hover:bg-blue-50"}`}
-            >
-              {isRecording && recordingTarget === "main" ? (
-                <Square className="w-5 h-5 fill-current" />
-              ) : (
-                <Mic className="w-5 h-5" />
-              )}
-            </button>
+            <div className="w-full md:w-1/2 h-[60%] md:h-full p-8 flex flex-col justify-center bg-slate-900 overflow-y-auto">
+              <div className="flex items-center gap-2 mb-4 text-indigo-400 font-bold text-xs uppercase tracking-widest">
+                <Volume2
+                  size={16}
+                  className={isSyncing ? "animate-pulse" : ""}
+                />
+                Live Tutorial
+              </div>
+              <p className="text-white text-lg md:text-xl leading-relaxed whitespace-pre-line">
+                {script}
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -496,4 +297,4 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
   );
 };
 
-export default ChatAssistantModal;
+export default AiTutor;

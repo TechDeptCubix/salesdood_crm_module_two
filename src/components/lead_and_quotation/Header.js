@@ -12,12 +12,15 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "../../css/Header.css";
 import { CURRENT_USER_NAME } from "../../utils/constants";
-import { LogOut, Power, Settings, X } from "lucide-react";
+import { LogOut, MessageSquare, Power, Settings, X } from "lucide-react";
 import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
 import useApi from "../../utils/useApi";
+import AiTutor from "../aiTutor/AiTutor";
+import AiTutorModal from "../aiTutor/AiTutor";
+import Modal from "../common/CommonModal";
 
 const Header = ({ setCurrentSelectedMouleObject }) => {
   const [hideRightSideBar, sethideRightSideBar] = useState(true);
@@ -42,7 +45,10 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     error: errorgetAllMenuOfThisRole,
     get: getAllMenuOfThisRole,
   } = useApi();
-  console.log("group module sub module main from header",groupedModuleSubmoduleMain)
+  console.log(
+    "group module sub module main from header",
+    groupedModuleSubmoduleMain,
+  );
   console.log("Menu list from Header component", datagetAllMenuOfThisRole);
   const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
     useState(null);
@@ -107,7 +113,17 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
 
     return colors[moduleId] || "bg-gray-600";
   };
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const location = useLocation();
 
+  // Determine dynamic context based on URL
+  const getContext = () => {
+    const pathParts = location.pathname.split("/").filter(Boolean);
+    return {
+      Module: pathParts[0] || "Dashboard",
+      Screen: pathParts[pathParts.length - 1] || "Home",
+    };
+  };
   const handleSearchChange = (e) => {
     setSearchItem(e.target.value);
   };
@@ -527,6 +543,13 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                 4
               </span>
             </button> */}
+            <button
+              onClick={() => setTutorOpen(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-lg shadow-indigo-500/20"
+            >
+              <MessageSquare size={18} />
+              <span className="font-semibold text-sm">AI Tutor</span>
+            </button>
             <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
               <AiOutlineBell className="text-xl" />
               <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -569,6 +592,15 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           </div>
         </div>
       </div>
+      {tutorOpen && <AiTutorModal onClose={() => setTutorOpen(false)} />}
+      {/* <Modal
+        onClose={() => setTutorOpen(false)}
+        isOpen={tutorOpen}
+        header={false}
+        size="xxl"
+      >
+        <AiTutorModal onClose={() => setTutorOpen(false)} />
+      </Modal> */}
     </header>
   );
 };

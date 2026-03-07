@@ -26,7 +26,7 @@ import PurchaseOrderGeneral from "./PurchaseOrderGeneral";
 import PurchaseOrderTermsAndDelivery from "./PurchaseOrderTerms";
 import { calculateRowValues } from "../config/PurchaseOrderTableConfig";
 import PurchaseOrderTable from "./PurchaseOrderTable";
-import AiDocumentUploader from "./AiDocumentUploader";
+import AiDocumentUploader from "../purchaseInvoice/AiDocumentUploader";
 
 const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const location = useLocation();
@@ -391,7 +391,27 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
     runChecks();
   }, [totals?.totalAmount, accountData, documentData?.paymentType]);
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department,
+  ) => {
+    const response = await fetch(
+      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PORD/${documentNumber}/${department}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
 
+    if (!response.ok) {
+      throw new Error("Stock refresh failed");
+    }
+
+    return response.json();
+  };
   const handleSave = async () => {
     try {
       setIsSaving(true);
@@ -512,6 +532,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
       const result = await response.json();
       console.log("API Response:", result);
+      await refreshStockDocument(COMPANY_CODE, result.pono, DEPARTMENT);
 
       if (response.ok && result) {
         const poNumber = result[0]?.po_no || documentData.documentNo;
@@ -670,34 +691,6 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
                     <button
-                      onClick={() => setIsAiDocumentUploader(true)}
-                      className="relative group flex items-center gap-2 px-5 py-2.5 bg-[#1e1b4b] hover:bg-[#2e2a70] border border-indigo-400/30 text-white rounded-lg transition-all duration-300 shadow-[0_4px_12px_rgba(49,46,129,0.3)] hover:shadow-[0_6px_20px_rgba(99,102,241,0.4)] active:scale-95 overflow-hidden"
-                    >
-                      {/* The "Neural Network" Glow effect */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent transition-opacity duration-500" />
-
-                      {/* Animated Shimmer Streak */}
-                      <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-                      {/* Sparkle Icon */}
-                      <div className="relative">
-                        <Sparkles className="w-4 h-4 text-indigo-300 group-hover:text-white group-hover:rotate-12 transition-all" />
-                        {/* Intelligent Pulse Dot */}
-                        <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-300"></span>
-                        </span>
-                      </div>
-
-                      {/* Button Text */}
-                      <span className="relative text-sm font-bold tracking-tight text-indigo-50">
-                        AI Smart Upload
-                      </span>
-
-                      {/* Subtle "Active" Indicator at the bottom */}
-                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 group-hover:w-1/2 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent transition-all duration-500" />
-                    </button>
-                    <button
                       //   onClick={handlePrint}
                       onClick={() => {
                         navigate("/purchase_order_list");
@@ -846,16 +839,6 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
           setIsModificationModalOpen={setIsModificationModalOpen}
         />
       </Modal>
-      <Modal
-        isOpen={aiDocumentUploader}
-        onClose={() => setIsAiDocumentUploader(false)}
-        size="xxl"
-        header={true}
-        title="AI Document Uploader"
-        showFullScreen={true}
-      >
-        <AiDocumentUploader onClose={() => setIsAiDocumentUploader(false)} />
-      </Modal>{" "}
     </div>
   );
 };
