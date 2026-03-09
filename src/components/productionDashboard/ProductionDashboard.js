@@ -141,7 +141,7 @@ const ProductionDashboard = () => {
       rows,
       productionFilter === "pending"
         ? "PendingProductionList"
-        : "CompletedProductionList"
+        : "CompletedProductionList",
     );
   };
 
@@ -210,7 +210,6 @@ const ProductionDashboard = () => {
                     onClick={handleMakeProduction}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all"
                   >
-                    {/* <Package className="w-4 h-4" /> */}
                     Make Production
                   </button>
                 )}

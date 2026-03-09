@@ -148,6 +148,7 @@ import ProjectsDashboard from "./components/ProjectsDashboardDirectory/ProjectsD
 import AiTutor from "./components/aiTutor/AiTutor.js";
 import StockTransferOutList from "./components/stockTransfer/StockTransferOutList.js";
 import StockTransferInList from "./components/stockTransfer/StockTransferInList.js";
+import GitHome from "./components/goodsInTransit/GitHome.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -317,10 +318,16 @@ function AppContent() {
                   <Route
                     path="/stock_transfer_out_list"
                     element={<StockTransferOutList />}
-                  />  <Route
+                  />{" "}
+                  <Route
                     path="/stock_transfer_in_list"
                     element={<StockTransferInList />}
                   />
+                  <Route
+                    path="/stock_transfer_out_list"
+                    element={<StockTransferOutList />}
+                  />{" "}
+                  <Route path="/goods_in_transit" element={<GitHome />} />
                   <Route
                     path="/trial_balance_report"
                     element={<TrialBalanceReport />}
@@ -503,7 +510,10 @@ function AppContent() {
                     element={<AssetRegisterList />}
                   />
                   <Route path="register_asset" element={<RegisterAsset />} />
-                  <Route path="projectsDashboard" element={<ProjectsDashboard />} />
+                  <Route
+                    path="projectsDashboard"
+                    element={<ProjectsDashboard />}
+                  />
                   {/* Test Line  */}
                 </Route>
               </Route>

@@ -1021,11 +1021,7 @@ const ChatAssistantModal = ({ setIsAssistantOpen }) => {
         {/* Support quick-action pills */}
         {mode === "support" && !inputValue && !isRecording && !isProcessing && (
           <div className="flex flex-wrap gap-2 mb-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
-            {[
-              "Login issue",
-              "Report error",
-              "Data mismatch",
-            ].map((s) => (
+            {["Login issue", "Report error", "Data mismatch"].map((s) => (
               <button
                 key={s}
                 onClick={() => setInputValue(s)}
