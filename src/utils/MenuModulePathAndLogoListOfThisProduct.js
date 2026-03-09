@@ -71,6 +71,11 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Purchase_Analysis_Report",
+    url_path: "/purchase_analysis_report",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Invoice_Profit_Analysis",
     url_path: "/invoice_profit_analysis_report",
     image: view_sales_order_list,
