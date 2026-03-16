@@ -27,6 +27,8 @@ import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import SalesmanRequestModal from "./SalesmanRequestModal";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 const ProductListing = ({
   handleProductSelect,
   modalSuggestions = [],
@@ -36,6 +38,10 @@ const ProductListing = ({
   searchBy,
   onRefresh,
   searchQuery,
+  pageNumber,
+  pageSize,
+  totalRows,
+  onPageChange,
 }) => {
   const [searchTerm, setSearchTerm] = useState(searchQuery || "");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -546,7 +552,15 @@ const ProductListing = ({
           </div>
 
           <div className="h-96 w-full" ref={tableRef}>
-            <Box sx={{ height: "100%", width: "100%", minWidth: "100%" }}>
+            <Box
+              sx={{
+                height: "100%",
+                width: "100%",
+                minWidth: "100%",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
               <DataGrid
                 ref={dataGridRef}
                 rows={rows}
@@ -557,19 +571,19 @@ const ProductListing = ({
                 onColumnVisibilityModelChange={handleVisibilityChange}
                 onColumnResize={handleColumnResize}
                 rowSelectionModel={selectedRowIds}
-                initialState={{
-                  pagination: {
-                    paginationModel: {
-                      pageSize: 100,
-                    },
-                  },
-                }}
+                // SERVER-SIDE PAGINATION SETTINGS
+                paginationMode="server"
+                rowCount={totalRows} // Passed from parent
                 disableColumnMenu
                 rowHeight={38}
                 onRowSelectionModelChange={handleRowSelectionChange}
                 sx={{
                   border: "none",
+                  flex: 1, // Ensures grid takes available space
                   fontFamily: '"Figtree", sans-serif',
+                  "& .MuiDataGrid-footerContainer": {
+                    display: "none", // Completely removes the default MUI footer
+                  },
                   "& .MuiDataGrid-cell:focus": {
                     outline: "none",
                   },
@@ -577,7 +591,6 @@ const ProductListing = ({
                     outline: "none",
                   },
                 }}
-                pageSizeOptions={[5, 10, 25, 50, 100]}
                 slots={{
                   noRowsOverlay: () => (
                     <div className="flex flex-col items-center justify-center h-full space-y-4 bg-gray-50">
@@ -600,6 +613,40 @@ const ProductListing = ({
                   ),
                 }}
               />
+
+              {/* CUSTOM PAGINATION COMPONENT - Placed exactly where the old footer was */}
+              <div className="flex items-center justify-end px-6 py-2.5 space-x-6 border-t border-gray-200 bg-gray-50">
+                <div className="text-sm text-gray-500 font-medium font-['Figtree']">
+                  <span className="text-gray-900">
+                    {(pageNumber - 1) * pageSize + 1}
+                  </span>
+                  <span className="mx-1">-</span>
+                  <span className="text-gray-900">
+                    {Math.min(pageNumber * pageSize, totalRows)}
+                  </span>
+                  <span className="mx-1 text-gray-400 text-xs italic font-light">
+                    of
+                  </span>
+                  <span className="text-gray-900">{totalRows}</span>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => onPageChange(pageNumber - 1)}
+                    disabled={pageNumber === 1 || loading}
+                    className="p-1.5 rounded-md hover:bg-white hover:shadow-sm disabled:opacity-20 disabled:cursor-not-allowed transition-all border border-transparent hover:border-gray-200"
+                  >
+                    <ChevronLeft className="h-5 w-5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onPageChange(pageNumber + 1)}
+                    disabled={pageNumber * pageSize >= totalRows || loading}
+                    className="p-1.5 rounded-md hover:bg-white hover:shadow-sm disabled:opacity-20 disabled:cursor-not-allowed transition-all border border-transparent hover:border-gray-200"
+                  >
+                    <ChevronRight className="h-5 w-5 text-gray-600" />
+                  </button>
+                </div>
+              </div>
             </Box>
           </div>
         </div>

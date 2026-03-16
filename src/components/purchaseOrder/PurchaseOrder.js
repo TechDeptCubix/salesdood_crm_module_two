@@ -26,7 +26,6 @@ import PurchaseOrderGeneral from "./PurchaseOrderGeneral";
 import PurchaseOrderTermsAndDelivery from "./PurchaseOrderTerms";
 import { calculateRowValues } from "../config/PurchaseOrderTableConfig";
 import PurchaseOrderTable from "./PurchaseOrderTable";
-import AiDocumentUploader from "../purchaseInvoice/AiDocumentUploader";
 
 const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
   const location = useLocation();

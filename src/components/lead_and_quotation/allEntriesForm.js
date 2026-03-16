@@ -1859,7 +1859,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               onKeyDown={(e) => handleKeyDown(e, "salesperson")}
               fullWidth
               required
-              disabled={!isAdmin}
+              // disabled={!isAdmin}
               variant="standard"
               id="salesperson"
               error={!formData.salesperson}

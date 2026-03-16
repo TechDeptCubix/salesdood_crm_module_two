@@ -62,7 +62,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     setLoading(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_SOPEND/-/-/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/${pageNumber}/-`
+        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_SOPEND/-/-/-/-/${DEPARTMENT}/1900-01-01/1900-01-01/-/${pageNumber}/-`,
       );
       const data = await response.json();
 
@@ -92,7 +92,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     setLoadingDO(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_DOLIST/-/-/-/${soNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`
+        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_DOLIST/-/-/-/${soNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`,
       );
       const data = await response.json();
 
@@ -121,7 +121,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     setLoadingWO(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_WOLIST/-/-/-/${soNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`
+        `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/DDASH_WOLIST/-/-/-/${soNo}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`,
       );
       const data = await response.json();
 
@@ -149,7 +149,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
     setLoadingSODetails(true);
     try {
       const response = await fetch(
-        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/DDASH_SOSTAT/${soNo}/${DEPARTMENT}`
+        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/DDASH_SOSTAT/${soNo}/${DEPARTMENT}`,
       );
       const data = await response.json();
       setSoDetails(data || []);
@@ -362,7 +362,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                     </h3>
                     <span
                       className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${getAgeColorClass(
-                        order.age
+                        order.age,
                       )}`}
                     >
                       {order.age} Days
@@ -452,19 +452,35 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                     soDetails.map((item, index) => (
                       <div
                         key={index}
-                        className="border rounded-lg p-3 bg-white hover:shadow-sm transition-all"
+                        className="border rounded-lg p-3 bg-white hover:shadow-sm transition-all mb-2"
                       >
-                        {/* Product */}
-                        <p
-                          className="text-xs font-semibold text-gray-800 mb-1 truncate"
-                          title={item.DESCRIPTION}
-                        >
-                          {item.DESCRIPTION}
-                        </p>
+                        {/* Description + Code */}
+                        <div className="flex gap-2 items-start mb-1">
+                          <p
+                            className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 flex-1"
+                            title={item.DESCRIPTION}
+                          >
+                            {item.DESCRIPTION}
+                          </p>
 
-                        <p className="text-[10px] text-gray-500 mb-3">
-                          Code: {item.CODE}
-                        </p>
+                          <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
+                            {item.CODE}
+                          </span>
+                        </div>
+
+                        {/* Comments */}
+                        {item.COMMENTS && (
+                          <div className="flex flex-wrap gap-1 mt-1 mb-2">
+                            {item.COMMENTS.split("/").map((part, pIdx) => (
+                              <span
+                                key={pIdx}
+                                className="text-[9px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded"
+                              >
+                                {part.trim()}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         {/* Quantities */}
                         <div className="grid grid-cols-5 gap-2 text-center">
@@ -587,7 +603,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                                   <p className="text-gray-600">Age:</p>
                                   <p
                                     className={`font-bold ${getAgeColorClass(
-                                      order.age
+                                      order.age,
                                     )}`}
                                   >
                                     {order.age} Days
@@ -663,7 +679,7 @@ const DeliveryScheduleTab = ({ BASE_URL, COMPANY_CODE, DEPARTMENT }) => {
                                 <p className="text-gray-600">Age:</p>
                                 <p
                                   className={`font-bold ${getAgeColorClass(
-                                    order.age
+                                    order.age,
                                   )}`}
                                 >
                                   {order.age} Days

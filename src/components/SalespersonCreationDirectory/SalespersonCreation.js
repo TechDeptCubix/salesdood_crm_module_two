@@ -53,7 +53,7 @@ const SalespersonCreation = () => {
       const apiURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/DEPTLIST/-/-`;
       const response = await axios.get(apiURL);
       const data = response.data;
-      // console.log("Dept List:", data);
+      console.log("Dept List:", data);
       setDepartmentList(data);
     } catch (error) {
       console.error("Error while fetching Dept list!", error);

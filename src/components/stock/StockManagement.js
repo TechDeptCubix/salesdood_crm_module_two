@@ -13,12 +13,38 @@ const StockManagement = () => {
     (location && location.state && location.state.searchQuery) || "",
   );
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
+
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(500);
+  const [totalRows, setTotalRows] = useState(0);
+
   const { request } = useApi();
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const DEPARTMENT_LOCATIOIN =
+    localStorage.getItem("departmentLocation") || "A";
+
+  // Fetch total count for stock listing
+  const fetchTotalCount = useCallback(async () => {
+    try {
+      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/-/-`;
+      const response = await request({
+        url: url,
+        method: "GET",
+        timeout: 5000,
+      });
+      if (Array.isArray(response) && response[0]?.CNT) {
+        setTotalRows(Number(response[0].CNT));
+      } else {
+        setTotalRows(0);
+      }
+    } catch (err) {
+      setTotalRows(0);
+    }
+  }, [BASE_URL, COMPANY_CODE]);
 
   const fetchProductData = useCallback(
     async (query, searchByValue, location = "A") => {
@@ -28,7 +54,7 @@ const StockManagement = () => {
 
       try {
         setLoading(true);
-        const url = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${pageNumber}/${pageSize}`;
         const response = await request({
           url: url,
           method: "GET",
@@ -46,14 +72,28 @@ const StockManagement = () => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE, request],
+    [BASE_URL, COMPANY_CODE, DEPARTMENT_LOCATIOIN, pageNumber, pageSize],
   );
 
   useEffect(() => {
-    fetchProductData(searchQuery, searchBy);
-  }, [searchQuery, searchBy]);
+    fetchProductData(
+      searchQuery,
+      searchBy,
+      DEPARTMENT_LOCATIOIN,
+      pageNumber,
+      pageSize,
+    );
+    fetchTotalCount();
+  }, [
+    searchQuery,
+    searchBy,
+    DEPARTMENT_LOCATIOIN,
+    pageNumber,
+    pageSize,
+    fetchProductData,
+    fetchTotalCount,
+  ]);
 
-  // Update query and searchBy when navigated with state (e.g., from ChatAssistantModal)
   useEffect(() => {
     if (location && location.state) {
       const { searchQuery: navQuery, filterBy } = location.state;
@@ -73,7 +113,7 @@ const StockManagement = () => {
   };
 
   return (
-    <div className="h-screen  w-[calc(100vw-13rem)]">
+    <div className="h-screen  w-[calc(100vw-5rem)]">
       <ProductListing
         modalSuggestions={products}
         loading={loading}
@@ -81,8 +121,14 @@ const StockManagement = () => {
         setSearchBy={setSearchBy}
         onSearchQueryChange={setSearchQuery}
         handleProductSelect={handleProductSelect}
-        onRefresh={refreshProducts}
+        onRefresh={() =>
+          fetchProductData(searchQuery, searchBy, pageNumber, pageSize)
+        }
         searchQuery={searchQuery}
+        pageNumber={pageNumber}
+        pageSize={pageSize}
+        totalRows={totalRows}
+        onPageChange={setPageNumber}
       />
     </div>
   );

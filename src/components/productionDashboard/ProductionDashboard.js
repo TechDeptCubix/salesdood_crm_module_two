@@ -55,8 +55,29 @@ const ProductionDashboard = () => {
       return;
     }
 
-    const workOrder = selectedRowData;
-    navigate("/production", { state: { workOrder } });
+    const checkProductAndNavigate = async () => {
+      const productCode = selectedRowData?.Product_Code;
+      if (!productCode) {
+        alert("Product_Code not found in selected row.");
+        return;
+      }
+      try {
+        const resp = await request({
+          url: `${config.BASE_URL}/api/cpayscount/${config.COMPANY_CODE}/ISPRODUCTITEM/${productCode}/-`,
+          method: "GET",
+        });
+        const cnt = Number(resp?.[0]?.CNT ?? 0);
+        if (cnt === 0) {
+          const workOrder = selectedRowData;
+          navigate("/production", { state: { workOrder } });
+        } else {
+          alert("Product is not valid for production.");
+        }
+      } catch (err) {
+        alert("Failed to check product validity.");
+      }
+    };
+    checkProductAndNavigate();
   };
   const handleFilterChange = (filter) => {
     setProductionFilter(filter);
@@ -100,6 +121,7 @@ const ProductionDashboard = () => {
     screenCode: "",
     initialSearchType: "-",
   });
+  console.log("selectedRowData", selectedRowData);
   useEffect(() => {
     const fetchCounts = async () => {
       try {
@@ -269,6 +291,7 @@ const ProductionDashboard = () => {
               f5Mode={"POSETTLEMENT"}
               showApproveReject={false}
               reviewMode="PURCHASEORDER"
+              showUpdateButton={true}
             />
           </div>
         </div>

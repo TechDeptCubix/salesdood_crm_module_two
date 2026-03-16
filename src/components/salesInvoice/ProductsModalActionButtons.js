@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -109,8 +110,8 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
     {
       id: "f3",
       component: "Itemdetails",
-      label: "Item details with modification (upon rights)",
-      fullLabel: "Item details with modification (upon rights)",
+      label: "Item details with modification",
+      fullLabel: "Item details with modification",
       button: "F3",
     },
     {
@@ -166,7 +167,23 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
   ];
 
 
-  const handleButtonClick = (button) => {
+
+  // Map function keys to access keys for permission check
+  const accessKeyAndFunctionKeyMap = {
+    F1: "JT",
+    F2: "JS",
+    F3: "JU",
+    F4: "JS",
+    F7: "NV",
+    F8: "JN",
+    F9: "JV",
+    F10: "JO",
+    F11: "JU",
+    F12: "JO",
+  };
+
+  const handleButtonClick = (button, isDisabled) => {
+    if (isDisabled) return;
     if (!selectedProduct) {
       alert("Please select a product first");
       return;
@@ -196,18 +213,29 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
       {isOpen && selectedProduct && (
         <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
           <div className="py-1">
-            {buttons.map((button) => (
-              <button
-                key={button.id}
-                onClick={() => handleButtonClick(button)}
-                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center justify-between group transition-colors"
-              >
-                <span>{button.fullLabel}</span>
-                <span className="bg-blue-600 text-white px-1.5 py-0.5 rounded text-xs font-bold  ">
-                  {button.button}
-                </span>
-              </button>
-            ))}
+            {buttons.map((button) => {
+              // Determine if this button should be disabled based on access
+              const accessKey = accessKeyAndFunctionKeyMap[button.button];
+              const hasAccess = accessKey ? canUserSeeThis(accessKey) : true;
+              const isDisabled = !hasAccess;
+              return (
+                <button
+                  key={button.id}
+                  onClick={() => handleButtonClick(button, isDisabled)}
+                  disabled={isDisabled}
+                  className={`w-full px-4 py-2 text-left text-sm flex items-center justify-between group transition-colors
+                    ${isDisabled
+                      ? "text-gray-400 bg-gray-50 cursor-not-allowed"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"}
+                  `}
+                >
+                  <span>{button.fullLabel}</span>
+                  <span className={`bg-blue-600 text-white px-1.5 py-0.5 rounded text-xs font-bold ${isDisabled ? "opacity-40" : ""}`}>
+                    {button.button}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

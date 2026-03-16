@@ -19,7 +19,6 @@ import Modal from "../common/CommonModal";
 import dayjs from "dayjs";
 import CloseDocumentModal from "./CloseDocumentModal";
 import DocumentManagerModal from "./DocumentManagerModal";
-import { DOCUMENT_TYPES } from "../config/DocumentConfig";
 
 const InvoiceDataGrid = ({
   setColumnVisibilityModel,
@@ -52,6 +51,7 @@ const InvoiceDataGrid = ({
   onSchedule,
   showSchedule = false,
   showEdit = true,
+  showUpdateButton = false,
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -69,6 +69,11 @@ const InvoiceDataGrid = ({
   const [approvalStatus, setApprovalStatus] = useState(""); // "approve" or "reject"
   const [rejectionReason, setRejectionReason] = useState("");
   const [approvalLoading, setApprovalLoading] = useState(false);
+
+  // Update Status Modal State
+  const [isUpdateStatusModalOpen, setIsUpdateStatusModalOpen] = useState(false);
+  const [updateStatusValue, setUpdateStatusValue] = useState("");
+  const [updateStatusLoading, setUpdateStatusLoading] = useState(false);
 
   const calculateInitialPosition = useCallback(() => {
     if (containerRef.current && actionBarRef.current) {
@@ -274,6 +279,57 @@ const InvoiceDataGrid = ({
       setF5Loading(false);
     }
   };
+  // Handle Update Status button click
+  const handleUpdateStatusClick = () => {
+    setUpdateStatusValue("");
+    setIsUpdateStatusModalOpen(true);
+  };
+
+  // Handle Update Status submit
+  const handleUpdateStatusSubmit = async () => {
+    if (!updateStatusValue.trim()) {
+      alert("Please enter a status to update.");
+      return;
+    }
+    setUpdateStatusLoading(true);
+    try {
+      const soUid =
+        selectedRowData?.SoUid ||
+        selectedRowData?.soUid ||
+        selectedRowData?.woNo;
+      if (!soUid) {
+        alert("Work Order unique ID not found in selected row.");
+        setUpdateStatusLoading(false);
+        return;
+      }
+      const payload = [
+        {
+          CmpCode: config.COMPANY_CODE,
+          mode: "WOPRODSTAT",
+          DocNo: soUid,
+          DeptNO: config.DEPARTMENT_NO,
+          Status: "WORKORDER",
+          Comments: updateStatusValue,
+          UserID: config?.CURRENT_USER,
+          created_on: new Date().toISOString().slice(0, 10),
+        },
+      ];
+      const response = await fetch(`${config.BASE_URL}/api/ProposalStatus`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("Failed to update status");
+      alert("Status updated successfully!");
+      setIsUpdateStatusModalOpen(false);
+      setUpdateStatusValue("");
+      await refreshDocumentList();
+    } catch (err) {
+      alert("Failed to update status: " + err.message);
+    } finally {
+      setUpdateStatusLoading(false);
+    }
+  };
 
   // Handle approve/reject button click
   const handleApproveRejectClick = async (status) => {
@@ -449,6 +505,17 @@ const InvoiceDataGrid = ({
                   <span className="hidden md:inline">Review</span>
                 </button>
               )}
+              {showUpdateButton && (
+                <button
+                  onClick={handleUpdateStatusClick}
+                  className="px-2 sm:px-3 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                  title="Update Status"
+                >
+                  <CheckCircle size={14} />
+                  <span className="hidden md:inline">Update </span>
+                </button>
+              )}
+              {/* Update Status Modal */}
 
               <button
                 onClick={() => onView?.(selectedRowData)}
@@ -616,6 +683,54 @@ const InvoiceDataGrid = ({
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={isUpdateStatusModalOpen}
+        onClose={() => setIsUpdateStatusModalOpen(false)}
+        title={"Update Production Status"}
+      >
+        <div className="space-y-4 p-2 px-4">
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">Production Number:</p>
+            <p className="font-semibold text-gray-900">
+              {selectedRowData?.PROD_NO ||
+                selectedRowData?.prodNo ||
+                selectedRowData?.Wo_No ||
+                selectedRowData?.woNo ||
+                "N/A"}
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Status <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              value={updateStatusValue}
+              onChange={(e) => setUpdateStatusValue(e.target.value)}
+              placeholder="Enter new status..."
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              rows={3}
+              disabled={updateStatusLoading}
+            />
+          </div>
+          <div className="flex gap-2 justify-end pt-2">
+            <button
+              onClick={() => setIsUpdateStatusModalOpen(false)}
+              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              disabled={updateStatusLoading}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleUpdateStatusSubmit}
+              disabled={updateStatusLoading || !updateStatusValue.trim()}
+              className="px-4 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {updateStatusLoading ? "Updating..." : "Update"}
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* F5 Modal */}
       <Modal

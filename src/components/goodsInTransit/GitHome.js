@@ -1,335 +1,306 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { Autocomplete, TextField, CircularProgress, Chip } from "@mui/material";
+import useApi from "../../hooks/useApi";
 import {
   Save,
   PlusSquare,
   FileText,
   Globe,
-  Truck,
   DollarSign,
-  CreditCard,
   PackageSearch,
   ChevronDown,
   CheckCircle2,
   Hash,
   Tag,
   MapPin,
-  Boxes,
   PackageCheck,
-  Clock,
   Search,
   X,
   Building2,
   Phone,
   Mail,
   BadgeCheck,
-  TrendingUp,
-  Wallet,
 } from "lucide-react";
+import Modal from "../common/CommonModal";
+import CreditCustomerList from "../common/CreditCustomerList";
+import TransferOrderModal from "../salesInvoice/TransferOrderModal";
+import { DOCUMENT_TYPES, getDocumentConfig } from "../config/DocumentConfig";
 
-// ── Mock supplier data ──────────────────────────────────────────────
-const SUPPLIERS = [
-  {
-    id: 1,
-    code: "SUP-001",
-    name: "Al Futtaim Trading Co.",
-    trn: "100358385100003",
-    country: "UAE",
-    phone: "+971 4 200 9999",
-    email: "procurement@alfuttaim.ae",
-    status: "verified",
-  },
-  {
-    id: 2,
-    code: "SUP-002",
-    name: "Gulf Petrochem Group",
-    trn: "100485672300007",
-    country: "UAE",
-    phone: "+971 6 526 9000",
-    email: "supply@gulfpetrochem.com",
-    status: "verified",
-  },
-  {
-    id: 3,
-    code: "SUP-003",
-    name: "Pranava General Trading LLC",
-    trn: "100912344500012",
-    country: "UAE",
-    phone: "+971 4 338 1234",
-    email: "orders@pranava.ae",
-    status: "verified",
-  },
-  {
-    id: 4,
-    code: "SUP-004",
-    name: "Delta Marine Supplies",
-    trn: "100731882200009",
-    country: "UAE",
-    phone: "+971 2 674 5500",
-    email: "info@deltamarine.ae",
-    status: "pending",
-  },
-  {
-    id: 5,
-    code: "SUP-005",
-    name: "Apex Industrial LLC",
-    trn: "100623981100004",
-    country: "UAE",
-    phone: "+971 4 887 3300",
-    email: "sales@apexind.ae",
-    status: "verified",
-  },
-];
+const GitHome = ({ documentType = DOCUMENT_TYPES.GOODS_IN_TRANSIT }) => {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const config = getDocumentConfig(documentType);
 
-// ── Supplier Picker Modal ───────────────────────────────────────────
-const SupplierPicker = ({ selected, onSelect, onClose }) => {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef(null);
+  const [documentNo, setDocumentNo] = useState("");
   useEffect(() => {
-    inputRef.current?.focus();
+    async function getDocNo() {
+      try {
+        const response = await fetch(
+          `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/GI/-`,
+        );
+        const data = await response.json();
+        setDocumentNo(data[0].NEXT_NO || "");
+      } catch (err) {
+        setDocumentNo("");
+      }
+    }
+    getDocNo();
   }, []);
-
-  const filtered = SUPPLIERS.filter(
-    (s) =>
-      s.name.toLowerCase().includes(query.toLowerCase()) ||
-      s.code.toLowerCase().includes(query.toLowerCase()) ||
-      s.trn.includes(query),
-  );
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backdropFilter: "blur(4px)", background: "rgba(15,23,42,0.45)" }}
-    >
-      <div className="bg-white rounded-2xl shadow-2xl w-[560px] max-h-[520px] flex flex-col overflow-hidden border border-slate-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
-              <Building2 size={14} className="text-white" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-800 leading-none">
-                Select Supplier
-              </h3>
-              <p className="text-[10px] text-slate-400 mt-0.5">
-                {SUPPLIERS.length} suppliers available
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center transition-colors"
-          >
-            <X size={14} className="text-slate-400" />
-          </button>
-        </div>
-
-        {/* Search */}
-        <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/60">
-          <div className="flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-indigo-400 transition-colors shadow-sm">
-            <Search size={13} className="text-slate-400 shrink-0" />
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder="Search by name, code or TRN…"
-              className="flex-1 text-xs outline-none bg-transparent text-slate-700 placeholder-slate-300"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button onClick={() => setQuery("")}>
-                <X size={11} className="text-slate-300 hover:text-slate-500" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* List */}
-        <div className="overflow-y-auto flex-1 p-2">
-          {filtered.length === 0 && (
-            <div className="py-10 text-center text-slate-300">
-              <Building2 size={28} className="mx-auto mb-2 opacity-30" />
-              <p className="text-xs font-medium">
-                No suppliers match your search
-              </p>
-            </div>
-          )}
-          {filtered.map((s) => {
-            const isSel = selected?.id === s.id;
-            return (
-              <button
-                key={s.id}
-                onClick={() => {
-                  onSelect(s);
-                  onClose();
-                }}
-                className={`w-full text-left flex items-start gap-3 px-3.5 py-3 rounded-xl mb-1 transition-all group ${isSel ? "bg-indigo-50 border border-indigo-200" : "hover:bg-slate-50 border border-transparent"}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${isSel ? "bg-indigo-100" : "bg-slate-100 group-hover:bg-slate-200"}`}
-                >
-                  <Building2
-                    size={14}
-                    className={isSel ? "text-indigo-600" : "text-slate-400"}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span
-                      className={`text-xs font-bold truncate ${isSel ? "text-indigo-700" : "text-slate-700"}`}
-                    >
-                      {s.name}
-                    </span>
-                    {s.status === "verified" && (
-                      <BadgeCheck
-                        size={11}
-                        className="text-emerald-500 shrink-0"
-                      />
-                    )}
-                    {s.status === "pending" && (
-                      <span className="text-[9px] bg-amber-50 text-amber-500 border border-amber-200 px-1.5 py-0.5 rounded-full font-bold">
-                        Pending
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="mono text-[10px] text-slate-400">
-                      {s.code}
-                    </span>
-                    <span className="text-slate-200">·</span>
-                    <span className="mono text-[10px] text-slate-400">
-                      TRN: {s.trn}
-                    </span>
-                  </div>
-                </div>
-                {isSel && (
-                  <CheckCircle2
-                    size={14}
-                    className="text-indigo-500 shrink-0 mt-1"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Footer */}
-        <div className="px-5 py-2.5 border-t border-slate-100 bg-slate-50/60">
-          <p className="text-[10px] text-slate-400">
-            TRN and contact details are auto-filled on selection
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ── Main Component ──────────────────────────────────────────────────
-const GitHome = () => {
   const [orderType, setOrderType] = useState("Import");
   const [filterActive, setFilterActive] = useState(false);
+
   const [supplier, setSupplier] = useState(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [supplierInput, setSupplierInput] = useState("");
+  const [supplierOptions, setSupplierOptions] = useState([]);
+  const [supplierLoading, setSupplierLoading] = useState(false);
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    type: "", // 'add', 'cr-list'
+    customer: null,
+  });
+  const [modalSearchTerm, setModalSearchTerm] = useState("");
+  const [selectedDocType, setSelectedDocType] = useState("");
+  const [selectedOrders, setSelectedOrders] = useState([]);
+  const [modalData, setModalData] = useState([]);
+  const [loadingModalData, setLoadingModalData] = useState(false);
+
+  const autocompleteRef = useRef();
+  const { request } = useApi();
+
+  const fetchSuppliers = useCallback(
+    async (query = "-") => {
+      setSupplierLoading(true);
+      try {
+        const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+        const DEPARTMENT =
+          localStorage.getItem("currentSelectedDepartment") || "MAIN";
+        const API_PATHS = localStorage.getItem("apiPaths")
+          ? JSON.parse(localStorage.getItem("apiPaths"))
+          : "-";
+        const BASE_URL =
+          API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+        const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT}/SUPPLIERS/-/${encodeURIComponent(query?.trim())}`;
+
+        const response = await request({ url, method: "GET", timeout: 1000 });
+        setSupplierOptions(response || []);
+      } catch (err) {
+        console.error("Supplier fetch error:", err);
+        setSupplierOptions([]);
+      } finally {
+        setSupplierLoading(false);
+      }
+    },
+    [request],
+  );
+  useEffect(() => {
+    if (supplierInput && supplierInput.length > 0) {
+      const timeout = setTimeout(() => {
+        fetchSuppliers(supplierInput);
+      }, 300);
+      return () => clearTimeout(timeout);
+    } else {
+      setSupplierOptions([]);
+    }
+  }, [supplierInput]);
 
   const [items, setItems] = useState([
     {
       id: 1,
-      poNo: "PO-992",
-      code: "00933-1301A",
-      desc: "PLUG BLIND",
-      loc: "A",
+      poNo: "",
+      code: "",
+      desc: "",
+      loc: "",
       unit: "PCS",
+      pendQty: 10,
       shipQty: 0,
-      pendQty: 100,
-      cost: 200,
-    },
-    {
-      id: 2,
-      poNo: "PO-1005",
-      code: "00112-9988",
-      desc: "GASKET",
-      loc: "B",
-      unit: "SET",
-      shipQty: 0,
-      pendQty: 20,
-      cost: 120,
-    },
-    {
-      id: 3,
-      poNo: "PO-1005",
-      code: "00445-6621",
-      desc: "O-RING",
-      loc: "A",
-      unit: "PCS",
-      shipQty: 0,
-      pendQty: 50,
-      cost: 15,
+      cost: 0,
     },
   ]);
-
-  const handleQtyChange = (id, val) =>
-    setItems(
-      items.map((item) =>
-        item.id === id ? { ...item, shipQty: parseFloat(val) || 0 } : item,
+  const tableGrid =
+    "40px 120px 1fr 70px 70px 110px 110px 110px 120px 120px 100px 100px";
+  const handleQtyChange = (id, value) => {
+    const numValue = parseFloat(value) || 0;
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, shipQty: Math.min(numValue, item.pendQty) }
+          : item,
       ),
     );
+  };
 
+  // Filter Logic
   const activeItems = items.filter((i) => i.shipQty > 0);
-  const totalQty = activeItems.reduce((s, i) => s + i.shipQty, 0);
-  const netAmount = activeItems.reduce((s, i) => s + i.shipQty * i.cost, 0);
   const displayedItems = filterActive ? activeItems : items;
-  const fmt = (n) =>
-    n.toLocaleString(undefined, {
+
+  // Financial Calculations
+  const totalQty = activeItems.reduce((acc, curr) => acc + curr.shipQty, 0);
+  const netAmount = activeItems.reduce(
+    (acc, curr) => acc + curr.shipQty * curr.cost,
+    0,
+  );
+
+  // Number Formatter
+  const fmt = (val) =>
+    new Intl.NumberFormat("en-AE", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
+    }).format(val);
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      type: "",
+      customer: null,
     });
+  };
+  const getOrderId = (order = {}) => {
+    return (
+      order.QUOTNO ||
+      order.ORDNO ||
+      order.SONO ||
+      order.PONO ||
+      order.DONO ||
+      order.ISSUE_NO ||
+      order.lead_id ||
+      order.id || // fallback if given
+      null
+    );
+  };
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedOrders(modalData.map(getOrderId).filter(Boolean));
+    } else {
+      setSelectedOrders([]);
+    }
+  };
 
+  const handleSelectOrder = (orderId) => {
+    if (!orderId) return; // skip bad rows
+    console.log("Toggling order ID:", orderId);
+    setSelectedOrders((prev) =>
+      prev.includes(orderId)
+        ? prev.filter((id) => id !== orderId)
+        : [...prev, orderId],
+    );
+  };
+
+  const fetchModalData = async () => {
+    const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/PORD/-/${
+      supplier?.account || supplier?.ACCOUNT || "-"
+    }/${DEPARTMENT}/${query}/-`;
+    try {
+      const response = await request({
+        url: url,
+        method: "GET",
+        timeout: 10000,
+      });
+      console.log("Response", response);
+      setModalData(response || []);
+    } catch (err) {
+      console.error("Error loading data:", err);
+      setModalData([]);
+    }
+  };
+  // Fix: Accept (docType, selectedRows) to match TransferOrderModal
+  const handleTransfer = async (docType, selectedRows) => {
+    console.log(
+      "Selected rows for Transfer:",
+      selectedRows,
+      "Doc Type:",
+      docType,
+    );
+    setModalState((prev) => ({ ...prev, isOpen: false }));
+    if (!selectedRows || selectedRows.length === 0) {
+      alert("Please select at least one PO to import.");
+      return;
+    }
+    // Compose docNos string
+    const docNos = selectedRows.map((row) => row.ORDNO).join(",");
+    console.log("Composed docNos for API:", docNos);
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType,
+    )}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
+      COMPANY_CODE,
+      DEPARTMENT,
+      docNos,
+      docType,
+    )}`;
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      console.log("[GitHome] Master Transfer Response:", masterData);
+      if (masterData && masterData.length > 0) {
+        // You can update supplier or other header fields here if needed
+      }
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      console.log("[GitHome] Detail Transfer Response:", detailData);
+      if (detailData && detailData.length > 0) {
+        const importedItems = detailData.map((row, idx) => ({
+          id: idx + 1,
+          poNo: row.po_no || row.ORDNO || row.SONO,
+          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          desc: row.idesc,
+          loc: row.po_locn || row.locn,
+          unit: row.unit?.trim(),
+          pendQty: row.po_qty || row.so_qty || 0,
+          shipQty: 0,
+          cost: row.cost_unit || row.so_fccost || row.po_cost || 0,
+        }));
+        setItems(importedItems);
+      }
+    } catch (err) {
+      console.error("[GitHome] Error fetching transfer data:", err);
+    }
+  };
   return (
-    <div
-      style={{ fontFamily: "'DM Sans','Segoe UI',sans-serif" }}
-      className=" p-3"
-    >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap');
-        * { font-family:'DM Sans','Segoe UI',sans-serif; }
-        .mono { font-family:'DM Mono',monospace; }
-        .row-hover:hover { background:#f8faff !important; }
-        input[type=number]::-webkit-inner-spin-button { opacity:0; }
-        input[type=number]:hover::-webkit-inner-spin-button { opacity:1; }
-      `}</style>
-
-      {pickerOpen && (
-        <SupplierPicker
-          selected={supplier}
-          onSelect={setSupplier}
-          onClose={() => setPickerOpen(false)}
-        />
-      )}
-
+    <div>
       {/* ── HEADER ── */}
       <header className="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-5 py-3.5 mb-4 flex justify-between items-center">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
+          {/* <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
             <Truck size={18} className="text-white" />
-          </div>
+          </div> */}
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base font-bold text-slate-900 tracking-tight">
                 Goods In Transit
               </h1>
               <span className="mono text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-md font-medium">
-                GIT-1002
+                {documentNo || "..."}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-              {supplier ? supplier.name : "No supplier selected"}
-            </p>
           </div>
         </div>
         <div className="flex items-center gap-2.5">
-          <button className="flex items-center gap-2 bg-slate-50 border border-slate-200 text-slate-600 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-slate-100 transition">
+          <button
+            className="flex items-center gap-2 bg-slate-50 border border-slate-200 text-slate-600 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-slate-100 transition"
+            onClick={() => {
+              console.log("Import POs button clicked");
+              setModalState({
+                isOpen: true,
+                type: "po-import",
+                customer: null,
+              });
+            }}
+            disabled={!supplier}
+            title={!supplier ? "Select a supplier first" : "Import POs"}
+          >
             <PlusSquare size={14} /> Import POs
           </button>
+
           <button className="bg-indigo-600 text-white px-5 py-2 rounded-xl font-semibold text-xs shadow-lg shadow-indigo-200/60 hover:bg-indigo-700 transition flex items-center gap-2">
             <Save size={14} /> Save Record
           </button>
@@ -340,14 +311,6 @@ const GitHome = () => {
       <div className="grid grid-cols-12 gap-4 mb-4">
         {/* Basic Info */}
         <div className="col-span-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center">
-              <FileText size={11} className="text-slate-500" />
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Basic Info
-            </span>
-          </div>
           <div className="space-y-3.5">
             <div>
               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
@@ -393,8 +356,7 @@ const GitHome = () => {
               </label>
               <input
                 type="text"
-                readOnly
-                value={supplier?.trn ?? ""}
+                value={supplier?.TRN ?? ""}
                 placeholder="Auto-populated on supplier select"
                 className="w-full text-xs mono border-0 border-b border-dashed border-slate-200 outline-none py-1 bg-slate-50/50 text-slate-500"
               />
@@ -404,92 +366,91 @@ const GitHome = () => {
 
         {/* Logistics — includes supplier chooser */}
         <div className="col-span-6 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
+          {/* <div className="flex items-center gap-2 mb-3">
             <div className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center">
               <Globe size={11} className="text-slate-500" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Logistics & Shipping
             </span>
-          </div>
+          </div> */}
 
-          {/* Supplier chooser */}
+          {/* Supplier chooser (MUI Autocomplete) */}
           <div className="mb-4">
-            <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
+            {/* <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
               Supplier
-            </label>
-            <button
-              onClick={() => setPickerOpen(true)}
-              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all text-left ${supplier ? "border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50" : "border-dashed border-slate-300 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/20"}`}
-            >
-              <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${supplier ? "bg-indigo-100" : "bg-slate-200"}`}
-              >
-                <Building2
-                  size={13}
-                  className={supplier ? "text-indigo-600" : "text-slate-400"}
+            </label> */}
+            <Autocomplete
+              ref={autocompleteRef}
+              value={supplier}
+              onChange={(event, newValue) => {
+                setSupplier(newValue);
+              }}
+              inputValue={supplierInput}
+              onInputChange={(event, newInputValue) => {
+                setSupplierInput(newInputValue);
+              }}
+              options={supplierOptions}
+              getOptionLabel={(option) =>
+                option.DESCRIPTION || option.name || ""
+              }
+              loading={supplierLoading}
+              filterOptions={(x) => x} // Disable built-in filtering
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Select a supplier"
+                  variant="standard"
+                  size="small"
+                  placeholder="Search supplier..."
+                  onKeyDown={(e) => {
+                    if (e.key === "F2") {
+                      e.preventDefault();
+
+                      if (autocompleteRef.current) {
+                        autocompleteRef.current.blur();
+                      }
+                      setModalState({
+                        isOpen: true,
+                        type: "cr-list",
+                        customer: null,
+                      });
+                    }
+                  }}
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <>
+                        {supplierLoading && (
+                          <CircularProgress color="inherit" size={20} />
+                        )}
+                        {params.InputProps.endAdornment}
+                      </>
+                    ),
+                  }}
                 />
-              </div>
-              {supplier ? (
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-800 truncate">
-                      {supplier.name}
-                    </span>
-                    {supplier.status === "verified" && (
-                      <BadgeCheck
-                        size={11}
-                        className="text-emerald-500 shrink-0"
+              )}
+              renderOption={(props, option) => (
+                <li {...props}>
+                  <div className="flex items-center justify-between w-full">
+                    <span>{option.DESCRIPTION || option.name}</span>
+                    {option.ACCOUNT && (
+                      <Chip
+                        label={option.ACCOUNT}
+                        size="small"
+                        color={"primary"}
+                        sx={{ height: 20, fontSize: 10 }}
                       />
                     )}
                   </div>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="mono text-[10px] text-slate-400">
-                      {supplier.code}
-                    </span>
-                    <span className="text-slate-300">·</span>
-                    <span className="mono text-[10px] text-slate-400">
-                      TRN {supplier.trn}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <span className="text-xs text-slate-400 font-medium">
-                  Click to choose a supplier…
-                </span>
+                </li>
               )}
-              <div className="ml-auto shrink-0 flex items-center gap-1">
-                {supplier ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSupplier(null);
-                    }}
-                    className="w-5 h-5 rounded hover:bg-red-50 flex items-center justify-center group transition-colors"
-                  >
-                    <X
-                      size={11}
-                      className="text-slate-300 group-hover:text-red-400"
-                    />
-                  </button>
-                ) : (
-                  <ChevronDown size={13} className="text-slate-400" />
-                )}
-              </div>
-            </button>
-
-            {supplier && (
-              <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
-                  <Phone size={9} className="text-slate-400" />
-                  {supplier.phone}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
-                  <Mail size={9} className="text-slate-400" />
-                  {supplier.email}
-                </span>
-              </div>
-            )}
+              noOptionsText={
+                supplierInput.length === 0
+                  ? "Start typing to search..."
+                  : "No suppliers found"
+              }
+            />
           </div>
 
           <div className="grid grid-cols-4 gap-x-5 gap-y-3.5">
@@ -527,14 +488,14 @@ const GitHome = () => {
 
         {/* Financials — compact Net + BC cards */}
         <div className="col-span-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col gap-3">
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             <div className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center">
               <DollarSign size={11} className="text-slate-500" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Financials
             </span>
-          </div>
+          </div> */}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -615,35 +576,37 @@ const GitHome = () => {
             </button>
           </div>
         </div>
-
-        {/* Column headers */}
-        <div
-          className="grid bg-slate-50 border-b border-slate-100 px-3"
-          style={{
-            gridTemplateColumns:
-              "40px 110px 1fr 60px 70px 90px 120px 100px 120px",
-          }}
-        >
-          {[
-            { label: "#", align: "text-center" },
-            { label: "PO Ref", align: "text-left", icon: <Tag size={9} /> },
-            { label: "Item Details", align: "text-left" },
-            { label: "Loc", align: "text-center", icon: <MapPin size={9} /> },
-            { label: "Unit", align: "text-center" },
-            { label: "Pending", align: "text-right" },
-            { label: "Shipped Qty", align: "text-right", highlight: true },
-            { label: "Unit Cost", align: "text-right" },
-            { label: "Line Total", align: "text-right" },
-          ].map(({ label, align, highlight, icon }) => (
-            <div key={label} className={`py-2.5 px-2 ${align}`}>
-              <span
-                className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest ${highlight ? "text-indigo-500" : "text-slate-400"}`}
-              >
-                {icon}
-                {label}
-              </span>
-            </div>
-          ))}
+        <div className="overflow-x-auto">
+          {/* Column headers */}
+          <div
+            className="grid bg-slate-50 border-b border-slate-100 px-3"
+            style={{
+              gridTemplateColumns: tableGrid,
+            }}
+          >
+            {[
+              { label: "#", align: "text-center" },
+              { label: "PO Ref", align: "text-left", icon: <Tag size={9} /> },
+              { label: "Item Details", align: "text-left" },
+              { label: "Loc", align: "text-center", icon: <MapPin size={9} /> },
+              { label: "Unit", align: "text-center" },
+              { label: "PO No", align: "text-right" }, // NEW
+              { label: "Ord Qty", align: "text-right" }, // NEW
+              { label: "Rcvd Qty", align: "text-right" }, // NEW
+              { label: "Shipped Qty", align: "text-right", highlight: true },
+              { label: "Unit Cost", align: "text-right" },
+              { label: "Line Total", align: "text-right" },
+            ].map(({ label, align, highlight, icon }) => (
+              <div key={label} className={`py-2.5 px-2 ${align}`}>
+                <span
+                  className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest ${highlight ? "text-indigo-500" : "text-slate-400"}`}
+                >
+                  {icon}
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Rows */}
@@ -656,8 +619,7 @@ const GitHome = () => {
                 key={item.id}
                 className={`row-hover grid px-3 items-center transition-all duration-150 ${isActive ? "bg-emerald-50/30" : "bg-white"}`}
                 style={{
-                  gridTemplateColumns:
-                    "40px 110px 1fr 60px 70px 90px 120px 100px 120px",
+                  gridTemplateColumns: tableGrid,
                 }}
               >
                 <div className="py-3.5 px-2 text-center">
@@ -700,6 +662,19 @@ const GitHome = () => {
                 <div className="py-3.5 px-2 text-center">
                   <span className="text-[10px] font-bold text-slate-400 bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded">
                     {item.unit}
+                  </span>
+                </div>
+                {/* PO No */}
+                <div className="py-3.5 px-2 text-right">
+                  <span className="mono text-xs text-slate-400">
+                    {item.poNo}
+                  </span>
+                </div>
+
+                {/* Rcvd Qty */}
+                <div className="py-3.5 px-2 text-right">
+                  <span className="mono text-xs text-slate-400">
+                    {item.rcvdQty || 0}
                   </span>
                 </div>
 
@@ -764,8 +739,7 @@ const GitHome = () => {
           <div
             className="grid bg-slate-50 border-t border-slate-200 px-3 py-3 items-center"
             style={{
-              gridTemplateColumns:
-                "40px 110px 1fr 60px 70px 90px 120px 100px 120px",
+              gridTemplateColumns: tableGrid,
             }}
           >
             <div />
@@ -792,6 +766,52 @@ const GitHome = () => {
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={modalState.isOpen}
+        onClose={closeModal}
+        size="xxl"
+        header={true}
+        title={
+          modalState.type === "cr-list"
+            ? "Choose a supplier"
+            : "Choose purchase order to import"
+        }
+      >
+        {modalState.type === "cr-list" && (
+          <CreditCustomerList
+            defaultType="Suppliers"
+            handleCustomerSelect={(newValue) => {
+              console.log("Supplier data new Value", newValue);
+              setSupplier(newValue);
+              // setSupplierData(newValue);
+              console.log("Selected Supplier", newValue);
+              closeModal();
+            }}
+          />
+        )}
+        {modalState.type === "po-import" && (
+          // <TransferInvoiceListModal
+          //   setIsModalOpen={setPoImportModalOpen}
+          //   initialSearchQuery={supplier?.ACCOUNT || supplier?.code || ""}
+          // />
+          <TransferOrderModal
+            handleSelectAll={handleSelectAll}
+            handleSelectOrder={handleSelectOrder}
+            orders={modalData}
+            loading={loadingModalData}
+            selectedOrders={selectedOrders}
+            handleTransfer={handleTransfer}
+            selectedDocType={"PORD"}
+            searchTerm={modalSearchTerm}
+            setSearchTerm={setModalSearchTerm}
+            fetchModalData={fetchModalData}
+            loadingModalData={loadingModalData}
+            setSelectedOrders={setSelectedOrders}
+            getOrderId={getOrderId}
+          />
+        )}
+      </Modal>
     </div>
   );
 };
