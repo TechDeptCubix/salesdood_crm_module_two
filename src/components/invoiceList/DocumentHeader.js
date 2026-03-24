@@ -122,7 +122,11 @@ const DocumentHeader = ({
                       ? "SAMPLERETURN"
                       : documentType === "WORKORDER"
                         ? "WORD"
-                        : "DORD";
+                        : documentType === "WARRANTYCLAIM"
+                          ? "CLAIM"
+                          : documentType === "GOODSINTRANSIT"
+                            ? "GIT"
+                            : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -140,7 +144,11 @@ const DocumentHeader = ({
                       ? "DEMNO"
                       : documentType === "WORKORDER"
                         ? "WO NO"
-                        : "DO NO";
+                        : documentType === "WARRANTYCLAIM"
+                          ? "CLAIM_NO"
+                          : documentType === "GOODSINTRANSIT"
+                            ? "GIT NO"
+                            : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -195,7 +203,11 @@ const DocumentHeader = ({
                       ? "sample_return"
                       : documentType === "WORKORDER"
                         ? "work_order"
-                        : "delivery_order";
+                        : documentType === "WARRANTYCLAIM"
+                          ? "warranty_claim"
+                          : documentType === "GOODSINTRANSIT"
+                            ? "goods_in_transit"
+                            : "delivery_order";
 
       generatePDF(
         doc,
@@ -230,7 +242,11 @@ const DocumentHeader = ({
                       ? "DEMNO"
                       : documentType === "WORKORDER"
                         ? "WO NO"
-                        : "do_no";
+                        : documentType === "WARRANTYCLAIM"
+                          ? "CLAIM_NO"
+                          : documentType === "GOODSINTRANSIT"
+                            ? "GIT NO"
+                            : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
           ? "SOPRINT"
@@ -248,7 +264,11 @@ const DocumentHeader = ({
                       ? "SAMPLE_RETURNPRINT"
                       : documentType === "WORKORDER"
                         ? "WOPRINT"
-                        : "DELIVERYPRINT";
+                        : documentType === "WARRANTYCLAIM"
+                          ? "CLAIMPRINT"
+                          : documentType === "GOODSINTRANSIT"
+                            ? "GITPRINT"
+                            : "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,
@@ -284,7 +304,6 @@ const DocumentHeader = ({
             documentType === "QUOTATION" ? "mb-4" : ""
           }`}
         >
-          {/* Title Section */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-white tracking-tight">
@@ -444,6 +463,14 @@ const DocumentHeader = ({
                     </option>
                   ) : documentType === "WORKORDER" ? (
                     <option value="work_order_template1">Work Order</option>
+                  ) : documentType === "WARRANTYCLAIM" ? (
+                    <option value="warranty_claim_template1">
+                      Warranty Claim
+                    </option>
+                  ) : documentType === "GOODSINTRANSIT" ? (
+                    <option value="goods_in_transit_template1">
+                      Goods In Transit
+                    </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
                     <option value="po_template1">Purchase Order</option>
                   ) : (

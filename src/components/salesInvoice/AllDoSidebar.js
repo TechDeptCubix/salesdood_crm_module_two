@@ -154,12 +154,36 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   };
 
   useEffect(() => {
+    // Get user access string
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-    if (currentUser) {
-      setDepartmentList(currentUser);
+    let userAccessString = "";
+    if (currentUser && currentUser[0] && currentUser[0].useraccess) {
+      userAccessString = currentUser[0].useraccess;
+    }
+    // Get all departments from user array
+    let allDepartments = currentUser || [];
+    // Get current selected department from localStorage
+    const currentSelectedDepartment = localStorage.getItem("currentSelectedDepartment") || "-";
+
+    // If -CD is present, only show currentSelectedDepartment
+    if (userAccessString.includes("-CD")) {
+      setDepartmentList([{ DEPTNO: currentSelectedDepartment }]);
+      setSelectedDepartment(currentSelectedDepartment);
+      return;
+    }
+    // If -RP is present, show department list as is (no All option, no '-')
+    if (userAccessString.includes("-RP")) {
+      setDepartmentList(allDepartments);
       if (!selectedDepartment) {
-        setSelectedDepartment(CURRENT_SELECTED_DEPARTMENT);
+        setSelectedDepartment(currentSelectedDepartment);
       }
+      return;
+    }
+    // If neither -CD nor -RP, show all departments plus an 'All' option (value '-')
+    const allOption = { DEPTNO: "-" };
+    setDepartmentList([allOption, ...allDepartments]);
+    if (!selectedDepartment) {
+      setSelectedDepartment("-");
     }
   }, []);
 

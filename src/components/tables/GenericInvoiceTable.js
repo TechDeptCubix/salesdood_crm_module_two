@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import { Plus, Trash, Settings, Eye, EyeOff } from "lucide-react";
-import { FormControl, MenuItem, Select } from "@mui/material";
+import { FormControl, InputBase, MenuItem, Select } from "@mui/material";
 import { VscInsert } from "react-icons/vsc";
 import useApi from "../../hooks/useApi";
 import useColumnManager from "../../hooks/useColumnManager";
@@ -1112,32 +1112,65 @@ const GenericInvoiceTable = ({
       const isTotalField = field === "total";
       const isCalculatedField = isAmountField || isTotalField;
 
-      // Check if this is a VAT-related field and VAT is disabled
       const isVatField = field === "vatPercent" || field === "vatAmount";
       const isVatDisabled = isVatField && item?.vatEnabled === false;
 
-      // Determine the display value
       let displayValue = params.value || "";
-      if (isVatDisabled) {
-        displayValue = "0";
-      }
-
-      // IMPORTANT: For total field during manual edit, show raw input value
-      if (isTotalField && item._manualTotalEdit) {
+      if (isVatDisabled) displayValue = "0";
+      if (isTotalField && item._manualTotalEdit)
         displayValue = item.total || "";
-      }
 
       return (
-        <div className="relative w-full" data-row-id={rowId} data-field={field}>
-          <input
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            padding: "3px 4px",
+            boxSizing: "border-box",
+          }}
+          data-row-id={rowId}
+          data-field={field}
+        >
+          <InputBase
             type={type}
             value={displayValue}
+            disabled={isVatDisabled}
+            inputProps={{
+              title: String(displayValue),
+              style: {
+                textAlign: !isCodeField ? "right" : "left",
+                padding: "0 8px",
+                height: "100%",
+                fontSize: "0.875rem",
+                fontFamily: "inherit",
+                cursor: isVatDisabled ? "not-allowed" : "text",
+              },
+            }}
+            sx={{
+              width: "100%",
+              height: "100%",
+              border: "1px solid #e2e5e9",
+              borderRadius: "3px",
+              backgroundColor: isVatDisabled
+                ? "#f3f4f6"
+                : isCalculatedField
+                  ? "#eff6ff"
+                  : "#fff",
+              "& .MuiInputBase-input": {
+                height: "100%",
+                boxSizing: "border-box",
+                padding: "0 7px",
+                fontSize: "0.875rem",
+                fontFamily: "inherit",
+                color: isVatDisabled ? "#9ca3af" : "inherit",
+                cursor: isVatDisabled ? "not-allowed" : "text",
+                textAlign: !isCodeField ? "right" : "left",
+              },
+            }}
             onClick={() => {
               setFocusedRowId(rowId);
               setFocusedCell({ rowId, field });
             }}
-            title={displayValue}
-            disabled={isVatDisabled}
             onFocus={(e) => {
               e.stopPropagation();
               handleCellFocus(item);
@@ -1150,13 +1183,11 @@ const GenericInvoiceTable = ({
             onChange={(e) => {
               e.stopPropagation();
               const value = e.target.value;
-
               if (isCalculatedField) {
                 updateItemWithTotalRecalculation(rowId, field, value);
               } else {
                 updateItemWithFlagReset(rowId, field, value);
               }
-
               if (isCodeField) {
                 debouncedFetchSuggestions(value, rowId);
               }
@@ -1164,7 +1195,6 @@ const GenericInvoiceTable = ({
             onBlur={(e) => {
               e.stopPropagation();
               handleCellBlur();
-
               setTimeout(() => {
                 if (activeSuggestionRowId === rowId) {
                   setShowSuggestions(false);
@@ -1173,7 +1203,6 @@ const GenericInvoiceTable = ({
               }, 150);
             }}
             onKeyDown={(e) => {
-              // Prevent DataGrid from capturing space key
               if (e.key === " " && type !== "number") {
                 e.stopPropagation();
               }
@@ -1182,15 +1211,15 @@ const GenericInvoiceTable = ({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   e.stopPropagation();
-                  setSelectedSuggestionIndex((prevIndex) =>
-                    prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0,
+                  setSelectedSuggestionIndex((prev) =>
+                    prev < suggestions.length - 1 ? prev + 1 : 0,
                   );
                   return;
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
                   e.stopPropagation();
-                  setSelectedSuggestionIndex((prevIndex) =>
-                    prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1,
+                  setSelectedSuggestionIndex((prev) =>
+                    prev > 0 ? prev - 1 : suggestions.length - 1,
                   );
                   return;
                 } else if (e.key === "Enter" && selectedSuggestionIndex >= 0) {
@@ -1218,15 +1247,16 @@ const GenericInvoiceTable = ({
               ) {
                 e.preventDefault();
                 e.stopPropagation();
-
-                const direction = {
-                  ArrowUp: "up",
-                  ArrowDown: "down",
-                  ArrowLeft: "left",
-                  ArrowRight: "right",
-                }[e.key];
-
-                navigateWithArrowKeys(rowId, field, direction);
+                navigateWithArrowKeys(
+                  rowId,
+                  field,
+                  {
+                    ArrowUp: "up",
+                    ArrowDown: "down",
+                    ArrowLeft: "left",
+                    ArrowRight: "right",
+                  }[e.key],
+                );
                 return;
               }
 
@@ -1236,16 +1266,6 @@ const GenericInvoiceTable = ({
                 navigateToNextCell(rowId, field);
               }
             }}
-            className={`w-full h-full bg-transparent border border-gray-300 rounded-sm px-1
-  ring-1 ring-gray-200 focus:ring-2 focus:ring-blue-300  focus:border-blue-500
-  ${!isCodeField ? "text-right" : ""}
-  ${isCalculatedField ? "bg-blue-50 font-medium" : ""}
-  ${
-    isVatDisabled
-      ? "bg-gray-100 cursor-not-allowed text-gray-500 ring-gray-100 border-gray-200"
-      : ""
-  }
-`}
             autoComplete="off"
           />
         </div>
@@ -1371,17 +1391,21 @@ const GenericInvoiceTable = ({
                   "&:focus, &:focus-within": {
                     outline: "none",
                   },
+                  "&:focus-within": {
+                    outline: "2px solid #3b82f6",
+                    outlineOffset: "-1px",
+                    backgroundColor: "#eff6ff",
+                  },
                 },
                 "& .MuiDataGrid-columnHeaders": {
                   backgroundColor: "#f9fafb",
-                  borderBottom: "2px solid #d1d5db",
+                  borderBottom: "1px solid #d1d5db",
                 },
                 "& .MuiDataGrid-columnHeader": {
                   fontWeight: 600,
                   color: "#374151",
                   backgroundColor: "#e5e7eb",
                   borderRight: "1px solid #e5e7eb",
-                  fontSize: "0.875rem",
                   "&:last-of-type": {
                     borderRight: "none",
                   },
@@ -1390,25 +1414,22 @@ const GenericInvoiceTable = ({
                   color: "#d1d5db",
                   visibility: "visible",
                 },
-                "& .MuiDataGrid-row": {
-                  "&:hover": {
-                    backgroundColor: "#f3f4f6",
-                  },
-                  "&.Mui-selected": {
-                    backgroundColor: "#dbeafe",
-                    "&:hover": {
-                      backgroundColor: "#bfdbfe",
-                    },
-                  },
-                  "&:nth-of-type(even)": {
-                    backgroundColor: "#fafafa",
-                  },
+                "& .MuiDataGrid-row:hover": {
+                  backgroundColor: "#f3f4f6",
                 },
                 "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
                   {
-                    outline: "2px solid #3b82f6",
-                    outlineOffset: "-1px",
+                    outline: "none",
                   },
+                "& .MuiDataGrid-row.Mui-selected": {
+                  backgroundColor: "#dbeafe",
+                  "&:hover": {
+                    backgroundColor: "#bfdbfe",
+                  },
+                },
+                "& .MuiDataGrid-row:nth-of-type(even)": {
+                  backgroundColor: "#fafafa",
+                },
               }}
             >
               {validOptions.map((option) => (
@@ -1656,9 +1677,10 @@ const GenericInvoiceTable = ({
               fontSize: "0.875rem",
               "& .MuiDataGrid-cell": {
                 borderColor: "#e5e7eb",
-                padding: "6px 12px",
+                padding: 0,
                 "&:focus, &:focus-within": {
                   outline: "none",
+                  backgroundColor: "inherit",
                 },
               },
               "& .MuiDataGrid-columnHeaders": {

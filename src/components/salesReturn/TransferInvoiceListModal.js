@@ -25,7 +25,7 @@ const TransferInvoiceListModal = ({
   } = useDocumentList({
     docType: "INV",
     docLabel: "Invoice",
-    p2Value: "ORDER_INV",
+    p2Value: "a",
     docNoField: "INVNO",
     screenCode: "INVCOUNT",
   });
@@ -51,7 +51,7 @@ const TransferInvoiceListModal = ({
 
     try {
       const response = await fetch(
-        `${config.BASE_URL}/api/SalesInvoiceDetail/${config.COMPANY_CODE}/${invNo}/${config.DEPARTMENT_NO}`
+        `${config.BASE_URL}/api/SalesInvoiceDetail/${config.COMPANY_CODE}/${invNo}/${config.DEPARTMENT_NO}`,
       );
       const data = await response.json();
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -113,7 +113,7 @@ const TransferInvoiceListModal = ({
       const uniqueId = getUniqueItemId(
         selectedRowData.INVNO,
         item,
-        originalIndex
+        originalIndex,
       );
       updates[uniqueId] = checked;
     });
@@ -128,7 +128,7 @@ const TransferInvoiceListModal = ({
       const uniqueId = getUniqueItemId(
         selectedRowData.INVNO,
         item,
-        originalIndex
+        originalIndex,
       );
       return checkedItems[uniqueId];
     });
@@ -142,7 +142,7 @@ const TransferInvoiceListModal = ({
       const uniqueId = getUniqueItemId(
         selectedRowData.INVNO,
         item,
-        originalIndex
+        originalIndex,
       );
       return checkedItems[uniqueId];
     }).length;
@@ -192,7 +192,7 @@ const TransferInvoiceListModal = ({
 
       if (isNaN(newQty) || newQty <= 0) {
         errors.push(
-          `${item.code || "(unknown)"}: return quantity must be greater than 0`
+          `${item.code || "(unknown)"}: return quantity must be greater than 0`,
         );
         return;
       }
@@ -201,7 +201,7 @@ const TransferInvoiceListModal = ({
         errors.push(
           `${
             item.code || "(unknown)"
-          }: return qty (${newQty}) exceeds invoice qty (${originalQty})`
+          }: return qty (${newQty}) exceeds invoice qty (${originalQty})`,
         );
         return;
       }
@@ -221,7 +221,7 @@ const TransferInvoiceListModal = ({
     const invNo = selectedRowData.INVNO;
     const details = invoiceDetails[invNo] || [];
     return details.some(
-      (item, idx) => !!checkedItems[getUniqueItemId(invNo, item, idx)]
+      (item, idx) => !!checkedItems[getUniqueItemId(invNo, item, idx)],
     );
   })();
 
@@ -237,7 +237,7 @@ const TransferInvoiceListModal = ({
     if (errors.length > 0) {
       // show a concise error alert; can be improved to a modal / toast
       alert(
-        "Please fix the following before transferring:\n\n" + errors.join("\n")
+        "Please fix the following before transferring:\n\n" + errors.join("\n"),
       );
       return;
     }
@@ -306,7 +306,7 @@ const TransferInvoiceListModal = ({
     if (!selectedRowData?.INVNO) return 0;
     const invNo = selectedRowData.INVNO;
     return Object.keys(checkedItems).filter(
-      (k) => k.startsWith(`${invNo}-`) && checkedItems[k]
+      (k) => k.startsWith(`${invNo}-`) && checkedItems[k],
     ).length;
   })();
   return (
@@ -435,7 +435,7 @@ const TransferInvoiceListModal = ({
                                   day: "2-digit",
                                   month: "short",
                                   year: "2-digit",
-                                }
+                                },
                               )
                             : "-"}
                         </div>

@@ -1,11 +1,5 @@
 import React, { useState } from "react";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  useLocation,
-} from "react-router-dom";
-import Sidebar from "./components/lead_and_quotation/sidebar";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
 import Contacts from "./components/lead_and_quotation/Contacts";
@@ -149,6 +143,9 @@ import AiTutor from "./components/aiTutor/AiTutor.js";
 import StockTransferOutList from "./components/stockTransfer/StockTransferOutList.js";
 import StockTransferInList from "./components/stockTransfer/StockTransferInList.js";
 import GitHome from "./components/goodsInTransit/GitHome.js";
+import WarrantyClaim from "./components/warrentyClaim/WarrentyClaim.js";
+import WarrantyClaimList from "./components/warrentyClaim/WarrentyClaimList.js";
+import GitList from "./components/goodsInTransit/GitList.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -328,6 +325,12 @@ function AppContent() {
                     element={<StockTransferOutList />}
                   />{" "}
                   <Route path="/goods_in_transit" element={<GitHome />} />
+                  <Route path="/goods_in_transit_list" element={<GitList />} />
+                  <Route path="/warranty_claim" element={<WarrantyClaim />} />
+                  <Route
+                    path="/warranty_claim_list"
+                    element={<WarrantyClaimList />}
+                  />
                   <Route
                     path="/trial_balance_report"
                     element={<TrialBalanceReport />}

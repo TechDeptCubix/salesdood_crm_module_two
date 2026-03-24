@@ -200,7 +200,7 @@ const DataGridSidebar = ({
                     key={department.DEPTNO}
                     value={department?.DEPTNO?.trim()}
                   >
-                    {department?.DEPTNO?.trim()}
+                    {department?.DEPTNO?.trim() === "-" ? "All" : department?.DEPTNO?.trim()}
                   </MenuItem>
                 ))}
               </Select>
