@@ -74,6 +74,10 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [unitCostManual, setUnitCostManual] = useState(false);
   const [savedInvoiceNumber, setSavedInvoiceNumber] = useState(null);
   const [isOtherCostModalOpen, setIsOtherCostModalOpen] = useState(false);
+  const [serviceSearch, setServiceSearch] = useState("");
+  const [serviceResults, setServiceResults] = useState([]);
+  const [showServiceDropdown, setShowServiceDropdown] = useState(false);
+  const [serviceLoading, setServiceLoading] = useState(false);
 
   // Document data
   const [documentData, setDocumentData] = useState({
@@ -231,78 +235,76 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       shipRef: workOrder.soUid || "",
     }));
   }, [location?.state?.workOrder]);
+  const fetchBomItems = async (productCode) => {
+    try {
+      setBomLoading(true);
+      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${productCode}/-`;
+      // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
 
+      const resp = await request({ url, method: "GET" });
+
+      const qtyMultiplier =
+        Number(documentData.productionQty) ||
+        Number(location?.state?.workOrder?.pendingQty) ||
+        1;
+
+      if (resp && resp.length > 0) {
+        const mapped = resp.map((r, idx) => {
+          const perUnitQty = Number(r.QTY || 0) || 0;
+          const qty = perUnitQty * qtyMultiplier;
+          const unitCost = Number(r.Cost || 0) || 0;
+          const amount = Number((qty * unitCost).toFixed(2));
+          return {
+            id: idx + 1,
+            sino: idx + 1,
+            code: (r.CODE || "").toString().trim(),
+            description: r.DESCRIPTION || "",
+            location:
+              r.locn ||
+              localStorage.getItem("departmentdepartmentLocation") ||
+              "A",
+            unit: r.unit || "PCS",
+            qty: r.QTY || 0,
+            unitCost: r.Cost || 0,
+            unitBCCost: r.Cost,
+            amount,
+            othCost: 0,
+            x: r.x || "",
+            cntrl: r.cntrl || "",
+            fraction: 1,
+            vatEnabled: true,
+            vatPercent: VATPERCENTAGE || 0,
+            vatAmount: 0,
+            total: amount,
+            mastInfo: "",
+            pono: 0,
+            oem: "",
+            group: "",
+            "Discount%": 0,
+            git: "",
+            salesperson:
+              location?.state?.workOrder?.salesPerson || CURRENT_USER,
+            bin: "",
+            remarks: r.Remarks || r.remark || "",
+            dcp: "",
+            isActive: "Yes",
+          };
+        });
+
+        setItems(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch BOM items:", err);
+    } finally {
+      setBomLoading(false);
+    }
+  };
   // Fetch BOM items when productCode is present
   useEffect(() => {
     const productCode = location?.state?.workOrder?.Product_Code || "";
     if (!productCode || !request) return;
 
-    const fetchBomItems = async () => {
-      try {
-        setBomLoading(true);
-        const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${productCode}/-`;
-        // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
-
-        const resp = await request({ url, method: "GET" });
-
-        const qtyMultiplier =
-          Number(documentData.productionQty) ||
-          Number(location?.state?.workOrder?.pendingQty) ||
-          1;
-
-        if (resp && resp.length > 0) {
-          const mapped = resp.map((r, idx) => {
-            const perUnitQty = Number(r.QTY || 0) || 0;
-            const qty = perUnitQty * qtyMultiplier;
-            const unitCost = Number(r.Cost || 0) || 0;
-            const amount = Number((qty * unitCost).toFixed(2));
-            return {
-              id: idx + 1,
-              sino: idx + 1,
-              code: (r.CODE || "").toString().trim(),
-              description: r.DESCRIPTION || "",
-              location:
-                r.locn ||
-                localStorage.getItem("departmentdepartmentLocation") ||
-                "A",
-              unit: r.unit || "PCS",
-              qty: r.QTY || 0,
-              unitCost: r.Cost || 0,
-              unitBCCost: r.Cost,
-              amount,
-              othCost: 0,
-              x: r.x || "",
-              cntrl: r.cntrl || "",
-              fraction: 1,
-              vatEnabled: true,
-              vatPercent: VATPERCENTAGE || 0,
-              vatAmount: 0,
-              total: amount,
-              mastInfo: "",
-              pono: 0,
-              oem: "",
-              group: "",
-              "Discount%": 0,
-              git: "",
-              salesperson:
-                location?.state?.workOrder?.salesPerson || CURRENT_USER,
-              bin: "",
-              remarks: r.Remarks || r.remark || "",
-              dcp: "",
-              isActive: "Yes",
-            };
-          });
-
-          setItems(mapped);
-        }
-      } catch (err) {
-        console.error("Failed to fetch BOM items:", err);
-      } finally {
-        setBomLoading(false);
-      }
-    };
-
-    fetchBomItems();
+    fetchBomItems(productCode);
   }, [location?.state?.workOrder]);
 
   useEffect(() => {
@@ -415,29 +417,67 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       otherCostsTotal: otherTotal.toFixed(2),
     }));
   }, [otherCosts]);
+  const handleServiceSelect = async (service) => {
+    try {
+      const productCode = service.code;
+      const description = service.Description;
 
-  const refreshStockDocument = async (
-    companyCode,
-    documentNumber,
-    department,
-    fieldMap,
-  ) => {
-    const response = await fetch(
-      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap.refreshType}/${documentNumber}/${department}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      },
-    );
+      setServiceSearch(description);
+      setShowServiceDropdown(false);
 
-    if (!response.ok) {
-      throw new Error("Stock refresh failed");
+      // setDocumentData((prev) => ({
+      //   ...prev,
+      //   productCode,
+      //   productDescription: description,
+      // }));
+
+      await fetchBomItems(productCode);
+    } catch (err) {
+      console.error("Service selection failed:", err);
+    }
+  };
+  const searchServiceItems = async (searchText) => {
+    if (!searchText) {
+      setServiceResults([]);
+      return;
     }
 
-    return response.json();
+    try {
+      setServiceLoading(true);
+
+      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/BOQTEMPLATE/${searchText}/-`;
+      const resp = await request({
+        url,
+        method: "GET",
+      });
+
+      if (resp && resp.length > 0) {
+        setServiceResults(resp);
+        setShowServiceDropdown(true);
+      } else {
+        setServiceResults([]);
+        setShowServiceDropdown(false);
+      }
+    } catch (err) {
+      console.error("Service search failed:", err);
+    } finally {
+      setServiceLoading(false);
+    }
   };
+  useEffect(() => {
+    if (!serviceSearch) {
+      setServiceResults([]);
+      setShowServiceDropdown(false);
+      return;
+    }
+
+    const delay = setTimeout(() => {
+      searchServiceItems(serviceSearch);
+    }, 400);
+
+    return () => clearTimeout(delay);
+  }, [serviceSearch]);
+
   const handleSave = async () => {
     const productCode = documentData.productCode?.toString()?.trim();
     const productDesc = documentData.productDescription?.toString()?.trim();
@@ -569,7 +609,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
       if (response?.status === 200) {
         const invoiceNumber = result?.invoiceNo;
-        await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
+        // await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
         // Store the saved invoice number
         setSavedInvoiceNumber(invoiceNumber);
 
@@ -682,6 +722,38 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                     <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
+                    <div className="relative w-64">
+                      <input
+                        type="text"
+                        placeholder="Search Template..."
+                        value={serviceSearch}
+                        onChange={(e) => {
+                          setServiceSearch(e.target.value);
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      />
+
+                      {serviceLoading && (
+                        <Loader className="absolute right-2 top-2 w-4 h-4 animate-spin" />
+                      )}
+
+                      {showServiceDropdown && serviceResults.length > 0 && (
+                        <div className="absolute z-50 bg-white border rounded-lg shadow-md w-full max-h-60 overflow-y-auto">
+                          {serviceResults.map((item, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() => handleServiceSelect(item)}
+                              className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm"
+                            >
+                              <div className="font-medium">{item.code}</div>
+                              <div className="text-gray-500 text-xs">
+                                {item.Description}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <button
                       onClick={handlePrint}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
@@ -770,7 +842,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
-            hideAddButton={false}
+            hideAddButton={true}
           />
 
           {/* {isOtherCostEnabled && (

@@ -19,7 +19,7 @@ const ProductionTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
-  hideAddButton = true,
+  hideAddButton = false,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);

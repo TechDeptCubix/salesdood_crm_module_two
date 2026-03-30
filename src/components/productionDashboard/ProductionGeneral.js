@@ -166,9 +166,9 @@ const ProductionGeneral = ({
             fullWidth
             multiline
             rows={2}
-            InputProps={{
-              readOnly: true,
-            }}
+            // InputProps={{
+            //   readOnly: true,
+            // }}
           />
         </div>
 

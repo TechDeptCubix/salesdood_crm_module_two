@@ -220,8 +220,8 @@ export const calculateRowValues = (item, purchaseData, context = {}) => {
       amount: amount.toFixed(2),
       vatAmount: vatAmount.toFixed(2),
       vatPercent,
-      unitCost: newUnitCost.toFixed(2),
-      othCost: distributedOtherCost.toFixed(2),
+      unitCost: newUnitCost,
+      othCost: distributedOtherCost,
       total: manualTotal.toFixed(2),
       _manualTotalEdit: true, // IMPORTANT: Keep this flag!
     };
@@ -283,8 +283,9 @@ export const calculateRowValues = (item, purchaseData, context = {}) => {
   // Step 10: Return updated row
   return {
     ...item,
+    unitCost: item.unitCost, // Keep original input value to avoid formatting while typing
     amount: amount.toFixed(2),
-    othCost: othCostPerUnit.toFixed(2),
+    othCost: othCostPerUnit,
     vatPercent,
     vatAmount: vatAmount.toFixed(2),
     total: finalTotal,

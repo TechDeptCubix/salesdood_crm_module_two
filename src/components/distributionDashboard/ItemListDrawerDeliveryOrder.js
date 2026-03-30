@@ -162,7 +162,7 @@ const ItemListDrawerDeliveryOrder = ({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-semibold text-white">
-                Sales Order Items{" "}
+                Sales Order Items
               </h3>
               <p className="text-sm text-green-100 mt-0.5">
                 {selectedOrder?.soNo} • {selectedOrder?.customer}

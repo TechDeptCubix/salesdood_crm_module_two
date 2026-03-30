@@ -174,7 +174,7 @@ export const defaultColumnPercents = {
   actions: 5,
 };
 
-export const calculateRowValues = (item) => {
+export const calculateRowValues = (item, documentData, context = {}) => {
   const qty = Number(item.qty) || 0;
   const unitCost = Number(item.unitCost) || 0;
   const discountPercent = Number(item["Discount%"]) || 0;
@@ -187,7 +187,7 @@ export const calculateRowValues = (item) => {
       vatAmount: "0.00",
       vatPercent: 0,
       total: "0.00",
-      unitCost: unitCost.toFixed(2),
+      unitCost: unitCost,
     };
   }
 
@@ -204,7 +204,7 @@ export const calculateRowValues = (item) => {
 
     return {
       ...item,
-      unitCost: recalculatedUnitCost.toFixed(2),
+      unitCost: recalculatedUnitCost,
       amount: manualTotal.toFixed(2),
       total: manualTotal.toFixed(2),
       _manualTotalEdit: true,
@@ -222,7 +222,7 @@ export const calculateRowValues = (item) => {
 
   return {
     ...item,
-    unitCost: unitCostAfterDiscount.toFixed(2),
+    unitCost: unitCostAfterDiscount,
     amount: amount.toFixed(2),
     total: amount.toFixed(2),
   };
