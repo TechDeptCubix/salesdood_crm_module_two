@@ -1,55 +1,16 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  ListOrdered,
-  Printer,
   Settings2,
   ShieldCheck,
-  Upload,
   Users,
-  X, // Added X icon for closing the modal
+  Upload,
+  Settings as LucideSettings,
 } from "lucide-react";
-import React, { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import Modal from "../common/CommonModal";
-import { set } from "date-fns";
 
 const Settings = ({ rowsPerPage, setRowsPerPage }) => {
   const navigate = useNavigate();
 
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const fileInputRef = useRef(null);
-
-  const requiredHeaders = [
-    "Code",
-    "description",
-    "opnQty",
-    "opCost",
-    "Price1",
-    "Price2",
-    "Price3",
-    "Oem",
-    "Group",
-    "SubGroup",
-    "Category",
-    "SubCategory",
-    "Unit",
-    "Modelno",
-    "Origin",
-    "Specification",
-    "FixedCost",
-  ];
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setSelectedFile(file);
-      // You can add validation here for .xls or .xlsx
-    }
-  };
-
-  const triggerFileInput = () => {
-    fileInputRef.current.click();
-  };
   const currentUser = JSON.parse(localStorage.getItem("currentUser") || "[]");
   const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
 
@@ -78,10 +39,16 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
       path: "/stock_upload",
       desc: "Bulk upload stock and inventory data.",
     },
+    {
+      title: "Application Utilities",
+      icon: <LucideSettings />,
+      path: "/settings/application_utilities",
+      desc: "Manage Application Settings",
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className=" bg-gray-50 p-8">
       <div className=" mx-auto">
         <header className="mb-8">
           <h3 className="text-3xl font-bold text-gray-900">Settings</h3>
@@ -95,12 +62,9 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
             {adminActions.map((item) => (
               <div
                 key={item.title}
-                // 3. Logic: If it's a modal, open it; otherwise, navigate
-                onClick={() =>
-                  item.isModal
-                    ? setIsUploadModalOpen(true)
-                    : navigate(item.path)
-                }
+                onClick={() => {
+                  navigate(item.path);
+                }}
                 className="group p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer"
               >
                 <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
@@ -122,8 +86,6 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
             </p>
           </div>
         )}
-
-      
       </div>
     </div>
   );

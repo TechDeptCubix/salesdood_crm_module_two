@@ -146,6 +146,7 @@ import GitHome from "./components/goodsInTransit/GitHome.js";
 import WarrantyClaim from "./components/warrentyClaim/WarrentyClaim.js";
 import WarrantyClaimList from "./components/warrentyClaim/WarrentyClaimList.js";
 import GitList from "./components/goodsInTransit/GitList.js";
+import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -266,6 +267,10 @@ function AppContent() {
                   <Route path="/stock-list" element={<StockManagement />} />
                   <Route path="/stock_upload" element={<StockUpload />} />
                   <Route
+                    path="/settings/application_utilities"
+                    element={<ApplicationUtilities />}
+                  />
+                  <Route
                     path="/purchase_order_list"
                     element={<PurchaseOrderList />}
                   />
@@ -315,7 +320,7 @@ function AppContent() {
                   <Route
                     path="/stock_transfer_out_list"
                     element={<StockTransferOutList />}
-                  />{" "}
+                  />
                   <Route
                     path="/stock_transfer_in_list"
                     element={<StockTransferInList />}
@@ -323,7 +328,7 @@ function AppContent() {
                   <Route
                     path="/stock_transfer_out_list"
                     element={<StockTransferOutList />}
-                  />{" "}
+                  />
                   <Route path="/goods_in_transit" element={<GitHome />} />
                   <Route path="/goods_in_transit_list" element={<GitList />} />
                   <Route path="/warranty_claim" element={<WarrantyClaim />} />

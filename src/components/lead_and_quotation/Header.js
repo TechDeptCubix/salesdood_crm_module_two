@@ -21,6 +21,7 @@ import useApi from "../../utils/useApi";
 import AiTutor from "../aiTutor/AiTutor";
 import AiTutorModal from "../aiTutor/AiTutor";
 import Modal from "../common/CommonModal";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const Header = ({ setCurrentSelectedMouleObject }) => {
   const [hideRightSideBar, sethideRightSideBar] = useState(true);
@@ -37,6 +38,9 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   const [filteredMenus, setFilteredMenus] = useState([]);
 
   const COMPANY_CODE = localStorage.getItem("companyCode");
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
   const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] =
     useState(null);
   const {
@@ -543,13 +547,15 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                 4
               </span>
             </button> */}
-            <button
-              onClick={() => setTutorOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-lg shadow-indigo-500/20"
-            >
-              <MessageSquare size={18} />
-              <span className="font-semibold text-sm">AI Tutor</span>
-            </button>
+            {API_PATHS[0]?.AI_FEATURE === "true" && canUserSeeThis("ZD") && (
+              <button
+                onClick={() => setTutorOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-lg shadow-indigo-500/20"
+              >
+                <MessageSquare size={18} />
+                <span className="font-semibold text-sm">AI Tutor</span>
+              </button>
+            )}
             <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
               <AiOutlineBell className="text-xl" />
               <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">

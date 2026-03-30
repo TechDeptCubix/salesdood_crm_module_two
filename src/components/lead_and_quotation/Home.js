@@ -20,6 +20,7 @@ import {
 
 import { useOutletContext } from "react-router-dom";
 import ChatAssistantModal from "./ChatAssistantModal";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const LoadingSpinner = () => (
   <div className="flex flex-col items-center justify-center py-20">
@@ -31,6 +32,9 @@ const LoadingSpinner = () => (
   </div>
 );
 function Home() {
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
   const prevRoute = sessionStorage.getItem("previousRoute");
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const {
@@ -237,48 +241,48 @@ function Home() {
           </p>
         </div>
       )}
-      {/* --- CUBINA ASSISTANT CONTAINER --- */}
-      <div className="fixed bottom-10 right-10 z-[999] flex flex-col items-end">
-        {/* CHAT WINDOW */}
-        {isAssistantOpen && (
-          <ChatAssistantModal setIsAssistantOpen={setIsAssistantOpen} />
-        )}
-
-        {/* TOGGLE BUTTON LOGIC */}
-        {!isAssistantOpen ? (
-          /* SHOW AURA BUTTON WHEN CLOSED */
-          <button
-            onClick={() => setIsAssistantOpen(true)}
-            className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_10px_30px_rgba(236,72,153,0.15)] hover:shadow-cyan-400/40"
-          >
-            <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#ec4899_180deg,transparent_240deg,#22d3ee_300deg,transparent_360deg)] opacity-100"></div>
-            <div className="relative flex items-center gap-4 bg-white px-5 py-3.5 rounded-full transition-colors group-hover:bg-slate-50">
-              <div className="relative">
-                <div className="absolute inset-0 bg-red-400 blur-md opacity-30 animate-pulse"></div>
-                <div className="relative bg-gradient-to-tr from-[#f72d4b] via-[#ec4899] to-[#2281ee] p-2 rounded-full shadow-sm">
-                  <Sparkles className="w-5 h-5 text-white" strokeWidth={2.5} />
+      {API_PATHS[0]?.AI_FEATURE === "true" && canUserSeeThis("ZC") && (
+        <div className="fixed bottom-10 right-10 z-[999] flex flex-col items-end">
+          {isAssistantOpen && (
+            <ChatAssistantModal setIsAssistantOpen={setIsAssistantOpen} />
+          )}
+          {!isAssistantOpen ? (
+            <button
+              onClick={() => setIsAssistantOpen(true)}
+              className="group relative p-[2px] rounded-full overflow-hidden transition-all duration-500 hover:scale-105 active:scale-95 shadow-[0_10px_30px_rgba(236,72,153,0.15)] hover:shadow-cyan-400/40"
+            >
+              <div className="absolute inset-[-100%] animate-aura bg-[conic-gradient(from_0deg,transparent_0deg,transparent_120deg,#ec4899_180deg,transparent_240deg,#22d3ee_300deg,transparent_360deg)] opacity-100"></div>
+              <div className="relative flex items-center gap-4 bg-white px-5 py-3.5 rounded-full transition-colors group-hover:bg-slate-50">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-red-400 blur-md opacity-30 animate-pulse"></div>
+                  <div className="relative bg-gradient-to-tr from-[#f72d4b] via-[#ec4899] to-[#2281ee] p-2 rounded-full shadow-sm">
+                    <Sparkles
+                      className="w-5 h-5 text-white"
+                      strokeWidth={2.5}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col items-start leading-none mr-2">
+                  <span className="text-[9px] uppercase font-black tracking-[0.2em] text-blue-600 mb-0.5">
+                    CUBINA
+                  </span>
+                  <span className="font-bold text-sm text-slate-800 tracking-tight">
+                    Ask Assistant
+                  </span>
                 </div>
               </div>
-              <div className="flex flex-col items-start leading-none mr-2">
-                <span className="text-[9px] uppercase font-black tracking-[0.2em] text-blue-600 mb-0.5">
-                  CUBINA
-                </span>
-                <span className="font-bold text-sm text-slate-800 tracking-tight">
-                  Ask Assistant
-                </span>
-              </div>
-            </div>
-          </button>
-        ) : (
-          /* SHOW CLOSE BUTTON WHEN OPEN */
-          <button
-            onClick={() => setIsAssistantOpen(false)}
-            className="p-4 bg-white text-slate-800 rounded-full shadow-2xl border border-slate-200 hover:bg-slate-50 transition-all animate-in fade-in zoom-in"
-          >
-            <X className="w-6 h-6" />
-          </button>
-        )}
-      </div>
+            </button>
+          ) : (
+            /* SHOW CLOSE BUTTON WHEN OPEN */
+            <button
+              onClick={() => setIsAssistantOpen(false)}
+              className="p-4 bg-white text-slate-800 rounded-full shadow-2xl border border-slate-200 hover:bg-slate-50 transition-all animate-in fade-in zoom-in"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -689,6 +689,18 @@ const GenericInvoiceTable = ({
     setSelectedRowIds([]);
   }, [items, selectedRowIds, onItemsChange]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key === "a") {
+        e.preventDefault();
+        addItem();
+      }
+      
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [addItem]);
+
   const clearHoverTimeout = useCallback(() => {
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);

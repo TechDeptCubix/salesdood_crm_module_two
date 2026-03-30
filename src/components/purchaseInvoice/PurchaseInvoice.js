@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, Loader, View, Sparkles } from "lucide-react";
+import { Save, Printer, Loader, View, Sparkles, History } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
@@ -28,6 +28,7 @@ import { calculateRowValues } from "../config/PurchaseInvoiceTableConfig";
 import Modal from "../common/CommonModal";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import AiDocumentUploader from "./AiDocumentUploader";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const PurchaseInvoice = ({
   documentType = DOCUMENT_TYPES.PURCHASE_INVOICE,
@@ -44,6 +45,7 @@ const PurchaseInvoice = ({
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const todayDate = getTodayDate();
   const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
@@ -342,6 +344,63 @@ const PurchaseInvoice = ({
     return () => clearInterval(intervalId);
   }, []);
 
+  // Auto-save logic: persist new document drafts to localStorage
+  useEffect(() => {
+    if (mode === "new" && items.some((it) => it.code && it.code.trim() !== "")) {
+      const draft = {
+        items,
+      };
+      localStorage.setItem(`cubix_draft_${documentType}`, JSON.stringify(draft));
+    }
+  }, [items, documentType, mode]);
+
+  const handleRetrieveDraft = useCallback(() => {
+    const savedDraft = localStorage.getItem(`cubix_draft_${documentType}`);
+    if (savedDraft) {
+      const draft = JSON.parse(savedDraft);
+      const confirmRestore = window.confirm(
+        "Found a previously saved draft for this Purchase Invoice. Would you like to restore it?",
+      );
+      if (confirmRestore) {
+        if (draft.items) setItems(draft.items);
+      }
+    } else {
+      alert("No draft found for this document type.");
+    }
+  }, [documentType]);
+
+  // Keyboard shortcut listener (Alt + R to restore)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key === "r") {
+        e.preventDefault();
+        handleRetrieveDraft();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleRetrieveDraft]);
+
+  // Navigation Guard: Warn user before leaving with unsaved items
+  useEffect(() => {
+    const hasUnsavedChanges =
+      mode === "new" && items.some((it) => it.code && it.code.trim() !== "");
+
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue =
+          "You have unsaved items in your draft. Are you sure you want to leave?";
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [items, mode]);
+
   // VAT calculation
   const getVatPercent = (documentData) =>
     documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
@@ -597,7 +656,7 @@ const PurchaseInvoice = ({
     }
 
     return response.json();
-};
+  };
   const handleSave = async () => {
     if (!documentData.supplier) {
       alert("Please select a supplier");
@@ -977,33 +1036,44 @@ const PurchaseInvoice = ({
                     <Tab label="Timeline" value="3" sx={{ padding: 0 }} />
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
+                    {API_PATHS[0]?.AI_FEATURE === "true" &&
+                      canUserSeeThis("ZD") && (
+                        <button
+                          onClick={() => setIsAiDocumentUploader(true)}
+                          className="relative group flex items-center gap-2 px-5 py-2.5 bg-[#1e1b4b] hover:bg-[#2e2a70] border border-indigo-400/30 text-white rounded-lg transition-all duration-300 shadow-[0_4px_12px_rgba(49,46,129,0.3)] hover:shadow-[0_6px_20px_rgba(99,102,241,0.4)] active:scale-95 overflow-hidden"
+                        >
+                          {/* The "Neural Network" Glow effect */}
+                          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent transition-opacity duration-500" />
+
+                          {/* Animated Shimmer Streak */}
+                          <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+                          {/* Sparkle Icon */}
+                          <div className="relative">
+                            <Sparkles className="w-4 h-4 text-indigo-300 group-hover:text-white group-hover:rotate-12 transition-all" />
+                            {/* Intelligent Pulse Dot */}
+                            <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-300"></span>
+                            </span>
+                          </div>
+
+                          {/* Button Text */}
+                          <span className="relative text-sm font-bold tracking-tight text-indigo-50">
+                            AI Smart Upload
+                          </span>
+
+                          {/* Subtle "Active" Indicator at the bottom */}
+                          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 group-hover:w-1/2 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent transition-all duration-500" />
+                        </button>
+                      )}
                     <button
-                      onClick={() => setIsAiDocumentUploader(true)}
-                      className="relative group flex items-center gap-2 px-5 py-2.5 bg-[#1e1b4b] hover:bg-[#2e2a70] border border-indigo-400/30 text-white rounded-lg transition-all duration-300 shadow-[0_4px_12px_rgba(49,46,129,0.3)] hover:shadow-[0_6px_20px_rgba(99,102,241,0.4)] active:scale-95 overflow-hidden"
+                      onClick={handleRetrieveDraft}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white text-sm font-medium rounded-lg shadow hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 transition active:scale-95"
+                      title="Restore last unsaved draft (Alt+R)"
                     >
-                      {/* The "Neural Network" Glow effect */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent transition-opacity duration-500" />
-
-                      {/* Animated Shimmer Streak */}
-                      <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-                      {/* Sparkle Icon */}
-                      <div className="relative">
-                        <Sparkles className="w-4 h-4 text-indigo-300 group-hover:text-white group-hover:rotate-12 transition-all" />
-                        {/* Intelligent Pulse Dot */}
-                        <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-300"></span>
-                        </span>
-                      </div>
-
-                      {/* Button Text */}
-                      <span className="relative text-sm font-bold tracking-tight text-indigo-50">
-                        AI Smart Upload
-                      </span>
-
-                      {/* Subtle "Active" Indicator at the bottom */}
-                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 group-hover:w-1/2 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent transition-all duration-500" />
+                      <History className="w-4 h-4" />
+                      Restore Draft (Alt + R)
                     </button>
                     <button
                       onClick={handlePrint}

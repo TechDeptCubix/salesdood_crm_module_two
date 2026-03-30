@@ -102,7 +102,7 @@ const SalesDashboard = () => {
       `}</style>
 
       <div className="relative w-full  overflow-hidden bg-gradient-to-br from-[#e8f4ff] to-[#d9f3ff] flex items-start justify-center">
-        <div className="relative z-10 flex flex-col items-start justify-between gap-8 px-4 py-10 ">
+        <div className="relative  flex flex-col items-start justify-between gap-8 px-4 py-10 ">
           <h2 className="text-4xl font-semibold ml-4 text-gray-700">
             Sales Dashboard
           </h2>

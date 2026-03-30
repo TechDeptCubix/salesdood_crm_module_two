@@ -27,11 +27,13 @@ import { useNavigate } from "react-router-dom";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 
-
 const Leads = () => {
-
-  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
   const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
 
@@ -39,14 +41,11 @@ const Leads = () => {
     setOpenSubmitSnackbar(false);
   };
 
-
-
   const [messageForUser, setMessageForUser] = useState(null);
   const [rows, setRows] = useState(() => {
     const savedData = localStorage.getItem("leadTableData");
     return savedData ? JSON.parse(savedData) : [];
   });
-
 
   // console.log('rows from leads:',rows)
   // useEffect(() => {
@@ -83,7 +82,7 @@ const Leads = () => {
         // id: rows.length + 1, // Unique ID for each row
         id: formData.id, // Unique ID for each row
         // lead: formData.name,
-        lead: 'newLead',
+        lead: "newLead",
         // lead: formData.lead,
         status: formData.status,
         organization: formData.organization,
@@ -93,7 +92,7 @@ const Leads = () => {
         isPhoneWhatsApp: formData.isPhoneWhatsApp,
         alternatePhone: formData.alternatePhone,
         isAlternatePhoneWhatsApp: formData.isAlternatePhoneWhatsApp,
-        notes: 'Need Products',
+        notes: "Need Products",
         // notes: formData.notes,
         leadSource: formData.leadSource,
         coordinator: formData.coordinator,
@@ -148,11 +147,9 @@ const Leads = () => {
     return acc;
   }, {});
 
-
-  const [toEditLead, setToEditLead] = useState('')
+  const [toEditLead, setToEditLead] = useState("");
 
   const callAPIToSaveData = (dataForAPI, productEntries) => {
-
     console.log("callAPIToSaveData >> ", dataForAPI);
     console.log("callAPIToSaveData >>", productEntries);
 
@@ -160,7 +157,6 @@ const Leads = () => {
 
     if (productEntries.length > 0) {
       arrayWeHaveToGiveToAPI = productEntries.map((product, index) => {
-
         return {
           CmpCode: company_code_from_local_storage,
           mode: "EDIT",
@@ -273,9 +269,7 @@ const Leads = () => {
     }
     const jsonToSend = JSON.stringify(arrayWeHaveToGiveToAPI);
 
-
     console.log("json to send to LEAD REGISTER", jsonToSend);
-
 
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRM_LeadRegister`;
 
@@ -290,7 +284,6 @@ const Leads = () => {
         console.log("res is ", dataForAPI);
         setOpenSubmitSnackbar(true); // Show success snackbar
 
-
         if (res.data.result == "Saved") {
           setMessageForUser({
             result: "success",
@@ -298,8 +291,6 @@ const Leads = () => {
             message: "Successfully Saved",
           });
           console.log("success");
-
-
         } else {
           setMessageForUser({
             result: "failure",
@@ -312,33 +303,26 @@ const Leads = () => {
       .catch((err) => {
         console.log("error while posting lead", err.response.data);
       });
-
-  }
+  };
 
   const onEditLead = (toEditLeadData) => {
-
-    console.log('toEditLeadData:', toEditLeadData)
+    console.log("toEditLeadData:", toEditLeadData);
     setToEditLead(toEditLeadData); // Store lead data for form
     setValue("2"); // Switch to "Lead Form" tab
   };
 
   const onEditLeadFromViewLead = (toEditLeadData, productsList) => {
-
     callAPIToSaveData(toEditLeadData, productsList);
-
   };
 
   const clickedOnEditLead = (dataForAPI, productsList) => {
-
-    console.log('clickedOnEditLead lead details >>', dataForAPI)
-    console.log('clickedOnEditLead product details >>', productsList)
-
-
+    console.log("clickedOnEditLead lead details >>", dataForAPI);
+    console.log("clickedOnEditLead product details >>", productsList);
 
     const initialFormData = {
-      autoid:dataForAPI.autoid ? dataForAPI.autoid : 0,
-      isEditinglead:true,
-      account:dataForAPI.lead_account,
+      autoid: dataForAPI.autoid ? dataForAPI.autoid : 0,
+      isEditinglead: true,
+      account: dataForAPI.lead_account,
       id: dataForAPI.lead_id + "",
       lead: dataForAPI.lead_primarycontact,
       phone: dataForAPI.lead_phone,
@@ -380,19 +364,23 @@ const Leads = () => {
       itemAmount: "",
     };
 
-    console.log('clickedOnEditLead received details >>', initialFormData)
-    localStorage.setItem("currentEditingLeadForm", JSON.stringify(initialFormData))
-    localStorage.setItem("currentEdittingProductsList", JSON.stringify(productsList))
+    console.log("clickedOnEditLead received details >>", initialFormData);
+    localStorage.setItem(
+      "currentEditingLeadForm",
+      JSON.stringify(initialFormData),
+    );
+    localStorage.setItem(
+      "currentEdittingProductsList",
+      JSON.stringify(productsList),
+    );
 
     setValue("2"); // Switch to "Lead Form" tab
-  }
+  };
 
   const onEditCancelLead = (toEditLeadData) => {
     setToEditLead(null); // Store lead data for form
     setValue("1"); // Switch to "Lead Form" tab
   };
-
-
 
   return (
     <div className="text-sm font-thin px-2">
@@ -420,7 +408,11 @@ const Leads = () => {
             sx={{ marginTop: "12px", padding: "0px 6px 0px 6px" }}
             value="2"
           >
-            <AllEntriesForm onFormSubmit={handleFormSubmit} toEditLead={toEditLead} onEditCancelLead={onEditCancelLead} />
+            <AllEntriesForm
+              onFormSubmit={handleFormSubmit}
+              toEditLead={toEditLead}
+              onEditCancelLead={onEditCancelLead}
+            />
           </TabPanel>
         </TabContext>
       </ThemeProvider>
@@ -431,14 +423,10 @@ const Leads = () => {
         onClose={handleCloseSubmitSnackbar}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
-        <MuiAlert
-          severity="success"
-          sx={{ width: "100%" }}
-        >
+        <MuiAlert severity="success" sx={{ width: "100%" }}>
           Lead Edit Successfully!
         </MuiAlert>
       </Snackbar>
-
     </div>
   );
 };

@@ -17,7 +17,7 @@ import CreditCustomerList from "../common/CreditCustomerList";
 import CashCustomerList from "./CashCustomerList";
 import RegisterWalkinCustomerForm from "./RegisterWalkinCustomer";
 import { DOCUMENT_TYPES, getDocumentConfig } from "../config/DocumentConfig";
-import { Search } from "lucide-react";
+import { Search, History } from "lucide-react";
 import JobCodeList from "../common/JobCodeList";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 
@@ -36,6 +36,7 @@ const SectionTab1 = ({
   areaCodes,
   invoiceNoFromState,
   documentType,
+  onRestoreDraft,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);

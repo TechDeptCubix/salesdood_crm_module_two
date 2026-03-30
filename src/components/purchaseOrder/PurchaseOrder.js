@@ -3,7 +3,7 @@ import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { Loader, Printer, Save, Sparkles, View } from "lucide-react";
+import { Loader, Printer, Save, Sparkles, View, History } from "lucide-react";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ConfigCard from "../salesInvoice/ConfigCard";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
@@ -233,6 +233,63 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
       fetchDocumentDetail(documentNoFromState);
     }
   }, [documentNoFromState, documentType]);
+
+  // Auto-save logic: persist new document drafts to localStorage
+  useEffect(() => {
+    if (mode === "new" && items.some((it) => it.code && it.code.trim() !== "")) {
+      const draft = {
+        items,
+      };
+      localStorage.setItem(`cubix_draft_${documentType}`, JSON.stringify(draft));
+    }
+  }, [items, documentType, mode]);
+
+  const handleRetrieveDraft = useCallback(() => {
+    const savedDraft = localStorage.getItem(`cubix_draft_${documentType}`);
+    if (savedDraft) {
+      const draft = JSON.parse(savedDraft);
+      const confirmRestore = window.confirm(
+        "Found a previously saved draft for this Purchase Order. Would you like to restore it?",
+      );
+      if (confirmRestore) {
+        if (draft.items) setItems(draft.items);
+      }
+    } else {
+      alert("No draft found for this document type.");
+    }
+  }, [documentType]);
+
+  // Keyboard shortcut listener (Alt + R to restore)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key === "r") {
+        e.preventDefault();
+        handleRetrieveDraft();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleRetrieveDraft]);
+
+  // Navigation Guard: Warn user before leaving with unsaved items
+  useEffect(() => {
+    const hasUnsavedChanges =
+      mode === "new" && items.some((it) => it.code && it.code.trim() !== "");
+
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue =
+          "You have unsaved items in your draft. Are you sure you want to leave?";
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [items, mode]);
 
   useEffect(() => {
     if (mode === "new" && documentData.paymentMode) {
@@ -537,6 +594,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         const poNumber = result[0]?.po_no || documentData.documentNo;
         alert(`Purchase Order #${poNumber} saved successfully!`);
 
+        // Clear the draft after successful save
+        localStorage.removeItem(`cubix_draft_${documentType}`);
+
         // Navigate to purchase order list
         navigate("/purchase_order_list");
       } else {
@@ -690,6 +750,14 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
                     <button
+                      onClick={handleRetrieveDraft}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white text-sm font-medium rounded-lg shadow hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 transition active:scale-95"
+                      title="Restore last unsaved draft (Alt+R)"
+                    >
+                      <History className="w-4 h-4" />
+                      Restore Draft (Alt + R)
+                    </button>
+                    <button
                       //   onClick={handlePrint}
                       onClick={() => {
                         navigate("/purchase_order_list");
@@ -736,6 +804,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
                     setSelectedSupplier={setSelectedSupplier}
                     supplierData={supplierData}
                     documentType="PURCHASEORDER"
+                    onRestoreDraft={handleRetrieveDraft}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>

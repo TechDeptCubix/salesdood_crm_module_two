@@ -391,6 +391,46 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Goods_In_Transit_List",
+    url_path: "/goods_in_transit_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Goods_In_Transit",
+    url_path: "/goods_in_transit",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Warranty_Claim_List",
+    url_path: "/warranty_claim_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Warranty_Claim",
+    url_path: "/warranty_claim",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Stock_Transfer_In",
+    url_path: "/stock_transfer_in",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Stock_Transfer_In_List",
+    url_path: "/stock_transfer_in_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Stock_Transfer_Out",
+    url_path: "/stock_transfer_out",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Stock_Transfer_Out_List",
+    url_path: "/stock_transfer_out_list",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Bank_Reconciliation",
     url_path: "/bankReconciliation",
     image: view_sales_order_list,
@@ -430,7 +470,7 @@ const menu_list = [
     url_path: "/asset_register_list",
     image: view_sales_order_list,
   },
-    {
+  {
     menu_id: "Projects_Dashboard",
     url_path: "/projectsDashboard",
     image: view_sales_order_list,

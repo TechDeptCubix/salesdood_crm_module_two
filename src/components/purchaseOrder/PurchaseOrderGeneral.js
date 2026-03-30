@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import JobCodeList from "../common/JobCodeList";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
-import { Search, UserPlus } from "lucide-react";
+import { Search, UserPlus, History } from "lucide-react";
 import {
   Autocomplete,
   Chip,
@@ -28,6 +28,7 @@ const PurchaseOrderGeneral = ({
   selectedSupplier,
   setSelectedSupplier,
   supplierData,
+  onRestoreDraft,
 }) => {
   const [modalState, setModalState] = useState({
     isOpen: false,

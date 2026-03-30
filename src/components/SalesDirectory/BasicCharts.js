@@ -6,7 +6,7 @@ export default function BasicBars({ apiData = [] }) {
   });
 
   const xAxisData = apiData.map((item) =>
-    item.MonthName.substring(0, 3).toUpperCase()
+    item.MonthName?.substring(0, 3)?.toUpperCase(),
   );
 
   const achievementData = apiData.map((item) => item.AchievementAmount);
@@ -27,14 +27,14 @@ export default function BasicBars({ apiData = [] }) {
             label: "Achievement",
             stack: "total",
             color: "#16A34A",
-            valueFormatter: (v) => ` ${v.toLocaleString()}`,
+            valueFormatter: (v) => ` ${v?.toLocaleString()}`,
           },
           {
             data: pendingData,
             label: "Pending",
             stack: "total",
             color: "#FE165A",
-            valueFormatter: (v) => `${v.toLocaleString()}`,
+            valueFormatter: (v) => `${v?.toLocaleString()}`,
           },
         ]}
         slotProps={{

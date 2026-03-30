@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, View } from "lucide-react";
+import { Save, Printer, View, History } from "lucide-react";
 import {
   Box,
   createTheme,
@@ -187,6 +187,99 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const transferredData = location?.state?.transferredData || null;
   // console.log("Transferred Data from Distribution Dashboard:", transferredData);
+  // Auto-save logic: persist new document drafts to localStorage
+  useEffect(() => {
+    if (
+      mode === "new" &&
+      items.some((it) => it.code && it.code.trim() !== "")
+    ) {
+      const draft = {
+        // documentData,
+        items,
+        // masterModalData,
+        // discountAmount,
+        // advanceAmount,
+        // roundOff,
+        // todayDate,
+      };
+      localStorage.setItem(
+        `cubix_draft_${documentType}`,
+        JSON.stringify(draft),
+      );
+    }
+  }, [
+    items,
+    documentData,
+    masterModalData,
+    discountAmount,
+    advanceAmount,
+    roundOff,
+    todayDate,
+    documentType,
+    mode,
+  ]);
+
+  const handleRetrieveDraft = useCallback(() => {
+    const savedDraft = localStorage.getItem(`cubix_draft_${documentType}`);
+    if (savedDraft) {
+      const draft = JSON.parse(savedDraft);
+      const confirmRestore = window.confirm(
+        "Found a previously saved draft. Would you like to restore it?",
+      );
+      if (confirmRestore) {
+        // if (draft.documentData) setDocumentData(draft.documentData);
+        if (draft.items) setItems(draft.items);
+        // if (draft.masterModalData) setMasterModalData(draft.masterModalData);
+        // if (draft.discountAmount !== undefined)
+        //   setDiscountAmount(draft.discountAmount);
+        // if (draft.advanceAmount !== undefined)
+        //   setAdvanceAmount(draft.advanceAmount);
+        // if (draft.roundOff !== undefined) setRoundOff(draft.roundOff);
+        // if (draft.todayDate) setTodayDate(draft.todayDate);
+      }
+    } else {
+      alert("No draft found for this document type.");
+    }
+  }, [documentType]);
+
+  // Keyboard shortcut listener (Alt + R to restore)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key === "r") {
+        e.preventDefault();
+        handleRetrieveDraft();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleRetrieveDraft]);
+
+  // Navigation Guard: Warn user before leaving with unsaved items
+  useEffect(() => {
+    const hasUnsavedChanges =
+      mode === "new" && items.some((it) => it.code && it.code.trim() !== "");
+
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue =
+          "You have unsaved items in your draft. Are you sure you want to leave?";
+        return e.returnValue;
+      }
+    };
+
+    // Browser-level listener (Refresh, Close Tab)
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Optional: Internal navigation handling would require useBlocker (v6.7+)
+    // but we can add a basic confirmation if the user tries to navigate via 'navigate'
+    // by wrapping navigation calls if needed. For now, we'll use the platform standard.
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [items, mode]);
+
   useEffect(() => {
     if (!transferredData?.master) return;
 
@@ -209,7 +302,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       remarks: master.comments || prev.remarks,
       jv_num: master.jv_num || prev.jv_num,
       tr_refno: "SORD",
-      project: master.insurance || "",
+      project: master.insurance,
     }));
 
     // Discount/account related autofill
@@ -1498,6 +1591,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         alert(
           `${config.title} no: ${result?.[docNoField]} saved successfully.`,
         );
+
+        // Clear the draft after successful save
+        localStorage.removeItem(`cubix_draft_${documentType}`);
         if (
           fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_INVOICE ||
           fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_RETURN
@@ -1761,6 +1857,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                   </TabList>
                   <div className="lg:flex hidden items-center gap-3">
                     <button
+                      onClick={handleRetrieveDraft}
+                      title="Restore last unsaved draft (Alt+R)"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white text-sm font-medium rounded-lg shadow hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 transition active:scale-95"
+                    >
+                      <History className="w-4 h-4" />
+                      Restore Draft (Alt + R)
+                    </button>
+                    <button
                       onClick={handlePrint}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -1802,6 +1906,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                     invoiceNoFromState={documentNoFromState}
                     documentType={documentType}
                     config={config}
+                    onRestoreDraft={handleRetrieveDraft}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 1 }}>
