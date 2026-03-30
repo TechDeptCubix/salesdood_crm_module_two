@@ -384,16 +384,16 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
 
   const totals = calculateTotals();
 
-  // Auto-calc unit cost from (net amount + other costs) / productionQty
+  // Auto-calc unit cost from netAmount / productionQty
   useEffect(() => {
     const qty = Number(documentData?.productionQty) || 0;
     const netAmount = Number(totals?.netAmount) || 0;
-    const otherCostsTotal = Number(documentData?.otherCostsTotal) || 0;
 
     let unitCost = 0;
 
     if (qty > 0) {
-      unitCost = Math.round(((netAmount + otherCostsTotal) / qty) * 100) / 100;
+      // totals.netAmount already includes otherCostsTotal, so we just divide by qty
+      unitCost = Math.round((netAmount / qty) * 100) / 100;
     }
 
     setDocumentData((prev) => {
@@ -403,11 +403,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       }
       return prev;
     });
-  }, [
-    totals?.netAmount,
-    documentData?.productionQty,
-    documentData?.otherCostsTotal,
-  ]);
+  }, [totals?.netAmount, documentData?.productionQty]);
 
   useEffect(() => {
     const otherTotal = (otherCosts || []).reduce(
