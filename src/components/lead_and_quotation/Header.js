@@ -222,6 +222,10 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     } else {
       const normalizedSearch = searchItem.toLowerCase().replace(/\s+/g, "_");
       const filtered = menu_list.filter((menu) => {
+        const moduleId = getModuleId(menu.menu_id);
+        // Only show if the menu is present in the API response (has an assigned module)
+        if (!moduleId) return false;
+
         const menuName = getMenuName(menu.menu_id)
           .toLowerCase()
           .replace(/\s+/g, "_");
