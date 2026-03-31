@@ -16,8 +16,6 @@ import { motion } from "motion/react";
 import ic_no_logo from "../../img/ic_no_module_image.png";
 
 const ProtectedRouteLogin = () => {
-  const [isCheckingPermission, setIsCheckingPermission] = useState(true);
-
   const prevRoute = sessionStorage.getItem("previousRoute");
   const [isModulePanelExpanded, setIsModulePanelExpanded] = useState(false);
 
@@ -63,46 +61,6 @@ const ProtectedRouteLogin = () => {
     setCurrentPathName(location.pathname);
     getRoleOfUser();
   }, []);
-
-  useEffect(() => {
-    if (loadinggetAllMenuOfThisRole) {
-      setIsCheckingPermission(true);
-      return;
-    }
-  
-    if (!datagetAllMenuOfThisRole || !currentPathName) {
-      setIsCheckingPermission(true);
-      return;
-    }
-  
-    const alwaysAllowedPaths = ["/", "/home", "/unauthorized"];
-    if (alwaysAllowedPaths.includes(currentPathName)) {
-      setIsCheckingPermission(false);
-      return;
-    }
-  
-    const matchedMenu = menu_list.find(
-      (item) => item.url_path === currentPathName
-    );
-  
-    // ✅ Path not in menu_list — redirect to home silently
-    if (!matchedMenu) {
-      navigate("/", { replace: true });  // 👈 changed from return to navigate
-      return;
-    }
-  
-    const isAllowed = datagetAllMenuOfThisRole.some(
-      (item) => item.MENUID === matchedMenu.menu_id
-    );
-  
-    if (!isAllowed) {
-      navigate("/", { replace: true });  // 👈 changed from /unauthorized to /
-    } else {
-      setIsCheckingPermission(false);
-    }
-  
-  }, [currentPathName, datagetAllMenuOfThisRole, loadinggetAllMenuOfThisRole]);
-  
 
   // useEffect(() => {
   //   console.log("currentSelectedMouleObject []", currentSelectedMouleObject);
@@ -257,31 +215,15 @@ const ProtectedRouteLogin = () => {
           className=" relative"
         >
           {/* Actual Route Content */}
-
           <div>
-            {isCheckingPermission ? (
-              // Nothing renders until permission is confirmed — no flash
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  height: "100vh",
-                }}
-              >
-                <p>Loading...</p>
-              </div>
-            ) : (
-              <Outlet
-                context={{
-                  currentSelectedMouleObject,
-                  groupedModuleSubmoduleMain,
-                  loadinggetAllMenuOfThisRole,
-                }}
-              />
-            )}
+            <Outlet
+              context={{
+                currentSelectedMouleObject,
+                groupedModuleSubmoduleMain,
+                loadinggetAllMenuOfThisRole,
+              }}
+            />
           </div>
-          
         </div>
       </div>
     </div>

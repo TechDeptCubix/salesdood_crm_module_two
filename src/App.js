@@ -149,16 +149,7 @@ import GitList from "./components/goodsInTransit/GitList.js";
 import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
 import PriceUpdater from "./components/priceUpdater/PriceUpdater";
 
-const UnauthorizedPage = () => {
-  const navigate = useNavigate();
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", gap: 12 }}>
-      <h2>Access Denied</h2>
-      <p style={{ color: "gray" }}>You don't have permission to view this page.</p>
-      <button onClick={() => navigate(-1)}>Go Back</button>
-    </div>
-  );
-};
+
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -536,7 +527,7 @@ function AppContent() {
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
                   {/* Test Line  */}
-                  <Route path="/unauthorized" element={<UnauthorizedPage />} />
+                  
                 </Route>
               </Route>
 

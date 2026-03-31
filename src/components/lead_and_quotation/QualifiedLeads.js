@@ -26,11 +26,16 @@ import axios from "axios";
 import { format } from "date-fns";
 
 const QualifiedLeads = () => {
+  const [isLoadingLeads, setIsLoadingLeads] = useState(false);
 
-  let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-  const [freetext, setFreetext] = useState("-")
+  const [freetext, setFreetext] = useState("-");
 
   const [leadsWithProducts, setLeadsWithProducts] = useState(new Set());
   // const [userDepartment, setUserDepartment] = useState(null);
@@ -43,25 +48,21 @@ const QualifiedLeads = () => {
   }, []);
 
   useEffect(() => {
+    const userDepartment = localStorage.getItem("currentSelectedDepartment");
+    console.log("userDepartment", userDepartment);
 
-      const userDepartment = localStorage.getItem("currentSelectedDepartment");
-      console.log("userDepartment", userDepartment);
-
-      callQualifiedLeadList(userDepartment)
-    
-
-  }, [freetext])
+    callQualifiedLeadList(userDepartment);
+  }, [freetext]);
 
   const todayDate = format(new Date(), "yyyy-MM-dd");
 
   const callQualifiedLeadList = (userDepartment) => {
+    let textToSearch = "-";
 
-    let textToSearch = "-"
-
-    if(freetext != ""){
-      textToSearch = freetext
+    if (freetext != "") {
+      textToSearch = freetext;
     }
-    
+
     console.log("userDepartment", userDepartment);
 
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
@@ -69,15 +70,28 @@ const QualifiedLeads = () => {
 
     const userAccessGroup = currentUserObject[0].accessgrp;
 
-    let taskCordinatorValue = userAccessGroup?.trim().toUpperCase() == "COORDINATOR" ? empIDFromUserObjectInLocalStorage : "-"
-    let taskSalesValue = (userAccessGroup?.trim().toUpperCase() != "COORDINATOR" && userAccessGroup?.trim().toUpperCase() != "ADMIN" && userAccessGroup?.trim().toUpperCase() != "CADMIN") ? empIDFromUserObjectInLocalStorage : "-"
+    let taskCordinatorValue =
+      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+        ? empIDFromUserObjectInLocalStorage
+        : "-";
+    let taskSalesValue =
+      userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
+      userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
+      userAccessGroup?.trim().toUpperCase() != "CADMIN"
+        ? empIDFromUserObjectInLocalStorage
+        : "-";
 
     const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/ALL/-/-/-/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-?task_coordinator=${taskCordinatorValue}&task_salesperson=${taskSalesValue}&task_creator_id=-`;
+
+    setIsLoadingLeads(true); // 👈 start loader
 
     // console.log("Fetching data from:", apiurl);
     // console.log("taskCordinatorValue:", taskCordinatorValue);
     console.log("taskSalesValue:", taskSalesValue);
-    console.log("empIDFromUserObjectInLocalStorage:", empIDFromUserObjectInLocalStorage);
+    console.log(
+      "empIDFromUserObjectInLocalStorage:",
+      empIDFromUserObjectInLocalStorage
+    );
 
     axios
       .get(apiurl)
@@ -100,9 +114,11 @@ const QualifiedLeads = () => {
       })
       .catch((err) => {
         console.error("Error fetching data:", err);
+      })
+      .finally(() => {
+        setIsLoadingLeads(false); // 👈 stop loader
       });
   };
-
 
   const { showBreadcrumbs, setShowBreadcrumbs } = useBreadcrumbs();
 
@@ -167,8 +183,7 @@ const QualifiedLeads = () => {
   };
 
   const handleCheckboxChange = (id, row) => {
-
-    console.log("id and row checkbox", row)
+    console.log("id and row checkbox", row);
 
     setCheckedLead(row.lead);
     setSelectedLeads((prev) =>
@@ -301,7 +316,7 @@ const QualifiedLeads = () => {
       // console.log("updatedRows", updatedRows);
 
       // Save updated rows to localStorage
-     // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
+      // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
 
       return updatedRows; // Update state with the filtered rows
     });
@@ -333,7 +348,7 @@ const QualifiedLeads = () => {
       // console.log("updatedRows", updatedRows);
 
       // Save updated rows to localStorage
-     // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
+      // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
       // localStorage.setItem("lostLeads", JSON.stringify(updatedRows));
 
       return updatedRows; // Update state with the filtered rows
@@ -381,7 +396,7 @@ const QualifiedLeads = () => {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
-    setFreetext(term)
+    setFreetext(term);
     // if (term.trim() === "") {
     //   // setFilteredRows(rows);
     //   setFilteredQualifiedLeadRows(rows);
@@ -432,14 +447,14 @@ const QualifiedLeads = () => {
       .getDate()
       .toString()
       .padStart(2, "0")}/${(currentDate.getMonth() + 1)
-        .toString()
-        .padStart(2, "0")}/${currentDate.getFullYear()} ${currentDate
-          .getHours()
-          .toString()
-          .padStart(2, "0")}:${currentDate
-            .getMinutes()
-            .toString()
-            .padStart(2, "0")}`;
+      .toString()
+      .padStart(2, "0")}/${currentDate.getFullYear()} ${currentDate
+      .getHours()
+      .toString()
+      .padStart(2, "0")}:${currentDate
+      .getMinutes()
+      .toString()
+      .padStart(2, "0")}`;
 
     setQuoteLeadId(leadId); // Set the Lead ID
     setSelectedDate(formattedDate); // Set the formatted date
@@ -671,6 +686,33 @@ const QualifiedLeads = () => {
             {/* </div> */}
           </div>
 
+          {isLoadingLeads && (
+            <div className="flex justify-center items-center py-20">
+              <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          )}
+
+          {!isLoadingLeads && filteredQualifiedLeadRows.length === 0 && (
+            <div className="flex flex-col justify-center items-center py-20 gap-2 text-gray-400">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-16 h-16"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1}
+                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                />
+              </svg>
+              <p className="text-sm font-medium">No Data</p>
+             
+            </div>
+          )}
+
           {viewMode === "Kanban" ? (
             <KanbanViewQualified rows={rows} setRows={setRows} />
           ) : viewMode === "Grouped" ? (
@@ -690,8 +732,8 @@ const QualifiedLeads = () => {
               // handleSave={handleSave}
               // handleInputChange={handleInputChange}
               history={history}
-            // showStageModal={showStageModal}
-            // viewLead={viewLead}
+              // showStageModal={showStageModal}
+              // viewLead={viewLead}
             />
           ) : (
             <div>
@@ -764,8 +806,11 @@ const QualifiedLeads = () => {
                     {filteredQualifiedLeadRows.map((row) => (
                       <tr
                         key={`${row.lead_id}-${row.stage}`}
-                        className={` ${selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
-                          }`}
+                        className={` ${
+                          selectedLeads.includes(row.lead_id)
+                            ? "bg-blue-100"
+                            : ""
+                        }`}
                       >
                         <td className="shadow-sm px-1 py-0 w-10">
                           <div className=" flex justify-right items-center gap-1.5">
@@ -773,7 +818,9 @@ const QualifiedLeads = () => {
                               type="checkbox"
                               className="rounded border border-sm shadow"
                               checked={selectedLeads.includes(row.lead_id)}
-                              onChange={() => handleCheckboxChange(row.lead_id, row)}
+                              onChange={() =>
+                                handleCheckboxChange(row.lead_id, row)
+                              }
                             />
 
                             {row?.Cnt > 0 && (
@@ -807,26 +854,27 @@ const QualifiedLeads = () => {
 
                         <td
                           className="shadow-sm px-1 py-0"
-                        // onClick={() => openStatusModal(row)}
+                          // onClick={() => openStatusModal(row)}
                         >
                           {/* {row.status && ( */}
                           {row.lead_stage && (
                             <button
                               // onClick={() => handleStageChange("stage", row.stage)}
-                              className={`w-full text-white text-center rounded p-1 mb-0.5  ${row.lead_stage === "new"
-                                ? "bg-yellow-500"
-                                : row.lead_stage === "discovery"
+                              className={`w-full text-white text-center rounded p-1 mb-0.5  ${
+                                row.lead_stage === "new"
+                                  ? "bg-yellow-500"
+                                  : row.lead_stage === "discovery"
                                   ? "bg-teal-500"
                                   : row.lead_stage === "proposal"
-                                    ? "bg-sky-500"
-                                    : row.lead_stage === "negotiation"
-                                      ? "bg-orange-600"
-                                      : row.lead_stage === "won"
-                                        ? "bg-green-600"
-                                        : row.lead_stage === "lost"
-                                          ? "bg-red-600"
-                                          : "bg-gray-300"
-                                }`}
+                                  ? "bg-sky-500"
+                                  : row.lead_stage === "negotiation"
+                                  ? "bg-orange-600"
+                                  : row.lead_stage === "won"
+                                  ? "bg-green-600"
+                                  : row.lead_stage === "lost"
+                                  ? "bg-red-600"
+                                  : "bg-gray-300"
+                              }`}
                             >
                               {stageMapping[row.lead_stage] || row.lead_stage}
                             </button>
