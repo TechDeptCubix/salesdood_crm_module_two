@@ -147,6 +147,7 @@ import WarrantyClaim from "./components/warrentyClaim/WarrentyClaim.js";
 import WarrantyClaimList from "./components/warrentyClaim/WarrentyClaimList.js";
 import GitList from "./components/goodsInTransit/GitList.js";
 import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
+import JobForm from "./components/workOrder/JobForm.js";
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -245,6 +246,7 @@ function AppContent() {
                   <Route path="/purchase_return" element={<PurchaseReturn />} />
                   <Route path="/work_order" element={<WorkOrder />} />{" "}
                   <Route path="/work_order_list" element={<WorkOrderList />} />
+                  <Route path="/job_form" element={<JobForm />} />
                   <Route path="/invoice_list" element={<InvoiceList />} />
                   <Route path="/document_list" element={<DoList />} />
                   <Route
