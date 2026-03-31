@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { TextField, Button } from "@mui/material";
 import Box from "@mui/material/Box";
 import { Switch, FormControlLabel } from "@mui/material";
@@ -23,6 +23,13 @@ import {
   CURRENT_USER,
 } from "../utils/constants";
 
+import CreditCustomerList from "../components/common/CreditCustomerList";
+import Modal from "../components/common/CommonModal";
+import CashCustomerList from "../components/salesInvoice/CashCustomerList";
+import RegisterWalkinCustomerForm from "../components/salesInvoice/RegisterWalkinCustomer";
+
+import useApi from "../hooks/useApi";
+
 const SalesTab = ({
   mode = "quotation", // "quotation" or "salesOrder"
   selectedLead,
@@ -46,17 +53,35 @@ const SalesTab = ({
   projectname,
   setprojectname,
   setSelectedCustomerObject,
+  selectedCustomerObject,
   salespersonList,
   setTypedSalesPersonId,
   typedSalesPersonId,
   coordinatorList,
   setTypedCoordinatorId,
   typedCoordinatorId,
+  handleAddRow
 }) => {
+  const projectInputRef = useRef(null);
+  const coordinatorInputRef = useRef(null);
+  const salespersonInputRef = useRef(null);
+
+  const { request: requestSaveCustomer } = useApi();
+
+  const { request: requestAccountData } = useApi();
+
+  const [areaCodes, setAreaCodes] = useState([]);
+  const [showAddNewCustomerPopup, setShowAddNewCustomerPopup] = useState(false);
+  const [f2CustomerSearch, setF2CustomerSearch] = useState(false);
+  const [f2CustomerSearchCashCustomer, setF2CustomerSearchCashCustomer] =
+    useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
+  const [cashCustomerList, setCashCustomerList] = useState([]);
+
   const [customerAccount, setCustomerAccount] = useState("");
   const [currentUserAccessGroup, setCurrentUserGroupAccess] = useState(null);
   const [commentState, setCommentState] = useState("");
@@ -83,6 +108,12 @@ const SalesTab = ({
     selectedLead
   );
 
+  useEffect(() => {
+    if (!selectedLead) {
+      onCustomerTypeChange("registered");
+    }
+  }, []); // only on mount — safest option
+
   if (mode === "salesOrder") {
     console.log(
       "project name > sale tab customer_name_from_sales_order_details ",
@@ -97,10 +128,25 @@ const SalesTab = ({
     }
 
     try {
-      const response = await axios.get(
-        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${value}/${userDepartment}`
-      );
+      let url = `${API_PATHS[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${userDepartment}/CUSTOMERS/-/${value}`;
+
+      const response = await axios.get(url);
       setOrganizationList(response.data);
+    } catch (error) {
+      console.log("Error fetching organization details:", error);
+    }
+  };
+
+  const fetchCashCustomerList = async (value) => {
+    if (!value || value.length < 1) {
+      return;
+    }
+
+    try {
+      const url = `${API_PATHS[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${userDepartment}/ALL/-/${value}`;
+
+      const response = await axios.get(url);
+      setCashCustomerList(response.data);
     } catch (error) {
       console.log("Error fetching organization details:", error);
     }
@@ -110,6 +156,7 @@ const SalesTab = ({
     if (mode === "quotation") {
       setTypedCustomerNameFromChild(event.target.value);
       setTypedAccountFromChild("00000000");
+      setSelectedCustomerObject("");
 
       setSearchTerm(event.target.value); // This makes the input responsive
     }
@@ -117,11 +164,18 @@ const SalesTab = ({
 
   useEffect(() => {
     // If the search term is too short, don't call the API
-    if (searchTerm.length == 0) return;
+    if (searchTerm.length == 0) {
+      setOrganizationList([]);
+      return;
+    }
 
     const delayDebounceFn = setTimeout(() => {
       console.log("Calling Search API for:", searchTerm);
-      fetchOrganizationList(searchTerm);
+      if (customerType == "registered") {
+        fetchOrganizationList(searchTerm);
+      } else {
+        fetchCashCustomerList(searchTerm);
+      }
     }, 500); // 500ms delay
 
     return () => clearTimeout(delayDebounceFn); // Cleanup the timer on every keystroke
@@ -138,6 +192,8 @@ const SalesTab = ({
     console.log("newCustomerType ", newCustomerType);
 
     onCustomerTypeChange(newCustomerType);
+
+    setSelectedCustomerObject("");
 
     if (mode === "quotation") {
       setTypedCustomerNameFromChild("");
@@ -249,7 +305,6 @@ const SalesTab = ({
     }
 
     const currentUserObject = localStorage.getItem("currentUser");
-    const userAccessGroupNow = currentUserObject[0].accessgrp;
 
     let compcode = COMPANY_CODE;
     let apiMode = mode === "quotation" ? "PROPOSALTIMELINE" : "SOTIMELINE";
@@ -301,7 +356,6 @@ const SalesTab = ({
     }
 
     const currentUserObject = CURRENT_USER;
-    const userAccessGroupNow = currentUserObject[0].accessgrp;
 
     const jsonObject = [
       {
@@ -424,6 +478,45 @@ const SalesTab = ({
     }
   };
 
+  const handleKeyUp = (e) => {
+    console.log(
+      "Key pressed: customertype--->",
+      e.key,
+      "altKey:-->",
+      e.altKey,
+      "code:",
+      e.code,
+      customerType
+    );
+
+    
+
+    // F2 handler
+    if (e.key === "F2") {
+      console.log("F2 pressed");
+      if (e.target.name === "organization") {
+        if (customerType == "registered") {
+          setOrganizationList([]);
+          setShowDropdown(false);
+          setF2CustomerSearch(true);
+        } else {
+          setCashCustomerList([]);
+          setShowDropdown(false);
+          setF2CustomerSearchCashCustomer(true);
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("keyup", handleKeyUp);
+
+    // Cleanup function - IMPORTANT!
+    return () => {
+      document.removeEventListener("keyup", handleKeyUp);
+    };
+  }, [customerType]);
+
   useEffect(() => {
     const currentUserObject = CURRENT_USER;
     const userAccessGroup = currentUserObject[0].accessgrp;
@@ -434,30 +527,62 @@ const SalesTab = ({
     if (mode === "quotation") {
       setTypedAccountFromChild(customer.account?.trim());
       setTypedCustomerNameFromChild(customer.Custname?.trim());
-      setSelectedCustomerObject(customer);
+      setSelectedCustomerObject(customer); // this is not using anywhere i think
     }
   };
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const endpoint = `${API_PATHS[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/AREALIST/-/-`;
+        const response = await requestAccountData({
+          url: endpoint,
+          method: "GET",
+          timeout: 10000,
+        });
+        setAreaCodes(response);
+      } catch (error) {
+        console.error("Error fetching Area codes:", error);
+      }
+    };
+    fetchData();
+  }, []);
+
   const renderQuotationFields = () => (
     <div className="flex gap-4 ">
-      <div>
-        <div className="flex lg:flex-row flex-col gap-2">
+      <div className="w-full">
+        <div className="flex lg:flex-row flex-col gap-2 w-full">
           {console.log(
             "typedCustomerNameFromChild >>>",
             typedCustomerNameFromChild
           )}
-          <div className="lg:mb-0 mb-2   relative">
+          <div className="lg:mb-0 mb-2   relative w-1/2">
             <TextField
               // sx={{ minWidth: "350px" }}
+              sx={{ width: "100%" }}
               label="Customer/Organization"
               value={
                 typedCustomerNameFromChild ? typedCustomerNameFromChild : ""
               }
+              name="organization"
               size="small"
               variant="standard"
               onChange={(e) => {
                 handleChangeCustomerName(e);
                 setShowDropdown(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  // Focus first item in dropdown
+                  if (customerType == "registered") {
+                    document.querySelector("[data-dropdown-item]")?.focus();
+                  } else {
+                    document
+                      .querySelector("[data-dropdown-item-walkin]")
+                      ?.focus();
+                  }
+                }
               }}
               autoComplete="off"
             />
@@ -465,20 +590,119 @@ const SalesTab = ({
               customerType == "registered" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
-                <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300">
+                <div className="absolute top-15 left-0 w-full bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
                   {console.log("organizationList:", organizationList)}
                   {organizationList.map((organization, index) => (
                     <div
+                      data-dropdown-item
+                      tabIndex={0}
                       onClick={() => {
-                        selectCustomerOrganization(organization);
+                        let customerObjectToPass = {
+                          account: organization.ACCOUNT,
+                          Custname: organization.DESCRIPTION,
+                        };
+
+                        selectCustomerOrganization(customerObjectToPass);
                         setShowDropdown(false);
+                        setTimeout(() => projectInputRef.current?.focus(), 0);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          let customerObjectToPass = {
+                            account: organization.ACCOUNT,
+                            Custname: organization.DESCRIPTION,
+                          };
+                          selectCustomerOrganization(customerObjectToPass);
+                          setShowDropdown(false);
+                          setTimeout(() => projectInputRef.current?.focus(), 0);
+                        } else if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          e.currentTarget.nextElementSibling?.focus();
+                        } else if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          e.currentTarget.previousElementSibling?.focus();
+                        }
                       }}
                       key={index}
                       className="px-1 py-0.5 border bg-white hover:bg-gray-200"
                     >
-                      <p className="font-normal">{organization.Custname}</p>
+                      <p className="font-normal text-sm flex items-start justify-between w-full">
+                        {organization.DESCRIPTION}{" "}
+                        <span className="font-normal text-sm bg-blue-500 text-white px-3 py-1 rounded-full">
+                          {organization.ACCOUNT}
+                        </span>
+                      </p>
                     </div>
                   ))}
+                </div>
+              )}
+
+            {cashCustomerList &&
+              customerType == "walkin" &&
+              showDropdown &&
+              typedCustomerNameFromChild?.length > 0 && (
+                <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
+                  {console.log("cash customer:", cashCustomerList)}
+                  {cashCustomerList.map((cashCustomerObject, index) => (
+                    <div
+                      data-dropdown-item-walkin
+                      tabIndex={0}
+                      onClick={() => {
+                        let customerObjectToPass = {
+                          account: "00000000",
+                          Custname: cashCustomerObject.DESCRIPTION,
+                          AutoId: cashCustomerObject.AutoId,
+                        };
+                        selectCustomerOrganization(customerObjectToPass);
+                        setShowDropdown(false);
+                        setTimeout(() => projectInputRef.current?.focus(), 0);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          let customerObjectToPass = {
+                            account: "00000000",
+                            Custname: cashCustomerObject.DESCRIPTION,
+                            AutoId: cashCustomerObject.AutoId,
+                          };
+                          selectCustomerOrganization(customerObjectToPass);
+                          setShowDropdown(false);
+                          setTimeout(() => projectInputRef.current?.focus(), 0);
+                        } else if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          e.currentTarget.nextElementSibling?.focus();
+                        } else if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          e.currentTarget.previousElementSibling?.focus();
+                        }
+                      }}
+                      key={index}
+                      className="px-1 py-0.5 border bg-white hover:bg-gray-200 flex justify-between items-start"
+                    >
+                      <p className="font-normal">
+                        {cashCustomerObject.DESCRIPTION}
+                      </p>
+                      <span className="font-normal bg-blue-500 text-white p-2">
+                        {cashCustomerObject.AutoId}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            {typedCustomerNameFromChild?.length > 0 &&
+              cashCustomerList?.length == 0 &&
+              customerType == "walkin" &&
+              showDropdown && (
+                <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
+                  <button
+                    className="m-2 p-1 bg-blue-500 text-white"
+                    onClick={() => setShowAddNewCustomerPopup(true)}
+                  >
+                    {" "}
+                    + Add New Customer
+                  </button>
                 </div>
               )}
           </div>
@@ -488,11 +712,20 @@ const SalesTab = ({
             </p>
             <span>{typedAccountFromChild}</span>
           </div>
+
+          <div>
+            <p className="font-light text-[#00000099] text-xs">AutoId</p>
+            <span>
+              {selectedCustomerObject?.AutoId
+                ? selectedCustomerObject?.AutoId
+                : "-"}
+            </span>
+          </div>
         </div>
 
         <div className="mt-2 mb-2 flex">
           <TextField
-            // sx={{ minWidth: "350px" }}
+            sx={{ width: "50%" }}
             label="Project"
             value={typedProjectNameFromChild}
             variant="standard"
@@ -500,6 +733,13 @@ const SalesTab = ({
               handleChangeProjectName(e);
             }}
             autoComplete="off"
+            inputRef={projectInputRef}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                setTimeout(() => coordinatorInputRef.current?.focus(), 0); // ✅ ADD
+              }
+            }}
           />
 
           <TextField
@@ -508,10 +748,19 @@ const SalesTab = ({
             name="coordinator"
             value={typedCoordinatorId}
             style={{ marginLeft: 10 }}
-            onChange={handleChangeCoordinator}
+            
+            onChange={(e) => {
+              handleChangeCoordinator(e);  // existing handler
+              // After coordinator selected, move to salesperson
+              setTimeout(() => salespersonInputRef.current?.focus(), 0); // ✅
+            }}
             fullWidth
             variant="standard"
             id="coordinator"
+            inputRef={coordinatorInputRef}
+
+            
+          
             sx={{
               "& .MuiInputLabel-root": {
                 fontFamily: "Figtree, sans-serif",
@@ -537,33 +786,36 @@ const SalesTab = ({
             })}
           </TextField>
 
-         
-
-          <TextField
-            select
-            label="Sales Person"
-            name="salesperson"
-            value={typedSalesPersonId}
-            style={{ marginLeft: 10 }}
-            onChange={handleChangeSalesPerson}
-            fullWidth
-            required
-            variant="standard"
-            id="salesperson"
-            sx={{
-              "& .MuiInputLabel-root": {
-                fontFamily: "Figtree, sans-serif",
-              },
-              "& .MuiInputBase-input:focus": {
-                boxShadow: "none !important",
-              },
-            }}
-            slotProps={{
-              inputLabel: {
-                shrink: true,
-              },
-            }}
-          >
+            <TextField
+              select
+              label="Sales Person"
+              name="salesperson"
+              value={typedSalesPersonId}
+              style={{ marginLeft: 10 }}
+              
+              onChange={(e) => {
+                handleChangeSalesPerson(e);  // existing
+                setTimeout(() => handleAddRow(e), 0); // ✅ ADD
+              }}
+              fullWidth
+              required
+              variant="standard"
+              id="salesperson"
+              inputRef={salespersonInputRef}
+              sx={{
+                "& .MuiInputLabel-root": {
+                  fontFamily: "Figtree, sans-serif",
+                },
+                "& .MuiInputBase-input:focus": {
+                  boxShadow: "none !important",
+                },
+              }}
+              slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
+              }}
+            >
             <MenuItem value="" disabled>
               Select Sales Person
             </MenuItem>
@@ -737,6 +989,60 @@ const SalesTab = ({
     }
   };
 
+  const handleCustomerSelect = async (customer) => {
+    console.log("customer", customer);
+
+    let customerObjectToPass = {
+      account: customer.ACCOUNT,
+      Custname: customer.DESCRIPTION,
+    };
+
+    selectCustomerOrganization(customerObjectToPass);
+    setF2CustomerSearch((prev) => !prev);
+  };
+
+  const handleCustomerSelectCashCustomer = async (customer) => {
+    console.log("cash customer", customer);
+
+    let customerObjectToPass = {
+      account: "00000000",
+      Custname: customer.DESCRIPTION,
+      AutoId: customer.AutoId,
+    };
+
+    selectCustomerOrganization(customerObjectToPass);
+    setF2CustomerSearchCashCustomer((prev) => !prev);
+  };
+
+  const handleSaveCustomer = async (customerData) => {
+    console.log("OnSave", customerData);
+    try {
+      const url = `${API_PATHS[0].API_CONFIG}/api/CRMAcmastCRM`;
+      const response = await requestSaveCustomer({
+        url: url,
+        method: "POST",
+        data: customerData,
+        config: {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+        timeout: 5000,
+      });
+
+      console.log("Customer Saved Sucessfully", response);
+      setShowAddNewCustomerPopup(false);
+      if (typedCustomerNameFromChild) {
+        fetchCashCustomerList(typedCustomerNameFromChild);
+      }
+    } catch (error) {
+      console.error(
+        "Upload Error:",
+        error.response ? error.response.data : error.message
+      );
+    }
+  };
+
   return (
     <div className=" flex lg:flex-row flex-col justify-end">
       <div className="lg:w-[60%] w-fullflex flex-col justify-between items-left gap-4 lg:mb-0 mb-3">
@@ -818,6 +1124,48 @@ const SalesTab = ({
           Something went wrong, Please try later
         </MuiAlert>
       </Snackbar>
+
+      {/*Common Modal */}
+      <Modal
+        isOpen={f2CustomerSearch}
+        onClose={() => setF2CustomerSearch((prev) => !prev)}
+        title="Select Customer"
+        size="xxl"
+        header={true}
+      >
+        <CreditCustomerList
+          handleCustomerSelect={handleCustomerSelect}
+          defaultType="Customers"
+        />
+      </Modal>
+
+      <Modal
+        isOpen={f2CustomerSearchCashCustomer}
+        onClose={() => setF2CustomerSearchCashCustomer((prev) => !prev)}
+        title="Select Cash Customer"
+        size="xxl"
+        header={true}
+      >
+        <CashCustomerList
+          handleCustomerSelect={handleCustomerSelectCashCustomer}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={showAddNewCustomerPopup}
+        onClose={() => setShowAddNewCustomerPopup((prev) => !prev)}
+        header={false}
+        size="xxl"
+      >
+        <RegisterWalkinCustomerForm
+          onSave={handleSaveCustomer}
+          onCancel={() => {
+            setShowAddNewCustomerPopup(false);
+          }}
+          areaCodes={areaCodes}
+          customer={typedCustomerNameFromChild}
+        />
+      </Modal>
     </div>
   );
 };

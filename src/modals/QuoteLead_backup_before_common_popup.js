@@ -1,0 +1,2859 @@
+import React, { forwardRef, use, useEffect, useState, useRef } from "react";
+import { useParams } from "react-router-dom";
+import Breadcrumbs from "@mui/material/Breadcrumbs";
+import Link from "@mui/material/Link";
+import { Link as RouterLink } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { TextField, IconButton, Tabs, Tab, Alert } from "@mui/material";
+import Box from "@mui/material/Box";
+import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
+import QuotationDocs from "./QuotationDocs";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+import RelatedDocs from "./RelatedDocs";
+import ImageModal from "./ImageModal";
+import { useBreadcrumbs } from "./BreadcrumbsContext";
+import CustomerDetailsTab from "../tabs/CustomerDetailsTab";
+import { OtherDetailsTab } from "../tabs/OtherDetailsTab";
+import { HistoryDetailsTab } from "../tabs/HistoryDetailsTab";
+import { Switch, FormControlLabel } from "@mui/material";
+import MenuItem from "@mui/material/MenuItem";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import axios from "axios";
+import Snackbar from "@mui/material/Snackbar";
+import MuiAlert from "@mui/material/Alert";
+import ProductsInQuotation from "../components/lead_and_quotation/ProductsInQuotation";
+import { format } from "date-fns";
+import ItemSearchPopup from "../components/lead_and_quotation/ItemSearchPopup";
+import ItemSearchPopupQuotation from "../components/lead_and_quotation/ItemSearchPopupQuotation";
+import SalesTab from "../tabs/UnifiedSalesTab";
+
+const QuotationComponent = ({ productDetails, onClose }) => {
+  const [salespersonList, setSalesPersonList] = useState(null);
+  const [coordinatorList, setCoordinatorList] = useState(null);
+  const [currencyList, setCurrencyList] = useState(null);
+
+  const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+  const dynamicVatFromAPI = currentUserObject[0].vatp;
+
+  const [rowToFocusId, setRowToFocusId] = useState(null);
+
+  const callSalesPersonListAPI = () => {
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setSalesPersonList(res.data);
+      })
+      .catch((err) => {});
+  };
+
+  const callCoordinatorListAPI = () => {
+    const currentDepartmentFromLocalStorage = localStorage.getItem(
+      "currentSelectedDepartment"
+    );
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/COORDINATORLIST/-/${currentDepartmentFromLocalStorage}`;
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setCoordinatorList([
+          { EMP_ID: "-", NAME: "GENERAL" }, // because from getalreadysend quote details - is coming
+          ...res.data,
+        ]);
+      })
+      .catch((err) => {});
+  };
+
+  useEffect(() => {
+    callSalesPersonListAPI();
+    callCoordinatorListAPI();
+  }, []);
+
+  useEffect(() => {
+    if (rowToFocusId) {
+      // ⭐️ Timeout is critical: it waits for the new row to render in the DOM
+      const timer = setTimeout(() => {
+        const targetInput = rowInputRefs.current[rowToFocusId];
+
+        if (targetInput) {
+          targetInput.focus();
+          setRowToFocusId(null); // Reset after focus is successful
+        }
+      }, 150); // 150ms is safe for React to mount the new row
+
+      return () => clearTimeout(timer);
+    }
+  }, [rowToFocusId]);
+
+  const rowInputRefs = useRef({});
+
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  const [typedProjectNameFromChild, setTypedProjectNameFromChild] =
+    useState("");
+
+  const [typedAccountFromChild, setTypedAccountFromChild] = useState(null);
+
+  const [typedCustomerNameFromChild, setTypedCustomerNameFromChild] =
+    useState(null);
+
+  const [typedSalesPersonId, setTypedSalesPersonId] = useState(null);
+
+  const [typedCoordinatorId, setTypedCoordinatorId] = useState(null);
+  
+
+  const [isCallingTemplateListApi, setIsCallingTemplateListApi] =
+    useState(false);
+
+  const [isCallingAddToTemplateListApi, setIsCallingAddToTemplateListApi] =
+    useState(false);
+  const [showHideTemplateList, setShowHideTemplateList] = useState(false);
+  const [termsTemplatelist, setTermsTemplatelist] = useState(null);
+  const [showAddToTemplateForm, setShowAddToTemplateForm] = useState(false);
+  const [templatename, setTemplateName] = useState("");
+  const [selectedCustomerObject, setSelectedCustomerObject] = useState("");
+
+  let sunrise_payment_terms = `1. Scope of Work : Supply Only 
+  2. Validity: This quotation is valid for 15 days. 
+ 3. Delivery Time: Subjected to availability of stock at time of confirmation, else 6-8 weeks from the date of advance Payment
+ 4. Payment Terms: Cash
+Payment should be made in favor of “SUNRISE OASIS LIGHTING LLC"
+Bank Name: RAK BANK ; Account No: 0003-216105-061 
+IBAN :AE800400000003216105061 
+
+Warranty Terms
+1. Manufacturer standard warranty on manufacturing defects under standard warranty conditions.
+2. Warranty against the manufacturing defect from the date of invoice.
+3. The warranty claim is subject to in house warranty only, for there modification or repair at the site will not cover the same and will be chargeable.
+`;
+  let initialPaymentString =
+    company_code_from_local_storage?.trim().toUpperCase() == "SUNRISE"
+      ? sunrise_payment_terms
+      : "";
+
+  const [paymentState, setPaymentState] = useState(initialPaymentString);
+
+  const [alreadySentQuotationNumber, setAlreadySentQuotationNumber] =
+    useState("");
+
+  const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false);
+  const [currentF2ItemForSearchPopup, setCurrentF2ItemForSearchPopup] =
+    useState(0);
+
+  const [nextActionArrayInParent, setNextActionArrayInParent] = useState(null);
+
+  const currentSelectedDepartment = localStorage.getItem(
+    "currentSelectedDepartment"
+  );
+
+  const [quotationNumberOfThisLead, setQuotationNumberOfThisLead] =
+    useState(null);
+
+  const [discountValue, setDiscountValue] = useState(0);
+
+  const loc = useLocation();
+  const selectedLead = loc.state?.selectedLead;
+  const previous_page_url_last_part = loc.state?.previous_page_url_last_part;
+  console.log(
+    "selectedLead in QuoteLead previous_page_url_last_part",
+    selectedLead,
+    previous_page_url_last_part
+  );
+  const { setShowBreadcrumbs } = useBreadcrumbs();
+  const navigate = useNavigate();
+  const apiRef = useGridApiRef();
+
+  const [vat, setVat] = useState("vatApplied");
+
+  const [selectedTab1, setSelectedTab1] = useState(0);
+  const [selectedTab2, setSelectedTab2] = useState(0);
+  const [productsInQuotationState, setProductsInQuotation] = useState(null);
+  const [duplicateItemCodeSnackbar, setDuplicateItemCodeSnackbar] =
+    useState(false);
+  const [products, setProducts] = useState(productDetails);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+  const [modalImage, setModalImage] = useState("");
+  const [vatIncluded, setVatIncluded] = useState(false);
+  const [vatValue, setVatValue] = useState("");
+  const [productData, setProductData] = useState([]);
+  const [selectedPromisedDate, setSelectedPromisedDate] = useState("");
+  const [selectedFollowupDate, setSelectedFollowupDate] = useState("");
+  const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
+  const [currencyAmount, setCurrencyAmount] = useState("");
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [currentProductEntryRowId, setCurrentProductEntryRowId] =
+    useState(null);
+  const [currentProductTyping, setCurrentProductTyping] = useState(null);
+  const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
+  const [productEntries, setProductEntries] = useState([]);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [errorRow, setErrorRow] = useState(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [customerSubject, setCustomerSubject] = useState(null);
+  const [customerTRN, setCustomerTRN] = useState(null);
+  // const [customerType, setCustomerType] = useState("registered"); earlier like this but we want to check from api so put empty then update when api is called to get lead or quotation details
+  const [customerType, setCustomerType] = useState(null);
+  const [showPDFDialogBox, setShowPDFDialogBox] = useState(false);
+  const [userDepartment, setUserDepartment] = useState(null);
+  const [customerAddress, setCustomerAddress] = useState("");
+
+  const [attentionInQuotation, setAttentionInQuotation] = useState("");
+  const handleCustomerTypeChange = (newCustomerType) => {
+    setCustomerType(newCustomerType);
+  };
+  // console.log("customerType:::", customerType);
+
+  const getCurrencylist = () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+    axios
+      .get(
+        `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`
+      )
+      .then((res) => {
+        setCurrencyList(res.data);
+        if (res.data) {
+          setCurrency(res.data[0].curno);
+        }
+      })
+      .catch((err) => {
+        console.log("err ", err);
+      });
+  };
+
+  useEffect(() => {
+    setUserDepartment(localStorage.getItem("currentSelectedDepartment"));
+
+    if (selectedLead == null) {
+      const savedProducts = localStorage.getItem("quotation_products");
+      setProductsInQuotation(savedProducts ? JSON.parse(savedProducts) : null);
+
+      const quotation_typedCustomerNameFromChild = localStorage.getItem(
+        "quotation_typedCustomerNameFromChild"
+      );
+      if (
+        quotation_typedCustomerNameFromChild != null &&
+        quotation_typedCustomerNameFromChild != undefined
+      ) {
+        setTypedCustomerNameFromChild(
+          quotation_typedCustomerNameFromChild &&
+            quotation_typedCustomerNameFromChild != undefined
+            ? JSON.parse(quotation_typedCustomerNameFromChild)
+            : null
+        );
+      }
+
+      const quotation_typedProjectNameFromChild = localStorage.getItem(
+        "quotation_typedProjectNameFromChild"
+      );
+      setTypedProjectNameFromChild(
+        quotation_typedProjectNameFromChild &&
+          quotation_typedProjectNameFromChild != undefined
+          ? JSON.parse(quotation_typedProjectNameFromChild)
+          : null
+      );
+
+      const quotation_typedAccountFromChild = localStorage.getItem(
+        "quotation_typedAccountFromChild"
+      );
+      if (
+        quotation_typedAccountFromChild != null &&
+        quotation_typedAccountFromChild != undefined
+      ) {
+        setTypedAccountFromChild(
+          quotation_typedAccountFromChild &&
+            quotation_typedAccountFromChild != undefined
+            ? JSON.parse(quotation_typedAccountFromChild)
+            : null
+        );
+      }
+
+      const quotation_paymentState = localStorage.getItem(
+        "quotation_paymentState"
+      );
+      if (
+        quotation_paymentState != null &&
+        quotation_paymentState != undefined
+      ) {
+        setPaymentState(
+          quotation_paymentState && quotation_paymentState != undefined
+            ? JSON.parse(quotation_paymentState)
+            : null
+        );
+      }
+
+      const quotation_customerType = localStorage.getItem(
+        "quotation_customerType"
+      );
+      if (
+        quotation_customerType != null &&
+        quotation_customerType != undefined
+      ) {
+        setCustomerType(
+          quotation_customerType && quotation_customerType != undefined
+            ? JSON.parse(quotation_customerType)
+            : null
+        );
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") {
+        // Suppress default behaviour
+        // e.g. F1 in Microsoft Edge on Windows usually opens Windows help
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "F2") {
+        // Handle the keyup event
+        console.log("f2 pressed");
+        setF2PopupViewToggle(true);
+      }
+    });
+
+    getCurrencylist();
+  }, []);
+
+  useEffect(() => {
+    console.log("vatValue ", vatValue);
+  }, [vatValue]);
+
+  // console.log("userDepartment", userDepartment);
+
+  const noQuotationSendGetProductDetails = (selectedLeadFromUseEffect) => {
+    // we have to put another condition what if lead item count is 0 ie no item is added at the time of lead so else if condition
+    if (selectedLeadFromUseEffect && selectedLeadFromUseEffect.Cnt > 0) {
+      console.log("selectedLeadFromUseEffect", selectedLeadFromUseEffect);
+      const leadId = selectedLeadFromUseEffect.lead_id;
+      const masterCountApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/LEADITEMS/${leadId}/${currentSelectedDepartment}`;
+
+      console.log("Fetching lead items from:", masterCountApiUrl);
+
+      let productItemsInLocalStorage = [];
+
+      if (localStorage.getItem("currentEdittingProductsList")) {
+        // console.log("local value when calling api", JSON.parse(
+        //   localStorage.getItem("currentEdittingProductsList")
+        // ))
+
+        productItemsInLocalStorage = JSON.parse(
+          localStorage.getItem("currentEdittingProductsList")
+        )?.filter((itemToFilter) => {
+          return itemToFilter.id;
+        });
+      }
+
+      axios
+        .get(masterCountApiUrl)
+        .then((response) => {
+          let manipulatedArrayToSimulateLocalStorage = response.data.map(
+            (item, index) => {
+              return {
+                id: new Date().getTime() + index,
+                isSelectedItemCodeCorrect: true,
+                itemCode: item.Prod_code,
+                itemDescription: item.Prod_Description,
+                itemUnit: item.Prod_Unit,
+                itemQuantity: item.Prod_Qty,
+                itemPrice: item.Prod_Price,
+                itemAmount: item.Prod_Qty * item.Prod_Price,
+                itemCurrentStock: "",
+                itemImage: item.prod_imagepath,
+                area_code: "",
+                quotation_number: "",
+                revision_number: "",
+                itemCustRef: item.Cust_Ref ? item.Cust_Ref : "",
+                isItemSampleNeeded: item.Have_Sample ? item.Have_Sample : "",
+                itemImageBase64: item.Imagebase64,
+                itemWebLink: item.WebLink,
+                project_name_from_details:
+                  selectedLeadFromUseEffect.lead_CampaignId,
+                customer_name_from_details:
+                  selectedLeadFromUseEffect.lead_organization,
+                customer_account_from_details:
+                  selectedLeadFromUseEffect.lead_account,
+              };
+            }
+          );
+
+          console.log(
+            "manipulated array ",
+            manipulatedArrayToSimulateLocalStorage
+          );
+
+          setProductsInQuotation(manipulatedArrayToSimulateLocalStorage);
+        })
+        .catch((error) => {
+          console.error("Error fetching lead items:", error);
+        });
+    } else if (
+      selectedLeadFromUseEffect &&
+      selectedLeadFromUseEffect.Cnt == 0
+    ) {
+      let newlyCreatedObjectWhenZeroItems = {
+        id: new Date().getTime(),
+        isSelectedItemCodeCorrect: false,
+        itemCode: "",
+        itemDescription: "",
+        itemUnit: "",
+        itemQuantity: "",
+        itemPrice: "",
+        itemAmount: "",
+        itemCurrentStock: "",
+        itemImage: "",
+        area_code: "",
+        quotation_number: "",
+        revision_number: "",
+        itemCustRef: "",
+        isItemSampleNeeded: "",
+        itemImageBase64: "",
+        itemWebLink: "",
+        project_name_from_details: selectedLeadFromUseEffect.lead_CampaignId,
+        customer_name_from_details: selectedLeadFromUseEffect.lead_organization,
+        customer_account_from_details: selectedLeadFromUseEffect.lead_account,
+      };
+
+      let newlyCreatedArrayWhenZeroItems = [newlyCreatedObjectWhenZeroItems];
+
+      console.log(
+        "newlyCreatedArrayWhenZeroItems ",
+        newlyCreatedArrayWhenZeroItems
+      );
+
+      setProductsInQuotation(newlyCreatedArrayWhenZeroItems);
+
+      // console.log("selectedLeadFromUseEffect", selectedLeadFromUseEffect)
+      // const leadId = selectedLeadFromUseEffect.lead_id;
+      // const masterCountApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/LEADITEMS/${leadId}/${currentSelectedDepartment}`;
+
+      // console.log("Fetching lead items from:", masterCountApiUrl);
+
+      // let productItemsInLocalStorage = [];
+
+      // if (localStorage.getItem("currentEdittingProductsList")) {
+      //   // console.log("local value when calling api", JSON.parse(
+      //   //   localStorage.getItem("currentEdittingProductsList")
+      //   // ))
+
+      //   productItemsInLocalStorage = JSON.parse(
+      //     localStorage.getItem("currentEdittingProductsList")
+      //   )?.filter((itemToFilter) => {
+      //     return itemToFilter.id;
+      //   });
+      // }
+
+      // axios
+      //   .get(masterCountApiUrl)
+      //   .then((response) => {
+
+      //     let manipulatedArrayToSimulateLocalStorage = response.data.map(
+      //       (item, index) => {
+      //         return {
+      //           id: new Date().getTime() + index,
+      //           isSelectedItemCodeCorrect: true,
+      //           itemCode: item.Prod_code,
+      //           itemDescription: item.Prod_Description,
+      //           itemUnit: item.Prod_Unit,
+      //           itemQuantity: item.Prod_Qty,
+      //           itemPrice: item.Prod_Price,
+      //           itemAmount: item.Prod_Qty * item.Prod_Price,
+      //           itemCurrentStock: "",
+      //           itemImage: item.prod_imagepath,
+      //           area_code: "",
+      //           quotation_number: "",
+      //           revision_number: "",
+      //           itemCustRef: item.Cust_Ref ? item.Cust_Ref : "",
+      //           isItemSampleNeeded: item.Have_Sample ? item.Have_Sample : "",
+      //           itemImageBase64: item.Imagebase64,
+      //           itemWebLink: item.WebLink,
+      //           project_name_from_details: selectedLeadFromUseEffect.lead_CampaignId,
+      //           customer_name_from_details: selectedLeadFromUseEffect.lead_organization,
+      //           customer_account_from_details: selectedLeadFromUseEffect.lead_account,
+      //         };
+      //       }
+      //     );
+
+      //     console.log(
+      //       "manipulated array ",
+      //       manipulatedArrayToSimulateLocalStorage
+      //     );
+
+      //     setProductsInQuotation(manipulatedArrayToSimulateLocalStorage)
+
+      //   })
+      //   .catch((error) => {
+      //     console.error("Error fetching lead items:", error);
+      //   });
+    }
+  };
+
+  const getAlreadySendQuotation = async (quotationNumber) => {
+    return new Promise((resolve, reject) => {
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal/${company_code_from_local_storage}/QUOTEDETAILS/${quotationNumber}/${currentSelectedDepartment}`;
+      console.log("apiurl of get quotationdetails ", apiUrl);
+
+      axios
+        .get(apiUrl)
+        .then((res) => {
+          if (res.data) {
+            console.log(
+              "result of quotation details ",
+              res.data,
+              new Date().getTime()
+            );
+
+            let productListFromAlreadySendQuotation = res.data.map(
+              (item, index) => {
+                return {
+                  id: new Date().getTime() + index,
+                  isSelectedItemCodeCorrect: true,
+                  itemCode: item.so_icode,
+                  itemDescription: item.idesc,
+                  itemUnit: item.unit,
+                  itemQuantity: item.tr_qty2,
+                  itemPrice: item.so_fccost,
+                  itemAmount: item.tr_qty2 * item.so_fccost,
+                  itemCurrentStock: "",
+                  itemImage: item.Imagepath,
+                  itemImageBase64: item.Imagebase64,
+                  itemWebLink: item.WebLink,
+                  area_code: item.area_code,
+                  quotation_number: item.so_no,
+                  revision_number: item.jv_num,
+                  foot1: item.foot1,
+                  itemCustRef: item.Cust_Ref ? item.Cust_Ref : item.size,
+                  Have_Sample: item.Have_Sample,
+                  head1: item.head1,
+                  sample_quantity_requested: item.Sample_Qty,
+                  itemFoc: item.so_fccost == 0 ? "FOC" : "",
+                  so_disc: item.so_disc,
+                  so_doc: item.lead_campaignid,
+                  payment: item.payment,
+                  salespersonName: item.salespersonName,
+                  Lead_Phone: item.Lead_Phone,
+                  Lead_email: item.Lead_email,
+                  lead_CoordinatorName: item.lead_CoordinatorName,
+                  Coordinator: item.Coordinator,
+                  customer_name_from_details: item.accdesc,
+                  customer_account_from_details: item.cust_acc,
+                  project_name_from_details: item.so_doc,
+                  soUid1: item.soUid1,
+                  fc: item.fc,
+                  dynamicVatFromAPI: dynamicVatFromAPI,
+                  Address: item.Address,
+                  Sales_Person: item.Sales_Person,
+                };
+              }
+            );
+
+            if (productListFromAlreadySendQuotation) {
+              if (productListFromAlreadySendQuotation.length > 0) {
+                setAttentionInQuotation(
+                  productListFromAlreadySendQuotation[0].head1
+                    ? productListFromAlreadySendQuotation[0].head1
+                    : ""
+                );
+                setCustomerAddress(
+                  productListFromAlreadySendQuotation[0].Address
+                    ? productListFromAlreadySendQuotation[0].Address
+                    : ""
+                );
+
+                setTypedSalesPersonId(
+                  productListFromAlreadySendQuotation[0].Sales_Person
+                );
+                console.log(
+                  "parseFloat( productListFromAlreadySendQuotation[0].foot1 ) ",
+                  productListFromAlreadySendQuotation[0],
+                  parseFloat(productListFromAlreadySendQuotation[0].foot1)
+                );
+
+                setTypedCoordinatorId(
+                  productListFromAlreadySendQuotation[0].Coordinator
+                );
+
+                if (
+                  parseFloat(productListFromAlreadySendQuotation[0].foot1) > 0
+                ) {
+                  setVat("vatApplied");
+                } else {
+                  console.log("inside vatExempted");
+                  setVat("vatExempted");
+                }
+
+                if (productListFromAlreadySendQuotation[0].so_disc) {
+                  console.log(
+                    "productListFromAlreadySendQuotation[0].so_disc ",
+                    productListFromAlreadySendQuotation[0].so_disc
+                  );
+                  setDiscountValue(
+                    productListFromAlreadySendQuotation[0].so_disc
+                  );
+                }
+
+                if (productListFromAlreadySendQuotation[0].payment) {
+                  setPaymentState(
+                    productListFromAlreadySendQuotation[0].payment
+                  );
+                }
+              }
+            }
+
+            setProductsInQuotation(productListFromAlreadySendQuotation);
+          }
+        })
+        .catch((err) => {
+          console.log("err ", err);
+        });
+    });
+  };
+
+  const checkIfLeadHasAlreadyQuotation = async (selectedLeadFromUseEffect) => {
+    return new Promise((resolve, reject) => {
+      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/GetProposalOfLead/${selectedLeadFromUseEffect.lead_id}/${currentSelectedDepartment}`;
+      console.log("apiurl of check if already quotation done ", apiUrl);
+
+      axios
+        .get(apiUrl)
+        .then((res) => {
+          if (res.data) {
+            if (res.data[0]) {
+              if (res.data[0].Column1) {
+                console.log("res Column1 not null", res.data);
+                resolve(res.data[0].Column1);
+              } else {
+                console.log("res Column1 null", res.data);
+                resolve(null);
+              }
+            }
+          }
+        })
+        .catch((err) => {
+          console.log("err ", err);
+          reject(err);
+        });
+    });
+  };
+
+  const checkingForQuotation = async (selectedLeadFromUseEffect) => {
+    console.log(
+      "selectedLeadFromUseEffect Quotelead",
+      selectedLeadFromUseEffect
+    );
+    try {
+      let resultOfQuotationChecking = await checkIfLeadHasAlreadyQuotation(
+        selectedLeadFromUseEffect
+      );
+      console.log("resultOfQuotationChecking ", resultOfQuotationChecking);
+      setQuotationNumberOfThisLead(resultOfQuotationChecking);
+      console.log("quotationNumberOfThisLead ", quotationNumberOfThisLead);
+      if (resultOfQuotationChecking) {
+        console.log("res Column1 not null", resultOfQuotationChecking);
+        getAlreadySendQuotation(resultOfQuotationChecking);
+        setAlreadySentQuotationNumber(resultOfQuotationChecking);
+      } else {
+        console.log("res Column1 null >>>>>>");
+        noQuotationSendGetProductDetails(selectedLeadFromUseEffect);
+      }
+    } catch (err) {
+      console.log("res Column1 rejected reason", err);
+    }
+  };
+
+  useEffect(() => {
+    console.log(
+      "inside useEffect Quotelead previous_page_url_last_part",
+      selectedLead,
+      previous_page_url_last_part
+    );
+
+    if (selectedLead) {
+      // if (selectedLead.lead_id) {
+      // if (previous_page_url_last_part) {
+      //   if (previous_page_url_last_part.name == "quotationsListViewFull") {
+      //     console.log("second line");
+      //     getAlreadySendQuotation(selectedLead.Prop_No);
+      //     setAlreadySentQuotationNumber(selectedLead.Prop_No);
+      //     setQuotationNumberOfThisLead(selectedLead.Prop_No);
+      //   } else {
+      //     console.log("third line");
+      //     checkingForQuotation(selectedLead);
+      //   }
+      // } else {
+      //   console.log("fourth line");
+      //   checkingForQuotation(selectedLead);
+      // }
+      // because view pdf will be invisible if we go to quotation pdf then come back and refresh the page
+      // all this above checking above was done because from lad list also we can view this page so to show product list even if there is no quotation number
+      // setQuotationNumberOfThisLead is used to show view pdf
+
+      if (selectedLead.Prop_No) {
+        console.log("second line");
+        getAlreadySendQuotation(selectedLead.Prop_No);
+        setAlreadySentQuotationNumber(selectedLead.Prop_No);
+        setQuotationNumberOfThisLead(selectedLead.Prop_No);
+      } else {
+        console.log("fourth line");
+        checkingForQuotation(selectedLead);
+        setTypedSalesPersonId(selectedLead.lead_salesperson);
+        setAttentionInQuotation(selectedLead.lead_primarycontact);
+
+        setTypedCoordinatorId(selectedLead.lead_coordinator);
+      }
+      // } commented this check
+    }
+    {
+      //clearing all local and keeping quotation as null
+      localStorage.removeItem("quotation_products");
+      localStorage.removeItem("currentEdittingProductsList"); // This key is also used in your code
+      localStorage.removeItem("quotation_selectedCustomerObject"); // Clear customer backup if neededF
+      localStorage.removeItem("quotation_typedAccountFromChild"); // Clear customer backup if neededF
+      localStorage.removeItem("quotation_typedCustomerNameFromChild");
+      localStorage.removeItem("quotation_typedProjectNameFromChild");
+      localStorage.removeItem("quotation_paymentState");
+
+      setProductsInQuotation(null);
+    }
+  }, [selectedLead]);
+
+  const handleImageClick = (rowId) => {
+    const selectedProduct = products.find((product) => product.id === rowId);
+    if (selectedProduct.image) {
+      setModalImage(selectedProduct.image); // Set the image to display.
+      setOpenModal(true);
+    } else {
+      const fileInput = document.getElementById(`file-upload-${rowId}`);
+      if (fileInput) {
+        fileInput.click(); // Trigger file input dialog.
+      }
+    }
+  };
+
+  const handleImageUpload = (event, rowId) => {
+    const file = event.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file); // Generate a preview URL.
+      setProducts((prev) =>
+        prev.map((product) =>
+          product.id === rowId ? { ...product, image: imageUrl } : product
+        )
+      );
+    }
+  };
+
+  const leadItems = selectedLead?.leadIsItemAdded
+    ? [
+        {
+          id: selectedLead.leadItemCode || `row-1`,
+          leadItemCode: selectedLead.leadItemCode || "N/A",
+          leadItemDescription: selectedLead.leadItemDescription || "N/A",
+          leadItemUnit: selectedLead.leadItemUnit || "N/A",
+          leadItemVatPercentage: selectedLead.leadItemVatPercentage || "0%",
+          leadItemVatAmount: selectedLead.leadItemVatAmount || "0.00",
+          image: selectedLead.image || "",
+          leadItemCurrentStock: selectedLead.leadItemCurrentStock || "0",
+          leadItemQuantity: selectedLead.leadItemQuantity || "0",
+          leadItemFraction: selectedLead.leadItemFraction || "0",
+          leadItemPrice: selectedLead.leadItemPrice || "0.00",
+          leadItemDiscount: selectedLead.leadItemDiscount || "0%",
+          leadItemAmount: selectedLead.leadItemAmount || "0.00",
+          leadItemType: selectedLead.leadItemType || "N/A",
+        },
+      ]
+    : [];
+
+  const handleTab1Change = (event, newValue) => {
+    setSelectedTab1(newValue);
+  };
+
+  const handleTab2Change = (event, newValue) => {
+    setSelectedTab2(newValue);
+  };
+
+  const handleRowSelection = (ids) => {
+    setSelectedRows(ids);
+  };
+
+  const togglePopup = () => {
+    // setIsPopupOpen(!isPopupOpen);
+    // onClose();
+    // console.log("Save Quotation Data");
+  };
+
+  const handleRedirect = () => {
+    setShowBreadcrumbs(false);
+    navigate("/qualifiedLeadsTable"); // Redirect to Qualified Leads
+  };
+
+  const handlePromisedDateChange = (event) => {
+    setSelectedPromisedDate(event.target.value); // Update the state with the new date
+  };
+
+  const handleFollowupDateChange = (event) => {
+    setSelectedFollowupDate(event.target.value); // Update the state with the new date
+  };
+
+  const location = useLocation();
+  const selectedQuotationDate = location.state?.formattedDate || "";
+  const isQuotationRoute = location.pathname.includes("quoteLead");
+
+  // Handle toggle switch
+  const handleToggle = (event) => {
+    console.log(
+      "event.target.checked handleToggle event, vat",
+      event.target.checked,
+      vat
+    );
+
+    if (vat == "vatApplied" || vat == "noVat") {
+      console.log(
+        "event.target.checked handleToggle if >>>++>>>",
+        event.target.checked,
+        vat
+      );
+    } else {
+      console.log(
+        "event.target.checked handleToggle else",
+        event.target.checked
+      );
+
+      setVatIncluded(event.target.checked);
+
+      if (event.target.checked) {
+        console.log(
+          "event.target.checked handleToggle else >>> again if productsInQuotationState",
+          event.target.checked,
+          productsInQuotationState,
+          discountValue
+        );
+
+        if (discountValue) {
+          setVatValue(
+            ((productsInQuotationState
+              ?.filter((item) => {
+                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                  return false;
+                } else {
+                  return true;
+                }
+              })
+              .reduce((acc, curr) => {
+                return acc + curr.itemQuantity * curr.itemPrice;
+              }, 0) -
+              discountValue) *
+              dynamicVatFromAPI) /
+              100
+          );
+        } else {
+          setVatValue(
+            (productsInQuotationState
+              ?.filter((item) => {
+                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                  return false;
+                } else {
+                  return true;
+                }
+              })
+              .reduce((acc, curr) => {
+                return acc + curr.itemQuantity * curr.itemPrice;
+              }, 0) *
+              dynamicVatFromAPI) /
+              100
+          );
+        }
+      } else {
+        console.log(
+          "event.target.checked handleToggle else >>> again else",
+          event.target.checked
+        );
+
+        setVatValue(0);
+      }
+    }
+  };
+
+  const handleCurrency = (event) => {
+    setCurrency(event.target.value);
+  };
+
+  const handleCurrencyAmount = (event) => {
+    setCurrencyAmount(event.target.value);
+  };
+
+  const theme = createTheme({
+    typography: {
+      fontFamily: `'Figtree', sans-serif`,
+    },
+  });
+
+  const handleDownloadPDF = () => {
+    const quotationElement = document.getElementById("quotation-content");
+
+    html2canvas(quotationElement, { scale: 2 }).then((canvas) => {
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 10, imgWidth, imgHeight);
+      pdf.save("quotation.pdf");
+    });
+  };
+
+  const handleSaveQuotation = async () => {
+    if (customerType == "registered") {
+      if (typedAccountFromChild == "00000000") {
+        alert("please search and select registered customer ");
+        return;
+      }
+    } else {
+      if (typedCustomerNameFromChild?.length == 0) {
+        alert("please type customer/organization name");
+        return;
+      }
+    }
+
+    console.log("inside  handleSaveQuotation");
+
+    if (
+      productsInQuotationState?.filter(
+        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+      )?.length > 0
+    ) {
+      alert("Please enter price for Non FOC items");
+      return;
+    }
+
+    if (
+      productsInQuotationState?.filter(
+        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+      )?.length > 0
+    ) {
+      alert("Please enter qty for all items");
+      return;
+    }
+
+    console.log("inside  handleSaveQuotation 2");
+
+    console.log(
+      "productsInQuotationState inside handleSaveQuotation",
+      productsInQuotationState,
+      selectedLead
+    );
+
+    const requestData = productsInQuotationState.map((product, index) => ({
+      cmpcode: company_code_from_local_storage,
+      opmode: quotationNumberOfThisLead ? "EDIT" : "SAVE",
+      so_no: quotationNumberOfThisLead ? quotationNumberOfThisLead : "NEW",
+      so_date: format(new Date(), "yyyy-MM-dd'T'hh:mm:ss"),
+      Cust_Acc: typedAccountFromChild, // this field
+      jv_num: "0",
+      comments: "",
+      sale_man: quotationNumberOfThisLead
+        ? typedSalesPersonId
+        : selectedLead.lead_salesperson
+        ? selectedLead.lead_salesperson
+        : "",
+      inv_no: selectedLead.autoid ? selectedLead.autoid : "0", // earlier "0" now pass autoid here
+      so_status: "",
+      // area_code: "AC1001",
+      area_code: productsInQuotationState
+        ? productsInQuotationState[0].area_code
+          ? productsInQuotationState[0].area_code
+          : "Draft"
+        : "Draft", // Approval stage of
+      so_ref: "",
+      so_doc: typedProjectNameFromChild ? typedProjectNameFromChild : "", //productsInQuotationState[0].so_doc ? "" : "", // this field
+      fc: currency,
+      so_amount:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", // pass every numberic inside string else error in backend eventhough saving api success it wont save item in backend number with large decimal
+      so_fcamt: 0,
+      so_fcrate: 1,
+      so_disc: discountValue ? discountValue : 0,
+      due_date: "2025-03-15T00:00:00", // dummy value
+      so_fdisc: 0.0,
+      accdesc: typedCustomerNameFromChild, // this field
+      head1: quotationNumberOfThisLead
+        ? attentionInQuotation
+        : selectedLead.lead_primarycontact
+        ? selectedLead.lead_primarycontact
+        : productsInQuotationState[0]?.head1,
+      subject: customerSubject ? customerSubject : "",
+      foot1: vatValue ? vatValue + "" : 0 + "",
+      payment: paymentState,
+      delivery: "",
+      validity: "",
+      deptno: currentSelectedDepartment,
+      ESTI_NO: selectedLead.lead_id,
+      quot_NO: Number(product.sample_quantity_requested), // pass here requested sample quantity
+      ord_NO: 0,
+      remarks: "",
+      c1: quotationNumberOfThisLead ? typedCoordinatorId : selectedLead.lead_coordinator ? selectedLead.lead_coordinator : "",
+      c2: customerTRN ? customerTRN : "-",
+      c3: "", // project name pass here
+      cash_customer: customerType === "registered" ? "No" : "Yes",
+      cash_customer_company_address:
+        customerType === "registered"
+          ? ""
+          : `${selectedLead?.lead_streetaddress || ""} ${
+              selectedLead?.lead_territory || ""
+            } ${selectedLead?.lead_country || ""} ${
+              selectedLead?.lead_city || ""
+            } ${selectedLead?.lead_appartment || ""} ${
+              selectedLead?.lead_area || ""
+            } ${selectedLead?.lead_location || ""}`,
+      cash_customer_company_name:
+        customerType === "registered"
+          ? ""
+          : selectedLead?.lead_organization
+          ? selectedLead?.lead_organization
+          : "",
+      cash_customer_company_phone_number:
+        customerType === "registered"
+          ? ""
+          : selectedLead?.lead_phone
+          ? selectedLead?.lead_phone
+          : "",
+
+      // Slno: "1",
+      Slno: index + 1,
+      // code: "PRD98765",
+      code: product.Prod_code ? product.Prod_code : product.itemCode,
+      // description: "Product Description Here",
+      description: product.Prod_code
+        ? product.Prod_Description
+        : product.itemDescription,
+      locn: "",
+      // unit: "PCS",
+      unit: product.Prod_code ? product.Prod_Unit : product.itemUnit,
+
+      qty: Number(product.Prod_code ? product.Prod_Qty : product.itemQuantity),
+      unit_price: product.Prod_code ? product.Prod_Price : product.itemPrice,
+      "disc%": 0,
+      BlkPrice: 0,
+      Amount:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", // now pass so_amount here also as manoj sir said because in backend this field not considered
+      x: "",
+      cntrl: product.soUid1 ? product.soUid1 : "",
+      fraction: 1,
+      "vat%": vatValue ? dynamicVatFromAPI : 0,
+      Vatamt: vatValue ? vatValue + "" : 0 + "",
+      total:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", // now pass so_amount here also as manoj sir said because in backend this field not considered
+      oem: "For Approval", // pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
+      UPrice_VIncl: 0 + "", //
+      item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here
+      address: quotationNumberOfThisLead
+        ? customerAddress
+        : [
+            selectedLead?.lead_appartment,
+            selectedLead?.lead_streetaddress,
+            selectedLead?.lead_city,
+            selectedLead?.lead_area,
+            selectedLead?.lead_location,
+            selectedLead?.lead_territory,
+            selectedLead?.lead_country,
+            selectedLead?.lead_email,
+            selectedLead?.lead_phone
+              ? "phone : " + selectedLead?.lead_phone
+              : "",
+          ]
+            .filter((field) => field && field.trim() !== "")
+            .join(", "),
+    }));
+
+    console.log(" requestData save quotation ", requestData);
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposalcrm`; // Replace with your API URL
+
+    try {
+      console.log("Request Data:", requestData); // Debug the request payload
+      const response = await axios.post(apiUrl, requestData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("API Response:", response.data);
+
+      // alert("Order Saved Successfully");
+      clearLocalStorge();
+      popupPDF();
+    } catch (error) {
+      console.error("Error Sending API:", error);
+      alert("Failed to Save Quotation");
+    }
+  };
+
+  const handleSaveQuotationNew = async () => {
+    if (typedAccountFromChild == undefined) {
+      alert("Customer account details missing");
+      return;
+    }
+
+    // if (selectedCustomerObject.sale_man == undefined) {
+    //   alert("Salesman details missing")
+    //   return
+    // }
+
+    // if (typedProjectNameFromChild == undefined) {
+    //   alert("Project details missing")
+    //   return
+    // }
+
+    if (typedCustomerNameFromChild == undefined) {
+      alert("Customer name details missing");
+      return;
+    }
+
+    // if (customerSubject == null) {
+    //   alert("Customer subject details missing")
+    //   return
+    // }
+
+    // if nothing entered undefined can come as value in field so check that also
+    if (customerType == "registered") {
+      if (typedAccountFromChild == "00000000") {
+        alert("please search and select registered customer ");
+        return;
+      }
+    } else {
+      if (typedCustomerNameFromChild?.length == 0) {
+        alert("please type customer/organization name");
+        return;
+      }
+    }
+
+    console.log("inside  handleSaveQuotation");
+
+    if (productsInQuotationState == null) {
+      alert("Please add atleast one product");
+      return;
+    }
+
+    if (
+      productsInQuotationState?.filter(
+        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+      )?.length > 0
+    ) {
+      alert("Please enter price for Non FOC items");
+      return;
+    }
+
+    if (
+      productsInQuotationState?.filter(
+        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+      )?.length > 0
+    ) {
+      alert("Please enter qty for all items");
+      return;
+    }
+
+    console.log("inside  handleSaveQuotation 2");
+
+    console.log(
+      "productsInQuotationState inside handleSaveQuotation",
+      productsInQuotationState,
+      selectedLead
+    );
+
+    const requestData = productsInQuotationState.map((product, index) => ({
+      cmpcode: company_code_from_local_storage, //no problem
+      opmode: quotationNumberOfThisLead ? "EDIT" : "SAVE",
+      so_no: quotationNumberOfThisLead ? quotationNumberOfThisLead : "NEW", //no problem
+      so_date: format(new Date(), "yyyy-MM-dd'T'hh:mm:ss"), //no problem
+      Cust_Acc: typedAccountFromChild, // problem undefined can come
+      jv_num: "0", //no problem
+      comments: "", //no problem
+      sale_man: typedSalesPersonId, // problem undefined can come
+      inv_no: "0", // no problem here pass auto id if walkin customer
+      so_status: "", // no problem
+      // area_code: "AC1001",
+      area_code: productsInQuotationState
+        ? productsInQuotationState[0].area_code
+          ? productsInQuotationState[0].area_code
+          : "Draft"
+        : "Draft", // Approval stage of // no problem
+      so_ref: "", // no problem
+      so_doc: typedProjectNameFromChild ? typedProjectNameFromChild : "", // problem undefined come , productsInQuotationState[0].so_doc ? "" : "", // this field
+      fc: currency, // no problem
+      so_amount:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", //no problem , pass every numberic inside string else error in backend eventhough saving api success it wont save item in backend number with large decimal
+      so_fcamt: 0, // check why 0
+      so_fcrate: 1, // check why 1
+      so_disc: discountValue ? discountValue : 0, // no problem
+      due_date: "2025-03-15T00:00:00", //check why this dummy value
+      so_fdisc: 0.0, // no problem
+      accdesc: typedCustomerNameFromChild, // undefined can come this field
+      head1: attentionInQuotation, // no problem
+      subject: customerSubject ? customerSubject : "", // null can come problem
+      foot1: vatValue ? vatValue + "" : 0 + "", // no problem
+      payment: paymentState, // no prblem
+      delivery: "", // no prblem
+      validity: "", // no prblem
+      deptno: currentSelectedDepartment, // no prblem
+      ESTI_NO: "0", // no prblem
+      quot_NO: isNaN(Number(product.sample_quantity_requested))
+        ? 0
+        : Number(product.sample_quantity_requested), //problem NaN can come pass here requested sample quantity
+      ord_NO: 0, // no problem
+      remarks: "", // no problem
+      c1: typedCoordinatorId , // selectedLead.lead_coordinator // no problem
+      c2: customerTRN ? customerTRN : "-", // no problem
+      c3: "", // project name pass here // no problem
+      cash_customer: customerType === "registered" ? "No" : "Yes", // no problem
+      cash_customer_company_address: customerType === "registered" ? "" : ``, // no problem
+      cash_customer_company_name: "", // no problem
+      cash_customer_company_phone_number: "", // no problem
+
+      // Slno: "1",
+      Slno: index + 1, // no problem
+      // code: "PRD98765",
+      code: product.Prod_code ? product.Prod_code : product.itemCode, // space comes infront of code  it is from api i think , no problem
+      // description: "Product Description Here",
+      description: product.Prod_code
+        ? product.Prod_Description
+        : product.itemDescription, // no problem
+      locn: "", // no problem
+      // unit: "PCS",
+      unit: product.Prod_code ? product.Prod_Unit : product.itemUnit, // no problem
+
+      qty: Number(product.Prod_code ? product.Prod_Qty : product.itemQuantity), // no problem
+      unit_price: product.Prod_code ? product.Prod_Price : product.itemPrice, // no problem
+      "disc%": 0, // no problem
+      BlkPrice: 0, // chek if 0 passing ok earlier passed 950.5 as dummy
+      Amount:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", // no problem, now pass so_amount here also as manoj sir said because in backend this field not considered
+      x: "", // no problem
+      cntrl: "", // no problem
+      fraction: 1, // no problem
+      "vat%": vatValue ? dynamicVatFromAPI : 0, // no problem
+      Vatamt: vatValue ? vatValue + "" : 0 + "", // no problem
+      total:
+        productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return acc + curr.Prod_Qty * curr.Prod_Price;
+            } else {
+              return acc + curr.itemQuantity * curr.itemPrice;
+            }
+          }, 0) -
+        discountValue +
+        vatValue +
+        "", // // no problem  now pass so_amount here also as manoj sir said because in backend this field not considered
+      oem: "For Approval", // check why this  pass "For Approval if quot_No greater than 0 also when retrieving if here rejected comes then also we can edit quot_No field ie sample quantity edit quot_No if here blank or Rejected comes"
+      UPrice_VIncl: 0 + "", // check why this 105.263 + "" earlier passed like this
+      item_Remarks: product.itemCustRef ? product.itemCustRef : "", // customer remark here no problem
+      address: customerAddress,
+    }));
+
+    console.log(" requestData save quotation ", requestData);
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposalcrm`; // Replace with your API URL
+
+    try {
+      console.log("Request Data:", requestData); // Debug the request payload
+
+      const response = await axios.post(apiUrl, requestData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("API Response:", response.data);
+      // alert("Order Saved Successfully");
+
+      clearLocalStorge();
+      popupPDF();
+    } catch (error) {
+      console.error("Error Sending API:", error);
+      alert("Failed to Save Quotation");
+    }
+  };
+
+  const popupPDF = () => {
+    setShowPDFDialogBox(true);
+  };
+
+  // console.log("showPDFDialogBox::", showPDFDialogBox);
+
+  const navigateToPDF = () => {
+    // send api , if success open popup for view in pdf ? and then navigate to pdf
+
+    console.log(
+      "selectedLead inside navigate to pdf --->>>",
+      selectedLead,
+      productsInQuotationState
+    );
+
+    if (selectedLead) {
+      console.log("selectedLead inside navigate to pdf --->>>selectedLead");
+      navigate("/quotationPage", {
+        state: {
+          selectedLead,
+          productsInQuotationFromAPI: productsInQuotationState,
+          vatValue,
+          alreadySentQuotationNumber,
+          discountValue,
+        },
+      });
+    } else {
+      console.log("selectedLead inside navigate to pdf --->>>else");
+
+      navigate("/quotationPage");
+    }
+  };
+
+  const onQuotationList = () => {
+    navigate("/quotationsListViewFull");
+  };
+
+  const defaultRow = {
+    id: Date.now(),
+    itemCode: "",
+    itemDescription: "",
+    itemUnit: "",
+    itemCurrentStock: "",
+    itemQuantity: "",
+    itemPrice: "",
+    itemAmount: "",
+    isSelectedItemCodeCorrect: false,
+  };
+
+  const handleAddRow = (e, selectedRows) => {
+    e.preventDefault();
+
+    // 1. Check if an empty row already exists
+    const emptyRow = productsInQuotationState?.find(
+      (row) => !row.itemCode || row.itemCode.trim() === ""
+    );
+
+    if (emptyRow) {
+      // ⭐️ If an empty row exists, don't create a new one, just focus it
+      setRowToFocusId(emptyRow.id);
+      return; // Stop execution here
+    }
+
+    console.log("handle add row clicked in quotelead", selectedRows);
+
+    const newRowId = Date.now();
+
+    // Create the new row object
+    const newRow = {
+      id: newRowId,
+      itemCode: "",
+      itemDescription: "",
+      itemImage: "",
+      itemImageBase64: "",
+      itemWebLink: "",
+      itemUnit: "",
+      itemCurrentStock: "",
+      itemQuantity: "",
+      itemPrice: "",
+      itemAmount: "",
+      isSelectedItemCodeCorrect: false,
+      itemCustRef: "",
+      isItemSampleNeeded: "no",
+      itemFoc: "",
+    };
+
+    // Check if we have existing products
+    if (productsInQuotationState && productsInQuotationState.length > 0) {
+      if (selectedRows?.length > 0) {
+        console.log("selected rows > 0", selectedRows);
+        // Insert new row after the first selected row
+        const insertIndex = selectedRows[0] + 1;
+        const newArrayToSplice = [
+          ...productsInQuotationState.slice(0, insertIndex),
+          newRow,
+          ...productsInQuotationState.slice(insertIndex),
+        ];
+        console.log("newArray at specified position >>", newArrayToSplice);
+        setProductsInQuotation(newArrayToSplice);
+      } else {
+        console.log("No rows selected, adding to end");
+        // Add to the end of the array
+        setProductsInQuotation((prevEntries) => [...prevEntries, newRow]);
+      }
+    } else {
+      console.log("No existing products, creating first row");
+      // Initialize with first row
+      setProductsInQuotation([newRow]);
+    }
+
+    rowInputRefs.current[newRowId] = React.createRef();
+
+    setRowToFocusId(newRowId);
+  };
+
+  const handleInputChange = (id, field, value) => {
+    setCurrentProductEntryRowId(id);
+
+    console.log(
+      "handleInputChange row id productsInQuotationState",
+      id,
+      field,
+      productsInQuotationState,
+      value
+    );
+
+    // Set the current value being typed
+    setCurrentProductTyping(value);
+
+    if (field === "itemCode") {
+      console.log("itemcode is set");
+      fetchItemDetails(value, id); // Call your fetch function for item details
+    }
+
+    // Update the productEntries state with the new value
+    let newArray = productsInQuotationState?.map((item) => {
+      if (item.Lead_ID) {
+        if (item.Prod_code === id) {
+          console.log("item.Prod_code === id", item.Prod_code, id);
+
+          return {
+            ...item,
+            [field]: value,
+            ...(field === "itemCode" && { isSelectedItemCodeCorrect: false }), // Set isSelectedItemCodeCorrect to false when itemCode changes
+          };
+        }
+        return item;
+      } else {
+        if (item.id === id) {
+          return {
+            ...item,
+            [field]: value,
+            ...(field === "itemCode" && { isSelectedItemCodeCorrect: false }), // Set isSelectedItemCodeCorrect to false when itemCode changes
+          };
+        }
+        return item;
+      }
+    });
+
+    // Set the updated productEntries array to state
+    setProductsInQuotation(newArray);
+  };
+
+  const fetchItemDetails = async (itemCode, rowId) => {
+    console.log(`Fetching details for Item Code: ${itemCode}`); // Log item code before fetching
+    if (!itemCode) return;
+
+    setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`
+        );
+
+        console.log("API response status:", response.status); // Log API response status
+
+        const data = await response.json();
+        console.log("API response data:", data); // Log response data
+        setProductData(data);
+      } catch (error) {
+        console.error("Error fetching item details:", error);
+      }
+    }, 500); // Delay API call to avoid excessive requests
+  };
+
+  const selectProduct = (setProductCode) => {
+    console.log("code of select product", setProductCode);
+
+    const isDuplicate = productEntries.some(
+      (product) => product.itemCode === setProductCode
+    );
+    if (isDuplicate) {
+      // alert('this item already exists')
+      setDuplicateItemCodeSnackbar(true);
+
+      return;
+    }
+
+    const selectedProduct = productData.find(
+      (product) => product.Code === setProductCode
+    );
+
+    if (selectedProduct) {
+      setProductsInQuotation((prevEntries) =>
+        prevEntries.map((entry) =>
+          entry.id === currentProductEntryRowId
+            ? {
+                ...entry,
+                itemCode: selectedProduct.Code,
+                itemDescription: selectedProduct.Description,
+                itemImage: selectedProduct.Imagepath,
+                // itemUnit: selectedProduct.unit,
+                itemUnit: "PCS",
+                itemCurrentStock: selectedProduct.Stick, // Adjust according to your product data
+                itemPrice: selectedProduct.SelPrice, // Adjust according to your product data
+                itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
+                isSelectedItemCodeCorrect: true, // Example calculation
+              }
+            : entry
+        )
+      );
+    }
+    setIsDropdownOpen(false);
+    setProductData(null);
+  };
+
+  const clearProductsList = () => {
+    localStorage.removeItem("currentEdittingProductsList");
+    setProductData([]);
+  };
+
+  const handleCloseSubmitSnackbar = () => {
+    setOpenSubmitSnackbar(false);
+    setDuplicateItemCodeSnackbar(false);
+  };
+
+  useEffect(() => {
+    if (productsInQuotationState) {
+      localStorage.setItem(
+        "quotation_products",
+        JSON.stringify(productsInQuotationState)
+      );
+    }
+
+    if (productsInQuotationState?.length === 0) {
+      // clearProductsList()
+      localStorage.removeItem("currentEdittingProductsList");
+    }
+
+    console.log("productsInQuotationState", productsInQuotationState);
+
+    if (productsInQuotationState) {
+      console.log(
+        "productsInQuotationState before setting to local",
+        productsInQuotationState
+      );
+
+      const itemCodeInProducts = productsInQuotationState?.map(
+        (itemcodeProd) => itemcodeProd.itemCode
+      );
+      // console.log("itemCodeInProducts:", itemCodeInProducts);
+
+      // Check if any item has isSelectedItemCodeCorrect as false
+      const hasIncorrectItemCode = productsInQuotationState?.some(
+        (item) => !item.isSelectedItemCodeCorrect
+      );
+
+      if (hasIncorrectItemCode) {
+        setIsSubmittingForm(false);
+      }
+
+      if (vat === "vatApplied") {
+        setVatValue(
+          (productsInQuotationState
+            ?.filter((item) => {
+              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                return false;
+              } else {
+                return true;
+              }
+            })
+            .reduce((acc, curr) => {
+              if (curr.Lead_ID) {
+                return acc + curr.Prod_Qty * curr.Prod_Price;
+              } else {
+                return acc + curr.itemQuantity * curr.itemPrice;
+              }
+            }, 0) -
+            discountValue) *
+            Number(dynamicVatFromAPI / 100)
+        );
+      } else if (vat === "noVat") {
+        setVatValue(0);
+      }
+      else if (vat === "vatExempted") {
+        setVatValue(0);
+      }
+      else if (vat === "outOfScope") {
+        setVatValue(0);
+      }
+       else {
+        console.warn("Unexpected vat value:", vat);
+      }
+    }
+  }, [productsInQuotationState]);
+
+  useEffect(() => {
+    if (typedProjectNameFromChild) {
+      localStorage.setItem(
+        "quotation_typedProjectNameFromChild",
+        JSON.stringify(typedProjectNameFromChild)
+      );
+      return;
+    }
+  }, [typedProjectNameFromChild]);
+
+  useEffect(() => {
+    if (typedCustomerNameFromChild || typedCustomerNameFromChild?.length == 0) {
+      localStorage.setItem(
+        "quotation_typedCustomerNameFromChild",
+        JSON.stringify(typedCustomerNameFromChild)
+      );
+      localStorage.setItem(
+        "quotation_typedAccountFromChild",
+        JSON.stringify("00000000")
+      );
+      return;
+    }
+  }, [typedCustomerNameFromChild]);
+
+  useEffect(() => {
+    if (selectedCustomerObject) {
+      localStorage.setItem(
+        "quotation_typedCustomerNameFromChild",
+        JSON.stringify(selectedCustomerObject.Custname?.trim())
+      );
+      localStorage.setItem(
+        "quotation_typedAccountFromChild",
+        JSON.stringify(selectedCustomerObject.account?.trim())
+      );
+    }
+  }, [selectedCustomerObject]);
+
+  useEffect(() => {
+    if (paymentState) {
+      localStorage.setItem(
+        "quotation_paymentState",
+        JSON.stringify(paymentState?.trim())
+      );
+    }
+  }, [paymentState]);
+
+  useEffect(() => {
+    if (customerType) {
+      localStorage.setItem(
+        "quotation_customerType",
+        JSON.stringify(customerType?.trim())
+      );
+    }
+  }, [customerType]);
+
+  useEffect(() => {
+    console.log("vat:in quotelead", vat);
+
+    if (vat == "vatApplied") {
+      setVatValue(
+        ((productsInQuotationState
+          ?.filter((item) => {
+            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              return false;
+            } else {
+              return true;
+            }
+          })
+          .reduce((acc, curr) => {
+            if (curr.Lead_ID) {
+              return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+            } else {
+              return (acc = acc + curr.itemQuantity * curr.itemPrice);
+            }
+          }, 0) -
+          discountValue) *
+          dynamicVatFromAPI) /
+          100
+      );
+      setVatIncluded(true);
+    } else if (vat == "noVat") {
+      setVatValue(0);
+      setVatIncluded(false);
+    } 
+    else if (vat === "vatExempted") {
+      setVatValue(0);
+      setVatIncluded(false);
+    }
+    else if (vat === "outOfScope") {
+      setVatValue(0);
+      setVatIncluded(false);
+    }
+    
+    else {
+    }
+  }, [vat]);
+
+  const handleCloseSnackbar = () => {
+    setOpenSnackbar(false);
+  };
+
+  const handleDeleteSelected = (e) => {
+    e.preventDefault();
+    console.log("productToDelete::", e.target.value);
+
+    const remainingRows = productEntries.filter(
+      (entry) => !selectedRows.includes(entry.id)
+    );
+
+    // Ensure at least one row exists
+    if (remainingRows.length === 0) {
+      remainingRows.push({ ...defaultRow, id: Date.now() });
+    }
+
+    setProductEntries(remainingRows);
+    setSelectedRows([]);
+  };
+
+  const productEntryInAllEntries = (productEntryTimeline) => {
+    console.log("productEntryTimeline from all entries:", productEntryTimeline);
+
+    // Ensure productEntryTimeline has data and extract the first entry
+    const productFormData =
+      productEntryTimeline && productEntryTimeline[0]
+        ? productEntryTimeline[0]
+        : {};
+
+    console.log("productFormData:", productFormData);
+
+    const isProductAdded = !!(
+      productFormData.itemCode ||
+      productFormData.itemDescription ||
+      productFormData.itemUnit ||
+      productFormData.itemCurrentStock ||
+      productFormData.itemQuantity ||
+      productFormData.itemPrice ||
+      productFormData.itemAmount
+    );
+
+    console.log("isProductAdded ::  :", isProductAdded);
+
+    // setFormData((prevFormData) => ({
+    //   ...prevFormData,
+    //   isItemAdded: isProductAdded,
+    //   itemCode: productFormData.itemCode || "",
+    //   itemDescription: productFormData.itemDescription || "",
+    //   itemUnit: productFormData.itemUnit || "",
+    //   itemCurrentStock: productFormData.itemCurrentStock || "",
+    //   itemQuantity: productFormData.itemQuantity || "",
+    //   itemPrice: productFormData.itemPrice || "",
+    //   itemAmount: productFormData.itemAmount || "",
+    // }));
+  };
+
+  useEffect(() => {
+    console.log(
+      "productsInQuotation :",
+      productsInQuotationState,
+      currentProductEntryRowId
+    );
+  }, [productsInQuotationState, currentProductEntryRowId]);
+
+  useEffect(() => {
+    console.log("currentProductEntryRowId", currentProductEntryRowId);
+  }, [currentProductEntryRowId]);
+
+  const sendForApprovalClicked = () => {
+    let newArray = productsInQuotationState?.map((item) => {
+      return { ...item, area_code: "For Approval" };
+    });
+
+    // Set the updated productEntries array to state
+    setProductsInQuotation(newArray);
+  };
+
+  const giveNextActionArrayToParent = (nextActionArray) => {
+    setNextActionArrayInParent(nextActionArray);
+  };
+
+  useEffect(() => {
+    if (discountValue) {
+      if (vat == "vatApplied") {
+        setVatValue(
+          (productsInQuotationState
+            ?.filter((item) => {
+              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                return false;
+              } else {
+                return true;
+              }
+            })
+            .reduce((acc, curr) => {
+              if (curr.Lead_ID) {
+                return acc + curr.Prod_Qty * curr.Prod_Price;
+              } else {
+                return acc + curr.itemQuantity * curr.itemPrice;
+              }
+            }, 0) -
+            discountValue) *
+            Number(dynamicVatFromAPI / 100)
+        );
+      } else {
+        setVatValue(
+          (productsInQuotationState
+            ?.filter((item) => {
+              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                return false;
+              } else {
+                return true;
+              }
+            })
+            .reduce((acc, curr) => {
+              if (curr.Lead_ID) {
+                return acc + curr.Prod_Qty * curr.Prod_Price;
+              } else {
+                return acc + curr.itemQuantity * curr.itemPrice;
+              }
+            }, 0) -
+            discountValue) *
+            0
+        );
+      }
+    }
+  }, [discountValue]);
+
+  const callApisAgainInQuoteLead = () => {
+    checkingForQuotation(selectedLead);
+  };
+
+  // Delete selected rows
+  const deleteSelectedRows = (selectedRows) => {
+    const updatedEntries = productsInQuotationState.filter(
+      (_, index) => !selectedRows.includes(index)
+    );
+    setProductsInQuotation(updatedEntries);
+  };
+
+  const updatePaymentTerms = (e) => {
+    console.log(" typed textarea ", e.target.value);
+
+    setPaymentState(e.target.value);
+  };
+
+  const getTemplatelist = () => {
+    setIsCallingTemplateListApi(true);
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal/${company_code_from_local_storage}/TERMSTEMPLATELIST/-/-`;
+
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        setIsCallingTemplateListApi(false);
+
+        setTermsTemplatelist(res.data);
+      })
+      .catch((err) => {
+        setIsCallingTemplateListApi(false);
+
+        setTermsTemplatelist(null);
+      });
+  };
+
+  const getTermsTemplateDetails = (itemCodeFromClick) => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal/${company_code_from_local_storage}/TERMSTEMPLATESINGLE/${itemCodeFromClick}/-`;
+
+    axios
+      .get(apiUrl)
+      .then((res) => {
+        let newArray = res.data.filter((itemFilter) => {
+          return itemCodeFromClick == itemFilter.mastercode;
+        });
+
+        setPaymentState(newArray[0].description ? newArray[0].description : "");
+
+        setShowHideTemplateList(false);
+      })
+      .catch((err) => {});
+  };
+  useEffect(() => {
+    if (showHideTemplateList) {
+      getTemplatelist();
+    } else {
+      setTermsTemplatelist(null);
+    }
+  }, [showHideTemplateList]);
+
+  const saveToTermsTemplate = () => {
+    setIsCallingAddToTemplateListApi(true);
+
+    let objectToSend = [
+      {
+        CmpCode: company_code_from_local_storage,
+        mode: "ENTRY",
+        mastercode: templatename,
+        description: paymentState,
+      },
+    ];
+
+    console.log("objectToSend to terms ", objectToSend);
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/TermsTemplate`;
+
+    axios
+      .post(apiUrl, objectToSend, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        setIsCallingAddToTemplateListApi(false);
+
+        if (res.data.result == "Saved") {
+          alert("templated added successfully");
+
+          setShowAddToTemplateForm(false);
+          setTemplateName("");
+        } else {
+          alert(
+            "something went wrong, please enter different name or please try later"
+          );
+        }
+      })
+      .catch((err) => {
+        setIsCallingAddToTemplateListApi(false);
+        alert("something went wrong please try later");
+      });
+  };
+
+  const clearLocalStorge = () => {
+    // setProductsInQuotation(null);
+    // setPaymentState("")
+
+    // setSelectedCustomerObject("")
+    // setTypedProjectNameFromChild("")
+
+    // setTypedAccountFromChild("")
+    // setTypedCustomerNameFromChild("")
+    // setVatValue("")
+    // setDiscountValue(0)
+
+    // 2. Clear all relevant localStorage keys
+    localStorage.removeItem("quotation_products");
+    localStorage.removeItem("currentEdittingProductsList"); // This key is also used in your code
+    localStorage.removeItem("quotation_selectedCustomerObject"); // Clear customer backup if neededF
+    localStorage.removeItem("quotation_typedAccountFromChild"); // Clear customer backup if neededF
+    localStorage.removeItem("quotation_typedCustomerNameFromChild");
+    localStorage.removeItem("quotation_typedProjectNameFromChild");
+    localStorage.removeItem("quotation_paymentState");
+
+    // navigate(window.location.pathname, { replace: true, state: {} });
+
+    window.location.reload();
+  };
+
+  return (
+    <ThemeProvider theme={theme}>
+      <div
+        id="quotation-content"
+        className=" quotation-container lg:w-full w-[100vw] lg:px-4 px-2 mb-4 rounded-md  max-h-[100vh] overflow-y-auto scrollbar-thin"
+      >
+        {showPDFDialogBox && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="bg-white p-4 rounded-lg shadow-lg max-w-md w-full mx-4">
+              <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                Quotation Data Saved Successfully!
+              </h2>
+              <div className="flex justify-center space-x-4">
+                {/* <button
+                  onClick={navigateToPDF}
+                  className="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  View PDF
+                </button> */}
+
+                <button
+                  onClick={() => {
+                    setShowPDFDialogBox(false);
+                    checkingForQuotation(selectedLead);
+                  }}
+                  className="px-4 py-2 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isQuotationRoute && (
+          <div
+            role="presentation"
+            className="bg-gray-100 pl-4 py-3 rounded-md shadow w-80"
+          >
+            <Breadcrumbs
+              aria-label="breadcrumb"
+              className="flex items-center space-x-0 text-gray-600 "
+            >
+              {/* Qualified Leads Breadcrumb */}
+              <Link
+                className="flex items-center space-x-1 text-gray-700 hover:text-blue-600"
+                underline="hover"
+                color="inherit"
+                component={RouterLink}
+                to="/qualifiedLeadsTable"
+              >
+                <span className="material-icons text-sm">home</span>
+                <h2 className="text-base font-medium truncate">
+                  Qualified Leads
+                </h2>
+              </Link>
+
+              {/* Quotation Breadcrumb (conditionally rendered) */}
+              {isQuotationRoute && (
+                <Link
+                  className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 "
+                  underline="hover"
+                  color="inherit"
+                  component={RouterLink}
+                  to={location.pathname}
+                >
+                  <span className="material-icons text-sm">receipt</span>
+                  <h2 className="text-base font-medium truncate">Quotation</h2>
+                </Link>
+              )}
+            </Breadcrumbs>
+          </div>
+        )}
+
+        {productsInQuotationState?.some(
+          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode?.length > 0
+        ) ? (
+          <Snackbar
+            open={openSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
+              onClose={handleCloseSnackbar}
+              severity="error"
+              sx={{ width: "100%" }}
+            >
+              {`Item Code is not Correct at row ${errorRow} `}
+            </MuiAlert>
+          </Snackbar>
+        ) : (
+          <Snackbar
+            open={openSubmitSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSubmitSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
+              onClose={handleCloseSnackbar}
+              severity="success"
+              sx={{ width: "100%" }}
+            >
+              Form Submitted Successfully!
+            </MuiAlert>
+          </Snackbar>
+        )}
+
+        {duplicateItemCodeSnackbar && (
+          <Snackbar
+            open={duplicateItemCodeSnackbar}
+            autoHideDuration={3000}
+            onClose={handleCloseSubmitSnackbar}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <MuiAlert
+              onClose={handleCloseSnackbar}
+              severity="error"
+              sx={{ width: "100%" }}
+            >
+              This item is already selected. Duplicate entries are not allowed!
+            </MuiAlert>
+          </Snackbar>
+        )}
+
+        <div className="flex lg:flex-row flex-col lg:gap-4 justify-between lg:items-center items-start">
+          {/* Tabs Section */}
+          <Box sx={{ width: "100%", overflowX: "auto" }}>
+            <Tabs
+              value={selectedTab1}
+              onChange={handleTab1Change}
+              textColor="primary"
+              indicatorColor="primary"
+            >
+              <Tab label="Sale" />
+              <Tab label="Customer Details" />
+              {/* <Tab label="Customer History" /> */}
+            </Tabs>
+          </Box>
+
+          <div className="flex lg:flex-nowrap flex-wrap items-center gap-4  p-4 rounded-md">
+            <button
+              onClick={() => clearLocalStorge()}
+              className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            >
+              Clear Data
+            </button>
+
+            <div>
+              <p className="text-sm text-gray-600">Amount</p>
+              {/* <p className="text-xl font-semibold">
+                {productsInQuotationState
+                  ? productsInQuotationState?.filter((item) => item.itemCustRef != "OPT")?.reduce((acc, curr) => {
+                    if (curr.Lead_ID) {
+                      return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+                    } else {
+                      return (acc = acc + curr.itemQuantity * curr.itemPrice);
+                    }
+                  }, 0) + vatValue
+                  : "--"}
+              </p> */}
+
+              <span style={{ fontWeight: "bold" }}>
+                {productsInQuotationState
+                  ?.filter((item) => {
+                    if (
+                      item.itemCustRef == "OPT" ||
+                      item.itemCustRef == "OPTION"
+                    ) {
+                      return false;
+                    } else {
+                      return true;
+                    }
+                  })
+                  .reduce((acc, curr) => {
+                    if (curr.Lead_ID) {
+                      return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+                    } else {
+                      return (acc = acc + curr.itemQuantity * curr.itemPrice);
+                    }
+                  }, 0) -
+                  discountValue +
+                  (vatValue ? vatValue : "")}
+              </span>
+            </div>
+
+            {quotationNumberOfThisLead && (
+              <button
+                onClick={navigateToPDF}
+                className="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              >
+                View PDF
+              </button>
+            )}
+
+            <button
+              onClick={handleRedirect}
+              className="px-4 py-1 rounded-md text-red-500 border border-red-500 bg-white hover:bg-red-100 transition"
+            >
+              Cancel
+            </button>
+
+            <button
+              className="bg-pink-500 hover:bg-pink-600 text-white px-2 py-1 rounded"
+              onClick={onQuotationList}
+            >
+              Quotation List
+            </button>
+          </div>
+
+          {/* </div> */}
+        </div>
+        <Box
+          className=""
+          sx={{
+            p: "10px 8px 16px 16px",
+            mt: 0,
+            border: "1px solid #ccc",
+            borderRadius: "4px",
+            backgroundColor: "#fff",
+          }}
+        >
+          {selectedTab1 === 0 && (
+            <SalesTab
+              mode="quotation"
+              selectedLead={selectedLead}
+              customerType={customerType}
+              onCustomerTypeChange={handleCustomerTypeChange}
+              sendForApprovalClicked={sendForApprovalClicked}
+              productsInQuotationState={productsInQuotationState}
+              vat={vat}
+              setVat={setVat}
+              callApisAgainInQuoteLead={callApisAgainInQuoteLead}
+              giveNextActionArrayToParent={giveNextActionArrayToParent}
+              setTypedAccountFromChild={setTypedAccountFromChild}
+              setTypedCustomerNameFromChild={setTypedCustomerNameFromChild}
+              setTypedProjectNameFromChild={setTypedProjectNameFromChild}
+              setTypedSalesPersonId={setTypedSalesPersonId}
+              typedAccountFromChild={typedAccountFromChild}
+              typedCustomerNameFromChild={typedCustomerNameFromChild}
+              typedProjectNameFromChild={typedProjectNameFromChild}
+              typedSalesPersonId={typedSalesPersonId}
+              setSelectedCustomerObject={setSelectedCustomerObject}
+              salespersonList={salespersonList}
+              coordinatorList={coordinatorList}
+              setTypedCoordinatorId={setTypedCoordinatorId}
+              typedCoordinatorId={typedCoordinatorId}
+              setProductsInQuotation={setProductsInQuotation}
+            />
+          )}
+          {selectedTab1 === 1 && (
+            <CustomerDetailsTab
+              selectedLead={selectedLead}
+              subject={customerSubject} // Pass state variable
+              setCustomerSubject={setCustomerSubject} // Pass setter function
+              customerTRN={customerTRN} // Pass state variable
+              setCustomerTRN={setCustomerTRN} // Pass setter function
+              setCustomerAddress={setCustomerAddress}
+              customerAddress={customerAddress}
+              quotationNumberOfThisLead={quotationNumberOfThisLead}
+              setAttentionInQuotation={setAttentionInQuotation}
+              attentionInQuotation={attentionInQuotation}
+            />
+          )}
+          {selectedTab1 === 2 && <OtherDetailsTab />}
+          {selectedTab1 === 3 && <OtherDetailsTab />}
+        </Box>
+
+        {/* <Box
+          sx={{
+            height: 300,
+            width: "100%",
+            marginTop: "1rem",
+            border: "1px solid #ccc",
+          }}
+        >
+          <DataGrid
+            rows={leadItems}
+            columns={columns}
+            getRowId={(row) => row.id}
+            // checkboxSelection
+            disableSelectionOnClick
+            hideFooterPagination
+            hideFooter
+            density="compact"
+            onRowSelectionModelChange={(newSelection) => {
+              setSelectedProductRows(newSelection); // ✅ Updates selected rows manually
+            }}
+            rowSelectionModel={selectedRows} // ✅ Ensures controlled selection
+          />
+        </Box> */}
+
+        <ProductsInQuotation
+          // lead={formData.lead}
+          productEntryInAllEntries={productEntryInAllEntries}
+          clearProductsList={clearProductsList}
+          productEntries={productEntries}
+          productsInQuotationState={productsInQuotationState}
+          deleteSelectedRows={deleteSelectedRows}
+          setProductEntries={setProductEntries}
+          handleAddRow={handleAddRow}
+          handleDeleteSelected={handleDeleteSelected}
+          handleInputChange={handleInputChange}
+          selectProduct={selectProduct}
+          selectedRows={selectedRows}
+          setSelectedRows={setSelectedRows}
+          currentProductEntryRowId={currentProductEntryRowId}
+          productData={productData}
+          setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
+          rowInputRefs={rowInputRefs}
+        />
+
+        <div
+          className=" lg:w-[30%] w-full flex-col flex ml-auto"
+          // style={{
+          //   display: "flex",
+          //   flexDirection: "column",
+          //   width: "30%",
+          //   marginLeft: "auto",
+          // }}
+        >
+          <div className=" flex justify-between ">
+            <p>Amount </p>
+            <span style={{ fontWeight: "bold" }}>
+              {productsInQuotationState
+                ?.filter((item) => {
+                  if (
+                    item.itemCustRef == "OPT" ||
+                    item.itemCustRef == "OPTION"
+                  ) {
+                    return false;
+                  } else {
+                    return true;
+                  }
+                })
+                .reduce((acc, curr) => {
+                  if (curr.Lead_ID) {
+                    return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+                  } else {
+                    return (acc = acc + curr.itemQuantity * curr.itemPrice);
+                  }
+                }, 0)
+                ?.toFixed(2)}
+            </span>
+          </div>
+
+          <div className=" flex justify-between ">
+            <p style={{ marginRight: "30px" }}>Special Discount</p>
+            <TextField
+              width="50px"
+              value={discountValue}
+              size="small"
+              variant="standard"
+              type="number"
+              inputProps={{ min: 0, style: { textAlign: "right" } }}
+              
+
+              onChange={(e) => {
+                const inputValue = e.target.value === '' ? 0 : parseFloat(e.target.value);
+                
+                const totalPrice = productsInQuotationState
+                  ?.filter((item) => {
+                    if (
+                      item.itemCustRef == "OPT" ||
+                      item.itemCustRef == "OPTION"
+                    ) {
+                      return false;
+                    } else {
+                      return true;
+                    }
+                  })
+                  .reduce((acc, curr) => {
+                    if (curr.Lead_ID) {
+                      return acc + curr.Prod_Qty * curr.Prod_Price;
+                    } else {
+                      return acc + curr.itemQuantity * curr.itemPrice;
+                    }
+                  }, 0) || 0;
+                
+                // Convert to number for proper numerical comparison
+                if (inputValue <= totalPrice) {
+                  setDiscountValue(e.target.value);
+                }
+              }}
+            />
+          </div>
+          <div className=" flex justify-between ">
+            <p>
+              Taxable Amount{" "}
+              {console.log(
+                "productsInQuotationState taxable amount ",
+                productsInQuotationState
+              )}
+            </p>
+            <span style={{ fontWeight: "bold" }}>
+              {isNaN(
+                productsInQuotationState
+                  ?.filter((item) => {
+                    if (
+                      item.itemCustRef == "OPT" ||
+                      item.itemCustRef == "OPTION"
+                    ) {
+                      return false;
+                    } else {
+                      return true;
+                    }
+                  })
+                  .reduce((acc, curr) => {
+                    return acc + curr.itemQuantity * curr.itemPrice;
+                  }, 0) - (discountValue ? discountValue : 0)
+              )
+                ? "--"
+                : (
+                    productsInQuotationState
+                      ?.filter((item) => {
+                        if (
+                          item.itemCustRef == "OPT" ||
+                          item.itemCustRef == "OPTION"
+                        ) {
+                          return false;
+                        } else {
+                          return true;
+                        }
+                      })
+                      .reduce((acc, curr) => {
+                        return acc + curr.itemQuantity * curr.itemPrice;
+                      }, 0) - (discountValue ? discountValue : 0)
+                  )?.toFixed(2)}
+            </span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <p>Vat % </p>
+            {/* <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span> */}
+            {console.log("vatValue-->", vatValue)}
+            <span style={{ fontWeight: "bold" }}>
+              {vatValue == 0 ? 0 : dynamicVatFromAPI}
+            </span>
+          </div>
+          <div className=" flex justify-between ">
+            <p>Vat Amount</p>
+            <span style={{ fontWeight: "bold" }}>
+              {vatValue ? parseFloat(vatValue).toFixed(2) : "--"}
+            </span>{" "}
+          </div>
+          <div className=" flex justify-between ">
+            <p>Total Amount </p>
+            <span style={{ fontWeight: "bold" }}>
+              {isNaN(
+                productsInQuotationState
+                  ?.filter((item) => {
+                    if (
+                      item.itemCustRef == "OPT" ||
+                      item.itemCustRef == "OPTION"
+                    ) {
+                      return false;
+                    } else {
+                      return true;
+                    }
+                  })
+                  .reduce((acc, curr) => {
+                    return acc + curr.itemQuantity * curr.itemPrice;
+                  }, 0) - (discountValue ? discountValue : 0)
+              )
+                ? "--"
+                : parseFloat(
+                    productsInQuotationState
+                      ?.filter((item) => {
+                        if (
+                          item.itemCustRef == "OPT" ||
+                          item.itemCustRef == "OPTION"
+                        ) {
+                          return false;
+                        } else {
+                          return true;
+                        }
+                      })
+                      .reduce((acc, curr) => {
+                        return acc + curr.itemQuantity * curr.itemPrice;
+                      }, 0) -
+                      (discountValue ? discountValue : 0) +
+                      (!isNaN(vatValue) ? vatValue : 0)
+                  ).toFixed(2)}
+            </span>{" "}
+          </div>
+        </div>
+
+        <Box className="flex lg:flex-row  flex-col-reverse justify-between items-center gap-4">
+          <div>
+            <Tabs
+              value={selectedTab2}
+              onChange={handleTab2Change}
+              textColor="primary"
+              indicatorColor="primary"
+            >
+              <Tab label="Terms & Conditions" />
+            </Tabs>
+          </div>
+          <div className="flex  items-center space-x-4 justify-center ">
+            {/* Currency Selector */}
+            <div className="mb-0   flex items-center space-x-4">
+              <TextField
+                select
+                label="Currency"
+                name="currency"
+                slotProps={{
+                  input: { readOnly: true },
+                }}
+                value={currency} // Keep only this one
+                onChange={handleCurrency}
+                variant="standard"
+                sx={{
+                  width: "100px",
+                  "& .MuiInputLabel-root": {
+                    fontFamily: "Figtree, sans-serif",
+                  },
+                }}
+              >
+                {currencyList?.map((item) => (
+                  <MenuItem key={item.curno} value={item.curno}>
+                    {item.curno}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              {/* Booked Amount */}
+              <TextField
+                label="Rate"
+                name="bookedAmount"
+                type="number"
+                slotProps={{
+                  input: { readOnly: true },
+                }}
+                // value={formData.bookedAmount || ""} // Separate state for booked amount
+                value={currencyList && currencyList[0]?.rate} // Separate state for booked amount
+                onChange={handleCurrencyAmount}
+                fullWidth
+                variant="standard"
+                InputProps={{
+                  inputProps: { min: 0 }, // Prevent negative amounts
+                }}
+                sx={{
+                  "& .MuiInputLabel-root": {
+                    fontFamily: "Figtree, sans-serif",
+                  },
+                }}
+              />
+            </div>
+
+            <div className=" ">
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={vatIncluded}
+                    onChange={handleToggle}
+                    color="primary"
+                  />
+                }
+                label="Include VAT"
+              />
+              <TextField
+                label="VAT"
+                value={parseFloat(vatValue).toFixed(2)}
+                size="small"
+                variant="standard"
+                InputProps={{
+                  readOnly: true, // Make the field read-only to reflect the VAT value
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Tabs Section */}
+          {/* <Box> */}
+        </Box>
+
+        <Box
+          sx={{
+            p: 2,
+            mt: 2,
+            border: "1px solid #ccc",
+            borderRadius: "4px",
+            backgroundColor: "#fff",
+          }}
+        >
+          {/* {selectedTab2 === 0 && (
+            <div>Delivery details: Delivered within 7 business days.</div>
+          )}
+          {selectedTab2 === 1 && (
+            <div>Payment terms: 50% advance, 50% upon delivery.</div>
+          )}
+          {selectedTab2 === 2 && (
+            <div>Validity: Quotation valid for 30 days from issuance.</div>
+          )}
+          {selectedTab2 === 3 && (
+            <div>
+              Remarks: Please ensure all details are accurate before confirming.
+            </div>
+          )} */}
+          {selectedTab2 === 0 && (
+            <div>
+              <div className="flex">
+                <div style={{ position: "relative" }}>
+                  <button
+                    className="px-4 py-2 rounded-md text-sm  text-white bg-blue-500 hover:bg-gray-800 transition"
+                    onClick={() => setShowHideTemplateList((prev) => !prev)}
+                  >
+                    Terms template List
+                  </button>
+
+                  <div
+                    className=" absolute lg:bg-white bg-transparent lg:border border-none"
+                    style={{
+                      top: "40px",
+                      width: "300px",
+                    }}
+                  >
+                    {isCallingTemplateListApi && (
+                      <div role="status">
+                        <svg
+                          aria-hidden="true"
+                          class="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                          viewBox="0 0 100 101"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                            fill="currentColor"
+                          />
+                          <path
+                            d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                            fill="currentFill"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                    {termsTemplatelist?.map((item) => {
+                      return (
+                        <div
+                          className="p-2"
+                          onClick={() =>
+                            getTermsTemplateDetails(item.mastercode)
+                          }
+                        >
+                          <p>{item.mastercode}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  className="ms-2 mb-2 px-4 py-2 rounded-md text-sm  text-white bg-blue-500 hover:bg-gray-800 transition"
+                  onClick={() => setShowAddToTemplateForm((prev) => !prev)}
+                >
+                  Add To Template
+                </button>
+              </div>
+              {showAddToTemplateForm && (
+                <div className="mt-2">
+                  {isCallingAddToTemplateListApi && (
+                    <div role="status">
+                      <svg
+                        aria-hidden="true"
+                        class="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                        viewBox="0 0 100 101"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                          fill="currentColor"
+                        />
+                        <path
+                          d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                          fill="currentFill"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                  <input
+                    placeholder="enter template name"
+                    onChange={(e) => setTemplateName(e.target.value)}
+                  ></input>
+                  <button
+                    className="ms-2 px-4 py-2 rounded-md text-sm  text-white bg-blue-500 hover:bg-gray-800 transition"
+                    onClick={() => saveToTermsTemplate()}
+                  >
+                    Add
+                  </button>
+                </div>
+              )}
+              <textarea
+                className="w-full h-40"
+                value={paymentState}
+                onChange={(e) => updatePaymentTerms(e)}
+              ></textarea>
+            </div>
+          )}
+        </Box>
+        {/* </Box> */}
+
+        {console.log("productsInQuotationState-->", productsInQuotationState)}
+        {selectedLead == null ? (
+          <div className="p-6 flex justify-center items-center ">
+            <button
+              // onClick={togglePopup}
+              onClick={handleSaveQuotationNew}
+              className="px-4 py-2 rounded-md w-[200px] text-white bg-green-600 hover:bg-gray-800 transition"
+            >
+              Save
+            </button>
+          </div>
+        ) : (
+          <div className="p-6 flex justify-center items-center ">
+            {console.log(
+              "productinQuotation before Savw>> ",
+              productsInQuotationState
+            )}
+
+            {
+              productsInQuotationState?.length > 0 ? (
+                productsInQuotationState[0].area_code == "For Approval" ||
+                productsInQuotationState[0].area_code == "Approved" ||
+                productsInQuotationState[0].area_code ==
+                  "Customer Submission & Awaiting Approval" ||
+                productsInQuotationState[0].area_code == "Customer Approval" ||
+                productsInQuotationState[0].area_code == "Won -Sales Order" ? (
+                  <p style={{ color: "#f00" }}>
+                    Cannot Save while Quotation Stage is{" "}
+                    {productsInQuotationState[0].area_code}
+                  </p>
+                ) : (
+                  <button
+                    // onClick={togglePopup}
+                    onClick={handleSaveQuotation}
+                    className="px-4 py-2 rounded-md w-[200px] text-white bg-black hover:bg-gray-800 transition"
+                  >
+                    Save
+                  </button>
+                )
+              ) : (
+                <p>Please add alteast one item to save</p>
+              )
+              // <button
+              //   // onClick={togglePopup}
+              //   onClick={handleSaveQuotation}
+              //   className="px-4 py-2 rounded-md w-[200px] text-white bg-black hover:bg-gray-800 transition"
+              // >
+              //   Save
+              // </button>
+            }
+          </div>
+        )}
+
+        <ImageModal
+          modalImage={modalImage}
+          openModal={openModal}
+          onClose={() => setOpenModal(false)} // Close modal handler
+          onImageChange={(e) => {
+            const file = e.target.files[0];
+            if (file) {
+              const newImageUrl = URL.createObjectURL(file);
+              setModalImage(newImageUrl); // Update the modal image
+
+              // Update the product image in the products state
+              setProducts((prevProducts) =>
+                prevProducts.map((product) =>
+                  product.image === modalImage // Find the product with the matching image
+                    ? { ...product, image: newImageUrl } // Update its image
+                    : product
+                )
+              );
+            }
+          }}
+        />
+      </div>
+
+      {f2PopupViewToggle && currentF2ItemForSearchPopup && (
+        <ItemSearchPopupQuotation
+          // lead={formData.lead}
+          productEntryInAllEntries={productEntryInAllEntries}
+          clearProductsList={clearProductsList}
+          productEntries={productEntries}
+          productsInQuotationState={productsInQuotationState}
+          setProductEntries={setProductEntries}
+          selectProduct={selectProduct}
+          selectedRows={selectedRows}
+          setSelectedRows={setSelectedRows}
+          currentProductEntryRowId={currentProductEntryRowId}
+          productData={productData}
+          setProductData={setProductData}
+          setF2PopupViewToggle={setF2PopupViewToggle}
+          currentF2ItemForSearchPopup={currentF2ItemForSearchPopup}
+          setDuplicateItemCodeSnackbar={setDuplicateItemCodeSnackbar}
+          setProductsInQuotation={setProductsInQuotation}
+          handleInputChange={handleInputChange}
+        />
+      )}
+    </ThemeProvider>
+  );
+};
+
+export default QuotationComponent;

@@ -19,7 +19,14 @@ const ProductsInfo = ({
   productData,
   setCurrentF2ItemForSearchPopup,
   rowInputRefs,
+  qtyInputRefsFromParent,
+  
 }) => {
+  const [pendingQtyFocus, setPendingQtyFocus] = useState(null);
+  const containerRef = useRef(null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const listboxRef = useRef(null);
+
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -97,6 +104,68 @@ const ProductsInfo = ({
     return `${imageApiPath}/BONDTIME_PRODUCT_IMG/${extractedFileName}`;
   };
 
+  const TableListboxComponent = React.forwardRef(function ListboxComponent(
+    props,
+    ref
+  ) {
+    const { children, ...other } = props;
+    return (
+      <div
+        ref={(node) => {
+          listboxRef.current = node;
+          if (typeof ref === "function") {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        {...other}
+        className="max-h-[400px] overflow-auto"
+      >
+        <table className="w-full border-collapse table-fixed bg-white">
+          <thead className="sticky top-0 bg-gray-100 z-10 shadow-sm">
+            <tr className="text-[11px] uppercase text-gray-600 border-b">
+              <th className="p-2 text-left w-[20%]">Code</th>
+              <th className="p-2 text-left w-[20%]">Description</th>
+              <th className="p-2 text-center w-[6%]">Unit</th>
+              <th className="p-2 text-center w-[7%]">Category</th>
+              <th className="p-2 text-center w-[7%]">Total Stock</th>
+              <th className="p-2 text-center w-[7%]">Br Stock</th>
+
+              <th className="p-2 text-center w-[10%]">Group</th>
+              <th className="p-2 text-center w-[8%]">Sub Group</th>
+              <th className="p-2 text-center w-[15%]">Price</th>
+            </tr>
+          </thead>
+          <tbody className="text-sm">{children}</tbody>
+        </table>
+      </div>
+    );
+  });
+
+  useEffect(() => {
+    if (highlightedIndex >= 0 && listboxRef.current) {
+      const rows = listboxRef.current.querySelectorAll("tbody tr");
+      const highlightedRow = rows[highlightedIndex];
+
+      if (highlightedRow) {
+        highlightedRow.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }
+    }
+  }, [highlightedIndex]);
+
+  // Add this useEffect
+  useEffect(() => {
+    if (pendingQtyFocus && qtyInputRefs.current[pendingQtyFocus]) {
+      qtyInputRefs.current[pendingQtyFocus].focus();
+      qtyInputRefs.current[pendingQtyFocus].select();
+      setPendingQtyFocus(null);
+    }
+  }, [productEntries, pendingQtyFocus]); // fires AFTER re-render
+
   return (
     <div className="productsContainer rounded py-4  min-h-[300px]">
       <div className="flex justify-between items-center mb-4">
@@ -104,10 +173,10 @@ const ProductsInfo = ({
         <div className="flex gap-2">
           <button
             type="button"
-            className="p-2"
+            className="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors mt-2"
             onClick={(e) => handleAddRow(e)}
           >
-            <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
+            <span>Add +</span>
           </button>
           {/* <button
             className={`p-2 ${selectedRows?.length === 0 ? "invisible" : ""}`}
@@ -117,7 +186,7 @@ const ProductsInfo = ({
           </button> */}
         </div>
       </div>
-      <div className="overflow-x-auto min-h-[220px]">
+      <div ref={containerRef} className="overflow-x-auto min-h-[220px]">
         {selectedRows?.length > 0 && (
           <button
             onClick={deleteSelectedRows}
@@ -245,11 +314,19 @@ const ProductsInfo = ({
                     )} */}
 
                   <Autocomplete
+                    ListboxProps={{
+                      onKeyDown: (e) => {
+                        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                          e.stopPropagation();
+                        }
+                      },
+                    }}
                     // 1. DATA SOURCE
                     // Use productData, filtered by the parent component or search logic
                     options={productData || []}
                     // 2. KEY VALUE & LABEL
                     // Use 'Code' as the unique key and label for the options
+                    ListboxComponent={TableListboxComponent} // Use the custom table container
                     getOptionLabel={(option) => option.Code || ""}
                     inputValue={row.Prod_code || row.itemCode}
                     // Since we are fetching from API, the API already filtered the results.
@@ -261,6 +338,10 @@ const ProductsInfo = ({
                       if (newValue && newValue.Code) {
                         // Use your existing logic to update the row with the selected product
                         selectProduct(newValue.Code);
+
+                        // focus goes to qty
+                        setPendingQtyFocus(row.id); // 
+                        
                       } else {
                         // If cleared, reset the item code
                         handleInputChange(
@@ -269,6 +350,7 @@ const ProductsInfo = ({
                           event.target.value
                         );
                       }
+                      setHighlightedIndex(-1);
                     }}
                     // 5. INPUT TEXT HANDLING (As the user types)
                     onInputChange={(event, newInputValue, reason) => {
@@ -276,6 +358,7 @@ const ProductsInfo = ({
                         // Update the itemCode state in the parent form as the user types
                         handleInputChange(row.id, "itemCode", newInputValue);
                       }
+                      setHighlightedIndex(-1);
                     }}
                     // 6. DEFAULT VALUE
                     // Ensure the Autocomplete displays the current row's item code
@@ -283,44 +366,62 @@ const ProductsInfo = ({
                     slotProps={{
                       paper: {
                         sx: {
-                          width: "600px", // Set this to the width of roughly 3 columns
+                          width: containerRef.current
+                            ? `calc(${containerRef.current.offsetWidth}px - 100px)`
+                            : "auto", // Set this to the width of roughly 3 columns
                           marginLeft: 0, // Adjust alignment if necessary
                           boxShadow: 3,
                         },
                       },
                     }}
                     // 7. CUSTOM RENDERING (for the dropdown list items)
-                    renderOption={(props, option) => (
-                      <li {...props} key={option.Code}>
-                        <div className="px-1 py-0.5 w-full">
-                          <p className="font-semibold">{option.Code}</p>
-                          <p className="text-xs text-gray-500">
-                            {option.Description}
-                          </p>
-                          <div>
-                            <span className={getStyleOfChip()}>
-                              Group: {option.Group}
-                            </span>
-                            {/* Add other product details here */}
-                            <span className={getStyleOfChip()}>
-                              Stock: {option.Stock}
-                            </span>
-                            <span className={getStyleOfChip()}>
-                              Subgroup: {option.Sgroup}
-                            </span>
-                            <span className={getStyleOfChip()}>
-                              Ord pending: {option.Ord_Pend}
-                            </span>
-                            <span className={getStyleOfChip()}>
-                              PO Pending: {option.Po_Pend}
-                            </span>
-                            <span className={getStyleOfChip()}>
-                              Selprice: {option.SelPrice}
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    )}
+                    // call manoj sir's new api with pagination like athul ui
+                    renderOption={(props, option, state) => {
+                      const isHighlighted = state.index === highlightedIndex;
+
+                      return (
+                        <tr
+                          {...props}
+                          key={option.Code}
+                          className={`border-b border-gray-50 cursor-pointer transition-colors ${
+                            isHighlighted
+                              ? "bg-blue-100 ring-2 ring-blue-400"
+                              : "hover:bg-blue-50"
+                          }`}
+                          data-option-index={state.index}
+                        >
+                          <td className="p-2">
+                            <div className=" text-gray-700">{option.Code}</div>
+                          </td>
+                          <td className="p-2">
+                            <div className=" text-gray-700 truncate w-full">
+                              {option.Description}
+                            </div>
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Unit}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Category}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Ttl_Stk}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Br_Stk}
+                          </td>
+                          <td className="p-2 text-center text-xs text-gray-600">
+                            {option.Group}
+                          </td>
+                          <td className="p-2 text-center text-xs text-gray-600">
+                            {option.Sgroup}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.SelPrice}
+                          </td>
+                        </tr>
+                      );
+                    }}
                     // 8. RENDER INPUT FIELD (where you attach the ref and styling)
                     renderInput={(params) => (
                       <TextField
@@ -328,15 +429,62 @@ const ProductsInfo = ({
                         // ⭐️ CRITICAL FIX: Attach the focus ref here
                         inputRef={rowInputRefs.current[row.id]}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            // Prevent standard form submission behavior
+                          const optionsLength = productData?.length || 0;
+
+                          // Handle Arrow Down - Navigate through dropdown
+                          if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            e.nativeEvent.stopImmediatePropagation();
+
+                            setHighlightedIndex((prev) => {
+                              // If no selection, start at first item
+                              if (prev === -1) return 0;
+                              // Move to next item, wrap to first if at end
+                              const next = prev + 1;
+                              return next >= optionsLength ? 0 : next;
+                            });
+                          }
+
+                          // Handle Arrow Up - Navigate backwards through dropdown
+                          else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            setHighlightedIndex((prev) => {
+                              // If no selection, start at last item
+                              if (prev === -1) return optionsLength - 1;
+                              // Move to previous item, wrap to last if at beginning
+                              const next = prev - 1;
+                              return next < 0 ? optionsLength - 1 : next;
+                            });
+                          }
+
+                          // Handle Enter - Select highlighted item or move to next field
+                          else if (e.key === "Enter") {
                             e.preventDefault();
 
-                            // Move focus to the Quantity input of the same row
-                            if (qtyInputRefs.current[row.id]) {
-                              qtyInputRefs.current[row.id].focus();
-                              qtyInputRefs.current[row.id].select(); // Optional: Select text for quick editing
+                            // If a row is highlighted, select it
+                            if (
+                              highlightedIndex >= 0 &&
+                              productData?.[highlightedIndex]
+                            ) {
+                              selectProduct(productData[highlightedIndex].Code);
+                              setHighlightedIndex(-1);
+                              setPendingQtyFocus(row.id); // Move focus to quantity AFTER selection
+                            } else {
+                              // No highlight - move focus to Quantity input
+                              if (qtyInputRefs.current[row.id]) {
+                                qtyInputRefs.current[row.id].focus();
+                                qtyInputRefs.current[row.id].select();
+                              }
                             }
+                          }
+
+                          // Handle Escape - Clear highlight
+                          else if (e.key === "Escape") {
+                            setHighlightedIndex(-1);
                           }
                         }}
                         name="itemcode"
@@ -367,6 +515,10 @@ const ProductsInfo = ({
                     // This prop will manage the state for your `currentProductEntryRowId`
                     onFocus={() => {
                       setCurrentF2ItemForSearchPopup(row);
+                      setHighlightedIndex(-1);
+                    }}
+                    onClose={() => {
+                      setHighlightedIndex(-1);
                     }}
                   />
                 </td>
@@ -460,8 +612,15 @@ const ProductsInfo = ({
                 </td>
                 <td className=" border w-[40px]">
                   <input
-                  min={0}
-                    ref={(el) => (qtyInputRefs.current[row.id] = el)}
+                    min={0}
+                    
+
+                    ref={(el) => {
+                      qtyInputRefs.current[row.id] = el;            // existing
+                      if (qtyInputRefsFromParent)                   // ✅ ADD
+                        qtyInputRefsFromParent.current[row.id] = el;// ✅ ADD
+                    }}
+
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
                     onChange={(e) =>
@@ -482,7 +641,7 @@ const ProductsInfo = ({
                 </td>
                 <td className=" border w-[40px]">
                   <input
-                  min={0}
+                    min={0}
                     type="number"
                     ref={(el) => (priceInputRefs.current[row.id] = el)}
                     value={row.Prod_Price || row.itemPrice}
@@ -524,10 +683,11 @@ const ProductsInfo = ({
         <div className="text-right gap-2">
           <button
             type="button"
-            className="p-2"
+            style={{ display: "inline-flex" }}
+            className="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors mt-2"
             onClick={(e) => handleAddRow(e)}
           >
-            <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
+            <span>Add +</span>
           </button>
         </div>
       </div>

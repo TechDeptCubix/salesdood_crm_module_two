@@ -103,9 +103,9 @@ const ProductsInViewLead = ({
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-thin">Products Of Interest</h2>
         <div className="flex gap-2">
-          <button className="p-2" onClick={(e) => handleAddRow(e)}>
+          {/* <button className="p-2" onClick={(e) => handleAddRow(e)}>
             <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
-          </button>
+          </button> */}
           {/* <button
             className={`p-2 ${selectedRows?.length === 0 ? "invisible" : ""}`}
             onClick={(e)=>handleDeleteSelected(e)}

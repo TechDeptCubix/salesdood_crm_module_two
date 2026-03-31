@@ -47,6 +47,8 @@ const TableComponent = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
+  const [isLoadingLeads, setIsLoadingLeads] = useState(false);
+
   console.log("rows ::", rows);
 
   const [freetext, setFreeText] = useState("-");
@@ -222,11 +224,11 @@ const TableComponent = ({
   const deleteSelectedLeads = () => {
     console.log("inside deleteSelectedLeads");
     const updatedLeads = filteredLeadRows.filter(
-      (lead) => !selectedLeads.includes(lead.id),
+      (lead) => !selectedLeads.includes(lead.id)
     );
     setFilteredLeadRows(updatedLeads);
     setRows((prevRows) =>
-      prevRows.filter((lead) => !selectedLeads.includes(lead.id)),
+      prevRows.filter((lead) => !selectedLeads.includes(lead.id))
     );
     setSelectedLeads([]); // Clear selected leads after deletion
     setShowDeleteModal(false); // Close modal after deletion
@@ -253,7 +255,7 @@ const TableComponent = ({
     // console.log("handleDelete from table", selectedRows);
     // Filter out the selected rows from the 'rows' state
     const updatedRows = rows.filter(
-      (row) => !selectedRows.includes(row.lead_id),
+      (row) => !selectedRows.includes(row.lead_id)
     );
 
     // Update the state and localStorage to reflect the deletion
@@ -346,11 +348,11 @@ const TableComponent = ({
     // Save the updated rows and contacted leads to localStorage
     localStorage.setItem(
       "rows",
-      JSON.stringify(rows.filter((row) => row.lead_id !== leadId)),
+      JSON.stringify(rows.filter((row) => row.lead_id !== leadId))
     );
     localStorage.setItem(
       "contactedLeads",
-      JSON.stringify(updatedContactedLeads),
+      JSON.stringify(updatedContactedLeads)
     );
 
     setShowStatusModal(false);
@@ -379,13 +381,13 @@ const TableComponent = ({
   const updateRow = (id, field, value) => {
     setRows((prevRows) =>
       prevRows?.map((row) =>
-        row.lead_id === id ? { ...row, [field]: value } : row,
-      ),
+        row.lead_id === id ? { ...row, [field]: value } : row
+      )
     );
     setFilteredRows((prevRows) =>
       prevRows?.map((row) =>
-        row.lead_id === id ? { ...row, [field]: value } : row,
-      ),
+        row.lead_id === id ? { ...row, [field]: value } : row
+      )
     );
   };
 
@@ -423,7 +425,7 @@ const TableComponent = ({
             setSelectedRows((prev) =>
               prev.includes(params.row.lead_id)
                 ? prev.filter((id) => id !== params.row.lead_id)
-                : [...prev, params.row.lead_id],
+                : [...prev, params.row.lead_id]
             );
           }}
         />
@@ -464,7 +466,7 @@ const TableComponent = ({
 
     const diffInDays = Math.floor(diffInMilliseconds / (1000 * 60 * 60 * 24));
     const diffInHours = Math.floor(
-      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+      (diffInMilliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
     );
 
     return `Aged Days: ${diffInDays} d, ${diffInHours} h`;
@@ -493,8 +495,8 @@ const TableComponent = ({
   const updateLeadStatus = (leadId, newStatus) => {
     setFilteredLeadRows((prevLeads) =>
       prevLeads.map((lead) =>
-        lead.id === leadId ? { ...lead, status: newStatus } : lead,
-      ),
+        lead.id === leadId ? { ...lead, status: newStatus } : lead
+      )
     );
     closeStatusModal(); // Close the modal after updating the status
   };
@@ -502,9 +504,7 @@ const TableComponent = ({
   const handleInputChange = (id, field, value) => {
     console.log("handleInputChange ...");
     setFilteredLeadRows((prev) =>
-      prev.map((row) =>
-        row.lead_id === id ? { ...row, [field]: value } : row,
-      ),
+      prev.map((row) => (row.lead_id === id ? { ...row, [field]: value } : row))
     );
   };
 
@@ -518,7 +518,7 @@ const TableComponent = ({
   const [leadsWithProducts, setLeadsWithProducts] = useState(new Set());
 
   let currentSelectedDepartment = localStorage.getItem(
-    "currentSelectedDepartment",
+    "currentSelectedDepartment"
   );
 
   const callLeadListFilter = (filterObjectFromModal) => {
@@ -531,23 +531,24 @@ const TableComponent = ({
     let currentUserEMPID = "-";
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser"),
+      localStorage.getItem("currentUser")
     );
 
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0],
+        currentUserfromLocalStorage[0]
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0],
+        currentUserfromLocalStorage[0]
       );
     }
 
     const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/EXqualified/-/-/-/-/${currentSelectedDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
+    setIsLoadingLeads(true); // 👈 start loader
 
     axios
       .get(apiurl)
@@ -557,7 +558,7 @@ const TableComponent = ({
 
         // Extract lead IDs with Cnt > 0
         const leadsWithCount = new Set(
-          res.data.filter((lead) => lead.Cnt > 0).map((lead) => lead.lead_id),
+          res.data.filter((lead) => lead.Cnt > 0).map((lead) => lead.lead_id)
         );
 
         // console.log("Leads with products:", leadsWithCount);
@@ -565,6 +566,9 @@ const TableComponent = ({
       })
       .catch((err) => {
         console.error("Error fetching data:", err);
+      })
+      .finally(() => {
+        setIsLoadingLeads(false); // 👈 stop loader (runs on both success and error)
       });
   };
 
@@ -819,6 +823,32 @@ const TableComponent = ({
         </div>
       </div>
 
+      {isLoadingLeads && (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+
+      {!isLoadingLeads && filteredLeadRows.length === 0 && (
+        <div className="flex flex-col justify-center items-center py-20 gap-2 text-gray-400">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-16 h-16"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1}
+              d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+            />
+          </svg>
+          <p className="text-sm font-medium">No Data</p>
+        </div>
+      )}
+
       {viewMode === "Kanban" ? (
         <KanbanViewLeads
           handleInputChange={handleInputChange}
@@ -878,7 +908,7 @@ const TableComponent = ({
                         setSelectedLeads(
                           e.target.checked
                             ? filteredLeadRows.map((row) => row.lead_id)
-                            : [],
+                            : []
                         )
                       }
                       checked={
@@ -932,7 +962,7 @@ const TableComponent = ({
                             setSelectedLeads((prev) =>
                               prev.includes(row.lead_id)
                                 ? prev.filter((id) => id !== row.lead_id)
-                                : [...prev, row.lead_id],
+                                : [...prev, row.lead_id]
                             )
                           }
                         />
@@ -953,7 +983,7 @@ const TableComponent = ({
                             handleInputChange(
                               row.lead_id,
                               "lead",
-                              e.target.value,
+                              e.target.value
                             )
                           }
                           autoFocus={row.lead_id === editingRowId}
@@ -985,19 +1015,18 @@ const TableComponent = ({
                             row.lead_status === "newLead"
                               ? "bg-orange-400"
                               : row.lead_status === "contacted"
-                                ? "bg-blue-600"
-                                : row.lead_status === "attemptedToContact"
-                                  ? "bg-red-400"
-                                  : row.lead_status === "qualified"
-                                    ? // : row.lead_status === "Qualified"
-                                      "bg-green-400"
-                                    : row.lead_status === "unQualified"
-                                      ? "bg-red-600"
-                                      : "bg-gray-300" // default case if no match
+                              ? "bg-blue-600"
+                              : row.lead_status === "attemptedToContact"
+                              ? "bg-red-400"
+                              : row.lead_status === "qualified"
+                              ? // : row.lead_status === "Qualified"
+                                "bg-green-400"
+                              : row.lead_status === "unQualified"
+                              ? "bg-red-600"
+                              : "bg-gray-300" // default case if no match
                           }`}
                         >
-                          {statusMapping[row.lead_status] ||
-                            row.lead_status}{" "}
+                          {statusMapping[row.lead_status] || row.lead_status}{" "}
                         </button>
                       )}
                     </td>
@@ -1011,7 +1040,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "organization",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm "
@@ -1026,7 +1055,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "title",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm "
@@ -1041,7 +1070,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "email",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm "
@@ -1056,7 +1085,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "phone",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm "
@@ -1071,7 +1100,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "notes",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm "
@@ -1086,7 +1115,7 @@ const TableComponent = ({
                           handleInputChange(
                             row.lead_id,
                             "probability",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="bg-transparent outline-none w-full block p-0 border-none text-sm text-center"

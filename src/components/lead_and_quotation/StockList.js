@@ -24,7 +24,7 @@ const StockList = () => {
 
   console.log(
     "apiPaths_from_local_storage imgpostpath",
-    apiPaths_from_local_storage[0].IMG_POST_PATH
+    apiPaths_from_local_storage[0].IMG_POST_PATH,
   );
 
   let timerObject = useRef();
@@ -147,7 +147,7 @@ const StockList = () => {
   };
 
   const [objectToSendToState, setObjectToSendToState] = useState(
-    initialObjectToSendAPI
+    initialObjectToSendAPI,
   );
 
   const [showHidePopup, setShowHidePopup] = useState(false);
@@ -194,7 +194,7 @@ const StockList = () => {
     setLoadingitems(true);
 
     const response = await axios.get(
-      `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem50/12345`
+      `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem50/12345`,
     );
     const data = response.data;
 
@@ -225,8 +225,8 @@ const StockList = () => {
         `${
           apiPaths_from_local_storage[0].API_CONFIG
         }/api/Search_Items/${company_code_from_local_storage}/Sitem/${encodeURIComponent(
-          searchValue
-        )}`
+          searchValue,
+        )}`,
       );
 
       setIsCallingSeachApi(false);
@@ -265,8 +265,8 @@ const StockList = () => {
       console.log("imageUrl", imageUrl);
       setStockListData((prevData) =>
         prevData.map((stock) =>
-          stock.Code === stockCode ? { ...stock, Imagepath: imageUrl } : stock
-        )
+          stock.Code === stockCode ? { ...stock, Imagepath: imageUrl } : stock,
+        ),
       );
     }
   };
@@ -378,7 +378,7 @@ const StockList = () => {
 
     formData.append(
       "IMAGEPATH",
-      `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`
+      `${apiPaths_from_local_storage[0].IMG_SERVERPATH}\BONDTIME_PRODUCT_IMG`,
     ); // here dynamically path will come from cubot api ie dependant on company and type like EMP_IMAGE , DOC_IMAGE etc path can change  // Ensure the key matches backend expectations
 
     let resultOfBAse64Conversion = await toBase64(selectedImage);
@@ -404,7 +404,7 @@ const StockList = () => {
       const response = await axios.post(
         `${apiPaths_from_local_storage[0].IMG_POST_PATH}/api/Image/upload`,
         formData,
-        config
+        config,
       );
 
       setOpenSnackbar(true);
@@ -414,7 +414,7 @@ const StockList = () => {
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
     }
   };
@@ -422,8 +422,8 @@ const StockList = () => {
   const handleSaveImage = (stockCode, imageUrl) => {
     setStockListData((prevData) =>
       prevData.map((stock) =>
-        stock.Code === stockCode ? { ...stock, Imagepath: imageUrl } : stock
-      )
+        stock.Code === stockCode ? { ...stock, Imagepath: imageUrl } : stock,
+      ),
     );
   };
 
@@ -926,7 +926,7 @@ const StockList = () => {
                             <button
                               onClick={() =>
                                 setOpenItemCodeIndex(
-                                  openItemCodeIndex === index ? null : index
+                                  openItemCodeIndex === index ? null : index,
                                 )
                               }
                               className="ml-2 text-gray-600 hover:text-gray-900"
@@ -996,7 +996,7 @@ const StockList = () => {
                               onClick={() =>
                                 handleOpenImageExistingModal(
                                   stock.Code,
-                                  stock.Imagepath
+                                  stock.Imagepath,
                                 )
                               }
                               src={fetchItemImage(stock.Imagepath)}
@@ -1146,7 +1146,7 @@ const StockList = () => {
             {console.log("existingItemImage:", existingItemImage)}
             {console.log(
               "existingItemImage2:",
-              fetchItemImage(existingItemImage)
+              fetchItemImage(existingItemImage),
             )}
             <div className="mt-4">
               <img

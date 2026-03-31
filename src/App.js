@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route,useNavigate} from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
 import Contacts from "./components/lead_and_quotation/Contacts";
@@ -148,6 +148,9 @@ import WarrantyClaimList from "./components/warrentyClaim/WarrentyClaimList.js";
 import GitList from "./components/goodsInTransit/GitList.js";
 import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
 import JobForm from "./components/workOrder/JobForm.js";
+import PriceUpdater from "./components/priceUpdater/PriceUpdater";
+
+
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -524,7 +527,9 @@ function AppContent() {
                     path="projectsDashboard"
                     element={<ProjectsDashboard />}
                   />
+                  <Route path="price_updater" element={<PriceUpdater />} />
                   {/* Test Line  */}
+                  
                 </Route>
               </Route>
 

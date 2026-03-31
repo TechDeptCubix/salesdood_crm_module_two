@@ -296,12 +296,16 @@ const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
   console.log("arrayToBeOrdered ", arrayToBeOrdered);
 
   let newArray = arrayToBeOrdered.map((textToBeEdited) => {
-    if (textToBeEdited.includes("@")) {
-      return "Email : " + textToBeEdited;
-    } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
-      return "Mob : " + textToBeEdited;
+
+    const trimmed = textToBeEdited.trim();
+
+    if (trimmed.includes("@")) {
+      return "Email : " + trimmed;
+    } else if (/^[\d\s\-\+\(\)]+$/.test(trimmed)) {
+      // ✅ handles numbers like "050- 000000", "+971 50 000000", "(050) 000000"
+      return "Mob : " + trimmed;
     } else {
-      return textToBeEdited;
+      return trimmed;
     }
   });
 
