@@ -1,14 +1,23 @@
-import React from "react";
+import React, { forwardRef, useImperativeHandle, useRef } from "react";
 import BillOfMaterialsTable from "./BillOfMaterialsTable";
 
-const BillofMaterials = ({
+const BillofMaterials = forwardRef(({
+  isEdit,
   formData,
   setFormData,
   bomEntries,
   setBomEntries,
-  onBOMChange,
-  isEdit
-}) => {
+  onBOMChange
+}, ref) => {
+
+  const tableRef = useRef()
+
+    useImperativeHandle(ref, () => ({
+    resetBOM() {
+      tableRef.current.resetEntriesBOMTable(); 
+    },
+  }));
+
   const updateBomEntries = (newEntries) => {
     setFormData((prev) => ({ ...prev, bomEntries: newEntries }));
   };
@@ -22,9 +31,10 @@ const BillofMaterials = ({
         setBomEntries={setBomEntries}
         onBomEntriesChange={updateBomEntries}
         onEntriesChange={onBOMChange}
+        ref={tableRef}
       />
     </div>
   );
-};
+});
 
 export default BillofMaterials;

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useImperativeHandle, forwardRef } from "react";
 import * as XLSX from "xlsx";
 import { Trash2 } from "lucide-react";
 import axios from "axios";
@@ -6,17 +6,28 @@ import Modal from "../../common/CommonModal";
 import useApi from "../../../hooks/useApi";
 import ProductListing from "../../salesInvoice/ProductsModal";
 
-const BillOfMaterialsTable = ({
-  onEntriesChange,
+const BillOfMaterialsTable = forwardRef((props , ref) => {
+
+  const {
+  isEdit,
   formData,
   setFormData,
-  onBomEntriesChange,
-  setBomEntries,
   bomEntries,
-  isEdit
-}) => {
+  setBomEntries,
+  onBomEntriesChange,
+  onEntriesChange,
+} = props;
 
-  console.log('Bill of materials Table isEdit:',isEdit)
+   useImperativeHandle(ref, () => ({
+    resetEntriesBOMTable() {
+      resetEntries()
+      console.log("BOM reset from table done!");
+    },
+  }));
+
+
+
+  console.log("Bill of materials Table isEdit:", isEdit);
   // console.log('Bill of materials Table formdata.code:',formData.code)
   const [selectAll, setSelectAll] = useState(false);
   const [entries, setEntries] = useState([]);
@@ -41,11 +52,11 @@ const BillOfMaterialsTable = ({
   const parentCode = formData.code; // Your BOM parent code
 
   // Load BOM data initially
-useEffect(() => {
-  if (isEdit && formData.code && formData.code.length > 0) {
-    fetchBOMData();
-  }
-}, [isEdit, formData.code]);
+  useEffect(() => {
+    if (isEdit && formData.code && formData.code.length > 0) {
+      fetchBOMData();
+    }
+  }, [isEdit, formData.code]);
   // Keep parent updated when entries change
   // useEffect(() => {
   //   onEntriesChange(entries);
@@ -63,14 +74,14 @@ useEffect(() => {
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       const response = await axios.get(
         // `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/1000452582MRAL7035/-`
-        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/${formData.code}/-`
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/BOM/${formData.code}/-`,
       );
-      console.log('response.data Retrieval of BOM:',response.data)
+      console.log("response.data Retrieval of BOM:", response.data);
       setEntries(
         response.data.map((item) => ({
           ...item,
           selected: false,
-        }))
+        })),
       );
     } catch (error) {
       console.error("Error fetching BOM data!");
@@ -113,6 +124,10 @@ useEffect(() => {
 
   const deleteSelected = () => {
     setEntries((prev) => prev.filter((r) => !r.selected));
+  };
+
+  const resetEntries = () => {
+    setEntries([]);
   };
 
   const handleImport = (e) => {
@@ -206,7 +221,7 @@ useEffect(() => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE, request]
+    [BASE_URL, COMPANY_CODE, request],
   );
   useEffect(() => {
     fetchProductData(searchQuery, searchBy);
@@ -354,6 +369,12 @@ useEffect(() => {
             Delete
           </button>
         )}
+        {/* <button
+          onClick={resetEntries}
+          className="px-2 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 flex items-center"
+        >
+          Reset Entries From Child
+        </button> */}
 
         <label className="cursor-pointer">
           <input
@@ -396,6 +417,6 @@ useEffect(() => {
       )}
     </div>
   );
-};
+});
 
 export default BillOfMaterialsTable;

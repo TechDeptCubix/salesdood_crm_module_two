@@ -2,7 +2,7 @@ import Details from "./tabs/Details";
 import Settings from "./tabs/Settings";
 import BasicInformation from "./tabs/BasicInformation";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
 import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
 import { data, useLocation } from "react-router-dom";
@@ -55,6 +55,13 @@ const ItemCreation = () => {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
   const [partTableData, setPartTableData] = useState([]);
+  const [isSaveDisabled, setIsSaveDisabled] = useState(false);
+
+  const BOMRef = useRef();
+
+  const handleResetTest = () => {
+    BOMRef.current.resetBOM();
+  };
 
   const CustomTab = ({ label, icon, ...props }) => {
     return (
@@ -366,8 +373,27 @@ const ItemCreation = () => {
   };
 
   useEffect(() => {
-    console.log("formData:", formData);
-  }, [formData]);
+    const entries = formData?.bomEntries || [];
+
+    const hasEntries = entries.filter((r) => r.c_code?.trim() !== "");
+
+    const hasEmptyQty = hasEntries.some(
+      (r) =>
+        r.Qty === "" ||
+        r.Qty === null ||
+        r.Qty === undefined ||
+        Number(r.Qty) <= 0,
+    );
+    console.log("hasEmptyQty:", hasEmptyQty);
+
+    if (hasEntries.length > 0 && hasEmptyQty) {
+      setIsSaveDisabled(true);
+    } else {
+      setIsSaveDisabled(false);
+    }
+  }, [formData?.bomEntries]);
+
+  console.log("isSaveDisabled:", isSaveDisabled);
 
   // const save = async () => {
   //   console.log("Saved From Parent ", formData);
@@ -753,7 +779,7 @@ const ItemCreation = () => {
     const CmpCode = localStorage.getItem("companyCode");
     const parentCode = formData.code;
 
-    const payload = formData?.bomEntries
+    let payload = formData?.bomEntries
       .filter((r) => r.c_code?.trim() !== "")
       .map((r) => ({
         CmpCode: CmpCode,
@@ -765,10 +791,58 @@ const ItemCreation = () => {
         qty: r.Qty,
       }));
 
-    if (payload.length === 0) return; // skip
+    if (payload.length === 0) {
+      payload = [
+        {
+          CmpCode: CmpCode,
+          mode: "ENTRY",
+          code: parentCode,
+          c_code: "",
+          c_description: "",
+          unit: "",
+          qty: 0,
+        },
+      ];
+    } 
 
     await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
+    BOMRef.current.resetBOM(); //grandChild Ref
   };
+
+  // const saveLocationStockFromItemCreation = async () => {
+  //   let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
+  //   let apiBaseURL = apiPaths[0]?.API_CONFIG;
+  //   const CmpCode = localStorage.getItem("companyCode");
+  //   const parentCode = formData.code;
+
+  //   console.log(
+  //     "formData?.locationStockEntries:",
+  //     formData?.locationStockEntries,
+  //   );
+  //   const payload = formData.locationStockEntries
+  //     ?.filter((r) => r.c_code?.trim() !== "")
+  //     .map((r) => ({
+  //       CMPCODE: CmpCode,
+  //       CODE: parentCode,
+  //       LCODE: r.LCODE,
+  //       OPEN_QTY: r.OPEN_QTY,
+  //       BIN_LOC: r.BIN_LOC,
+  //       MINQTY: r.MINQTY,
+
+  //       // CMPCODE: "DOODDEMO",
+  //       // CODE: "10004525812MRAL7035",
+  //       // LCODE: "A",
+  //       // OPEN_QTY: 5,
+  //       // BIN_LOC: "ABCC2",
+  //       // MINQTY: 3,
+  //     }));
+
+  //   if (payload.length === 0) return; // skip
+
+  //   console.log("Payload of location Stock:", payload);
+
+  //   await axios.post(`${apiBaseURL}/api/CRMItemLocationStockReg`, payload);
+  // };
 
   const saveLocationStockFromItemCreation = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths"));
@@ -780,25 +854,25 @@ const ItemCreation = () => {
       "formData?.locationStockEntries:",
       formData?.locationStockEntries,
     );
-    const payload = formData.locationStockEntries
-      ?.filter((r) => r.c_code?.trim() !== "")
+
+    // ✅ guard against undefined/null
+    const entries = formData?.locationStockEntries || [];
+
+    const payload = entries
+      .filter((r) => r.LCODE?.trim() !== "") // ✅ filter by actual field name
       .map((r) => ({
         CMPCODE: CmpCode,
         CODE: parentCode,
-        LCODE: r.LCODE,
-        OPEN_QTY: r.OPEN_QTY,
-        BIN_LOC: r.BIN_LOC,
-        MINQTY: r.MINQTY,
-
-        // CMPCODE: "DOODDEMO",
-        // CODE: "10004525812MRAL7035",
-        // LCODE: "A",
-        // OPEN_QTY: 5,
-        // BIN_LOC: "ABCC2",
-        // MINQTY: 3,
+        LCODE: r.LCODE || "",
+        OPEN_QTY: r.OPEN_QTY || 0,
+        BIN_LOC: r.BIN_LOC || "",
+        MINQTY: r.MINQTY || 0,
       }));
 
-    if (payload.length === 0) return; // skip
+    if (payload.length === 0) {
+      console.log("No location stock entries to save, skipping.");
+      return; // ✅ skip silently, don't throw
+    }
 
     console.log("Payload of location Stock:", payload);
 
@@ -908,6 +982,8 @@ const ItemCreation = () => {
     <div className="mx-4">
       <div className="flex justify-left items-center gap-8">
         <h2 className="text-xl text-gray-800 ">Item Creation Dashboard</h2>
+
+      
         <div>
           {/* <label className="block text-xs text-gray-600  my-2  ">
                 Retail Price
@@ -1214,6 +1290,7 @@ const ItemCreation = () => {
         </div>
         <div hidden={tabIndex !== 2}>
           <BillofMaterials
+            ref={BOMRef}
             isEdit={isEdit}
             formData={formData}
             setFormData={setFormData}
@@ -1239,19 +1316,25 @@ const ItemCreation = () => {
       {canUserSeeThis("AE") && (
         <div className="flex justify-center space-x-3 pt-4">
           <Tooltip
-            title={formData.code === "" ? "Please enter code" : ""}
+            title={
+              !formData.code
+                ? "Please enter code"
+                : isSaveDisabled
+                  ? "check for any missing Qty in BOM"
+                  : ""
+            }
             arrow
           >
             <span>
               <button
                 className={`px-4 py-2 rounded text-white 
     ${
-      !formData.code
+      !formData.code || isSaveDisabled
         ? "bg-gray-400 cursor-not-allowed"
         : "bg-blue-600 hover:bg-blue-700"
     }`}
                 onClick={save}
-                disabled={!formData.code}
+                disabled={!formData.code || isSaveDisabled}
               >
                 {isEdit ? "Update Item" : "Save Item"}
               </button>
@@ -1263,6 +1346,7 @@ const ItemCreation = () => {
             onClick={() => {
               setFormData(initialFormData);
               setIsEdit(false);
+              BOMRef.current.resetBOM();
             }}
           >
             Clear
