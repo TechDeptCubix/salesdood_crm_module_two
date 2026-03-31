@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route,useNavigate} from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
 import Contacts from "./components/lead_and_quotation/Contacts";
@@ -147,6 +147,18 @@ import WarrantyClaim from "./components/warrentyClaim/WarrentyClaim.js";
 import WarrantyClaimList from "./components/warrentyClaim/WarrentyClaimList.js";
 import GitList from "./components/goodsInTransit/GitList.js";
 import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
+import PriceUpdater from "./components/priceUpdater/PriceUpdater";
+
+const UnauthorizedPage = () => {
+  const navigate = useNavigate();
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", gap: 12 }}>
+      <h2>Access Denied</h2>
+      <p style={{ color: "gray" }}>You don't have permission to view this page.</p>
+      <button onClick={() => navigate(-1)}>Go Back</button>
+    </div>
+  );
+};
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -522,7 +534,9 @@ function AppContent() {
                     path="projectsDashboard"
                     element={<ProjectsDashboard />}
                   />
+                  <Route path="price_updater" element={<PriceUpdater />} />
                   {/* Test Line  */}
+                  <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 </Route>
               </Route>
 

@@ -16,8 +16,23 @@ import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
 import { COMPANY_CODE } from "../../utils/constants";
+import ProductsModal from "../salesInvoice/ProductsModal";
+import useApi from "../../hooks/useApi";
+import JobCodeList from "../common/JobCodeList";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+  const organizationInputRef = useRef(null);
+  const [showDupCheckName, setShowDupCheckName] = useState(false);
+  const debounceTimer = useRef(null);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 50;
+
+  const { request, loading } = useApi();
+
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+
+  const [modalSuggestions, setModalSuggestions] = useState([]);
+
   const [currencyList, setCurrencyList] = useState(null);
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
@@ -34,6 +49,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     company_code_from_local_storage?.toUpperCase() !==
       masterCompanyCode?.toUpperCase();
 
+  const [f2PopupProjectViewToggle, setF2PopupProjectViewToggle] =
+    useState(false);
   const [f2CustomerSearch, setF2CustomerSearch] = useState(false);
   const [f2PopupViewToggle, setF2PopupViewToggle] = useState(false);
   const [currentF2ItemForSearchPopup, setCurrentF2ItemForSearchPopup] =
@@ -71,11 +88,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   console.log("toEditLead updated in AllEntriesForm:", toEditLead);
 
   const currentUserfromLocalStorage = JSON.parse(
-    localStorage.getItem("currentUser"),
+    localStorage.getItem("currentUser")
   );
 
   const currentDepartmentFromLocalStorage = localStorage.getItem(
-    "currentSelectedDepartment",
+    "currentSelectedDepartment"
   );
 
   let currentUserEMPID = "-";
@@ -83,13 +100,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   if (currentUserfromLocalStorage) {
     console.log(
       "currentUserfromLocalStorage[0] ",
-      currentUserfromLocalStorage[0],
+      currentUserfromLocalStorage[0]
     );
     currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
   } else {
     console.log(
       "currentUserfromLocalStorage[0] else",
-      currentUserfromLocalStorage[0],
+      currentUserfromLocalStorage[0]
     );
   }
 
@@ -114,6 +131,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       .catch(console.error);
   }, []);
   const rowInputRefs = useRef({});
+  const qtyInputRefsFromParent = useRef({});  
 
   useEffect(() => {
     console.log("rowToFocusId ", rowToFocusId, rowInputRefs.current);
@@ -174,7 +192,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     alternatePhone: "", // ,[lead_alt_phone]
     isPhoneWhatsApp: false, // [lead_isphonewhatsapp]
     isAlternatePhoneWhatsApp: false, // [lead_alt_isphonewhatsapp]
-    status: "", // [lead_status]
+    status: "newLead", // [lead_status]
     organization: "", // ,[lead_organization]
     title: "", // ,[lead_primarycontacttitle]
     email: "", // [lead_email]
@@ -317,6 +335,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   useEffect(() => {
     setUserDepartment(currentDepartmentFromLocalStorage);
+
     const savedProducts = localStorage.getItem("currentEdittingProductsList");
     if (savedProducts) {
       const parsedProducts = JSON.parse(savedProducts);
@@ -369,6 +388,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         }
         if (e.target.name === "itemcode") {
           setF2PopupViewToggle(true);
+        }
+
+        if (e.target.name === "campaignId") {
+          setF2PopupProjectViewToggle(true);
         }
       }
     };
@@ -433,7 +456,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     console.log("productToDelete::", e.target.value);
 
     const remainingRows = productEntries.filter(
-      (entry) => !selectedRows.includes(entry.id),
+      (entry) => !selectedRows.includes(entry.id)
     );
 
     // Ensure at least one row exists
@@ -473,20 +496,59 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setProductEntries(newArray);
   };
 
+  // call manoj sir's new api with pagination when entry related we can hardcode column name when showing data in table call dynamic ie whatever coming from api show dynamically without harcoding column name
+  // const fetchItemDetails = async (itemCode, rowId) => {
+  //   console.log(`Fetching details for Item Code: ${itemCode}`); // Log item code before fetching
+  //   if (!itemCode) return;
+
+  //   setTimeout(async () => {
+  //     try {
+  //       const response = await fetch(
+  //         `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`
+  //       );
+
+  //       console.log("API response status:", response.status); // Log API response status
+
+  //       const data = await response.json();
+  //       console.log("API response data:", data); // Log response data
+  //       setProductData(data);
+  //     } catch (error) {
+  //       console.error("Error fetching item details:", error);
+  //     }
+  //   }, 500); // Delay API call to avoid excessive requests
+  // };
+
   const fetchItemDetails = async (itemCode, rowId) => {
+    // 1. Clear any existing timer from the previous keystroke
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+    }
+
+    if (!itemCode || itemCode.trim() === "") {
+      setProductData([]);
+      return;
+    }
+
     console.log(`Fetching details for Item Code: ${itemCode}`); // Log item code before fetching
     if (!itemCode) return;
 
-    setTimeout(async () => {
+    debounceTimer.current = setTimeout(async () => {
       try {
-        const response = await fetch(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/Sitem/${itemCode}`,
-        );
+        const formattedQuery = itemCode.replace(/\//g, "%2F");
 
-        console.log("API response status:", response.status); // Log API response status
+        const location = currentUserObject.filter(
+          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+        )[0]
+          ? currentUserObject.filter(
+              (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+            )[0].VAN
+          : "-";
+
+        const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStocksubList/${company_code_from_local_storage}/${searchBy}/${formattedQuery}/${location}/-/${page}/${PAGE_SIZE}`;
+        const response = await fetch(url);
 
         const data = await response.json();
-        console.log("API response data:", data); // Log response data
+        console.log("API response data: pagination", data); // Log response data
         setProductData(data);
       } catch (error) {
         console.error("Error fetching item details:", error);
@@ -498,18 +560,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     console.log("index of select product", setProductCode);
     setIsSubmittingForm(true);
 
-    const isDuplicate = productEntries.some(
-      (product) => product.itemCode === setProductCode,
-    );
-    if (isDuplicate) {
-      // alert('this item already exists')
-      setDuplicateItemCodeSnackbar(true);
-      setIsSubmittingForm(false);
-      return;
-    }
+    // removed duplicate checking while selecting from popup also not checking
+    // const isDuplicate = productEntries.some(
+    //   (product) => product.itemCode === setProductCode
+    // );
+    // if (isDuplicate) {
+    //   // alert('this item already exists')
+    //   setDuplicateItemCodeSnackbar(true);
+    //   setIsSubmittingForm(false);
+    //   return;
+    // }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode,
+      (product) => product.Code === setProductCode
     );
 
     if (selectedProduct) {
@@ -522,14 +585,14 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 itemDescription: selectedProduct.Description,
                 itemImage: selectedProduct.Imagepath,
                 // itemUnit: selectedProduct.unit,
-                itemUnit: "PCS",
-                itemCurrentStock: selectedProduct.Stock, // Adjust according to your product data
+                itemUnit: selectedProduct.Unit,
+                itemCurrentStock: selectedProduct.Ttl_Stk, // Adjust according to your product data
                 itemPrice: selectedProduct.SelPrice, // Adjust according to your product data
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry,
-        ),
+            : entry
+        )
       );
     }
     setIsDropdownOpen(false);
@@ -545,7 +608,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     let salesmanNameToPutInForm = "";
 
     let salesPersonNameObject = salespersonList?.find(
-      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim(),
+      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim()
     );
     if (salesPersonNameObject) {
       salesmanNameToPutInForm = customer.sale_man;
@@ -594,16 +657,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     localStorage.setItem(
       "currentEdittingProductsList",
-      JSON.stringify(productEntries),
+      JSON.stringify(productEntries)
     );
     const itemCodeInProducts = productEntries.map(
-      (itemcodeProd) => itemcodeProd.itemCode,
+      (itemcodeProd) => itemcodeProd.itemCode
     );
     console.log("itemCodeInProducts:", itemCodeInProducts);
 
     // Check if any item has isSelectedItemCodeCorrect as false
     const hasIncorrectItemCode = productEntries.some(
-      (item) => !item.isSelectedItemCodeCorrect,
+      (item) => !item.isSelectedItemCodeCorrect
     );
 
     if (hasIncorrectItemCode) {
@@ -617,6 +680,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const [formData, setFormData] = useState(toEditLead || existingFormData());
+
+  //const [formData, setFormData] = useState(toEditLead || initialFormData);
 
   useEffect(() => {
     localStorage.setItem("currentEditingLeadForm", JSON.stringify(formData));
@@ -652,6 +717,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         salesperson: "",
         email: "",
         streetAddress: "",
+        autoid: "0",
       }));
 
       return;
@@ -716,7 +782,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationList = async (value) => {
     console.log(
       "fetching organization list >>> ---",
-      apiPaths_from_local_storage[0].API_CONFIG,
+      apiPaths_from_local_storage[0].API_CONFIG
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -728,7 +794,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         // );
 
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`,
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -741,7 +807,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationListForF2Search = async (value) => {
     console.log(
       "fetching organization list for f2 customer >>> ",
-      apiPaths_from_local_storage[0].API_CONFIG,
+      apiPaths_from_local_storage[0].API_CONFIG
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -749,7 +815,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     } else {
       try {
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`,
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
         );
         // console.log("organizationList is fetched success", response.data);
         return response.data;
@@ -809,7 +875,27 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     setFormData(initialFormData);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+    if (Number(formData.autoid) == 0 && formData.account == "00000000") {
+      let name_number_combined =
+        formData.organization?.trim() + formData.phone?.trim();
+
+      setShowDupCheckName(true);
+
+      let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/DupCheck/${company_code_from_local_storage}/AUTOIDPICK/${name_number_combined}`;
+      console.log("url duplicate", url);
+      const response = await axios.get(url);
+
+      setShowDupCheckName(false);
+
+      if (response?.data) {
+        if (response?.data?.length > 0) {
+          alert("Cannot Save, name or phone number is duplicate ");
+          return;
+        }
+      }
+    }
+
     console.log("e", e.target.value);
     e.preventDefault();
     console.log("isSubmittingForm:", isSubmittingForm);
@@ -819,7 +905,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       .map((prod, index) =>
         !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
           ? index + 1
-          : -1,
+          : -1
       )
       .filter((index) => index !== -1); // Filter out invalid indices (-1)
 
@@ -857,13 +943,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     console.log(
       "Form Data with Lead Entry Time and Title Case:",
-      formDataWithTitleCase,
+      formDataWithTitleCase
     );
 
     //onFormSubmit(formDataWithTitleCase);
     // setContacts(formDataWithTitleCase);
 
     callAPIToSaveData(formDataWithTitleCase);
+
+    setTimeout(() => {
+      if (organizationInputRef.current) {
+        organizationInputRef.current.focus();
+      }
+    }, 0);
   };
 
   const handleCloseSnackbar = () => {
@@ -876,7 +968,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const clearLeadList = () => {
     localStorage.removeItem("currentEdittingLeadList");
-    // setFormData(initialFormData);
+    setFormData(initialFormData);
   };
 
   const clearProductsList = () => {
@@ -1233,6 +1325,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         "title",
         "notes",
         "leadSource",
+        "coordinator",
         "salesperson",
         "campaignId",
         "departmentNo",
@@ -1253,7 +1346,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       if (currentIndex !== -1 && currentIndex < fieldOrder.length - 1) {
         const nextField = fieldOrder[currentIndex + 1];
         const nextElement = document.querySelector(
-          `input[name="${nextField}"], div[id="${nextField}"]`,
+          `input[name="${nextField}"], div[id="${nextField}"]`
         );
         if (nextElement) {
           nextElement.focus();
@@ -1267,13 +1360,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
   const handleCustomerSelect = async (customer) => {
     let customerList = await fetchOrganizationListForF2Search(
-      customer?.ACCOUNT,
+      customer?.ACCOUNT
     );
 
     console.log(
       "customer on modal select customerList",
       customer,
-      customerList,
+      customerList
     );
 
     selectCustomerOrganization(customerList[0]);
@@ -1288,12 +1381,17 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   }, [addProduct, productEntries.length]);
 
   const getCurrencylist = () => {
+    console.log("calling get currency list")
     let API_PATHS = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
     const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+    let url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`
+
+    console.log("calling get currency list url", url)
+
     axios
-      .get(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/currency/-/-`)
+      .get(url)
       .then((res) => {
         setCurrencyList(res.data);
         if (res.data) {
@@ -1304,6 +1402,49 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         console.log("err ", err);
       });
   };
+
+  const fetchProductData = async (
+    query = "",
+    searchByValue = searchBy,
+    location = "A"
+  ) => {
+    let API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+    const formattedQuery = query.replace(/\//g, "%2F");
+    try {
+      const url = `${BASE_URL}/api/CRMStockList/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-`;
+      const response = await request({
+        url: url,
+        method: "GET",
+        timeout: 5000,
+      });
+      return response || [];
+    } catch (err) {
+      console.error("Failed to fetch product data", err);
+      return [];
+    }
+  };
+
+  const handleModalSearchQueryChange = async (query = "-") => {
+    const data = await fetchProductData(query);
+    setModalSuggestions(data);
+  };
+
+  const selectedProject = (item)=>{
+    
+      console.log("Selected:", item);
+
+      setF2PopupProjectViewToggle(false); // ← set false directly, not toggle
+
+      setFormData({
+        ...formData,
+        campaignId: item.Description,
+      });
+      
+  }
 
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
@@ -1334,7 +1475,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
         {productEntries != undefined &&
         productEntries?.some(
-          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0,
+          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
         ) ? (
           <Snackbar
             open={openSnackbar}
@@ -1507,6 +1648,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 {...params}
                 label="Customer / Organization"
                 name="organization"
+                inputRef={organizationInputRef}
                 required
                 fullWidth
                 variant="standard"
@@ -1540,19 +1682,19 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               onKeyDown={(e) => handleKeyDown(e, "email")}
               placeholder="Enter lead Email"
               fullWidth
-              required={isEmailRequired}
+              // required={isEmailRequired}
               variant="standard"
-              error={
-                isEmailRequired &&
-                (!formData.email || !emailRegex.test(formData.email))
-              }
-              helperText={
-                isEmailRequired &&
-                formData.email &&
-                !emailRegex.test(formData.email)
-                  ? "Enter a valid email address (e.g., example@domain.com)"
-                  : ""
-              }
+              // error={
+              //   isEmailRequired &&
+              //   (!formData.email || !emailRegex.test(formData.email))
+              // }
+              // helperText={
+              //   isEmailRequired &&
+              //   formData.email &&
+              //   !emailRegex.test(formData.email)
+              //     ? "Enter a valid email address (e.g., example@domain.com)"
+              //     : ""
+              // }
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
@@ -1896,7 +2038,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               required
               variant="standard"
               id="standard"
-              error={!formData.campaignId}
+              // error={!formData.campaignId}
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
@@ -2262,60 +2404,111 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
             productData={productData}
             setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
             rowInputRefs={rowInputRefs}
+            qtyInputRefsFromParent={qtyInputRefsFromParent} 
           />
         )}
 
         <div className="flex justify-center pt-3 pb-0  gap-4 ">
-          <button
-            type="button"
-            className={`text-white px-4 py-2 my-2 rounded w-40 ${
-              formData.organization &&
-              formData.lead &&
-              formData.email &&
-              emailRegex.test(formData.email) &&
-              formData.phone &&
-              formData.salesperson &&
-              formData.status
-                ? "bg-blue-500 hover:bg-blue-700"
-                : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
-            }`}
-            onClick={(e) => handleSubmit(e)}
-            disabled={
-              !formData.organization ||
-              !formData.lead ||
-              !formData.email ||
-              !emailRegex.test(formData.email) ||
-              !formData.status ||
-              !formData.salesperson ||
-              !formData.phone
-            }
-          >
-            Submit
-          </button>
+          {showDupCheckName ? (
+            "Checking please wait"
+          ) : (
+            <button
+              type="button"
+              className={`text-white px-4 py-2 my-2 rounded w-40 ${
+                formData.organization &&
+                formData.lead &&
+                formData.phone &&
+                formData.salesperson &&
+                formData.status
+                  ? "bg-blue-500 hover:bg-blue-700"
+                  : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
+              }`}
+              onClick={(e) => handleSubmit(e)}
+              disabled={
+                !formData.organization ||
+                !formData.lead ||
+                !formData.status ||
+                !formData.salesperson ||
+                !formData.phone
+              }
+            >
+              Submit
+            </button>
+          )}
         </div>
       </form>
 
-      {f2PopupViewToggle && currentF2ItemForSearchPopup && (
+      {/* {f2PopupViewToggle && currentF2ItemForSearchPopup && (
         <ItemSearchPopup
           lead={formData.lead}
-          productEntryInAllEntries={productEntryInAllEntries}
-          onAddProducts={addProduct}
-          clearProductsList={clearProductsList}
+          productEntryInAllEntries={productEntryInAllEntries} // no need
+          onAddProducts={addProduct} //no need
+          clearProductsList={clearProductsList} // no need
           productEntries={productEntries}
           setProductEntries={setProductEntries}
-          handleAddRow={handleAddRow}
-          handleDeleteSelected={handleDeleteSelected}
-          handleInputChange={handleInputChange}
+          handleAddRow={handleAddRow} // no need
+          handleDeleteSelected={handleDeleteSelected} // no need
+          handleInputChange={handleInputChange} // no need
           selectProduct={selectProduct}
-          selectedRows={selectedRows}
-          setSelectedRows={setSelectedRows}
-          currentProductEntryRowId={currentProductEntryRowId}
-          productData={productData}
+          selectedRows={selectedRows} // no need
+          setSelectedRows={setSelectedRows} // no need
+          currentProductEntryRowId={currentProductEntryRowId} // no need
+          productData={productData} // no need
           setF2PopupViewToggle={setF2PopupViewToggle}
           currentF2ItemForSearchPopup={currentF2ItemForSearchPopup}
           setDuplicateItemCodeSnackbar={setDuplicateItemCodeSnackbar}
         />
-      )}
+      )} */}
+      {/* ttl_stk is current stock */}
+      <Modal
+        isOpen={f2PopupViewToggle}
+        onClose={() => setF2PopupViewToggle(false)}
+        title={"Products List"}
+        size="xxl"
+        header={true}
+      >
+        <div className="product-modal-container">
+          <ProductsModal
+            modalSuggestions={modalSuggestions}
+            handleProductSelect={(product) => {
+              console.log("product", product);
+
+              const rowId = currentF2ItemForSearchPopup.id;
+
+              setProductEntries((prevEntries) =>
+                prevEntries.map((entry) =>
+                  entry.id === currentF2ItemForSearchPopup.id
+                    ? {
+                        ...entry,
+                        itemCode: product.Code,
+                        itemDescription: product.Description,
+                        itemImage: product.Imagepath,
+                        // itemUnit: product.unit,
+                        itemUnit: product.Unit,
+                        itemCurrentStock: product.Ttl_Stk, // Adjust according to your product data
+                        itemPrice: product.SelPrice, // Adjust according to your product data
+                        itemAmount: product.SelPrice * entry.itemQuantity, // Example calculation
+                        isSelectedItemCodeCorrect: true, // Example calculation
+                      }
+                    : entry
+                )
+              );
+              setF2PopupViewToggle(false);
+              setTimeout(() => {
+                if (qtyInputRefsFromParent.current[rowId]) {
+                  qtyInputRefsFromParent.current[rowId].focus();
+                  qtyInputRefsFromParent.current[rowId].select();
+                }
+              }, 0);
+              
+            }}
+            onSearchQueryChange={handleModalSearchQueryChange}
+            loading={loading}
+            setSearchBy={setSearchBy}
+            searchBy={searchBy}
+          />
+        </div>
+      </Modal>
 
       {/* <CustomerSearchF2Popup userDepartment={userDepartment} selectCustomerOrganization={selectCustomerOrganization} setF2CustomerSearch={setF2CustomerSearch} /> */}
 
@@ -2331,6 +2524,23 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           handleCustomerSelect={handleCustomerSelect}
           defaultType="Customers"
         />
+      </Modal>
+
+      {/*Project Modal */}
+      <Modal
+        isOpen={f2PopupProjectViewToggle}
+        onClose={() => setF2PopupProjectViewToggle(false)} // ← false directly
+        title="Select Project/Campaign"
+        size="xxl"
+        header={true}
+      >
+
+        <JobCodeList 
+         onClose={() => setF2PopupProjectViewToggle(false)} // ← false directly
+        onSelect={(job)=>selectedProject(job)} 
+        BASE_URL={`${apiPaths_from_local_storage[0].API_CONFIG}`} 
+        COMPANY_CODE={company_code_from_local_storage}/>
+
       </Modal>
     </div>
   );

@@ -11,7 +11,6 @@ import { TextField, Autocomplete } from "@mui/material";
 
 const ProductsInQuotation = ({
   productEntryInAllEntries,
-  clearProductsList,
   setProductEntries,
   productEntries,
   handleAddRow,
@@ -22,9 +21,19 @@ const ProductsInQuotation = ({
   productData,
   productsInQuotationState,
   deleteSelectedRows,
+  markFOCForSelectedRows,
+  markSubstituteForSelectedRows,
   setCurrentF2ItemForSearchPopup,
   rowInputRefs,
+  selectedRows,
+  setSelectedRows,
+  qtyInputRefsFromParent,
 }) => {
+  const [pendingQtyFocus, setPendingQtyFocus] = useState(null);
+  const containerRef = useRef(null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const listboxRef = useRef(null);
+
   const qtyInputRefs = useRef({});
   const priceInputRefs = useRef({}); // Add this near your other refs
 
@@ -42,14 +51,14 @@ const ProductsInQuotation = ({
   console.log(
     "productsInQuotationState in ProductsInQuotation ",
     productsInQuotationState,
-    url,
+    url
   );
 
   const [showHideViewLcoationSubstitute, setShowHideViewLcoationSubstitute] =
     useState(false);
   const [currentLocationSearchCode, setCurrentLocationSearchCode] =
     useState(null);
-  const [selectedRows, setSelectedRows] = useState([]);
+  
   const [locationStockArray, setLocationStockArray] = useState(null);
   const [substituteStockArray, setSubstituteStockArray] = useState(null);
 
@@ -70,12 +79,12 @@ const ProductsInQuotation = ({
       (prevSelectedRows) =>
         prevSelectedRows.includes(index)
           ? prevSelectedRows.filter((i) => i !== index) // Remove if already selected
-          : [...prevSelectedRows, index], // Add if not selected
+          : [...prevSelectedRows, index] // Add if not selected
     );
   };
 
   const productsWithImage = productData?.filter(
-    (prod) => prod.Imagepath !== "",
+    (prod) => prod.Imagepath !== ""
   );
   const imagePaths = productsWithImage?.map((prod) => prod.Imagepath);
   // console.log('productsWithImage',productsWithImage)
@@ -128,7 +137,7 @@ const ProductsInQuotation = ({
     let encodedItemCode = encodeURIComponent(itemcode);
     axios
       .get(
-        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`,
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/LOCATIONSTOCK/${encodedItemCode}`
       )
       .then((res) => {
         setLocationStockArray(res.data);
@@ -140,7 +149,7 @@ const ProductsInQuotation = ({
     let encodedItemCode = encodeURIComponent(itemcode);
     axios
       .get(
-        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`,
+        `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/GETSUBSTITUTES/${encodedItemCode}`
       )
       .then((res) => {
         setSubstituteStockArray(res.data);
@@ -170,6 +179,66 @@ const ProductsInQuotation = ({
     }
   }
 
+  useEffect(() => {
+    if (highlightedIndex >= 0 && listboxRef.current) {
+      const rows = listboxRef.current.querySelectorAll("tbody tr");
+      const highlightedRow = rows[highlightedIndex];
+
+      if (highlightedRow) {
+        highlightedRow.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }
+    }
+  }, [highlightedIndex]);
+
+  useEffect(() => {
+    if (pendingQtyFocus && qtyInputRefs.current[pendingQtyFocus]) {
+      qtyInputRefs.current[pendingQtyFocus].focus();
+      qtyInputRefs.current[pendingQtyFocus].select();
+      setPendingQtyFocus(null);
+    }
+  }, [productEntries, pendingQtyFocus]); // fires AFTER re-render
+
+  const TableListboxComponent = React.forwardRef(function ListboxComponent(
+    props,
+    ref
+  ) {
+    const { children, ...other } = props;
+    return (
+      <div
+        ref={(node) => {
+          listboxRef.current = node;
+          if (typeof ref === "function") {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        {...other}
+        className="max-h-[400px] overflow-auto"
+      >
+        <table className="w-full border-collapse table-fixed bg-white">
+          <thead className="sticky top-0 bg-gray-100 z-10 shadow-sm">
+            <tr className="text-[11px] uppercase text-gray-600 border-b">
+              <th className="p-2 text-left w-[20%]">Code</th>
+              <th className="p-2 text-left w-[20%]">Description</th>
+              <th className="p-2 text-center w-[6%]">Unit</th>
+              <th className="p-2 text-center w-[7%]">Category</th>
+              <th className="p-2 text-center w-[7%]">Total Stock</th>
+              <th className="p-2 text-center w-[7%]">Br Stock</th>
+
+              <th className="p-2 text-center w-[10%]">Group</th>
+              <th className="p-2 text-center w-[8%]">Sub Group</th>
+              <th className="p-2 text-center w-[15%]">Price</th>
+            </tr>
+          </thead>
+          <tbody className="text-sm">{children}</tbody>
+        </table>
+      </div>
+    );
+  });
   return (
     <div className="productsContainer rounded py-4  min-h-[300px]">
       <div className="flex justify-between items-center mb-4">
@@ -177,10 +246,10 @@ const ProductsInQuotation = ({
         <div className="flex gap-2">
           <button
             type="button"
-            className="p-2"
+            className="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors mt-2"
             onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}
           >
-            <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
+            <span>Add +</span>
           </button>
           {/* <button
             className={`p-2 ${selectedRows?.length === 0 ? "invisible" : ""}`}
@@ -190,7 +259,7 @@ const ProductsInQuotation = ({
           </button> */}
         </div>
       </div>
-      <div className="overflow-x-auto min-h-[220px]">
+      <div ref={containerRef} className="overflow-x-auto min-h-[220px]">
         {selectedRows?.length > 0 && (
           <button
             onClick={() => deleteSelectedRows(selectedRows)}
@@ -200,6 +269,25 @@ const ProductsInQuotation = ({
             Delete Selected
           </button>
         )}
+        {selectedRows?.length > 0 && (
+          <button
+            onClick={() => markFOCForSelectedRows(selectedRows)}
+            disabled={selectedRows?.length === 0}
+            className="ms-2 px-3 py-1 bg-gray-500 text-white rounded hover:bg-gray-800 mb-2"
+          >
+            Mark As FOC
+          </button>
+        )}
+        {selectedRows?.length > 0 && (
+          <button
+            onClick={() => markSubstituteForSelectedRows(selectedRows)}
+            disabled={selectedRows?.length === 0}
+            className="ms-2 px-3 py-1 bg-gray-500 text-white rounded hover:bg-gray-800 mb-2"
+          >
+            Mark As Substitute
+          </button>
+        )}
+        
         <table className="min-w-full bg-white border border-gray-300   ">
           <thead className="">
             <tr className="bg-gray-200  rounded">
@@ -236,9 +324,10 @@ const ProductsInQuotation = ({
           </thead>
 
           <tbody>
+          {console.log('productEntries In Quotation Table--',productsInQuotationState)}
             {productsInQuotationState?.map((row, index) => (
               <tr key={index} className="text-sm">
-                {/* {console.log('productEntries In Quotation Table',productsInQuotationState)} */}
+                
                 <td className=" border w-[20px]  text-center">
                   <input
                     type="checkbox"
@@ -260,86 +349,19 @@ const ProductsInQuotation = ({
                 </td>
 
                 <td className=" border relative w-[150px]">
-                  {/* <Tooltip title={row.itemCode} arrow>
-                    <input
-                      onFocus={(e) => { setCurrentF2ItemForSearchPopup(row); setShowDropdown(true) }}
-                      type="text"
-                      // id={row.Lead_ID || row.id}
-                      value={row.Prod_code || row.itemCode}
-                      onChange={(e) =>
-                        handleInputChange(
-                          row.Prod_code || row.id,
-                          row.Prod_code ? "Prod_code" : "itemCode",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Enter Item Code"
-                      // list={`itemCodes-${row.id}`} // Unique list for each row
-                      className={`w-full border-none p-1 font-normal text-sm focus:outline-none focus:ring-0 ${row.itemCode?.length > 0
-                        ? row.isSelectedItemCodeCorrect
-                          ? "bg-transparent"
-                          : "bg-red-400"
-                        : "bg-transparent"
-                        }  `}
-                    // onBlur={() => console.log('clicked outside input')}
-                    />
-
-                    {currentProductEntryRowId === row.id &&
-                      showDropdown &&
-                      productData && (
-
-
-                        <div
-                          ref={dropdownRef}
-                          style={{ width: "60rem" }}
-                          className="absolute top-15 left-0  bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-50 border border-gray-300"
-                        >
-                          {productData
-                            ?.filter((product) => product.Code) // Filter matching products
-                            ?.map((product, index) => (
-                              <div style={{ marginBottom: "10px" }}>
-
-
-                                <div onClick={() => selectProduct(product.Code)}
-                                  key={index}
-                                  className="px-1 py-0.5 border bg-white hover:bg-gray-200">
-                                  <p className="font-semibold">{product.Code}</p>
-                                  <p className="text-xs text-gray-500">
-                                    {product.Description}
-                                  </p>
-                                  <div>
-                                    <span className={getStyleOfChip()}>
-                                      Group: {product.Group}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Subgroup: {product.Sgroup}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Stock: {product.Stock}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Ord Pending: {product.Ord_Pend}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      PO Pending: {product.Po_Pend}
-                                    </span>
-                                    <span className={getStyleOfChip()}>
-                                      Selprice: {product.SelPrice}
-                                    </span>
-                                  </div>
-                                </div>
-
-                              </div>
-                            ))}
-                        </div>
-
-                      )}
-                  </Tooltip> */}
+                  
 
                   <Autocomplete
-                    autoHighlight
+                    ListboxProps={{
+                      onKeyDown: (e) => {
+                        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                          e.stopPropagation();
+                        }
+                      },
+                    }}
                     // 1. Data Source
                     options={productData || []}
+                    ListboxComponent={TableListboxComponent} // Use the custom table container
                     sx={{
                       // Style for keyboard navigation (arrow keys)
                       "& .MuiAutocomplete-option.Mui-focused": {
@@ -374,7 +396,7 @@ const ProductsInQuotation = ({
                     value={
                       // 1. Try to find the full object in the loaded product list
                       productData?.find(
-                        (p) => p.Code === (row.Prod_code || row.itemCode),
+                        (p) => p.Code === (row.Prod_code || row.itemCode)
                       ) ||
                       // 2. If not found (or data not loaded yet), create a temporary object using the code we have
                       (row.Prod_code || row.itemCode
@@ -393,60 +415,79 @@ const ProductsInQuotation = ({
                         handleInputChange(
                           row.id,
                           row.Prod_code ? "Prod_code" : "itemCode",
-                          newInputValue,
+                          newInputValue
                         );
                       }
+                      setHighlightedIndex(-1);
                     }}
                     onChange={(event, newValue) => {
                       if (newValue) {
                         selectProduct(newValue.Code);
+                        
+                        // focus goes to qty
+                        setPendingQtyFocus(row.id); // 
                       }
+                      setHighlightedIndex(-1);
                     }}
                     // 4. Filtering logic (mimicking your existing filter)
                     filterOptions={(options, state) =>
                       options.filter(
                         (option) =>
                           option.Code?.toLowerCase().includes(
-                            state.inputValue.toLowerCase(),
+                            state.inputValue.toLowerCase()
                           ) ||
                           option.Description?.toLowerCase().includes(
-                            state.inputValue.toLowerCase(),
-                          ),
+                            state.inputValue.toLowerCase()
+                          )
                       )
                     }
                     // 5. Custom Dropdown Item Rendering (Matching your current UI)
-                    renderOption={(props, option) => {
+                    renderOption={(props, option, state) => {
                       // 1. Destructure the internal key out of props.
                       // MUI needs this specific key to track keyboard focus correctly.
                       const { key, ...otherProps } = props;
-
+                      const isHighlighted = state.index === highlightedIndex;
                       return (
-                        <li key={option.Code} {...otherProps}>
-                          <div className="px-1 py-0.5 w-full">
-                            <div className="flex justify-between items-center">
-                              <p className="font-semibold text-blue-700">
-                                {option.Code}
-                              </p>
-                              <span className="text-xs text-gray-400">
-                                Stock: {option.Stock}
-                              </span>
-                            </div>
-                            <p className="text-xs text-gray-500">
+                        <tr
+                          {...props}
+                          key={option.Code}
+                          className={`border-b border-gray-50 cursor-pointer transition-colors ${
+                            isHighlighted
+                              ? "bg-blue-100 ring-2 ring-blue-400"
+                              : "hover:bg-blue-50"
+                          }`}
+                          data-option-index={state.index}
+                        >
+                          <td className="p-2">
+                            <div className=" text-gray-700">{option.Code}</div>
+                          </td>
+                          <td className="p-2">
+                            <div className=" text-gray-700 truncate w-full">
                               {option.Description}
-                            </p>
-                            <div className="flex gap-1 mt-1 flex-wrap">
-                              <span className={getStyleOfChip()}>
-                                Group: {option.Group}
-                              </span>
-                              <span className={getStyleOfChip()}>
-                                Price: {option.SelPrice}
-                              </span>
-                              <span className={getStyleOfChip()}>
-                                Stock: {option.Stock}
-                              </span>
                             </div>
-                          </div>
-                        </li>
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Unit}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Category}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Ttl_Stk}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.Br_Stk}
+                          </td>
+                          <td className="p-2 text-center text-xs text-gray-600">
+                            {option.Group}
+                          </td>
+                          <td className="p-2 text-center text-xs text-gray-600">
+                            {option.Sgroup}
+                          </td>
+                          <td className="p-2 text-center  text-gray-600">
+                            {option.SelPrice}
+                          </td>
+                        </tr>
                       );
                     }}
                     // 6. The Input Field
@@ -457,12 +498,59 @@ const ProductsInQuotation = ({
                         // ⭐️ REFS FOR FOCUS JUMPING
                         inputRef={(el) => (rowInputRefs.current[row.id] = el)}
                         onKeyDown={(e) => {
+                          const optionsLength = productData?.length || 0;
+
+                          // Handle Arrow Down - Navigate through dropdown
+                          if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            e.nativeEvent.stopImmediatePropagation();
+
+                            setHighlightedIndex((prev) => {
+                              // If no selection, start at first item
+                              if (prev === -1) return 0;
+                              // Move to next item, wrap to first if at end
+                              const next = prev + 1;
+                              return next >= optionsLength ? 0 : next;
+                            });
+                          }
+
+                          // Handle Arrow Up - Navigate backwards through dropdown
+                          else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            setHighlightedIndex((prev) => {
+                              // If no selection, start at last item
+                              if (prev === -1) return optionsLength - 1;
+                              // Move to previous item, wrap to last if at beginning
+                              const next = prev - 1;
+                              return next < 0 ? optionsLength - 1 : next;
+                            });
+                          }
+
                           if (e.key === "Enter") {
                             // Check if the Autocomplete has a value before jumping
-                            const currentVal = row.Prod_code || row.itemCode;
-                            if (currentVal) {
-                              e.preventDefault();
-                              qtyInputRefs.current[row.id]?.focus();
+                            // const currentVal = row.Prod_code || row.itemCode;
+                            // if (currentVal) {
+                            //   e.preventDefault();
+                            //   qtyInputRefs.current[row.id]?.focus();
+                            // }
+
+                            if (
+                              highlightedIndex >= 0 &&
+                              productData?.[highlightedIndex]
+                            ) {
+                              selectProduct(productData[highlightedIndex].Code);
+                              setHighlightedIndex(-1);
+                              setPendingQtyFocus(row.id); 
+                            } else {
+                              // No highlight - move focus to Quantity input
+                              if (qtyInputRefs.current[row.id]) {
+                                qtyInputRefs.current[row.id].focus();
+                                qtyInputRefs.current[row.id].select();
+                              }
                             }
                           }
                         }}
@@ -481,11 +569,17 @@ const ProductsInQuotation = ({
                       />
                     )}
                     freeSolo={true}
+                    onFocus={() => {
+                      setCurrentF2ItemForSearchPopup(row);
+                      setHighlightedIndex(-1);
+                    }}
                     // 7. Styling for the dropdown width
                     slotProps={{
                       paper: {
                         sx: {
-                          width: "600px", // Your desired width
+                          width: containerRef.current
+                            ? `calc(${containerRef.current.offsetWidth}px - 200px)`
+                            : "auto", // Your desired width
                           marginTop: "4px", // Slight gap from input
                           boxShadow: 3,
                           // Ensure it doesn't shift left/right incorrectly
@@ -537,7 +631,7 @@ const ProductsInQuotation = ({
                           row.Prod_Description
                             ? "Prod_Description"
                             : "itemDescription",
-                          e.target.value,
+                          e.target.value
                         )
                       }
                     ></textarea>
@@ -570,14 +664,13 @@ const ProductsInQuotation = ({
 
                 <td className=" border w-[70px] text-center">
                   <input
-                 
                     type="text"
                     value={row.Prod_Unit || row.itemUnit}
                     onChange={(e) =>
                       handleInputChange(
                         row.Prod_code || row.id,
                         row.Prod_code ? "Prod_Unit" : "itemUnit",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -600,15 +693,20 @@ const ProductsInQuotation = ({
                 </td> */}
                 <td className=" border w-[40px]">
                   <input
-                   min={"0"}
-                    ref={(el) => (qtyInputRefs.current[row.id] = el)}
+                    min={"0"}
+                    
+                    ref={(el) => {
+                      qtyInputRefs.current[row.id] = el;            
+                      if (qtyInputRefsFromParent)                   
+                        qtyInputRefsFromParent.current[row.id] = el;
+                    }}
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
                     onChange={(e) =>
                       handleInputChange(
                         row.Prod_code || row.id,
                         row.Prod_code ? "Prod_Qty" : "itemQuantity",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -637,7 +735,7 @@ const ProductsInQuotation = ({
                     </p>
                   ) : (
                     <input
-                    min={"0"}
+                      min={"0"}
                       type="number"
                       ref={(el) => (priceInputRefs.current[row.id] = el)}
                       value={row.Prod_Price || row.itemPrice}
@@ -645,7 +743,7 @@ const ProductsInQuotation = ({
                         handleInputChange(
                           row.Prod_code || row.id,
                           row.Prod_code ? "Prod_Price" : "itemPrice",
-                          e.target.value,
+                          e.target.value
                         )
                       }
                       className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -682,8 +780,8 @@ const ProductsInQuotation = ({
                         row.itemCustRef == "OPT" || row.itemCustRef == "OPTION"
                           ? ""
                           : row.Lead_ID
-                            ? row.Prod_Qty * row.Prod_Price
-                            : row.itemQuantity * row.itemPrice
+                          ? row.Prod_Qty * row.Prod_Price
+                          : row.itemQuantity * row.itemPrice
                       }
                       readOnly
                       className="w-full p-0 border-none cursor-not-allowed focus:outline-none focus:ring-0 text-center"
@@ -706,7 +804,7 @@ const ProductsInQuotation = ({
                           handleInputChange(
                             row.id,
                             "sample_quantity_requested",
-                            e.target.value,
+                            e.target.value
                           )
                         }
                         className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
@@ -722,14 +820,13 @@ const ProductsInQuotation = ({
             ))}
           </tbody>
         </table>
-
         <div className="text-right gap-2">
           <button
             type="button"
-            className="p-2"
+            className="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors mt-2"
             onClick={(e) => handleAddRow(e)}
           >
-            <img src={addProduct} alt="addProduct-icon" className="w-4 h-4" />
+            <span>Add +</span>
           </button>
         </div>
       </div>
