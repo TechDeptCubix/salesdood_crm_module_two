@@ -110,7 +110,7 @@ const ItemCreation = () => {
     setTabIndex(newValue);
   };
 
-   const itemFromRequest = location?.state?.requestData;
+  const itemFromRequest = location?.state?.requestData;
   console.log("Item from request:", itemFromRequest);
 
   const initialFormData = {
@@ -178,7 +178,7 @@ const ItemCreation = () => {
     ? localStorage.getItem("companyCode")
     : "-";
   let currentUserName_from_local_storage = localStorage.getItem(
-    "currentUserName"
+    "currentUserName",
   )
     ? localStorage.getItem("currentUserName")
     : "-";
@@ -427,7 +427,6 @@ const ItemCreation = () => {
   //     setSnackbarOpen(true);
   //   }
   // };
- 
 
   const save = async () => {
     console.log("Saving item...", formData);
@@ -439,7 +438,7 @@ const ItemCreation = () => {
       // 1️⃣ SAVE MAIN ITEM FIRST
       const mainResponse = await axios.post(
         `${apiBaseURL}/api/productregCRM`,
-        itemCreationPayload
+        itemCreationPayload,
       );
 
       console.log("Main item saved:", mainResponse.data);
@@ -455,7 +454,7 @@ const ItemCreation = () => {
         try {
           await axios.post(
             `${apiBaseURL}/api/CRMMoreUnitsReg`,
-            moreUnitsPayload
+            moreUnitsPayload,
           );
         } catch (err) {
           return showError("Saving Multi Units failed!");
@@ -493,7 +492,7 @@ const ItemCreation = () => {
 
       // 3️⃣ ONLY NOW SHOW SUCCESS
       showSuccess(
-        isEdit ? "Item updated successfully!" : "Item saved successfully!"
+        isEdit ? "Item updated successfully!" : "Item saved successfully!",
       );
       if (itemFromRequest) {
         // navigate
@@ -618,7 +617,7 @@ const ItemCreation = () => {
 
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       const response = await axios.get(
-        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${value}`
+        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${value}`,
       );
       const data = response.data[0];
       if (data.COUNT != 0) {
@@ -649,7 +648,7 @@ const ItemCreation = () => {
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
 
       const res = await axios.get(
-        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${editItemCode}/-`
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${editItemCode}/-`,
       );
 
       // Load the item details into form
@@ -724,6 +723,7 @@ const ItemCreation = () => {
       setOnlineMarketplace(mappedData.onlineMarketplace);
       setBlockFromOrder(mappedData.blockFromOrder);
       setFormData(mappedData);
+      setSelectedItemType(item.dac === false ? "service" : "inventory");
       setIsEdit(true);
     } catch (error) {
       console.error("Error loading item details");
@@ -742,7 +742,7 @@ const ItemCreation = () => {
     if (formData.locationStockEntries?.length > 1) {
       console.log(
         "formData.locationStockEntries in ItemCreation:",
-        formData.locationStockEntries
+        formData.locationStockEntries,
       );
     }
   }, [formData.locationStockEntries]);
@@ -778,7 +778,7 @@ const ItemCreation = () => {
 
     console.log(
       "formData?.locationStockEntries:",
-      formData?.locationStockEntries
+      formData?.locationStockEntries,
     );
     const payload = formData.locationStockEntries
       ?.filter((r) => r.c_code?.trim() !== "")
@@ -869,8 +869,7 @@ const ItemCreation = () => {
     const alternatedata = partTableData["ALTERNATE"];
     console.log("alternatedata:", alternatedata);
 
-
-     if (!Array.isArray(alternatedata) || alternatedata.length === 0) {
+    if (!Array.isArray(alternatedata) || alternatedata.length === 0) {
       console.log("No alternatedata to save. Skipping API call.");
       return;
     }
@@ -1189,7 +1188,7 @@ const ItemCreation = () => {
       <div className="">
         <div hidden={tabIndex !== 0}>
           <BasicInformation
-          itemFromRequest={itemFromRequest}
+            itemFromRequest={itemFromRequest}
             formData={formData}
             setFormData={setFormData}
             equivalentEntries={equivalentEntries}

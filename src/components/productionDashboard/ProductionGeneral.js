@@ -6,6 +6,7 @@ import {
   Radio,
   RadioGroup,
   TextField,
+  MenuItem,
 } from "@mui/material";
 import useApi from "../../hooks/useApi";
 import ProductionOtherCostModal from "./ProductionOtherCostModal";
@@ -36,7 +37,33 @@ const ProductionGeneral = ({
       console.error("Failed to fetch GL settings", error);
       setGlSettings([]);
     }
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
+
+  const [locations, setLocations] = useState([]);
+
+  const fetchLocations = useCallback(async () => {
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`;
+    try {
+      const response = await request({ url, method: "GET", timeout: 10000 });
+      setLocations(response || []);
+    } catch (error) {
+      console.error("Failed to fetch locations", error);
+      setLocations([]);
+    }
   }, [BASE_URL, COMPANY_CODE]);
+
+  useEffect(() => {
+    fetchLocations();
+  }, [fetchLocations]);
+
+  useEffect(() => {
+    if (locations.length > 0 && !productionData?.location) {
+      setPurchaseInvoiceData((prev) => ({
+        ...prev,
+        location: locations[0].loc_code,
+      }));
+    }
+  }, [locations, productionData?.location, setPurchaseInvoiceData]);
 
   useEffect(() => {
     if (mode === "edit") return;
@@ -211,20 +238,25 @@ const ProductionGeneral = ({
           </div>
           <div className="flex gap-4">
             <TextField
-              label="Track History Code"
+              select
+              label="Production Location"
               variant="outlined"
               size="small"
-              value={productionData?.trackHistoryCode}
+              value={productionData?.location || ""}
+              onChange={(e) =>
+                setPurchaseInvoiceData((prev) => ({
+                  ...prev,
+                  location: e.target.value,
+                }))
+              }
               fullWidth
-            />
-
-            <TextField
-              label="Track ID"
-              variant="outlined"
-              size="small"
-              value={productionData?.trackId}
-              fullWidth
-            />
+            >
+              {locations?.map((loc) => (
+                <MenuItem key={loc.loc_code} value={loc.loc_code}>
+                  {loc.DESC}
+                </MenuItem>
+              ))}
+            </TextField>
           </div>
           <div className=" gap-4 grid grid-cols-2">
             <TextField

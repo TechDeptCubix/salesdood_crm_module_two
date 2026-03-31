@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Save, Printer, Loader, View } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
@@ -78,6 +78,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [serviceResults, setServiceResults] = useState([]);
   const [showServiceDropdown, setShowServiceDropdown] = useState(false);
   const [serviceLoading, setServiceLoading] = useState(false);
+  const isTemplateSelected = useRef(false);
 
   // Document data
   const [documentData, setDocumentData] = useState({
@@ -422,7 +423,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       const productCode = service.code;
       const description = service.Description;
 
-      setServiceSearch(description);
+      isTemplateSelected.current = true;
+      setServiceSearch(productCode);
       setShowServiceDropdown(false);
 
       // setDocumentData((prev) => ({
@@ -468,6 +470,11 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     if (!serviceSearch) {
       setServiceResults([]);
       setShowServiceDropdown(false);
+      return;
+    }
+
+    if (isTemplateSelected.current) {
+      isTemplateSelected.current = false;
       return;
     }
 
@@ -729,24 +736,32 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                         value={serviceSearch}
                         onChange={(e) => {
                           setServiceSearch(e.target.value);
+                          setShowServiceDropdown(true);
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        onBlur={() => setShowServiceDropdown(false)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-colors"
                       />
 
                       {serviceLoading && (
-                        <Loader className="absolute right-2 top-2 w-4 h-4 animate-spin" />
+                        <Loader className="absolute right-3 top-2.5 w-4 h-4 animate-spin text-gray-500" />
                       )}
 
                       {showServiceDropdown && serviceResults.length > 0 && (
-                        <div className="absolute z-50 bg-white border rounded-lg shadow-md w-full max-h-60 overflow-y-auto">
+                        <div className="absolute z-50 top-full mt-1 left-0 bg-white border border-gray-200 rounded-lg shadow-lg w-full max-h-60 overflow-y-auto">
                           {serviceResults.map((item, idx) => (
                             <div
                               key={idx}
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => handleServiceSelect(item)}
-                              className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm"
+                              className="px-4 py-2 hover:bg-gray-50 cursor-pointer text-sm border-b last:border-b-0 transition-colors"
                             >
-                              <div className="font-medium">{item.code}</div>
-                              <div className="text-gray-500 text-xs">
+                              <div className="font-semibold text-gray-800">
+                                {item.code}
+                              </div>
+                              <div
+                                className="text-gray-500 text-xs mt-0.5 truncate"
+                                title={item.Description}
+                              >
                                 {item.Description}
                               </div>
                             </div>
