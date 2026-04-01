@@ -562,7 +562,6 @@ export default function StatementPanel({
     searchTerm,
   ]);
 
-
   useEffect(() => {
     if (initialAccountData && initialAccountData.ACCOUNT) {
       console.log("Auto-filling account from navigation:", initialAccountData);
@@ -692,8 +691,16 @@ export default function StatementPanel({
       const data = response.data;
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
-      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
+
+      if (companyInfoData && companyInfoData.fystart) {
+        const parsedFrom = dayjs(companyInfoData.fystart);
+        if (parsedFrom.isValid()) setFromDate(parsedFrom.format("YYYY-MM-DD"));
+      }
+
+      if (companyInfoData && companyInfoData.ftend) {
+        const parsedTo = dayjs(companyInfoData.ftend);
+        if (parsedTo.isValid()) setToDate(parsedTo.format("YYYY-MM-DD"));
+      }
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
@@ -1089,10 +1096,14 @@ export default function StatementPanel({
           <div className="" style={wrapperStyle}>
             <label className="font-thin text-xs">From Date</label>
             <DatePicker
-              // selected={fromDate}
-              selected={fromDate ? new Date(fromDate) : null}
-              // onChange={(date) => setFromDate(date)}
-              onChange={(date) => setFromDate(dayjs(date).format("YYYY-MM-DD"))}
+              selected={
+                fromDate && dayjs(fromDate).isValid()
+                  ? new Date(fromDate)
+                  : null
+              }
+              onChange={(date) =>
+                setFromDate(date ? dayjs(date).format("YYYY-MM-DD") : null)
+              }
               placeholderText="Choose from date"
               dateFormat="dd/MM/yyyy"
               customInput={<input style={inputStyle} />}
@@ -1102,10 +1113,12 @@ export default function StatementPanel({
           <div style={wrapperStyle}>
             <label className="font-thin text-xs mr-4">To Date</label>
             <DatePicker
-              // selected={toDate}
-              // onChange={(date) => setToDate(date)}
-              selected={toDate ? new Date(toDate) : null}
-              onChange={(date) => setToDate(dayjs(date).format("YYYY-MM-DD"))}
+              selected={
+                toDate && dayjs(toDate).isValid() ? new Date(toDate) : null
+              }
+              onChange={(date) =>
+                setToDate(date ? dayjs(date).format("YYYY-MM-DD") : null)
+              }
               placeholderText="Choose to date"
               dateFormat="dd/MM/yyyy"
               customInput={<input style={inputStyle} />}
