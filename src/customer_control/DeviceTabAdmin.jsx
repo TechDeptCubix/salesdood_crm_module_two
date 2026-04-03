@@ -1,6 +1,6 @@
+// this code was taken from cubix support project , and this code is pasted to DeviceDetails File and used so no need to use this file 
 import React, { useEffect, useState, useMemo } from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import DeviceKeyGeneration from "./DeviceKeyGenerationAdmin";
 import useApi from "../utils/useApi";
 
 const columns = [
@@ -24,7 +24,6 @@ export default function DeviceTabAdmin(props) {
     const [licenseCount, setLicenseCount] = useState(null)
     const { data, error, loading, get } = useApi()
     const { data: companyDetailsData, error: companyDetailsError, loading: companyDetailsLoading, get: getCompanydetails } = useApi()
-    const { data: postData, error: postError, loading: postLoading, post } = useApi()
     const { data: postUpdateData, error: postUpdateError, loading: postUpdateLoading, post: postUpdate } = useApi()
 
     const [rows, setRows] = useState([])
@@ -59,7 +58,12 @@ export default function DeviceTabAdmin(props) {
 
     }, [companyDetailsData])
 
-    const { setShowComponent, company_details } = props
+    
+
+    
+    let company_code_from_local_storage = localStorage.getItem("masterCompanyCode")
+
+    let company_details  = {COMPID:company_code_from_local_storage}
 
     const [searchText, setSearchText] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
@@ -79,20 +83,6 @@ export default function DeviceTabAdmin(props) {
     }, []);
 
 
-
-    useEffect(() => {
-
-        console.log("post data ", postData)
-
-        if (postData?.result?.trim()?.toUpperCase() == "GENERATED") {
-            alert("Successfully Generated Device Key ")
-            getDeviceList()
-        }
-
-
-    }, [postData])
-
-
     useEffect(() => {
 
         console.log(" postUpdateData ", postUpdateData)
@@ -107,15 +97,7 @@ export default function DeviceTabAdmin(props) {
 
     }, [postUpdateData])
 
-    useEffect(() => {
-
-        console.log("post data ", postError)
-
-        if (postError?.response?.data.result?.trim()?.toUpperCase() == "SOMETHING WENT WRONG") {
-            alert("License Count Exceeded, Get more Licenses")
-        }
-
-    }, [postError])
+  
 
 
 
@@ -180,23 +162,7 @@ export default function DeviceTabAdmin(props) {
         console.log(ids);
     };
 
-    const generateDeviceKeys = () => {
-
-        let arrayOfObjects = [{
-            CMPCODE: "CUBOT",
-            COMPID: company_details?.COMPID,
-            MODE: "ENTRY"
-        }]
-
-
-        let arraytoPassStringified = JSON.stringify(arrayOfObjects)
-
-        post(`https://cubixweberp.com:213/api/CRMLicense`, arraytoPassStringified, {
-            headers: {
-                "Content-Type": "application/json",
-            },
-        })
-    }
+    
 
 
     const [windowWidth, setWindowWidth] = React.useState(window.innerWidth);
@@ -232,9 +198,7 @@ export default function DeviceTabAdmin(props) {
 
             <div className="flex justify-between items-center">
 
-                <button onClick={() => generateDeviceKeys()} class="px-4 py-2 ms-2 bg-blue-600 text-white rounded hover:bg-blue-700" >
-                    Generate Device Key
-                </button>
+              
 
                 <span>
                     {
@@ -253,8 +217,8 @@ export default function DeviceTabAdmin(props) {
                         onChange={(e) => setSearchText(e.target.value)}
                         className="px-4 py-2 border border-gray-300 rounded w-full md:w-1/3 focus:outline-none focus:ring focus:border-blue-400"
                     />
-
-                    <select
+{/* confimation needed what to give on this list thats why commented */}
+                    {/* <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                         className="px-4 py-2 border border-gray-300 rounded w-full md:w-1/4 focus:outline-none"
@@ -262,7 +226,7 @@ export default function DeviceTabAdmin(props) {
                         <option value="">All Statuses</option>
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
-                    </select>
+                    </select> */}
 
                     <button
                         onClick={resetFilters}

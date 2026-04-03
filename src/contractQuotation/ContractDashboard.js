@@ -26,6 +26,8 @@ const ContractDashboard = () => {
       setLoading(true);
       try {
         // Constructing the URL with the current date (based on instructions: 2026-02-17)
+
+        // here also call api as in Table.js so no task_coordinator=-&task_salesperson=-&task_creator_id=- will be there in url
         const response = await fetch(
           "https://cubixweberp.com:213/api/CRMLeadMainList/SUNRISEWEB/ALL/-/-/-/-/MAIN/1900-01-01/2026-02-17/-/qualified/-?task_coordinator=-&task_salesperson=-&task_creator_id=-",
         );

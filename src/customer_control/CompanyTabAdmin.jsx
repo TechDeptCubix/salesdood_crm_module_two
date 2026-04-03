@@ -1,11 +1,8 @@
 import React, { useState } from "react";
 import DeviceTabAdmin from "./DeviceTabAdmin";
 import ModuleTabAdmin from "./ModuleTabAdmin";
-import CreateCompany from "./CreateCompany";
 import CompanyDetailsAdmin from "./CompanyDetailsAdmin";
-import ApiListManager from "./ApiListManager";
-import ApiTabAdmin from "./ApiTabAdmin";
-import DepartmentTab from "./DepartmentTab";
+// import DepartmentTab from "./DepartmentTab";
 
 
 const tabList = ["Devices", "Modules", "Details", "Department"];
@@ -20,14 +17,14 @@ const CompanyTabAdmin = (props) => {
     switch (activeTab) {
       case "Devices":
         return <DeviceTabAdmin company_details={company_details} setShowComponent={setShowComponent}/>;
-      case "Modules":
-        return <ModuleTabAdmin company_details={company_details}/>;
-      case "Details":
-        return <CompanyDetailsAdmin company_details={company_details} updateCompanyDetailsAfterSaving={updateCompanyDetailsAfterSaving}/>;
+      // case "Modules":
+      //   return <ModuleTabAdmin company_details={company_details}/>;
+      // case "Details":
+      //   return <CompanyDetailsAdmin company_details={company_details} updateCompanyDetailsAfterSaving={updateCompanyDetailsAfterSaving}/>;
       // case "API":
       //   return <ApiTabAdmin/>; 
-      case "Department":
-        return <DepartmentTab/>;
+      // case "Department":
+      //   return <DepartmentTab/>;
       default:
         return null;
     }

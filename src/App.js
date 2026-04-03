@@ -25,6 +25,9 @@ import SampleApprovalListViewFull from "./modals/SampleApprovalListViewFull";
 import WorkOrderApprovalListViewFull from "./modals/WorkOrderApprovalListViewFull";
 import ProtectedRouteMachine from "./components/lead_and_quotation/ProtectedRouteMachine.js";
 import ProtectedRouteLogin from "./components/lead_and_quotation/ProtectedRouteLogin.js";
+import { Navigate, Outlet } from "react-router-dom";
+ 
+
 import MachineRegistration from "./components/lead_and_quotation/MachineRegistration.js";
 import "./css/App.css";
 import NotFound from "./components/lead_and_quotation/NotFound.js";
@@ -150,8 +153,15 @@ import ApplicationUtilities from "./components/applicationUtilities/ApplicationU
 import JobForm from "./components/workOrder/JobForm.js";
 import PriceUpdater from "./components/priceUpdater/PriceUpdater";
 import OutstandingPreview from "./StatementsFolder/OutstandingPreview.js";
+import CompanyTabAdmin from "./customer_control/CompanyTabAdmin.jsx";
+import DeviceDetails from "./customer_control/DeviceDetails.jsx";
 
-
+// Admin-only route guard
+const AdminRoute = () => {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "[]");
+  const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
+  return isAdmin ? <Outlet /> : <Navigate to="/home" replace />;
+};
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
@@ -271,11 +281,8 @@ function AppContent() {
                     element={<PurchaseInvoiceList />}
                   />
                   <Route path="/stock-list" element={<StockManagement />} />
-                  <Route path="/stock_upload" element={<StockUpload />} />
-                  <Route
-                    path="/settings/application_utilities"
-                    element={<ApplicationUtilities />}
-                  />
+                  
+                 
                   <Route
                     path="/purchase_order_list"
                     element={<PurchaseOrderList />}
@@ -363,6 +370,7 @@ function AppContent() {
                     element={<InvoiceProfitAnalysisReport />}
                   />
                   {/* jinu */}
+                  <Route element={<AdminRoute />}>
                   <Route path="/customer_control/roles" element={<Roles />} />
                   <Route path="/customer_control/users" element={<Users />} />
                   <Route
@@ -389,6 +397,17 @@ function AppContent() {
                     path="/customer_control/business_partner_register"
                     element={<BusinessPartnerRegister />}
                   />
+                  <Route
+                    path="/customer_control/device_details"
+                    element={<DeviceDetails/>}
+                  />
+
+                  <Route path="/stock_upload" element={<StockUpload />} />
+                  <Route
+                    path="/settings/application_utilities"
+                    element={<ApplicationUtilities />}
+                  />
+                  </Route>
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
                   <Route path="jobs" element={<JobsDashboard />} />
@@ -533,6 +552,7 @@ function AppContent() {
                     element={<ProjectsDashboard />}
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
+                 
                   {/* Test Line  */}
                   
                 </Route>

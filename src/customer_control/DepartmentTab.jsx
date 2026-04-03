@@ -10,6 +10,9 @@ import { format  } from "date-fns";
 
 const DepartmentTab = (props) => {
 
+    
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+
     let navigate = useNavigate();
     const [selectedDate, setSelectedDate] = useState(null);
 
@@ -148,7 +151,7 @@ const DepartmentTab = (props) => {
 
                 let arrayToPass = [
                     {
-                        compcode: COMPANY_CODE,
+                        compcode: company_code_from_local_storage,
                         mod: currentDepartmentToBeEdited ? "M" : "I",
                         deptno: companyData.deptno,
                         deptnodesc: companyData.deptnodesc,
@@ -183,7 +186,7 @@ const DepartmentTab = (props) => {
 
     useEffect(() => {
 
-        getDataDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`)
+        getDataDepartmentList(`https://cubixweberp.com:213/api/CpaysCount/${company_code_from_local_storage}/DEPTLIST/-/-`)
     }, [])
 
 
@@ -193,7 +196,7 @@ const DepartmentTab = (props) => {
 
         let arrayToPass = [
             {
-                compcode: COMPANY_CODE,
+                compcode: company_code_from_local_storage,
                 mod: "D",
                 deptno: companyData.deptno,
                 deptnodesc: companyData.deptnodesc,
