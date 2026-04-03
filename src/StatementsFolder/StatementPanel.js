@@ -9,7 +9,7 @@ import { TextField, Button, Box } from "@mui/material";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Users, Wallet, Clock } from "lucide-react";
-import { FileText, Printer } from "lucide-react";
+import { FileText, Printer, Download } from "lucide-react";
 
 import {
   Accordion,
@@ -30,7 +30,7 @@ import axios from "axios";
 import { StatementPDFButton } from "./StatementPDF";
 import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
-
+import OutstandingPreview from "./OutstandingPreview";
 import StatementAgeingPreview from "./StatementAgeingPreview";
 
 export default function StatementPanel({
@@ -43,14 +43,19 @@ export default function StatementPanel({
 }) {
   const [expanded, setExpanded] = useState("panel1");
   const [value, setValue] = useState("ALL");
-  // const [statementData, setStatementData] = useState(null);
 
   const handleChange = (panel) => (event, isExpanded) => {
     setExpanded(isExpanded ? panel : false);
   };
 
   const [fromDate, setFromDate] = useState(dayjs().format("YYYY-MM-DD"));
+  const [systemFromDate, setSystemFromDate] = useState(
+    dayjs().format("YYYY-MM-DD"),
+  );
   const [toDate, setToDate] = useState(dayjs().format("YYYY-MM-DD"));
+  const [systemToDate, setSystemToDate] = useState(
+    dayjs().format("YYYY-MM-DD"),
+  );
 
   const [jobCodeChecked, setJobCodeChecked] = useState(false);
   const [deptCode, setDeptCode] = useState("-");
@@ -627,7 +632,7 @@ export default function StatementPanel({
 
   const selectedGroup1FromChild = (acc) => {
     console.log("selectedGroup1FromChild acc:", acc);
-    const group1Selected = acc.trim();
+    const group1Selected = acc?.trim();
     setSelectedAccountToAPI(group1Selected);
     // setSelectedAccountToAPI(acc);
   };
@@ -701,12 +706,58 @@ export default function StatementPanel({
         const parsedTo = dayjs(companyInfoData.ftend);
         if (parsedTo.isValid()) setToDate(parsedTo.format("YYYY-MM-DD"));
       }
+      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
+      setSystemFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
+      setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
+      setSystemToDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
   };
 
   const navigate = useNavigate();
+
+  const onDownloadPDFAccountStatement = async () => {
+    console.log("onDownloadPDFAccountStatement: called!");
+
+    let company_code_from_local_storage =
+      localStorage.getItem("companyCode") || "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : [];
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatementPdf/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-/STATEMENT`;
+
+    try {
+      const response = await axios.get(apiUrl, {
+        responseType: "blob",
+      });
+
+      // Create blob
+      const blob = new Blob([response.data], { type: "application/pdf" });
+
+      // Create download URL
+      const url = window.URL.createObjectURL(blob);
+
+      // Create temporary link
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Account_Statement.pdf"; // file name
+
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      console.log("PDF downloaded successfully");
+    } catch (err) {
+      console.error("Error onDownloadPDFAccountStatement:", err);
+      alert("Error while downloading PDF");
+    }
+  };
 
   const onPrintAccountStatement = async () => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -731,8 +782,8 @@ export default function StatementPanel({
         fromDate: fromDate,
         toDate: toDate,
       };
-      console.log("get statement on print:", data);
       // navigate("/statementDocument", { state: { statementData: data } });
+      console.log("get statement on print:", data);
       handleOpenStatement(data);
     } catch (err) {
       console.error("Error while getting statement:", err);
@@ -741,24 +792,54 @@ export default function StatementPanel({
   };
 
   const [showStatementModal, setShowStatementModal] = useState(false);
+  const [showOutstandingModal, setShowOutstandingModal] = useState(false);
   const [showStatementAgeingModal, setShowStatementAgeingModal] =
     useState(false);
+
+  // Statement State Variables   
   const [statementData, setStatementData] = useState(null);
+  const [statementDataRecords, setStatementDataRecords] = useState(null);
+  
+  // Outstanding State Variables   
+    const [outstandingData, setOutstandingData] = useState(null);
+  const [outstandingDataRecords, setOutstandingDataRecords] = useState(null);
+
+
+  // Ageing State Variables   
   const [statementAgeingData, setStatementAgeingData] = useState(null);
 
   const handleOpenStatement = (data) => {
+    console.log("handleOpenStatement:", data);
     setStatementData(data);
+    setStatementDataRecords(data.apiData);
     setShowStatementModal(true);
   };
 
-  const handleOpenStatementAgeing = (data) => {
+  // handleOpenOutstandingStatement
+  const handleOpenOutstandingStatement = (data) => {
+    console.log("handleOpenOutstandingStatement:", data);
+    setOutstandingData(data);
+    setOutstandingDataRecords(data.apiData);
+    setShowOutstandingModal(true);
+  };
+
+  const handleOpenStatementAgeing = (data , ageingStatementToAPI) => {
+    console.log('ageingStatementToAPI:',ageingStatementToAPI)
     setStatementAgeingData(data);
     setShowStatementAgeingModal(true);
   };
 
   const handleCloseStatement = () => {
+    
     setShowStatementModal(false);
     setStatementData(null);
+    setStatementDataRecords(null);
+    
+    setShowOutstandingModal(false)
+    setOutstandingData(null);
+    setOutstandingDataRecords(null);
+    
+    setShowStatementAgeingModal(false);
   };
 
   const onShowStatement = async () => {
@@ -876,8 +957,14 @@ export default function StatementPanel({
         toDate: toDate,
       };
       console.log("get outstanding statement on print:", data);
-      // navigate("/statementDocument", { state: { statementData: data } });
-      handleOpenStatement(data);
+      // navigate("/outstandingDocument", {
+      //   state: {
+      //     statementData: data,
+      //     systemFromDate: systemFromDate,
+      //     systemToDate: systemToDate,
+      //   },
+      // });
+      handleOpenOutstandingStatement(data);
     } catch (err) {
       console.error("Error while getting outstanding statement:", err);
       alert("Error while printing outstanding statement");
@@ -897,7 +984,17 @@ export default function StatementPanel({
 
     const dynamicPart = intervals.join("/");
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    
+    let apiUrl = "";
+    if (isGroup) {
+      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+      // apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/AGE_GRP1/CBM002/1205/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${salesperson}/${selectedAccountToAPI}/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    } else {
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
+    }
+    
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -908,9 +1005,11 @@ export default function StatementPanel({
         fromDate: fromDate,
         toDate: toDate,
       };
-      console.log("get outstanding statement on print:", data);
       // navigate("/statementDocument", { state: { statementData: data } });
-      handleOpenStatementAgeing(data);
+      console.log("get Ageing data on print:", data);
+      console.log("get Ageing ageingStatementToAPI on print:", ageingStatementToAPI);
+
+      handleOpenStatementAgeing(data , ageingStatementToAPI);
     } catch (err) {
       console.error("Error while getting outstanding statement:", err);
       alert("Error while printing outstanding statement");
@@ -932,8 +1031,8 @@ export default function StatementPanel({
     let apiUrl = "";
     if (isGroup) {
       // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
-      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${salesperson}/${selectedAccountToAPI}/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
       // apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/AGE_GRP1/CBM002/1205/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-`;
+      apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${salesperson}/${selectedAccountToAPI}/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
     } else {
       apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
     }
@@ -1313,6 +1412,19 @@ export default function StatementPanel({
             >
               <FileText className="w-4 h-4" />
               Show
+            </button>
+            <button
+              disabled={!selectedAccountToAPI}
+              onClick={onDownloadPDFAccountStatement}
+              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${
+      !selectedAccountToAPI
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-yellow-600 hover:bg-yellow-700"
+    }`}
+            >
+              <Download className="w-4 h-4" />
+              Download
             </button>
             <button
               disabled={!selectedAccountToAPI}
@@ -1696,8 +1808,8 @@ export default function StatementPanel({
               Show
             </button>
             <button
-              disabled={!selectedAccountToAPI || ageingShowDisabled}
               onClick={onPrintAgeingStatement}
+              disabled={!selectedAccountToAPI || ageingShowDisabled}
               className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
     ${
       !selectedAccountToAPI || ageingShowDisabled
@@ -1714,19 +1826,42 @@ export default function StatementPanel({
       {showStatementModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">
-            {/* <button
-        onClick={handleCloseStatement}
-        className="absolute top-3 right-3 text-gray-600 hover:text-black"
-        >
-        ✕
-      </button> */}
+            <button
+              onClick={handleCloseStatement}
+              className="absolute top-3 right-3 text-gray-600 hover:text-black"
+            >
+              ✕
+            </button>
             <StatementPreview
               statementDataFromAPI={statementData}
+              statementDataRecordsFromAPI={statementDataRecords}
               handleCloseStatement={handleCloseStatement}
             />
           </div>
         </div>
       )}
+      {showOutstandingModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">
+            <button
+              onClick={handleCloseStatement}
+              className="absolute top-3 right-3 text-gray-600 hover:text-black"
+            >
+              ✕
+            </button>
+            <OutstandingPreview
+              statementDataFromAPI={outstandingData}
+              statementDataRecordsFromAPI={outstandingDataRecords}
+              handleCloseStatement={handleCloseStatement}
+            />
+          </div>
+        </div>
+      )}
+
+
+
+
+
       {showStatementAgeingModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-[80vw] max-h-[90vh] overflow-y-auto p-4">

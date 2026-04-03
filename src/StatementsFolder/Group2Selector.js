@@ -4,6 +4,7 @@ import axios from "axios";
 import { Search } from "lucide-react";
 import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
+import CreditCustomerList from "../components/common/CreditCustomerList";
 
 const Group2Selector = ({
   accounts,
@@ -49,8 +50,8 @@ const Group2Selector = ({
         (accountListFromAPI ?? []).filter(
           (acc) =>
             acc.DESCRIPTION?.toLowerCase().includes(term) ||
-            acc.GRP_CODE?.toLowerCase().includes(term)
-        )
+            acc.GRP_CODE?.toLowerCase().includes(term),
+        ),
       );
     }
   }, [inputValue2, accountListFromAPI]);
@@ -61,24 +62,24 @@ const Group2Selector = ({
     : accountListFromAPI.filter(
         (acc) =>
           acc.GRP_CODE?.toLowerCase().includes(
-            searchGroup2Term.toLowerCase()
+            searchGroup2Term.toLowerCase(),
           ) ||
           acc.DESCRIPTION?.toLowerCase().includes(
-            searchGroup2Term.toLowerCase()
-          )
+            searchGroup2Term.toLowerCase(),
+          ),
       );
 
   // Open modal on F2 press
-  useEffect(() => {
-    const handleKeyDown2 = (e) => {
-      if (e.key === "F2" && document.activeElement === inputRef.current) {
-        e.preventDefault();
-        setModalOpen2(true);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown2);
-    return () => window.removeEventListener("keydown", handleKeyDown2);
-  }, []);
+  // useEffect(() => {
+  //   const handleKeyDown2 = (e) => {
+  //     if (e.key === "F2" && document.activeElement === inputRef.current) {
+  //       e.preventDefault();
+  //       setModalOpen2(true);
+  //     }
+  //   };
+  //   window.addEventListener("keydown", handleKeyDown2);
+  //   return () => window.removeEventListener("keydown", handleKeyDown2);
+  // }, []);
 
   // Keyboard navigation in modal
   useEffect(() => {
@@ -88,7 +89,7 @@ const Group2Selector = ({
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setHighlightedIndex((prev) =>
-          Math.min(prev + 1, filteredSearchedAccounts.length - 1)
+          Math.min(prev + 1, filteredSearchedAccounts.length - 1),
         );
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
@@ -117,6 +118,36 @@ const Group2Selector = ({
     setSelectedGroup2(null);
     onSelectedAccountParent("-");
   };
+
+  const [isModalOpenGroup2, setIsModalOpenGroup2] = useState(false);
+  const [selectedAccount, setSelectedAccount] = useState(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+       if (e.key === "F2" && document.activeElement === inputRef.current) {
+        e.preventDefault();
+        // setModalOpen1(true);
+        setIsModalOpenGroup2(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleCustomerSelect = (data) => {
+    console.log("data:", data);
+    setSelectedAccount(data);
+    onSelectedAccountParent(data.ACCOUNT);
+    // setModalOpen1(false);
+    setIsModalOpenGroup2(false);
+
+    setInputValue2(`${data.ACCOUNT} - ${data.DESCRIPTION}`);
+    setSelectedGroup2(data);
+    onSelectedAccountParent(data.ACCOUNT);
+    // onSelectedAccountParent(data.GRP_CODE);
+  };
+
+  console.log("SelectedGroup2:", selectedGroup2);
 
   return (
     <div className="relative w-[380px]">
@@ -257,6 +288,22 @@ const Group2Selector = ({
 
         //   {/* </div> */}
         // {/* // </div> */}
+      )}
+
+      {isModalOpenGroup2 && (
+        <Modal
+          isOpen={isModalOpenGroup2}
+          onClose={() => setIsModalOpenGroup2(false)}
+          title={"Statement Account"}
+          size="xxl"
+          header={true}
+        >
+          <CreditCustomerList
+            defaultType="All"
+            handleCustomerSelect={handleCustomerSelect}
+          />
+          {/* <ProductListing/> */}
+        </Modal>
       )}
     </div>
   );

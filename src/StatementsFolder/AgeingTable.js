@@ -61,12 +61,12 @@ const AgeingTable = ({ tableData }) => {
               <th className="border pl-1 text-sm text-left w-[245px] font-normal">
                 NAME
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">P1</th>
-              <th className="border pl-1 text-sm text-left font-normal">P2</th>
-              <th className="border pl-1 text-sm text-left font-normal">P3</th>
-              <th className="border pl-1 text-sm text-left font-normal">P4</th>
-              <th className="border pl-1 text-sm text-left font-normal">P5</th>
-              <th className="border pl-1 text-sm text-left font-normal">P6</th>
+              <th className="border pl-1 text-sm text-left font-normal">0-30</th>
+              <th className="border pl-1 text-sm text-left font-normal">31-60</th>
+              <th className="border pl-1 text-sm text-left font-normal">61-90</th>
+              <th className="border pl-1 text-sm text-left font-normal">91-120</th>
+              <th className="border pl-1 text-sm text-left font-normal">121-150</th>
+              <th className="border pl-1 text-sm text-left font-normal">{'150>'}</th>
             </tr>
           </thead>
           <tbody className="bg-white">

@@ -129,45 +129,55 @@ const StatementDocument = ({
   statement,
   statementDataFromAPI,
   accountData,
+  statementData,
+  statementDataRecordsFromAPI
 }) => {
   console.log("statementDataFromAPI:: StatementDocument", statementDataFromAPI);
   console.log("accountData from documnet::", accountData);
+  console.log("statementData from documnetttt::", statementData?.apiData);
   const [accountDetails, setAccountDetails] = useState(null);
 
-  useEffect(() => {
-    fetchAccountDetails(accountData?.selectedAccountToAPI);
-  }, []);
+  // const 
 
-  const fetchAccountDetails = async (selectedAccountToAPI) => {
-    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+  // useEffect(() => {
+  //   if (accountData?.selectedAccountToAPI) {
+  //     fetchAccountDetails(accountData.selectedAccountToAPI);
+  //   }
+  // }, [accountData]);
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountInfo/${COMPANY_CODE}/Single_Ac/-/${selectedAccountToAPI}`;
+  // const fetchAccountDetails = async (selectedAccountToAPI) => {
 
-    try {
-      const response = await axios.get(apiUrl);
-      const data = response.data;
-      console.log("get account details:", data);
-      setAccountDetails(data[0]);
-      
-    } catch (err) {
-      console.error("Error while getting account detials:", err);
-    }
-  };
+  //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  //     ? JSON.parse(localStorage.getItem("apiPaths"))
+  //     : "-";
+
+  //   let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountInfo/${COMPANY_CODE}/Single_Ac/-/${selectedAccountToAPI}`;
+
+  //   try {
+  //     const response = await axios.get(apiUrl);
+  //     const data = response.data;
+  //     console.log("get account details:", data);
+  //     setAccountDetails(data[0]);
+
+  //   } catch (err) {
+  //     console.error("Error while getting account detials:", err);
+  //   }
+  // };
 
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
 
-  const totals = Object.values(statementDataFromAPI?.apiData || {}).reduce(
+  // const totals = Object.values(statementDataFromAPI?.apiData || {}).reduce(
+  // const totals = Object.values(statementData || {}).reduce(
+  const totals = Object.values(statementDataRecordsFromAPI || {}).reduce(
     (acc, t) => {
       acc.debit += Number(t.DEBIT || 0);
       acc.credit += Number(t.CREDIT || 0);
       acc.balance = Number(t.BALANCE || acc.balance); // last balance
       return acc;
     },
-    { debit: 0, credit: 0, balance: 0 }
+    { debit: 0, credit: 0, balance: 0 },
   );
   console.log("Total from Print component", totals);
   return (
@@ -216,7 +226,7 @@ const StatementDocument = ({
           <Text style={[styles.cell, { flex: 1, fontWeight: "bold" }]}>
             Details
           </Text>
-          <Text style={[styles.cell, { flex: 0.85, fontWeight: "bold" }]}>
+          <Text style={[styles.cell, { flex: 1, fontWeight: "bold" }]}>
             Description
           </Text>
           <Text
@@ -246,7 +256,8 @@ const StatementDocument = ({
         </View>
 
         {/* Transactions Loop */}
-        {Object.values(statementDataFromAPI.apiData || {})?.map((t, idx) => (
+        {/* {Object.values(statementDataFromAPI.apiData || {})?.map((t, idx) => ( */}
+        {Object.values(statementDataRecordsFromAPI || {})?.map((t, idx) => (
           <View key={idx} style={styles.transactionRow}>
             {/* Date */}
             <Text style={[styles.cell, { flex: 1 }]}>
@@ -270,7 +281,7 @@ const StatementDocument = ({
             </View>
 
             {/* Description */}
-            <Text style={[styles.cell, { flex: 2.5 }, { paddingBottom: 14 }]}>
+            <Text style={[styles.cell, { flex: 1.5 }, { paddingBottom: 14 }]}>
               {t.DESCRIPTION || "-"}
             </Text>
 
@@ -327,7 +338,12 @@ const StatementDocument = ({
           <Text
             style={[
               styles.cell,
-              { flex: 1, textAlign: "right", fontWeight: "bold", color: "green" },
+              {
+                flex: 1,
+                textAlign: "right",
+                fontWeight: "bold",
+                color: "green",
+              },
             ]}
           >
             {totals.debit.toFixed(2)}

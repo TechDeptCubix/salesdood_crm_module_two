@@ -149,6 +149,7 @@ import GitList from "./components/goodsInTransit/GitList.js";
 import ApplicationUtilities from "./components/applicationUtilities/ApplicationUtilities.js";
 import JobForm from "./components/workOrder/JobForm.js";
 import PriceUpdater from "./components/priceUpdater/PriceUpdater";
+import OutstandingPreview from "./StatementsFolder/OutstandingPreview.js";
 
 
 
@@ -410,6 +411,10 @@ function AppContent() {
                   <Route
                     path="statementDocument"
                     element={<StatementPreview />}
+                  />
+                  <Route
+                    path="outstandingDocument"
+                    element={<OutstandingPreview />}
                   />
                   {/* <Route path="paymentDocument" element={<PaymentPreview />} /> */}
                   <Route path="paymentPreview" element={<PaymentPreview />} />
