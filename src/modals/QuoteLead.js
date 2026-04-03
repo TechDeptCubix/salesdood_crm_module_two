@@ -1,4 +1,4 @@
-import React, { forwardRef, use, useEffect, useState, useRef } from "react";
+import React, { forwardRef, use, useEffect, useState, useRef, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Link from "@mui/material/Link";
@@ -42,6 +42,11 @@ const QuotationComponent = ({ productDetails, onClose }) => {
   const { request, loading } = useApi();
 
   const debounceTimer = useRef(null);
+
+  const [modalPageNumber, setModalPageNumber] = useState(1);
+  const [modalPageSize] = useState(500);
+  const [modalTotalRows, setModalTotalRows] = useState(0);
+  const [modalSearchQuery, setModalSearchQuery] = useState("-");
 
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
@@ -1387,71 +1392,74 @@ Warranty Terms
     isSelectedItemCodeCorrect: false,
   };
 
-  const handleAddRow = (e, selectedRows) => {
-    e.preventDefault();
+  const handleAddRow = useCallback(
+    (e, selectedRows) => {
+      e.preventDefault();
 
-    // 1. Check if an empty row already exists
-    const emptyRow = productsInQuotationState?.find(
-      (row) => !row.itemCode || row.itemCode.trim() === ""
-    );
+      // 1. Check if an empty row already exists
+      const emptyRow = productsInQuotationState?.find(
+        (row) => !row.itemCode || row.itemCode.trim() === ""
+      );
 
-    if (emptyRow) {
-      // ⭐️ If an empty row exists, don't create a new one, just focus it
-      setRowToFocusId(emptyRow.id);
-      return; // Stop execution here
-    }
-
-    console.log("handle add row clicked in quotelead", selectedRows);
-
-    const newRowId = Date.now();
-
-    // Create the new row object
-    const newRow = {
-      id: newRowId,
-      itemCode: "",
-      itemDescription: "",
-      itemImage: "",
-      itemImageBase64: "",
-      itemWebLink: "",
-      itemUnit: "",
-      itemCurrentStock: "",
-      itemQuantity: "",
-      itemPrice: "",
-      itemAmount: "",
-      isSelectedItemCodeCorrect: false,
-      itemCustRef: "",
-      isItemSampleNeeded: "no",
-      itemFoc: "",
-    };
-
-    // Check if we have existing products
-    if (productsInQuotationState && productsInQuotationState.length > 0) {
-      if (selectedRows?.length > 0) {
-        console.log("selected rows > 0", selectedRows);
-        // Insert new row after the first selected row
-        const insertIndex = selectedRows[0] + 1;
-        const newArrayToSplice = [
-          ...productsInQuotationState.slice(0, insertIndex),
-          newRow,
-          ...productsInQuotationState.slice(insertIndex),
-        ];
-        console.log("newArray at specified position >>", newArrayToSplice);
-        setProductsInQuotation(newArrayToSplice);
-      } else {
-        console.log("No rows selected, adding to end");
-        // Add to the end of the array
-        setProductsInQuotation((prevEntries) => [...prevEntries, newRow]);
+      if (emptyRow) {
+        // ⭐️ If an empty row exists, don't create a new one, just focus it
+        setRowToFocusId(emptyRow.id);
+        return; // Stop execution here
       }
-    } else {
-      console.log("No existing products, creating first row");
-      // Initialize with first row
-      setProductsInQuotation([newRow]);
-    }
 
-    rowInputRefs.current[newRowId] = React.createRef();
+      console.log("handle add row clicked in quotelead", selectedRows);
 
-    setRowToFocusId(newRowId);
-  };
+      const newRowId = Date.now();
+
+      // Create the new row object
+      const newRow = {
+        id: newRowId,
+        itemCode: "",
+        itemDescription: "",
+        itemImage: "",
+        itemImageBase64: "",
+        itemWebLink: "",
+        itemUnit: "",
+        itemCurrentStock: "",
+        itemQuantity: "",
+        itemPrice: "",
+        itemAmount: "",
+        isSelectedItemCodeCorrect: false,
+        itemCustRef: "",
+        isItemSampleNeeded: "no",
+        itemFoc: "",
+      };
+
+      // Check if we have existing products
+      if (productsInQuotationState && productsInQuotationState.length > 0) {
+        if (selectedRows?.length > 0) {
+          console.log("selected rows > 0", selectedRows);
+          // Insert new row after the first selected row
+          const insertIndex = selectedRows[0] + 1;
+          const newArrayToSplice = [
+            ...productsInQuotationState.slice(0, insertIndex),
+            newRow,
+            ...productsInQuotationState.slice(insertIndex),
+          ];
+          console.log("newArray at specified position >>", newArrayToSplice);
+          setProductsInQuotation(newArrayToSplice);
+        } else {
+          console.log("No rows selected, adding to end");
+          // Add to the end of the array
+          setProductsInQuotation((prevEntries) => [...prevEntries, newRow]);
+        }
+      } else {
+        console.log("No existing products, creating first row");
+        // Initialize with first row
+        setProductsInQuotation([newRow]);
+      }
+
+      rowInputRefs.current[newRowId] = React.createRef();
+
+      setRowToFocusId(newRowId);
+    },
+    [productsInQuotationState]
+  );
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -2040,47 +2048,123 @@ Warranty Terms
 
   const clearLocalStorge = () => {};
 
-  const fetchProductData = async (query = "", searchByValue = searchBy) => {
-    let API_PATHS = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  // Fetch total count for modal stock listing
+  const fetchModalTotalCount = useCallback(
+    async (query = "-", searchByValue = searchBy) => {
+      let company_code_from_local_storage =
+        localStorage.getItem("companyCode") || "-";
+      let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
-    const formattedQuery = query.replace(/\//g, "%2F");
+      try {
+        const effectiveQuery =
+          query?.trim() === "" ? "-" : query?.trim() || "-";
+        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (Array.isArray(response) && response[0]?.CNT) {
+          setModalTotalRows(Number(response[0].CNT));
+        } else {
+          setModalTotalRows(0);
+        }
+      } catch (err) {
+        console.error("Failed to fetch total count", err);
+        setModalTotalRows(0);
+      }
+    },
+    [searchBy, ]
+  );
 
-    const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
-    );
+  const fetchProductData = useCallback(
+    async (
+      query = "-",
+      searchByValue = searchBy,
+      location = "A",
+      pageNum = modalPageNumber,
+      limit = modalPageSize
+    ) => {
+      let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
-    const location = currentUserObject.filter(
-      (item) => item.DEPTNO == currentDepartmentFromLocalStorage
-    )[0]
-      ? currentUserObject.filter(
-          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
-        )[0].VAN
-      : "-";
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
-    try {
-      const url = `${BASE_URL}/api/CRMStockList/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-`;
-      const response = await request({
-        url: url,
-        method: "GET",
-        timeout: 5000,
-      });
-      return response || [];
-    } catch (err) {
-      console.error("Failed to fetch product data", err);
-      return [];
+      const currentDepartmentFromLocalStorage = localStorage.getItem(
+        "currentSelectedDepartment"
+      );
+
+      const computedLocation = currentUserObject.filter(
+        (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+      )[0]
+        ? currentUserObject.filter(
+            (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+          )[0].VAN
+        : "-";
+
+      const finalLocation = location === "A" ? computedLocation : location;
+
+      let company_code_from_local_storage =
+        localStorage.getItem("companyCode") || "-";
+
+      try {
+        const url = `${BASE_URL}/api/CRMStockListPage/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${finalLocation}/-/${pageNum}/${limit}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (response) {
+          setModalSuggestions(response);
+          return response;
+        } else {
+          setModalSuggestions([]);
+          return [];
+        }
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        setModalSuggestions([]);
+        return [];
+      }
+    },
+    [searchBy, modalPageNumber, modalPageSize, currentUserObject]
+  );
+
+  const handleModalSearchQueryChange = useCallback(
+    async (query = "-") => {
+      setModalSearchQuery(query);
+      setModalPageNumber(1);
+      fetchProductData(query, searchBy, "A", 1, modalPageSize);
+      fetchModalTotalCount(query, searchBy);
+    },
+    [fetchProductData, fetchModalTotalCount, searchBy, modalPageSize]
+  );
+
+  useEffect(() => {
+    if (f2PopupViewToggle) {
+      fetchProductData(
+        modalSearchQuery,
+        searchBy,
+        "A",
+        modalPageNumber,
+        modalPageSize
+      );
     }
-  };
-
-  const handleModalSearchQueryChange = async (query = "-") => {
-    const data = await fetchProductData(query);
-    setModalSuggestions(data);
-  };
+  }, [
+    modalPageNumber,
+    modalPageSize,
+    f2PopupViewToggle,
+    searchBy,
+    fetchProductData,
+    modalSearchQuery,
+  ]);
 
   const deleteTemplate = async (mastercodeFromClick) => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -3022,6 +3106,20 @@ Warranty Terms
             loading={loading}
             setSearchBy={setSearchBy}
             searchBy={searchBy}
+            pageNumber={modalPageNumber}
+            pageSize={modalPageSize}
+            totalRows={modalTotalRows}
+            onPageChange={setModalPageNumber}
+            searchQuery={modalSearchQuery}
+            onRefresh={() =>
+              fetchProductData(
+                modalSearchQuery,
+                searchBy,
+                "A",
+                modalPageNumber,
+                modalPageSize
+              )
+            }
           />
         </div>
       </Modal>

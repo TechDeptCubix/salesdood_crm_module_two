@@ -27,10 +27,12 @@ const StockManagement = () => {
   const DEPARTMENT_LOCATIOIN =
     localStorage.getItem("departmentLocation") || "A";
 
-  // Fetch total count for stock listing
-  const fetchTotalCount = useCallback(async () => {
+  // Fetch total count for stock listing with search filter
+  const fetchTotalCount = useCallback(async (query = searchQuery, searchByValue = searchBy) => {
     try {
-      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/-/-`;
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
       const response = await request({
         url: url,
         method: "GET",
@@ -42,19 +44,20 @@ const StockManagement = () => {
         setTotalRows(0);
       }
     } catch (err) {
+      console.error("Failed to fetch total count", err);
       setTotalRows(0);
     }
-  }, [BASE_URL, COMPANY_CODE]);
+  }, [BASE_URL, COMPANY_CODE, searchQuery, searchBy]);
 
   const fetchProductData = useCallback(
-    async (query, searchByValue, location = "A") => {
+    async (query, searchByValue, location = "A", page = pageNumber, limit = pageSize) => {
       // Empty string to "-"
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
       try {
         setLoading(true);
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${pageNumber}/${pageSize}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
         const response = await request({
           url: url,
           method: "GET",
@@ -83,7 +86,7 @@ const StockManagement = () => {
       pageNumber,
       pageSize,
     );
-    fetchTotalCount();
+    fetchTotalCount(searchQuery, searchBy);
   }, [
     searchQuery,
     searchBy,
@@ -105,8 +108,9 @@ const StockManagement = () => {
   }, [location]);
 
   const refreshProducts = useCallback(() => {
-    fetchProductData(searchQuery, searchBy);
-  }, [fetchProductData, searchQuery, searchBy]);
+    fetchProductData(searchQuery, searchBy, DEPARTMENT_LOCATIOIN, pageNumber, pageSize);
+    fetchTotalCount(searchQuery, searchBy);
+  }, [fetchProductData, fetchTotalCount, searchQuery, searchBy, DEPARTMENT_LOCATIOIN, pageNumber, pageSize]);
 
   const handleProductSelect = (product) => {
     console.log("Selected Product:", product);
@@ -122,7 +126,7 @@ const StockManagement = () => {
         onSearchQueryChange={setSearchQuery}
         handleProductSelect={handleProductSelect}
         onRefresh={() =>
-          fetchProductData(searchQuery, searchBy, pageNumber, pageSize)
+          fetchProductData(searchQuery, searchBy, DEPARTMENT_LOCATIOIN, pageNumber, pageSize)
         }
         searchQuery={searchQuery}
         pageNumber={pageNumber}

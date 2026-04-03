@@ -431,6 +431,11 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Sunrise_Job_Form",
+    url_path: "/job_form",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Bank_Reconciliation",
     url_path: "/bankReconciliation",
     image: view_sales_order_list,

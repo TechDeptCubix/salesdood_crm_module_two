@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import DownlightForm from "./DownlightForm";
 import LinearForm from "./LinearLight";
+import RectificationForm from "./RectificationForm";
 
 const JobForm = () => {
   const [formType, setFormType] = useState("DOWNLIGHT");
@@ -34,21 +35,28 @@ const JobForm = () => {
             >
               DOWNLIGHT
             </button>
+            <button
+              onClick={() => setFormType("RECTIFICATION")}
+              className={`px-4 py-1 text-xs font-semibold rounded transition-all ${
+                formType === "RECTIFICATION"
+                  ? "bg-blue-600 text-white shadow"
+                  : "text-slate-500 hover:bg-slate-200"
+              }`}
+            >
+              RECTIFICATION
+            </button>
           </div>
-        </div>
-
-        <div className="flex gap-2">
-          <button className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded hover:bg-slate-50">
-            Draft
-          </button>
-          <button className="px-3 py-1.5 text-xs font-medium bg-green-600 text-white rounded hover:bg-green-700 shadow-sm">
-            Save Job
-          </button>
         </div>
       </div>
 
       <div className="w-full">
-        {formType === "DOWNLIGHT" ? <DownlightForm /> : <LinearForm />}
+        {formType === "DOWNLIGHT" ? (
+          <DownlightForm />
+        ) : formType === "LINEARLIGHT" ? (
+          <LinearForm />
+        ) : (
+          <RectificationForm />
+        )}
       </div>
     </div>
   );

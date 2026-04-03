@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import TextField from "@mui/material/TextField";
 import { Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 // import TableComponent from "./Table";
@@ -24,7 +24,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const organizationInputRef = useRef(null);
   const [showDupCheckName, setShowDupCheckName] = useState(false);
   const debounceTimer = useRef(null);
-  const [page, setPage] = useState(1);
+  const [modalPageNumber, setModalPageNumber] = useState(1);
+  const [modalPageSize] = useState(500);
+  const [modalTotalRows, setModalTotalRows] = useState(0);
+  const [modalSearchQuery, setModalSearchQuery] = useState("-");
+
+  const [page] = useState(1);
   const PAGE_SIZE = 50;
 
   const { request, loading } = useApi();
@@ -1403,35 +1408,108 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       });
   };
 
-  const fetchProductData = async (
-    query = "",
-    searchByValue = searchBy,
-    location = "A"
-  ) => {
-    let API_PATHS = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  // Fetch total count for modal stock listing
+  const fetchModalTotalCount = useCallback(
+    async (query = "-", searchByValue = searchBy) => {
+      let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
-    const formattedQuery = query.replace(/\//g, "%2F");
-    try {
-      const url = `${BASE_URL}/api/CRMStockList/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-`;
-      const response = await request({
-        url: url,
-        method: "GET",
-        timeout: 5000,
-      });
-      return response || [];
-    } catch (err) {
-      console.error("Failed to fetch product data", err);
-      return [];
+      try {
+        const effectiveQuery =
+          query?.trim() === "" ? "-" : query?.trim() || "-";
+        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (Array.isArray(response) && response[0]?.CNT) {
+          setModalTotalRows(Number(response[0].CNT));
+        } else {
+          setModalTotalRows(0);
+        }
+      } catch (err) {
+        console.error("Failed to fetch total count", err);
+        setModalTotalRows(0);
+      }
+    },
+    [company_code_from_local_storage, searchBy]
+  );
+
+  const fetchProductData = useCallback(
+    async (
+      query = "-",
+      searchByValue = searchBy,
+      location = "A",
+      pageNum = modalPageNumber,
+      limit = modalPageSize
+    ) => {
+      let API_PATHS = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+      try {
+        const url = `${BASE_URL}/api/CRMStockListPage/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-/${pageNum}/${limit}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (response) {
+          setModalSuggestions(response);
+          return response;
+        } else {
+          setModalSuggestions([]);
+          return [];
+        }
+      } catch (err) {
+        console.error("Failed to fetch product data", err);
+        setModalSuggestions([]);
+        return [];
+      }
+    },
+    [
+      company_code_from_local_storage,
+      searchBy,
+      modalPageNumber,
+      modalPageSize,
+    ]
+  );
+
+  const handleModalSearchQueryChange = useCallback(
+    async (query = "-") => {
+      setModalSearchQuery(query);
+      setModalPageNumber(1);
+      fetchProductData(query, searchBy, "A", 1, modalPageSize);
+      fetchModalTotalCount(query, searchBy);
+    },
+    [fetchProductData, fetchModalTotalCount, searchBy, modalPageSize]
+  );
+
+  useEffect(() => {
+    if (f2PopupViewToggle) {
+      fetchProductData(
+        modalSearchQuery,
+        searchBy,
+        "A",
+        modalPageNumber,
+        modalPageSize
+      );
     }
-  };
-
-  const handleModalSearchQueryChange = async (query = "-") => {
-    const data = await fetchProductData(query);
-    setModalSuggestions(data);
-  };
+  }, [
+    modalPageNumber,
+    modalPageSize,
+    f2PopupViewToggle,
+    searchBy,
+    fetchProductData,
+    modalSearchQuery,
+  ]);
 
   const selectedProject = (item)=>{
     
@@ -2500,12 +2578,25 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                   qtyInputRefsFromParent.current[rowId].select();
                 }
               }, 0);
-              
             }}
             onSearchQueryChange={handleModalSearchQueryChange}
             loading={loading}
             setSearchBy={setSearchBy}
             searchBy={searchBy}
+            pageNumber={modalPageNumber}
+            pageSize={modalPageSize}
+            totalRows={modalTotalRows}
+            onPageChange={setModalPageNumber}
+            searchQuery={modalSearchQuery}
+            onRefresh={() =>
+              fetchProductData(
+                modalSearchQuery,
+                searchBy,
+                "A",
+                modalPageNumber,
+                modalPageSize
+              )
+            }
           />
         </div>
       </Modal>

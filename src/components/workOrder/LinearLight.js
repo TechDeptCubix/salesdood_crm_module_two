@@ -1,10 +1,12 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
+import axios from "axios";
 import LinearJobPrint from "./LinearJobPrint";
 import { Plus, Trash2, Edit3, Package, Save, CheckCircle2 } from "lucide-react";
 import CommonModal from "../common/CommonModal";
 import ProductListing from "../salesInvoice/ProductsModal";
 import { useProductSearch } from "../../hooks/useProductSearch";
+import CreditCustomerList from "../common/CreditCustomerList";
 
 const LinearForm = () => {
   // 1. HEADER STATE
@@ -22,6 +24,34 @@ const LinearForm = () => {
     preparedBy: "",
     signature: "",
   });
+
+  const [salesPersonList, setSalesPersonList] = useState([]);
+
+  useEffect(() => {
+    callSalesPersonListAPI();
+  }, []);
+
+  const callSalesPersonListAPI = () => {
+    try {
+      let company_code_from_local_storage =
+        localStorage.getItem("companyCode") || "-";
+      let apiPaths_from_local_storage = JSON.parse(
+        localStorage.getItem("apiPaths") || "[]",
+      );
+      const currentSelectedDepartment =
+        localStorage.getItem("currentSelectedDepartment") || "-";
+      const apiConfig = apiPaths_from_local_storage?.[0]?.API_CONFIG || "";
+
+      if (apiConfig) {
+        const apiUrl = `${apiConfig}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentSelectedDepartment}`;
+        axios.get(apiUrl).then((res) => {
+          setSalesPersonList(res.data || []);
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   // 2. ROWS STATE
   const [rows, setRows] = useState([
@@ -46,6 +76,7 @@ const LinearForm = () => {
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [activeRowIndex, setActiveRowIndex] = useState(null);
   const stockCodeRefs = useRef([]);
+  const [customerModalOpen, setCustomerModalOpen] = useState(false);
 
   // --- HANDLERS ---
 
@@ -143,7 +174,12 @@ const LinearForm = () => {
           <div className="bg-white rounded shadow-lg p-2 max-w-[95vw] max-h-[95vh] flex flex-col">
             <div className="flex justify-between items-center mb-2">
               <span className="font-bold text-lg">Print Preview</span>
-              <button onClick={() => setShowPrint(false)} className="text-red-500 font-bold px-3 py-1 rounded hover:bg-red-100">Close</button>
+              <button
+                onClick={() => setShowPrint(false)}
+                className="text-red-500 font-bold px-3 py-1 rounded hover:bg-red-100"
+              >
+                Close
+              </button>
             </div>
             <div className="flex-1 min-h-0 min-w-0">
               <PDFViewer width="1000" height="600" showToolbar>
@@ -152,11 +188,19 @@ const LinearForm = () => {
             </div>
             <div className="mt-2">
               <PDFDownloadLink
-                document={<LinearJobPrint data={printData} headerImage={headerImage} />}
+                document={
+                  <LinearJobPrint data={printData} headerImage={headerImage} />
+                }
                 fileName={`LinearJob_${printData.orderNo || "job"}.pdf`}
               >
                 {({ loading }) =>
-                  loading ? "Preparing document..." : <button className="bg-blue-600 text-white px-4 py-1 rounded">Download PDF</button>
+                  loading ? (
+                    "Preparing document..."
+                  ) : (
+                    <button className="bg-blue-600 text-white px-4 py-1 rounded">
+                      Download PDF
+                    </button>
+                  )
                 }
               </PDFDownloadLink>
             </div>
@@ -222,8 +266,14 @@ const LinearForm = () => {
             <input
               type="text"
               className={inputCls}
-              placeholder="Client Name"
+              placeholder="F2 Search or Type"
               value={header.customerName}
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  e.preventDefault();
+                  setCustomerModalOpen(true);
+                }
+              }}
               onChange={(e) =>
                 handleHeaderChange("customerName", e.target.value)
               }
@@ -265,13 +315,18 @@ const LinearForm = () => {
         <div className="col-span-12 lg:col-span-3 grid grid-cols-1 gap-2">
           <div className="flex flex-col">
             <label className={labelCls}>Salesman</label>
-            <input
-              type="text"
+            <select
               className={inputCls}
-              placeholder="Staff..."
               value={header.salesman}
               onChange={(e) => handleHeaderChange("salesman", e.target.value)}
-            />
+            >
+              <option value="">Select Staff</option>
+              {salesPersonList.map((sperson, index) => (
+                <option key={index} value={sperson.EMP_ID}>
+                  {sperson.NAME}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="flex flex-col">
             <label className={labelCls}>Prepared By</label>
@@ -284,11 +339,11 @@ const LinearForm = () => {
             />
           </div>
           <div className="flex flex-col">
-            <label className={labelCls}>Signature</label>
+            <label className={labelCls}>PROD HEAD</label>
             <input
               type="text"
-              className={`${inputCls} italic font-serif`}
-              placeholder="Initials"
+              className={inputCls}
+              placeholder="PROD HEAD"
               value={header.signature}
               onChange={(e) => handleHeaderChange("signature", e.target.value)}
             />
@@ -504,6 +559,22 @@ const LinearForm = () => {
           loading={loading}
           handleProductSelect={onSelect}
           onSearchQueryChange={setSearchQuery}
+        />
+      </CommonModal>
+      {/* Customer Modal */}
+      <CommonModal
+        isOpen={customerModalOpen}
+        onClose={() => setCustomerModalOpen(false)}
+        title="Select Customer"
+        size="xxl"
+      >
+        <CreditCustomerList
+          handleCustomerSelect={(customer) => {
+            handleHeaderChange("customerName", customer.DESCRIPTION);
+            setCustomerModalOpen(false);
+          }}
+          showSidebar={true}
+          defaultType="Customers"
         />
       </CommonModal>
     </div>

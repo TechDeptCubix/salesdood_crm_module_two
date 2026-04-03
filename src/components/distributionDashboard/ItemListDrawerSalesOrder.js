@@ -50,9 +50,7 @@ const ItemListDrawerSalesOrder = ({
       const initialChecked = {};
       itemsData.forEach((item, index) => {
         const itemKey = `so_${index}`;
-        initialQuantities[itemKey] = Number(
-          item.Ord_Pend_Qty || item.so_qty || 0,
-        );
+        initialQuantities[itemKey] = Math.max(0, Number(item.wo_pend_qty || 0));
         initialChecked[itemKey] = false;
       });
       setItemQuantities(initialQuantities);
@@ -67,12 +65,10 @@ const ItemListDrawerSalesOrder = ({
 
   const handleQuantityChange = (itemKey, newQty) => {
     const itemIndex = parseInt(itemKey.split("_")[1]);
-    const pendingQty = Number(
-      soItems[itemIndex].Ord_Pend_Qty || soItems[itemIndex].so_qty || 0,
-    );
+    const pendingQty = Math.max(0, Number(soItems[itemIndex].wo_pend_qty || 0));
 
-    // Only allow > 0 and <= pendingQty
-    if (newQty <= 0 || newQty > pendingQty) return;
+    // Only allow >= 0 and <= pendingQty
+    if (newQty < 0 || newQty > pendingQty) return;
 
     setItemQuantities((prev) => ({
       ...prev,
@@ -118,8 +114,9 @@ const ItemListDrawerSalesOrder = ({
           return {
             ...item,
             qty:
-              itemQuantities[itemKey] ||
-              Number(item.Ord_Pend_Qty || item.so_qty || 0),
+              itemQuantities[itemKey] !== undefined
+                ? itemQuantities[itemKey]
+                : Math.max(0, Number(item.wo_pend_qty || 0)),
           };
         }
         return null;
@@ -270,7 +267,10 @@ const ItemListDrawerSalesOrder = ({
 
                 // State values
                 const isChecked = checkedItems[itemKey] || false;
-                const currentQty = pendingQty;
+                const currentQty =
+                  itemQuantities[itemKey] !== undefined
+                    ? itemQuantities[itemKey]
+                    : pendingQty;
 
                 return (
                   <div
@@ -356,7 +356,8 @@ const ItemListDrawerSalesOrder = ({
                           value={currentQty}
                           disabled={!isChecked || pendingQty === 0}
                           onChange={(e) => {
-                            const value = parseFloat(e.target.value);
+                            const valStr = e.target.value;
+                            const value = valStr === "" ? 0 : parseFloat(valStr);
                             if (isNaN(value)) return;
                             if (value > pendingQty) return;
                             handleQuantityChange(itemKey, value);

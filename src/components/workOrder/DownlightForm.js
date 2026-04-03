@@ -1,16 +1,18 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
+import axios from "axios";
 import DownlightJobPrint from "./DownlightJobPrint";
 import { Plus, Trash2, Edit3, Package, Save, CheckCircle2 } from "lucide-react";
 import CommonModal from "../common/CommonModal";
 import ProductListing from "../salesInvoice/ProductsModal";
+import CreditCustomerList from "../common/CreditCustomerList";
 import { useProductSearch } from "../../hooks/useProductSearch";
 
 const DownlightForm = () => {
-    // PRINT STATE
-    const [showPrint, setShowPrint] = useState(false);
-    const [printData, setPrintData] = useState(null);
-    const [headerImage, setHeaderImage] = useState("");
+  // PRINT STATE
+  const [showPrint, setShowPrint] = useState(false);
+  const [printData, setPrintData] = useState(null);
+  const [headerImage, setHeaderImage] = useState("");
   // 1. HEADER STATE: Captures all top-level form data
   const [header, setHeader] = useState({
     orderNo: "ORD-001",
@@ -26,6 +28,34 @@ const DownlightForm = () => {
     preparedBy: "",
     signature: "",
   });
+
+  const [salesPersonList, setSalesPersonList] = useState([]);
+
+  useEffect(() => {
+    callSalesPersonListAPI();
+  }, []);
+
+  const callSalesPersonListAPI = () => {
+    try {
+      let company_code_from_local_storage =
+        localStorage.getItem("companyCode") || "-";
+      let apiPaths_from_local_storage = JSON.parse(
+        localStorage.getItem("apiPaths") || "[]",
+      );
+      const currentSelectedDepartment =
+        localStorage.getItem("currentSelectedDepartment") || "-";
+      const apiConfig = apiPaths_from_local_storage?.[0]?.API_CONFIG || "";
+
+      if (apiConfig) {
+        const apiUrl = `${apiConfig}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentSelectedDepartment}`;
+        axios.get(apiUrl).then((res) => {
+          setSalesPersonList(res.data || []);
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   // 2. ROWS STATE: Captures the production items
   const [rows, setRows] = useState([
@@ -46,6 +76,7 @@ const DownlightForm = () => {
   const { products, loading, searchBy, setSearchBy, setSearchQuery } =
     useProductSearch();
   const [productModalOpen, setProductModalOpen] = useState(false);
+  const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [activeRowIndex, setActiveRowIndex] = useState(null);
   const stockCodeRefs = useRef([]);
 
@@ -139,7 +170,12 @@ const DownlightForm = () => {
           <div className="bg-white rounded shadow-lg p-2 max-w-[95vw] max-h-[95vh] flex flex-col">
             <div className="flex justify-between items-center mb-2">
               <span className="font-bold text-lg">Print Preview</span>
-              <button onClick={() => setShowPrint(false)} className="text-red-500 font-bold px-3 py-1 rounded hover:bg-red-100">Close</button>
+              <button
+                onClick={() => setShowPrint(false)}
+                className="text-red-500 font-bold px-3 py-1 rounded hover:bg-red-100"
+              >
+                Close
+              </button>
             </div>
             <div className="flex-1 min-h-0 min-w-0">
               <PDFViewer width="1000" height="600" showToolbar>
@@ -148,11 +184,22 @@ const DownlightForm = () => {
             </div>
             <div className="mt-2">
               <PDFDownloadLink
-                document={<DownlightJobPrint data={printData} headerImage={headerImage} />}
+                document={
+                  <DownlightJobPrint
+                    data={printData}
+                    headerImage={headerImage}
+                  />
+                }
                 fileName={`DownlightJob_${printData.orderNo || "job"}.pdf`}
               >
                 {({ loading }) =>
-                  loading ? "Preparing document..." : <button className="bg-orange-600 text-white px-4 py-1 rounded">Download PDF</button>
+                  loading ? (
+                    "Preparing document..."
+                  ) : (
+                    <button className="bg-orange-600 text-white px-4 py-1 rounded">
+                      Download PDF
+                    </button>
+                  )
                 }
               </PDFDownloadLink>
             </div>
@@ -220,8 +267,14 @@ const DownlightForm = () => {
             <input
               type="text"
               className={inputCls}
-              placeholder="Client Name"
+              placeholder="F2 Search or Type"
               value={header.customerName}
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  e.preventDefault();
+                  setCustomerModalOpen(true);
+                }
+              }}
               onChange={(e) =>
                 handleHeaderChange("customerName", e.target.value)
               }
@@ -264,13 +317,18 @@ const DownlightForm = () => {
         <div className="col-span-12 lg:col-span-3 grid grid-cols-1 gap-2">
           <div className="flex flex-col">
             <label className={labelCls}>Salesman</label>
-            <input
-              type="text"
+            <select
               className={inputCls}
-              placeholder="Search Staff..."
               value={header.salesman}
               onChange={(e) => handleHeaderChange("salesman", e.target.value)}
-            />
+            >
+              <option value="">Select Staff</option>
+              {salesPersonList.map((sperson, index) => (
+                <option key={index} value={sperson.EMP_ID}>
+                  {sperson.NAME}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="flex flex-col">
             <label className={labelCls}>Prepared By</label>
@@ -283,11 +341,11 @@ const DownlightForm = () => {
             />
           </div>
           <div className="flex flex-col">
-            <label className={labelCls}>Signature</label>
+            <label className={labelCls}>PROD HEAD</label>
             <input
               type="text"
-              className={`${inputCls} italic font-serif`}
-              placeholder="E-Signature"
+              className={inputCls}
+              placeholder="PROD HEAD"
               value={header.signature}
               onChange={(e) => handleHeaderChange("signature", e.target.value)}
             />
@@ -359,7 +417,7 @@ const DownlightForm = () => {
                   <td className="p-2 border-r">
                     <input
                       type="text"
-                      placeholder="F2"
+                      placeholder="F2 Search..."
                       className="w-full bg-transparent outline-none font-mono text-indigo-600 font-bold"
                       value={row.stockCode}
                       ref={(el) => (stockCodeRefs.current[i] = el)}
@@ -495,6 +553,23 @@ const DownlightForm = () => {
           setSearchBy={setSearchBy}
           onSearchQueryChange={setSearchQuery}
           handleProductSelect={onSelect}
+        />
+      </CommonModal>
+
+      {/* Customer Modal */}
+      <CommonModal
+        isOpen={customerModalOpen}
+        onClose={() => setCustomerModalOpen(false)}
+        title="Select Customer"
+        size="xxl"
+      >
+        <CreditCustomerList
+          handleCustomerSelect={(customer) => {
+            handleHeaderChange("customerName", customer.DESCRIPTION);
+            setCustomerModalOpen(false);
+          }}
+          showSidebar={true}
+          defaultType="Customers"
         />
       </CommonModal>
     </div>

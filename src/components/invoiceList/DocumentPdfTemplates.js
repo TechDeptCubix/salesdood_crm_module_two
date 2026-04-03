@@ -13,8 +13,9 @@ const getDocumentConfig = (docType) => {
       locationField: "do_locn",
       showPricing: false,
       detailFields: [
-        { label: "QUOT NO:", field: "q_no" },
+        // { label: "QUOT NO:", field: "q_no" },
         { label: "LPO:", field: "lpo_no" },
+        { label: "Salesman:", field: "sale_man" },
       ],
       columns: {
         withCode: [
@@ -1516,17 +1517,49 @@ const GenericWithoutHeaderLayoutPrint = (
 
   // --- Company Info Box (70%)
   doc.setFontSize(10);
+
+  // Wrap address dynamically
+  doc.setFont(undefined, "normal");
+
+  const addressLines = doc.splitTextToSize(
+    firstItem.address2 || "-",
+    companyBoxWidth - 4,
+  );
+
+  // Calculate dynamic height
+  const lineHeight = 6;
+
+  const companyBoxHeight =
+    8 + // Name
+    6 + // TEL
+    addressLines.length * lineHeight + // Address lines
+    6; // TRN line
+
+  // Draw dynamic box
+  doc.rect(margin, yPosition, companyBoxWidth, companyBoxHeight);
+
+  // --- Customer Name
   doc.setFont(undefined, "bold");
-  doc.rect(margin, yPosition, companyBoxWidth, boxHeight);
   doc.text(
     firstItem.custref || firstItem.tr_desc || "",
     margin + 2,
     yPosition + 8,
   );
 
+  // --- TEL
   doc.setFont(undefined, "normal");
-  doc.text(`TEL: ${firstItem.tel || "-"}     FAX:`, margin + 2, yPosition + 14);
+  doc.text(`TEL: ${firstItem.tel || "-"}`, margin + 2, yPosition + 14);
+
+  // --- Address
+  let addressY = yPosition + 20;
+
+  doc.text(addressLines, margin + 2, addressY);
+
+  // --- CLIENT TRN
   doc.setFont(undefined, "bold");
+
+  const trnY = addressY + addressLines.length * lineHeight;
+
   doc.text(
     `${
       VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
@@ -1534,9 +1567,8 @@ const GenericWithoutHeaderLayoutPrint = (
         : "CLIENT TRN"
     }: ${firstItem.governor || "-"}`,
     margin + 2,
-    yPosition + 21,
+    trnY,
   );
-
   // --- Document Details Box (30%)
   const detailsX = margin + companyBoxWidth + boxGap;
   doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
@@ -1608,34 +1640,31 @@ const GenericWithoutHeaderLayoutPrint = (
     tableBody.push(Array(columns.length).fill(""));
   }
 
-  autoTable(doc, {
+    autoTable(doc, {
     head: tableHead,
     body: tableBody,
     startY: tableStartY,
-    theme: "plain",
+    theme: "grid",
     styles: {
       fontSize: 8,
       cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
       overflow: "linebreak",
       textColor: [0, 0, 0],
+      lineWidth: 0,
     },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
       fillColor: [3, 135, 189],
       textColor: [250, 250, 250],
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
     },
+    tableLineWidth: 0.1,
+    tableLineColor: [0, 0, 0],
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin, bottom: 40 },
+    margin: { left: leftMargin, right: rightMargin, bottom: 70 },
     tableWidth: includeCode ? "auto" : usableWidth,
-    didDrawCell: function (data) {
-      const cell = data.cell;
-      if (data.section === "body" || data.section === "head") {
-        doc.setDrawColor(255);
-        doc.setLineWidth(0.1);
-        doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
-      }
-    },
   });
 
   let currentY = doc.lastAutoTable.finalY + 5;
@@ -1799,17 +1828,27 @@ const GenericWithoutHeaderLayoutPrint = (
     currentY += 10;
   }
 
-  // ==== Footer Section (Signature area) ====
+  // Move remarks and signature section to bottom
+  const bottomY = pageHeight - 65;
+
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
-  currentY += 10;
+  doc.text("REMARKS:", 15, bottomY);
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8);
+  doc.text(firstItem.remarks || "-", 15, bottomY + 5);
 
-  doc.text(config.footerLeft, 15, currentY);
-  doc.text(firstItem.sale_man || "SUN0020", pageWidth / 2, currentY, {
+  const sigY = pageHeight - 40;
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.text(config.footerLeft, 15, sigY);
+  doc.text("VERIFIED BY", pageWidth / 2, sigY, {
     align: "center",
   });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, {
+  doc.text("FROM OUR COMPANY", pageWidth - 15, sigY - 15, {
+    align: "right",
+  });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
     align: "right",
   });
 
@@ -1949,34 +1988,31 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     tableBody.push(Array(columns.length).fill(""));
   }
 
-  autoTable(doc, {
+    autoTable(doc, {
     head: tableHead,
     body: tableBody,
     startY: tableStartY,
-    theme: "plain",
+    theme: "grid",
     styles: {
       fontSize: 8,
       cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
       overflow: "linebreak",
       textColor: [0, 0, 0],
+      lineWidth: 0,
     },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
       fillColor: [3, 135, 189],
       textColor: [250, 250, 250],
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
     },
+    tableLineWidth: 0.1,
+    tableLineColor: [0, 0, 0],
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin, bottom: 40 },
+    margin: { left: leftMargin, right: rightMargin, bottom: 70 },
     tableWidth: includeCode ? "auto" : usableWidth,
-    didDrawCell: function (data) {
-      const cell = data.cell;
-      if (data.section === "body" || data.section === "head") {
-        doc.setDrawColor(255);
-        doc.setLineWidth(0.1);
-        doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
-      }
-    },
   });
 
   let currentY = doc.lastAutoTable.finalY + 5;
@@ -2105,17 +2141,27 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     currentY += 10;
   }
 
-  // ==== Footer Section (Signature area) ====
+  // Move remarks and signature section to bottom
+  const bottomY = pageHeight - 65;
+
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
-  currentY += 10;
+  doc.text("REMARKS:", 15, bottomY);
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8);
+  doc.text(firstItem.remarks || "-", 15, bottomY + 5);
 
-  doc.text(config.footerLeft, 15, currentY);
-  doc.text(firstItem.sale_man || "SUN0020", pageWidth / 2, currentY, {
+  const sigY = pageHeight - 40;
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.text(config.footerLeft, 15, sigY);
+  doc.text("VERIFIED BY", pageWidth / 2, sigY, {
     align: "center",
   });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, {
+  doc.text("FROM OUR COMPANY", pageWidth - 15, sigY - 15, {
+    align: "right",
+  });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
     align: "right",
   });
 
@@ -2171,7 +2217,9 @@ const GenericWithHeaderLayoutPrint = (
   );
 
   doc.setFont(undefined, "normal");
-  doc.text(`TEL: ${firstItem.tel || "-"}     FAX:`, margin + 2, yPosition + 14);
+  doc.text(`TEL: ${firstItem.tel || "-"}`, margin + 2, yPosition + 14);
+  doc.text(firstItem.address2 || "-", margin + 2, yPosition + 20);
+
   doc.setFont(undefined, "bold");
   doc.text(
     `${
@@ -2180,7 +2228,7 @@ const GenericWithHeaderLayoutPrint = (
         : "CLIENT TRN"
     }: ${firstItem.governor || "-"}`,
     margin + 2,
-    yPosition + 21,
+    yPosition + 27,
   );
 
   // --- Document Details Box (30%)
@@ -2252,11 +2300,11 @@ const GenericWithHeaderLayoutPrint = (
     tableBody.push(Array(columns.length).fill(""));
   }
 
-  autoTable(doc, {
+    autoTable(doc, {
     head: tableHead,
     body: tableBody,
     startY: tableStartY,
-    theme: "plain",
+    theme: "grid",
     styles: {
       fontSize: 8,
       cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
@@ -2269,36 +2317,19 @@ const GenericWithHeaderLayoutPrint = (
       halign: "center",
       fillColor: [3, 135, 189],
       textColor: [250, 250, 250],
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
     },
+    tableLineWidth: 0.1,
+    tableLineColor: [0, 0, 0],
     columnStyles,
     margin: {
       left: leftMargin,
       right: rightMargin,
       top: topMargin,
-      bottom: 40,
+      bottom: 70,
     },
     tableWidth: includeCode ? "auto" : usableWidth,
-    didDrawCell: function (data) {
-      const { cell, table } = data;
-      const { x, y, width, height } = cell;
-
-      doc.setDrawColor(0);
-      doc.setLineWidth(0.1);
-
-      if (cell.x === table.body[0]?.cells?.[0]?.x) {
-        doc.line(x, y, x, y + height);
-      }
-
-      doc.line(x + width, y, x + width, y + height);
-
-      if (data.section === "head") {
-        doc.line(x, y, x + width, y);
-      }
-
-      if (data.section === "body" && data.row.index === table.body.length - 1) {
-        doc.line(x, y + height, x + width, y + height);
-      }
-    },
   });
 
   let currentY = doc.lastAutoTable.finalY + 5;
@@ -2405,17 +2436,27 @@ const GenericWithHeaderLayoutPrint = (
     currentY += 10;
   }
 
-  // ==== Footer Section ====
+  // Move remarks and signature section to bottom
+  const bottomY = pageHeight - 65;
+
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
-  currentY += 10;
+  doc.text("REMARKS:", 15, bottomY);
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8);
+  doc.text(firstItem.remarks || "-", 15, bottomY + 5);
 
-  doc.text(config.footerLeft, 15, currentY);
-  doc.text(firstItem.sale_man || "SUN0020", pageWidth / 2, currentY, {
+  const sigY = pageHeight - 40;
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.text(config.footerLeft, 15, sigY);
+  doc.text("VERIFIED BY", pageWidth / 2, sigY, {
     align: "center",
   });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, {
+  doc.text("FROM OUR COMPANY", pageWidth - 15, sigY - 15, {
+    align: "right",
+  });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
     align: "right",
   });
 
