@@ -51,7 +51,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
   const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
+    new Date().toLocaleTimeString(),
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
@@ -110,21 +110,21 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -253,7 +253,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
 
       // Validate items
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -450,7 +450,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         navigate("/sample_issue_list");
       } else {
         alert(
-          `Failed to save Sample Issue: ${response?.message || "Unknown error"}`
+          `Failed to save Sample Issue: ${response?.message || "Unknown error"}`,
         );
       }
     } catch (error) {
@@ -467,7 +467,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -479,7 +479,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         setDocumentData((prev) => ({
           ...prev,
           documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || ""
+            main[config.fieldMappings.documentNo] || main.inv_no || "",
           ),
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
@@ -530,7 +530,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -553,7 +553,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   ]);
 
   useEffect(() => {
-    if (documentNoFromState && request) {
+    if (documentNoFromState) {
       fetchDocumentDetail(documentNoFromState);
     } else {
       // keep existing behavior for new mode
@@ -566,6 +566,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
       initializeDocument();
     }
   }, [mode, initializeDocument]);
+
+  const isDirectEntry = !transferredData?.proposalNumber;
 
   return (
     <div className="w-full relative">
@@ -653,6 +655,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
                     type="SAMPLEISSUE"
+                    isDirectEntry={isDirectEntry}
+                    mode={mode}
                   />
                 </TabPanel>
 

@@ -1,7 +1,15 @@
-import { Chip, MenuItem, TextField, Grid } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import {
+  MenuItem,
+  TextField,
+  Grid,
+  InputAdornment,
+  IconButton,
+} from "@mui/material";
+import React, { useEffect, useState, useCallback } from "react";
 import useApi from "../../hooks/useApi";
-import { workOrderData } from "../salesInvoice/data";
+import { Search } from "lucide-react";
+import Modal from "../common/CommonModal";
+import CreditCustomerList from "../common/CreditCustomerList";
 
 const SampleIssueGeneral = ({
   WorkOrderData,
@@ -18,43 +26,75 @@ const SampleIssueGeneral = ({
   COMPANY_CODE,
   DEPARTMENT_NO,
   type = "SAMPLEISSUE",
+  isDirectEntry = true,
+  mode = "new",
 }) => {
-  const { request, loading } = useApi();
+  const { request } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
   const [coordinatorList, setCoordinatorList] = useState([]);
-  const isSampleIssue = type === "SAMPLERETURN";
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [activeAccountType, setActiveAccountType] = useState(null); // 'dr' or 'cr'
+  const isSampleReturn = type === "SAMPLERETURN";
 
-  const displayDrAccount = isSampleIssue ? crAccount : drAccount;
-  const displayDrDesc = isSampleIssue ? crDesc : drDesc;
+  const displayDrAccount = isSampleReturn ? crAccount : drAccount;
+  const displayDrDesc = isSampleReturn ? crDesc : drDesc;
 
-  const displayCrAccount = isSampleIssue ? drAccount : crAccount;
-  const displayCrDesc = isSampleIssue ? drDesc : crDesc;
-
-  const fetchList = async (url, setter) => {
-    try {
-      const response = await request({
-        url,
-        method: "GET",
-        timeout: 10000,
-      });
-      setter(response || []);
-    } catch (err) {
-      console.error("Fetch error:", err);
-      setter([]);
-    }
-  };
+  const displayCrAccount = isSampleReturn ? drAccount : crAccount;
+  const displayCrDesc = isSampleReturn ? drDesc : crDesc;
 
   useEffect(() => {
+    const fetchList = async (url, setter) => {
+      try {
+        const response = await request({
+          url,
+          method: "GET",
+          timeout: 10000,
+        });
+        setter(response || []);
+      } catch (err) {
+        console.error("Fetch error:", err);
+        setter([]);
+      }
+    };
+
     fetchList(
       `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT_NO}`,
-      setSalesmanList
+      setSalesmanList,
     );
 
     fetchList(
       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CORDMASTERLIST/-/-`,
-      setCoordinatorList
+      setCoordinatorList,
     );
-  }, []);
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
+
+  const handleAccountSelect = (account) => {
+    if (activeAccountType === "dr") {
+      setDrAccount(account.ACCOUNT || "");
+      setDrDesc(account.DESCRIPTION || "");
+    } else if (activeAccountType === "cr") {
+      setCrAccount(account.ACCOUNT || "");
+      setCrDesc(account.DESCRIPTION || "");
+    } else if (activeAccountType === "customer") {
+      setWorkOrderData({
+        ...WorkOrderData,
+        customer: account.DESCRIPTION || "",
+        customerAcc: account.ACCOUNT || "",
+      });
+    }
+    setIsAccountModalOpen(false);
+    setActiveAccountType(null);
+  };
+
+  const handleKeyDown = useCallback(
+    (e, type) => {
+      if (e.key === "F2" && isDirectEntry && mode !== "view") {
+        setActiveAccountType(type);
+        setIsAccountModalOpen(true);
+      }
+    },
+    [isDirectEntry, mode],
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-3">
@@ -96,8 +136,24 @@ const SampleIssueGeneral = ({
               size="small"
               label="Dr Account"
               value={displayDrAccount}
+              onKeyDown={(e) => handleKeyDown(e, "dr")}
               slotProps={{
-                input: { readOnly: true },
+                input: {
+                  readOnly: true,
+                  endAdornment: isDirectEntry && mode !== "view" && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setActiveAccountType("dr");
+                          setIsAccountModalOpen(true);
+                        }}
+                      >
+                        <Search size={16} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
 
@@ -120,9 +176,26 @@ const SampleIssueGeneral = ({
               size="small"
               label="Cr Account"
               value={displayCrAccount}
+              onKeyDown={(e) => handleKeyDown(e, "cr")}
               slotProps={{
-                input: { readOnly: true },
+                input: {
+                  readOnly: !isDirectEntry || mode === "view",
+                  endAdornment: isDirectEntry && mode !== "view" && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setActiveAccountType("cr");
+                          setIsAccountModalOpen(true);
+                        }}
+                      >
+                        <Search size={16} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
+              onChange={(e) => isDirectEntry && setCrAccount(e.target.value)}
             />
 
             <TextField
@@ -147,18 +220,17 @@ const SampleIssueGeneral = ({
             variant="outlined"
             size="small"
             fullWidth
-            slotProps={{
-              input: {
-                readOnly: true,
-              },
-            }}
             value={WorkOrderData?.salespersonId || ""}
-            onChange={(e) =>
+            onChange={(e) => {
+              const selectedSalesman = salesmanList.find(
+                (s) => s.EMP_ID === e.target.value,
+              );
               setWorkOrderData({
                 ...WorkOrderData,
                 salespersonId: e.target.value,
-              })
-            }
+                salesperson: selectedSalesman?.NAME || "",
+              });
+            }}
           >
             {salesmanList?.map((person) => (
               <MenuItem key={person.EMP_ID} value={person.EMP_ID}>
@@ -174,12 +246,16 @@ const SampleIssueGeneral = ({
             size="small"
             fullWidth
             value={WorkOrderData?.cordinatorid || ""}
-            onChange={(e) =>
+            onChange={(e) => {
+              const selectedCoord = coordinatorList.find(
+                (c) => c.code === e.target.value,
+              );
               setWorkOrderData({
                 ...WorkOrderData,
                 cordinatorid: e.target.value,
-              })
-            }
+                cordinatorName: selectedCoord?.Salesperson_Name || "",
+              });
+            }}
           >
             {coordinatorList?.map((coord, index) => (
               <MenuItem key={coord.code} value={coord.code}>
@@ -194,17 +270,10 @@ const SampleIssueGeneral = ({
             size="small"
             fullWidth
             value={WorkOrderData?.proposalNo || ""}
-            InputProps={{ readOnly: true }}
+            slotProps={{
+              input: { readOnly: true },
+            }}
           />
-
-          {/* <TextField
-            label="Lead Ref"
-            variant="outlined"
-            size="small"
-            fullWidth
-            value={WorkOrderData?.leadRef || ""}
-            InputProps={{ readOnly: true }}
-          /> */}
         </div>
       </div>
 
@@ -216,7 +285,25 @@ const SampleIssueGeneral = ({
               size="small"
               label="Customer Name"
               value={WorkOrderData?.customer || ""}
-              InputProps={{ readOnly: true }}
+              onKeyDown={(e) => handleKeyDown(e, "customer")}
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: isDirectEntry && mode !== "view" && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setActiveAccountType("customer");
+                          setIsAccountModalOpen(true);
+                        }}
+                      >
+                        <Search size={16} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
           </Grid>
           <Grid item xs={6}>
@@ -225,11 +312,52 @@ const SampleIssueGeneral = ({
               size="small"
               label="Customer Acc"
               value={WorkOrderData?.customerAcc || ""}
-              InputProps={{ readOnly: true }}
+              onKeyDown={(e) => handleKeyDown(e, "customer")}
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: isDirectEntry && mode !== "view" && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setActiveAccountType("customer");
+                          setIsAccountModalOpen(true);
+                        }}
+                      >
+                        <Search size={16} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
           </Grid>
         </Grid>
       </div>
+
+      {/* Account Selection Modal */}
+      <Modal
+        isOpen={isAccountModalOpen}
+        onClose={() => {
+          setIsAccountModalOpen(false);
+          setActiveAccountType(null);
+        }}
+        title={`Select ${
+          activeAccountType === "dr"
+            ? "Debit Account"
+            : activeAccountType === "cr"
+              ? "Credit Account"
+              : "Customer"
+        }`}
+        size="xxl"
+      >
+        <CreditCustomerList
+          handleCustomerSelect={handleAccountSelect}
+          showSidebar={true}
+          defaultType={activeAccountType === "customer" ? "Customers" : "All"}
+        />
+      </Modal>
     </div>
   );
 };
