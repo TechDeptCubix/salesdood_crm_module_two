@@ -37,6 +37,7 @@ const styles = StyleSheet.create({
     padding: 20,
     fontSize: 10,
     fontFamily: "Manrope",
+      paddingBottom: 90,
   },
   // reserved blank space at the very top for letterhead
   headerSpace: {
@@ -115,22 +116,38 @@ const styles = StyleSheet.create({
     color: "green",
     fontWeight: "bold",
   },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
-    borderTopWidth: 1,
-    borderTopColor: "#ccc",
-    paddingTop: 8,
-  },
-  footer: {
-    fontSize: 9,
-    color: "grey",
-  },
-  pageNumber: {
-    fontSize: 9,
-    color: "grey",
-  },
+  footerSpace: {
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  right: 0,
+  height: 60,
+},
+footer_image: {
+  width: "100%",
+  height: 60,
+  objectFit: "cover",
+},
+footerRow: {
+  position: "absolute",
+  bottom: 64, 
+  left: 20,
+  right: 20,
+  flexDirection: "row",
+  justifyContent: "center",
+  borderTopWidth: 1,
+  borderTopColor: "#ccc",
+  paddingTop: 6,
+  textAlign:'center'
+},
+footer: {
+  fontSize: 9,
+  color: "grey",
+},
+pageNumber: {
+  fontSize: 9,
+  color: "grey",
+}
 });
 
 const StatementDocument = ({
@@ -419,6 +436,16 @@ const StatementDocument = ({
           </Text>
         </View>
         {/* Footer */}
+        <View style={styles.footerSpace} fixed>
+                  {apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
+                    "data:image/",
+                  ) ? (
+                    <Image
+                      src={apiPaths_from_local_storage[0].REP_FOOTER}
+                      style={styles.footer_image}
+                    />
+                  ) : null}
+                </View>
         <View style={styles.footerRow}>
           {/* <Text style={styles.footer}>Copyright © MTBS.co 2025</Text> */}
           <Text

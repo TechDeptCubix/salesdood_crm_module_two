@@ -116,18 +116,36 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     alignItems: "flex-start",
   },
+
+  footerSpace: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 60,
+  },
+  footer_image: {
+    width: "100%",
+    height: 60,
+    objectFit: "cover",
+  },
   footerRow: {
     position: "absolute",
-    bottom: 20,
+    bottom: 64, 
     left: 20,
     right: 20,
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
     borderTopWidth: 1,
     borderTopColor: "#ccc",
-    paddingTop: 8,
+    paddingTop: 6,
+    textAlign: "center",
   },
   footer: {
+    fontSize: 9,
+    color: "grey",
+  },
+  pageNumber: {
     fontSize: 9,
     color: "grey",
   },
@@ -140,10 +158,10 @@ const styles = StyleSheet.create({
 
 const COL = {
   invDate: 1.0,
-  inv:     1.4,
-  lpo:     1.4,
-  debit:   0.8,
-  credit:  0.8,
+  inv: 1.4,
+  lpo: 1.4,
+  debit: 0.8,
+  credit: 0.8,
   balance: 0.9,
 };
 
@@ -163,20 +181,9 @@ const OutstandingDocument = ({
 
   const asOnDate = dayjs(accountData?.toDate) || dayjs();
 
-  // const aging = outstandingDataRecordsFromAPI.reduce(
-  //   (acc, r) => {
-  //     const diff = Math.abs(asOnDate.diff(dayjs(r.INVDATE), "day"));
-  //     const bal = Number(r.BALANCE || 0);
-  //     if (diff <= 30) acc.d30 += bal;
-  //     else if (diff <= 60) acc.d60 += bal;
-  //     else if (diff <= 90) acc.d90 += bal;
-  //     else if (diff <= 120) acc.d120 += bal;
-  //     else if (diff <= 150) acc.d150 += bal;
-  //     else acc.d150plus += bal;
-  //     return acc;
-  //   },
-  //   { d30: 0, d60: 0, d90: 0, d120: 0, d150: 0, d150plus: 0 },
-  // );
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
   return (
     <Document>
@@ -389,14 +396,21 @@ const OutstandingDocument = ({
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text
-              style={[
-                styles.cellBold,
-              ]}
-            >
+            <Text style={[styles.cellBold]}>
               {Number(agingData?.["120_PLUS"] || 0).toFixed(2)}
             </Text>
           </View>
+        </View>
+
+        <View style={styles.footerSpace} fixed>
+          {apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
+            "data:image/",
+          ) ? (
+            <Image
+              src={apiPaths_from_local_storage[0].REP_FOOTER}
+              style={styles.footer_image}
+            />
+          ) : null}
         </View>
 
         {/* FOOTER */}
