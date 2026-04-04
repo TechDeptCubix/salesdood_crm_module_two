@@ -6,281 +6,260 @@ const NoCodeWithHeaderLayoutPrint = (
   pageWidth,
   pageHeight,
   invoiceData,
+  REPORT_FOOTER_IMAGE,
+  REPORT_HEADER_IMAGE,
   COMPANY_NAME,
-  VAT_PERCENTAGE
+  VAT_PERCENTAGE,
+  qrCodeImage,
 ) => {
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+
   if (!invoiceData || invoiceData.length === 0) return;
-  console.log("Generating No Code With Header PDF with data:", invoiceData);
-  console.log("VAT Percentage:", VAT_PERCENTAGE);
 
   const firstItem = invoiceData[0];
+  const isVatApplied = firstItem.deliv_site === "VAT Applied";
+  const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
+  const vatRate = vatPercent / 100;
 
-  // Calculate VAT as decimal for calculations
-  const vatDecimal = VAT_PERCENTAGE / 100;
+  let yPosition = 0;
+  const headerMargin = 7;
+  const headerHeight = 30;
 
-  // === Pre-printed paper spacing ===
-  const topMargin = 45; // leave space for pre-printed header
-  const bottomMargin = 35; // leave space for footer/signature line
-  let yPosition = topMargin;
+  // === Header Image ===
+  if (REPORT_HEADER_IMAGE) {
+    doc.addImage(
+      REPORT_HEADER_IMAGE,
+      "PNG",
+      headerMargin,
+      yPosition,
+      pageWidth - 2 * headerMargin,
+      headerHeight,
+    );
+  }
+  doc.setFontSize(10);
 
-  // ==== Header ====
-  doc.setFontSize(20);
-  doc.setFont(undefined, "bold");
-  doc.text("TAX INVOICE", pageWidth / 2, yPosition, { align: "center" });
-  yPosition += 10;
+  yPosition += headerHeight + 5;
 
-  // ==== Company Info & Invoice Info Boxes ====
-  const margin = 15;
+  const margin = 10;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
-  const companyBoxWidth = contentWidth * 0.7;
-  const invoiceBoxWidth = contentWidth * 0.3 - boxGap;
-  const boxHeight = 25;
 
-  // --- Company Info Box (70%)
-  doc.setFontSize(10);
+  // === Client Info Section ===
+  const leftBoxWidth = contentWidth * 0.65;
+  const leftTextLines = [
+    firstItem.custref || firstItem.tr_desc || "Client Name",
+    `TEL: ${firstItem.tel || "-"}`,
+    `TRN: ${firstItem.governor || "-"}`,
+  ];
+  const lineHeightLeft = 5.5;
+  const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
+
+  // === Right Section: Invoice Info ===
+  const rightBoxWidth = contentWidth * 0.35 - boxGap;
+  const rightTextLines = [
+    `Invoice No: ${firstItem.inv_no || "-"}`,
+    `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
+    `LPO No: ${firstItem.lpo_no || "-"}`,
+    `DO No: ${firstItem.do_no || "-"}`,
+    `Salesman: ${firstItem.sale_man || "-"}`,
+  ];
+  const lineHeightRight = 5.5;
+  const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
+
+  const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
+
+  // Draw Left Info (No Rect)
+  let leftY = yPosition + 4;
   doc.setFont(undefined, "bold");
-  doc.rect(margin, yPosition, companyBoxWidth, boxHeight);
-  doc.text(
-    firstItem.custref || firstItem.tr_desc || "",
-    margin + 2,
-    yPosition + 8
-  );
-
+  doc.text(leftTextLines[0], margin + 2, leftY);
   doc.setFont(undefined, "normal");
-  doc.text(`TEL: ${firstItem.tel || "-"}     FAX:`, margin + 2, yPosition + 14);
-  doc.setFont(undefined, "bold");
-  doc.text(`CLIENT TRN: 100466681200003`, margin + 2, yPosition + 21);
+  for (let i = 1; i < leftTextLines.length; i++) {
+    leftY += lineHeightLeft;
+    doc.text(leftTextLines[i], margin + 2, leftY);
+  }
 
-  // --- Invoice Details Box (30%)
-  const detailsX = margin + companyBoxWidth + boxGap;
-  doc.rect(detailsX, yPosition, invoiceBoxWidth, boxHeight);
-
-  const labelX = detailsX + 2;
-  const valueX = detailsX + 20;
-  let detailsY = yPosition + 5;
-
-  doc.setFontSize(9);
+  // Draw Right Info (No Rect)
+  const rightBoxX = margin + leftBoxWidth + boxGap;
+  let rightY = yPosition + 4;
   doc.setFont(undefined, "normal");
-  doc.text("INV NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.inv_no?.toString() || "", valueX, detailsY);
+  for (let i = 0; i < rightTextLines.length; i++) {
+    doc.text(rightTextLines[i], rightBoxX + 2, rightY);
+    rightY += lineHeightRight;
+  }
 
-  detailsY += 5;
-  doc.setFont(undefined, "normal");
-  doc.text("INV DATE:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  const invDate = firstItem.inv_date
-    ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
-    : "";
-  doc.text(invDate, valueX, detailsY);
+  yPosition += boxHeight + 5;
 
-  detailsY += 5;
-  doc.setFont(undefined, "normal");
-  doc.text("INV TYPE:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.inv_type || "", valueX, detailsY);
-
-  detailsY += 5;
-  doc.setFont(undefined, "normal");
-  doc.text("DO NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.do_no?.toString() || "0", valueX, detailsY);
-
-  yPosition += boxHeight + 10;
-
-  // ==== Table Section ====
-  const usableWidth = pageWidth - 5;
-  const columnWidths = [0.05, 0.3, 0.08, 0.1, 0.1, 0.07, 0.08, 0.1, 0.1];
-  const columnStyles = {};
-
-  columnWidths.forEach((ratio, index) => {
-    columnStyles[index] = {
-      cellWidth: usableWidth * ratio,
-      halign: index === 1 ? "left" : "center",
-    };
-  });
-
+  // === Main Items Table (No Code - uses SN) ===
   const tableHead = [
     [
       "SN",
-      "DESCRIPTION",
-      "QTY",
-      "UNIT PRICE\n(Excl.)",
-      "TOTAL\n(Excl.)",
-      `VAT @${VAT_PERCENTAGE}%`, // Use dynamic VAT percentage
-      "VAT AMOUNT",
-      "TOTAL\n(Incl.)",
+      "Description",
+      "Unit",
+      "Qty",
+      "Unit Price",
+      "VAT%",
+      "VAT AMT",
+      "Amount",
     ],
   ];
 
-  const tableBody = invoiceData?.map((item, index) => {
-    const unitPrice = item.unit_price || 0;
+  const lineItems = invoiceData.map((item, index) => {
+    const unitPrice = item.funit_pric || 0;
     const qty = item.tr_qty || 0;
-    const totalExcl = unitPrice * qty;
+    const lineTotal = unitPrice * qty;
+    const lineVat = lineTotal * vatRate;
+    const lineTotalWithVat = lineTotal + lineVat;
 
-    // Use dynamic VAT percentage from either item.w or the passed parameter
-    const itemVatRate = item.w || vatDecimal;
-    const vatAmount = totalExcl * itemVatRate;
-    const totalIncl = totalExcl + vatAmount;
-
-    return [
-      (index + 1).toString(),
-      item.idesc || item.tr_desc || "",
-      qty.toFixed(2),
-      unitPrice.toFixed(2),
-      totalExcl.toFixed(2),
-      `${VAT_PERCENTAGE}%`, // Use dynamic VAT percentage
-      vatAmount.toFixed(2),
-      totalIncl.toFixed(2),
-    ];
+    return {
+      sn: (index + 1).toString(),
+      desc: item.idesc || item.tr_desc || "",
+      uom: item.unit || item.uom || "",
+      qty: qty.toString(),
+      price: unitPrice.toFixed(2),
+      vatPercent: vatPercent.toFixed(0),
+      vatAmount: lineVat.toFixed(2),
+      amount: lineTotalWithVat.toFixed(2),
+    };
   });
 
-  // === Fill empty rows  ===
-  const tableStartY = yPosition;
-  const usableHeight = pageHeight - bottomMargin - tableStartY - 90; // remaining height for table
-  const estimatedRowHeight = 10;
-  const currentTableHeight = tableBody.length * estimatedRowHeight;
-  const remainingRows = Math.floor(
-    (usableHeight - currentTableHeight) / estimatedRowHeight
-  );
+  const tableBody = lineItems.map((item) => [
+    item.sn,
+    item.desc,
+    item.uom,
+    item.qty,
+    item.price,
+    item.vatPercent,
+    item.vatAmount,
+    item.amount,
+  ]);
 
-  for (let i = 0; i < remainingRows; i++) {
+  const columnStyles = {
+    0: { halign: "center", cellWidth: 10 },
+    1: { halign: "left", cellWidth: 65 }, // Wider Description
+    2: { halign: "center", cellWidth: 15 },
+    3: { halign: "center", cellWidth: 15 },
+    4: { halign: "right", cellWidth: 20 },
+    5: { halign: "center", cellWidth: 15 },
+    6: { halign: "right", cellWidth: 20 },
+    7: { halign: "right", cellWidth: 30 },
+  };
+
+  const bottomContentHeight = 70;
+  const footerHeight = 30;
+  const availableHeight = pageHeight - yPosition - bottomContentHeight - footerHeight;
+  const estimatedRowHeight = 10;
+  const requiredRows = Math.floor(availableHeight / estimatedRowHeight);
+
+  while (tableBody.length < requiredRows) {
     tableBody.push(["", "", "", "", "", "", "", ""]);
   }
 
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: tableStartY,
-    theme: "grid",
-    styles: {
-      fontSize: 8,
-      cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
-      overflow: "linebreak",
-      textColor: [0, 0, 0],
-      lineWidth: 0,
+    startY: yPosition,
+    theme: "plain",
+    tableWidth: "auto",
+    margin: {
+      left: 10,
+      right: 10,
+      bottom: bottomContentHeight + footerHeight,
     },
+    styles: { fontSize: 8, cellPadding: 2, overflow: "linebreak" },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
-      fillColor: [226, 232, 240],
+      fillColor: [255, 255, 255],
+      textColor: [0, 0, 0],
     },
     columnStyles,
-    margin: { left: 15, right: 15, top: topMargin, bottom: bottomMargin },
-    tableWidth: "auto",
-
     didDrawCell: function (data) {
-      const { cell, table } = data;
-      const { x, y, width, height } = cell;
-
-      // Only draw vertical lines (column separators)
+      const cell = data.cell;
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
-      // Draw left line for each cell (except first header col if repeated)
-      if (cell.x === table.body[0]?.cells?.[0]?.x) {
-        doc.line(x, y, x, y + height);
+      // Vertical lines for all cells
+      doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
+      doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height);
+
+      // Horizontal lines only for header and table bottom
+      if (data.row.section === "head") {
+        doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
+        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
+      } else if (data.row.index === data.table.body.length - 1) {
+        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
+      }
+    },
+    didDrawPage: function (data) {
+      if (REPORT_FOOTER_IMAGE) {
+        const footerImgHeight = 30;
+        const footerImgWidth = pageWidth - 20;
+        const footerX = 10;
+        const footerY = pageHeight - footerImgHeight;
+        doc.addImage(REPORT_FOOTER_IMAGE, "PNG", footerX, footerY, footerImgWidth, footerImgHeight);
       }
 
-      // Always draw right line of each cell
-      doc.line(x + width, y, x + width, y + height);
-
-      // === Optional: draw top line only for the header row ===
-      if (data.section === "head") {
-        doc.line(x, y, x + width, y);
-      }
-
-      // === Optional: draw bottom line only for the last row ===
-      if (data.section === "body" && data.row.index === table.body.length - 1) {
-        doc.line(x, y + height, x + width, y + height);
-      }
+      const pageNumber = doc.internal.getCurrentPageInfo().pageNumber;
+      const totalPages = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(100);
+      doc.text(`Page ${pageNumber} of ${totalPages}`, pageWidth / 2, pageHeight - 5, { align: "center" });
     },
   });
 
-  // ==== Totals and Remarks Section ====
-  let currentY = doc.lastAutoTable.finalY;
-  const taxableSectionHeight = 80;
-  if (currentY + taxableSectionHeight > pageHeight - bottomMargin) {
-    doc.addPage();
-    yPosition = topMargin;
-  } else {
-    yPosition = currentY + 10;
-  }
-
-  // Calculate totals using dynamic VAT
-  const subtotal = invoiceData.reduce(
-    (sum, item) => sum + (item.unit_price || 0) * (item.tr_qty || 0),
-    0
-  );
+  // Calculate Totals
+  const subtotal = invoiceData.reduce((sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0), 0);
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
-
-  // Use dynamic VAT percentage for calculation
-  const vatAmount = taxableAmount * vatDecimal;
+  const vatAmount = taxableAmount * vatRate;
   const grandTotal = taxableAmount + vatAmount;
+  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
+  // === Totals Section (Fixed Bottom) ===
+  const sectionHeight = 25;
+  const signatureHeight = 30;
+  const sectionTopY = pageHeight - 30 - sectionHeight - signatureHeight - 10; // offset by footerHeight
+
+  doc.rect(margin, sectionTopY, contentWidth, sectionHeight);
+
+  let textY = sectionTopY + 6;
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
+  doc.text("Remarks :", margin + 4, textY);
+  textY += 6;
 
-  // Amount in words
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
-  const wrappedText = doc.splitTextToSize(amountInWords, pageWidth - 100);
-  const amountY = yPosition;
-  doc.text(wrappedText, 15, amountY, { lineHeightFactor: 1.5 });
+  const wordsX = margin + 5;
+  doc.text(amountInWords, wordsX, textY, { maxWidth: contentWidth * 0.6 });
 
-  const amountBlockHeight = wrappedText.length * (doc.getFontSize() * 1.5);
+  let totalsY = sectionTopY + 5;
+  const rightX = margin + contentWidth - 3;
+  const printRightLine = (label, value, bold = false) => {
+    doc.setFont(undefined, bold ? "bold" : "normal");
+    doc.text(label, rightX - 45, totalsY);
+    doc.text(value.toFixed(2), rightX, totalsY, { align: "right" });
+    totalsY += 4;
+  };
 
-  // Totals (right side)
-  const totalsX = pageWidth - 70;
-  const valuexX = totalsX + 55;
-  let totalsY = amountY;
-
-  doc.setFont(undefined, "normal");
-  doc.text("TOTAL Excl. VAT", totalsX, totalsY);
-  doc.text(subtotal.toFixed(2), valuexX, totalsY, { align: "right" });
-
-  totalsY += 5;
-  doc.text("DISCOUNT", totalsX, totalsY);
-  doc.text(discount.toFixed(2), valuexX, totalsY, { align: "right" });
-
-  totalsY += 5;
-  doc.text("TAXABLE AMOUNT", totalsX, totalsY);
-  doc.text(taxableAmount.toFixed(2), valuexX, totalsY, { align: "right" });
-
-  totalsY += 5;
-  doc.text(`VAT AMOUNT (${VAT_PERCENTAGE}%)`, totalsX, totalsY); // Use dynamic VAT percentage
-  doc.text(vatAmount.toFixed(2), valuexX, totalsY, { align: "right" });
-
-  totalsY += 8;
-  doc.setFont(undefined, "bold");
-  doc.text("TOTAL Incl. VAT", totalsX, totalsY);
-  doc.text(grandTotal.toFixed(2), valuexX, totalsY, { align: "right" });
-
-  yPosition = Math.max(amountY + amountBlockHeight + 10, totalsY + 10);
-
-  doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, yPosition);
-  yPosition += 10;
-
-  doc.text("RECEIVED BY", 15, yPosition);
-  doc.text(firstItem.sale_man || "-", pageWidth / 2, yPosition, {
-    align: "center",
-  });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, yPosition, {
-    align: "right",
-  });
-
-  // Page numbering
-  const pageCount = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(7);
-    doc.setFont(undefined, "normal");
-    doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, {
-      align: "center",
-    });
+  printRightLine("Gross amount", subtotal);
+  printRightLine("Discount", discount);
+  printRightLine("Taxable amount", taxableAmount);
+  if (isVatApplied) {
+    printRightLine(`Vat (${vatPercent}%)`, vatAmount);
   }
+  printRightLine("Grand total", grandTotal, true);
+
+  // Signature Section
+  const sigY = pageHeight - 50;
+  doc.line(15, sigY, 80, sigY);
+  doc.text("Receiver's Signature", 45, sigY + 5, { align: "center" });
+
+  const rightLineStartX = pageWidth - 80;
+  const rightLineEndX = pageWidth - 15;
+  doc.line(rightLineStartX, sigY, rightLineEndX, sigY);
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, { align: "center" });
 };
 
 export default NoCodeWithHeaderLayoutPrint;

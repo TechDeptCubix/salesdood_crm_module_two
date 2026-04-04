@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
 import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
 import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
+import SalesInvoiceNoHeaderFooterPrint from "./SalesInvoiceNoHeaderFooterPrint";
 import NoCodeWithoutHeaderLayoutPrint from "./NoCodeWithoutHeaderLayoutPrint";
 import NoCodeWithHeaderLayoutPrint from "./NoCodeWithHeaderLayoutPrint";
 import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
@@ -32,10 +33,11 @@ const InvoicePrintPreview = ({
   const [error, setError] = useState(null);
 
   const salesTemplates = [
-    { id: "template1", name: "Classic Layout" },
-    { id: "template2", name: "Modern Design" },
-    { id: "template3", name: "Minimal Style" },
-    { id: "template4", name: "Detailed Format" },
+    // { id: "template1", name: "Classic Layout" },
+    // { id: "template2", name: "Modern Design" },
+    // { id: "template3", name: "Minimal Style" },
+    { id: "template1", name: "Detailed Format" },
+    { id: "template2", name: "Plain (No Header/Footer)" },
   ];
   const noCodeTemplates = [
     { id: "template1", name: "With Header" },
@@ -215,6 +217,8 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
@@ -226,6 +230,8 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
@@ -237,6 +243,8 @@ const InvoicePrintPreview = ({
           pageWidth,
           pageHeight,
           invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
@@ -303,41 +311,54 @@ const InvoicePrintPreview = ({
     if (!invoiceData || invoiceData.length === 0) return;
 
     switch (templateId) {
+      // case "template1":
+      //   ClassicLayoutPrint(
+      //     doc,
+      //     pageWidth,
+      //     pageHeight,
+      //     invoiceData,
+      //     COMPANY_NAME,
+      //     VAT_PERCENTAGE,
+      //     qrCodeImage,
+      //   );
+      //   break;
+      // case "template2":
+      //   ModernLayoutPrint(
+      //     doc,
+      //     pageWidth,
+      //     pageHeight,
+      //     invoiceData,
+      //     COMPANY_NAME,
+      //     VAT_PERCENTAGE,
+      //     qrCodeImage,
+      //   );
+      //   break;
+      // case "template3":
+      //   SalesInvoiceMinimalLayoutPrint(
+      //     doc,
+      //     pageWidth,
+      //     pageHeight,
+      //     invoiceData,
+      //     COMPANY_NAME,
+      //     VAT_PERCENTAGE,
+      //     qrCodeImage,
+      //   );
+      //   break;
       case "template1":
-        ClassicLayoutPrint(
+        SalesInvoiceDetailedLayoutPrint(
           doc,
           pageWidth,
           pageHeight,
           invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
         );
         break;
       case "template2":
-        ModernLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-        );
-        break;
-      case "template3":
-        SalesInvoiceMinimalLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-        );
-        break;
-      case "template4":
-        SalesInvoiceDetailedLayoutPrint(
+        SalesInvoiceNoHeaderFooterPrint(
           doc,
           pageWidth,
           pageHeight,
@@ -406,8 +427,8 @@ const InvoicePrintPreview = ({
               >
                 <option value="No Code">No Code</option>
                 <option value="Sales Invoice">Sales Invoice</option>
-                <option value="Tax Invoice">Tax Invoice</option>
-                <option value="Delivery Note">Delivery Note</option>{" "}
+                {/* <option value="Tax Invoice">Tax Invoice</option>
+                <option value="Delivery Note">Delivery Note</option>{" "} */}
                 {ZATCASTATUS === "SAUDIPHASE1" && (
                   <option value="Saudi">Saudi Template</option>
                 )}{" "}

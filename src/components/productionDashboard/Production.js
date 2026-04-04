@@ -111,6 +111,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     productCode: "",
     productDescription: "",
     unitCost: "0",
+    location: "",
   });
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -548,7 +549,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             duedate: documentData.dueDate || todayDate,
             mawb: "",
             hwab: "",
-            lcno: "",
+            lcno: documentData.location || "",
             docref: "",
             cfagent: documentData.cfAgent || "",
             purchAccount: documentData.drAccount || "",
