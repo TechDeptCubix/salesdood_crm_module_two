@@ -17,12 +17,16 @@ const SalesInvoiceNoHeaderFooterPrint = (
 
   if (!invoiceData || invoiceData.length === 0) return;
 
+  // Set professional standard font
+  doc.setFont("helvetica", "normal");
+
   const firstItem = invoiceData[0];
   const isVatApplied = firstItem.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
   const vatRate = vatPercent / 100;
 
-  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   // Space for pre-printed header
   let yPosition = 45;

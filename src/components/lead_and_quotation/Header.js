@@ -142,10 +142,36 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     setTeam(e.target.value);
   };
 
-  const handleDeptChange = (e) => {
+  const handleDeptChange = async (e) => {
     const userSelectedDepartment = e.target.value;
+    if (!userSelectedDepartment) return;
+
     setDept(userSelectedDepartment);
     localStorage.setItem("currentSelectedDepartment", userSelectedDepartment);
+
+    try {
+      const baseUrl = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+      const response = await fetch(
+        `${baseUrl}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${userSelectedDepartment}/-`,
+      );
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        let currentApiPaths = JSON.parse(localStorage.getItem("apiPaths"));
+        if (currentApiPaths && currentApiPaths.length > 0) {
+          // Update header and footer images from the API response
+          currentApiPaths[0].REP_HEADER =
+            data[0].rh || currentApiPaths[0].REP_HEADER;
+          currentApiPaths[0].REP_FOOTER =
+            data[0].rf || currentApiPaths[0].REP_FOOTER;
+
+          localStorage.setItem("apiPaths", JSON.stringify(currentApiPaths));
+        }
+      }
+    } catch (error) {
+      console.error("Error updating department header/footer:", error);
+    }
+
     window.location.reload();
   };
 

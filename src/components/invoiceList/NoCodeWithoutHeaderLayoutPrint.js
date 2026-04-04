@@ -24,7 +24,8 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
   const vatRate = vatPercent / 100;
 
-  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   // Space for pre-printed header
   let yPosition = 45;
@@ -149,8 +150,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
   };
 
   const bottomContentHeight = 70;
-  const footerHeight = 40; 
-  const availableHeight = pageHeight - yPosition - bottomContentHeight - footerHeight;
+  const footerHeight = 40;
+  const availableHeight =
+    pageHeight - yPosition - bottomContentHeight - footerHeight;
   const estimatedRowHeight = 10;
   const requiredRows = Math.floor(availableHeight / estimatedRowHeight);
 
@@ -184,14 +186,29 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
       // Vertical lines for all cells
       doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
-      doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height);
+      doc.line(
+        cell.x + cell.width,
+        cell.y,
+        cell.x + cell.width,
+        cell.y + cell.height,
+      );
 
       // Horizontal lines only for header and absolute last row
       if (data.row.section === "head") {
         doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
-        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
+        doc.line(
+          cell.x,
+          cell.y + cell.height,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
       } else if (data.row.index === data.table.body.length - 1) {
-        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
+        doc.line(
+          cell.x,
+          cell.y + cell.height,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
       }
     },
     didDrawPage: function (data) {
@@ -199,12 +216,20 @@ const NoCodeWithoutHeaderLayoutPrint = (
       const totalPages = doc.internal.getNumberOfPages();
       doc.setFontSize(8);
       doc.setTextColor(100);
-      doc.text(`Page ${pageNumber} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: "center" });
+      doc.text(
+        `Page ${pageNumber} of ${totalPages}`,
+        pageWidth / 2,
+        pageHeight - 10,
+        { align: "center" },
+      );
     },
   });
 
   // Calculate Totals
-  const subtotal = invoiceData.reduce((sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0), 0);
+  const subtotal = invoiceData.reduce(
+    (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
+    0,
+  );
   const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const taxableAmount = subtotal - discount;
   const vatAmount = taxableAmount * vatRate;
@@ -214,7 +239,8 @@ const NoCodeWithoutHeaderLayoutPrint = (
   // === Totals Section (Fixed Bottom) ===
   const sectionHeight = 25;
   const signatureHeight = 30;
-  const sectionTopY = pageHeight - footerHeight - sectionHeight - signatureHeight - 10;
+  const sectionTopY =
+    pageHeight - footerHeight - sectionHeight - signatureHeight - 10;
 
   doc.rect(margin, sectionTopY, contentWidth, sectionHeight);
 
@@ -252,7 +278,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const rightLineStartX = pageWidth - 80;
   const rightLineEndX = pageWidth - 15;
   doc.line(rightLineStartX, sigY, rightLineEndX, sigY);
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, { align: "center" });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, {
+    align: "center",
+  });
 };
 
 export default NoCodeWithoutHeaderLayoutPrint;

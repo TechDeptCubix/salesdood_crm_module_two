@@ -27,7 +27,8 @@ const SalesInvoiceDetailedLayoutPrint = (
   const headerMargin = 7;
   const headerHeight = 30;
 
-  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   // === Header Image ===
   if (REPORT_HEADER_IMAGE) {

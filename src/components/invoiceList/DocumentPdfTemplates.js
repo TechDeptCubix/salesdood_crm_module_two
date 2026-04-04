@@ -1872,29 +1872,76 @@ const GenericWithoutHeaderLayoutPrint = (
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // Left side for Delivery Order
-    doc.setFontSize(9);
-    doc.text("Received all goods in good condition", 15, sigY - 10);
-    doc.text("RECEIVER'S NAME: ____________________________", 15, sigY);
-    doc.text("SIGNATURE:       ____________________________", 15, sigY + 10);
+    // --- Layout Settings ---
+    const startX = 15; // Aligned to the left margin
+    const tableWidth = 90; // Width of the receiver box
+    const rowHeight = 6; // Slimmer row height
+    const totalBoxHeight = rowHeight * 3;
+    const startY = sigY - 10;
+    const rightAlignX = pageWidth - 15;
 
-    // Right side for Delivery Order
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
-    doc.text("VERIFIED BY", pageWidth - 15, sigY + 10, {
-      align: "right",
-    });
-  } else {
-    // Normal signature section
-    doc.text(config.footerLeft, 15, sigY);
-    doc.text("VERIFIED BY", pageWidth / 2, sigY, {
-      align: "center",
-    });
+    // 1. Heading text
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(8);
+    doc.text("Received all goods in good condition", startX, startY - 3);
 
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
+    // 2. Left Section: Receiver Box
+    doc.rect(startX, startY, tableWidth, totalBoxHeight);
+
+    // Horizontal lines inside the box
+    for (let i = 1; i < 3; i++) {
+      doc.line(
+        startX,
+        startY + rowHeight * i,
+        startX + tableWidth,
+        startY + rowHeight * i,
+      );
+    }
+
+    // Labels inside the box
+    doc.setFont(undefined, "bold");
+    doc.setFontSize(8);
+    const textOffset = 4.5; // Positions text vertically within the row
+    doc.text("Receiver Name:", startX + 2, startY + textOffset);
+    doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
+    doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
+
+    // 3. Right Section: Signatures
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(8);
+    const rightSectionStartY = startY + 4;
+    const extraMargin = 6;
+    // 1. Prepared By (Top)
+    doc.text(
+      "Prepared by: __________________",
+      rightAlignX,
+      rightSectionStartY,
+      {
+        align: "right",
+      },
+    );
+
+    // 2. Verified By (Middle)
+    doc.text(
+      "Verified by: __________________",
+      rightAlignX,
+      rightSectionStartY + rowHeight,
+      {
+        align: "right",
+      },
+    );
+
+    // 3. Company Section (Bottom - with extra margin added)
+    doc.setFont(undefined, "bold");
+    doc.text(
+      `For ${COMPANY_NAME}`,
+      rightAlignX,
+      rightSectionStartY + rowHeight * 2 + extraMargin,
+      { align: "right" },
+    );
+
+    doc.setFontSize(7);
+    
   }
 
   // Draw footer on all pages
@@ -2257,33 +2304,80 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // Left side for Delivery Order
+    // --- Layout Settings ---
+    const startX = 15; // Aligned to the left margin
+    const tableWidth = 90; // Width of the receiver box
+    const rowHeight = 6; // Slimmer row height
+    const totalBoxHeight = rowHeight * 3;
+    const startY = sigY - 10;
+    const rightAlignX = pageWidth - 15;
+
+    // 1. Heading text
     doc.setFont(undefined, "normal");
-    doc.text("Received all goods in good condition", 15, sigY - 10);
-    doc.setFont(undefined, "bold");
-    doc.text("RECEIVER'S NAME: ____________________________", 15, sigY);
-    doc.text("SIGNATURE:       ____________________________", 15, sigY + 10);
+    doc.setFontSize(8);
+    doc.text("Received all goods in good condition", startX, startY - 3);
 
-    // Right side for Delivery Order
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
-    doc.text("VERIFIED BY", pageWidth - 15, sigY + 10, {
-      align: "right",
-    });
-  } else {
-    // Normal signature section
-    doc.setFont(undefined, "bold");
-    doc.text(config.footerLeft, 15, sigY);
-    doc.text("VERIFIED BY", pageWidth / 2, sigY, {
-      align: "center",
-    });
+    // 2. Left Section: Receiver Box
+    doc.rect(startX, startY, tableWidth, totalBoxHeight);
 
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
+    // Horizontal lines inside the box
+    for (let i = 1; i < 3; i++) {
+      doc.line(
+        startX,
+        startY + rowHeight * i,
+        startX + tableWidth,
+        startY + rowHeight * i,
+      );
+    }
+
+    // Labels inside the box
+    doc.setFont(undefined, "bold");
+    doc.setFontSize(8);
+    const textOffset = 4.5; // Positions text vertically within the row
+    doc.text("Receiver Name:", startX + 2, startY + textOffset);
+    doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
+    doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
+
+    // 3. Right Section: Signatures
+    // --- Right Section: Signatures ---
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(8);
+
+    const rightSectionStartY = startY + 4;
+    const extraMargin = 6; // Increase this number to add more space below "Verified by"
+
+    // 1. Prepared By (Top)
+    doc.text(
+      "Prepared by: __________________",
+      rightAlignX,
+      rightSectionStartY,
+      {
+        align: "right",
+      },
+    );
+
+    // 2. Verified By (Middle)
+    doc.text(
+      "Verified by: __________________",
+      rightAlignX,
+      rightSectionStartY + rowHeight,
+      {
+        align: "right",
+      },
+    );
+
+    // 3. Company Section (Bottom - with extra margin added)
+    doc.setFont(undefined, "bold");
+    doc.text(
+      `For ${COMPANY_NAME}`,
+      rightAlignX,
+      rightSectionStartY + rowHeight * 2 + extraMargin,
+      { align: "right" },
+    );
+
+    doc.setFontSize(7);
+    
   }
-
   // Draw footer on all pages
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
@@ -2595,29 +2689,79 @@ const GenericWithHeaderLayoutPrint = (
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // Left side for Delivery Order
-    doc.setFontSize(9);
-    doc.text("Received all goods in good condition", 15, sigY - 10);
-    doc.text("RECEIVER'S NAME: ____________________________", 15, sigY);
-    doc.text("SIGNATURE:       ____________________________", 15, sigY + 10);
+    // --- Layout Settings ---
+    const startX = 15; // Aligned to the left margin
+    const tableWidth = 90; // Width of the receiver box
+    const rowHeight = 6; // Slimmer row height
+    const totalBoxHeight = rowHeight * 3;
+    const startY = sigY - 10;
+    const rightAlignX = pageWidth - 15;
 
-    // Right side for Delivery Order
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
-    doc.text("VERIFIED BY", pageWidth - 15, sigY + 10, {
-      align: "right",
-    });
-  } else {
-    // Normal signature section
-    doc.text(config.footerLeft, 15, sigY);
-    doc.text("VERIFIED BY", pageWidth / 2, sigY, {
-      align: "center",
-    });
+    // 1. Heading text
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(8);
+    doc.text("Received all goods in good condition", startX, startY - 3);
 
-    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, {
-      align: "right",
-    });
+    // 2. Left Section: Receiver Box
+    doc.rect(startX, startY, tableWidth, totalBoxHeight);
+
+    // Horizontal lines inside the box
+    for (let i = 1; i < 3; i++) {
+      doc.line(
+        startX,
+        startY + rowHeight * i,
+        startX + tableWidth,
+        startY + rowHeight * i,
+      );
+    }
+
+    // Labels inside the box
+    doc.setFont(undefined, "bold");
+    doc.setFontSize(8);
+    const textOffset = 4.5; // Positions text vertically within the row
+    doc.text("Receiver Name:", startX + 2, startY + textOffset);
+    doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
+    doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
+
+    // 3. Right Section: Signatures
+    // --- Right Section: Signatures ---
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(8);
+
+    const rightSectionStartY = startY + 4;
+    const extraMargin = 6; // Increase this number to add more space below "Verified by"
+
+    // 1. Prepared By (Top)
+    doc.text(
+      "Prepared by: __________________",
+      rightAlignX,
+      rightSectionStartY,
+      {
+        align: "right",
+      },
+    );
+
+    // 2. Verified By (Middle)
+    doc.text(
+      "Verified by: __________________",
+      rightAlignX,
+      rightSectionStartY + rowHeight,
+      {
+        align: "right",
+      },
+    );
+
+    // 3. Company Section (Bottom - with extra margin added)
+    doc.setFont(undefined, "bold");
+    doc.text(
+      `For ${COMPANY_NAME}`,
+      rightAlignX,
+      rightSectionStartY + rowHeight * 2 + extraMargin,
+      { align: "right" },
+    );
+
+    doc.setFontSize(7);
+   
   }
 
   // Page numbering
