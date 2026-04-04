@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     padding: 30,
     fontSize: 10,
     fontFamily: "Manrope",
-    paddingBottom: 60,
+     paddingBottom: 90,
   },
   title: {
     fontSize: 14,
@@ -97,30 +97,30 @@ const styles = StyleSheet.create({
   //   flex: 1,
   //   padding: 5,
   //   fontSize: 9,
-  //    textAlign: "right", 
+  //    textAlign: "right",
   // },
 
   th: {
-  padding: 5,
-  fontSize: 8,
-  fontWeight: "bold",
-},
-td: {
-  padding: 5,
-  fontSize: 8,
-},
+    padding: 5,
+    fontSize: 8,
+    fontWeight: "bold",
+  },
+  td: {
+    padding: 5,
+    fontSize: 8,
+  },
   tdName: {
     width: 140,
     padding: 5,
     fontSize: 9,
   },
   tdTotalAmount: {
-    marginTop:16,
-    marginRight:12,
+    marginTop: 16,
+    marginRight: 12,
     flex: 1,
     padding: 5,
     fontSize: 9,
-     textAlign: "right", 
+    textAlign: "right",
   },
 
   tdRight: {
@@ -129,40 +129,52 @@ td: {
     fontSize: 9,
     textAlign: "right",
   },
-  footerRow: {
-    position: "absolute",
-    bottom: 20,
-    left: 40,
-    right: 40,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: "#ccc",
-    paddingTop: 6,
-  },
-  footer: {
-    fontSize: 9,
-    color: "grey",
-  },
-  pageNumber: {
-    fontSize: 9,
-    color: "grey",
-  },
+  footerSpace: {
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  right: 0,
+  height: 60,
+},
+footer_image: {
+  width: "100%",
+  height: 60,
+  objectFit: "cover",
+},
+footerRow: {
+  position: "absolute",
+  bottom: 64, // ✅ sits just above the 60px footer image
+  left: 20,
+  right: 20,
+  flexDirection: "row",
+  justifyContent: "center",
+  borderTopWidth: 1,
+  borderTopColor: "#ccc",
+  paddingTop: 6,
+  textAlign:'center'
+},
+footer: {
+  fontSize: 9,
+  color: "grey",
+},
+pageNumber: {
+  fontSize: 9,
+  color: "grey",
+}
 });
 
 const COL = {
   account: 0.8,
-  name:    1.8,
+  name: 1.8,
   contact: 1.2,
-  p1:      0.7,
-  p2:      0.7,
-  p3:      0.7,
-  p4:      0.7,
-  p5:      0.7,
-  p6:      0.7,
-  amount:  0.9,
+  p1: 0.7,
+  p2: 0.7,
+  p3: 0.7,
+  p4: 0.7,
+  p5: 0.7,
+  p6: 0.7,
+  amount: 0.9,
 };
-
 
 const StatementAgeingDocument = ({
   statementDataFromAPI,
@@ -228,124 +240,147 @@ const StatementAgeingDocument = ({
         </View> */}
 
         <View style={styles.table}>
+          {/* HEADER */}
+          <View style={styles.tableHeader}>
+            <View style={{ flex: COL.account }}>
+              <Text style={styles.th}>Account</Text>
+            </View>
+            <View style={{ flex: COL.name }}>
+              <Text style={styles.th}>Name</Text>
+            </View>
+            <View style={{ flex: COL.contact }}>
+              <Text style={styles.th}>Contact</Text>
+            </View>
+            <View style={{ flex: COL.p1 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>0-30</Text>
+            </View>
+            <View style={{ flex: COL.p2 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>31-60</Text>
+            </View>
+            <View style={{ flex: COL.p3 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>61-90</Text>
+            </View>
+            <View style={{ flex: COL.p4 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>91-120</Text>
+            </View>
+            <View style={{ flex: COL.p5 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>121-150</Text>
+            </View>
+            <View style={{ flex: COL.p6 }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>{"150 >"}</Text>
+            </View>
+            <View style={{ flex: COL.amount }}>
+              <Text style={[styles.th, { textAlign: "right" }]}>Amount</Text>
+            </View>
+          </View>
 
-  {/* HEADER */}
-  <View style={styles.tableHeader}>
-    <View style={{ flex: COL.account }}>
-      <Text style={styles.th}>Account</Text>
-    </View>
-    <View style={{ flex: COL.name }}>
-      <Text style={styles.th}>Name</Text>
-    </View>
-    <View style={{ flex: COL.contact }}>
-      <Text style={styles.th}>Contact</Text>
-    </View>
-    <View style={{ flex: COL.p1 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>0-30</Text>
-    </View>
-    <View style={{ flex: COL.p2 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>31-60</Text>
-    </View>
-    <View style={{ flex: COL.p3 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>61-90</Text>
-    </View>
-    <View style={{ flex: COL.p4 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>91-120</Text>
-    </View>
-    <View style={{ flex: COL.p5 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>121-150</Text>
-    </View>
-    <View style={{ flex: COL.p6 }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>{"150 >"}</Text>
-    </View>
-    <View style={{ flex: COL.amount }}>
-      <Text style={[styles.th, { textAlign: "right" }]}>Amount</Text>
-    </View>
-  </View>
+          {/* ROWS */}
+          {data?.map((item, index) => (
+            <View
+              key={index}
+              style={[styles.tableRow, { alignItems: "flex-start" }]}
+            >
+              <View style={{ flex: COL.account }}>
+                <Text style={styles.td}>{item?.ACCOUNT}</Text>
+              </View>
+              <View style={{ flex: COL.name }}>
+                <Text style={styles.td}>{item?.NAME}</Text>
+              </View>
+              <View style={{ flex: COL.contact }}>
+                <Text style={styles.td}>{item?.Contact_Info}</Text>
+              </View>
+              <View style={{ flex: COL.p1 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P1}
+                </Text>
+              </View>
+              <View style={{ flex: COL.p2 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P2}
+                </Text>
+              </View>
+              <View style={{ flex: COL.p3 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P3}
+                </Text>
+              </View>
+              <View style={{ flex: COL.p4 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P4}
+                </Text>
+              </View>
+              <View style={{ flex: COL.p5 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P5}
+                </Text>
+              </View>
+              <View style={{ flex: COL.p6 }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {item?.P6}
+                </Text>
+              </View>
+              <View style={{ flex: COL.amount }}>
+                <Text style={[styles.td, { textAlign: "right" }]}>
+                  {Number(item?.AMOUNT).toFixed(2)}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
 
-  {/* ROWS */}
-  {data?.map((item, index) => (
-    <View key={index} style={[styles.tableRow, { alignItems: "flex-start" }]}>
-      <View style={{ flex: COL.account }}>
-        <Text style={styles.td}>{item?.ACCOUNT}</Text>
-      </View>
-      <View style={{ flex: COL.name }}>
-        <Text style={styles.td}>{item?.NAME}</Text>
-      </View>
-      <View style={{ flex: COL.contact }}>
-        <Text style={styles.td}>{item?.Contact_Info}</Text>
-      </View>
-      <View style={{ flex: COL.p1 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P1}</Text>
-      </View>
-      <View style={{ flex: COL.p2 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P2}</Text>
-      </View>
-      <View style={{ flex: COL.p3 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P3}</Text>
-      </View>
-      <View style={{ flex: COL.p4 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P4}</Text>
-      </View>
-      <View style={{ flex: COL.p5 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P5}</Text>
-      </View>
-      <View style={{ flex: COL.p6 }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>{item?.P6}</Text>
-      </View>
-      <View style={{ flex: COL.amount }}>
-        <Text style={[styles.td, { textAlign: "right" }]}>
-          {Number(item?.AMOUNT).toFixed(2)}
-        </Text>
-      </View>
-    </View>
-  ))}
+        <View style={styles.totalRow}>
+          <View style={{ flex: COL.account }}>
+            <Text style={styles.totalText}>Total</Text>
+          </View>
+          <View style={{ flex: COL.name }} />
+          <View style={{ flex: COL.contact }} />
+          <View style={{ flex: COL.p1 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP1).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.p2 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP2).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.p3 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP3).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.p4 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP4).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.p5 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP5).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.p6 }}>
+            <Text style={[styles.td, { textAlign: "right" }]}>
+              {Number(totalP6).toFixed(2)}
+            </Text>
+          </View>
+          <View style={{ flex: COL.amount }}>
+            <Text style={[styles.td, styles.totalText, { textAlign: "right" }]}>
+              {Number(totalAmount).toFixed(2)}
+            </Text>
+          </View>
+        </View>
 
-</View>
-
-<View style={styles.totalRow}>
-  <View style={{ flex: COL.account }}>
-    <Text style={styles.totalText}>Total</Text>
-  </View>
-  <View style={{ flex: COL.name }} />
-  <View style={{ flex: COL.contact }} />
-  <View style={{ flex: COL.p1 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP1).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.p2 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP2).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.p3 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP3).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.p4 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP4).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.p5 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP5).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.p6 }}>
-    <Text style={[styles.td,  { textAlign: "right" }]}>
-      {Number(totalP6).toFixed(2)}
-    </Text>
-  </View>
-  <View style={{ flex: COL.amount }}>
-    <Text style={[styles.td, styles.totalText, { textAlign: "right" }]}>
-      {Number(totalAmount).toFixed(2)}
-    </Text>
-  </View>
-</View>
-
+        <View style={styles.footerSpace} fixed>
+          {apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
+            "data:image/",
+          ) ? (
+            <Image
+              src={apiPaths_from_local_storage[0].REP_FOOTER}
+              style={styles.footer_image}
+            />
+          ) : null}
+        </View>
 
         {/* FOOTER */}
         <View style={styles.footerRow} fixed>
