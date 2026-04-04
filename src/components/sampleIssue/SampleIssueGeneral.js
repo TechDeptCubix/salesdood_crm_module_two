@@ -270,8 +270,14 @@ const SampleIssueGeneral = ({
             size="small"
             fullWidth
             value={WorkOrderData?.proposalNo || ""}
+            onChange={(e) =>
+              setWorkOrderData({
+                ...WorkOrderData,
+                proposalNo: e.target.value,
+              })
+            }
             slotProps={{
-              input: { readOnly: true },
+              input: { readOnly: !isDirectEntry || mode === "view" },
             }}
           />
         </div>

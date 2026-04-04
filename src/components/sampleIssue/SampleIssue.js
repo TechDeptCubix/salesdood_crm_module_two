@@ -268,11 +268,11 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         return;
       }
 
-      if (!documentData.proposalNo) {
-        alert("Proposal number is required");
-        setIsSaving(false);
-        return;
-      }
+      // if (!documentData.proposalNo) {
+      //   alert("Proposal number is required");
+      //   setIsSaving(false);
+      //   return;
+      // }
 
       // Calculate totals before saving
       const round = (val) => Math.round(Number(val) * 100) / 100;
