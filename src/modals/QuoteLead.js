@@ -1,4 +1,11 @@
-import React, { forwardRef, use, useEffect, useState, useRef, useCallback } from "react";
+import React, {
+  forwardRef,
+  use,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from "react";
 import { useParams } from "react-router-dom";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Link from "@mui/material/Link";
@@ -63,7 +70,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
 
   const callSalesPersonListAPI = () => {
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -84,7 +91,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
 
   const callCoordinatorListAPI = () => {
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
 
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -110,8 +117,6 @@ const QuotationComponent = ({ productDetails, onClose }) => {
     callSalesPersonListAPI();
     callCoordinatorListAPI();
   }, []);
-
-  
 
   useEffect(() => {
     if (rowToFocusId) {
@@ -193,7 +198,7 @@ Warranty Terms
   const [nextActionArrayInParent, setNextActionArrayInParent] = useState(null);
 
   const currentSelectedDepartment = localStorage.getItem(
-    "currentSelectedDepartment"
+    "currentSelectedDepartment",
   );
 
   const [quotationNumberOfThisLead, setQuotationNumberOfThisLead] =
@@ -207,7 +212,7 @@ Warranty Terms
   console.log(
     "selectedLead in QuoteLead previous_page_url_last_part",
     selectedLead,
-    previous_page_url_last_part
+    previous_page_url_last_part,
   );
   const { setShowBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
@@ -266,7 +271,7 @@ Warranty Terms
     const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
     axios
       .get(
-        `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`
+        `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`,
       )
       .then((res) => {
         setCurrencyList(res.data);
@@ -348,12 +353,12 @@ Warranty Terms
                 customer_account_from_details:
                   selectedLeadFromUseEffect.lead_account,
               };
-            }
+            },
           );
 
           console.log(
             "manipulated array ",
-            manipulatedArrayToSimulateLocalStorage
+            manipulatedArrayToSimulateLocalStorage,
           );
 
           setProductsInQuotation(manipulatedArrayToSimulateLocalStorage);
@@ -392,7 +397,7 @@ Warranty Terms
 
       console.log(
         "newlyCreatedArrayWhenZeroItems ",
-        newlyCreatedArrayWhenZeroItems
+        newlyCreatedArrayWhenZeroItems,
       );
 
       setProductsInQuotation(newlyCreatedArrayWhenZeroItems);
@@ -411,7 +416,7 @@ Warranty Terms
             console.log(
               "result of quotation details ",
               res.data,
-              new Date().getTime()
+              new Date().getTime(),
             );
 
             let productListFromAlreadySendQuotation = res.data.map(
@@ -456,7 +461,7 @@ Warranty Terms
                   Sales_Person: item.Sales_Person,
                   autoid: item.autoid,
                 };
-              }
+              },
             );
 
             if (productListFromAlreadySendQuotation) {
@@ -470,7 +475,7 @@ Warranty Terms
                       account: "00000000",
                       Custname: productListFromAlreadySendQuotation[0].accdesc,
                       AutoId: Number(
-                        productListFromAlreadySendQuotation[0]?.autoid
+                        productListFromAlreadySendQuotation[0]?.autoid,
                       ),
                     };
                     setSelectedCustomerObject(customerObjectToPass);
@@ -480,25 +485,25 @@ Warranty Terms
                 setAttentionInQuotation(
                   productListFromAlreadySendQuotation[0].head1
                     ? productListFromAlreadySendQuotation[0].head1
-                    : ""
+                    : "",
                 );
                 setCustomerAddress(
                   productListFromAlreadySendQuotation[0].Address
                     ? productListFromAlreadySendQuotation[0].Address
-                    : ""
+                    : "",
                 );
 
                 setTypedSalesPersonId(
-                  productListFromAlreadySendQuotation[0].Sales_Person
+                  productListFromAlreadySendQuotation[0].Sales_Person,
                 );
                 console.log(
                   "parseFloat( productListFromAlreadySendQuotation[0].foot1 ) ",
                   productListFromAlreadySendQuotation[0],
-                  parseFloat(productListFromAlreadySendQuotation[0].foot1)
+                  parseFloat(productListFromAlreadySendQuotation[0].foot1),
                 );
 
                 setTypedCoordinatorId(
-                  productListFromAlreadySendQuotation[0].Coordinator
+                  productListFromAlreadySendQuotation[0].Coordinator,
                 );
 
                 if (
@@ -513,10 +518,10 @@ Warranty Terms
                 if (productListFromAlreadySendQuotation[0].so_disc) {
                   console.log(
                     "productListFromAlreadySendQuotation[0].so_disc ",
-                    productListFromAlreadySendQuotation[0].so_disc
+                    productListFromAlreadySendQuotation[0].so_disc,
                   );
                   setDiscountValue(
-                    productListFromAlreadySendQuotation[0].so_disc
+                    productListFromAlreadySendQuotation[0].so_disc,
                   );
                 }
 
@@ -527,7 +532,7 @@ Warranty Terms
                     loadDefaultTemplate();
                   } else {
                     setPaymentState(
-                      productListFromAlreadySendQuotation[0].payment
+                      productListFromAlreadySendQuotation[0].payment,
                     );
                   }
                 }
@@ -573,11 +578,11 @@ Warranty Terms
   const checkingForQuotation = async (selectedLeadFromUseEffect) => {
     console.log(
       "selectedLeadFromUseEffect Quotelead checkingForQuotation",
-      selectedLeadFromUseEffect
+      selectedLeadFromUseEffect,
     );
     try {
       let resultOfQuotationChecking = await checkIfLeadHasAlreadyQuotation(
-        selectedLeadFromUseEffect
+        selectedLeadFromUseEffect,
       );
       console.log("resultOfQuotationChecking ", resultOfQuotationChecking);
       setQuotationNumberOfThisLead(resultOfQuotationChecking);
@@ -612,7 +617,7 @@ Warranty Terms
     console.log(
       "inside useEffect Quotelead previous_page_url_last_part",
       selectedLead,
-      previous_page_url_last_part
+      previous_page_url_last_part,
     );
 
     if (selectedLead) {
@@ -656,8 +661,8 @@ Warranty Terms
       const imageUrl = URL.createObjectURL(file); // Generate a preview URL.
       setProducts((prev) =>
         prev.map((product) =>
-          product.id === rowId ? { ...product, image: imageUrl } : product
-        )
+          product.id === rowId ? { ...product, image: imageUrl } : product,
+        ),
       );
     }
   };
@@ -696,19 +701,19 @@ Warranty Terms
     console.log(
       "event.target.checked handleToggle event, vat",
       event.target.checked,
-      vat
+      vat,
     );
 
     if (vat == "vatApplied" || vat == "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
-        vat
+        vat,
       );
     } else {
       console.log(
         "event.target.checked handleToggle else",
-        event.target.checked
+        event.target.checked,
       );
 
       setVatIncluded(event.target.checked);
@@ -718,7 +723,7 @@ Warranty Terms
           "event.target.checked handleToggle else >>> again if productsInQuotationState",
           event.target.checked,
           productsInQuotationState,
-          discountValue
+          discountValue,
         );
 
         if (discountValue) {
@@ -739,7 +744,7 @@ Warranty Terms
               }, 0) -
               discountValue) *
               dynamicVatFromAPI) /
-              100
+              100,
           );
         } else {
           setVatValue(
@@ -758,13 +763,13 @@ Warranty Terms
                 return acc + curr.itemQuantity * curr.itemPrice;
               }, 0) *
               dynamicVatFromAPI) /
-              100
+              100,
           );
         }
       } else {
         console.log(
           "event.target.checked handleToggle else >>> again else",
-          event.target.checked
+          event.target.checked,
         );
 
         setVatValue(0);
@@ -869,7 +874,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+        (item) => item.itemFoc != "FOC" && item.itemPrice == 0,
       )?.length > 0
     ) {
       alert("Please enter price for Non FOC items");
@@ -878,7 +883,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+        (item) => item.itemQuantity == 0 || item.itemQuantity == "",
       )?.length > 0
     ) {
       alert("Please enter qty for all items");
@@ -890,7 +895,7 @@ Warranty Terms
     console.log(
       "productsInQuotationState inside handleSaveQuotation",
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const requestData = productsInQuotationState.map((product, index) => ({
@@ -904,8 +909,8 @@ Warranty Terms
       sale_man: quotationNumberOfThisLead
         ? typedSalesPersonId
         : selectedLead.lead_salesperson
-        ? selectedLead.lead_salesperson
-        : "",
+          ? selectedLead.lead_salesperson
+          : "",
       inv_no: quotationNumberOfThisLead
         ? customerType === "registered"
           ? "0"
@@ -952,8 +957,8 @@ Warranty Terms
       head1: quotationNumberOfThisLead
         ? attentionInQuotation
         : selectedLead.lead_primarycontact
-        ? selectedLead.lead_primarycontact
-        : productsInQuotationState[0]?.head1,
+          ? selectedLead.lead_primarycontact
+          : productsInQuotationState[0]?.head1,
       subject: customerSubject ? customerSubject : "",
       foot1: vatValue ? vatValue + "" : 0 + "",
       payment: paymentState,
@@ -967,8 +972,8 @@ Warranty Terms
       c1: quotationNumberOfThisLead
         ? typedCoordinatorId
         : selectedLead.lead_coordinator
-        ? selectedLead.lead_coordinator
-        : "",
+          ? selectedLead.lead_coordinator
+          : "",
       c2: customerTRN ? customerTRN : "-",
       c3: "", // project name pass here
       cash_customer: customerType === "registered" ? "No" : "Yes",
@@ -986,14 +991,14 @@ Warranty Terms
         customerType === "registered"
           ? ""
           : selectedLead?.lead_organization
-          ? selectedLead?.lead_organization
-          : "",
+            ? selectedLead?.lead_organization
+            : "",
       cash_customer_company_phone_number:
         customerType === "registered"
           ? ""
           : selectedLead?.lead_phone
-          ? selectedLead?.lead_phone
-          : "",
+            ? selectedLead?.lead_phone
+            : "",
 
       // Slno: "1",
       Slno: index + 1,
@@ -1154,7 +1159,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+        (item) => item.itemFoc != "FOC" && item.itemPrice == 0,
       )?.length > 0
     ) {
       alert("Please enter price for Non FOC items");
@@ -1163,7 +1168,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+        (item) => item.itemQuantity == 0 || item.itemQuantity == "",
       )?.length > 0
     ) {
       alert("Please enter qty for all items");
@@ -1175,7 +1180,7 @@ Warranty Terms
     console.log(
       "productsInQuotationState inside handleSaveQuotation",
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const requestData = productsInQuotationState.map((product, index) => ({
@@ -1191,8 +1196,8 @@ Warranty Terms
         customerType === "registered"
           ? "0"
           : selectedCustomerObject.AutoId
-          ? selectedCustomerObject.AutoId
-          : "0", // no problem here pass auto id if walkin customer
+            ? selectedCustomerObject.AutoId
+            : "0", // no problem here pass auto id if walkin customer
       so_status: "", // no problem
       // area_code: "AC1001",
       area_code: productsInQuotationState
@@ -1355,7 +1360,7 @@ Warranty Terms
     console.log(
       "selectedLead inside navigate to pdf --->>>",
       selectedLead,
-      productsInQuotationState
+      productsInQuotationState,
     );
 
     if (selectedLead) {
@@ -1398,7 +1403,7 @@ Warranty Terms
 
       // 1. Check if an empty row already exists
       const emptyRow = productsInQuotationState?.find(
-        (row) => !row.itemCode || row.itemCode.trim() === ""
+        (row) => !row.itemCode || row.itemCode.trim() === "",
       );
 
       if (emptyRow) {
@@ -1458,27 +1463,31 @@ Warranty Terms
 
       setRowToFocusId(newRowId);
     },
-    [productsInQuotationState]
+    [productsInQuotationState],
   );
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Option+A (Mac) or Alt+A (Windows)
 
-      console.log("keys pressed is alt pressed then another key clicked", e.altKey , e.code)
+      console.log(
+        "keys pressed is alt pressed then another key clicked",
+        e.altKey,
+        e.code,
+      );
       if (e.altKey && e.code === "KeyA") {
         e.preventDefault();
         handleAddRow(e);
       }
     };
-  
+
     document.addEventListener("keydown", handleKeyDown);
-  
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [handleAddRow]); // ✅ handleAddRow is defined in this file so no prop issue
-  
+
   const handleInputChange = (id, field, value) => {
     setCurrentProductEntryRowId(id);
 
@@ -1487,7 +1496,7 @@ Warranty Terms
       id,
       field,
       productsInQuotationState,
-      value
+      value,
     );
 
     // Set the current value being typed
@@ -1546,19 +1555,19 @@ Warranty Terms
         const formattedQuery = itemCode.replace(/\//g, "%2F");
 
         const currentDepartmentFromLocalStorage = localStorage.getItem(
-          "currentSelectedDepartment"
+          "currentSelectedDepartment",
         );
 
         const location = currentUserObject.filter(
-          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+          (item) => item.DEPTNO == currentDepartmentFromLocalStorage,
         )[0]
           ? currentUserObject.filter(
-              (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+              (item) => item.DEPTNO == currentDepartmentFromLocalStorage,
             )[0].VAN
           : "-";
 
         let company_code_from_local_storage = localStorage.getItem(
-          "companyCode"
+          "companyCode",
         )
           ? localStorage.getItem("companyCode")
           : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
@@ -1591,7 +1600,7 @@ Warranty Terms
     console.log("code of select product", setProductCode);
 
     const isDuplicate = productEntries.some(
-      (product) => product.itemCode === setProductCode
+      (product) => product.itemCode === setProductCode,
     );
     if (isDuplicate) {
       // alert('this item already exists')
@@ -1601,7 +1610,7 @@ Warranty Terms
     }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode
+      (product) => product.Code === setProductCode,
     );
 
     if (selectedProduct) {
@@ -1620,8 +1629,8 @@ Warranty Terms
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry
-        )
+            : entry,
+        ),
       );
     }
     setIsDropdownOpen(false);
@@ -1639,17 +1648,17 @@ Warranty Terms
     if (productsInQuotationState) {
       console.log(
         "productsInQuotationState before setting to local",
-        productsInQuotationState
+        productsInQuotationState,
       );
 
       const itemCodeInProducts = productsInQuotationState?.map(
-        (itemcodeProd) => itemcodeProd.itemCode
+        (itemcodeProd) => itemcodeProd.itemCode,
       );
       // console.log("itemCodeInProducts:", itemCodeInProducts);
 
       // Check if any item has isSelectedItemCodeCorrect as false
       const hasIncorrectItemCode = productsInQuotationState?.some(
-        (item) => !item.isSelectedItemCodeCorrect
+        (item) => !item.isSelectedItemCodeCorrect,
       );
 
       if (hasIncorrectItemCode) {
@@ -1677,7 +1686,7 @@ Warranty Terms
               }
             }, 0) -
             discountValue) *
-            Number(dynamicVatFromAPI / 100)
+            Number(dynamicVatFromAPI / 100),
         );
       } else if (vat === "noVat") {
         setVatValue(0);
@@ -1695,7 +1704,7 @@ Warranty Terms
     if (typedProjectNameFromChild) {
       localStorage.setItem(
         "quotation_typedProjectNameFromChild",
-        JSON.stringify(typedProjectNameFromChild)
+        JSON.stringify(typedProjectNameFromChild),
       );
       return;
     }
@@ -1705,7 +1714,7 @@ Warranty Terms
     if (customerType) {
       localStorage.setItem(
         "quotation_customerType",
-        JSON.stringify(customerType?.trim())
+        JSON.stringify(customerType?.trim()),
       );
     }
   }, [customerType]);
@@ -1735,7 +1744,7 @@ Warranty Terms
           }, 0) -
           discountValue) *
           dynamicVatFromAPI) /
-          100
+          100,
       );
       setVatIncluded(true);
     } else if (vat == "noVat") {
@@ -1760,7 +1769,7 @@ Warranty Terms
     console.log("productToDelete::", e.target.value);
 
     const remainingRows = productEntries.filter(
-      (entry) => !selectedRows.includes(entry.id)
+      (entry) => !selectedRows.includes(entry.id),
     );
 
     // Ensure at least one row exists
@@ -1812,7 +1821,7 @@ Warranty Terms
     console.log(
       "productsInQuotation :",
       productsInQuotationState,
-      currentProductEntryRowId
+      currentProductEntryRowId,
     );
   }, [productsInQuotationState, currentProductEntryRowId]);
 
@@ -1856,7 +1865,7 @@ Warranty Terms
               }
             }, 0) -
             discountValue) *
-            Number(dynamicVatFromAPI / 100)
+            Number(dynamicVatFromAPI / 100),
         );
       } else {
         setVatValue(
@@ -1879,7 +1888,7 @@ Warranty Terms
               }
             }, 0) -
             discountValue) *
-            0
+            0,
         );
       }
     }
@@ -1892,7 +1901,7 @@ Warranty Terms
   // Delete selected rows
   const deleteSelectedRows = (selectedRows) => {
     const updatedEntries = productsInQuotationState.filter(
-      (_, index) => !selectedRows.includes(index)
+      (_, index) => !selectedRows.includes(index),
     );
     setProductsInQuotation(updatedEntries);
     setSelectedRows([]);
@@ -1983,7 +1992,7 @@ Warranty Terms
       const response = await axios.get(apiUrl);
 
       const defaultTemplate = response.data?.find(
-        (item) => item.mastercode?.trim().toLowerCase() === "default"
+        (item) => item.mastercode?.trim().toLowerCase() === "default",
       );
 
       if (defaultTemplate) {
@@ -2036,7 +2045,7 @@ Warranty Terms
           setTemplateName("");
         } else {
           alert(
-            "something went wrong, please enter different name or please try later"
+            "something went wrong, please enter different name or please try later",
           );
         }
       })
@@ -2048,21 +2057,21 @@ Warranty Terms
 
   const clearLocalStorge = () => {};
 
+  const companyCode = localStorage.getItem("companyCode") || "-";
+  const apiPaths = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = apiPaths[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const departmentLocation = localStorage.getItem("departmentLocation") || "A";
+
   // Fetch total count for modal stock listing
   const fetchModalTotalCount = useCallback(
-    async (query = "-", searchByValue = searchBy) => {
-      let company_code_from_local_storage =
-        localStorage.getItem("companyCode") || "-";
-      let API_PATHS = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-
+    async (query = modalSearchQuery, searchByValue = searchBy) => {
       try {
         const effectiveQuery =
           query?.trim() === "" ? "-" : query?.trim() || "-";
         const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
-        const url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const url = `${BASE_URL}/api/cpayscount/${companyCode}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
         const response = await request({
           url: url,
           method: "GET",
@@ -2078,44 +2087,22 @@ Warranty Terms
         setModalTotalRows(0);
       }
     },
-    [searchBy, ]
+    [BASE_URL, companyCode, searchBy, modalSearchQuery],
   );
 
   const fetchProductData = useCallback(
     async (
-      query = "-",
+      query = modalSearchQuery,
       searchByValue = searchBy,
-      location = "A",
+      location = departmentLocation,
       pageNum = modalPageNumber,
-      limit = modalPageSize
+      limit = modalPageSize,
     ) => {
-      let API_PATHS = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
-      const currentDepartmentFromLocalStorage = localStorage.getItem(
-        "currentSelectedDepartment"
-      );
-
-      const computedLocation = currentUserObject.filter(
-        (item) => item.DEPTNO == currentDepartmentFromLocalStorage
-      )[0]
-        ? currentUserObject.filter(
-            (item) => item.DEPTNO == currentDepartmentFromLocalStorage
-          )[0].VAN
-        : "-";
-
-      const finalLocation = location === "A" ? computedLocation : location;
-
-      let company_code_from_local_storage =
-        localStorage.getItem("companyCode") || "-";
-
       try {
-        const url = `${BASE_URL}/api/CRMStockListPage/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${finalLocation}/-/${pageNum}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${companyCode}/${searchByValue}/${formattedQuery}/${location}/-/${pageNum}/${limit}`;
         const response = await request({
           url: url,
           method: "GET",
@@ -2134,17 +2121,31 @@ Warranty Terms
         return [];
       }
     },
-    [searchBy, modalPageNumber, modalPageSize, currentUserObject]
+    [
+      BASE_URL,
+      companyCode,
+      searchBy,
+      modalPageNumber,
+      modalPageSize,
+      departmentLocation,
+      modalSearchQuery,
+  ],
   );
 
   const handleModalSearchQueryChange = useCallback(
     async (query = "-") => {
       setModalSearchQuery(query);
       setModalPageNumber(1);
-      fetchProductData(query, searchBy, "A", 1, modalPageSize);
+      fetchProductData(query, searchBy, departmentLocation, 1, modalPageSize);
       fetchModalTotalCount(query, searchBy);
     },
-    [fetchProductData, fetchModalTotalCount, searchBy, modalPageSize]
+    [
+      fetchProductData,
+      fetchModalTotalCount,
+      searchBy,
+      modalPageSize,
+      departmentLocation,
+    ],
   );
 
   useEffect(() => {
@@ -2152,10 +2153,11 @@ Warranty Terms
       fetchProductData(
         modalSearchQuery,
         searchBy,
-        "A",
+        departmentLocation,
         modalPageNumber,
-        modalPageSize
+        modalPageSize,
       );
+      fetchModalTotalCount(modalSearchQuery, searchBy);
     }
   }, [
     modalPageNumber,
@@ -2163,7 +2165,9 @@ Warranty Terms
     f2PopupViewToggle,
     searchBy,
     fetchProductData,
+    fetchModalTotalCount,
     modalSearchQuery,
+    departmentLocation,
   ]);
 
   const deleteTemplate = async (mastercodeFromClick) => {
@@ -2204,7 +2208,6 @@ Warranty Terms
     }
   };
 
-
   return (
     <ThemeProvider theme={theme}>
       <div
@@ -2228,14 +2231,22 @@ Warranty Terms
                 <button
                   onClick={() => {
                     setShowPDFDialogBox(false);
+                    // Refresh quotation details to allow further editing/viewing on the same page
+                    checkingForQuotation(selectedLead);
+                  }}
+                  className="px-4 py-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                >
+                  Stay on this Page
+                </button>
 
-                    // no need to get details again like other document flow just go to quotationlist screen so commenting checkingForQuotation(selectedLead)
-                    // checkingForQuotation(selectedLead);
+                <button
+                  onClick={() => {
+                    setShowPDFDialogBox(false);
                     navigate("/quotationsListViewFull");
                   }}
                   className="px-4 py-2 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                 >
-                  Close
+                  Go to Quotation List
                 </button>
               </div>
             </div>
@@ -2283,7 +2294,8 @@ Warranty Terms
         )}
 
         {productsInQuotationState?.some(
-          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode?.length > 0
+          (prod) =>
+            !prod.isSelectedItemCodeCorrect && prod.itemCode?.length > 0,
         ) ? (
           <Snackbar
             open={openSnackbar}
@@ -2457,7 +2469,7 @@ Warranty Terms
               setTypedCoordinatorId={setTypedCoordinatorId}
               typedCoordinatorId={typedCoordinatorId}
               setProductsInQuotation={setProductsInQuotation}
-              handleAddRow={handleAddRow} 
+              handleAddRow={handleAddRow}
             />
           )}
           {selectedTab1 === 1 && (
@@ -2603,7 +2615,7 @@ Warranty Terms
               Taxable Amount{" "}
               {console.log(
                 "productsInQuotationState taxable amount ",
-                productsInQuotationState
+                productsInQuotationState,
               )}
             </p>
             <span style={{ fontWeight: "bold" }}>
@@ -2621,7 +2633,7 @@ Warranty Terms
                   })
                   .reduce((acc, curr) => {
                     return acc + curr.itemQuantity * curr.itemPrice;
-                  }, 0) - (discountValue ? discountValue : 0)
+                  }, 0) - (discountValue ? discountValue : 0),
               )
                 ? "--"
                 : (
@@ -2673,7 +2685,7 @@ Warranty Terms
                   })
                   .reduce((acc, curr) => {
                     return acc + curr.itemQuantity * curr.itemPrice;
-                  }, 0) - (discountValue ? discountValue : 0)
+                  }, 0) - (discountValue ? discountValue : 0),
               )
                 ? "--"
                 : parseFloat(
@@ -2692,7 +2704,7 @@ Warranty Terms
                         return acc + curr.itemQuantity * curr.itemPrice;
                       }, 0) -
                       (discountValue ? discountValue : 0) +
-                      (!isNaN(vatValue) ? vatValue : 0)
+                      (!isNaN(vatValue) ? vatValue : 0),
                   ).toFixed(2)}
             </span>{" "}
           </div>
@@ -3000,15 +3012,15 @@ Warranty Terms
           <div className="p-6 flex justify-center items-center ">
             {console.log(
               "productinQuotation before Savw>> ",
-              productsInQuotationState
+              productsInQuotationState,
             )}
 
             {
               productsInQuotationState?.length > 0 ? (
                 productsInQuotationState[0].area_code == "For Approval" ||
                 productsInQuotationState[0].area_code == "Approved" ||
-                productsInQuotationState[0].area_code ==
-                  "Customer Submission & Awaiting Approval" ||
+                // productsInQuotationState[0].area_code ==
+                //   "Customer Submission & Awaiting Approval" ||
                 productsInQuotationState[0].area_code == "Customer Approval" ||
                 productsInQuotationState[0].area_code == "Won -Sales Order" ? (
                   <p style={{ color: "#f00" }}>
@@ -3053,8 +3065,8 @@ Warranty Terms
                 prevProducts.map((product) =>
                   product.image === modalImage // Find the product with the matching image
                     ? { ...product, image: newImageUrl } // Update its image
-                    : product
-                )
+                    : product,
+                ),
               );
             }
           }}
@@ -3091,8 +3103,8 @@ Warranty Terms
                         itemAmount: product.SelPrice * entry.itemQuantity, // Example calculation
                         isSelectedItemCodeCorrect: true, // Example calculation
                       }
-                    : entry
-                )
+                    : entry,
+                ),
               );
               setF2PopupViewToggle(false);
               setTimeout(() => {
@@ -3117,7 +3129,7 @@ Warranty Terms
                 searchBy,
                 "A",
                 modalPageNumber,
-                modalPageSize
+                modalPageSize,
               )
             }
           />
