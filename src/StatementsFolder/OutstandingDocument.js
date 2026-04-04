@@ -37,6 +37,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
+  flexRow: {
+    flexDirection: "row",
+    justifyContent: "left",
+    alignItems: "center",
+    marginTop: 3,
+    marginBottom: 3,
+  },
+  mainTitle2: {
+    fontSize: 14,
+    textAlign: "center",
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
   mainTitle: {
     fontSize: 14,
     fontWeight: "bold",
@@ -76,7 +89,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#eee",
     paddingVertical: 4,
-    alignItems: "flex-start", // ✅ allows rows to grow with wrapped text
+    alignItems: "flex-start",
   },
   cell: {
     fontSize: 9,
@@ -118,11 +131,14 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: "grey",
   },
+  centerDiv: {
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+  },
 });
 
 const COL = {
-  account: 0.9,
-  name:    1.8,
   invDate: 1.0,
   inv:     1.4,
   lpo:     1.4,
@@ -136,6 +152,10 @@ const OutstandingDocument = ({
   accountData,
   totals,
   outstandingDataRecordsFromAPI,
+  outstandingDataAccountName,
+  outstandingDataAccount,
+  outstandingDataAccountTRN,
+  agingData,
 }) => {
   const apiPaths = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -143,49 +163,68 @@ const OutstandingDocument = ({
 
   const asOnDate = dayjs(accountData?.toDate) || dayjs();
 
-  const aging = outstandingDataRecordsFromAPI.reduce(
-    (acc, r) => {
-      const diff = Math.abs(asOnDate.diff(dayjs(r.INVDATE), "day"));
-      const bal = Number(r.BALANCE || 0);
-      if (diff <= 30)       acc.d30      += bal;
-      else if (diff <= 60)  acc.d60      += bal;
-      else if (diff <= 90)  acc.d90      += bal;
-      else if (diff <= 120) acc.d120     += bal;
-      else if (diff <= 150) acc.d150     += bal;
-      else                  acc.d150plus += bal;
-      return acc;
-    },
-    { d30: 0, d60: 0, d90: 0, d120: 0, d150: 0, d150plus: 0 },
-  );
+  // const aging = outstandingDataRecordsFromAPI.reduce(
+  //   (acc, r) => {
+  //     const diff = Math.abs(asOnDate.diff(dayjs(r.INVDATE), "day"));
+  //     const bal = Number(r.BALANCE || 0);
+  //     if (diff <= 30) acc.d30 += bal;
+  //     else if (diff <= 60) acc.d60 += bal;
+  //     else if (diff <= 90) acc.d90 += bal;
+  //     else if (diff <= 120) acc.d120 += bal;
+  //     else if (diff <= 150) acc.d150 += bal;
+  //     else acc.d150plus += bal;
+  //     return acc;
+  //   },
+  //   { d30: 0, d60: 0, d90: 0, d120: 0, d150: 0, d150plus: 0 },
+  // );
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-
         {/* LETTERHEAD */}
         <View style={styles.headerSpace} fixed>
           {apiPaths[0]?.REP_HEADER?.includes("data:image/") && (
-            <Image src={apiPaths[0].REP_HEADER} style={{ width: "100%", height: 78 }} />
+            <Image
+              src={apiPaths[0].REP_HEADER}
+              style={{ width: "100%", height: 78 }}
+            />
           )}
+        </View>
+        <View style={styles.centerDiv}>
+          <Text style={styles.mainTitle}>Statement of Accounts</Text>
+          <Text style={styles.smallText}>
+            As of{" "}
+            {dayjs(accountData?.toDate).format("DD/MM/YYYY") ||
+              dayjs().format("DD/MM/YYYY")}
+          </Text>
         </View>
 
         {/* HEADER ROW */}
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.mainTitle}>Statement Account</Text>
+            <View style={styles.flexRow}>
+              <Text style={styles.smallText}>Account:</Text>
+
+              <Text style={styles.sectionTitle}>{outstandingDataAccount}</Text>
+            </View>
+            <Text style={styles.sectionTitle}>
+              {outstandingDataAccountName}
+            </Text>
             <Text style={styles.smallText}>
-              All pending balances as of{" "}
-              {dayjs(accountData?.toDate).format("DD/MM/YYYY") || dayjs().format("DD/MM/YYYY")}
+              TRN: {outstandingDataAccountTRN}
             </Text>
           </View>
           <View style={styles.accountDetails}>
-            <Text style={styles.smallText}>Perio</Text>
+            <Text style={styles.smallText}>Period</Text>
             <Text style={styles.sectionTitle}>
               {dayjs(accountData?.fromDate).format("DD/MM/YYYY")} —{" "}
               {dayjs(accountData?.toDate).format("DD/MM/YYYY")}
             </Text>
             <Text style={styles.smallText}>
               Total Records: {outstandingDataRecordsFromAPI.length}
+            </Text>
+            <Text style={styles.smallText}>
+              Total Outstanding Balance: {Math.abs(totals.balance).toFixed(2)}
             </Text>
           </View>
         </View>
@@ -198,12 +237,12 @@ const OutstandingDocument = ({
           <View style={{ flex: COL.inv }}>
             <Text style={styles.cellBold}>Invoice</Text>
           </View>
-          <View style={{ flex: COL.account }}>
+          {/* <View style={{ flex: COL.account }}>
             <Text style={styles.cellBold}>Account</Text>
           </View>
           <View style={{ flex: COL.name }}>
-            <Text style={styles.cellBold}>Name</Text>
-          </View>
+            <Text style={styles.cellBold}>Name</Text> 
+          </View>*/}
           <View style={{ flex: COL.lpo }}>
             <Text style={styles.cellBold}>LPO</Text>
           </View>
@@ -211,17 +250,20 @@ const OutstandingDocument = ({
             <Text style={[styles.cellBold, { textAlign: "right" }]}>Debit</Text>
           </View>
           <View style={{ flex: COL.credit }}>
-            <Text style={[styles.cellBold, { textAlign: "right" }]}>Credit</Text>
+            <Text style={[styles.cellBold, { textAlign: "right" }]}>
+              Credit
+            </Text>
           </View>
           <View style={{ flex: COL.balance }}>
-            <Text style={[styles.cellBold, { textAlign: "right" }]}>Balance</Text>
+            <Text style={[styles.cellBold, { textAlign: "right" }]}>
+              Balance
+            </Text>
           </View>
         </View>
 
         {/* TABLE ROWS */}
         {outstandingDataRecordsFromAPI?.map((r, idx) => (
           <View key={idx} style={styles.tableRow}>
-
             <View style={{ flex: COL.invDate }}>
               <Text style={styles.cell}>
                 {r.INVDATE ? dayjs(r.INVDATE).format("DD-MM-YYYY") : "-"}
@@ -232,13 +274,13 @@ const OutstandingDocument = ({
               <Text style={styles.cell}>{r.INV || "-"}</Text>
             </View>
 
-            <View style={{ flex: COL.account }}>
+            {/* <View style={{ flex: COL.account }}>
               <Text style={styles.cell}>{r.ACCOUNT || "-"}</Text>
             </View>
 
             <View style={{ flex: COL.name }}>
               <Text style={styles.cell}>{r.NAME || "-"}</Text>
-            </View>
+            </View> */}
 
             {/* ✅ LPO wrapped in View so text wraps to next line */}
             <View style={{ flex: COL.lpo }}>
@@ -258,14 +300,18 @@ const OutstandingDocument = ({
             </View>
 
             <View style={{ flex: COL.balance }}>
-              <Text style={[styles.cellBold, {
-                textAlign: "right",
-                color: Number(r.BALANCE) < 0 ? "red" : "#111",
-              }]}>
+              <Text
+                style={[
+                  styles.cellBold,
+                  {
+                    textAlign: "right",
+                    color: Number(r.BALANCE) < 0 ? "red" : "#111",
+                  },
+                ]}
+              >
                 {r.BALANCE ? Number(r.BALANCE).toFixed(2) : "-"}
               </Text>
             </View>
-
           </View>
         ))}
 
@@ -289,10 +335,15 @@ const OutstandingDocument = ({
             </Text>
           </View>
           <View style={{ flex: COL.balance }}>
-            <Text style={[styles.cellBold, {
-              textAlign: "right",
-              color: totals.balance < 0 ? "red" : "#111",
-            }]}>
+            <Text
+              style={[
+                styles.cellBold,
+                {
+                  textAlign: "right",
+                  color: totals.balance < 0 ? "red" : "#111",
+                },
+              ]}
+            >
               {Math.abs(totals.balance).toFixed(2)}
             </Text>
           </View>
@@ -305,39 +356,45 @@ const OutstandingDocument = ({
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>90 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>120 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>150 Days</Text>
-          <Text style={[styles.cellBold, { flex: COL.invDate }]}>+ 150 Days</Text>
+          <Text style={[styles.cellBold, { flex: COL.invDate }]}>
+            + 150 Days
+          </Text>
         </View>
 
         {/* AGING DATA ROW */}
         <View style={[styles.tableRow, { marginTop: 2 }]}>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d30 < 0 ? "red" : "#111" }]}>
-              {aging.d30.toFixed(2)}
+            <Text style={[styles.cellBold]}>
+              {Number(agingData?.["0_30"] || 0).toFixed(2)}
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d60 < 0 ? "red" : "#111" }]}>
-              {aging.d60.toFixed(2)}
+            <Text style={[styles.cellBold]}>
+              {Number(agingData?.["31_60"] || 0).toFixed(2)}
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d90 < 0 ? "red" : "#111" }]}>
-              {aging.d90.toFixed(2)}
+            <Text style={[styles.cellBold]}>
+              {Number(agingData?.["61_90"] || 0).toFixed(2)}
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d120 < 0 ? "red" : "#111" }]}>
-              {aging.d120.toFixed(2)}
+            <Text style={[styles.cellBold]}>
+              {Number(agingData?.["91_120"] || 0).toFixed(2)}
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d150 < 0 ? "red" : "#111" }]}>
-              {aging.d150.toFixed(2)}
+            <Text style={[styles.cellBold]}>
+              {Number(agingData?.["120_PLUS"] || 0).toFixed(2)}
             </Text>
           </View>
           <View style={{ flex: COL.invDate }}>
-            <Text style={[styles.cellBold, { color: aging.d150plus < 0 ? "red" : "#111" }]}>
-              {aging.d150plus.toFixed(2)}
+            <Text
+              style={[
+                styles.cellBold,
+              ]}
+            >
+              {Number(agingData?.["120_PLUS"] || 0).toFixed(2)}
             </Text>
           </View>
         </View>
@@ -355,7 +412,6 @@ const OutstandingDocument = ({
             fixed
           />
         </View>
-
       </Page>
     </Document>
   );

@@ -94,6 +94,8 @@ export default function StatementPanel({
   const [accountListFromAPI, setAccountListFromAPI] = useState(null);
   const [searchTerm, setSearchTerm] = useState("-");
   const [selectedAccountToAPI, setSelectedAccountToAPI] = useState("-");
+  const [selectedAccountNameToAPI, setSelectedAccountNameToAPI] = useState("-");
+  const [selectedAccountPhoneToAPI, setSelectedAccountPhoneToAPI] = useState("-");
   const [selectedAccount2ToAPI, setSelectedAccount2ToAPI] = useState("-");
   const [statementToAPI, setStatementToAPI] = useState("STMT_ACC1");
   const [outStatementToAPI, setOutStatementToAPI] = useState("OUT_ACC1");
@@ -625,9 +627,21 @@ export default function StatementPanel({
   };
 
   const selectedAccountFromChild = (acc) => {
-    const accountSelected = acc.trim();
+    const accountSelected = acc?.trim();
     console.log("selectedAccountFromChild accountSelected::", accountSelected);
     setSelectedAccountToAPI(accountSelected);
+  };
+
+  const selectedAccountNameFromChild = (acc) => {
+    const accountNameSelected = acc?.trim();
+    console.log("selectedAccountNameFromChild accountNameSelected::", accountNameSelected);
+    setSelectedAccountNameToAPI(accountNameSelected);
+  };
+
+  const selectedAccountPhoneFromChild = (acc) => {
+    const accountPhoneSelected = acc?.trim();
+    console.log("selectedAccountPhoneFromChild accountPhoneSelected::", accountPhoneSelected);
+    setSelectedAccountPhoneToAPI(accountPhoneSelected);
   };
 
   const selectedGroup1FromChild = (acc) => {
@@ -708,7 +722,8 @@ export default function StatementPanel({
       }
       setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       setSystemFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
+      // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
+      setToDate(dayjs().format("YYYY-MM-DD"));
       setSystemToDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
     } catch (err) {
       console.error("Error while fetching companny Info", err);
@@ -778,6 +793,8 @@ export default function StatementPanel({
       console.log("get apiData:", apiData);
       const data = {
         selectedAccountToAPI: selectedAccountToAPI,
+        selectedAccountNameToAPI: selectedAccountNameToAPI,
+        selectedAccountPhoneToAPI: selectedAccountPhoneToAPI,
         apiData: apiData,
         fromDate: fromDate,
         toDate: toDate,
@@ -934,42 +951,86 @@ export default function StatementPanel({
     // }
   };
 
+  // const onPrintOutstandingStatement = async () => {
+  //   let company_code_from_local_storage = localStorage.getItem("companyCode")
+  //     ? localStorage.getItem("companyCode")
+  //     : "-";
+
+  //   console.log("onPrintOutstandingStatement is clicked");
+  //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  //     ? JSON.parse(localStorage.getItem("apiPaths"))
+  //     : "-";
+
+  //   // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
+  //   let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+  //   try {
+  //     const response = await axios.get(apiUrl);
+  //     const apiData = response.data;
+  //     console.log("get apiData:", apiData);
+  //     const data = {
+  //       selectedAccountToAPI: selectedAccountToAPI,
+  //       apiData: apiData,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     };
+  //     console.log("get outstanding statement on print:", data);
+  //     // navigate("/outstandingDocument", {
+  //     //   state: {
+  //     //     statementData: data,
+  //     //     systemFromDate: systemFromDate,
+  //     //     systemToDate: systemToDate,
+  //     //   },
+  //     // });
+  //     handleOpenOutstandingStatement(data);
+  //   } catch (err) {
+  //     console.error("Error while getting outstanding statement:", err);
+  //     alert("Error while printing outstanding statement");
+  //   }
+  // };
+
+
   const onPrintOutstandingStatement = async () => {
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+  let company_code_from_local_storage = localStorage.getItem("companyCode")
+    ? localStorage.getItem("companyCode")
+    : "-";
 
-    console.log("onPrintOutstandingStatement is clicked");
-    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
+  console.log("onPrintOutstandingStatement is clicked");
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-    try {
-      const response = await axios.get(apiUrl);
-      const apiData = response.data;
-      console.log("get apiData:", apiData);
-      const data = {
-        selectedAccountToAPI: selectedAccountToAPI,
-        apiData: apiData,
-        fromDate: fromDate,
-        toDate: toDate,
-      };
-      console.log("get outstanding statement on print:", data);
-      // navigate("/outstandingDocument", {
-      //   state: {
-      //     statementData: data,
-      //     systemFromDate: systemFromDate,
-      //     systemToDate: systemToDate,
-      //   },
-      // });
-      handleOpenOutstandingStatement(data);
-    } catch (err) {
-      console.error("Error while getting outstanding statement:", err);
-      alert("Error while printing outstanding statement");
-    }
-  };
+  let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+
+  let agingApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/OUT_AGING_ACC/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+
+  try {
+    const [outstandingResponse, agingResponse] = await Promise.all([
+      axios.get(apiUrl),
+      axios.get(agingApiUrl),
+    ]);
+
+    const apiData = outstandingResponse.data;
+    const agingData = agingResponse.data;
+
+    console.log("get apiData:", apiData);
+    console.log("get agingData:", agingData);
+
+    const data = {
+      selectedAccountToAPI: selectedAccountToAPI,
+      apiData: apiData,
+      agingData: agingData, 
+      fromDate: fromDate,
+      toDate: toDate,
+    };
+
+    console.log("get outstanding statement on print:", data);
+    handleOpenOutstandingStatement(data);
+
+  } catch (err) {
+    console.error("Error while getting outstanding statement:", err);
+    alert("Error while printing outstanding statement");
+  }
+};
 
   const onPrintAgeingStatement = async () => {
     console.log("onPrintAgeingStatement is clicked");
@@ -1109,6 +1170,8 @@ export default function StatementPanel({
                 value={value}
                 setValue={setValue}
                 onSelectedAccountParent={selectedAccountFromChild}
+                onSelectedAccountNameParent={selectedAccountNameFromChild}
+                onSelectedAccountPhoneParent={selectedAccountPhoneFromChild}
                 initialAccountData={initialAccountData}
                 // setSelectedAccountToAPI={setSelectedAccountToAPI}
               />
@@ -1413,7 +1476,7 @@ export default function StatementPanel({
               <FileText className="w-4 h-4" />
               Show
             </button>
-            <button
+            {/* <button
               disabled={!selectedAccountToAPI}
               onClick={onDownloadPDFAccountStatement}
               className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
@@ -1425,7 +1488,7 @@ export default function StatementPanel({
             >
               <Download className="w-4 h-4" />
               Download
-            </button>
+            </button> */}
             <button
               disabled={!selectedAccountToAPI}
               onClick={onPrintAccountStatement}

@@ -50,9 +50,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
+  flexRow: {
+    flexDirection: "row",
+    justifyContent: "left",
+    alignItems: "center",
+    marginTop: 3,
+    marginBottom: 3,
+  },
   smallText: {
     fontSize: 9,
     color: "grey",
+    marginRight: 4,
   },
   customerDetails: {
     marginTop: 8,
@@ -130,14 +138,15 @@ const StatementDocument = ({
   statementDataFromAPI,
   accountData,
   statementData,
-  statementDataRecordsFromAPI
+  statementDataRecordsFromAPI,
+  trnData
 }) => {
   console.log("statementDataFromAPI:: StatementDocument", statementDataFromAPI);
   console.log("accountData from documnet::", accountData);
   console.log("statementData from documnetttt::", statementData?.apiData);
   const [accountDetails, setAccountDetails] = useState(null);
 
-  // const 
+  // const
 
   // useEffect(() => {
   //   if (accountData?.selectedAccountToAPI) {
@@ -195,16 +204,38 @@ const StatementDocument = ({
 
         {/* Header (below letterhead space) */}
         <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
+          <View>
             <View style={styles.customerDetails}>
-              <Text style={styles.customerName}>{accountDetails?.accdesc}</Text>
-              <Text>{accountDetails?.address1}</Text>
-              <Text>{accountDetails?.address2}</Text>
+              <View style={styles.flexRow}>
+                <Text style={styles.smallText}>Account:</Text>
+
+                <Text style={styles.sectionTitle}>
+                  {statementDataFromAPI?.selectedAccountToAPI}
+                </Text>
+              </View>
+
+              <Text style={styles.sectionTitle}>
+                {statementDataFromAPI?.selectedAccountNameToAPI}
+              </Text>
+              <View style={styles.flexRow}>
+                <Text style={styles.smallText}>TRN:</Text>
+
+                <Text style={styles.sectionTitle}>
+                  {trnData}
+                </Text>
+              </View>
+              {/* {statementDataFromAPI?.selectedAccountPhoneToAPI && ( */}
+                <View style={styles.flexRow}>
+                  <Text style={styles.smallText}>Phone:</Text>
+                  <Text style={styles.sectionTitle}>
+                    {statementDataFromAPI?.selectedAccountPhoneToAPI}
+                  </Text>
+                </View>
+              {/* )} */}
             </View>
           </View>
-
-          <View style={styles.accountDetails}>
             <Text style={styles.mainTitle}>Account Statement</Text>
+          <View style={styles.accountDetails}>
             <Text style={styles.smallText}>Statement Period</Text>
             <Text style={styles.sectionTitle}>
               {/* {dayjs(accountData?.fromDate).format("MMM D, YYYY")} -{" "} */}
@@ -212,7 +243,7 @@ const StatementDocument = ({
               {dayjs(accountData?.fromDate).format("DD/MM/YYYY")} -{" "}
               {dayjs(accountData?.toDate).format("DD/MM/YYYY")}
             </Text>
-            <Text>Currency: {accountDetails?.currency}</Text>
+            {/* <Text>Currency: {accountDetails?.currency}</Text> */}
             <Text>Credit Limit: {accountDetails?.climit}</Text>
             <Text>Due Days: {accountDetails?.duedays}</Text>
           </View>

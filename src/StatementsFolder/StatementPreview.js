@@ -15,13 +15,13 @@ const StatementPreview = ({
   const [statementData, setStatementData] = useState([]);
   const [pdfReady, setPdfReady] = useState(false);
 
-    useEffect(() => {
+  useEffect(() => {
     setPdfReady(false);
     const timer = setTimeout(() => setPdfReady(true), 500);
     return () => clearTimeout(timer);
   }, [statementDataRecordsFromAPI]);
 
-    const isEmpty =
+  const isEmpty =
     !statementDataRecordsFromAPI ||
     Object.values(statementDataRecordsFromAPI).length === 0;
 
@@ -36,7 +36,9 @@ const StatementPreview = ({
   }, [location]);
 
   const apiData = statementDataFromAPI?.apiData || [];
-  console.log("Statement data", apiData);
+  console.log("Statement data from preview", apiData);
+
+  const trnData = statementDataFromAPI?.apiData[0].TRN || "";
 
   // 2. Define the Excel Export Function
   const exportToExcel = () => {
@@ -66,7 +68,7 @@ const StatementPreview = ({
     handleCloseStatement?.();
   };
 
-   return (
+  return (
     <div className="mx-4">
       {/* Top Bar */}
       <div className="flex justify-between items-center my-4">
@@ -89,8 +91,6 @@ const StatementPreview = ({
 
       <div className="flex flex-col items-center h-screen">
         <div className="w-full h-full border border-gray-300 mb-4">
-
-          {/* ✅ Loading State */}
           {!pdfReady && (
             <div className="flex flex-col items-center justify-center h-full gap-3">
               <div className="w-9 h-9 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -98,11 +98,12 @@ const StatementPreview = ({
             </div>
           )}
 
-          {/* ✅ Empty State */}
           {pdfReady && isEmpty && (
             <div className="flex flex-col items-center justify-center h-full gap-3">
               <span className="text-5xl">📄</span>
-              <p className="text-gray-700 font-semibold text-lg">No Records Found</p>
+              <p className="text-gray-700 font-semibold text-lg">
+                No Records Found
+              </p>
               <p className="text-gray-400 text-sm">
                 Try adjusting the date range or account selection.
               </p>
@@ -123,6 +124,7 @@ const StatementPreview = ({
                 statementDataRecordsFromAPI={statementDataRecordsFromAPI}
                 accountData={statementDataFromAPI}
                 statementData={statementData}
+                trnData={trnData}
               />
             </PDFViewer>
           )}

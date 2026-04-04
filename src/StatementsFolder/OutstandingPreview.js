@@ -5,7 +5,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx"; // 1. Import XLSX
 import OutstandingDocument from "./OutstandingDocument";
 
-const OutstandingPreview = ({statementDataRecordsFromAPI , statementDataFromAPI, handleCloseStatement }) => {
+const OutstandingPreview = ({
+  statementDataRecordsFromAPI,
+  statementDataFromAPI,
+  handleCloseStatement,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -21,12 +25,22 @@ const OutstandingPreview = ({statementDataRecordsFromAPI , statementDataFromAPI,
       );
       setStatementData(location.state.statementData.apiData);
       setStatementDataFrom(location.state.statementData.apiData);
-      setStatementDataTo()
+      setStatementDataTo();
     }
   }, [location]);
 
+  const mainData = statementDataFromAPI || [];
   const apiData = statementDataFromAPI?.apiData || [];
-  console.log("Statement data", apiData);
+  const agingData = statementDataFromAPI?.agingData[0] || [];
+  // console.log("Statement data", apiData);
+  // console.log("Statement mainData ACC", mainData?.apiData[0]?.ACCOUNT);
+  // console.log("Statement mainData ACC DEC", mainData?.apiData[0]?.NAME);
+  // console.log("agingData:", agingData);
+  console.log("mainData:", mainData);
+
+  const outstandingDataAccount = mainData?.apiData[0]?.ACCOUNT;
+  const outstandingDataAccountName = mainData?.apiData[0]?.NAME;
+  const outstandingDataAccountTRN = mainData?.apiData[0]?.TRN;
 
   // 2. Define the Excel Export Function
   const exportToExcel = () => {
@@ -49,20 +63,20 @@ const OutstandingPreview = ({statementDataRecordsFromAPI , statementDataFromAPI,
     handleCloseStatement();
   };
 
-    // const rows = statementData || [];
-    const rows = statementDataRecordsFromAPI || [];
-  
-    console.log("Rows :",rows)
-    // Totals
-    const totals = rows.reduce(
-      (acc, r) => {
-        acc.debit += Number(r.DEBIT || 0);
-        acc.credit += Number(r.CREDIT || 0);
-        acc.balance += Number(r.BALANCE || 0);
-        return acc;
-      },
-      { debit: 0, credit: 0, balance: 0 },
-    );
+  // const rows = statementData || [];
+  const rows = statementDataRecordsFromAPI || [];
+
+  console.log("Rows :", rows);
+  // Totals
+  const totals = rows.reduce(
+    (acc, r) => {
+      acc.debit += Number(r.DEBIT || 0);
+      acc.credit += Number(r.CREDIT || 0);
+      acc.balance += Number(r.BALANCE || 0);
+      return acc;
+    },
+    { debit: 0, credit: 0, balance: 0 },
+  );
 
   return (
     <div className="mx-4">
@@ -100,6 +114,10 @@ const OutstandingPreview = ({statementDataRecordsFromAPI , statementDataFromAPI,
               systemFromDate={statementData}
               systemToDate={statementData}
               totals={totals}
+              outstandingDataAccount={outstandingDataAccount}
+              outstandingDataAccountName={outstandingDataAccountName}
+              outstandingDataAccountTRN={outstandingDataAccountTRN}
+              agingData={agingData}
             />
           </PDFViewer>
         </div>

@@ -18,6 +18,8 @@ const AccountSelector = ({
   value,
   setValue,
   onSelectedAccountParent,
+  onSelectedAccountNameParent,
+  onSelectedAccountPhoneParent,
   setSelectedAccountToAPI,
   initialAccountData,
 }) => {
@@ -46,6 +48,8 @@ const AccountSelector = ({
         `${initialAccountData.ACCOUNT} - ${initialAccountData.DESCRIPTION}`,
       );
       onSelectedAccountParent(initialAccountData.ACCOUNT);
+      onSelectedAccountNameParent(initialAccountData.DESCRIPTION);
+      // onSelectedAccountPhoneParent(initialAccountData.DESCRIPTION);
     }
   }, [initialAccountData]);
 
@@ -147,9 +151,11 @@ const AccountSelector = ({
     }).format(balance);
 
   const handleCustomerSelect = (data) => {
-    console.log("data:", data);
+    console.log("data from new f2:", data);
     setSelectedAccount(data);
     onSelectedAccountParent(data.ACCOUNT);
+    onSelectedAccountNameParent(data.DESCRIPTION)
+    onSelectedAccountPhoneParent(data.Contact_No)
     setModalOpen(false);
   };
 
@@ -213,6 +219,8 @@ const AccountSelector = ({
                 setSelectedAccount(acc);
                 setDropdownOpen(false);
                 onSelectedAccountParent(acc.ACCOUNT);
+                 onSelectedAccountNameParent(acc.DESCRIPTION)
+                 onSelectedAccountPhoneParent(acc.Contact_No)
                 // setSelectedAccountToAPI(acc.ACCOUNT);
                 // sendAccountToParent(acc.ACCOUNT);
               }}
