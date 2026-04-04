@@ -27,29 +27,34 @@ const SalesInvoiceDetailedLayoutPrint = (
   const headerMargin = 7;
   const headerHeight = 30;
 
+  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
   // === Header Image ===
-  doc.addImage(
-    REPORT_HEADER_IMAGE,
-    "PNG",
-    headerMargin,
-    yPosition,
-    pageWidth - 2 * headerMargin,
-    headerHeight,
-  );
-
-  const textMargin = headerMargin + 5;
-  const headerTextY = yPosition + headerHeight / 2 + 2;
-
-  doc.setTextColor(0, 0, 0);
-  doc.setFontSize(16);
-  doc.setFont(undefined, "normal");
-  doc.text("", pageWidth - textMargin, headerTextY, {
-    align: "right",
-  });
-
-  doc.setFontSize(10);
+  if (REPORT_HEADER_IMAGE) {
+    doc.addImage(
+      REPORT_HEADER_IMAGE,
+      "PNG",
+      headerMargin,
+      yPosition,
+      pageWidth - 2 * headerMargin,
+      headerHeight,
+    );
+  }
 
   yPosition += headerHeight + 5;
+
+  // === TAX INVOICE Header ===
+  doc.setFontSize(16);
+  doc.setFont(undefined, "bold");
+  doc.text("TAX INVOICE", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 6;
+
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
+    align: "center",
+  });
+  yPosition += 5;
 
   const margin = 10;
   const boxGap = 2;

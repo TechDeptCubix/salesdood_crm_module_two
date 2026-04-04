@@ -24,8 +24,24 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
   const vatRate = vatPercent / 100;
 
+  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
   // Space for pre-printed header
   let yPosition = 45;
+
+  // === TAX INVOICE Header ===
+  doc.setFontSize(16);
+  doc.setFont(undefined, "bold");
+  doc.text("TAX INVOICE", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 6;
+
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
+    align: "center",
+  });
+  yPosition += 5;
+
   doc.setFontSize(10);
 
   const margin = 10;

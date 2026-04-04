@@ -28,6 +28,8 @@ const NoCodeWithHeaderLayoutPrint = (
   const headerMargin = 7;
   const headerHeight = 30;
 
+  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
   // === Header Image ===
   if (REPORT_HEADER_IMAGE) {
     doc.addImage(
@@ -39,9 +41,23 @@ const NoCodeWithHeaderLayoutPrint = (
       headerHeight,
     );
   }
-  doc.setFontSize(10);
 
   yPosition += headerHeight + 5;
+
+  // === TAX INVOICE Header ===
+  doc.setFontSize(16);
+  doc.setFont(undefined, "bold");
+  doc.text("TAX INVOICE", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 6;
+
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
+    align: "center",
+  });
+  yPosition += 5;
+
+  doc.setFontSize(10);
 
   const margin = 10;
   const boxGap = 2;
