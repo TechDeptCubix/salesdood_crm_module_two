@@ -128,6 +128,19 @@ const QuotationsListViewFull = () => {
     try {
       let url = "";
 
+      let idOfSalesPersonToPassInAPI = filterObjectFromModal.task_owner_id;
+
+      const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+        ? JSON.parse(localStorage.getItem("currentUser"))
+        : "";
+      const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+      if (USER_ACCESS.indexOf("OO") !== -1) {
+        console.log("String is present, that means self view");
+        // just pass sales person because OO is present
+      } else {
+        idOfSalesPersonToPassInAPI = "-";
+      }
+
       if (
         userAccessGroup?.trim().toUpperCase() === "COORDINATOR" ||
         userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
@@ -136,9 +149,9 @@ const QuotationsListViewFull = () => {
         userAccessGroup?.trim().toUpperCase() == "C STORES" ||
         userAccessGroup?.trim().toUpperCase() == "C ACC JUNIOR"
       ) {
-        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${filterObjectFromModal.task_owner_id}/${filterObjectFromModal.task_creator_id}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${filterObjectFromModal.task_creator_id}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
       } else {
-        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${filterObjectFromModal.task_owner_id}/-/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/-/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
       }
 
       const response = await requestQuotationList({

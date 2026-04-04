@@ -128,7 +128,22 @@ const ViewLead = ({
       lead_status: "-",
     };
 
-    const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/-/-/-/${selectedLead.lead_id}/${userDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
+
+     let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage;
+
+    const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+      ? JSON.parse(localStorage.getItem("currentUser"))
+      : "";
+    const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+    if (USER_ACCESS.indexOf("OO") !== -1) {
+      console.log("String is present, that means self view");
+      // just pass sales person because OO is present
+    } else {
+      idOfSalesPersonToPassInAPI = "-";
+    }
+    //const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/-/-/-/${selectedLead.lead_id}/${userDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
+
+    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/${filterObjectFromModal.task_coordinator}/${idOfSalesPersonToPassInAPI}/${currentUserEMPID}/${selectedLead.lead_id}/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/-/-`
 
     axios
       .get(apiurl)

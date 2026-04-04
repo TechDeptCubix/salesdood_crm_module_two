@@ -126,9 +126,15 @@ const Roles = () => {
   };
 
   useEffect(() => {
-    let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${currentSelectedRoleForMenu}/MAINMENU/-`;
+   
 
-    console.log("apiurl current_role_of_logged_in_user", apiurl);
+    
+
+    let encodedRole =  encodeURIComponent(currentSelectedRoleForMenu)
+
+    let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${encodedRole}/MAINMENU/-`;
+
+    console.log("apiurl current_role_of_logged_in_user->>", apiurl);
 
     getAllMenuOfThisRole(apiurl);
   }, [currentSelectedRoleForMenu]);
@@ -264,6 +270,10 @@ const Roles = () => {
 
   return (
     <div className=" mx-auto p-6 bg-white rounded shadow-md">
+
+{/* manoj sir told not to use special characters like + & etc because that will be problem in backend also in frontend also issue
+because + , & etc breaks the url so 404 error  comes*/}
+
       <h2 className="text-lg font-bold mb-4">Enter Role Name</h2>
 
       <div className="flex items-center">

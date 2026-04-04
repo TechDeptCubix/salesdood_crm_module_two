@@ -6,6 +6,7 @@ import {
   Users,
   Upload,
   Settings as LucideSettings,
+  Monitor
 } from "lucide-react";
 
 const Settings = ({ rowsPerPage, setRowsPerPage }) => {
@@ -44,6 +45,12 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
       icon: <LucideSettings />,
       path: "/settings/application_utilities",
       desc: "Manage Application Settings",
+    },
+    {
+      title: "Device Details",
+      icon: <Monitor />,
+      path: "/customer_control/device_details",
+      desc: "Identify Devices",
     },
   ];
 
