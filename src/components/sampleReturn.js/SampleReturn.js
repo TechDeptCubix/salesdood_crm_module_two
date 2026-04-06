@@ -51,10 +51,9 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
   const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString()
+    new Date().toLocaleTimeString(),
   );
   const [parentTabValue, setParentTabValue] = useState("1");
-  const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(purchaseData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
@@ -111,21 +110,21 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
     const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
         items,
-      })
+      }),
     );
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     const rowVatSum = round(
       processedItems.reduce(
         (sum, item) => sum + (Number(item.vatAmount) || 0),
-        0
-      )
+        0,
+      ),
     );
     const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
     );
 
     const globalDiscount = Number(discountAmount) || 0;
@@ -200,7 +199,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
 
       // Validate items
       const filteredItems = items.filter(
-        (item) => item.code && item.code.trim() !== ""
+        (item) => item.code && item.code.trim() !== "",
       );
 
       if (filteredItems.length === 0) {
@@ -398,7 +397,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         alert(
           `Failed to save Sample Return: ${
             response?.message || "Unknown error"
-          }`
+          }`,
         );
       }
     } catch (error) {
@@ -421,13 +420,13 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
     const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType
+      docType,
     )}`;
 
     try {
@@ -438,7 +437,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
           (acc, row) => acc + (row.so_disc || 0),
-          0
+          0,
         );
         const main = masterData[0];
         setDocumentData((prev) => ({
@@ -490,7 +489,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE
+          COMPANY_CODE,
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -505,7 +504,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT
+        DEPARTMENT,
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -517,7 +516,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         setDocumentData((prev) => ({
           ...prev,
           documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || ""
+            main[config.fieldMappings.documentNo] || main.inv_no || "",
           ),
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
@@ -569,7 +568,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         documentData.paymentMode,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT
+        DEPARTMENT,
       );
 
       if (documentNo) {
@@ -738,7 +737,9 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
               setIsModalOpen={setIsTransferModalOpen}
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
-              accountData={supplierData}
+              accountData={{
+                account: documentData.customerAcc || drAccount,
+              }}
               onTransfer={handleTransfer}
             />
 

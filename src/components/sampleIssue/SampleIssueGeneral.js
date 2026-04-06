@@ -71,10 +71,12 @@ const SampleIssueGeneral = ({
   const handleAccountSelect = (account) => {
     if (activeAccountType === "dr") {
       setDrAccount(account.ACCOUNT || "");
+      console.log("drAccount", account.ACCOUNT);
       setDrDesc(account.DESCRIPTION || "");
     } else if (activeAccountType === "cr") {
       setCrAccount(account.ACCOUNT || "");
       setCrDesc(account.DESCRIPTION || "");
+      console.log("crAccount", account.ACCOUNT);
     } else if (activeAccountType === "customer") {
       setWorkOrderData({
         ...WorkOrderData,
@@ -136,7 +138,7 @@ const SampleIssueGeneral = ({
               size="small"
               label="Dr Account"
               value={displayDrAccount}
-              onKeyDown={(e) => handleKeyDown(e, "dr")}
+              onKeyDown={(e) => handleKeyDown(e, isSampleReturn ? "cr" : "dr")}
               slotProps={{
                 input: {
                   readOnly: true,
@@ -145,7 +147,7 @@ const SampleIssueGeneral = ({
                       <IconButton
                         size="small"
                         onClick={() => {
-                          setActiveAccountType("dr");
+                          setActiveAccountType(isSampleReturn ? "cr" : "dr");
                           setIsAccountModalOpen(true);
                         }}
                       >
@@ -176,7 +178,7 @@ const SampleIssueGeneral = ({
               size="small"
               label="Cr Account"
               value={displayCrAccount}
-              onKeyDown={(e) => handleKeyDown(e, "cr")}
+              onKeyDown={(e) => handleKeyDown(e, isSampleReturn ? "dr" : "cr")}
               slotProps={{
                 input: {
                   readOnly: !isDirectEntry || mode === "view",
@@ -185,7 +187,7 @@ const SampleIssueGeneral = ({
                       <IconButton
                         size="small"
                         onClick={() => {
-                          setActiveAccountType("cr");
+                          setActiveAccountType(isSampleReturn ? "dr" : "cr");
                           setIsAccountModalOpen(true);
                         }}
                       >
@@ -195,7 +197,12 @@ const SampleIssueGeneral = ({
                   ),
                 },
               }}
-              onChange={(e) => isDirectEntry && setCrAccount(e.target.value)}
+              onChange={(e) =>
+                isDirectEntry &&
+                (isSampleReturn
+                  ? setDrAccount(e.target.value)
+                  : setCrAccount(e.target.value))
+              }
             />
 
             <TextField
@@ -265,7 +272,7 @@ const SampleIssueGeneral = ({
           </TextField>
 
           <TextField
-            label="Proposal Number"
+            label={isDirectEntry ? "Ref No" : "Proposal No"}
             variant="outlined"
             size="small"
             fullWidth

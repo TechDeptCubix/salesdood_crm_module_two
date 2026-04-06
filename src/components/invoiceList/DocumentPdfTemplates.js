@@ -20,18 +20,21 @@ const getDocumentConfig = (docType) => {
       columns: {
         withCode: [
           { header: "SN", ratio: 0.05, align: "center" },
-          { header: "CODE", ratio: 0.15, align: "center" },
-          { header: "DESCRIPTION", ratio: 0.45, align: "left" },
+          { header: "REF", ratio: 0.1, align: "center" },
+          { header: "CODE", ratio: 0.13, align: "center" },
+          { header: "DESCRIPTION", ratio: 0.4, align: "left" },
           { header: "LOCN", ratio: 0.1, align: "center" },
           { header: "UNIT", ratio: 0.1, align: "center" },
-          { header: "QTY", ratio: 0.13, align: "center" },
+          { header: "QTY", ratio: 0.12, align: "center" },
         ],
+
         withoutCode: [
-          { header: "SN", ratio: 0.07, align: "center" },
-          { header: "DESCRIPTION", ratio: 0.53, align: "left" },
+          { header: "SN", ratio: 0.06, align: "center" },
+          { header: "REF", ratio: 0.12, align: "center" },
+          { header: "DESCRIPTION", ratio: 0.47, align: "left" },
           { header: "LOCN", ratio: 0.13, align: "center" },
-          { header: "UNIT", ratio: 0.13, align: "center" },
-          { header: "QTY", ratio: 0.14, align: "center" },
+          { header: "UNIT", ratio: 0.11, align: "center" },
+          { header: "QTY", ratio: 0.11, align: "center" },
         ],
       },
       footerLeft: "RECEIVED BY",
@@ -244,6 +247,10 @@ const drawFooter = (doc, pageWidth, pageHeight, footerImage) => {
 const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
   return data?.map((item, index) => {
     const row = [(index + 1).toString()];
+
+    if (config.title === "DELIVERY ORDER") {
+      row.push(item.tr_refno || item.ref_no || item.ref || "");
+    }
 
     if (includeCode) {
       row.push(item[config.codeField] || item.icode || item.item_code || "");
@@ -1941,7 +1948,6 @@ const GenericWithoutHeaderLayoutPrint = (
     );
 
     doc.setFontSize(7);
-    
   }
 
   // Draw footer on all pages
@@ -2376,7 +2382,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     );
 
     doc.setFontSize(7);
-    
   }
   // Draw footer on all pages
   const pageCount = doc.internal.getNumberOfPages();
@@ -2761,7 +2766,6 @@ const GenericWithHeaderLayoutPrint = (
     );
 
     doc.setFontSize(7);
-   
   }
 
   // Page numbering

@@ -54,7 +54,6 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     new Date().toLocaleTimeString(),
   );
   const [parentTabValue, setParentTabValue] = useState("1");
-  const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(purchaseData);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
@@ -703,7 +702,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
               setIsModalOpen={setIsTransferModalOpen}
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
-              accountData={supplierData}
+              accountData={drAccount}
             />
 
             <SummaryTotalCard

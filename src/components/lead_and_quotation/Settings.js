@@ -6,13 +6,19 @@ import {
   Users,
   Upload,
   Settings as LucideSettings,
-  Monitor
+  Monitor,
+  Warehouse,
 } from "lucide-react";
+import Modal from "../common/CommonModal";
+import DeptHeaderFooterUpdater from "./DeptHeaderFooterUpdater";
 
 const Settings = ({ rowsPerPage, setRowsPerPage }) => {
   const navigate = useNavigate();
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "[]");
+  const currentUser = React.useMemo(
+    () => JSON.parse(localStorage.getItem("currentUser") || "[]"),
+    [],
+  );
   const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
 
   const adminActions = [
@@ -52,49 +58,72 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
       path: "/customer_control/device_details",
       desc: "Identify Devices",
     },
+    {
+      title: "Department Master",
+      icon: <Warehouse />,
+      path: "OPEN_DEPT_MODAL",
+      desc: "Identify Departments",
+    },
   ];
 
-  return (
-    <div className=" bg-gray-50 p-8">
-      <div className=" mx-auto">
-        <header className="mb-8">
-          <h3 className="text-3xl font-bold text-gray-900">Settings</h3>
-          <p className="text-gray-500">
-            Manage your application preferences and administrative controls.
-          </p>
-        </header>
+  const [isDeptModalOpen, setIsDeptModalOpen] = React.useState(false);
 
-        {isAdmin ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {adminActions.map((item) => (
-              <div
-                key={item.title}
-                onClick={() => {
-                  navigate(item.path);
-                }}
-                className="group p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer"
-              >
-                <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                  {item.icon}
-                </div>
-                <h4 className="text-lg font-semibold text-gray-800">
-                  {item.title}
-                </h4>
-                <p className="text-sm text-gray-500 mt-1">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-yellow-50 border border-yellow-100 p-6 rounded-xl text-center">
-            <p className="text-yellow-700 font-medium">Access Restricted</p>
-            <p className="text-yellow-600 text-sm">
-              Please contact your administrator for permission to view these
-              settings.
+  return (
+    <>
+      <div className=" bg-gray-50 p-8">
+        <div className=" mx-auto">
+          <header className="mb-8">
+            <h3 className="text-3xl font-bold text-gray-900">Settings</h3>
+            <p className="text-gray-500">
+              Manage your application preferences and administrative controls.
             </p>
-          </div>
-        )}
+          </header>
+
+          {isAdmin ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {adminActions.map((item) => (
+                <div
+                  key={item.title}
+                  onClick={() => {
+                    if (item.path === "OPEN_DEPT_MODAL") {
+                      setIsDeptModalOpen(true);
+                    } else {
+                      navigate(item.path);
+                    }
+                  }}
+                  className="group p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer"
+                >
+                  <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    {item.icon}
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-800">
+                    {item.title}
+                  </h4>
+                  <p className="text-sm text-gray-500 mt-1">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-yellow-50 border border-yellow-100 p-6 rounded-xl text-center">
+              <p className="text-yellow-700 font-medium">Access Restricted</p>
+              <p className="text-yellow-600 text-sm">
+                Please contact your administrator for permission to view these
+                settings.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+
+      <Modal
+        isOpen={isDeptModalOpen}
+        onClose={() => setIsDeptModalOpen(false)}
+        title="Department Master"
+        size="xl"
+      >
+        <DeptHeaderFooterUpdater />
+      </Modal>
+    </>
   );
 };
 
