@@ -16,10 +16,10 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import DetailsTabSaudi from "./Tabs/DetailsTabSaudi";
 
 const CustomerCreation = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [customerName, setCustomerName] = useState("");
   const [deptCode, setDeptCode] = useState("");
   const [deptDesc, setDeptDesc] = useState("");

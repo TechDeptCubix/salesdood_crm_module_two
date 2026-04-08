@@ -4,10 +4,10 @@ import { Calendar, DollarSign, Tag, Search } from "lucide-react";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import axios from "axios";
-import { COMPANY_CODE } from "../../utils/constants";
 import useApi from "../../utils/useApi";
 
 const BudgetCreationPopup_all_month = (props) => {
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
   const { currentRowToEdit, yearFromParent ,refreshListAfterSaving} = props;
 
   const [generatedMonthArray, setgeneratedMonthArray] = useState(null);

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 import useApi from "../hooks/useApiGetPost";
 import ProfitLossGroup from "./ProfitAndLossModeComponentFolder/ProfitLossGroup.jsx";
 import ProfitLossGroupPDF from "./pdf_for_report/ProfitLossPDFFolder/ProfitLossGroupPDF.js";
@@ -11,6 +11,7 @@ import ProfitLossMonthGroup from "./ProfitAndLossModeComponentFolder/ProfitLossM
 import ProfitLossMonthPDF from "./pdf_for_report/ProfitLossPDFFolder/ProfitLossMonthPDF.js";
 
 function ProfitAndLossReport() {
+    const COMPANY_CODE = localStorage.getItem("companyCode");
     const [cleanedData, setCleanedData] = useState(null);
     const [isFinancialDataReady, setIsFinancialDataReady] = useState(false);
     const [hasCalledInitialAPI, setHasCalledInitialAPI] = useState(false);

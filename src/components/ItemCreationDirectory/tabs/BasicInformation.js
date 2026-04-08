@@ -9,7 +9,6 @@ import Alert from "@mui/material/Alert";
 import ic_no_data from "../../../utils/ic_no_data_to_show.svg";
 import ic_timeline_circle_indicator from "../../../utils/ic_timeline_icon.svg";
 import { format, set } from "date-fns";
-import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
 import { Tooltip } from "@mui/material";
 import canUserSeeThis from "../../common/CheckCanUserSeeThis";
 
@@ -26,6 +25,9 @@ const BasicInformation = ({
   saveEquivalentPartTable,
   onEquivalentEntriesChange,
 }) => {
+
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
   const [groupList, setGroupList] = useState([]);
   const [subGroupList, setSubGroupList] = useState([]);
   const [categoryList, setCategoryList] = useState([]);

@@ -26,7 +26,6 @@ import { useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
 } from "../../utils/constants";
 
@@ -47,6 +46,7 @@ const Drawer = ({
   // setQuoteModal,
   // productDetails
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [coordinatorList, setCoordinatorList] = useState(null);
   const [salespersonList, setSalesPersonList] = useState(null);
 

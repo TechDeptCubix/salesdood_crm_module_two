@@ -1,9 +1,8 @@
 import axios from "axios";
-import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const ModifyVoucher = ({ modifyVoucherNo }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [entries, setEntries] = useState([]);
 
   useEffect(() => {

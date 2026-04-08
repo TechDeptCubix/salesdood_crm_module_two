@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { RefreshCw, Download } from "lucide-react";
-import { COMPANY_CODE } from "../../utils/constants";
 import * as XLSX from 'xlsx';
 
 export default function PhysicalStockView() {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
-import { COMPANY_CODE } from "../../utils/constants";
 import axios from "axios"
 import * as XLSX from 'xlsx';
 
 const BudgetAnalysis = () => {
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedAccountType, setSelectedAccountType] = useState("");
   const [selectedDeptNo, setSelectedDeptNo] = useState("-");

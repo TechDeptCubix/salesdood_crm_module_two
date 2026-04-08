@@ -7,7 +7,6 @@ import Select from "@mui/material/Select";
 import InputLabel from "@mui/material/InputLabel";
 import FormControl from "@mui/material/FormControl";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import BudgetCreationPopup from "./BudgetCreationPopup";
 import { mockGroups } from "../components/salesInvoice/data";
 import {
@@ -27,7 +26,7 @@ import {
 import Modal from "../components/common/CommonModal";
 
 const GroupAndLedgerManagement = () => {
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
 
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))

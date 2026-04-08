@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 import useApi from "../../hooks/useApiGetPost";
 import {
     Chip, Button, Input, Checkbox, FormControlLabel, MenuItem, Select, CircularProgress, Box, Grid, Paper,
@@ -142,7 +142,7 @@ const isNumericHeader = (header) => {
 
 
 const InvoiceProfitAnalysisReport = () => {
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
     const { request, loading } = useApiAthul();
 
 

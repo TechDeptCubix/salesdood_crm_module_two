@@ -5,9 +5,10 @@ import { FaArrowLeft } from "react-icons/fa";
 import PettyCashDocument from "./PettyCashDocument";
 import axios from "axios";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
 
 const PettyCashPrint = () => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const location = useLocation();
   const printPCNo = location.state?.pcPrintData || "-";

@@ -32,11 +32,12 @@ import UnifiedSaleTab from "../tabs/UnifiedSalesTab";
 import SalesTab from "../tabs/UnifiedSalesTab";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
 } from "../utils/constants";
 
 const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+
   const [isCallingTemplateListApi, setIsCallingTemplateListApi] =
     useState(false);
 

@@ -3,9 +3,9 @@ import axios from "axios";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import useApi from "../hooks/useApi";
-import { COMPANY_CODE } from "../utils/constants";
 
 const CustomerHealthCharts = ({ endPoint }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(true);
 

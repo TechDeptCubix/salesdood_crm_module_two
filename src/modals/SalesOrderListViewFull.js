@@ -8,13 +8,14 @@ import QuotationListFilterModal from "./QuotationListFilterModal";
 import ic_filter from "../utils/ic_filter.png";
 import TextField from "@mui/material/TextField";
 import useApi from "../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PaginationControls from "../components/lead_and_quotation/PaginationControls";
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 import QuotationDetailsPopup from "../components/lead_and_quotation/QuotationDetailsPopup";
 
 const SalesOrderListViewFull = (props) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   let defaultStage = "-";
   const [currentSelectedStage, setCurrentSelectedStage] =
     useState(defaultStage);

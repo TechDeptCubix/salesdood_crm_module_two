@@ -9,7 +9,6 @@ import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import axios from "axios";
-// import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 import ic_no_logo from "../../img/ic_no_module_image.png";
 

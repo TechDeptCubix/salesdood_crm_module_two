@@ -18,7 +18,7 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 
 const SaleTab = ({
   selectedLead,
@@ -36,6 +36,7 @@ const SaleTab = ({
   setTypedProjectNameFromChild,
   typedProjectNameFromChild,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [showDropdown, setShowDropdown] = useState(false);
 
   const [userDepartment, setUserDepartment] = useState(null);

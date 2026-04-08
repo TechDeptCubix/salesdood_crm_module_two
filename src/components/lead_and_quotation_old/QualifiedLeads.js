@@ -26,7 +26,6 @@ import { format } from "date-fns";
 import useApi from "../../hooks/useApi";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_EDITING_LEADFORM,
   CURRENT_SELECTED_DEPARTMENT,
   CURRENT_USER,
@@ -35,6 +34,7 @@ import {
 } from "../../utils/constants";
 
 const QualifiedLeads = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [freetext, setFreetext] = useState("-");
 
   const [leadsWithProducts, setLeadsWithProducts] = useState(new Set());

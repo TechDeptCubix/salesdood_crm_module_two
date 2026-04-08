@@ -123,17 +123,26 @@ const OutstandingPreview = ({
         </div>
 
         <div className="mt-4 mb-12">
-          {/* <PDFDownloadLink
+          <PDFDownloadLink
             document={
               <OutstandingDocument
-                outstandingData={outstandingRows}
-                accountData={{ fromDate: fromDate, toDate: toDate }}
+               statementDataFromAPI={statementDataFromAPI}
+              accountData={statementDataFromAPI}
+              outstandingData={statementData}
+              outstandingDataRecordsFromAPI={statementDataRecordsFromAPI}
+              systemFromDate={statementData}
+              systemToDate={statementData}
+              totals={totals}
+              outstandingDataAccount={outstandingDataAccount}
+              outstandingDataAccountName={outstandingDataAccountName}
+              outstandingDataAccountTRN={outstandingDataAccountTRN}
+              agingData={agingData}
               />
             }
             fileName="outstanding-statement.pdf"
           >
             Download Outstanding PDF
-          </PDFDownloadLink> */}
+          </PDFDownloadLink>
         </div>
       </div>
     </div>

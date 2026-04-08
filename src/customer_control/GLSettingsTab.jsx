@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import useApi from "../utils/useApi";
 import GLSettingsTabPopup from "./GLSettingsTabPopup";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import AutoCompleteCommon from "../components/asset/AutoCompleteCommon";
 
 function GLSettingsTab() {
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentEditingAccountGL, setCurrentEditingAccountGL] = useState(null)
     const currentEditingAccountGLRef = useRef()

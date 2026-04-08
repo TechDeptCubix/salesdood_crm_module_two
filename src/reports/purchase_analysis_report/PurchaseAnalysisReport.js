@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,
@@ -178,6 +178,7 @@ const useScrollLoading = (data) => {
 };
 
 const PurchaseAnalysisReport = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [text_search_customer, setTextSearchCustomer] = useState("");
 
   const [searchTermCustomer, setSearchTerm] = useState("");

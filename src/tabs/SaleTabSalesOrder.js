@@ -18,7 +18,7 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 
 const SaleTabSalesOrder = ({
   selectedLead,
@@ -34,6 +34,7 @@ const SaleTabSalesOrder = ({
   projectname,
   setprojectname,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log(
     "project name > sale tab customer_name_from_sales_order_details ",
     projectname,

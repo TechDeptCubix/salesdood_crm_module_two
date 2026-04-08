@@ -3,6 +3,7 @@ import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import StatementDocument from "./StatementDocument";
 import { useLocation, useNavigate } from "react-router-dom";
 import StatementAgeingDocument from "./StatementAgeingDocument";
+import * as XLSX from "xlsx";
 
 const StatementAgeingPreview = ({
   statementDataFromAPI,
@@ -103,10 +104,37 @@ const StatementAgeingPreview = ({
     navigate("/statements");
   };
 
+
+    const apiData = statementDataFromAPI?.apiData || [];
+  console.log("Ageing Statement data from preview", apiData);
+
+    const exportToExcel = () => {
+      if (apiData.length === 0) {
+        alert("No data available to export");
+        return;
+      }
+  
+      // Create a new workbook and worksheet
+      const worksheet = XLSX.utils.json_to_sheet(apiData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Statement");
+  
+      // Generate buffer and trigger download
+      XLSX.writeFile(workbook, "statement_export.xlsx");
+    };
+
   return (
     <div className="mx-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold my-4">Statement Ageing Preview</h2>
+        <div className="flex gap-2">
+
+        <button
+            onClick={exportToExcel}
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded transition-colors"
+          >
+            Export to Excel
+          </button>
         <button
           className="text-white px-2 py-1 rounded  bg-gray-800 hover:bg-black "
           // onClick={onBack}
@@ -114,6 +142,8 @@ const StatementAgeingPreview = ({
         >
           Back
         </button>
+        </div>
+ 
       </div>
 
       <div className="flex flex-col items-center h-screen">

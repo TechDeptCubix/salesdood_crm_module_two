@@ -3,11 +3,7 @@ import useApi from "../utils/useApi";
 import ic_no_data from "../img/ic_no_data.svg";
 import CommonTreetructure from "../components/lead_and_quotation/CommonTreeStructureMenu";
 
-import {
-  API_PATHS,
-  // COMPANY_CODE,
-  CURRENT_USER_LOGIN_STATUS,
-} from "../utils/constants";
+
 
 const Roles = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";

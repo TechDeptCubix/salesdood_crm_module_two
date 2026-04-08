@@ -18,7 +18,6 @@ import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
   CURRENT_USER,
 } from "../utils/constants";
@@ -53,6 +52,7 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);

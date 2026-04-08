@@ -6,7 +6,6 @@ import axios from "axios";
 import ProductsTable from "./ProductTable";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
 } from "../../utils/constants";
 
@@ -17,6 +16,7 @@ const ProductsDetails = ({
   productEntryInAllEntries,
   onSaveProducts,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("productDetails from ProductDetails component:", productDetails);
   const currentSelectedDepartment =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";

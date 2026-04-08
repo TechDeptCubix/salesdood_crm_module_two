@@ -19,7 +19,6 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import Modal from "../common/CommonModal";
 
-// import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const SalesOrderApproval = () => {
   const location = useLocation();

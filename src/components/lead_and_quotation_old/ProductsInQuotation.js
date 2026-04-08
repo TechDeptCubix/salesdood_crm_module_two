@@ -8,7 +8,7 @@ import notAllowedSymbol from "../../utils/notAllowedSymbol.svg";
 import axios from "axios";
 import "../../css/ProductsInQuotation.css";
 import ProductsTable from "./ProductTable";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 
 const ProductsInQuotation = ({
   productEntryInAllEntries,
@@ -25,6 +25,7 @@ const ProductsInQuotation = ({
   deleteSelectedRows,
   setCurrentF2ItemForSearchPopup,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const url = window.location.pathname;
 
   console.log(

@@ -15,9 +15,10 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
-import { COMPANY_CODE } from "../../utils/constants";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+
+
   const [currencyList, setCurrencyList] = useState(null);
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
@@ -1260,7 +1261,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       : "-";
     const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
     axios
-      .get(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/currency/-/-`)
+      .get(`${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`)
       .then((res) => {
         setCurrencyList(res.data);
         if (res.data) {

@@ -6,9 +6,9 @@ import PDCIssued from "./PDCIssued";
 import PDCRecieved from "./PDCRecieved";
 import PDCReports from "./PDCReports";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCDashboard = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);
@@ -69,7 +69,7 @@ const PDCDashboard = () => {
   }, []);
 
   const fetchDefaultPDCAccount = async () => {
-     let department = localStorage.getItem("currentSelectedDepartment") || "-";
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let url = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/PD/-/${department}/-`;
     try {
@@ -83,11 +83,11 @@ const PDCDashboard = () => {
   console.log("in parent PDC defaultPDCAccountData:", defaultPDCAccountData);
 
   const issueStoreAccounts = defaultPDCAccountData.filter(
-    (item) => item.Scrn_code === "PDC-ISS-D" || item.Scrn_code === "PDC-ISS-C"
+    (item) => item.Scrn_code === "PDC-ISS-D" || item.Scrn_code === "PDC-ISS-C",
   );
 
   const receiveStoreAccounts = defaultPDCAccountData.filter(
-    (item) => item.Scrn_code === "PDC-RCV-D" || item.Scrn_code === "PDC-RCV-C"
+    (item) => item.Scrn_code === "PDC-RCV-D" || item.Scrn_code === "PDC-RCV-C",
   );
 
   console.log("Issue Store Data:", issueStoreAccounts);

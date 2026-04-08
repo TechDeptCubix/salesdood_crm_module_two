@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 
 import useApi from "../hooks/useApiGetPost";
 import TrialBalanceGroup from "./TrialBalanceModeComponentFolder/TrialBalanceGroup.jsx";
@@ -18,7 +18,7 @@ import TrialBalanceOpeningPDF from "./pdf_for_report/TrialBalancePDFFolder/Trial
 import TrialBalanceYTDPDF from "./pdf_for_report/TrialBalancePDFFolder/TrialBalanceYTDPDF.js";
 
 function TrialBalanceReport() {
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
     const [cleanedData, setCleanedData] = useState(null)
     // Define which columns are critical
     const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];

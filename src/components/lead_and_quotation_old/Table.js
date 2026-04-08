@@ -24,7 +24,6 @@ import kanban from "../../utils/kanban.png";
 import table from "../../utils/mainTable.svg";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
   CURRENT_USER,
 } from "../../utils/constants";
@@ -39,6 +38,7 @@ const TableComponent = ({
   clickedOnEditLead,
   setValue,
 }) => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   // console.log("rows ::", rows);
 
   const [freetext, setFreeText] = useState("-");

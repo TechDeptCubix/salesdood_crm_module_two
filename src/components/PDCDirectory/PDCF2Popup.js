@@ -20,9 +20,9 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCF2Popup = ({ setPdcDrModalOpen }) => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
     const [filteredAccounts, setFilteredAccounts] = useState([]);
     const [searchVoucherAccountTerm, setSearchVoucherAccountTerm] = useState("");
     const [accounts, setAccounts] = useState([]);

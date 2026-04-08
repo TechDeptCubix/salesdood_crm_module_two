@@ -7,7 +7,6 @@ import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import axios from "axios";
 import { Search } from "lucide-react";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
@@ -17,6 +16,7 @@ const Group1Selector = ({
   setValue,
   onSelectedAccountParent,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const inputRef = useRef(null);
   const [inputValue1, setInputValue1] = useState("-");
   const [filteredAccounts, setFilteredAccounts] = useState(null);

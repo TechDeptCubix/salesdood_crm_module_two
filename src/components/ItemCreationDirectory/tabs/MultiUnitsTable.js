@@ -122,13 +122,11 @@ const MultiUnitsTable = ({
   };
 
   const buildMultiUnitsPayload = () => {
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+
 
     console.log("multiUnitsEntries:", multiUnitsEntries);
     return multiUnitsEntries.map((row) => ({
-      // CmpCode: company_code_from_local_storage,
+      
       CmpCode: COMPANY_CODE,
       mode: "ENTRY",
 

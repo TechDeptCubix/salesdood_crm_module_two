@@ -4,9 +4,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import axios from "axios";
 import RecieptDocument from "./RecieptDocument";
-import { COMPANY_CODE } from "../utils/constants";
 
 const RecieptPreview3 = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const navigate = useNavigate();
   const location = useLocation();
 

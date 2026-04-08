@@ -15,11 +15,10 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import ic_user from "../img/ic_user.png"
 import { Autocomplete, TextField } from '@mui/material';
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function UserRightsSetting() {
 
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
 
     const query = new URLSearchParams(useLocation().search)
 

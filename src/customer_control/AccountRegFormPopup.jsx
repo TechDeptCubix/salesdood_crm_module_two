@@ -3,7 +3,6 @@ import useApi from "../utils/useApi";
 
 import "../css/User.css";
 import "../css/VoucherNumberSettingsTab.css";
-import { COMPANY_CODE } from "../utils/constants";
 import { Save } from "lucide-react";
 import {
   Autocomplete,
@@ -14,6 +13,7 @@ import {
 } from "@mui/material";
 
 function AccountRegFormPopup(props) {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [departmentFilterList, setDepartmentFilterList] = useState(null);
   const [departmentSearchText, setDepartmentSearchText] = useState("");
 

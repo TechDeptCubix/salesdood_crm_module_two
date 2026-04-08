@@ -14,13 +14,14 @@ import { CiEdit } from "react-icons/ci";
 import ProductCreationEdit from "./ProductCreationEdit";
 import CircularProgress from "@mui/material/CircularProgress";
 import useApi from "../../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 import Pagination from "./PaginationWithPages";
 import { CirclePlus, CircleX } from "lucide-react";
 import { PiSpinner } from "react-icons/pi";
 import AddNewProductModal from "../../modals/AddNewProductModal";
 
 const StockList = () => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("API_PATHS imgpostpath", API_PATHS[0].IMG_POST_PATH);
 
   let timerObject = useRef();

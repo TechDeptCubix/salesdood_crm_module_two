@@ -13,9 +13,9 @@ import {
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const CustomerView = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const location = useLocation();
   const customerType = location.state?.customerType;
 

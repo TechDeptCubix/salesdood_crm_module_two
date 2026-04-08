@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import useApi from "../utils/useApi";
 import GLSettingsTabPopup from "./GLSettingsTabPopup";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function GLCategory() {
+    const COMPANY_CODE = localStorage.getItem("companyCode");
 const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentEditingAccountGL, setCurrentEditingAccountGL] = useState(null)

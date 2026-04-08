@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { RefreshCw, ArrowRight } from "lucide-react";
-import { COMPANY_CODE } from "../../utils/constants";
 import BudgetCreationPopup_all_month from "./BudgetCreationPopup_all_month";
 
 export default function BudgetList() {
+
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
   const generateYearList = (count = 100) => {
     const currentYear = new Date().getFullYear();
     return Array.from({ length: count }, (_, index) => currentYear + index);

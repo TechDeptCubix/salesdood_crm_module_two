@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { COMPANY_CODE } from "../../utils/constants";
 
 import { useNavigate } from "react-router-dom";
 
@@ -8,6 +7,8 @@ export default function AssetRegisterList() {
   const [loading, setLoading] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const navigate = useNavigate();
+
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
 
   useEffect(() => {
     fetchAssets();
@@ -23,7 +24,7 @@ export default function AssetRegisterList() {
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
       const res = await fetch(
-        `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`
+        `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`,
       );
       const data = await res.json();
       setAssets(data);

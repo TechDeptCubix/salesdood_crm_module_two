@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
-import { COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 
 function VoucherNumberSettingsTab() {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [isCommonMode, setIsCommonMode] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);

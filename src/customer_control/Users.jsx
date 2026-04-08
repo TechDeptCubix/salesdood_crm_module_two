@@ -14,9 +14,9 @@ import ic_list from "../img/ic_list.png";
 import ListOfUsers from "./ListOfUsers";
 import ic_edit_user from "../img/ic_edit_user.png";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const Users = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";

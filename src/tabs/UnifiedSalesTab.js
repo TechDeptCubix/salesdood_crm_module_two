@@ -18,7 +18,6 @@ import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_SELECTED_DEPARTMENT,
   CURRENT_USER,
 } from "../utils/constants";
@@ -62,6 +61,7 @@ const SalesTab = ({
   typedCoordinatorId,
   handleAddRow
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);

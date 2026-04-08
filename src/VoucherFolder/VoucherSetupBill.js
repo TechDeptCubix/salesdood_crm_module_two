@@ -1,12 +1,11 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
 
    
-
+const COMPANY_CODE = localStorage.getItem("companyCode");
   const today = new Date().toISOString().split("T")[0];
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
+import { API_PATHS } from "../utils/constants";
 
 import useApi from "../hooks/useApiGetPost";
 import BalanceSheetGroup from "./BalanceSheetModeComponentFolder/BalanceSheetGroup.jsx";
@@ -10,6 +10,8 @@ import BalanceSheetGroupPDF from "./pdf_for_report/BalanceSheetPDFFolder/Balance
 import BalanceSheetDetailedPDF from "./pdf_for_report/BalanceSheetPDFFolder/BalanceSheetDetailedPDF.js";
 
 function BalanceSheetReport() {
+  
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [cleanedData, setCleanedData] = useState(null);
   // Define which columns are critical
   const requiredColumns = ["DEBIT", "CREDIT"];

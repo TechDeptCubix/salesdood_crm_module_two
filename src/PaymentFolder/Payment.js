@@ -299,8 +299,8 @@ const Payment = () => {
 
   useEffect(() => {
     if (inputDebitValue?.length > 1) {
+      // fetchOutstandingPV(inputDebitValue);
       setIsTableVisible(true);
-      // fetchOutstandingPV();
       setDrWrapperFocus(false);
     } else {
       setIsTableVisible(false);
@@ -311,11 +311,12 @@ const Payment = () => {
     }
   }, [inputDebitValue]);
 
-  useEffect(() => {
-    if (isTableVisible) {
-      fetchOutstandingPV();
-    }
-  }, [isTableVisible]);
+  // useEffect(() => {
+  //   if (isTableVisible) {
+  //     fetchOutstandingPV(selectedDebitAccount?.ACCOUNT);
+  //     console.log("selectedDebitAccount?.ACCOUNT Running!",selectedDebitAccount?.ACCOUNT)
+  //   }
+  // }, [isTableVisible]);
 
   useEffect(() => {
     if (isOnAc && onACdebitRef.current) {
@@ -335,9 +336,23 @@ const Payment = () => {
     setFilteredAccounts(accounts);
   }, [accounts]);
 
+  // useEffect(() => {
+  //   setFilteredCreditAccounts(creditAccounts);
+  // }, [creditAccounts]);
+
   useEffect(() => {
+  if (!inputDebitValue?.trim()) {
     setFilteredCreditAccounts(creditAccounts);
-  }, [creditAccounts]);
+  } else {
+    const term = inputDebitValue?.toLowerCase();
+    const filtered = creditAccounts?.filter(
+      (acc) =>
+        acc.ACCOUNT?.toLowerCase()?.includes(term) ||
+        acc.DESCRIPTION?.toLowerCase()?.includes(term)
+    );
+    setFilteredCreditAccounts(filtered);
+  }
+}, [inputDebitValue, creditAccounts]);
 
   useEffect(() => {
     let valueToAPI = "";
@@ -399,8 +414,9 @@ const Payment = () => {
     }
   };
 
-  const fetchOutstandingPV = async () => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/PAYMENTS/${fromDate}/${toDate}/${selectedDebitAccount?.ACCOUNT}/-/-/-`;
+  const fetchOutstandingPV = async (accountNumber) => {
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/PAYMENTS/${fromDate}/${toDate}/${accountNumber}/-/-/-`;
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/PAYMENTS/${fromDate}/${toDate}/${selectedDebitAccount?.ACCOUNT}/-/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setOutstandingPV(response.data);
@@ -1196,6 +1212,7 @@ const Payment = () => {
                         setinputDebitValueAccount(acc.ACCOUNT);
                         setinputDebitValueDescription(acc.DESCRIPTION);
                         setselectedDebitAccount(acc);
+                        fetchOutstandingPV(acc?.ACCOUNT)
                       }}
                       className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
                     >
@@ -1626,7 +1643,7 @@ const Payment = () => {
             <div className="mb-1 flex justify-between gap-2">
               <button
                 type="button"
-                onClick={fetchOutstandingPV}
+                onClick={fetchOutstandingPV(selectedDebitAccount?.ACCOUNT)}
                 className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
               >
                 Apply

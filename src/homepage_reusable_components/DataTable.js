@@ -7,9 +7,9 @@ import { differenceInDays, parseISO } from "date-fns";
 import { Tooltip } from "@mui/material";
 import { CheckCircle, Warning, Error } from "@mui/icons-material";
 import useApi from "../hooks/useApi";
-import { COMPANY_CODE } from "../utils/constants";
 
 const DataTable = ({ endpoint }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("endpoint in DATATABLE >>>", endpoint);
 
   const [tableData, setTableData] = useState([]);

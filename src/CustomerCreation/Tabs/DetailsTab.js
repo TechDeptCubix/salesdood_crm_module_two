@@ -15,9 +15,9 @@ import {
   FaUserTie,
 } from "react-icons/fa";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
   console.log("🚀 ~ DetailsTab ~ accountNoEdit:", accountNoEdit);
   // --- All form fields in one object ---
@@ -67,6 +67,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   }, [selectedAccountNo]);
 
   const fetchAreaList = async () => {
+    const COMPANY_CODE = localStorage.getItem("companyCode");
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     const apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/AREALIST/-/-`;
     try {

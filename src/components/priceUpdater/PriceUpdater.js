@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import useApi from "../../hooks/useApiGetPost";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import * as XLSX from "xlsx";
 
 export default function PriceUpdater() {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [decimalPlace, setDecimalPlace] = useState(3);
   const [isExcelData, setIsExcelData] = useState(false);
 

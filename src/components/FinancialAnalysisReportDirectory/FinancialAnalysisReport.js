@@ -3,7 +3,6 @@ import { Tabs, Tab } from "@mui/material";
 import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 // import StockLedger from "./tabs/StockLedger";
 // import StockAgeing from "./tabs/StockAgeing";
 // import StockMovement from "./tabs/StockMovement";

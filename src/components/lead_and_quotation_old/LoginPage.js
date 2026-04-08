@@ -4,7 +4,6 @@ import Logo from "../../utils/salesDood2.png";
 import useApi from "../../hooks/useApi";
 import {
   API_PATHS,
-  COMPANY_CODE,
   CURRENT_USER_LOGIN_STATUS,
 } from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 const LoginPage = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [loginUserName, setLoginUserName] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");

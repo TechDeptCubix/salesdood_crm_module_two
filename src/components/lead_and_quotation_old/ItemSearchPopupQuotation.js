@@ -9,7 +9,7 @@ import "../../css/ItemSerchPopup.css";
 import axios from "axios";
 import ic_no_data from "../../utils/ic_no_data_to_show.svg";
 import useApi from "../../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+
 
 const ItemSearchPopupQuotation = ({
   handleInputChange,
@@ -21,6 +21,7 @@ const ItemSearchPopupQuotation = ({
   setProductsInQuotation,
   currentProductEntryRowId,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";

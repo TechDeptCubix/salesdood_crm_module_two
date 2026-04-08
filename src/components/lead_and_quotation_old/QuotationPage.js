@@ -9,16 +9,16 @@ import { PDFViewer } from "@react-pdf/renderer";
 import QuotationPDF from "./QuotationPDF";
 import QuotationPDF_2 from "./QuotationPDF_2";
 import QuotationPDF_2_cubix from "./QuotationPDF_2_cubix";
-import { COMPANY_CODE } from "../../utils/constants";
 // const QuotationPage = ({ quotationData }) => {
 
 const QuotationPage = () => {
-  let company_code_from_local_storage = COMPANY_CODE ? COMPANY_CODE : "-";
+
 
   const [companyCode, setCompanyCode] = useState(null);
 
   useEffect(() => {
-    setCompanyCode(company_code_from_local_storage);
+    const COMPANY_CODE = localStorage.getItem("companyCode");
+    setCompanyCode(COMPANY_CODE);
   }, []);
 
   const location = useLocation();

@@ -7,10 +7,10 @@ import axios from "axios";
 // import PDCOpenPopup from "./PDCOpenPopup";
 // import PDCReportPrint from "./PDCReportPrint";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const SalesOrderReports = () => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const roles = [
     { id: "value-1", label: "Open Orders", mode: "SALESORDER_OPEN" },
     { id: "value-2", label: "Close Orders", mode: "SALESORDER_CLOSE" },

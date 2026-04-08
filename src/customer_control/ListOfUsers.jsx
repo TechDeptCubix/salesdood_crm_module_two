@@ -12,9 +12,9 @@ import CloneUser from "./CloneUser";
 import ic_new_user from "../img/ic_new_user.png";
 import ic_list from "../img/ic_list.png";
 import ic_clone from "../img/ic_clone.png";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function ListOfUsers(props) {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const {
     setCurrentUserToBeEdited,
     setShowClonePopup,

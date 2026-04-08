@@ -4,7 +4,6 @@ import PaymentDocument from "./PaymentDocument";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const PaymentPreview = () => {
   const location = useLocation();

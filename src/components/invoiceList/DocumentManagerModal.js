@@ -11,9 +11,9 @@ import {
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const DocumentManagerModal = ({ selectedRowData, config }) => {
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
   const IMAGE_PATH = `${config.SERVER_PATH}DOCUMENT_UPLOAD`;
   const DOC_TYPE = "PURCHASEINVOICEDOCUMENT";
 

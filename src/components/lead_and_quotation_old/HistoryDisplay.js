@@ -3,9 +3,10 @@ import Tooltip from "@mui/material/Tooltip";
 import axios from "axios";
 import { format } from "date-fns";
 import useApi from "../../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 
 const HistoryDisplay = ({ selectedLead, activityEntry, rows2 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [rows, setRows] = useState([]);
 
   const [fullHistoryOfStatusChange, setFullHistoryOfStatusChange] =

@@ -22,7 +22,7 @@ import eiaci_logo from "../../utils/eiaci_logo.jpeg";
 import qrs_logo from "../../utils/qrs_logo.png";
 import iaf_logo from "../../utils/iaf_logo.png";
 import ic_logo from "../../utils/ic_logo.png";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
+import { API_PATHS } from "../../utils/constants";
 
 // import FigtreeRegular from "/";
 
@@ -334,6 +334,8 @@ const QuotationPDF_2_cubix = ({
   discountValue,
   salesOrderYesOrNo,
 }) => {
+
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [isVatpresent, setIsVatpresent] = useState(null);
 
   const [netValueState, setNetValueState] = useState(null);
