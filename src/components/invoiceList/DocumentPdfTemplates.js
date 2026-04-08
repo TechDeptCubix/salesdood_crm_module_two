@@ -336,6 +336,8 @@ const PurchaseOrderTemplate = (
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
   VATMODE,
+  REPORT_SEAL_IMAGE = null,
+  REPORT_SIGNATURE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -602,6 +604,21 @@ const PurchaseOrderTemplate = (
   // Footer - Signatures
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
+
+  if (REPORT_SEAL_IMAGE) {
+    const sealSize = 25;
+    const sealX = pageWidth / 2 - sealSize / 2;
+    const sealY = currentY - sealSize + 2;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
+  if (REPORT_SIGNATURE) {
+    const sigSize = 20;
+    const sigX = 15;
+    const sigY = currentY - sigSize + 2;
+    doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigSize, sigSize);
+  }
+
   doc.text(firstItem.tranship || "ADMIN", 15, currentY);
   doc.text("PREPARED BY", pageWidth / 2, currentY, { align: "center" });
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, { align: "right" });
@@ -1504,6 +1521,7 @@ const GenericWithoutHeaderLayoutPrint = (
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
   VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -1526,10 +1544,7 @@ const GenericWithoutHeaderLayoutPrint = (
   const companyBoxWidth = contentWidth * 0.7;
   const boxHeight = 25;
 
-  // --- Company Info Box (70%)
   doc.setFontSize(10);
-
-  // Wrap address dynamically
   doc.setFont(undefined, "normal");
 
   const addressLines = doc.splitTextToSize(
@@ -1537,19 +1552,10 @@ const GenericWithoutHeaderLayoutPrint = (
     companyBoxWidth - 4,
   );
 
-  // Calculate dynamic height
   const lineHeight = 6;
 
-  const companyBoxHeight =
-    8 + // Name
-    6 + // TEL
-    addressLines.length * lineHeight + // Address lines
-    6; // TRN line
+  const companyBoxHeight = 8 + 6 + addressLines.length * lineHeight + 6;
 
-  // Draw dynamic box
-  // doc.rect(margin, yPosition, companyBoxWidth, companyBoxHeight);
-
-  // --- Customer Name
   doc.setFont(undefined, "bold");
   doc.text(
     firstItem.custref || firstItem.tr_desc || "",
@@ -1557,20 +1563,14 @@ const GenericWithoutHeaderLayoutPrint = (
     yPosition + 8,
   );
 
-  // --- TEL
   doc.setFont(undefined, "normal");
   doc.text(`TEL: ${firstItem.tel || "-"}`, margin + 2, yPosition + 14);
 
-  // --- Address
   let addressY = yPosition + 20;
-
   doc.text(addressLines, margin + 2, addressY);
 
-  // --- CLIENT TRN
   doc.setFont(undefined, "bold");
-
   const trnY = addressY + addressLines.length * lineHeight;
-
   doc.text(
     `${
       VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
@@ -1581,10 +1581,7 @@ const GenericWithoutHeaderLayoutPrint = (
     trnY,
   );
 
-  // --- Document Details Box (30%)
   const detailsX = margin + companyBoxWidth + boxGap;
-  // doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
-
   const labelX = detailsX + 2;
   const valueX = detailsX + 20;
   let detailsY = yPosition + 5;
@@ -1607,7 +1604,6 @@ const GenericWithoutHeaderLayoutPrint = (
     : "";
   doc.text(docDate, valueX, detailsY);
 
-  // Dynamic detail fields based on document type
   config.detailFields.forEach((field) => {
     detailsY += 5;
     doc.setFont(undefined, "normal");
@@ -1616,7 +1612,9 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.text(firstItem[field.field]?.toString() || "-", valueX, detailsY);
   });
 
-  yPosition += boxHeight + 10; // ==== Table Section ====
+  yPosition += boxHeight + 10;
+
+  // ==== Table Section ====
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
@@ -1674,7 +1672,6 @@ const GenericWithoutHeaderLayoutPrint = (
     margin: { left: leftMargin, right: rightMargin, bottom: 70 },
     tableWidth: includeCode ? "auto" : usableWidth,
     didDrawCell: (data) => {
-      // Draw vertical lines
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
       doc.line(
@@ -1691,7 +1688,6 @@ const GenericWithoutHeaderLayoutPrint = (
           data.cell.y + data.cell.height,
         );
       }
-      // Add bottom line for the very last row in the table
       if (data.row.index === data.table.body.length - 1) {
         doc.line(
           data.cell.x,
@@ -1705,7 +1701,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
   let currentY = doc.lastAutoTable.finalY + 5;
 
-  // ==== Totals Section (for Sales Orders and Quotations) ====
+  // ==== Totals Section ====
   if (config.showPricing) {
     const grossAmount = data.reduce((sum, item) => {
       const qty = item.tr_qty || item.so_qty || 0;
@@ -1719,9 +1715,7 @@ const GenericWithoutHeaderLayoutPrint = (
     const vatAmount = taxableAmount * (vatRate / 100);
     const grandTotal = taxableAmount + vatAmount;
 
-    // Check if this is an advance payment
     const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
-
     let advanceCalc = null;
     if (isAdvancePayment) {
       advanceCalc = calculateAdvanceAmount(grandTotal, firstItem);
@@ -1729,14 +1723,13 @@ const GenericWithoutHeaderLayoutPrint = (
 
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    const boxHeight = isAdvancePayment ? 42 : 35; // Increased height for advance
+    const boxHeight = isAdvancePayment ? 42 : 35;
     const boxStartY = currentY;
 
     doc.setDrawColor(0);
     doc.setLineWidth(0.1);
     doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
-    // Left section
     const leftX = boxMargin + 3;
     const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
     let leftY = boxStartY + 6;
@@ -1748,7 +1741,6 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
 
-    // Use balance amount for words if advance payment
     const amountForWords =
       isAdvancePayment && advanceCalc ? advanceCalc.balanceAmount : grandTotal;
     const amountInWords = convertAmountToWords(
@@ -1792,7 +1784,7 @@ const GenericWithoutHeaderLayoutPrint = (
       doc.setFont(undefined, "normal");
       doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
     }
-    // Right section
+
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;
     let rightY = boxStartY + 6;
@@ -1800,40 +1792,34 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.setFontSize(9);
     doc.setFont(undefined, "bold");
 
-    // Gross Amount
     doc.text("Gross Amount:", rightLabelX, rightY);
     doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Discount
     doc.text("Discount:", rightLabelX, rightY);
     doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Taxable Amount
     doc.text("Taxable Amount:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // VAT
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Net Total
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
 
-    // Add Advance Payment section if applicable
     if (isAdvancePayment && advanceCalc) {
       rightY += 4;
       doc.setLineWidth(0.3);
@@ -1842,7 +1828,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
       doc.setFontSize(9);
       doc.setFont(undefined, "bold");
-      doc.setTextColor(0, 0, 0); // force black
+      doc.setTextColor(0, 0, 0);
 
       doc.text("Advance Amount:", rightLabelX, rightY);
       doc.text(advanceCalc.advanceAmount.toFixed(2), rightValueX, rightY, {
@@ -1864,7 +1850,7 @@ const GenericWithoutHeaderLayoutPrint = (
     currentY += 10;
   }
 
-  // Move remarks and signature section to bottom
+  // ==== Remarks ====
   if (config.title !== "DELIVERY ORDER") {
     const bottomY = pageHeight - 65;
     doc.setFontSize(9);
@@ -1875,27 +1861,24 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.text(firstItem.remarks || "-", 15, bottomY + 5);
   }
 
+  // ==== Signature Section ====
   const sigY = pageHeight - 40;
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // --- Layout Settings ---
-    const startX = 15; // Aligned to the left margin
-    const tableWidth = 90; // Width of the receiver box
-    const rowHeight = 6; // Slimmer row height
+    const startX = 15;
+    const tableWidth = 90;
+    const rowHeight = 6;
     const totalBoxHeight = rowHeight * 3;
     const startY = sigY - 10;
     const rightAlignX = pageWidth - 15;
 
-    // 1. Heading text
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
     doc.text("Received all goods in good condition", startX, startY - 3);
 
-    // 2. Left Section: Receiver Box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
 
-    // Horizontal lines inside the box
     for (let i = 1; i < 3; i++) {
       doc.line(
         startX,
@@ -1905,40 +1888,39 @@ const GenericWithoutHeaderLayoutPrint = (
       );
     }
 
-    // Labels inside the box
     doc.setFont(undefined, "bold");
     doc.setFontSize(8);
-    const textOffset = 4.5; // Positions text vertically within the row
+    const textOffset = 4.5;
     doc.text("Receiver Name:", startX + 2, startY + textOffset);
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
     doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
 
-    // 3. Right Section: Signatures
+    // Seal - centered on page
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = startY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
     const rightSectionStartY = startY + 4;
     const extraMargin = 6;
-    // 1. Prepared By (Top)
+
     doc.text(
       "Prepared by: __________________",
       rightAlignX,
       rightSectionStartY,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
-
-    // 2. Verified By (Middle)
     doc.text(
       "Verified by: __________________",
       rightAlignX,
       rightSectionStartY + rowHeight,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
 
-    // 3. Company Section (Bottom - with extra margin added)
     doc.setFont(undefined, "bold");
     doc.text(
       `For ${COMPANY_NAME}`,
@@ -1948,15 +1930,30 @@ const GenericWithoutHeaderLayoutPrint = (
     );
 
     doc.setFontSize(7);
+  } else {
+    // Non-delivery order: seal centered above the signature line
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = sigY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
+    doc.setFont(undefined, "bold");
+    doc.text(config.footerLeft || "PREPARED BY", 15, sigY);
+    doc.text("AUTHORIZED BY", pageWidth / 2, sigY, { align: "center" });
+    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, { align: "right" });
   }
 
-  // Draw footer on all pages
+  // ==== Footer on all pages ====
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
   }
 };
+
+// Generic Layout without Header, No Balance Due
 const GenericWithoutHeaderLayoutPrintNoBalance = (
   doc,
   pageWidth,
@@ -1969,32 +1966,27 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
   VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
 
-  // Draw header
   const headerHeight = drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE);
   let yPosition = headerHeight + 10;
 
-  // ==== Title ====
   doc.setFontSize(20);
   doc.setFont(undefined, "bold");
   doc.setTextColor(0, 0, 0);
   doc.text(config.title, pageWidth / 2, yPosition, { align: "center" });
   yPosition += 10;
 
-  // ==== Company Info & Document Info Boxes ====
   const margin = 15;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
   const companyBoxWidth = contentWidth * 0.7;
   const boxHeight = 25;
 
-  // --- Company Info Box (70%)
   doc.setFontSize(10);
-
-  // Wrap address dynamically
   doc.setFont(undefined, "normal");
 
   const addressLines = doc.splitTextToSize(
@@ -2002,19 +1994,8 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     companyBoxWidth - 4,
   );
 
-  // Calculate dynamic height
   const lineHeight = 6;
 
-  const companyBoxHeight =
-    8 + // Name
-    6 + // TEL
-    addressLines.length * lineHeight + // Address lines
-    6; // TRN line
-
-  // Draw dynamic box
-  // doc.rect(margin, yPosition, companyBoxWidth, companyBoxHeight);
-
-  // --- Customer Name
   doc.setFont(undefined, "bold");
   doc.text(
     firstItem.custref || firstItem.tr_desc || "",
@@ -2022,20 +2003,14 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     yPosition + 8,
   );
 
-  // --- TEL
   doc.setFont(undefined, "normal");
   doc.text(`TEL: ${firstItem.tel || "-"}`, margin + 2, yPosition + 14);
 
-  // --- Address
   let addressY = yPosition + 20;
-
   doc.text(addressLines, margin + 2, addressY);
 
-  // --- CLIENT TRN
   doc.setFont(undefined, "bold");
-
   const trnY = addressY + addressLines.length * lineHeight;
-
   doc.text(
     `${
       VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
@@ -2046,10 +2021,7 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     trnY,
   );
 
-  // --- Document Details Box (30%)
   const detailsX = margin + companyBoxWidth + boxGap;
-  // doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
-
   const labelX = detailsX + 2;
   const valueX = detailsX + 20;
   let detailsY = yPosition + 5;
@@ -2072,7 +2044,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     : "";
   doc.text(docDate, valueX, detailsY);
 
-  // Dynamic detail fields based on document type
   config.detailFields.forEach((field) => {
     detailsY += 5;
     doc.setFont(undefined, "normal");
@@ -2082,7 +2053,7 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
   });
 
   yPosition += boxHeight + 10;
-  // ==== Table Section ====
+
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
@@ -2140,7 +2111,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     margin: { left: leftMargin, right: rightMargin, bottom: 70 },
     tableWidth: includeCode ? "auto" : usableWidth,
     didDrawCell: (data) => {
-      // Draw vertical lines
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
       doc.line(
@@ -2157,7 +2127,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
           data.cell.y + data.cell.height,
         );
       }
-      // Add bottom line for the very last row in the table
       if (data.row.index === data.table.body.length - 1) {
         doc.line(
           data.cell.x,
@@ -2171,7 +2140,7 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
 
   let currentY = doc.lastAutoTable.finalY + 5;
 
-  // ==== Totals Section (for Sales Orders and Quotations) - WITH ADVANCE, WITHOUT BALANCE ====
+  // ==== Totals Section - WITH ADVANCE, WITHOUT BALANCE ====
   if (config.showPricing) {
     const grossAmount = data.reduce((sum, item) => {
       const qty = item.tr_qty || item.so_qty || 0;
@@ -2185,13 +2154,11 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     const vatAmount = taxableAmount * (vatRate / 100);
     const grandTotal = taxableAmount + vatAmount;
 
-    // Check if this is an advance payment
     const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
     const advanceAmount = isAdvancePayment ? Number(firstItem.inv_qty || 0) : 0;
 
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    // Increase height only if advance payment exists
     const boxHeight = isAdvancePayment && advanceAmount > 0 ? 39 : 35;
     const boxStartY = currentY;
 
@@ -2199,7 +2166,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.setLineWidth(0.1);
     doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
-    // Left section
     const leftX = boxMargin + 3;
     const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
     let leftY = boxStartY + 6;
@@ -2232,7 +2198,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.setFont(undefined, "normal");
     doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
 
-    // Right section
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;
     let rightY = boxStartY + 6;
@@ -2240,40 +2205,34 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.setFontSize(9);
     doc.setFont(undefined, "bold");
 
-    // Gross Amount
     doc.text("Gross Amount:", rightLabelX, rightY);
     doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Discount
     doc.text("Discount:", rightLabelX, rightY);
     doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Taxable Amount
     doc.text("Taxable Amount:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // VAT
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Net Total
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
 
-    // Add Advance Amount section if applicable (NO BALANCE DUE)
     if (isAdvancePayment && advanceAmount > 0) {
       rightY += 4;
       doc.setLineWidth(0.3);
@@ -2295,7 +2254,7 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     currentY += 10;
   }
 
-  // Move remarks and signature section to bottom
+  // ==== Remarks ====
   if (config.title !== "DELIVERY ORDER") {
     const bottomY = pageHeight - 65;
     doc.setFontSize(9);
@@ -2306,27 +2265,24 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.text(firstItem.remarks || "-", 15, bottomY + 5);
   }
 
+  // ==== Signature Section ====
   const sigY = pageHeight - 40;
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // --- Layout Settings ---
-    const startX = 15; // Aligned to the left margin
-    const tableWidth = 90; // Width of the receiver box
-    const rowHeight = 6; // Slimmer row height
+    const startX = 15;
+    const tableWidth = 90;
+    const rowHeight = 6;
     const totalBoxHeight = rowHeight * 3;
     const startY = sigY - 10;
     const rightAlignX = pageWidth - 15;
 
-    // 1. Heading text
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
     doc.text("Received all goods in good condition", startX, startY - 3);
 
-    // 2. Left Section: Receiver Box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
 
-    // Horizontal lines inside the box
     for (let i = 1; i < 3; i++) {
       doc.line(
         startX,
@@ -2336,43 +2292,39 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
       );
     }
 
-    // Labels inside the box
     doc.setFont(undefined, "bold");
     doc.setFontSize(8);
-    const textOffset = 4.5; // Positions text vertically within the row
+    const textOffset = 4.5;
     doc.text("Receiver Name:", startX + 2, startY + textOffset);
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
     doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
 
-    // 3. Right Section: Signatures
-    // --- Right Section: Signatures ---
+    // Seal - centered on page
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = startY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
-
     const rightSectionStartY = startY + 4;
-    const extraMargin = 6; // Increase this number to add more space below "Verified by"
+    const extraMargin = 6;
 
-    // 1. Prepared By (Top)
     doc.text(
       "Prepared by: __________________",
       rightAlignX,
       rightSectionStartY,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
-
-    // 2. Verified By (Middle)
     doc.text(
       "Verified by: __________________",
       rightAlignX,
       rightSectionStartY + rowHeight,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
 
-    // 3. Company Section (Bottom - with extra margin added)
     doc.setFont(undefined, "bold");
     doc.text(
       `For ${COMPANY_NAME}`,
@@ -2382,14 +2334,29 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     );
 
     doc.setFontSize(7);
+  } else {
+    // Non-delivery order: seal centered above the signature line
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = sigY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
+    doc.setFont(undefined, "bold");
+    doc.text(config.footerLeft || "PREPARED BY", 15, sigY);
+    doc.text("AUTHORIZED BY", pageWidth / 2, sigY, { align: "center" });
+    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, { align: "right" });
   }
-  // Draw footer on all pages
+
+  // ==== Footer on all pages ====
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
   }
 };
+
 // Generic Layout with Header (Pre-printed paper)
 const GenericWithHeaderLayoutPrint = (
   doc,
@@ -2401,32 +2368,28 @@ const GenericWithHeaderLayoutPrint = (
   includeCode = false,
   VATPERCENTAGE,
   VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
 
-  // === Pre-printed paper spacing ===
   const topMargin = 45;
   const bottomMargin = 35;
   let yPosition = topMargin;
 
-  // ==== Header ====
   doc.setFontSize(20);
   doc.setFont(undefined, "bold");
   doc.text(config.title, pageWidth / 2, yPosition, { align: "center" });
   yPosition += 10;
 
-  // ==== Company Info & Document Info Boxes ====
   const margin = 15;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
   const companyBoxWidth = contentWidth * 0.7;
   const boxHeight = 25;
 
-  // --- Company Info Box (70%)
   doc.setFontSize(10);
   doc.setFont(undefined, "bold");
-  // doc.rect(margin, yPosition, companyBoxWidth, boxHeight);
   doc.text(
     firstItem.custref || firstItem.tr_desc || "",
     margin + 2,
@@ -2448,10 +2411,7 @@ const GenericWithHeaderLayoutPrint = (
     yPosition + 27,
   );
 
-  // --- Document Details Box (30%)
   const detailsX = margin + companyBoxWidth + boxGap;
-  // doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
-
   const labelX = detailsX + 2;
   const valueX = detailsX + 20;
   let detailsY = yPosition + 5;
@@ -2474,7 +2434,6 @@ const GenericWithHeaderLayoutPrint = (
     : "";
   doc.text(docDate, valueX, detailsY);
 
-  // Dynamic detail fields based on document type
   config.detailFields.forEach((field) => {
     detailsY += 5;
     doc.setFont(undefined, "normal");
@@ -2485,7 +2444,6 @@ const GenericWithHeaderLayoutPrint = (
 
   yPosition += boxHeight + 10;
 
-  // ==== Table Section ====
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
@@ -2546,7 +2504,6 @@ const GenericWithHeaderLayoutPrint = (
     },
     tableWidth: includeCode ? "auto" : usableWidth,
     didDrawCell: (data) => {
-      // Draw vertical lines
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
       doc.line(
@@ -2563,7 +2520,6 @@ const GenericWithHeaderLayoutPrint = (
           data.cell.y + data.cell.height,
         );
       }
-      // Add bottom line for the very last row in the table
       if (data.row.index === data.table.body.length - 1) {
         doc.line(
           data.cell.x,
@@ -2577,7 +2533,7 @@ const GenericWithHeaderLayoutPrint = (
 
   let currentY = doc.lastAutoTable.finalY + 5;
 
-  // ==== Totals Section (for Sales Orders and Quotations) ====
+  // ==== Totals Section ====
   if (config.showPricing) {
     const grossAmount = data.reduce((sum, item) => {
       const qty = item.tr_qty || item.so_qty || 0;
@@ -2600,9 +2556,8 @@ const GenericWithHeaderLayoutPrint = (
     doc.setLineWidth(0.1);
     doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
-    // Left section
     const leftX = boxMargin + 3;
-    const leftMaxWidth = pageWidth / 2 - boxMargin - 10; // Max width for left section
+    const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
     let leftY = boxStartY + 6;
 
     doc.setFontSize(9);
@@ -2615,10 +2570,9 @@ const GenericWithHeaderLayoutPrint = (
       grandTotal,
       firstItem.fc || "AED",
     );
-    // Split text to fit within left section width
     const amountLines = doc.splitTextToSize(amountInWords, leftMaxWidth);
     doc.text(amountLines, leftX, leftY);
-    leftY += amountLines.length * 4; // Adjust spacing based on number of lines
+    leftY += amountLines.length * 4;
 
     leftY += 3;
     doc.setFontSize(9);
@@ -2633,7 +2587,6 @@ const GenericWithHeaderLayoutPrint = (
     doc.setFont(undefined, "normal");
     doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
 
-    // Right section
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;
     let rightY = boxStartY + 6;
@@ -2641,35 +2594,30 @@ const GenericWithHeaderLayoutPrint = (
     doc.setFontSize(9);
     doc.setFont(undefined, "bold");
 
-    // Gross Amount
     doc.text("Gross Amount:", rightLabelX, rightY);
     doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Discount
     doc.text("Discount:", rightLabelX, rightY);
     doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Taxable Amount
     doc.text("Taxable Amount:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // VAT
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    // Net Total
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
@@ -2679,7 +2627,7 @@ const GenericWithHeaderLayoutPrint = (
     currentY += 10;
   }
 
-  // Move remarks and signature section to bottom
+  // ==== Remarks ====
   if (config.title !== "DELIVERY ORDER") {
     const bottomY = pageHeight - 65;
     doc.setFontSize(9);
@@ -2690,27 +2638,24 @@ const GenericWithHeaderLayoutPrint = (
     doc.text(firstItem.remarks || "-", 15, bottomY + 5);
   }
 
+  // ==== Signature Section ====
   const sigY = pageHeight - 40;
   doc.setFontSize(9);
 
   if (config.title === "DELIVERY ORDER") {
-    // --- Layout Settings ---
-    const startX = 15; // Aligned to the left margin
-    const tableWidth = 90; // Width of the receiver box
-    const rowHeight = 6; // Slimmer row height
+    const startX = 15;
+    const tableWidth = 90;
+    const rowHeight = 6;
     const totalBoxHeight = rowHeight * 3;
     const startY = sigY - 10;
     const rightAlignX = pageWidth - 15;
 
-    // 1. Heading text
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
     doc.text("Received all goods in good condition", startX, startY - 3);
 
-    // 2. Left Section: Receiver Box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
 
-    // Horizontal lines inside the box
     for (let i = 1; i < 3; i++) {
       doc.line(
         startX,
@@ -2720,43 +2665,39 @@ const GenericWithHeaderLayoutPrint = (
       );
     }
 
-    // Labels inside the box
     doc.setFont(undefined, "bold");
     doc.setFontSize(8);
-    const textOffset = 4.5; // Positions text vertically within the row
+    const textOffset = 4.5;
     doc.text("Receiver Name:", startX + 2, startY + textOffset);
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
     doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
 
-    // 3. Right Section: Signatures
-    // --- Right Section: Signatures ---
+    // Seal - centered on page
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = startY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
-
     const rightSectionStartY = startY + 4;
-    const extraMargin = 6; // Increase this number to add more space below "Verified by"
+    const extraMargin = 6;
 
-    // 1. Prepared By (Top)
     doc.text(
       "Prepared by: __________________",
       rightAlignX,
       rightSectionStartY,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
-
-    // 2. Verified By (Middle)
     doc.text(
       "Verified by: __________________",
       rightAlignX,
       rightSectionStartY + rowHeight,
-      {
-        align: "right",
-      },
+      { align: "right" },
     );
 
-    // 3. Company Section (Bottom - with extra margin added)
     doc.setFont(undefined, "bold");
     doc.text(
       `For ${COMPANY_NAME}`,
@@ -2766,9 +2707,22 @@ const GenericWithHeaderLayoutPrint = (
     );
 
     doc.setFontSize(7);
+  } else {
+    // Non-delivery order: seal centered above the signature line
+    if (REPORT_SEAL_IMAGE) {
+      const sealSize = 25;
+      const sealX = pageWidth / 2 - sealSize / 2;
+      const sealY = sigY - sealSize + 2;
+      doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    }
+
+    doc.setFont(undefined, "bold");
+    doc.text(config.footerLeft || "PREPARED BY", 15, sigY);
+    doc.text("AUTHORIZED BY", pageWidth / 2, sigY, { align: "center" });
+    doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, sigY, { align: "right" });
   }
 
-  // Page numbering
+  // ==== Page numbering ====
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
@@ -3177,6 +3131,8 @@ const SampleIssueTemplate = (
   REPORT_HEADER_IMAGE = null,
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -3354,6 +3310,14 @@ const SampleIssueTemplate = (
 
   // ==== Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
+
+  if (REPORT_SEAL_IMAGE) {
+    const sealSize = 25;
+    const sealX = pageWidth / 2 - sealSize / 2;
+    const sealY = currentY - sealSize + 2;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
   doc.text("ISSUED BY", 15, currentY);
   doc.text(firstItem.sale_man || "", pageWidth / 2, currentY, {
     align: "center",
@@ -3382,6 +3346,8 @@ const SampleReturnTemplate = (
   REPORT_HEADER_IMAGE = null,
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -3559,6 +3525,14 @@ const SampleReturnTemplate = (
 
   // ==== Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
+
+  if (REPORT_SEAL_IMAGE) {
+    const sealSize = 25;
+    const sealX = pageWidth / 2 - sealSize / 2;
+    const sealY = currentY - sealSize + 2;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
   doc.text("RETURNED BY", 15, currentY);
   doc.text(firstItem.sale_man || "", pageWidth / 2, currentY, {
     align: "center",
@@ -3586,6 +3560,8 @@ const WorkOrderTemplate = (
   REPORT_HEADER_IMAGE = null,
   REPORT_FOOTER_IMAGE = null,
   VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -4085,6 +4061,8 @@ const generatePDF = (
   otherCosts = [],
   VATPERCENTAGE,
   VATMODE,
+  REPORT_SEAL_IMAGE = null,
+  REPORT_SIGNATURE = null,
 ) => {
   if (!data || data.length === 0) return;
 
@@ -4119,6 +4097,8 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
         );
         return;
       default:
@@ -4132,6 +4112,8 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
         );
         return;
     }
@@ -4149,6 +4131,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
       default:
@@ -4162,6 +4145,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
     }
@@ -4179,6 +4163,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
       default:
@@ -4192,6 +4177,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
     }
@@ -4265,6 +4251,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
       default:
@@ -4278,6 +4265,7 @@ const generatePDF = (
           REPORT_FOOTER_IMAGE,
           VATPERCENTAGE,
           VATMODE,
+          REPORT_SEAL_IMAGE,
         );
         return;
     }
@@ -4327,6 +4315,8 @@ const generatePDF = (
         REPORT_FOOTER_IMAGE,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
       break;
 
@@ -4341,6 +4331,8 @@ const generatePDF = (
         false,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
       break;
 
@@ -4357,6 +4349,8 @@ const generatePDF = (
         REPORT_FOOTER_IMAGE,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
       break;
 
@@ -4371,6 +4365,8 @@ const generatePDF = (
         true,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
       break;
     case `${prefix}_template5`: // Without Header, No Code, No Balance Due
@@ -4386,6 +4382,8 @@ const generatePDF = (
         REPORT_FOOTER_IMAGE,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
       break;
 
@@ -4402,6 +4400,8 @@ const generatePDF = (
         REPORT_FOOTER_IMAGE,
         VATPERCENTAGE,
         VATMODE,
+        REPORT_SEAL_IMAGE,
+        REPORT_SIGNATURE,
       );
   }
 };

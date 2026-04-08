@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import { Info, Printer, Loader2, FileText } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
 import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
 import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
@@ -29,6 +29,7 @@ const InvoicePrintPreview = ({
     useState("template1");
   const [invoiceData, setInvoiceData] = useState(null);
   const [qrCodeData, setQrCodeData] = useState(null);
+  const [reportSealImage, setReportSealImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -47,14 +48,7 @@ const InvoicePrintPreview = ({
     { id: "template1", name: "Saudi Template with Header" },
     // { id: "template2", name: "Without Header" },
   ];
-  useEffect(() => {
-    if (invoiceNo) {
-      fetchInvoiceData();
-      fetchQRCodeData();
-    }
-  }, [invoiceNo]);
-
-  const fetchInvoiceData = async () => {
+  const fetchInvoiceData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -75,9 +69,9 @@ const InvoicePrintPreview = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [BASE_URL, COMPANY_CODE, invoiceNo, DEPARTMENT]);
 
-  const fetchQRCodeData = async () => {
+  const fetchQRCodeData = useCallback(async () => {
     try {
       const url = `${BASE_URL}/api/CRMZatcaQRGen/${COMPANY_CODE}/INVOICE/${invoiceNo}/${DEPARTMENT}`;
       const response = await fetch(url);
@@ -95,9 +89,31 @@ const InvoicePrintPreview = ({
       }
     } catch (err) {
       console.warn("Error fetching QR code data:", err);
-      // Don't set error state - QR code is optional
     }
-  };
+  }, [BASE_URL, COMPANY_CODE, invoiceNo, DEPARTMENT]);
+
+  const fetchSealData = useCallback(async () => {
+    try {
+      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${DEPARTMENT}/-`;
+      const response = await fetch(url);
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.length > 0 && data[0].SEAL) {
+          setReportSealImage(data[0].SEAL);
+        }
+      }
+    } catch (err) {
+      console.warn("Error fetching seal data:", err);
+    }
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
+
+  useEffect(() => {
+    if (invoiceNo) {
+      fetchInvoiceData();
+      fetchQRCodeData();
+      fetchSealData();
+    }
+  }, [invoiceNo, fetchInvoiceData, fetchQRCodeData, fetchSealData]);
 
   const generateQRCodeImage = async (qrData) => {
     if (!qrData) return null;
@@ -154,6 +170,7 @@ const InvoicePrintPreview = ({
         pageHeight,
         selectedPrintTemplate,
         qrCodeImage,
+        reportSealImage,
       );
     } else if (selectedTemplate === "Sales Invoice") {
       generateSalesInvoicePDF(
@@ -162,6 +179,7 @@ const InvoicePrintPreview = ({
         pageHeight,
         selectedPrintTemplate,
         qrCodeImage,
+        reportSealImage,
       );
     } else if (selectedTemplate === "Saudi") {
       generateSaudiTemplates(
@@ -170,6 +188,7 @@ const InvoicePrintPreview = ({
         pageHeight,
         selectedPrintTemplate,
         qrCodeImage,
+        reportSealImage,
       );
     }
 
@@ -207,6 +226,7 @@ const InvoicePrintPreview = ({
     pageHeight,
     templateId,
     qrCodeImage,
+    reportSealImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -222,6 +242,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
         break;
       case "template2":
@@ -235,6 +256,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
         break;
       default:
@@ -248,6 +270,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
     }
   };
@@ -257,6 +280,7 @@ const InvoicePrintPreview = ({
     pageHeight,
     templateId,
     qrCodeImage,
+    reportSealImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -307,43 +331,11 @@ const InvoicePrintPreview = ({
     pageHeight,
     templateId,
     qrCodeImage,
+    reportSealImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
     switch (templateId) {
-      // case "template1":
-      //   ClassicLayoutPrint(
-      //     doc,
-      //     pageWidth,
-      //     pageHeight,
-      //     invoiceData,
-      //     COMPANY_NAME,
-      //     VAT_PERCENTAGE,
-      //     qrCodeImage,
-      //   );
-      //   break;
-      // case "template2":
-      //   ModernLayoutPrint(
-      //     doc,
-      //     pageWidth,
-      //     pageHeight,
-      //     invoiceData,
-      //     COMPANY_NAME,
-      //     VAT_PERCENTAGE,
-      //     qrCodeImage,
-      //   );
-      //   break;
-      // case "template3":
-      //   SalesInvoiceMinimalLayoutPrint(
-      //     doc,
-      //     pageWidth,
-      //     pageHeight,
-      //     invoiceData,
-      //     COMPANY_NAME,
-      //     VAT_PERCENTAGE,
-      //     qrCodeImage,
-      //   );
-      //   break;
       case "template1":
         SalesInvoiceDetailedLayoutPrint(
           doc,
@@ -355,6 +347,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
         break;
       case "template2":
@@ -368,6 +361,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
         break;
 
@@ -382,6 +376,7 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           VAT_PERCENTAGE,
           qrCodeImage,
+          reportSealImage,
         );
     }
   };

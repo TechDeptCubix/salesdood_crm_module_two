@@ -1,5 +1,10 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route,useNavigate} from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useNavigate,
+} from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
 import Contacts from "./components/lead_and_quotation/Contacts";
@@ -26,7 +31,6 @@ import WorkOrderApprovalListViewFull from "./modals/WorkOrderApprovalListViewFul
 import ProtectedRouteMachine from "./components/lead_and_quotation/ProtectedRouteMachine.js";
 import ProtectedRouteLogin from "./components/lead_and_quotation/ProtectedRouteLogin.js";
 import { Navigate, Outlet } from "react-router-dom";
- 
 
 import MachineRegistration from "./components/lead_and_quotation/MachineRegistration.js";
 import "./css/App.css";
@@ -281,8 +285,6 @@ function AppContent() {
                     element={<PurchaseInvoiceList />}
                   />
                   <Route path="/stock-list" element={<StockManagement />} />
-                  
-                 
                   <Route
                     path="/purchase_order_list"
                     element={<PurchaseOrderList />}
@@ -370,17 +372,6 @@ function AppContent() {
                     element={<InvoiceProfitAnalysisReport />}
                   />
                   {/* jinu */}
-                  <Route element={<AdminRoute />}>
-                  <Route path="/customer_control/roles" element={<Roles />} />
-                  <Route path="/customer_control/users" element={<Users />} />
-                  <Route
-                    path="/customer_control/user_rights"
-                    element={<UserRights />}
-                  />
-                  <Route
-                    path="/customer_control/report_editor"
-                    element={<HtmlEditor />}
-                  />
                   <Route
                     path="/customer_control/gl_voucher_settings"
                     element={<GLVoucherSettings />}
@@ -389,24 +380,43 @@ function AppContent() {
                     path="/customer_control/g_and_l_management"
                     element={<GroupAndLedgerManagement />}
                   />
-                  <Route
-                    path="/customer_control/business_partner"
-                    element={<BusinessPartner />}
-                  />
-                  <Route
-                    path="/customer_control/business_partner_register"
-                    element={<BusinessPartnerRegister />}
-                  />
-                  <Route
-                    path="/customer_control/device_details"
-                    element={<DeviceDetails/>}
-                  />
+                  <Route element={<AdminRoute />}>
+                    <Route path="/customer_control/roles" element={<Roles />} />
+                    <Route path="/customer_control/users" element={<Users />} />
+                    <Route
+                      path="/customer_control/user_rights"
+                      element={<UserRights />}
+                    />
+                    <Route
+                      path="/customer_control/report_editor"
+                      element={<HtmlEditor />}
+                    />
+                    <Route
+                      path="/customer_control/gl_voucher_settings"
+                      element={<GLVoucherSettings />}
+                    />
+                    <Route
+                      path="/customer_control/g_and_l_management"
+                      element={<GroupAndLedgerManagement />}
+                    />
+                    <Route
+                      path="/customer_control/business_partner"
+                      element={<BusinessPartner />}
+                    />
+                    <Route
+                      path="/customer_control/business_partner_register"
+                      element={<BusinessPartnerRegister />}
+                    />
+                    <Route
+                      path="/customer_control/device_details"
+                      element={<DeviceDetails />}
+                    />
 
-                  <Route path="/stock_upload" element={<StockUpload />} />
-                  <Route
-                    path="/settings/application_utilities"
-                    element={<ApplicationUtilities />}
-                  />
+                    <Route path="/stock_upload" element={<StockUpload />} />
+                    <Route
+                      path="/settings/application_utilities"
+                      element={<ApplicationUtilities />}
+                    />
                   </Route>
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
@@ -552,9 +562,7 @@ function AppContent() {
                     element={<ProjectsDashboard />}
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
-                 
                   {/* Test Line  */}
-                  
                 </Route>
               </Route>
 

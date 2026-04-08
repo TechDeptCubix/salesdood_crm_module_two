@@ -583,7 +583,7 @@ const StockList = () => {
         surf_cost: "0",
         supplier: objectToSendToState.message_2,
         dac: objectToSendToState.product_type == "inventory" ? "0" : "1",
-        deptno: userFromUserObjectInLocalStorage, // pass user here so they can know ho entered it also on listing time show created date also so can know time
+        deptno: "", // pass user here so they can know ho entered it also on listing time show created date also so can know time
         packcost: "0",
         phy_qty: "0",
         phy_date: "",

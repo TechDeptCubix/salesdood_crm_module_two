@@ -11,6 +11,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
   COMPANY_NAME,
   VAT_PERCENTAGE,
   qrCodeImage,
+  reportSealImage,
 ) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -277,6 +278,14 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
   const rightLineStartX = pageWidth - 80;
   const rightLineEndX = pageWidth - 15;
+
+  if (reportSealImage) {
+    const sealSize = 25;
+    const sealX = pageWidth / 2 - sealSize / 2;
+    const sealY = sigY - sealSize + 2;
+    doc.addImage(reportSealImage, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
   doc.line(rightLineStartX, sigY, rightLineEndX, sigY);
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, {
     align: "center",

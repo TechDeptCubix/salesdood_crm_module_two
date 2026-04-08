@@ -209,6 +209,52 @@ const DocumentHeader = ({
                             ? "goods_in_transit"
                             : "delivery_order";
 
+      let reportSealImage = null;
+      let reportTranshipSignature = null;
+
+      const requiresStatusCheck = [
+        "SALES_ORDER",
+        "PURCHASE_ORDER",
+        // "WORKORDER",
+      ].includes(documentType);
+      const shouldFetchSeal = requiresStatusCheck
+        ? deliveryData[0]?.status1 === "Y"
+        : true;
+
+      if (shouldFetchSeal) {
+        try {
+          const sealUrl = `${config?.BASE_URL}/api/CpaysCount/${config?.COMPANY_CODE}/DEPTLH/${config?.DEPARTMENT_NO}/-`;
+          const sealResponse = await fetch(sealUrl);
+          if (sealResponse.ok) {
+            const sealData = await sealResponse.json();
+            if (sealData && sealData.length > 0) {
+              reportSealImage = sealData[0]?.SEAL;
+            }
+          }
+        } catch (err) {
+          console.error("Error fetching seal image", err);
+        }
+
+        if (
+          documentType === "PURCHASE_ORDER" &&
+          deliveryData[0]?.status1 === "Y" &&
+          deliveryData[0]?.tranship
+        ) {
+          try {
+            const transhipUrl = `${config?.BASE_URL}/api/CpaysCount/${config?.COMPANY_CODE}/BASE64PICK/${deliveryData[0]?.tranship}/signature`;
+            const transhipResponse = await fetch(transhipUrl);
+            if (transhipResponse.ok) {
+              const transhipData = await transhipResponse.json();
+              if (transhipData && transhipData.length > 0) {
+                reportTranshipSignature = transhipData[0]?.imgbase64;
+              }
+            }
+          } catch (err) {
+            console.error("Error fetching tranship signature", err);
+          }
+        }
+      }
+
       generatePDF(
         doc,
         pageWidth,
@@ -222,6 +268,8 @@ const DocumentHeader = ({
         otherCosts,
         VATPERCENTAGE,
         VATMODE,
+        reportSealImage,
+        reportTranshipSignature,
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);
