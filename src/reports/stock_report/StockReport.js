@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { API_PATHS } from "../../utils/constants";
+
 import useApi from "../../hooks/useApiGetPost";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
@@ -45,15 +45,6 @@ import StockReportPDF from "./StockReportPDF";
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton";
 import DynamicTableForStockReport from "./DynamicTableForStockReport";
-
-let BASE_URL = "https://cubixweberp.com:213";
-
-console.log("API_PATHS -->", API_PATHS);
-if (API_PATHS) {
-  if (API_PATHS?.length > 0) {
-    BASE_URL = API_PATHS[0].API_CONFIG;
-  }
-}
 
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
@@ -181,7 +172,15 @@ const useScrollLoading = (data) => {
 };
 
 const StockReport = () => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+
+  console.log("API_PATHS -->", API_PATHS);
+  
+
   const [isCallingViewPDFAPI, setIsCallingViewPDFAPI] = useState(false);
   const [isCallingDownloadPDFAPI, setIsCallingDownloadPDFAPI] = useState(false);
 
@@ -355,7 +354,17 @@ const StockReport = () => {
         mode_to_pass_to_api = "STK_LOC_QTY_COST_ASON";
       }
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${current_statusOfReturnCheckbox}/${location_value_to_paas_to_api}/1/${datagetTotalSeperateAPI[0].TotalRows}`;
+      let apiUrl = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${current_statusOfReturnCheckbox}/${location_value_to_paas_to_api}/1/${
+        datagetTotalSeperateAPI[0].TotalRows
+      }`;
 
       setCurrentAPIUrlForExcel(apiUrl);
     }
@@ -405,36 +414,59 @@ const StockReport = () => {
         "location_value_to_paas_to_api",
         location_value_to_paas_to_api
       );
-      let apiUrlTotal = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/STK_MAIN_QTY_COST_ASON_TOTALS/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${ret_status_for_api}/${location_value_to_paas_to_api}/1/1000`;
+      let apiUrlTotal = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/STK_MAIN_QTY_COST_ASON_TOTALS/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${ret_status_for_api}/${location_value_to_paas_to_api}/1/1000`;
       // when total finding 1000 is not using so dummy on downlaod pdf we pass 2 lakh maximum ie row number, also ret_status_for_api is when this total
       // if STK_LOC_QTY_COST_ASON we pass TOTALS
 
       if (location_value_to_paas_to_api != "-") {
         mode_to_pass_to_api = "STK_LOC_QTY_COST_ASON";
-        apiUrlTotal = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/STK_LOC_QTY_COST_ASON/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/TOTALS/${location_value_to_paas_to_api}/1/1000`; // here TOTALS 1 and 1000 are hardcoded no problem
+        apiUrlTotal = `${
+          API_PATHS[0].API_CONFIG
+        }/api/CRMStockReport/${COMPANY_CODE}/STK_LOC_QTY_COST_ASON/${dateTo}/${encodeURIComponent(
+          currentSelectedGroup
+        )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+          currentSelectedCategory
+        )}/${encodeURIComponent(
+          currentSelectedSubCategory
+        )}/TOTALS/${location_value_to_paas_to_api}/1/1000`; // here TOTALS 1 and 1000 are hardcoded no problem
       }
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${ret_status_for_api}/${location_value_to_paas_to_api}/${pageNumber}/1000`;
+      let apiUrl = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${ret_status_for_api}/${location_value_to_paas_to_api}/${pageNumber}/1000`;
 
       getSalesOrderReportAPI(apiUrl);
       getTotalSeperateAPI(apiUrlTotal);
     }
   };
 
-  
-
-
-  
   useEffect(() => {
     set_current_page_number(1);
   }, [currentSelectedModeObject, dateTo, currentSelectedDepartment]);
-  
+
   // EFFECT 2: Call API when page changes OR filters change
   useEffect(() => {
     callStockReportAPI(current_page_number);
-  }, [current_page_number, currentSelectedModeObject, dateTo, currentSelectedDepartment]);
-
-  
+  }, [
+    current_page_number,
+    currentSelectedModeObject,
+    dateTo,
+    currentSelectedDepartment,
+  ]);
 
   // initially dependent on below things now making blank []  sir told put show button for filter values just call api on view button click like when group , subgroup etc changed
   //   [
@@ -695,7 +727,7 @@ const StockReport = () => {
     window.open(pdfUrl, "_blank");
   };
 
-  const max_date_today = new Date().toISOString().split('T')[0];
+  const max_date_today = new Date().toISOString().split("T")[0];
 
   return (
     <div style={{ height: "calc(100vh - 200px)" }}>
@@ -977,8 +1009,6 @@ const StockReport = () => {
               <div>
                 <button
                   onClick={() => {
-                    
-
                     if (current_page_number === 1) {
                       // We are already at 1, so set_current_page_number(1) won't trigger the useEffect.
                       // We call the API manually here.

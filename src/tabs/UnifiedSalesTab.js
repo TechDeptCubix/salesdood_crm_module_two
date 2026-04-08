@@ -59,7 +59,12 @@ const SalesTab = ({
   coordinatorList,
   setTypedCoordinatorId,
   typedCoordinatorId,
-  handleAddRow
+  handleAddRow,
+  fetchCashCustomerList,
+  setCashCustomerList,
+  cashCustomerList,
+  setShowDropdown,
+  showDropdown
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const projectInputRef = useRef(null);
@@ -77,10 +82,8 @@ const SalesTab = ({
     useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
-  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const [customerAccount, setCustomerAccount] = useState("");
   const [currentUserAccessGroup, setCurrentUserGroupAccess] = useState(null);
@@ -137,20 +140,7 @@ const SalesTab = ({
     }
   };
 
-  const fetchCashCustomerList = async (value) => {
-    if (!value || value.length < 1) {
-      return;
-    }
-
-    try {
-      const url = `${API_PATHS[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${userDepartment}/ALL/-/${value}`;
-
-      const response = await axios.get(url);
-      setCashCustomerList(response.data);
-    } catch (error) {
-      console.log("Error fetching organization details:", error);
-    }
-  };
+  
 
   const handleChangeCustomerName = (event) => {
     if (mode === "quotation") {

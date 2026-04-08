@@ -44,6 +44,12 @@ import ProductsModal from "../components/salesInvoice/ProductsModal";
 import useApi from "../hooks/useApi";
 
 const QuotationComponent = ({ productDetails, onClose }) => {
+
+
+  const [cashCustomerList, setCashCustomerList] = useState([]);
+
+  const [showDropdown, setShowDropdown] = useState(false);
+
   const [confirmDeleteTemplate, setConfirmDeleteTemplate] = useState(null); // stores mastercode to delete
 
   const { request, loading } = useApi();
@@ -848,7 +854,10 @@ Warranty Terms
             typedCustomerNameFromChild?.length == 0 ||
             (selectedLead.autoid == "0" && !selectedCustomerObject.AutoId)
           ) {
-            alert("please choose walkin customer..");
+            alert("please choose walkin customer.."); // if this happens call cash customer list so it will call api if customer present select else add new customer
+            fetchCashCustomerList(typedCustomerNameFromChild)
+            setShowDropdown(true)
+            
             return;
           }
         }
@@ -2208,6 +2217,29 @@ Warranty Terms
     }
   };
 
+  const fetchCashCustomerList = async (value) => {
+    if (!value || value.length < 1) {
+      return;
+    }
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-"; // only if user manually delete the key else condition would work , not even possible because if deleted then will be blocked at machine registration checking
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    try {
+      const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/WALKINLIST/${userDepartment}/ALL/-/${value}`;
+
+      const response = await axios.get(url);
+      setCashCustomerList(response.data);
+    } catch (error) {
+      console.log("Error fetching organization details:", error);
+    }
+  };
+
+
   return (
     <ThemeProvider theme={theme}>
       <div
@@ -2361,12 +2393,12 @@ Warranty Terms
           </Box>
 
           <div className="flex lg:flex-nowrap flex-wrap items-center gap-4  p-4 rounded-md">
-            <button
+            {/* <button
               onClick={() => clearLocalStorge()}
               className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
               Clear Data
-            </button>
+            </button> */}
 
             <div>
               <p className="text-sm text-gray-600">Amount</p>
@@ -2469,7 +2501,12 @@ Warranty Terms
               setTypedCoordinatorId={setTypedCoordinatorId}
               typedCoordinatorId={typedCoordinatorId}
               setProductsInQuotation={setProductsInQuotation}
-              handleAddRow={handleAddRow}
+              handleAddRow={handleAddRow} 
+              setCashCustomerList={setCashCustomerList}
+              cashCustomerList ={cashCustomerList}
+              fetchCashCustomerList={fetchCashCustomerList}
+              setShowDropdown={setShowDropdown}
+              showDropdown={showDropdown}
             />
           )}
           {selectedTab1 === 1 && (

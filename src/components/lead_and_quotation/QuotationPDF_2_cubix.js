@@ -296,7 +296,6 @@ const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
   console.log("arrayToBeOrdered ", arrayToBeOrdered);
 
   let newArray = arrayToBeOrdered.map((textToBeEdited) => {
-
     const trimmed = textToBeEdited.trim();
 
     if (trimmed.includes("@")) {
@@ -325,7 +324,7 @@ const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
     "arrayToBeOrdered newArray mobObject",
     newArray,
     mobObject,
-    emailObject,
+    emailObject
   );
 
   return [nameObject, mobObject, emailObject];
@@ -344,7 +343,7 @@ const QuotationPDF_2_cubix = ({
   console.log(
     "selectedLead in pdf_2: productsInQuotationFromAPI >>",
     selectedLead,
-    productsInQuotationFromAPI,
+    productsInQuotationFromAPI
   );
 
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
@@ -401,7 +400,7 @@ const QuotationPDF_2_cubix = ({
                   }, 0) -
                   (discountValue ? discountValue : 0)) *
                   productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
-                  100,
+                  100
             )
           : setNetValueState(
               productsInQuotationFromAPI
@@ -417,11 +416,33 @@ const QuotationPDF_2_cubix = ({
                 })
                 .reduce((acc, curr) => {
                   return acc + curr.itemQuantity * curr.itemPrice;
-                }, 0) - (discountValue ? discountValue : 0),
+                }, 0) - (discountValue ? discountValue : 0)
             );
       }
     }
   }, [productsInQuotationFromAPI]);
+
+  const [sunriseHeader, setSunriseHeader] = useState(null);
+
+  // 1. Get and Normalize Company Code
+  const rawCompanyCode = localStorage.getItem("companyCode") || "-";
+  const normalizedCode = rawCompanyCode.trim().toUpperCase();
+
+  useEffect(() => {
+    // 2. Exact match check with Uppercase normalization
+    if (normalizedCode === "SUNRISEWEB" || normalizedCode === "SUNRISEDXB") {
+      fetch("/data/sunrisedxb_header.txt")
+        .then((res) => res.text())
+        .then((data) => {
+          // Add data URI prefix if it's missing in the text file
+          const formatted = data.startsWith("data:image")
+            ? data
+            : `data:image/png;base64,${data}`;
+          setSunriseHeader(formatted);
+        })
+        .catch((err) => console.error("Error loading Sunrise header:", err));
+    }
+  }, [normalizedCode]);
 
   return (
     <Document>
@@ -445,9 +466,11 @@ const QuotationPDF_2_cubix = ({
         <View style={styles.header} fixed>
           <View style={{ width: "100%" }}>
             <View style={{ width: "100%" }}>
-              {apiPaths_from_local_storage[0].REP_HEADER.includes(
-                "data:image/",
-              ) ? (
+              {sunriseHeader ? (
+                <Image src={sunriseHeader} style={styles.header_image} />
+              ) : apiPaths_from_local_storage[0]?.REP_HEADER?.includes(
+                  "data:image/"
+                ) ? (
                 <Image
                   src={apiPaths_from_local_storage[0].REP_HEADER}
                   style={styles.header_image}
@@ -457,22 +480,23 @@ const QuotationPDF_2_cubix = ({
 
             {/* <Text style={styles.headerText}>{apiPaths_from_local_storage[0].COMPNAME} </Text> */}
 
-            {productsInQuotationFromAPI[0].salespersonName && (
-              <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
-            )}
+            {productsInQuotationFromAPI[0].salespersonName ? (
+  <View style={{ marginTop: sunriseHeader ? -50 : 0 }}>
+    <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
 
-            <View style={{ flexDirection: "column", marginTop: 4 }}>
-              {productsInQuotationFromAPI[0].salespersonName &&
-                arrangeSalesPersonNameArray(
-                  splitText(productsInQuotationFromAPI[0].salespersonName),
-                )?.map((item) => {
-                  return (
-                    <Text style={{ fontWeight: "bold", marginRight: 4 }}>
-                      {item}
-                    </Text>
-                  );
-                })}
-            </View>
+    <View style={{ flexDirection: "column", marginTop: 4 }}>
+      {arrangeSalesPersonNameArray(
+        splitText(productsInQuotationFromAPI[0].salespersonName)
+      )?.map((item, index) => (
+        <Text key={index} style={{ fontWeight: "bold", marginRight: 4 }}>
+          {item}
+        </Text>
+      ))}
+    </View>
+  </View>
+) : null}
+
+
           </View>
         </View>
 
@@ -538,8 +562,8 @@ const QuotationPDF_2_cubix = ({
                     {alreadySentQuotationNumber
                       ? alreadySentQuotationNumber
                       : selectedLead?.Proposal_No
-                        ? selectedLead?.Proposal_No
-                        : productsInQuotationFromAPI[0]?.quotation_number}
+                      ? selectedLead?.Proposal_No
+                      : productsInQuotationFromAPI[0]?.quotation_number}
                   </Text>
                 )}
 
@@ -701,8 +725,8 @@ const QuotationPDF_2_cubix = ({
                   {item.itemFoc == "FOC"
                     ? 0
                     : item.itemCustRef == "OPT" || item.itemCustRef == "OPTION"
-                      ? ""
-                      : parseFloat(item.itemAmount).toFixed(2)}
+                    ? ""
+                    : parseFloat(item.itemAmount).toFixed(2)}
                 </Text>
               </View>
             ))}
@@ -731,7 +755,7 @@ const QuotationPDF_2_cubix = ({
                     AND{" "}
                     {parseInt(
                       (netValueState - Math.floor(netValueState)).toFixed(2) *
-                        100,
+                        100
                     )}{" "}
                     / 100 ONLY
                   </Text>
@@ -802,7 +826,7 @@ const QuotationPDF_2_cubix = ({
                       })
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
-                      }, 0) - (discountValue ? discountValue : 0),
+                      }, 0) - (discountValue ? discountValue : 0)
                   ).toFixed(2)}
                 </Text>
               </View>
@@ -840,7 +864,7 @@ const QuotationPDF_2_cubix = ({
                           }, 0) -
                           (discountValue ? discountValue : 0)) *
                           productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
-                          100,
+                          100
                       ).toFixed(2)
                     : 0}
                 </Text>
@@ -927,7 +951,7 @@ const QuotationPDF_2_cubix = ({
             {console.log(
               "selectedLead pro array >> prep ",
               selectedLead,
-              productsInQuotationFromAPI,
+              productsInQuotationFromAPI
             )}
 
             {productsInQuotationFromAPI[0].Coordinator?.trim() != "" &&
@@ -935,7 +959,7 @@ const QuotationPDF_2_cubix = ({
             productsInQuotationFromAPI[0].lead_CoordinatorName != null // confirmed only blank will come else value
               ? productsInQuotationFromAPI[0].lead_CoordinatorName &&
                 arrangeSalesPersonNameArray(
-                  splitText(productsInQuotationFromAPI[0].lead_CoordinatorName),
+                  splitText(productsInQuotationFromAPI[0].lead_CoordinatorName)
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })
@@ -944,7 +968,7 @@ const QuotationPDF_2_cubix = ({
                 // <Text>2nds</Text>
                 productsInQuotationFromAPI[0].salespersonName &&
                 arrangeSalesPersonNameArray(
-                  splitText(productsInQuotationFromAPI[0].salespersonName),
+                  splitText(productsInQuotationFromAPI[0].salespersonName)
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })}
