@@ -32,6 +32,7 @@ const LoadingSpinner = () => (
   </div>
 );
 function Home() {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -68,7 +69,7 @@ function Home() {
   useEffect(() => {
     if (groupedModuleSubmoduleMain && currentSelectedMouleObject?.MODULEID) {
       const matchedModule = groupedModuleSubmoduleMain.find(
-        (item) => item.MODULEID === currentSelectedMouleObject.MODULEID,
+        (item) => item.MODULEID === currentSelectedMouleObject.MODULEID
       );
       setCurrentSubmodules(matchedModule?.SUBMODULES || []);
     }
@@ -78,11 +79,15 @@ function Home() {
     "currentSelectedMouleObject Home groupedModuleSubmoduleMain menu_list_hardcoded -->",
     currentSelectedMouleObject,
     groupedModuleSubmoduleMain,
-    menu_list,
+    menu_list
   );
 
   return (
     <div className="pt-4 bg-gray-50/50 ">
+      <div style={{textAlign:"right", marginRight:"10px"}}>
+        <p >{COMPANY_CODE}</p>
+      </div>
+
       {loadinggetAllMenuOfThisRole ? (
         <div className="flex flex-col items-center justify-center py-20">
           <LoadingSpinner />
@@ -113,7 +118,7 @@ function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
               {groupedModuleSubmoduleMain
                 ?.filter(
-                  (m) => m.MODULEID === currentSelectedMouleObject?.MODULEID,
+                  (m) => m.MODULEID === currentSelectedMouleObject?.MODULEID
                 )[0]
                 ?.SUBMODULES?.map((submodule, index) => (
                   <div
@@ -151,21 +156,21 @@ function Home() {
                       <div className="space-y-1">
                         {currentSubmodules
                           ?.filter(
-                            (s) => s.SUBMODULEID === submodule.SUBMODULEID,
+                            (s) => s.SUBMODULEID === submodule.SUBMODULEID
                           )
                           .flatMap((s) => s.MENUS)
                           .map((itemMenu) => {
                             const matchedMenu = menu_list.find(
                               (m) =>
                                 m.menu_id.trim().toUpperCase() ===
-                                itemMenu.MENUID?.trim().toUpperCase(),
+                                itemMenu.MENUID?.trim().toUpperCase()
                             );
 
                             const isActive =
                               menu_list.find(
                                 (m) =>
                                   m.url_path.trim().toUpperCase() ===
-                                  prevRoute.trim().toUpperCase(),
+                                  prevRoute.trim().toUpperCase()
                               )?.menu_id === itemMenu.MENUID;
 
                             return (
