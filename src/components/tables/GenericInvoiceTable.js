@@ -866,16 +866,22 @@ const GenericInvoiceTable = ({
       // MODIFIED: Don't fetch units immediately, just set the default unit
       const defaultUnit = selectedItem.Unit || "";
 
+      // PURCHASEINVOICE
+      //PURCHASE_ORDER
+      //SAMPLE_ISSUE
+      //STOCKTRANSFERIN
 
-      // Determine which field holds the price for the current document
-      // For Sample Issue, use Cost field, for others use SelPrice
-      const priceField = Object.values(config.columnFieldMap).includes("unitCost")
-        ? "unitCost"
-        : "unitPrice";
 
-      // Detect if this is a Sample Issue config by checking for sampleIssue in screenCode or config name
-      const isSampleIssue = (config.screenCode && config.screenCode.toLowerCase().includes("sample"))
-        || (config?.defaultColumnsOrder && config?.defaultColumnsOrder.length === 6 && config?.defaultColumnsOrder.includes("Qty") && !config?.defaultColumnsOrder.includes("Amount"));
+      // Use Cost field for these screens, else SelPrice
+      const screensUseCost = [
+        "PURCHASEINVOICE",
+        "PURCHASE_ORDER",
+        "SAMPLE_ISSUE",
+        "STOCKTRANSFERIN",
+      ];
+      const screenCode = config.screenCode ? config.screenCode.toUpperCase() : "";
+      const useCost = screensUseCost.some((code) => screenCode.includes(code));
+      const priceField = Object.values(config.columnFieldMap).includes("unitCost") ? "unitCost" : "unitPrice";
 
       const oldItem = items.find((item) => item.id === rowId);
       const codeHasChanged = oldItem?.code !== selectedItem.Code;
@@ -887,8 +893,8 @@ const GenericInvoiceTable = ({
               code: selectedItem.Code,
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
-              [priceField]: isSampleIssue
-                ? (selectedItem.Cost || selectedItem.COST || 0)
+              [priceField]: useCost
+                ? (selectedItem.Cost || selectedItem.unitCost || selectedItem.UnitCost || selectedItem.UNISTCOST || 0)
                 : (selectedItem.SelPrice || selectedItem.SELPRICE || 0),
             }
           : item,

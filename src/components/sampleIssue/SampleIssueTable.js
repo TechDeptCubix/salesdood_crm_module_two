@@ -54,13 +54,15 @@ const SampleIssueTable = ({
     userAccess = userObj?.[0]?.useraccess || "";
   } catch (e) {}
 
-  const shouldHideAmount = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
+  const shouldHideAmount = ["AC", "SW", "ST"].some((code) =>
+    userAccess.includes(code),
+  );
 
   // Dynamically filter columns if needed
   let filteredConfig = sampleIssueConfig;
   if (shouldHideAmount) {
     const filteredOrder = sampleIssueConfig.defaultColumnsOrder.filter(
-      (col) => col !== "Amount"
+      (col) => col !== "Amount",
     );
     const filteredFieldMap = { ...sampleIssueConfig.columnFieldMap };
     delete filteredFieldMap["Amount"];

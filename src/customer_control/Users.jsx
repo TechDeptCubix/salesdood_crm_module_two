@@ -13,7 +13,8 @@ import ic_new_user from "../img/ic_new_user.png";
 import ic_list from "../img/ic_list.png";
 import ListOfUsers from "./ListOfUsers";
 import ic_edit_user from "../img/ic_edit_user.png";
-
+import UploadSealSignPopup from "./UploadSealSignPopup";
+import ViewUploadedSealSignPopup from "./ViewUploadedSealSignPopup";
 const Users = () => {
   // const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [showUploadPopup, setShowUploadPopup] = useState(false);
@@ -584,7 +585,7 @@ const Users = () => {
         setShowViewPopup={setShowViewPopup}
       />
 
-      {/* <UploadSealSignPopup
+      <UploadSealSignPopup
         isOpen={showUploadPopup}
         onClose={() => setShowUploadPopup(false)}
         currentDetailsForImageUpload={currentDetailsForImageUpload}
@@ -595,7 +596,7 @@ const Users = () => {
         onClose={() => setShowViewPopup(false)}
         currentDetailsForImageUpload={currentDetailsForImageUpload}
         title="View Seal"
-      /> */}
+      />
     </div>
   );
 };
