@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { COMPANY_CODE, getTodayDate } from "../../utils/constants";
+import { getTodayDate } from "../../utils/constants";
 import useApi from "../../hooks/useApi";
 import {
   Autocomplete,
@@ -32,6 +32,9 @@ export default function AssetValuationTabs(props) {
     depreciationObject,
   } = props;
   const [activeTab, setActiveTab] = useState("valuation");
+
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
 
   return (
     <div className="mt-8">

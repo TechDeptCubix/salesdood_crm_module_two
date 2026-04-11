@@ -21,6 +21,7 @@ import {
 import axios from "axios";
 
 const PettyCashAccountPopup = ({ setCrPCModalOpen }) => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [filteredAccounts, setFilteredAccounts] = useState([]);
   const [searchVoucherAccountTerm, setSearchVoucherAccountTerm] = useState("");
   const [accounts, setAccounts] = useState([]);

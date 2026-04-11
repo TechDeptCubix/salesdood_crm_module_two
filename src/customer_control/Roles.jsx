@@ -3,6 +3,10 @@ import useApi from "../utils/useApi";
 import ic_no_data from "../img/ic_no_data.svg";
 import CommonTreetructure from "../components/lead_and_quotation/CommonTreeStructureMenu";
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 const Roles = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";

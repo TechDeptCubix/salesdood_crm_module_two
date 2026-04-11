@@ -18,6 +18,10 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
+<<<<<<< HEAD
+=======
+import { API_PATHS } from "../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 const SaleTabSalesOrder = ({
   selectedLead,
@@ -33,11 +37,15 @@ const SaleTabSalesOrder = ({
   projectname,
   setprojectname,
 }) => {
+<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
 
+=======
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   console.log(
     "project name > sale tab customer_name_from_sales_order_details ",
     projectname,

@@ -8,17 +8,25 @@ import QuotationListFilterModal from "./QuotationListFilterModal";
 import ic_filter from "../utils/ic_filter.png";
 import TextField from "@mui/material/TextField";
 import useApi from "../hooks/useApi";
+<<<<<<< HEAD
+=======
+import { API_PATHS } from "../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PaginationControls from "../components/lead_and_quotation/PaginationControls";
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 import QuotationDetailsPopup from "../components/lead_and_quotation/QuotationDetailsPopup";
 
 const SalesOrderListViewFull = (props) => {
+<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
 
+=======
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   let defaultStage = "-";
   const [currentSelectedStage, setCurrentSelectedStage] =
     useState(defaultStage);

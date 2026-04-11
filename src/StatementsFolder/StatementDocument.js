@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     padding: 20,
     fontSize: 10,
     fontFamily: "Manrope",
-      paddingBottom: 90,
+    paddingBottom: 90,
   },
   // reserved blank space at the very top for letterhead
   headerSpace: {
@@ -77,6 +77,12 @@ const styles = StyleSheet.create({
     height: 20,
     marginBottom: 8,
   },
+  mainTitleFirst: {
+    textAlign: "center",
+    fontSize: 14,
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
   mainTitle: {
     fontSize: 14,
     fontWeight: "bold",
@@ -116,37 +122,37 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   footerSpace: {
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  right: 0,
-  height: 60,
-},
-footer_image: {
-  width: "100%",
-  height: 60,
-  objectFit: "cover",
-},
-footerRow: {
-  position: "absolute",
-  bottom: 64, 
-  left: 20,
-  right: 20,
-  flexDirection: "row",
-  justifyContent: "center",
-  borderTopWidth: 1,
-  borderTopColor: "#ccc",
-  paddingTop: 6,
-  textAlign:'center'
-},
-footer: {
-  fontSize: 9,
-  color: "grey",
-},
-pageNumber: {
-  fontSize: 9,
-  color: "grey",
-}
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 60,
+  },
+  footer_image: {
+    width: "100%",
+    height: 60,
+    objectFit: "cover",
+  },
+  footerRow: {
+    position: "absolute",
+    bottom: 64,
+    left: 20,
+    right: 20,
+    flexDirection: "row",
+    justifyContent: "center",
+    borderTopWidth: 1,
+    borderTopColor: "#ccc",
+    paddingTop: 6,
+    textAlign: "center",
+  },
+  footer: {
+    fontSize: 9,
+    color: "grey",
+  },
+  pageNumber: {
+    fontSize: 9,
+    color: "grey",
+  },
 });
 
 const StatementDocument = ({
@@ -155,39 +161,13 @@ const StatementDocument = ({
   accountData,
   statementData,
   statementDataRecordsFromAPI,
-  trnData
+  trnData,
 }) => {
   console.log("statementDataFromAPI:: StatementDocument", statementDataFromAPI);
   console.log("accountData from documnet::", accountData);
   console.log("statementData from documnetttt::", statementData?.apiData);
   const [accountDetails, setAccountDetails] = useState(null);
 
-  // const
-
-  // useEffect(() => {
-  //   if (accountData?.selectedAccountToAPI) {
-  //     fetchAccountDetails(accountData.selectedAccountToAPI);
-  //   }
-  // }, [accountData]);
-
-  // const fetchAccountDetails = async (selectedAccountToAPI) => {
-
-  //   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-  //     ? JSON.parse(localStorage.getItem("apiPaths"))
-  //     : "-";
-
-  //   let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountInfo/${COMPANY_CODE}/Single_Ac/-/${selectedAccountToAPI}`;
-
-  //   try {
-  //     const response = await axios.get(apiUrl);
-  //     const data = response.data;
-  //     console.log("get account details:", data);
-  //     setAccountDetails(data[0]);
-
-  //   } catch (err) {
-  //     console.error("Error while getting account detials:", err);
-  //   }
-  // };
 
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -219,6 +199,7 @@ const StatementDocument = ({
         </View>
 
         {/* Header (below letterhead space) */}
+        <Text style={styles.mainTitleFirst}>Account Statement</Text>
         <View style={styles.headerRow}>
           <View>
             <View style={styles.customerDetails}>
@@ -236,21 +217,19 @@ const StatementDocument = ({
               <View style={styles.flexRow}>
                 <Text style={styles.smallText}>TRN:</Text>
 
-                <Text style={styles.sectionTitle}>
-                  {trnData}
-                </Text>
+                <Text style={styles.sectionTitle}>{trnData}</Text>
               </View>
               {/* {statementDataFromAPI?.selectedAccountPhoneToAPI && ( */}
-                <View style={styles.flexRow}>
-                  <Text style={styles.smallText}>Phone:</Text>
-                  <Text style={styles.sectionTitle}>
-                    {statementDataFromAPI?.selectedAccountPhoneToAPI}
-                  </Text>
-                </View>
+              <View style={styles.flexRow}>
+                <Text style={styles.smallText}>Phone:</Text>
+                <Text style={styles.sectionTitle}>
+                  {statementDataFromAPI?.selectedAccountPhoneToAPI}
+                </Text>
+              </View>
               {/* )} */}
             </View>
           </View>
-            <Text style={styles.mainTitle}>Account Statement</Text>
+          {/* <Text style={styles.mainTitle}>Account Statement</Text> */}
           <View style={styles.accountDetails}>
             <Text style={styles.smallText}>Statement Period</Text>
             <Text style={styles.sectionTitle}>
@@ -436,15 +415,15 @@ const StatementDocument = ({
         </View>
         {/* Footer */}
         <View style={styles.footerSpace} fixed>
-                  {apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
-                    "data:image/",
-                  ) ? (
-                    <Image
-                      src={apiPaths_from_local_storage[0].REP_FOOTER}
-                      style={styles.footer_image}
-                    />
-                  ) : null}
-                </View>
+          {apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
+            "data:image/",
+          ) ? (
+            <Image
+              src={apiPaths_from_local_storage[0].REP_FOOTER}
+              style={styles.footer_image}
+            />
+          ) : null}
+        </View>
         <View style={styles.footerRow}>
           {/* <Text style={styles.footer}>Copyright © MTBS.co 2025</Text> */}
           <Text

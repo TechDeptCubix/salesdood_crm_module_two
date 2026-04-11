@@ -5,7 +5,6 @@ import MultiUnitsTable from "./MultiUnitsTable";
 import LocationStockTable from "./LocationStockTable";
 import axios from "axios";
 
-import { API_PATHS, COMPANY_CODE } from "../../../utils/constants";
 
 const InventoryStructureDetails = ({
   formData,
@@ -16,6 +15,7 @@ const InventoryStructureDetails = ({
   setLocationStockEntries,
   isEdit
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [unitsList, setUnitsList] = useState([]);
 
   useEffect(() => {

@@ -17,6 +17,7 @@ import UserRightsSetting from "./UserRightsSetting";
 
 
 function LocationRightsSetting() {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [updatedDepartmentRights, setUpdatedDepartmentRights] = useState(null);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 

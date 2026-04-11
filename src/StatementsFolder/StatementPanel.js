@@ -673,8 +673,7 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
+
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
 
     try {
@@ -702,7 +701,6 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/COMPANYINFO/-/-`;
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/COMPANYINFO/-/-`;
 
     try {
@@ -784,7 +782,6 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     try {
@@ -892,7 +889,6 @@ export default function StatementPanel({
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${COMPANY_CODE}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
     console.log("onShowOutstandingStatement apiUrl:", apiUrl);
     try {
@@ -961,7 +957,6 @@ export default function StatementPanel({
   //     ? JSON.parse(localStorage.getItem("apiPaths"))
   //     : "-";
 
-  //   // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${COMPANY_CODE}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/${deptCode}/${salesperson}`;
   //   let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
   //   try {
   //     const response = await axios.get(apiUrl);

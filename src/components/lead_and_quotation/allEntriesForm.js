@@ -18,8 +18,10 @@ import Modal from "../common/CommonModal";
 import ProductsModal from "../salesInvoice/ProductsModal";
 import useApi from "../../hooks/useApi";
 import JobCodeList from "../common/JobCodeList";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const organizationInputRef = useRef(null);
   const [showDupCheckName, setShowDupCheckName] = useState(false);
   const debounceTimer = useRef(null);
@@ -989,7 +991,20 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       }
     }
 
-    //set salesperson name if accegrp is sales
+    
+//set salesperson name if accegrp is COORDINATOR
+    if (
+      accessgroupFromLocal?.trim()?.toUpperCase() == "COORDINATOR"
+    ) {
+      let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
+      if (empIdFromLocal) {
+        setFormData({
+          ...formData,
+          coordinator: empIdFromLocal,
+        });
+      }
+    }
+   //set salesperson name if accegrp is other than these 2
 
     if (
       accessgroupFromLocal != "ADMIN" &&
@@ -1000,6 +1015,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         let salesmanNameToPutInForm = empIdFromLocal;
         setFormData({
           ...formData,
+          coordinator: "GENERAL",
           salesperson: salesmanNameToPutInForm,
         });
       }
@@ -2115,7 +2131,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               required
               variant="standard"
               id="standard"
-              // error={!formData.campaignId}
+               error={canUserSeeThis("ZH") && !formData.campaignId } // project field mandatory if accesskey has ZH
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
@@ -2496,7 +2512,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 formData.lead &&
                 formData.phone &&
                 formData.salesperson &&
-                formData.status
+                formData.status && 
+                (!canUserSeeThis("ZH") || formData.campaignId) 
                   ? "bg-blue-500 hover:bg-blue-700"
                   : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
               }`}
@@ -2506,7 +2523,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 !formData.lead ||
                 !formData.status ||
                 !formData.salesperson ||
-                !formData.phone
+                !formData.phone || 
+                (canUserSeeThis("ZH") && !formData.campaignId)
               }
             >
               Submit

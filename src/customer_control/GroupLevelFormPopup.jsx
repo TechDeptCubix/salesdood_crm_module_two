@@ -14,6 +14,7 @@ import "../css/VoucherNumberSettingsTab.css";
 import { Save } from "lucide-react";
 
 function GroupLevelFormPopup(props) {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [loadingForSaving, setLoadingForSaving] = useState(false);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 

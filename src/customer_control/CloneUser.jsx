@@ -12,8 +12,12 @@ import ic_clone from "../img/ic_clone.png";
 import { data } from "react-router-dom";
 
 function CloneUser(props) {
+<<<<<<< HEAD
     const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
+=======
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const { setShowClonePopup, clickedUserFromList } = props;
 
   const [

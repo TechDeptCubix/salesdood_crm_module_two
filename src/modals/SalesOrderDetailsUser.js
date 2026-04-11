@@ -30,6 +30,7 @@ import { format } from "date-fns";
 import SaleTabSalesOrder from "../tabs/SaleTabSalesOrder";
 import UnifiedSaleTab from "../tabs/UnifiedSalesTab";
 import SalesTab from "../tabs/UnifiedSalesTab";
+<<<<<<< HEAD
 
 const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
@@ -38,6 +39,15 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     : [];
   const CURRENT_SELECTED_DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "-";
+=======
+import {
+  API_PATHS,
+  CURRENT_SELECTED_DEPARTMENT,
+} from "../utils/constants";
+
+const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   const [isCallingTemplateListApi, setIsCallingTemplateListApi] =
     useState(false);

@@ -5,6 +5,7 @@ import "react-circular-progressbar/dist/styles.css";
 import useApi from "../hooks/useApi";
 
 const CustomerHealthCharts = ({ endPoint }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(true);
 

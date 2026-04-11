@@ -25,6 +25,7 @@ import {
 import VoucherSetupBill from "./VoucherSetupBill";
 
 const Voucher3 = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const [selectedVoucherType, setSelectedVoucherType] = useState("");
   const [pvnoFromAPI, setPVnoFromAPI] = useState("");
   const [voucherTypeList, setVoucherTypeList] = useState([]);

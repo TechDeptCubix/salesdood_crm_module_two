@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useMemo, useRef } from "react";
+=======
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { API_PATHS } from "../../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,
@@ -192,9 +197,14 @@ const useScrollLoading = (data) => {
 };
 
 const InvoiceProfitAnalysisReport = () => {
+<<<<<<< HEAD
   const [text_search_customer, setTextSearchCustomer] = useState("");
 
   const [searchTermCustomer, setSearchTerm] = useState("");
+=======
+const COMPANY_CODE = localStorage.getItem("companyCode");
+    const [text_search_customer, setTextSearchCustomer] = useState("")
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   const { request, loading } = useApiAthul();
 

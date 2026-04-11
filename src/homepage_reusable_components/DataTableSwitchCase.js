@@ -9,6 +9,7 @@ import { CheckCircle, Warning, Error } from "@mui/icons-material";
 import useApi from "../hooks/useApi";
 
 const DataTableSwitchCase = ({ endpoint }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("endpoint DataTableSwitchCase", endpoint);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 

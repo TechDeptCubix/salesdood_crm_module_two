@@ -16,6 +16,14 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
+<<<<<<< HEAD
+=======
+import {
+  API_PATHS,
+  CURRENT_SELECTED_DEPARTMENT,
+  CURRENT_USER,
+} from "../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
@@ -55,6 +63,7 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
   handleAddRow,
+<<<<<<< HEAD
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -65,6 +74,15 @@ const SalesTab = ({
   const CURRENT_USER = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : null;
+=======
+  fetchCashCustomerList,
+  setCashCustomerList,
+  cashCustomerList,
+  setShowDropdown,
+  showDropdown
+}) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
@@ -80,10 +98,8 @@ const SalesTab = ({
     useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
-  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const [customerAccount, setCustomerAccount] = useState("");
   const [currentUserAccessGroup, setCurrentUserGroupAccess] = useState(null);
@@ -140,20 +156,7 @@ const SalesTab = ({
     }
   };
 
-  const fetchCashCustomerList = async (value) => {
-    if (!value || value.length < 1) {
-      return;
-    }
-
-    try {
-      const url = `${API_PATHS[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${userDepartment}/ALL/-/${value}`;
-
-      const response = await axios.get(url);
-      setCashCustomerList(response.data);
-    } catch (error) {
-      console.log("Error fetching organization details:", error);
-    }
-  };
+  
 
   const handleChangeCustomerName = (event) => {
     if (mode === "quotation") {

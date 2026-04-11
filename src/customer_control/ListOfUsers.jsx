@@ -14,12 +14,24 @@ import ic_list from "../img/ic_list.png";
 import ic_clone from "../img/ic_clone.png";
 
 function ListOfUsers(props) {
+<<<<<<< HEAD
     const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+=======
+
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   const {
     setCurrentUserToBeEdited,
     setShowClonePopup,
     setClickedUserFromList,
+    setShowUploadPopup,
+    setCurrentDetailsForImageUpload,
+    setShowViewPopup
   } = props;
   const {
     data: getData,
@@ -41,7 +53,7 @@ function ListOfUsers(props) {
 
   useEffect(() => {
     getUsers(
-      `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
+      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
     );
   }, []);
 
@@ -49,11 +61,11 @@ function ListOfUsers(props) {
     if (selectedRole) {
       if (selectedRole?.trim()?.toUpperCase() === "ALL") {
         getUsers(
-          `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
         );
       } else {
         getUsers(
-          `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole || "-"
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole || "-"
           }/ROLE`
         );
       }
@@ -319,6 +331,41 @@ function ListOfUsers(props) {
                         </svg>
                         Delete
                       </a>
+
+
+
+                    </div>
+                    <div className="flex mt-2">
+
+
+                    {/* Seal not needed because athul will do it department wise  */}
+                    {/* <button
+                        onClick={() => {setShowViewPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SEAL"})}}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                      >
+                        View Seal
+                      </button>
+                      
+                      <button
+                        onClick={() => {setShowUploadPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SEAL"})}}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                      >
+                        Upload Seal
+                      </button> */}
+
+                      <button
+                        onClick={() => {setShowViewPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SIGNATURE"})}}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                      >
+                        View Signature
+                      </button>
+
+                      <button
+                        onClick={() => {setShowUploadPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SIGNATURE"}) }}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                      >
+                        Upload Signature
+                      </button>
                     </div>
                   </td>
                 </tr>

@@ -15,10 +15,6 @@ import {
 } from "lucide-react"; // npm i lucide-react
 import AssetValuationTabs from "./AssetValuationTabs";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-} from "../../utils/constants";
 import useApiFromGetPost from "../../hooks/useApiGetPost";
 
 import { Tooltip } from "@mui/material";
@@ -56,6 +52,8 @@ import { useLocation } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 export default function RegisterAsset() {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
   const [currentAssetToEdit, setCurrentAssetToEdit] = useState(null);
   const navigate = useNavigate();
 
@@ -204,7 +202,7 @@ export default function RegisterAsset() {
   const [formData, setFormData] = useState(initialDataForForm);
 
   const [depreciationObject, setDepreciationObject] = useState(
-    initialDepreciationObject
+    initialDepreciationObject,
   );
 
   const [
@@ -282,11 +280,10 @@ export default function RegisterAsset() {
 
     try {
       const res = await fetch(
-        `${BASE_URL}/api/CRMGenerateDepreciation/${COMPANY_CODE}/${objectForDepreciation.opening_book_value}/${objectForDepreciation.depreciation_months}/${objectForDepreciation.start_date}`
+        `${BASE_URL}/api/CRMGenerateDepreciation/${COMPANY_CODE}/${objectForDepreciation.opening_book_value}/${objectForDepreciation.depreciation_months}/${objectForDepreciation.start_date}`,
       );
       const data = await res.json();
       setDepreciationList(data);
-     
     } catch (error) {
       console.error("API Error", error);
     } finally {
@@ -296,13 +293,13 @@ export default function RegisterAsset() {
 
   const callAssetCategoryList = () => {
     getAssetCategoryList(
-      `${BASE_URL}/api/MasterList/${COMPANY_CODE}/ASSETCATEGORY/-`
+      `${BASE_URL}/api/MasterList/${COMPANY_CODE}/ASSETCATEGORY/-`,
     );
   };
 
   const callGetDefaultAccounts = () => {
     getDefaultAccounts(
-      `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/DE/-/${DEPARTMENT}/-`
+      `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/DE/-/${DEPARTMENT}/-`,
     );
   };
 
@@ -311,7 +308,7 @@ export default function RegisterAsset() {
       setCurrentMode("EDIT");
 
       const response = await fetch(
-        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/asset/${asset_object_from_list.ASSET_NO}/${DEPARTMENT}`
+        `${BASE_URL}/api/DocumentEditDetails/${COMPANY_CODE}/asset/${asset_object_from_list.ASSET_NO}/${DEPARTMENT}`,
       );
       const resultArray = await response.json();
       const result = resultArray[0];
@@ -378,14 +375,14 @@ export default function RegisterAsset() {
       });
     } else {
       getVoucherNumber(
-        `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/PE/-`
+        `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/PE/-`,
       );
 
       callGetDefaultAccounts();
     }
 
     getEmployeeList(
-      `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`
+      `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`,
     );
 
     callAssetCategoryList();
@@ -415,7 +412,7 @@ export default function RegisterAsset() {
       const result = await fetchCreditSuppliers(freetext);
       setSuggestions(result || []);
     },
-    [BASE_URL, COMPANY_CODE, DEPARTMENT]
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
   );
 
   useEffect(() => {
@@ -458,10 +455,8 @@ export default function RegisterAsset() {
 
     console.log(
       "Number(depreciationObject.depreciation_months)",
-      Number(depreciationObject.depreciation_months)
+      Number(depreciationObject.depreciation_months),
     );
-
-   
 
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
 
@@ -470,33 +465,50 @@ export default function RegisterAsset() {
     // if no depreciationList then pass only single object in array
 
     // if by any chance depreciationList becomes null or empty call api again
-    
-    let schedule_list_to_loop = depreciationList
 
-    console.log(Number(depreciationObject.purchase_value) , Number(depreciationObject.opening_book_value)  , Number(depreciationObject.depreciation_months) )
+    let schedule_list_to_loop = depreciationList;
 
-    if(Number(depreciationObject.purchase_value) > 0 && Number(depreciationObject.opening_book_value) > 0 && Number(depreciationObject.depreciation_months) > 0  && !depreciationList?.length) {
+    console.log(
+      Number(depreciationObject.purchase_value),
+      Number(depreciationObject.opening_book_value),
+      Number(depreciationObject.depreciation_months),
+    );
+
+    if (
+      Number(depreciationObject.purchase_value) > 0 &&
+      Number(depreciationObject.opening_book_value) > 0 &&
+      Number(depreciationObject.depreciation_months) > 0 &&
+      !depreciationList?.length
+    ) {
       const res = await fetch(
-        `${BASE_URL}/api/CRMGenerateDepreciation/${COMPANY_CODE}/${Number(depreciationObject.opening_book_value)}/${Number(depreciationObject.depreciation_months)}/${depreciationObject.start_date}`
+        `${BASE_URL}/api/CRMGenerateDepreciation/${COMPANY_CODE}/${Number(depreciationObject.opening_book_value)}/${Number(depreciationObject.depreciation_months)}/${depreciationObject.start_date}`,
       );
       schedule_list_to_loop = await res.json();
     }
 
     let arrayToPassToAPI = [];
 
-    if (schedule_list_to_loop?.length > 0 ) {
-
-      if(selectedDepreciationAccount == null || selectedDepreciationAccount?.ACCOUNT?.trim()?.length == 0){
-        alert("please select depreciation account")
-        return
+    if (schedule_list_to_loop?.length > 0) {
+      if (
+        selectedDepreciationAccount == null ||
+        selectedDepreciationAccount?.ACCOUNT?.trim()?.length == 0
+      ) {
+        alert("please select depreciation account");
+        return;
       }
-      if(selectedAccumulatedDepreciationAccount == null || selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length == 0){
-        alert("please select accumulated depreciation account")
-        return
+      if (
+        selectedAccumulatedDepreciationAccount == null ||
+        selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length == 0
+      ) {
+        alert("please select accumulated depreciation account");
+        return;
       }
-      if(selectedAssetAccount == null || selectedAssetAccount?.ACCOUNT?.trim()?.length == 0){
-        alert("please select asset account")
-        return
+      if (
+        selectedAssetAccount == null ||
+        selectedAssetAccount?.ACCOUNT?.trim()?.length == 0
+      ) {
+        alert("please select asset account");
+        return;
       }
       // image upload also needed
       arrayToPassToAPI = schedule_list_to_loop?.map((item) => {
@@ -639,7 +651,7 @@ export default function RegisterAsset() {
           (error) => {
             if (error) console.error(error);
             console.log("QR Code generated!");
-          }
+          },
         );
       } else {
         // IF TEXT IS EMPTY: Clear the canvas so it looks blank
@@ -669,19 +681,19 @@ export default function RegisterAsset() {
     // ✅ Avoid double slashes
     return `${imageViewUrl}/DOCUMENT_UPLOAD/${extractedFileName}`.replace(
       /\/+/g,
-      "/"
+      "/",
     );
   };
 
   const handlePrev = () => {
     setCurrentImageIndex((prev) =>
-      prev > 0 ? prev - 1 : imageData.length - 1
+      prev > 0 ? prev - 1 : imageData.length - 1,
     );
   };
 
   const handleNext = () => {
     setCurrentImageIndex((prev) =>
-      prev < imageData.length - 1 ? prev + 1 : 0
+      prev < imageData.length - 1 ? prev + 1 : 0,
     );
   };
 
@@ -705,7 +717,7 @@ export default function RegisterAsset() {
 
           const result = await uploadImage(
             file,
-            asset_object_from_list.ASSET_NO
+            asset_object_from_list.ASSET_NO,
           );
         } else {
           setPendingFile(file);
@@ -736,7 +748,7 @@ export default function RegisterAsset() {
       const BASE_URL = apiPaths[0]?.API_CONFIG;
 
       const response = await axios.get(
-        `${BASE_URL}/api/CRMItemImageUpdate/${companyCode}/${itemCode}`
+        `${BASE_URL}/api/CRMItemImageUpdate/${companyCode}/${itemCode}`,
       );
 
       console.log("Item image update success:", response.data);
@@ -796,7 +808,7 @@ export default function RegisterAsset() {
       formDataObject.append("IMGBASE64", "test");
       formDataObject.append(
         "IMAGEPATH",
-        `${apiPaths[0].IMG_SERVERPATH}\\DOCUMENT_UPLOAD`
+        `${apiPaths[0].IMG_SERVERPATH}\\DOCUMENT_UPLOAD`,
       );
       formDataObject.append("description", "test");
 
@@ -805,7 +817,7 @@ export default function RegisterAsset() {
         formDataObject,
         {
           headers: { "Content-Type": "multipart/form-data" },
-        }
+        },
       );
 
       console.log("Image Upload Success:", response.data);
@@ -814,14 +826,13 @@ export default function RegisterAsset() {
 
       showSnackbar("Image uploaded successfully!", "success");
 
-      if(currentMode == "EDIT"){
+      if (currentMode == "EDIT") {
         fetchImage();
 
         setPendingFile(null); // Clear pending file after success
         setPreviewUrl(null);
       }
       // no need to call
-      
 
       return response.data;
     } catch (error) {
@@ -862,7 +873,7 @@ export default function RegisterAsset() {
 
       // Remove image from UI state
       setImageData((prev) =>
-        prev.filter((img) => img.slno !== currentImage.slno)
+        prev.filter((img) => img.slno !== currentImage.slno),
       );
 
       // Adjust index safely
@@ -915,8 +926,10 @@ export default function RegisterAsset() {
       // if new entry go to list only after uploading 1st image
 
       if (pendingFile) {
-
-        console.log("dataPostRegisterAsset?.result?.autoid ", dataPostRegisterAsset?.autoid)
+        console.log(
+          "dataPostRegisterAsset?.result?.autoid ",
+          dataPostRegisterAsset?.autoid,
+        );
         uploadImage(pendingFile, dataPostRegisterAsset?.autoid);
         navigate("/asset_register_list");
       }
@@ -1072,11 +1085,11 @@ export default function RegisterAsset() {
                       options.filter(
                         (option) =>
                           option.EmpId.toLowerCase().includes(
-                            inputValue.toLowerCase()
+                            inputValue.toLowerCase(),
                           ) ||
                           option.Name.toLowerCase().includes(
-                            inputValue.toLowerCase()
-                          )
+                            inputValue.toLowerCase(),
+                          ),
                       )
                     }
                   />
@@ -1338,7 +1351,7 @@ export default function RegisterAsset() {
                       console.error("Image load error");
                       console.log(
                         "Failed URL:",
-                        getImageUrl(imageData[currentImageIndex])
+                        getImageUrl(imageData[currentImageIndex]),
                       );
                     }}
                   />
@@ -1466,10 +1479,10 @@ export default function RegisterAsset() {
           modalState.type === "add"
             ? "Add New Supplier"
             : modalState.type === "cr-list"
-            ? "Select Supplier"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "Supplier"
+              ? "Select Supplier"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "Supplier"
         }
         size={modalState.type === "add" ? "xxl" : "xxl"}
         header={modalState.type === "add" ? false : true}

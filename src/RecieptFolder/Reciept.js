@@ -311,11 +311,11 @@ const Reciept = () => {
     }
   }, [inputCreditValue]);
 
-  useEffect(() => {
-    if (isTableVisible) {
-      fetchOutstandingRV();
-    }
-  }, [isTableVisible]);
+  // useEffect(() => {
+  //   if (isTableVisible) {
+  //     fetchOutstandingRV();
+  //   }
+  // }, [isTableVisible]);
 
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
@@ -335,9 +335,24 @@ const Reciept = () => {
     setFilteredAccounts(accounts);
   }, [accounts]);
 
-  useEffect(() => {
-    setFilteredCreditAccounts(creditAccounts);
-  }, [creditAccounts]);
+  // useEffect(() => {
+  //   setFilteredCreditAccounts(creditAccounts);
+  // }, [creditAccounts]);
+
+    useEffect(() => {
+    if (!inputCreditValue?.trim()) {
+      setFilteredCreditAccounts(creditAccounts);
+    } else {
+      const term = inputCreditValue?.toLowerCase();
+      const filtered = creditAccounts?.filter(
+        (acc) =>
+          acc.ACCOUNT?.toLowerCase()?.includes(term) ||
+          acc.DESCRIPTION?.toLowerCase()?.includes(term)
+      );
+      setFilteredCreditAccounts(filtered);
+    }
+  }, [inputCreditValue, creditAccounts]);
+
 
   const [selected, setSelected] = useState("cash");
 
@@ -995,7 +1010,6 @@ const Reciept = () => {
       : "-";
 
     const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
-    // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`;
     try {
       const response = await requestCurrencyList({
         url: url,
@@ -1138,7 +1152,8 @@ const Reciept = () => {
 
   return (
     <div className="p-6  rounded-lg  mx-auto relative ">
-      <div className="bg-[#F8F8F8] sticky top-0 z-20 mb-4">
+      {/* <div className="bg-[#F8F8F8] sticky top-0 mb-4 z-20"> */}
+      <div className="bg-[#F8F8F8] sticky top-0 mb-4">
         <div className="justify-between   flex items-end mr-[9.5%] ">
           <div className="flex justify-between gap-8 ">
             <h2 className="text-xl  text-gray-800">
@@ -1378,6 +1393,8 @@ const Reciept = () => {
                           setInputDebitValueDescription(acc.DESCRIPTION);
                           setSelectedDebitAccount(acc);
                           // sendAccountToParent(acc.ACCOUNT);
+
+                           fetchOutstandingRV(acc?.ACCOUNT)
                         }}
                         className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0 "
                       >
@@ -1881,7 +1898,8 @@ const Reciept = () => {
                 <button
                   type="button"
                   // onClick={() => console.log("Filter:", fromDate, "to", toDate)}
-                  onClick={fetchOutstandingRV}
+                  // onClick={fetchOutstandingRV}
+                  onClick={fetchOutstandingRV(selectedCreditAccount?.ACCOUNT)}
                   className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
                 >
                   Apply
@@ -2261,7 +2279,7 @@ const Reciept = () => {
       )}
 
       {transferAccountPopup && !isOnAc && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
+        <div className="fixed inset-0 flex items-center justify-center z-30 bg-black bg-opacity-50 backdrop-blur-sm">
           <div className="bg-white rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-fadeIn">
             {/* Header */}
             <div className="px-4 py-3 bg-yellow-50 border-b border-yellow-200">
@@ -2296,7 +2314,7 @@ const Reciept = () => {
         </div>
       )}
       {differenceModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-30">
           <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
             {/* Fixed Modal Header */}
             <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
@@ -2506,7 +2524,7 @@ const Reciept = () => {
         </div>
       )}
       {receiptSavedPopup && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 backdrop-blur-sm">
+        <div className="fixed inset-0 flex items-center justify-center z-30 bg-black bg-opacity-50 backdrop-blur-sm">
           <div className="bg-white rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-fadeIn">
             {/* Header */}
             <div className="px-4 py-3 bg-green-200 border-b border-green-200">

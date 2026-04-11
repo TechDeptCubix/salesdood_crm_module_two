@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useMemo, useRef } from "react";
+=======
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { API_PATHS } from "../../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,
@@ -150,12 +155,17 @@ const useScrollLoading = (data) => {
 };
 
 const InvoiceProfitAnalysisReport = () => {
+<<<<<<< HEAD
   const { request, loading } = useApiAthul();
 
   const [current_statusOfReturnCheckbox, setCurrentStatusOfReturnCheckbox] =
     useState(false);
   const [current_statusOfFifoCheckbox, setCurrentStatusOfFifoCheckbox] =
     useState(false);
+=======
+const COMPANY_CODE = localStorage.getItem("companyCode");
+    const { request, loading } = useApiAthul();
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   const [showItemList, setShowItemList] = useState(false);
 

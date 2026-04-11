@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useMemo } from "react";
+=======
+import React, { useState, useEffect, useMemo } from 'react';
+import { API_PATHS } from "../../utils/constants";
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,
@@ -323,6 +328,7 @@ const isNumericHeader = (header) => {
 };
 
 const InvoiceProfitAnalysisReport = () => {
+<<<<<<< HEAD
   const { request, loading } = useApiAthul();
 
   const [current_statusOfReturnCheckbox, setCurrentStatusOfReturnCheckbox] =
@@ -336,6 +342,10 @@ const InvoiceProfitAnalysisReport = () => {
   const [focusedRowId, setFocusedRowId] = useState(null);
   const [modalSuggestions, setModalSuggestions] = useState([]);
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
+=======
+const COMPANY_CODE = localStorage.getItem("companyCode");
+    const { request, loading } = useApiAthul();
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   // ➡️ State for tracking collapsed groups
   const [collapsedDeptGroups, setCollapsedDeptGroups] = useState({});

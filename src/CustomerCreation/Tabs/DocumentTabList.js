@@ -4,6 +4,7 @@ import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
 
 
 const DocumentTabList = ({ accountNo, accountNoEdit }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
   const initialDocRow = {
     docID: "",
     doctype: "",

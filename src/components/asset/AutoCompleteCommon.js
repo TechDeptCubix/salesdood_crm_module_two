@@ -47,6 +47,9 @@ function AutoCompleteCommon(props) {
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
 
+      const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
+
   const { request, loading: loadingSupplier } = useApi();
   const [suggestionsDepreciation, setSuggestionsDepreciation] = useState([]);
   const [inputValueDepreciation, setInputValueDepreciation] = useState("");

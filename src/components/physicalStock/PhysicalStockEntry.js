@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Calendar, X, Plus, Trash2 } from "lucide-react";
 import PhysicalStockEntryTable from "./PhysicalStockEntryTable";
-import { API_PATHS, COMPANY_CODE, CURRENT_USER } from "../../utils/constants";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 
 import useApi from "../../hooks/useApiGetPost";
 
 const PhysicalStockEntry = () => {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [snack, setSnack] = useState({
     open: false,
     message: "",

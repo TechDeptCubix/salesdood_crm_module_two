@@ -7,8 +7,12 @@ import MuiAlert from "@mui/material/Alert";
 import axios from "axios";
 
 const BudgetCreationPopup = (props) => {
+<<<<<<< HEAD
     const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
+=======
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [departmentList, setDepartmentList] = useState(null);
   const { setBudgetCreationForm, accountFromparent } = props;
   const [date, setDate] = useState("");

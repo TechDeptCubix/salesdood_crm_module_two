@@ -50,7 +50,10 @@ const StatementPopup = ({ showSidebar = true, handleCustomerSelect }) => {
     salesperson = "-",
     freetext = "-"
   ) => {
-    const url = `https://cubixweberp.com:213/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/${type}/${salesperson}/${freetext}`;
+        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/${type}/${salesperson}/${freetext}`;
     try {
       const response = await request({
         url: url,

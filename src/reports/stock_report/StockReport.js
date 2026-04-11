@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../../hooks/useApiGetPost";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
@@ -42,6 +46,7 @@ import StockReportPDF from "./StockReportPDF";
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton";
 import DynamicTableForStockReport from "./DynamicTableForStockReport";
+<<<<<<< HEAD
 const API_PATHS = localStorage.getItem("apiPaths")
   ? JSON.parse(localStorage.getItem("apiPaths"))
   : [{ API_CONFIG: "https://cubixweberp.com:213" }];
@@ -54,6 +59,8 @@ if (API_PATHS) {
     BASE_URL = API_PATHS[0].API_CONFIG;
   }
 }
+=======
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
@@ -181,6 +188,15 @@ const useScrollLoading = (data) => {
 };
 
 const StockReport = () => {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+
+  console.log("API_PATHS -->", API_PATHS);
+  
+
   const [isCallingViewPDFAPI, setIsCallingViewPDFAPI] = useState(false);
   const [isCallingDownloadPDFAPI, setIsCallingDownloadPDFAPI] = useState(false);
 
@@ -354,7 +370,17 @@ const StockReport = () => {
         mode_to_pass_to_api = "STK_LOC_QTY_COST_ASON";
       }
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${current_statusOfReturnCheckbox}/${location_value_to_paas_to_api}/1/${datagetTotalSeperateAPI[0].TotalRows}`;
+      let apiUrl = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${current_statusOfReturnCheckbox}/${location_value_to_paas_to_api}/1/${
+        datagetTotalSeperateAPI[0].TotalRows
+      }`;
 
       setCurrentAPIUrlForExcel(apiUrl);
     }
@@ -404,16 +430,40 @@ const StockReport = () => {
         "location_value_to_paas_to_api",
         location_value_to_paas_to_api,
       );
-      let apiUrlTotal = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/STK_MAIN_QTY_COST_ASON_TOTALS/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${ret_status_for_api}/${location_value_to_paas_to_api}/1/1000`;
+      let apiUrlTotal = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/STK_MAIN_QTY_COST_ASON_TOTALS/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${ret_status_for_api}/${location_value_to_paas_to_api}/1/1000`;
       // when total finding 1000 is not using so dummy on downlaod pdf we pass 2 lakh maximum ie row number, also ret_status_for_api is when this total
       // if STK_LOC_QTY_COST_ASON we pass TOTALS
 
       if (location_value_to_paas_to_api != "-") {
         mode_to_pass_to_api = "STK_LOC_QTY_COST_ASON";
-        apiUrlTotal = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/STK_LOC_QTY_COST_ASON/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/TOTALS/${location_value_to_paas_to_api}/1/1000`; // here TOTALS 1 and 1000 are hardcoded no problem
+        apiUrlTotal = `${
+          API_PATHS[0].API_CONFIG
+        }/api/CRMStockReport/${COMPANY_CODE}/STK_LOC_QTY_COST_ASON/${dateTo}/${encodeURIComponent(
+          currentSelectedGroup
+        )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+          currentSelectedCategory
+        )}/${encodeURIComponent(
+          currentSelectedSubCategory
+        )}/TOTALS/${location_value_to_paas_to_api}/1/1000`; // here TOTALS 1 and 1000 are hardcoded no problem
       }
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${ret_status_for_api}/${location_value_to_paas_to_api}/${pageNumber}/1000`;
+      let apiUrl = `${
+        API_PATHS[0].API_CONFIG
+      }/api/CRMStockReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateTo}/${encodeURIComponent(
+        currentSelectedGroup
+      )}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(
+        currentSelectedCategory
+      )}/${encodeURIComponent(
+        currentSelectedSubCategory
+      )}/${ret_status_for_api}/${location_value_to_paas_to_api}/${pageNumber}/1000`;
 
       getSalesOrderReportAPI(apiUrl);
       getTotalSeperateAPI(apiUrlTotal);

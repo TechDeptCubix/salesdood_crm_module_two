@@ -17,7 +17,12 @@ import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+=======
+
+
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [currencyList, setCurrencyList] = useState(null);
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
@@ -1260,7 +1265,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       : "-";
     const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
     axios
-      .get(`${BASE_URL}/api/cpayscount/${COMPANY_CODE}/currency/-/-`)
+      .get(`${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`)
       .then((res) => {
         setCurrencyList(res.data);
         if (res.data) {

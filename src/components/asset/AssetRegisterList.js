@@ -9,6 +9,8 @@ export default function AssetRegisterList() {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const navigate = useNavigate();
 
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+
   useEffect(() => {
     fetchAssets();
   }, []);
@@ -23,7 +25,7 @@ export default function AssetRegisterList() {
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
       const res = await fetch(
-        `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`
+        `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/assetlist/-/-`,
       );
       const data = await res.json();
       setAssets(data);

@@ -78,7 +78,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   } = useApi();
   console.log(
     "group module sub module main from header",
-    groupedModuleSubmoduleMain,
+    groupedModuleSubmoduleMain
   );
   console.log("Menu list from Header component", datagetAllMenuOfThisRole);
   const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
@@ -90,7 +90,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
           )
         ) {
           return module.MODULEID;
@@ -106,7 +106,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
           )
         ) {
           return module;
@@ -119,7 +119,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     for (const module of groupedModuleSubmoduleMain || []) {
       for (const sub of module.SUBMODULES || []) {
         const menu = sub.MENUS.find(
-          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
+          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
         );
         if (menu) {
           return menu.MENUNAME;
@@ -179,7 +179,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     try {
       const baseUrl = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        `${baseUrl}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${userSelectedDepartment}/-`,
+        `${baseUrl}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${userSelectedDepartment}/-`
       );
       const data = await response.json();
 
@@ -233,7 +233,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     console.log(
       "currentUser in Header currentDepartment",
       currentUser,
-      currentDepartment,
+      currentDepartment
     );
 
     if (currentUser) {
@@ -340,7 +340,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           grouped.push(module);
         }
         let submodule = module.SUBMODULES.find(
-          (sm) => sm.SUBMODULEID === item.SUBMODULEID,
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID
         );
         if (!submodule) {
           submodule = {
@@ -378,7 +378,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch((err) => {
         console.error(
-          `Error trying to enable full-screen mode: ${err.message} (${err.name})`,
+          `Error trying to enable full-screen mode: ${err.message} (${err.name})`
         );
       });
     } else {
@@ -464,6 +464,8 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           <X className="w-6 h-6" />
         </button>
 
+        
+
         <div className="relative max-sm:w-full max-sm:mb-6">
           <input
             type="text"
@@ -483,6 +485,8 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
               <AiOutlineClose className="text-gray-500" />
             </div>
           )}
+
+         
           {filteredMenus?.length > 0 && (
             <div
               ref={searchDropdownRef}
@@ -507,7 +511,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                   </span>
                   <span
                     className={`text-xs text-white uppercase ${getModuleColor(
-                      getModuleId(menu.menu_id),
+                      getModuleId(menu.menu_id)
                     )} px-2 py-0.5 rounded-full font-semibold truncate`}
                   >
                     {getModuleId(menu.menu_id)}

@@ -18,7 +18,10 @@ import DetailsTabSaudi from "../../CustomerCreation/Tabs/DetailsTabSaudi";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 
+<<<<<<< HEAD
 const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+=======
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 const CustomTab = ({ label, icon, ...props }) => (
   <Tab
     label={
@@ -53,6 +56,8 @@ const CustomTab = ({ label, icon, ...props }) => (
 );
 
 const SupplierCreation = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+
   const [customerName, setCustomerName] = useState("");
   const [deptCode, setDeptCode] = useState("");
   const [deptDesc, setDeptDesc] = useState("");
@@ -349,6 +354,9 @@ const SupplierCreation = () => {
   };
 
   const onSupplierSaveAll = async () => {
+
+     const COMPANY_CODE = localStorage.getItem("companyCode");
+
     if (docTabRef.current) {
       docTabRef?.current.saveDocuments();
     }

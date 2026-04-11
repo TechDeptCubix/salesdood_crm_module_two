@@ -3,6 +3,7 @@ import { RefreshCw, Download } from "lucide-react";
 import * as XLSX from 'xlsx';
 
 export default function PhysicalStockView() {
+   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [data, setData] = useState([]);

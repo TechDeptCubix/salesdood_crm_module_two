@@ -10,7 +10,13 @@ import axios from "axios";
 import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const DeliveryOrderReports = () => {
+<<<<<<< HEAD
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+=======
+
+    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const roles = [
     { id: "value-1", label: "Delivery Order List", mode: "DELIVERYLIST" },
     { id: "value-2", label: "Delivery Order (invoiced)", mode: "DOINVOICED" },

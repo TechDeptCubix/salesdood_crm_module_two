@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import StatementDocument from "./StatementDocument";
 import { useLocation, useNavigate } from "react-router-dom";
-import * as XLSX from "xlsx"; // 1. Import XLSX
+import * as XLSX from "xlsx"; 
 
 const StatementPreview = ({
   statementDataRecordsFromAPI,
@@ -38,7 +38,7 @@ const StatementPreview = ({
   const apiData = statementDataFromAPI?.apiData || [];
   console.log("Statement data from preview", apiData);
 
-  const trnData = statementDataFromAPI?.apiData[0].TRN || "";
+  const trnData = statementDataFromAPI?.apiData[0]?.TRN || "";
 
   // 2. Define the Excel Export Function
   const exportToExcel = () => {
@@ -116,7 +116,6 @@ const StatementPreview = ({
             </div>
           )}
 
-          {/* ✅ PDF Viewer — only shown when ready and has data */}
           {pdfReady && !isEmpty && (
             <PDFViewer width="100%" height="100%">
               <StatementDocument
