@@ -55,7 +55,6 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
 }) => {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -66,9 +65,6 @@ const SalesTab = ({
     ? JSON.parse(localStorage.getItem("currentUser"))
     : null;
 
-=======
-  const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);

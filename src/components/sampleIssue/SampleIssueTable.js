@@ -47,6 +47,30 @@ const SampleIssueTable = ({
   useEffect(() => {
     fetchSalesmanList();
   }, []);
+  // Hide Amount field if useraccess contains AC, SW, or ST
+  let userAccess = "";
+  try {
+    const userObj = JSON.parse(localStorage.getItem("currentUser"));
+    userAccess = userObj?.[0]?.useraccess || "";
+  } catch (e) {}
+
+  const shouldHideAmount = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
+
+  // Dynamically filter columns if needed
+  let filteredConfig = sampleIssueConfig;
+  if (shouldHideAmount) {
+    const filteredOrder = sampleIssueConfig.defaultColumnsOrder.filter(
+      (col) => col !== "Amount"
+    );
+    const filteredFieldMap = { ...sampleIssueConfig.columnFieldMap };
+    delete filteredFieldMap["Amount"];
+    filteredConfig = {
+      ...sampleIssueConfig,
+      defaultColumnsOrder: filteredOrder,
+      columnFieldMap: filteredFieldMap,
+    };
+  }
+
   return (
     <GenericInvoiceTable
       items={items}
@@ -56,7 +80,7 @@ const SampleIssueTable = ({
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}
       documentData={purchaseData}
-      config={sampleIssueConfig}
+      config={filteredConfig}
       initialRowUnitOptions={initialRowUnitOptions}
       showOtherCostButton={false}
       onShowOtherCost={() => setIsOtherCostEnabled?.((v) => !v)}

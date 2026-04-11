@@ -14,24 +14,19 @@ import ic_list from "../img/ic_list.png";
 import ic_clone from "../img/ic_clone.png";
 
 function ListOfUsers(props) {
-<<<<<<< HEAD
-    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-=======
-
-  let API_PATHS = localStorage.getItem("apiPaths")
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+    : [];
+  const CURRENT_USER_OBJECT = JSON.parse(localStorage.getItem("currentUser"));
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
-
   const {
     setCurrentUserToBeEdited,
     setShowClonePopup,
     setClickedUserFromList,
     setShowUploadPopup,
     setCurrentDetailsForImageUpload,
-    setShowViewPopup
+    setShowViewPopup,
   } = props;
   const {
     data: getData,
@@ -52,21 +47,18 @@ function ListOfUsers(props) {
   }, [getData]);
 
   useEffect(() => {
-    getUsers(
-      `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
-    );
+    getUsers(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`);
   }, []);
 
   const callGetUsers = () => {
     if (selectedRole) {
       if (selectedRole?.trim()?.toUpperCase() === "ALL") {
-        getUsers(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`
-        );
+        getUsers(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`);
       } else {
         getUsers(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole || "-"
-          }/ROLE`
+          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${
+            selectedRole || "-"
+          }/ROLE`,
         );
       }
     }
@@ -81,7 +73,7 @@ function ListOfUsers(props) {
       const filtered = getData?.filter((user) =>
         user.loginame
           .toLowerCase()
-          .includes(searchTextFilterTable.toLowerCase())
+          .includes(searchTextFilterTable.toLowerCase()),
       );
       setFilteredUserList(filtered);
     } else {
@@ -213,7 +205,9 @@ function ListOfUsers(props) {
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <div>
                       <p> {item.sman_name}</p>
-                      {item.sales_man && <p style={{ color: "blue" }}> {item.sales_man}</p>}
+                      {item.sales_man && (
+                        <p style={{ color: "blue" }}> {item.sales_man}</p>
+                      )}
                     </div>
                   </td>
 
@@ -228,7 +222,7 @@ function ListOfUsers(props) {
                         }}
                         className=" px-1"
                         href={`user_rights?user_name=${encodeURIComponent(
-                          item.loginame?.trim()
+                          item.loginame?.trim(),
                         )}`}
                         class="text-black-600 hover:text-black-900"
                       >
@@ -331,15 +325,10 @@ function ListOfUsers(props) {
                         </svg>
                         Delete
                       </a>
-
-
-
                     </div>
                     <div className="flex mt-2">
-
-
-                    {/* Seal not needed because athul will do it department wise  */}
-                    {/* <button
+                      {/* Seal not needed because athul will do it department wise  */}
+                      {/* <button
                         onClick={() => {setShowViewPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SEAL"})}}
                         className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
                       >
@@ -354,14 +343,26 @@ function ListOfUsers(props) {
                       </button> */}
 
                       <button
-                        onClick={() => {setShowViewPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SIGNATURE"})}}
+                        onClick={() => {
+                          setShowViewPopup(true);
+                          setCurrentDetailsForImageUpload({
+                            userObject: item,
+                            image_doc_type: "SIGNATURE",
+                          });
+                        }}
                         className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
                       >
                         View Signature
                       </button>
 
                       <button
-                        onClick={() => {setShowUploadPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SIGNATURE"}) }}
+                        onClick={() => {
+                          setShowUploadPopup(true);
+                          setCurrentDetailsForImageUpload({
+                            userObject: item,
+                            image_doc_type: "SIGNATURE",
+                          });
+                        }}
                         className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
                       >
                         Upload Signature

@@ -705,22 +705,36 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
               accountData={drAccount}
             />
 
-            <SummaryTotalCard
-              totals={totals}
-              setInvoiceData={setDocumentData}
-              invoiceData={documentData}
-              handlePrint={handlePrint}
-              handleSave={handleSave}
-              roundOff={roundOff}
-              setRoundOff={setRoundOff}
-              discountAmount={discountAmount}
-              setDiscountAmount={setDiscountAmount}
-              mode={mode}
-              autoVatIsOn={autoVatIsOn}
-              setVatAmountManual={setVatAmountManual}
-              config={config}
-              setIsModificationModalOpen={setIsModificationModalOpen}
-            />
+            {/* Hide SummaryTotalCard if useraccess contains AC, SW, or ST */}
+            {(() => {
+              let userAccess = "";
+              try {
+                const userObj = JSON.parse(localStorage.getItem("currentUser"));
+                userAccess = userObj?.[0]?.useraccess || "";
+              } catch (e) {}
+              const shouldHideAmount = ["AC", "SW", "ST"].some((code) =>
+                userAccess.includes(code),
+              );
+              if (shouldHideAmount) return null;
+              return (
+                <SummaryTotalCard
+                  totals={totals}
+                  setInvoiceData={setDocumentData}
+                  invoiceData={documentData}
+                  handlePrint={handlePrint}
+                  handleSave={handleSave}
+                  roundOff={roundOff}
+                  setRoundOff={setRoundOff}
+                  discountAmount={discountAmount}
+                  setDiscountAmount={setDiscountAmount}
+                  mode={mode}
+                  autoVatIsOn={autoVatIsOn}
+                  setVatAmountManual={setVatAmountManual}
+                  config={config}
+                  setIsModificationModalOpen={setIsModificationModalOpen}
+                />
+              );
+            })()}
           </div>
         </div>
       </div>

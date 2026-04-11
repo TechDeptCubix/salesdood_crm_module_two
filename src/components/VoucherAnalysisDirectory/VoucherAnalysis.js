@@ -4,13 +4,8 @@ import { FaBuilding, FaHashtag } from "react-icons/fa";
 import { Printer, Download } from "lucide-react";
 import dayjs from "dayjs";
 
-
 const VoucherAnalysis = () => {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-=======
-  const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
 

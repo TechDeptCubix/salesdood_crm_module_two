@@ -1,22 +1,14 @@
 import { useState, useEffect } from "react";
 import useApi from "../../hooks/useApiGetPost";
-<<<<<<< HEAD
-=======
-import { API_PATHS } from "../../utils/constants";
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 import * as XLSX from "xlsx";
 
 export default function PriceUpdater() {
-<<<<<<< HEAD
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-=======
-   const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [decimalPlace, setDecimalPlace] = useState(3);
   const [isExcelData, setIsExcelData] = useState(false);
 
@@ -212,7 +204,7 @@ export default function PriceUpdater() {
           const pct = parseFloat(creditPct) || 0;
           const original = parseFloat(row.creditPrice_original_from_api) ?? 0;
           updated.creditPrice = parseFloat(
-            (original + (original * pct) / 100).toFixed(decimalPlace)
+            (original + (original * pct) / 100).toFixed(decimalPlace),
           );
           updated.creditPrice_P = creditPct;
         }
@@ -221,7 +213,7 @@ export default function PriceUpdater() {
           const pct = parseFloat(cashPct) || 0;
           const original = parseFloat(row.cashPrice_original_from_api) ?? 0;
           updated.cashPrice = parseFloat(
-            (original + (original * pct) / 100).toFixed(decimalPlace)
+            (original + (original * pct) / 100).toFixed(decimalPlace),
           );
           updated.cashPrice_P = cashPct;
         }
@@ -230,7 +222,7 @@ export default function PriceUpdater() {
           const pct = parseFloat(splPricePct) || 0;
           const original = parseFloat(row.splPrice_original_from_api) ?? 0;
           updated.splPrice = parseFloat(
-            (original + (original * pct) / 100).toFixed(decimalPlace)
+            (original + (original * pct) / 100).toFixed(decimalPlace),
           );
           updated.splPrice_P = splPricePct;
         }
@@ -239,7 +231,7 @@ export default function PriceUpdater() {
           const pct = parseFloat(blockPct) || 0;
           const original = parseFloat(row.blockPrice_original_from_api) ?? 0;
           updated.blockPrice = parseFloat(
-            (original + (original * pct) / 100).toFixed(decimalPlace)
+            (original + (original * pct) / 100).toFixed(decimalPlace),
           );
           updated.blockPrice_P = blockPct;
         }
@@ -248,7 +240,7 @@ export default function PriceUpdater() {
           const pct = parseFloat(dcpPct) || 0;
           const original = parseFloat(row.dcp_original_from_api) ?? 0;
           updated.dcp = parseFloat(
-            (original + (original * pct) / 100).toFixed(decimalPlace)
+            (original + (original * pct) / 100).toFixed(decimalPlace),
           );
           updated.dcp_P = dcpPct;
         }
@@ -272,29 +264,29 @@ export default function PriceUpdater() {
 
   useEffect(() => {
     getLocationList(
-      `${API_PATHS[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`,
     );
 
     getCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`,
     );
 
     getSubCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`,
     );
 
     getgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`,
     );
     getSubgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`,
     );
   }, []);
 
   const handleCellChange = (rowIdx, field, value) => {
     setData(
       (prev) =>
-        prev.map((row, i) => (i === rowIdx ? { ...row, [field]: value } : row)) // keep as string while typing
+        prev.map((row, i) => (i === rowIdx ? { ...row, [field]: value } : row)), // keep as string while typing
     );
     setEditedRows((prev) => new Set(prev).add(rowIdx));
   };
@@ -303,8 +295,8 @@ export default function PriceUpdater() {
     setData((prev) =>
       prev.map(
         (row, i) =>
-          i === rowIdx ? { ...row, [field]: parseFloat(value) || 0 } : row // convert to number on blur
-      )
+          i === rowIdx ? { ...row, [field]: parseFloat(value) || 0 } : row, // convert to number on blur
+      ),
     );
   };
 
@@ -321,7 +313,7 @@ export default function PriceUpdater() {
           creditPrice_P: value,
           creditPrice: parseFloat(finalPrice.toFixed(decimalPlace)),
         };
-      })
+      }),
     );
     setEditedRows(new Set(data.map((_, idx) => idx)));
   };
@@ -340,7 +332,7 @@ export default function PriceUpdater() {
           cashPrice_P: value,
           cashPrice: parseFloat(finalPrice.toFixed(decimalPlace)),
         };
-      })
+      }),
     );
     setEditedRows(new Set(data.map((_, idx) => idx)));
   };
@@ -359,7 +351,7 @@ export default function PriceUpdater() {
           splPrice_P: value,
           splPrice: parseFloat(finalPrice.toFixed(decimalPlace)),
         };
-      })
+      }),
     );
     setEditedRows(new Set(data.map((_, idx) => idx)));
   };
@@ -378,7 +370,7 @@ export default function PriceUpdater() {
           blockPrice_P: value,
           blockPrice: parseFloat(finalPrice.toFixed(decimalPlace)),
         };
-      })
+      }),
     );
     setEditedRows(new Set(data.map((_, idx) => idx)));
   };
@@ -397,7 +389,7 @@ export default function PriceUpdater() {
           dcp_P: value,
           dcp: parseFloat(finalPrice.toFixed(decimalPlace)),
         };
-      })
+      }),
     );
     setEditedRows(new Set(data.map((_, idx) => idx)));
   };
@@ -893,10 +885,10 @@ export default function PriceUpdater() {
                       selectedRow === rowIdx
                         ? "bg-blue-100 border-l-4 border-blue-500"
                         : editedRows.has(rowIdx) // ← add this condition
-                        ? "bg-yellow-100" // ← edited row color
-                        : rowIdx % 2 === 0
-                        ? "bg-white"
-                        : "bg-sky-50"
+                          ? "bg-yellow-100" // ← edited row color
+                          : rowIdx % 2 === 0
+                            ? "bg-white"
+                            : "bg-sky-50"
                     } hover:bg-blue-50 transition-colors`}
                   >
                     {cols.map((col) => (

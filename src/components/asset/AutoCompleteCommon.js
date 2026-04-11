@@ -18,7 +18,7 @@ import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
 function AutoCompleteCommon(props) {
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [modalState, setModalState] = useState({
     isOpen: false,
     type: "", // 'add', 'cr-list'
@@ -47,8 +47,7 @@ function AutoCompleteCommon(props) {
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
 
-      const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
-
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
 
   const { request, loading: loadingSupplier } = useApi();
   const [suggestionsDepreciation, setSuggestionsDepreciation] = useState([]);
@@ -58,7 +57,7 @@ function AutoCompleteCommon(props) {
     const safeQuery = encodeURIComponent(query);
     const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT}/all/-/${safeQuery}`;
 
-    console.log("url get account list", url)
+    console.log("url get account list", url);
     try {
       const response = await request({
         url: url,
@@ -84,7 +83,7 @@ function AutoCompleteCommon(props) {
       const result = await fetchCreditSuppliers(freetext);
       setSuggestionsDepreciation(result || []);
     },
-    [BASE_URL, COMPANY_CODE, DEPARTMENT]
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
   );
 
   useEffect(() => {
@@ -115,17 +114,18 @@ function AutoCompleteCommon(props) {
     return option.DESCRIPTION || option.name || "";
   };
 
-  
   useEffect(() => {
     if (selectedvalue === null) {
       setInputValueDepreciation(""); // Clears the text field
       setSuggestionsDepreciation([]); // Clears old search results
-    } else if (typeof selectedvalue === 'object' && selectedvalue?.DESCRIPTION) {
+    } else if (
+      typeof selectedvalue === "object" &&
+      selectedvalue?.DESCRIPTION
+    ) {
       // Optional: Keeps text in sync if selection changes elsewhere
       setInputValueDepreciation(selectedvalue.DESCRIPTION);
     }
   }, [selectedvalue]);
-  
 
   //all this reset cheking and freesolo is used for entering the account from gl list earlier value will come and go blank , to avoid this i did this
   return (
@@ -141,7 +141,7 @@ function AutoCompleteCommon(props) {
             "Input change - Reason:",
             reason,
             "Value:",
-            newInputValue
+            newInputValue,
           );
 
           // Only prevent blank if reason is 'reset' and we have a selectedvalue
@@ -241,10 +241,10 @@ function AutoCompleteCommon(props) {
           modalState.type === "add"
             ? "Add New Supplier"
             : modalState.type === "cr-list"
-            ? "Select Account"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "All"
+              ? "Select Account"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "All"
         }
         size={modalState.type === "add" ? "xxl" : "xxl"}
         header={modalState.type === "add" ? false : true}

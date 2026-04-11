@@ -10,11 +10,7 @@ import axios from "axios";
 import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const SalesOrderReports = () => {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-=======
-   const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const roles = [
     { id: "value-1", label: "Open Orders", mode: "SALESORDER_OPEN" },
     { id: "value-2", label: "Close Orders", mode: "SALESORDER_CLOSE" },
@@ -81,7 +77,7 @@ const SalesOrderReports = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
     axios
@@ -120,7 +116,7 @@ const SalesOrderReports = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -208,7 +204,7 @@ const SalesOrderReports = () => {
         }
 
         return `"${String(value).replace(/"/g, '""')}"`;
-      })
+      }),
     );
 
     // Combine header + data

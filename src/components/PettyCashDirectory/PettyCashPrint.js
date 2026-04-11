@@ -5,17 +5,10 @@ import { FaArrowLeft } from "react-icons/fa";
 import PettyCashDocument from "./PettyCashDocument";
 import axios from "axios";
 
-<<<<<<< HEAD
-
 const PettyCashPrint = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-=======
-
-
-const PettyCashPrint = () => {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
-  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const location = useLocation();
   const printPCNo = location.state?.pcPrintData || "-";
   const [pcPrintDataFromAPI, setPCPrintDataFromAPI] = useState([]);
@@ -39,9 +32,11 @@ const PettyCashPrint = () => {
       const { data } = await axios.get(apiUrl);
       console.log("PC Print Data in PCPrint:", data);
       setPCPrintDataFromAPI(data || []);
-      setSumOfAmounts(data.reduce((sum,item)=> sum + (Number(item.FCAMT) || 0),0))
-      
-// console.log("Total FCAMT sum:", sumOfAmounts);
+      setSumOfAmounts(
+        data.reduce((sum, item) => sum + (Number(item.FCAMT) || 0), 0),
+      );
+
+      // console.log("Total FCAMT sum:", sumOfAmounts);
     } catch (err) {
       console.error("Error fetching petty cash print data:", err);
     }

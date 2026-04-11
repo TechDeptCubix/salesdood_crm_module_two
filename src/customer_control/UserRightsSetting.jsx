@@ -8,22 +8,12 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 
-<<<<<<< HEAD
 import ic_no_data from "../img/ic_no_data.svg";
 import "../css/toggle_switch.css";
 import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import ic_user from "../img/ic_user.png";
 import { Autocomplete, TextField } from "@mui/material";
-=======
-import ic_no_data from "../img/ic_no_data.svg"
-import "../css/toggle_switch.css"
-import Switch from '@mui/material/Switch';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import ic_user from "../img/ic_user.png"
-import { Autocomplete, TextField } from '@mui/material';
-
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 function UserRightsSetting() {
   const DEPARTMENT =
@@ -39,14 +29,10 @@ function UserRightsSetting() {
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
 
-<<<<<<< HEAD
   // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
   const query = new URLSearchParams(useLocation().search);
-=======
-const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   let initial_data_for_toggleViewOnOffList = {
     All: true,

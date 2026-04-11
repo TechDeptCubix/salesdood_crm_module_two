@@ -9,7 +9,7 @@ export default function AssetRegisterList() {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const navigate = useNavigate();
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
 
   useEffect(() => {
     fetchAssets();

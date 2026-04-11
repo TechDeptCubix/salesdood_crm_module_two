@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { RefreshCw, Download } from "lucide-react";
-import * as XLSX from 'xlsx';
+import * as XLSX from "xlsx";
 
 export default function PhysicalStockView() {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
-  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,7 +27,7 @@ export default function PhysicalStockView() {
       const BASE_URL =
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/PHYSICALSTOCK/-/-/-/-/-/${DEPARTMENT}/1/50`
+        `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/PHYSICALSTOCK/-/-/-/-/-/${DEPARTMENT}/1/50`,
       );
 
       if (!response.ok) {
@@ -59,10 +60,10 @@ export default function PhysicalStockView() {
         : "-";
       const BASE_URL =
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-      
+
       // Replace this with your actual detail API endpoint
       const response = await fetch(
-        `${BASE_URL}/api/CRMREPORTGENERATOR/${COMPANY_CODE}/PHYVARIATION/${phyNo}/${deptNo}/-/-/-/-/-`
+        `${BASE_URL}/api/CRMREPORTGENERATOR/${COMPANY_CODE}/PHYVARIATION/${phyNo}/${deptNo}/-/-/-/-/-`,
       );
 
       if (!response.ok) {
@@ -72,82 +73,82 @@ export default function PhysicalStockView() {
       const result = await response.json();
       return Array.isArray(result) ? result : [result];
     } catch (err) {
-      console.error('Error fetching detail:', err);
+      console.error("Error fetching detail:", err);
       throw err;
     }
   };
 
   // Download Excel function - defined once, used by all rows
   // Using useCallback to memoize the function
-//   const downloadExcel = useCallback(async (transfer) => {
-//     try {
-//       setDownloadingId(transfer.phy_no);
+  //   const downloadExcel = useCallback(async (transfer) => {
+  //     try {
+  //       setDownloadingId(transfer.phy_no);
 
-//       // Fetch detail data for this specific transfer
-//       const detailData = await fetchPhysicalStockDetail(transfer.phy_no, transfer.deptno);
+  //       // Fetch detail data for this specific transfer
+  //       const detailData = await fetchPhysicalStockDetail(transfer.phy_no, transfer.deptno);
 
-//       // Prepare data for Excel
-//       const excelData = detailData.map((item, index) => ({
-//         'S.No': index + 1,
-//         'Code': item.code || '',
-//         'Description': item.idesc || '',
-//         'System Qty': item.sys_qty || 0,
-//         'Physical Qty': item.phy_qty || 0,
-//         'Variation': item.variation || 0,
-//         'Cost': item.cost || 0,
-//         'Phy Value': item.phy_qty * item.cost || '',
-//         'Sys Value': item.sys_qty * item.cost || '',
-//         'Diff. Value': item.variation * item.cost || '',
-//       }));
+  //       // Prepare data for Excel
+  //       const excelData = detailData.map((item, index) => ({
+  //         'S.No': index + 1,
+  //         'Code': item.code || '',
+  //         'Description': item.idesc || '',
+  //         'System Qty': item.sys_qty || 0,
+  //         'Physical Qty': item.phy_qty || 0,
+  //         'Variation': item.variation || 0,
+  //         'Cost': item.cost || 0,
+  //         'Phy Value': item.phy_qty * item.cost || '',
+  //         'Sys Value': item.sys_qty * item.cost || '',
+  //         'Diff. Value': item.variation * item.cost || '',
+  //       }));
 
-//       // Create worksheet
-//       const worksheet = XLSX.utils.json_to_sheet(excelData);
+  //       // Create worksheet
+  //       const worksheet = XLSX.utils.json_to_sheet(excelData);
 
-//       // Set column widths
-//       const columnWidths = [
-//         { wch: 8 },  // S.No
-//         { wch: 20 }, // Code
-//         { wch: 40 }, // Description
-//         { wch: 15 }, // System Qty
-//         { wch: 15 }, // Physical Qty
-//         { wch: 15 }, // Variation
-//         { wch: 15 }, // Cost
-//         { wch: 15 }, // Phy Value
-//         { wch: 15 }, // Sys Value
-//         { wch: 15 }, // Diff. Value
-//       ];
-//       worksheet['!cols'] = columnWidths;
+  //       // Set column widths
+  //       const columnWidths = [
+  //         { wch: 8 },  // S.No
+  //         { wch: 20 }, // Code
+  //         { wch: 40 }, // Description
+  //         { wch: 15 }, // System Qty
+  //         { wch: 15 }, // Physical Qty
+  //         { wch: 15 }, // Variation
+  //         { wch: 15 }, // Cost
+  //         { wch: 15 }, // Phy Value
+  //         { wch: 15 }, // Sys Value
+  //         { wch: 15 }, // Diff. Value
+  //       ];
+  //       worksheet['!cols'] = columnWidths;
 
-//       // Create workbook
-//       const workbook = XLSX.utils.book_new();
-//       XLSX.utils.book_append_sheet(workbook, worksheet, 'Variation Report');
+  //       // Create workbook
+  //       const workbook = XLSX.utils.book_new();
+  //       XLSX.utils.book_append_sheet(workbook, worksheet, 'Variation Report');
 
-//       // Generate filename
-//       const filename = `PhysicalStock_${transfer.phy_no}_${new Date().toISOString().split('T')[0]}.xlsx`;
+  //       // Generate filename
+  //       const filename = `PhysicalStock_${transfer.phy_no}_${new Date().toISOString().split('T')[0]}.xlsx`;
 
-//       // Download file
-//       XLSX.writeFile(workbook, filename);
-//     } catch (err) {
-//       alert(`Error downloading Excel: ${err.message}`);
-//     } finally {
-//       setDownloadingId(null);
-//     }
-//   }, []); // Empty dependency array since it doesn't depend on any props/state
-
+  //       // Download file
+  //       XLSX.writeFile(workbook, filename);
+  //     } catch (err) {
+  //       alert(`Error downloading Excel: ${err.message}`);
+  //     } finally {
+  //       setDownloadingId(null);
+  //     }
+  //   }, []); // Empty dependency array since it doesn't depend on any props/state
 
   const downloadExcel = useCallback(async (transfer) => {
     try {
       setDownloadingId(transfer.phy_no);
 
       // 1. Fetch the detail records
-      const detailData = await fetchPhysicalStockDetail(transfer.phy_no, transfer.deptno);
+      const detailData = await fetchPhysicalStockDetail(
+        transfer.phy_no,
+        transfer.deptno,
+      );
 
       // 2. Calculate Totals for the Header
       let totalSysValue = 0;
       let totalPhyValue = 0;
       let totalDiffValue = 0;
-
-   
 
       // 3. Prepare the Table Data and accumulate totals
       const tableData = detailData.map((item, index) => {
@@ -160,16 +161,16 @@ export default function PhysicalStockView() {
         totalDiffValue += diffVal;
 
         return {
-          'S.No': index + 1,
-          'Item Code': item.code || '',
-          'Description': item.idesc || '',
-          'System Qty': Number(item.sys_qty || 0),
-          'Physical Qty': Number(item.phy_qty || 0),
-          'Variation': Number(item.variation || 0),
-          'Cost': Number(item.cost || 0).toFixed(2),
-          'Phy Value': phyVal.toFixed(2),
-          'Sys Value': sysVal.toFixed(2),
-          'Diff. Value': diffVal.toFixed(2),
+          "S.No": index + 1,
+          "Item Code": item.code || "",
+          Description: item.idesc || "",
+          "System Qty": Number(item.sys_qty || 0),
+          "Physical Qty": Number(item.phy_qty || 0),
+          Variation: Number(item.variation || 0),
+          Cost: Number(item.cost || 0).toFixed(2),
+          "Phy Value": phyVal.toFixed(2),
+          "Sys Value": sysVal.toFixed(2),
+          "Diff. Value": diffVal.toFixed(2),
         };
       });
 
@@ -180,10 +181,25 @@ export default function PhysicalStockView() {
       const headerInfo = [
         ["PHYSICAL STOCK VARIATION REPORT"],
         ["Doc Number:", transfer.phy_no, "", "Department:", transfer.deptno],
-        ["Doc Date:", formatDate(transfer.Column1), "", "Location:", transfer.Location, "", "Location Desc" , transfer.Locn_Desc],
+        [
+          "Doc Date:",
+          formatDate(transfer.Column1),
+          "",
+          "Location:",
+          transfer.Location,
+          "",
+          "Location Desc",
+          transfer.Locn_Desc,
+        ],
         [], // Spacer row
         ["SUMMARY TOTALS"],
-        ["Total Sys Value:", totalSysValue.toFixed(2), "", "Total Phy Value:", totalPhyValue.toFixed(2)],
+        [
+          "Total Sys Value:",
+          totalSysValue.toFixed(2),
+          "",
+          "Total Phy Value:",
+          totalPhyValue.toFixed(2),
+        ],
         ["Total Difference:", totalDiffValue.toFixed(2)],
         [], // Spacer before table
       ];
@@ -192,21 +208,31 @@ export default function PhysicalStockView() {
       XLSX.utils.sheet_add_aoa(worksheet, headerInfo, { origin: "A1" });
 
       // 6. Add Table Data starting at A6 (below headers)
-      XLSX.utils.sheet_add_json(worksheet, tableData, { origin: "A10", skipHeader: false });
+      XLSX.utils.sheet_add_json(worksheet, tableData, {
+        origin: "A10",
+        skipHeader: false,
+      });
 
       // 7. Configure Column Widths
-      worksheet['!cols'] = [
-        { wch: 15 }, { wch: 15 }, { wch: 40 }, { wch: 12 }, { wch: 12 },
-        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
+      worksheet["!cols"] = [
+        { wch: 15 },
+        { wch: 15 },
+        { wch: 40 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
       ];
 
       // 8. Generate and save the file
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Variation Report");
-      
+
       const fileName = `Variation_${transfer.phy_no}_${transfer.deptno}.xlsx`;
       XLSX.writeFile(workbook, fileName);
-
     } catch (err) {
       console.error(err);
       alert("Error generating Excel: " + err.message);
@@ -225,7 +251,7 @@ export default function PhysicalStockView() {
                 Physical Stock View
               </h1>
               <p className="text-sm text-gray-600 mt-1">
-                {data.length} record{data.length !== 1 ? 's' : ''} found
+                {data.length} record{data.length !== 1 ? "s" : ""} found
               </p>
             </div>
             {/* <button

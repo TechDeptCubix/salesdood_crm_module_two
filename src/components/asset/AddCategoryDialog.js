@@ -8,16 +8,9 @@ import {
   Button,
 } from "@mui/material";
 import axios from "axios";
-<<<<<<< HEAD
-const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-function AddCategoryDialog({ open, onClose , onSave}) {
-  
- const [categoryName, setCategoryName] = useState("");
-=======
-
+// const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 function AddCategoryDialog({ open, onClose, onSave }) {
   const [categoryName, setCategoryName] = useState("");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))

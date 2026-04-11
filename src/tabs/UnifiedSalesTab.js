@@ -16,14 +16,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-<<<<<<< HEAD
-=======
-import {
-  API_PATHS,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../utils/constants";
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
@@ -63,7 +55,7 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
   handleAddRow,
-<<<<<<< HEAD
+  fetchCashCustomerList,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -74,18 +66,11 @@ const SalesTab = ({
   const CURRENT_USER = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : null;
-=======
-  fetchCashCustomerList,
-  setCashCustomerList,
-  cashCustomerList,
-  setShowDropdown,
-  showDropdown
-}) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const { request: requestSaveCustomer } = useApi();
 
@@ -155,8 +140,6 @@ const SalesTab = ({
       console.log("Error fetching organization details:", error);
     }
   };
-
-  
 
   const handleChangeCustomerName = (event) => {
     if (mode === "quotation") {

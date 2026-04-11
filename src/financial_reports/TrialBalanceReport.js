@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
 
-<<<<<<< HEAD
-=======
-import { API_PATHS } from "../utils/constants";
-
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../hooks/useApiGetPost";
 import TrialBalanceGroup from "./TrialBalanceModeComponentFolder/TrialBalanceGroup.jsx";
 import TrialDetailedGroup from "./TrialBalanceModeComponentFolder/TrialDetailedGroup.jsx";
@@ -21,7 +16,6 @@ import TrialBalanceOpeningPDF from "./pdf_for_report/TrialBalancePDFFolder/Trial
 import TrialBalanceYTDPDF from "./pdf_for_report/TrialBalancePDFFolder/TrialBalanceYTDPDF.js";
 
 function TrialBalanceReport() {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -30,12 +24,6 @@ function TrialBalanceReport() {
   const [cleanedData, setCleanedData] = useState(null);
   // Define which columns are critical
   const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];
-=======
-const COMPANY_CODE = localStorage.getItem("companyCode");
-    const [cleanedData, setCleanedData] = useState(null)
-    // Define which columns are critical
-    const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 
   const modeComponentMap = {
     TBGROUP: TrialBalanceGroup,

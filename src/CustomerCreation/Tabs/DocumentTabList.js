@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
 
-
 const DocumentTabList = ({ accountNo, accountNoEdit }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const initialDocRow = {
@@ -13,7 +12,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
     imagepath: "",
     isEditing: true,
   };
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docEditList, setDocEditList] = useState([]);
@@ -75,7 +74,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
 
   // ✅ EDIT API CALL
   const editDocDetails = async () => {
-     let companyCode = localStorage.getItem("companyCode") || "-";
+    let companyCode = localStorage.getItem("companyCode") || "-";
     const docPayload = docEditList.map((row) => ({
       CMPCODE: companyCode,
       MODE: "EDIT",
@@ -108,7 +107,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
 
     const deletePayload = [
       {
-        CMPCODE:companyCode,
+        CMPCODE: companyCode,
         MODE: "DELETE",
         account: accountNo,
         docID: row.docid,

@@ -1,8 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-<<<<<<< HEAD
-=======
-import { API_PATHS } from "../../utils/constants";
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,

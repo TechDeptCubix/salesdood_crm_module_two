@@ -7,12 +7,8 @@ import axios from "axios";
 import useApi from "../../utils/useApi";
 
 const BudgetCreationPopup_all_month = (props) => {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-=======
-    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
-  const { currentRowToEdit, yearFromParent ,refreshListAfterSaving} = props;
+  const { currentRowToEdit, yearFromParent, refreshListAfterSaving } = props;
 
   const [generatedMonthArray, setgeneratedMonthArray] = useState(null);
   const generateYearList = (count = 100) => {
@@ -38,7 +34,7 @@ const BudgetCreationPopup_all_month = (props) => {
   useEffect(() => {
     if (currentRowToEdit && options?.length) {
       const matched = options.find(
-        (item) => item.CostCenter === currentRowToEdit.costcode
+        (item) => item.CostCenter === currentRowToEdit.costcode,
       );
 
       if (matched) {
@@ -86,7 +82,7 @@ const BudgetCreationPopup_all_month = (props) => {
 
   // 🔹 Filter dropdown options
   const filteredOptions = options?.filter((item) =>
-    item?.name?.toLowerCase().includes(search.toLowerCase())
+    item?.name?.toLowerCase().includes(search.toLowerCase()),
   );
 
   // 🔹 Submit form
@@ -101,7 +97,7 @@ const BudgetCreationPopup_all_month = (props) => {
     e.preventDefault();
 
     const hasAnyValue = generatedMonthArray?.some(
-      (m) => m.value !== "" && m.value !== null && m.value !== undefined
+      (m) => m.value !== "" && m.value !== null && m.value !== undefined,
     );
 
     if (!hasAnyValue) {
@@ -228,7 +224,7 @@ const BudgetCreationPopup_all_month = (props) => {
       ];
 
       const janToDecValues = months.map((month) =>
-        Number(currentRowToEdit[month] || 0)
+        Number(currentRowToEdit[month] || 0),
       );
 
       let generatedMonthArray = Array.from({ length: 12 }, (_, index) => {
@@ -294,7 +290,7 @@ const BudgetCreationPopup_all_month = (props) => {
                   value={selectedOption.CostCenter}
                   onChange={(e) => {
                     const selected = options.find(
-                      (item) => item.CostCenter === e.target.value
+                      (item) => item.CostCenter === e.target.value,
                     );
 
                     setSelectedOption({
@@ -403,9 +399,8 @@ const BudgetCreationPopup_all_month = (props) => {
           // Close popup only if snackbar type is success
           if (snack.type === "success") {
             setBudgetCreationForm(false);
-            refreshListAfterSaving()
+            refreshListAfterSaving();
           }
-
         }}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >

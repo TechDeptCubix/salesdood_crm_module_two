@@ -866,15 +866,16 @@ const GenericInvoiceTable = ({
       // MODIFIED: Don't fetch units immediately, just set the default unit
       const defaultUnit = selectedItem.Unit || "";
 
+
       // Determine which field holds the price for the current document
-      // earlier we checked for the header string "Unit Cost", which fails when
-      // the column map uses a key like "UnitCost" (no space) as in some configs
-      // (e.g. stock transfer). Instead, look at the mapped field values.
-      const priceField = Object.values(config.columnFieldMap).includes(
-        "unitCost",
-      )
+      // For Sample Issue, use Cost field, for others use SelPrice
+      const priceField = Object.values(config.columnFieldMap).includes("unitCost")
         ? "unitCost"
         : "unitPrice";
+
+      // Detect if this is a Sample Issue config by checking for sampleIssue in screenCode or config name
+      const isSampleIssue = (config.screenCode && config.screenCode.toLowerCase().includes("sample"))
+        || (config?.defaultColumnsOrder && config?.defaultColumnsOrder.length === 6 && config?.defaultColumnsOrder.includes("Qty") && !config?.defaultColumnsOrder.includes("Amount"));
 
       const oldItem = items.find((item) => item.id === rowId);
       const codeHasChanged = oldItem?.code !== selectedItem.Code;
@@ -886,7 +887,9 @@ const GenericInvoiceTable = ({
               code: selectedItem.Code,
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
-              [priceField]: selectedItem.SelPrice || 0,
+              [priceField]: isSampleIssue
+                ? (selectedItem.Cost || selectedItem.COST || 0)
+                : (selectedItem.SelPrice || selectedItem.SELPRICE || 0),
             }
           : item,
       );

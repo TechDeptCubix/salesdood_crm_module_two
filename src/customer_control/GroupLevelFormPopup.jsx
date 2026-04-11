@@ -16,7 +16,7 @@ import { Save } from "lucide-react";
 function GroupLevelFormPopup(props) {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [loadingForSaving, setLoadingForSaving] = useState(false);
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const {
     setShowGroupLevelForm,

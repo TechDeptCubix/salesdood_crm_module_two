@@ -15,9 +15,8 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import ic_user from "../img/ic_user.png";
 import UserRightsSetting from "./UserRightsSetting";
 
-
 function LocationRightsSetting() {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  // const COMPANY_CODE = localStorage.getItem("companyCode");
   const [updatedDepartmentRights, setUpdatedDepartmentRights] = useState(null);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 

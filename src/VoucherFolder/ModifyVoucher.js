@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 const ModifyVoucher = ({ modifyVoucherNo }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [entries, setEntries] = useState([]);
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     console.log("🚀 ~ ModifyVoucher ~ modifyVoucherNo:", modifyVoucherNo);
     fetchModifyVNoData(modifyVoucherNo);

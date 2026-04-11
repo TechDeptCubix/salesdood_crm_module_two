@@ -7,10 +7,6 @@ import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import axios from "axios";
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
@@ -26,15 +22,11 @@ const AccountSelector = ({
   setSelectedAccountToAPI,
   initialAccountData,
 }) => {
-<<<<<<< HEAD
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
 
-=======
-  const COMPANY_CODE = localStorage.getItem("companyCode");
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [inputValue, setInputValue] = useState("-");
   const [filteredAccounts, setFilteredAccounts] = useState(accounts);
   const [filteredSearchedAccounts, setFilteredSearchedAccounts] =

@@ -14,21 +14,13 @@ import ic_list from "../img/ic_list.png";
 import ListOfUsers from "./ListOfUsers";
 import ic_edit_user from "../img/ic_edit_user.png";
 
-<<<<<<< HEAD
-=======
-
-import axios from "axios"
-import UploadSealSignPopup from "./UploadSealSignPopup";
-import ViewUploadedSealSignPopup from "./ViewUploadedSealSignPopup";
-
->>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
 const Users = () => {
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [showUploadPopup, setShowUploadPopup] = useState(false);
   const [showViewPopup, setShowViewPopup] = useState(false);
 
-  const [currentDetailsForImageUpload, setCurrentDetailsForImageUpload] = useState(null)
-
+  const [currentDetailsForImageUpload, setCurrentDetailsForImageUpload] =
+    useState(null);
 
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -329,19 +321,14 @@ const Users = () => {
     }
   }, [selectedEmployeeObjectFromAutoComplete]);
 
-
   const uploadImage = async (doctype_from_button_click, doctype_from_click) => {
-
     // if (!selectedFile) {
     //   console.error("No file selected");
     //   return;
     // }
-
     // try {
     //   const companyCode = localStorage.getItem("companyCode") || "-";
-
     //   const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
-
     //   const formDataObject = new FormData();
     //   formDataObject.append("DOC_CODE", itemCode || "");
     //   formDataObject.append("DOC_TYPE", "USERSEAL");
@@ -353,7 +340,6 @@ const Users = () => {
     //     `${apiPaths[0].IMG_SERVERPATH}\\DOCUMENT_UPLOAD`
     //   );
     //   formDataObject.append("description", "test");
-
     //   const response = await axios.post(
     //     `${apiPaths[0].IMG_POST_PATH}/api/Image/upload`,
     //     formDataObject,
@@ -361,24 +347,19 @@ const Users = () => {
     //       headers: { "Content-Type": "multipart/form-data" },
     //     }
     //   );
-
-
     //   showSnackbar("Image uploaded successfully!", "success");
-
-
     // } catch (error) {
     //   console.error("Image Upload Failed:", error);
     //   showSnackbar("Failed to upload image!", "error");
-
     // }
   };
-
 
   return (
     <div className=" mx-auto p-6 bg-white rounded shadow-md">
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${showClonePopup ? "" : "hidden"
-          }`}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${
+          showClonePopup ? "" : "hidden"
+        }`}
       >
         <CloneUser
           setShowClonePopup={setShowClonePopup}
@@ -599,23 +580,22 @@ const Users = () => {
         setShowClonePopup={setShowClonePopup}
         setClickedUserFromList={setClickedUserFromList}
         setShowUploadPopup={setShowUploadPopup}
-        setCurrentDetailsForImageUpload = {setCurrentDetailsForImageUpload}
+        setCurrentDetailsForImageUpload={setCurrentDetailsForImageUpload}
         setShowViewPopup={setShowViewPopup}
       />
 
-      <UploadSealSignPopup
+      {/* <UploadSealSignPopup
         isOpen={showUploadPopup}
         onClose={() => setShowUploadPopup(false)}
         currentDetailsForImageUpload={currentDetailsForImageUpload}
       />
 
-<ViewUploadedSealSignPopup
-  isOpen={showViewPopup}
-  onClose={() => setShowViewPopup(false)}
-  
-  currentDetailsForImageUpload={currentDetailsForImageUpload}
-  title="View Seal"
-/>
+      <ViewUploadedSealSignPopup
+        isOpen={showViewPopup}
+        onClose={() => setShowViewPopup(false)}
+        currentDetailsForImageUpload={currentDetailsForImageUpload}
+        title="View Seal"
+      /> */}
     </div>
   );
 };
