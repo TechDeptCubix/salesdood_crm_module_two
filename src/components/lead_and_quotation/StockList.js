@@ -13,6 +13,7 @@ import { Modal } from "@mui/material";
 import { CiEdit } from "react-icons/ci";
 import ProductCreationEdit from "./ProductCreationEdit";
 import CircularProgress from "@mui/material/CircularProgress";
+import ProductCreationForm from "../../components/lead_and_quotation/ProductCreation";
 
 const StockList = () => {
   let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -21,11 +22,6 @@ const StockList = () => {
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
-
-  console.log(
-    "apiPaths_from_local_storage imgpostpath",
-    apiPaths_from_local_storage[0].IMG_POST_PATH,
-  );
 
   let timerObject = useRef();
 
@@ -155,7 +151,7 @@ const StockList = () => {
   const [isCallingSeachApi, setIsCallingSeachApi] = useState(false);
 
   const [stockListData, setStockListData] = useState(null);
-  const [searchItem, setSearchItem] = useState(null);
+  const [searchItem, setSearchItem] = useState("");
   const [searchResultData, setSearchResultData] = useState(null);
   const [showDropdown, setShowDropdown] = useState(null);
   const [selectedStockItem, setSelectedStockItem] = useState(null);
@@ -180,13 +176,7 @@ const StockList = () => {
   }, []);
 
   useEffect(() => {
-    if (searchResultData?.length == 0) {
-      console.log("searchResult:>>> (searchResultData < 0");
-      setTableData([]);
-    } else {
-      console.log("searchResult:>>> searchResultData?.length !== 0");
-      setTableData(searchResultData);
-    }
+    setTableData(searchResultData || []);
   }, [searchResultData]);
 
   // console.log("image", image);
@@ -206,13 +196,24 @@ const StockList = () => {
     return;
   };
 
+  const searchTimer = useRef(null);
+
   const handleSearchChange = (e) => {
     const searchValue = e.target.value;
-    setShowDropdown(true);
+
     setSearchItem(searchValue);
-    // if(searchValue>0){
-    searchResult(searchValue);
-    // }
+
+    if (searchTimer.current) {
+      clearTimeout(searchTimer.current);
+    }
+
+    searchTimer.current = setTimeout(() => {
+      if (searchValue.length > 0) {
+        searchResult(searchValue);
+      } else {
+        fetchStockList();
+      }
+    }, 500); // 500ms delay
   };
 
   const searchResult = async (searchValue) => {
@@ -231,7 +232,7 @@ const StockList = () => {
 
       setIsCallingSeachApi(false);
       const data = response.data;
-      console.log("searchResult:>>>", data);
+      // console.log("searchResult:>>>", data);
       setSearchResultData(data);
     }
   };
@@ -293,8 +294,13 @@ const StockList = () => {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setIsImageExistingModalOpen(false);
+    setShowHideEditProductPopup(false);
+    setIsModalOpenProductCreation(false);
     setSelectedImage(null);
     setPreviewImage(null);
+    setCurrentItemToEdit(null);
+    setObjectToSendToState(initialObjectToSendAPI);
+    setItemCodeAlreadyPresentInDb(false);
   };
 
   // Handle image selection
@@ -427,12 +433,12 @@ const StockList = () => {
     );
   };
 
-  console.log("stockListData:", stockListData);
+  // console.log("stockListData:", stockListData);
 
   const fetchItemImage = (itemFilePath) => {
     if (!itemFilePath) return "";
 
-    console.log("item file path:", itemFilePath);
+    // console.log("item file path:", itemFilePath);
 
     // Normalize Windows path
     const normalizedPath = itemFilePath.replace(/\\/g, "/");
@@ -440,7 +446,7 @@ const StockList = () => {
     // Split using the known folder
     const fileName = normalizedPath.split("BONDTIME_PRODUCT_IMG/")[1];
 
-    console.log("extractedFileName:", fileName);
+    // console.log("extractedFileName:", fileName);
 
     if (!fileName) return "";
 
@@ -1143,11 +1149,11 @@ const StockList = () => {
       {isImageExistingModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            {console.log("existingItemImage:", existingItemImage)}
+            {/* {console.log("existingItemImage:", existingItemImage)}
             {console.log(
               "existingItemImage2:",
               fetchItemImage(existingItemImage),
-            )}
+            )} */}
             <div className="mt-4">
               <img
                 src={fetchItemImage(existingItemImage)}
@@ -1254,7 +1260,8 @@ const StockList = () => {
                 padding: "10px",
               }}
             >
-              <ProductCreation
+              <ProductCreationForm
+                mode="add"
                 handleInputChangeProductCreation={
                   handleInputChangeProductCreation
                 }
@@ -1345,7 +1352,8 @@ const StockList = () => {
                 padding: "10px",
               }}
             >
-              <ProductCreationEdit
+              <ProductCreationForm
+                mode="edit"
                 handleInputChangeProductCreation={
                   handleInputChangeProductCreation
                 }

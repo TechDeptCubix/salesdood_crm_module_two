@@ -1,6 +1,6 @@
 const canUserSeeThis = (accessStringToCheck) => {
 
-    console.log("accessStringToCheck ", accessStringToCheck)
+    // console.log("accessStringToCheck ", accessStringToCheck)
     
     const userLoginDetailsArray = JSON.parse(localStorage.getItem("currentUser"))
     // console.log("userLoginDetailsArray itemToCheck", userLoginDetailsArray, itemToCheck)

@@ -10,9 +10,10 @@ import "../css/User.css";
 import { Autocomplete, TextField } from "@mui/material";
 import ic_clone from "../img/ic_clone.png";
 import { data } from "react-router-dom";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function CloneUser(props) {
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const { setShowClonePopup, clickedUserFromList } = props;
 
   const [

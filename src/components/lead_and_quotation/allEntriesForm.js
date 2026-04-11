@@ -15,7 +15,6 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
-import { COMPANY_CODE } from "../../utils/constants";
 import ProductsModal from "../salesInvoice/ProductsModal";
 import useApi from "../../hooks/useApi";
 import JobCodeList from "../common/JobCodeList";

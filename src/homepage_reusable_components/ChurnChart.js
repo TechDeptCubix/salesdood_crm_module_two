@@ -11,10 +11,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import useApi from "../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const ChurnChart = () => {
   const [chartData, setChartData] = useState([]);
+      const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+    const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
 
   useEffect(() => {
     fetchChurnChartData();

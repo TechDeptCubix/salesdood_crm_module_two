@@ -2,7 +2,6 @@ import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { Box, createTheme, Tab, ThemeProvider } from "@mui/material";
 import { CirclePlus } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import { COMPANY_CODE } from "../../utils/constants";
 
 const RecieptDetails = ({
   recieptSection,
@@ -14,6 +13,7 @@ const RecieptDetails = ({
   setCommissionAccounts,
   DEPARTMENT,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [parentTabValue, setParentTabValue] = useState("1");
   const [visiblePaymentCount, setVisiblePaymentCount] = useState(1);
 

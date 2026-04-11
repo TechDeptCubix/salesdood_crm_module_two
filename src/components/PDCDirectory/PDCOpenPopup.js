@@ -3,9 +3,9 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import axios from "axios";
 
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCOpenPopup = ({ data, setOpenPDC }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [currencies, setCurrencies] = useState([]);
 

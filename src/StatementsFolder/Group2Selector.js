@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
 import { Search } from "lucide-react";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
@@ -12,6 +11,7 @@ const Group2Selector = ({
   setValue,
   onSelectedAccountParent,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const inputRef = useRef();
   const [inputValue2, setInputValue2] = useState("");
   const [filteredAccounts, setFilteredAccounts] = useState([]);
@@ -124,7 +124,7 @@ const Group2Selector = ({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-       if (e.key === "F2" && document.activeElement === inputRef.current) {
+      if (e.key === "F2" && document.activeElement === inputRef.current) {
         e.preventDefault();
         // setModalOpen1(true);
         setIsModalOpenGroup2(true);

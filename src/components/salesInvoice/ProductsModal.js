@@ -571,18 +571,17 @@ const ProductListing = ({
                 onColumnVisibilityModelChange={handleVisibilityChange}
                 onColumnResize={handleColumnResize}
                 rowSelectionModel={selectedRowIds}
-                // SERVER-SIDE PAGINATION SETTINGS
                 paginationMode="server"
-                rowCount={totalRows} // Passed from parent
+                rowCount={totalRows}
                 disableColumnMenu
-                rowHeight={38}
+                rowHeight={40}
                 onRowSelectionModelChange={handleRowSelectionChange}
                 sx={{
                   border: "none",
-                  flex: 1, // Ensures grid takes available space
+                  flex: 1,
                   fontFamily: '"Figtree", sans-serif',
                   "& .MuiDataGrid-footerContainer": {
-                    display: "none", // Completely removes the default MUI footer
+                    display: "none",
                   },
                   "& .MuiDataGrid-cell:focus": {
                     outline: "none",

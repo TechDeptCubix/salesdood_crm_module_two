@@ -15,9 +15,9 @@ import {
   FaUserTie,
 } from "react-icons/fa";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
   console.log("🚀 ~ DetailsTab ~ accountNoEdit:", accountNoEdit);
   // --- All form fields in one object ---

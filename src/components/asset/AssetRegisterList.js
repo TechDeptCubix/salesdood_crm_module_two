@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { COMPANY_CODE } from "../../utils/constants";
 
 import { useNavigate } from "react-router-dom";
 
 export default function AssetRegisterList() {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState(null);

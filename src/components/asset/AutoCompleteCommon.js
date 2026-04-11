@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { COMPANY_CODE } from "../../utils/constants";
 import useApi from "../../hooks/useApi";
 import {
   Autocomplete,
@@ -19,6 +18,7 @@ import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
 function AutoCompleteCommon(props) {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [modalState, setModalState] = useState({
     isOpen: false,
     type: "", // 'add', 'cr-list'

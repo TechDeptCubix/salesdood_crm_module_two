@@ -16,12 +16,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../utils/constants";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
@@ -61,6 +55,15 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENT_SELECTED_DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const CURRENT_USER = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : null;
   const { request: requestSaveCustomer } = useApi();
 
   const { request: requestAccountData } = useApi();
@@ -100,14 +103,14 @@ const SalesTab = ({
   console.log(
     `productsInQuotationState in ${mode} mode selectedLead`,
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   if (mode === "salesOrder") {
     console.log(
       "project name > sale tab customer_name_from_sales_order_details ",
       projectname,
-      productsInQuotationState
+      productsInQuotationState,
     );
   }
 
@@ -182,7 +185,7 @@ const SalesTab = ({
 
     onCustomerTypeChange(newCustomerType);
 
-    setSelectedCustomerObject("")
+    setSelectedCustomerObject("");
 
     if (mode === "quotation") {
       setTypedCustomerNameFromChild("");
@@ -211,7 +214,7 @@ const SalesTab = ({
   const handleVATChange = (event) => {
     console.log(
       `event.target.value handleVATChange ${mode}`,
-      event.target.value
+      event.target.value,
     );
     setVat(event.target.value);
   };
@@ -245,7 +248,7 @@ const SalesTab = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
@@ -268,12 +271,12 @@ const SalesTab = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       `callApiToGetFullHistoryOfStatusChange ${mode} `,
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
@@ -288,7 +291,7 @@ const SalesTab = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
@@ -326,13 +329,13 @@ const SalesTab = ({
     console.log(
       `productsInQuotationState >> selectedLead>> callAPIToChangeStatus ${mode}`,
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
     if (!selectedLead && mode === "quotation") {
       console.log(
-        "selectedLead is undefined for quotation mode, cannot change status"
+        "selectedLead is undefined for quotation mode, cannot change status",
       );
       alert("Cannot change status: Lead information is missing");
       return;
@@ -410,12 +413,12 @@ const SalesTab = ({
         if (mode === "salesOrder") {
           console.log(
             "productsInQuotationState[0].so_ref",
-            productsInQuotationState[0].so_ref
+            productsInQuotationState[0].so_ref,
           );
           setLpoNoState(
             productsInQuotationState[0].so_ref
               ? productsInQuotationState[0].so_ref
-              : ""
+              : "",
           );
         }
 
@@ -427,7 +430,7 @@ const SalesTab = ({
         console.log(
           "customer type after productsInQuotationState ",
           productsInQuotationState[0],
-          typeof productsInQuotationState[0]?.customer_account_from_details
+          typeof productsInQuotationState[0]?.customer_account_from_details,
         );
 
         // Set customer type
@@ -444,19 +447,19 @@ const SalesTab = ({
 
         if (productsInQuotationState[0]?.customer_name_from_details) {
           setTypedCustomerNameFromChild(
-            productsInQuotationState[0]?.customer_name_from_details
+            productsInQuotationState[0]?.customer_name_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.customer_account_from_details) {
           setTypedAccountFromChild(
-            productsInQuotationState[0]?.customer_account_from_details
+            productsInQuotationState[0]?.customer_account_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.project_name_from_details) {
           setTypedProjectNameFromChild(
-            productsInQuotationState[0]?.project_name_from_details
+            productsInQuotationState[0]?.project_name_from_details,
           );
         }
       }
@@ -477,7 +480,7 @@ const SalesTab = ({
       e.altKey,
       "code:",
       e.code,
-      customerType
+      customerType,
     );
 
     // F2 handler
@@ -543,7 +546,7 @@ const SalesTab = ({
         <div className="flex lg:flex-row flex-col gap-2 w-full">
           {console.log(
             "typedCustomerNameFromChild >>>",
-            typedCustomerNameFromChild
+            typedCustomerNameFromChild,
           )}
           <div className="lg:mb-0 mb-2   relative w-1/2">
             <TextField
@@ -564,12 +567,13 @@ const SalesTab = ({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   // Focus first item in dropdown
-                  if(customerType == "registered"){
+                  if (customerType == "registered") {
                     document.querySelector("[data-dropdown-item]")?.focus();
-                  }else{
-                    document.querySelector("[data-dropdown-item-walkin]")?.focus();
+                  } else {
+                    document
+                      .querySelector("[data-dropdown-item-walkin]")
+                      ?.focus();
                   }
-                  
                 }
               }}
               autoComplete="off"
@@ -593,7 +597,6 @@ const SalesTab = ({
                         selectCustomerOrganization(customerObjectToPass);
                         setShowDropdown(false);
                       }}
-
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -603,17 +606,14 @@ const SalesTab = ({
                           };
                           selectCustomerOrganization(customerObjectToPass);
                           setShowDropdown(false);
-                        } 
-                        else if (e.key === "ArrowDown") {
+                        } else if (e.key === "ArrowDown") {
                           e.preventDefault();
                           e.currentTarget.nextElementSibling?.focus();
-                        } 
-                        else if (e.key === "ArrowUp") {
+                        } else if (e.key === "ArrowUp") {
                           e.preventDefault();
                           e.currentTarget.previousElementSibling?.focus();
                         }
                       }}
-
                       key={index}
                       className="px-1 py-0.5 border bg-white hover:bg-gray-200"
                     >
@@ -636,8 +636,8 @@ const SalesTab = ({
                   {console.log("cash customer:", cashCustomerList)}
                   {cashCustomerList.map((cashCustomerObject, index) => (
                     <div
-                    data-dropdown-item-walkin
-                    tabIndex={0}
+                      data-dropdown-item-walkin
+                      tabIndex={0}
                       onClick={() => {
                         let customerObjectToPass = {
                           account: "00000000",
@@ -647,8 +647,6 @@ const SalesTab = ({
                         selectCustomerOrganization(customerObjectToPass);
                         setShowDropdown(false);
                       }}
-
-
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -659,17 +657,14 @@ const SalesTab = ({
                           };
                           selectCustomerOrganization(customerObjectToPass);
                           setShowDropdown(false);
-                        } 
-                        else if (e.key === "ArrowDown") {
+                        } else if (e.key === "ArrowDown") {
                           e.preventDefault();
                           e.currentTarget.nextElementSibling?.focus();
-                        } 
-                        else if (e.key === "ArrowUp") {
+                        } else if (e.key === "ArrowUp") {
                           e.preventDefault();
                           e.currentTarget.previousElementSibling?.focus();
                         }
                       }}
-
                       key={index}
                       className="px-1 py-0.5 border bg-white hover:bg-gray-200 flex justify-between items-start"
                     >
@@ -707,12 +702,12 @@ const SalesTab = ({
           </div>
 
           <div>
-          
-
-          <p className="font-light text-[#00000099] text-xs">
-              AutoId
-            </p>
-            <span>{selectedCustomerObject?.AutoId ? selectedCustomerObject?.AutoId : "-"}</span>
+            <p className="font-light text-[#00000099] text-xs">AutoId</p>
+            <span>
+              {selectedCustomerObject?.AutoId
+                ? selectedCustomerObject?.AutoId
+                : "-"}
+            </span>
           </div>
         </div>
 
@@ -1010,7 +1005,7 @@ const SalesTab = ({
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
     }
   };

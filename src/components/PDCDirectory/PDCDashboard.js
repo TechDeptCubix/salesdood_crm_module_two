@@ -6,9 +6,9 @@ import PDCIssued from "./PDCIssued";
 import PDCRecieved from "./PDCRecieved";
 import PDCReports from "./PDCReports";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCDashboard = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);

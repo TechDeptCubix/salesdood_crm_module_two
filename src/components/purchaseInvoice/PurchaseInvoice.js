@@ -91,7 +91,7 @@ const PurchaseInvoice = ({
     vatStatus: "VAT Applied",
     documentNo: "",
     date: todayDate,
-    paymentMode: "cash",
+    paymentMode: "credit",
     invNo: "",
     supplier: "",
     unregSuppl: "",
@@ -346,11 +346,17 @@ const PurchaseInvoice = ({
 
   // Auto-save logic: persist new document drafts to localStorage
   useEffect(() => {
-    if (mode === "new" && items.some((it) => it.code && it.code.trim() !== "")) {
+    if (
+      mode === "new" &&
+      items.some((it) => it.code && it.code.trim() !== "")
+    ) {
       const draft = {
         items,
       };
-      localStorage.setItem(`cubix_draft_${documentType}`, JSON.stringify(draft));
+      localStorage.setItem(
+        `cubix_draft_${documentType}`,
+        JSON.stringify(draft),
+      );
     }
   }, [items, documentType, mode]);
 

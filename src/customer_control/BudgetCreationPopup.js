@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Calendar, DollarSign, Tag, Search } from "lucide-react";
-import { COMPANY_CODE } from "../utils/constants";
 import useApi from "../utils/useApi";
 
 import Snackbar from "@mui/material/Snackbar";
@@ -8,6 +7,8 @@ import MuiAlert from "@mui/material/Alert";
 import axios from "axios";
 
 const BudgetCreationPopup = (props) => {
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const [departmentList, setDepartmentList] = useState(null);
   const { setBudgetCreationForm, accountFromparent } = props;
   const [date, setDate] = useState("");

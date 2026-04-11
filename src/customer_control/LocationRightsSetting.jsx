@@ -15,10 +15,10 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import ic_user from "../img/ic_user.png";
 import UserRightsSetting from "./UserRightsSetting";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 function LocationRightsSetting() {
   const [updatedDepartmentRights, setUpdatedDepartmentRights] = useState(null);
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const {
     data: datagetgetLocationList,

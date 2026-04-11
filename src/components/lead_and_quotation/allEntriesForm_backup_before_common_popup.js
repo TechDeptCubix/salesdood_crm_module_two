@@ -15,9 +15,9 @@ import CustomerSearchF2Popup from "../../modals/CustomerSearchF2Popup";
 import Autocomplete from "@mui/material/Autocomplete";
 import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
-import { COMPANY_CODE } from "../../utils/constants";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [currencyList, setCurrencyList] = useState(null);
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");

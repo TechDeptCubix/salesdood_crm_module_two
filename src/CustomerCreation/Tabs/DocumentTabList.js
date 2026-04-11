@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const DocumentTabList = ({ accountNo, accountNoEdit }) => {
   const initialDocRow = {
@@ -13,6 +12,7 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
     imagepath: "",
     isEditing: true,
   };
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docEditList, setDocEditList] = useState([]);

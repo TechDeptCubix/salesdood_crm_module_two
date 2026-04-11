@@ -9,8 +9,6 @@ const ProductInfoSidebar = ({
   onClose,
   BASE_URL,
 }) => {
-
-  console.log("ProducstInfoSidebar")
   const [branchData, setBranchData] = useState([]);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   // const API_PATHS =
@@ -89,27 +87,23 @@ const ProductInfoSidebar = ({
                       </span>
                     </Tooltip>
                   </div>
-                  <div className="grid grid-cols-3 gap-1 text-xs">
+                  <div className="grid grid-cols-2 gap-1 text-xs">
                     <div className=" col-span-1">
                       <span className="text-gray-500">Qty:</span>
                       <span
-                        className={`font-medium ${
-                          branch.Qty > 0 ? "text-green-500" : "text-red-500"
+                        className={` ${
+                          branch.Qty > 0
+                            ? "text-green-500 font-bold"
+                            : "text-red-500 font-bold"
                         }`}
                       >
                         {branch.Qty}
                       </span>
                     </div>
-                    <div className=" col-span-2">
+                    <div className=" col-span-1">
                       <span className="text-gray-500">Bin:</span>
                       <span className=" font-medium">{branch.BIN}</span>
                     </div>
-                    {/* <div>
-                      <span className="text-gray-500">Unit:</span>
-                      <span className=" font-medium text-purple-600">
-                        {branch.multiUnit}
-                      </span>
-                    </div> */}
                   </div>
                 </div>
               ))}

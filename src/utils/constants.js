@@ -1,4 +1,6 @@
 import checkIfUserHasAccess from "../components/common/UserCheckAccess";
+import React, { useState, useRef } from "react";
+import ReactDOM from "react-dom";
 
 const getLocalStorageItem = (key, defaultValue = null) => {
   try {
@@ -180,6 +182,93 @@ export function generateColumnsFromData(data) {
         };
       }
       if (key.toUpperCase() === "IMAGEPATH") {
+        // Custom ImageCellWithPreview component for hover preview
+        const ImageCellWithPreview = ({ value }) => {
+          const imageUrl = getImageUrl(value);
+          const [showPreview, setShowPreview] = useState(false);
+          const [coords, setCoords] = useState({ x: 0, y: 0 });
+          const imgRef = useRef();
+
+          const handleMouseEnter = (e) => {
+            const rect = e.target.getBoundingClientRect();
+            setCoords({
+              x: rect.right + 16,
+              y: rect.top,
+            });
+            setShowPreview(true);
+          };
+          const handleMouseLeave = () => {
+            setShowPreview(false);
+          };
+
+          return (
+            <>
+              {imageUrl ? (
+                <>
+                  <img
+                    ref={imgRef}
+                    src={imageUrl}
+                    alt="Product"
+                    style={{
+                      objectFit: "contain",
+                      width: "100%",
+                      height: "100%",
+                      cursor: "pointer",
+                      borderRadius: 6,
+                      boxShadow: showPreview ? "0 0 0 2px #2563eb" : undefined,
+                      transition: "box-shadow 0.2s",
+                    }}
+                    loading="lazy"
+                    onMouseEnter={handleMouseEnter}
+                    onMouseMove={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                  />
+                  {showPreview &&
+                    imageUrl &&
+                    ReactDOM.createPortal(
+                      <div
+                        style={{
+                          position: "fixed",
+                          left: coords.x,
+                          top: coords.y,
+                          zIndex: 9999,
+                          background: "#fff",
+                          border: "1px solid #e5e7eb",
+                          boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
+                          padding: 8,
+                          borderRadius: 8,
+                          maxWidth: 350,
+                          maxHeight: 350,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                        onMouseEnter={handleMouseEnter}
+                        onMouseLeave={handleMouseLeave}
+                      >
+                        <img
+                          src={imageUrl}
+                          alt="Product Preview"
+                          style={{
+                            maxWidth: 320,
+                            maxHeight: 320,
+                            objectFit: "contain",
+                            borderRadius: 6,
+                          }}
+                        />
+                      </div>,
+                      document.body,
+                    )}
+                </>
+              ) : (
+                <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
+                  No Image
+                </span>
+              )}
+            </>
+          );
+        };
+
         return {
           ...baseColumn,
           headerName: "Image",
@@ -187,31 +276,11 @@ export function generateColumnsFromData(data) {
           flex: 0,
           sortable: false,
           filterable: false,
-          renderCell: (params) => {
-            const imageUrl = getImageUrl(params.value);
-
-            return imageUrl ? (
-              <img
-                src={imageUrl}
-                alt="Product"
-                style={{
-                  width: 70,
-                  height: 50,
-                  objectFit: "cover",
-                }}
-                loading="lazy"
-                // className=" w-40 h-40 "
-              />
-            ) : (
-              <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
-                No Image
-              </span>
-            );
-          },
+          renderCell: (params) => <ImageCellWithPreview value={params.value} />,
         };
       }
 
-      console.log("baseColumn", baseColumn);
+      // console.log("baseColumn", baseColumn);
       return baseColumn;
     });
 }

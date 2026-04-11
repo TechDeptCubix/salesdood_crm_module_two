@@ -7,7 +7,6 @@ import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import axios from "axios";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 
@@ -23,6 +22,11 @@ const AccountSelector = ({
   setSelectedAccountToAPI,
   initialAccountData,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+
   const [inputValue, setInputValue] = useState("-");
   const [filteredAccounts, setFilteredAccounts] = useState(accounts);
   const [filteredSearchedAccounts, setFilteredSearchedAccounts] =
@@ -39,7 +43,7 @@ const AccountSelector = ({
   useEffect(() => {
     fetchAccountList();
   }, []);
-  
+
   useEffect(() => {
     if (initialAccountData && initialAccountData.ACCOUNT) {
       console.log("Setting initial account:", initialAccountData);
@@ -154,8 +158,8 @@ const AccountSelector = ({
     console.log("data from new f2:", data);
     setSelectedAccount(data);
     onSelectedAccountParent(data.ACCOUNT);
-    onSelectedAccountNameParent(data.DESCRIPTION)
-    onSelectedAccountPhoneParent(data.Contact_No)
+    onSelectedAccountNameParent(data.DESCRIPTION);
+    onSelectedAccountPhoneParent(data.Contact_No);
     setModalOpen(false);
   };
 
@@ -219,8 +223,8 @@ const AccountSelector = ({
                 setSelectedAccount(acc);
                 setDropdownOpen(false);
                 onSelectedAccountParent(acc.ACCOUNT);
-                 onSelectedAccountNameParent(acc.DESCRIPTION)
-                 onSelectedAccountPhoneParent(acc.Contact_No)
+                onSelectedAccountNameParent(acc.DESCRIPTION);
+                onSelectedAccountPhoneParent(acc.Contact_No);
                 // setSelectedAccountToAPI(acc.ACCOUNT);
                 // sendAccountToParent(acc.ACCOUNT);
               }}

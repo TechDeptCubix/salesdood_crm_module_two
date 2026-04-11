@@ -7,10 +7,10 @@ import { differenceInDays, parseISO } from "date-fns";
 import { Tooltip } from "@mui/material";
 import { CheckCircle, Warning, Error } from "@mui/icons-material";
 import useApi from "../hooks/useApi";
-import { COMPANY_CODE } from "../utils/constants";
 
 const DataTableSwitchCase = ({ endpoint }) => {
   console.log("endpoint DataTableSwitchCase", endpoint);
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const [tableData, setTableData] = useState([]);
   const [page, setPage] = useState(0);

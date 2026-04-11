@@ -1,23 +1,42 @@
 import React, { useState } from "react";
 import {
-  Database,
   FileText,
   Layout,
   ListTree,
-  RotateCw,
-  Settings2,
   ShieldCheck,
   RefreshCw,
 } from "lucide-react";
 
-const SyncButton = ({ title, icon, onClick, colorClass = "blue" }) => {
+const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+let API_PATHS = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+
+// console.log("User Access", USER_ACCESS);
+const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+const SyncButton = ({ title, icon, onSync, colorClass = "blue" }) => {
   const [isSyncing, setIsSyncing] = useState(false);
 
-  const handleAction = (e) => {
+  const handleAction = async (e) => {
     e.stopPropagation();
+    if (isSyncing) return;
+
     setIsSyncing(true);
-    onClick();
-    setTimeout(() => setIsSyncing(false), 2000);
+    try {
+      await onSync();
+    } catch (error) {
+      console.error(`Sync failed for ${title}:`, error);
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   return (
@@ -37,6 +56,7 @@ const SyncButton = ({ title, icon, onClick, colorClass = "blue" }) => {
         </div>
 
         <button
+          disabled={isSyncing}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all shadow-sm ${
             isSyncing
               ? "bg-orange-100 text-orange-600 cursor-wait"
@@ -58,36 +78,59 @@ const SyncButton = ({ title, icon, onClick, colorClass = "blue" }) => {
 };
 
 const CloudSync = () => {
-  const handleSync = (type) => {
-    console.log(`Starting sync for: ${type}`);
-    // Place your actual API call here
+  const handleSyncProcess = async (mode) => {
+    try {
+      // 1. GET data from SyncUtility
+      const response = await fetch(
+        `${BASE_URL}/api/CRMSyncUtility/${mode}/${COMPANY_CODE}`,
+      );
+      if (!response.ok) throw new Error("Failed to fetch sync data");
+
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        const postResponse = await fetch(`${BASE_URL}/api/CRMSyncReg`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (!postResponse.ok) throw new Error("Failed to post sync data");
+        console.log(`${mode} synced successfully`);
+      } else {
+        console.warn(`No data found for mode: ${mode}`);
+      }
+    } catch (err) {
+      alert(`Sync Error: ${err.message}`);
+      throw err; // Re-throw to let the button handle the 'finally' block
+    }
   };
 
   const syncItems = [
     {
       title: "Access Master Sync",
+      mode: "ACCESSMASTER",
       icon: <ShieldCheck size={20} />,
       color: "blue",
     },
-    { title: "Screen GL Sync", icon: <Layout size={20} />, color: "blue" },
+    {
+      title: "Screen GL Sync",
+      mode: "SCREENGL",
+      icon: <Layout size={20} />,
+      color: "blue",
+    },
     {
       title: "Voucher Master Sync",
+      mode: "VOUCHERMASTER",
       icon: <FileText size={20} />,
       color: "blue",
     },
-    { title: "Tile Master Sync", icon: <Layout size={20} />, color: "blue" },
     {
       title: "GL Category Master Sync",
+      mode: "GLCATEGORY",
       icon: <ListTree size={20} />,
       color: "indigo",
     },
-    { title: "Report Sync", icon: <Database size={20} />, color: "indigo" },
-    {
-      title: "Override Report Sync",
-      icon: <RotateCw size={20} />,
-      color: "indigo",
-    },
-    { title: "Sync Suffix", icon: <Settings2 size={20} />, color: "indigo" },
   ];
 
   return (
@@ -99,7 +142,7 @@ const CloudSync = () => {
             title={item.title}
             icon={item.icon}
             colorClass={item.color}
-            onClick={() => handleSync(item.title)}
+            onSync={() => handleSyncProcess(item.mode)}
           />
         ))}
       </div>

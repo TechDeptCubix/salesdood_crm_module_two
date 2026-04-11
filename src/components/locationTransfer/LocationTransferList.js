@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { RefreshCw, ArrowRight } from "lucide-react";
-import { COMPANY_CODE } from "../../utils/constants";
 
 
 
 export default function LocationTransferList() {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

@@ -236,30 +236,40 @@ const GenericInvoiceTable = ({
   }, [initialRowUnitOptions]);
 
   // Fetch total count for modal stock listing
-  const fetchModalTotalCount = useCallback(async (query = "-", searchByValue = searchBy) => {
-    try {
-      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
-      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-      const response = await request({
-        url: url,
-        method: "GET",
-        timeout: 5000,
-      });
-      if (Array.isArray(response) && response[0]?.CNT) {
-        setModalTotalRows(Number(response[0].CNT));
-      } else {
+  const fetchModalTotalCount = useCallback(
+    async (query = "-", searchByValue = searchBy) => {
+      try {
+        const effectiveQuery =
+          query?.trim() === "" ? "-" : query?.trim() || "-";
+        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (Array.isArray(response) && response[0]?.CNT) {
+          setModalTotalRows(Number(response[0].CNT));
+        } else {
+          setModalTotalRows(0);
+        }
+      } catch (err) {
+        console.error("Failed to fetch total count", err);
         setModalTotalRows(0);
       }
-    } catch (err) {
-      console.error("Failed to fetch total count", err);
-      setModalTotalRows(0);
-    }
-  }, [BASE_URL, COMPANY_CODE, searchBy]);
+    },
+    [BASE_URL, COMPANY_CODE, searchBy],
+  );
 
   // For Product Modal (Paginated API)
   const fetchProductDataForModal = useCallback(
-    async (query = "-", searchByValue = searchBy, location = "A", page = modalPageNumber, limit = modalPageSize) => {
+    async (
+      query = "-",
+      searchByValue = searchBy,
+      location = "A",
+      page = modalPageNumber,
+      limit = modalPageSize,
+    ) => {
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
@@ -425,9 +435,22 @@ const GenericInvoiceTable = ({
 
   useEffect(() => {
     if (isModalOpen) {
-      fetchProductDataForModal(modalSearchQuery, searchBy, "A", modalPageNumber, modalPageSize);
+      fetchProductDataForModal(
+        modalSearchQuery,
+        searchBy,
+        "A",
+        modalPageNumber,
+        modalPageSize,
+      );
     }
-  }, [modalPageNumber, modalPageSize, isModalOpen, searchBy, fetchProductDataForModal, modalSearchQuery]);
+  }, [
+    modalPageNumber,
+    modalPageSize,
+    isModalOpen,
+    searchBy,
+    fetchProductDataForModal,
+    modalSearchQuery,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -740,7 +763,6 @@ const GenericInvoiceTable = ({
         e.preventDefault();
         addItem();
       }
-      
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -864,7 +886,7 @@ const GenericInvoiceTable = ({
               code: selectedItem.Code,
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
-              [priceField]: selectedItem.Cost || 0,
+              [priceField]: selectedItem.SelPrice || 0,
             }
           : item,
       );

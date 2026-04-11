@@ -48,7 +48,6 @@ import { AiOutlineNumber } from "react-icons/ai";
 import { BsCurrencyExchange } from "react-icons/bs";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 

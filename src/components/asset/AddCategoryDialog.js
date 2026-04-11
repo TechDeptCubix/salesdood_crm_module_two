@@ -8,8 +8,7 @@ import {
   Button,
 } from "@mui/material";
 import axios from "axios";
-import { COMPANY_CODE } from "../../utils/constants";
-
+const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 function AddCategoryDialog({ open, onClose , onSave}) {
   
  const [categoryName, setCategoryName] = useState("");

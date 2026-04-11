@@ -1,6 +1,10 @@
 import autoTable from "jspdf-autotable";
 import { convertAmountToWords } from "./NumberWordHelper";
 
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+
 const getDocumentConfig = (docType) => {
   const configs = {
     delivery_order: {
@@ -342,113 +346,104 @@ const PurchaseOrderTemplate = (
   if (!data || data.length === 0) return;
   const firstItem = data[0];
 
-  // Draw header if provided
   const headerHeight = REPORT_HEADER_IMAGE
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
     : 0;
   let yPosition = headerHeight + 10;
 
-  // Title - "Local Purchase Order"
-  doc.setFontSize(18);
+  // Title
+  doc.setFontSize(14);
   doc.setFont(undefined, "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text("Local Purchase Order", pageWidth / 2, yPosition, {
-    align: "center",
-  });
-  yPosition += 10;
+  doc.text("Purchase Order", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 7;
 
-  // Layout margins
+  // TRN
+  const trnValue =
+    firstItem.trnno ||
+    firstItem.vat_no ||
+    firstItem.trn ||
+    firstItem.comp_trn ||
+    "-";
+  doc.setFontSize(11);
+  doc.setFont(undefined, "bold");
+  doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 8;
+
   const margin = 15;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
   const leftBoxWidth = contentWidth * 0.62;
   const rightBoxWidth = contentWidth * 0.38 - boxGap;
-  const boxHeight = 28;
+  const boxHeight = 35;
 
-  // Left Box - Supplier Details
+  // Page 1 of 1
+  doc.setFontSize(7);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100, 100, 100);
+  doc.text("Page 1 of 1", pageWidth - margin, yPosition - 2, { align: "right" });
+  doc.setTextColor(0, 0, 0);
+
+  // Left Box
   doc.setDrawColor(0);
-  doc.setLineWidth(0.3);
+  doc.setLineWidth(0.1);
   doc.rect(margin, yPosition, leftBoxWidth, boxHeight);
-
   doc.setFontSize(10);
   doc.setFont(undefined, "bold");
-  // Map: accdesc for supplier account description
-  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 6);
-
+  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 7);
+  const attnLineY = yPosition + boxHeight - 10;
+  doc.line(margin, attnLineY, margin + leftBoxWidth, attnLineY);
+  doc.setFontSize(9);
   doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  // Map: comments or to field for remarks
-  doc.text(
-    firstItem.comments || firstItem.to || "",
-    margin + 2,
-    yPosition + 12,
-  );
+  doc.text(`Attn    ${firstItem.consignee || ""}`, margin + 2, attnLineY + 6);
 
-  doc.setFont(undefined, "bold");
-  // Map: CCNO for TRN (Client Tax Registration Number)
-  doc.text(
-    `${
-      VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
-        ? "Client Vat Reg No"
-        : "CLIENT TRN"
-    }: ${firstItem.governor || "-"}`,
-    margin + 2,
-    yPosition + 21,
-  );
-
-  // Right Box - PO Details
+  // Right Box
   const rightX = margin + leftBoxWidth + boxGap;
   doc.rect(rightX, yPosition, rightBoxWidth, boxHeight);
-
   const labelX = rightX + 2;
-  const colonX = rightX + 18;
-  const valueX = colonX + 3;
-  let detailY = yPosition + 6;
-
+  const valueX = rightX + 22;
+  let detailY = yPosition + 10;
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-
-  // PO NO - Map: po_no
   doc.text("PO NO", labelX, detailY);
-  doc.text(":", colonX, detailY);
   doc.text(firstItem.po_no?.toString() || "", valueX, detailY);
-
-  detailY += 6;
-  // PO DATE - Map: po_date
+  detailY += 8;
   doc.text("PO DATE", labelX, detailY);
-  doc.text(":", colonX, detailY);
   const poDate = firstItem.po_date
-    ? new Date(firstItem.po_date).toLocaleDateString("en-GB")
+    ? new Date(firstItem.po_date).toLocaleDateString("en-GB").replace(/\//g, "-")
     : "";
   doc.text(poDate, valueX, detailY);
 
-  detailY += 6;
-  // ORD REF - Map: po_ref
-  // doc.text("ORD REF", labelX, detailY);
-  // doc.text(":", colonX, detailY);
-  // doc.text(firstItem.po_ref || "", valueX, detailY);
+  yPosition += boxHeight + 4;
 
-  yPosition += boxHeight + 8;
+  // ===== FIXED HEIGHTS (used only for margin.bottom calculation) =====
+  const footerImgHeight = REPORT_FOOTER_IMAGE ? 20 : 0;
+  const sigSectionHeight = 20;
+  const termsHeight = 20;
+  const totalsRowH = 6;
+  const totalsRows = 4 + (Number(firstItem.rdoff || firstItem.round_off || 0) !== 0 ? 1 : 0);
+  const calcTotalsBoxHeight = totalsRows * totalsRowH + 8;
 
-  // Attention and Supply instruction
-  doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  // Map: consignee for attention line
-  doc.text(`Attention : ${firstItem.consignee}`, margin, yPosition);
-  yPosition += 5;
+  // margin.bottom reserves space so autoTable stops before the bottom sections
+  const totalReserved =
+    footerImgHeight +
+    sigSectionHeight +
+    termsHeight +
+    calcTotalsBoxHeight +
+    8;
 
-  // Table Section
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
 
   const columns = [
-    { header: "Slno", ratio: 0.08, align: "center" },
-    { header: "Code", ratio: 0.17, align: "center" },
-    { header: "Description", ratio: 0.45, align: "left" },
-    { header: "Qty", ratio: 0.1, align: "center" },
-    { header: "Unit Price", ratio: 0.1, align: "right" },
-    { header: "Amount", ratio: 0.1, align: "right" },
+    { header: "Slno",        ratio: 0.07, align: "center" },
+    { header: "Code",        ratio: 0.15, align: "center" },
+    { header: "Description", ratio: 0.36, align: "left"   },
+    { header: "Unit",        ratio: 0.10, align: "center" },
+    { header: "Qty",         ratio: 0.08, align: "center" },
+    { header: "Unit Price",  ratio: 0.12, align: "right"  },
+    { header: "Amount",      ratio: 0.12, align: "right"  },
   ];
 
   const columnStyles = {};
@@ -459,171 +454,195 @@ const PurchaseOrderTemplate = (
     };
   });
 
-  const tableHead = [columns.map((col) => col.header)];
-
-  // Generate table rows with proper field mapping
+  // Build data rows
   const tableBody = data.map((item, index) => {
-    // Map: po_qty or tr_qty2 for quantity
     const qty = Number(item.po_qty2 || item.tr_qty2 || item.po_qty || 0);
-    // Map: po_cost or po_fccost for unit price
     const unitPrice = Number(item.po_cost || item.po_fccost || 0);
-    // Map: fline_tota or line_total for line amount
-    const lineAmount = Number(
-      item.fline_tota || item.line_total || qty * unitPrice,
-    );
-
+    const lineAmount = Number(item.fline_tota || item.line_total || qty * unitPrice);
     return [
       (index + 1).toString(),
-      item.po_icode || item.icode || "", // Item code
-      item.idesc || "", // Item description
+      item.po_icode || item.icode || "",
+      item.idesc || "",
+      item.unit || item.po_unit || "",
       qty.toFixed(2),
       unitPrice.toFixed(2),
       lineAmount.toFixed(2),
     ];
   });
 
+  // Pad with empty rows to visually fill space down to reserved area
+  const tableStartY = yPosition;
+  const targetTableEndY =
+    pageHeight - footerImgHeight - sigSectionHeight - termsHeight - calcTotalsBoxHeight - 8;
+  const estimatedRowHeight = 10;
+  const headerRowHeight = 10;
+  const usedHeight = headerRowHeight + tableBody.length * estimatedRowHeight;
+  const availableHeight = targetTableEndY - tableStartY;
+  const emptyRowsCount = Math.max(
+    0,
+    Math.floor((availableHeight - usedHeight) / estimatedRowHeight),
+  );
+  for (let i = 0; i < emptyRowsCount; i++) {
+    tableBody.push(Array(columns.length).fill(""));
+  }
+
   autoTable(doc, {
-    head: tableHead,
+    head: [columns.map((col) => col.header)],
     body: tableBody,
-    startY: yPosition,
+    startY: tableStartY,
     theme: "plain",
     styles: {
       fontSize: 8,
       cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
       overflow: "linebreak",
       textColor: [0, 0, 0],
+      lineWidth: 0,
     },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
       fillColor: [255, 255, 255],
       textColor: [0, 0, 0],
-      lineWidth: 0.3,
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
     },
+    bodyStyles: { lineWidth: 0 },
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin, bottom: 40 },
+    margin: { left: leftMargin, right: rightMargin, bottom: totalReserved },
     tableWidth: usableWidth,
+    didDrawCell: (hookData) => {
+      doc.setDrawColor(0);
+      doc.setLineWidth(0.1);
+      doc.line(
+        hookData.cell.x,
+        hookData.cell.y,
+        hookData.cell.x,
+        hookData.cell.y + hookData.cell.height,
+      );
+      if (hookData.column.index === hookData.table.columns.length - 1) {
+        doc.line(
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y,
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y + hookData.cell.height,
+        );
+      }
+      if (hookData.row.index === hookData.table.body.length - 1) {
+        doc.line(
+          hookData.cell.x,
+          hookData.cell.y + hookData.cell.height,
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y + hookData.cell.height,
+        );
+      }
+    },
   });
 
-  let currentY = doc.lastAutoTable.finalY + 5;
+  // ===== KEY FIX: use actual rendered table bottom, not pre-calculated =====
+  const totalsStartY = doc.lastAutoTable.finalY;  // ← touches table directly
 
-  // ===== CALCULATE TOTALS FROM ACTUAL DATA =====
-  // Calculate gross amount from line items using new field mappings
+  // ===== TOTALS BOX =====
   const grossAmount = data.reduce((sum, item) => {
-    // Map: fline_tota (line_total field)
-    const lineAmount = Number(item.fline_tota || item.line_total || 0);
-    return sum + lineAmount;
+    return sum + Number(item.fline_tota || item.line_total || 0);
   }, 0);
-
-  // Get discount from master record - Map: po_disc
   const discount = Number(firstItem.po_disc || firstItem.po_fdisc || 0);
   const taxableAmount = grossAmount - discount;
-
-  // VAT calculation (5% standard)
   const vatRate = firstItem.po_doc === "VAT Applied" ? VATPERCENTAGE : 0;
   const vatAmount = taxableAmount * (vatRate / 100);
-
-  // Round off value if present
   const roundOff = Number(firstItem.rdoff || firstItem.round_off || 0);
-
-  // Grand total
   const grandTotal = taxableAmount + vatAmount + roundOff;
 
-  // Amount in Words and Totals Section
-  const boxStartY = currentY;
-  const totalBoxHeight = 40;
-
   doc.setDrawColor(0);
-  doc.setLineWidth(0.3);
-  doc.rect(margin, boxStartY, contentWidth, totalBoxHeight);
+  doc.setLineWidth(0.1);
+  doc.rect(margin, totalsStartY, contentWidth, calcTotalsBoxHeight);
 
-  // Left side - Amount in words
-  const leftX = margin + 2;
-  let leftY = boxStartY + 6;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  // Use actual grand total with currency - Map: fc (currency field)
-  doc.text(
-    `${convertAmountToWords(grandTotal, firstItem.fc || "AED")}`,
-    leftX,
-    leftY,
-  );
-  leftY += 10;
-
-  doc.setFont(undefined, "normal");
+  // Amount in words (left)
+  const dividerX = pageWidth / 2 + 10;
   doc.setFontSize(8);
-  // Map: payment for payment terms
-  doc.text(`Payment Terms: ${firstItem.payment || "-"}`, leftX, leftY);
-  leftY += 5;
-  // Map: foot1 for delivery terms
-  doc.text(`Delivery Terms: ${firstItem.foot1 || "-"}`, leftX, leftY);
+  doc.setFont(undefined, "normal");
+  const amountWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const wrappedWords = doc.splitTextToSize(amountWords, dividerX - margin - 4);
+  doc.text(wrappedWords, margin + 2, totalsStartY + 7);
 
-  // Right side - Totals
-  const rightLabelX = pageWidth / 2 + 5;
+  // Totals (right)
+  const rightLabelX = dividerX + 3;
   const rightValueX = pageWidth - margin - 2;
-  let rightY = boxStartY + 6;
+  let rightY = totalsStartY + totalsRowH;
 
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "normal");
 
-  // Gross Total
-  doc.text("Gross Total", rightLabelX, rightY);
-  doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 5;
-
-  // Discount
-  doc.text("Discount", rightLabelX, rightY);
-  doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 5;
-
-  // Taxable Amount
   doc.text("Taxable Amount", rightLabelX, rightY);
   doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 5;
+  rightY += totalsRowH;
 
-  // VAT
-  doc.text(`VAT (${vatRate}%)`, rightLabelX, rightY);
+  doc.text("Discount :", rightLabelX, rightY);
+  if (discount !== 0)
+    doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
+  rightY += totalsRowH;
+
+  doc.text("Vat Amount", rightLabelX, rightY);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 5;
+  rightY += totalsRowH;
 
-  // Round Off (if applicable)
   if (roundOff !== 0) {
     doc.text("Round Off", rightLabelX, rightY);
     doc.text(roundOff.toFixed(2), rightValueX, rightY, { align: "right" });
-    rightY += 5;
+    rightY += totalsRowH;
   }
 
-  // Net Total
-  doc.setFontSize(10);
-  doc.text("Net Total", rightLabelX, rightY);
+  doc.setFont(undefined, "bold");
+  doc.setFontSize(9);
+  doc.text("Net Amount", rightLabelX, rightY);
   doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
 
-  currentY = boxStartY + totalBoxHeight + 10;
+  // ===== TERMS / DELIVERY — chains from totals bottom =====
+  const termsStartY = totalsStartY + calcTotalsBoxHeight;
 
-  // Footer - Signatures
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
+  doc.setTextColor(0, 0, 0);
+  doc.text("Terms", margin, termsStartY + 6);
+  doc.setFont(undefined, "normal");
+  doc.setLineWidth(0.1);
+  doc.setDrawColor(0);
+  doc.line(margin + 18, termsStartY + 6, margin + 80, termsStartY + 6);
+  doc.text(firstItem.payment || "", margin + 20, termsStartY + 5);
 
+  doc.setFont(undefined, "bold");
+  doc.text("Delivery", margin, termsStartY + 14);
+  doc.setFont(undefined, "normal");
+  doc.line(margin + 20, termsStartY + 14, margin + 80, termsStartY + 14);
+  doc.text(firstItem.foot1 || "", margin + 22, termsStartY + 13);
+
+  // DRAFT stamp
   if (REPORT_SEAL_IMAGE) {
-    const sealSize = 25;
-    const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = currentY - sealSize + 2;
-    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+    const sealW = 45;
+    const sealH = 28;
+    const sealX = pageWidth / 2 - sealW / 2;
+    const sealY = termsStartY - 4;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealW, sealH);
   }
+
+  // ===== PREPARED BY / APPROVED BY — pinned fixed above footer =====
+  const sigLineY = pageHeight - footerImgHeight - 8;
 
   if (REPORT_SIGNATURE) {
-    const sigSize = 20;
-    const sigX = 15;
-    const sigY = currentY - sigSize + 2;
-    doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigSize, sigSize);
+    const sigW = 30;
+    const sigH = 15;
+    const sigX = pageWidth - margin - sigW;
+    const sigY = sigLineY - sigH - 6;
+    doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigW, sigH);
   }
 
-  doc.text(firstItem.tranship || "ADMIN", 15, currentY);
-  doc.text("PREPARED BY", pageWidth / 2, currentY, { align: "center" });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, { align: "right" });
+  doc.setFontSize(8);
+  doc.setFont(undefined, "bold");
+  doc.text(firstItem.tranship || "ACCOUNTS4", margin, sigLineY - 6);
+  doc.setFont(undefined, "normal");
+  doc.text("Prepared By", margin, sigLineY);
+  doc.text("Approved By", pageWidth - margin, sigLineY, { align: "right" });
 
-  // Draw footer if provided
+  // Footer on all pages
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
@@ -632,7 +651,6 @@ const PurchaseOrderTemplate = (
     }
   }
 };
-
 export { PurchaseOrderTemplate };
 
 const GoodsInTransitTemplate = (
@@ -669,7 +687,7 @@ const GoodsInTransitTemplate = (
   const rightBoxWidth = contentWidth * 0.38 - boxGap;
   const boxHeight = 28;
 
-  doc.setDrawColor(0);
+  doc.setDrawColor(180);
   doc.setLineWidth(0.3);
   doc.rect(margin, yPosition, leftBoxWidth, boxHeight);
 
@@ -801,13 +819,13 @@ const GoodsInTransitTemplate = (
       fontSize: 7,
       cellPadding: 1.5,
       overflow: "linebreak",
-      textColor: [0, 0, 0],
+      textColor: [120, 120, 120],
     },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
       fillColor: [241, 245, 249],
-      textColor: [0, 0, 0],
+      textColor: [120, 120, 120],
       lineWidth: 0.1,
     },
     columnStyles,
@@ -832,7 +850,7 @@ const GoodsInTransitTemplate = (
   const boxStartY = currentY;
   const totalBoxHeight = 35;
 
-  doc.setDrawColor(0);
+  doc.setDrawColor(180);
   doc.setLineWidth(0.1);
   doc.rect(margin, boxStartY, contentWidth, totalBoxHeight);
 
@@ -1037,7 +1055,7 @@ const PurchaseInvoiceStandard = (
   // const boxHeight = 35;
   const boxStartY = currentY;
 
-  doc.setDrawColor(0);
+  doc.setDrawColor(180);
   doc.setLineWidth(0.1);
   doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
@@ -1427,7 +1445,7 @@ const PurchaseInvoiceWithOtherCosts = (
   // const boxHeight = 35;
   const boxStartY = currentY;
 
-  doc.setDrawColor(0);
+  doc.setDrawColor(180);
   doc.setLineWidth(0.1);
   doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
@@ -1672,7 +1690,7 @@ const GenericWithoutHeaderLayoutPrint = (
     margin: { left: leftMargin, right: rightMargin, bottom: 70 },
     tableWidth: includeCode ? "auto" : usableWidth,
     didDrawCell: (data) => {
-      doc.setDrawColor(0);
+      doc.setDrawColor(180);
       doc.setLineWidth(0.1);
       doc.line(
         data.cell.x,
@@ -1726,7 +1744,7 @@ const GenericWithoutHeaderLayoutPrint = (
     const boxHeight = isAdvancePayment ? 42 : 35;
     const boxStartY = currentY;
 
-    doc.setDrawColor(0);
+    doc.setDrawColor(180);
     doc.setLineWidth(0.1);
     doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
 
@@ -1868,45 +1886,67 @@ const GenericWithoutHeaderLayoutPrint = (
   if (config.title === "DELIVERY ORDER") {
     const startX = 15;
     const tableWidth = 90;
+
     const rowHeight = 6;
-    const totalBoxHeight = rowHeight * 3;
+    const signatureRowHeight = 12;
+
+    const totalBoxHeight = rowHeight * 2 + signatureRowHeight;
+
     const startY = sigY - 10;
     const rightAlignX = pageWidth - 15;
 
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
+
     doc.text("Received all goods in good condition", startX, startY - 3);
 
+    // Outer box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
 
-    for (let i = 1; i < 3; i++) {
-      doc.line(
-        startX,
-        startY + rowHeight * i,
-        startX + tableWidth,
-        startY + rowHeight * i,
-      );
-    }
+    // Row separator lines
+    doc.line(
+      startX,
+      startY + rowHeight,
+      startX + tableWidth,
+      startY + rowHeight,
+    );
 
+    doc.line(
+      startX,
+      startY + rowHeight * 2,
+      startX + tableWidth,
+      startY + rowHeight * 2,
+    );
+
+    // Labels
     doc.setFont(undefined, "bold");
-    doc.setFontSize(8);
+
     const textOffset = 4.5;
+
     doc.text("Receiver Name:", startX + 2, startY + textOffset);
+
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
+
     doc.text("Signature:", startX + 2, startY + rowHeight * 2 + textOffset);
 
-    // Seal - centered on page
+    // Seal centered
     if (REPORT_SEAL_IMAGE) {
       const sealSize = 25;
+
       const sealX = pageWidth / 2 - sealSize / 2;
+
       const sealY = startY - sealSize + 2;
+
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
+    // Right section
     doc.setFont(undefined, "normal");
-    doc.setFontSize(8);
+
     const rightSectionStartY = startY + 4;
-    const extraMargin = 6;
+
+    // 🔥 Increase spacing here
+    const preparedVerifiedSpacing = 14;
 
     doc.text(
       "Prepared by: __________________",
@@ -1914,18 +1954,20 @@ const GenericWithoutHeaderLayoutPrint = (
       rightSectionStartY,
       { align: "right" },
     );
+
     doc.text(
       "Verified by: __________________",
       rightAlignX,
-      rightSectionStartY + rowHeight,
+      rightSectionStartY + preparedVerifiedSpacing,
       { align: "right" },
     );
 
     doc.setFont(undefined, "bold");
+
     doc.text(
       `For ${COMPANY_NAME}`,
       rightAlignX,
-      rightSectionStartY + rowHeight * 2 + extraMargin,
+      startY + rowHeight * 2 + signatureRowHeight + 6,
       { align: "right" },
     );
 

@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import axios from "axios";
 import RecieptDocument from "./RecieptDocument";
-import { COMPANY_CODE } from "../utils/constants";
 
 const RecieptPreview3 = () => {
   const navigate = useNavigate();
@@ -13,6 +12,7 @@ const RecieptPreview3 = () => {
   const [receiptData, setReceiptData] = useState([]);
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     fetchRecieptReport();
   }, []);

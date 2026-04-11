@@ -12,7 +12,6 @@ import dayjs from "dayjs";
 
 import salesDood2 from "../utils/salesDood2.png";
 import axios from "axios";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 Font.register({
   family: "Manrope",

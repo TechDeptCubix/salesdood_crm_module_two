@@ -12,10 +12,10 @@ import DocumentTabList from "./DocumentTabList";
 import { useNavigate } from "react-router-dom";
 import DocumentTabNew from "./DocumentTabNew";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 // const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("accountNo in doc details:", accountNo);
   console.log("accountNoEdit in doc details:", accountNoEdit);
   const docNewRef = useRef();

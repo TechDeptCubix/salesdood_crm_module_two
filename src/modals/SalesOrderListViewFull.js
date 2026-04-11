@@ -8,13 +8,17 @@ import QuotationListFilterModal from "./QuotationListFilterModal";
 import ic_filter from "../utils/ic_filter.png";
 import TextField from "@mui/material/TextField";
 import useApi from "../hooks/useApi";
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PaginationControls from "../components/lead_and_quotation/PaginationControls";
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 import QuotationDetailsPopup from "../components/lead_and_quotation/QuotationDetailsPopup";
 
 const SalesOrderListViewFull = (props) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+
   let defaultStage = "-";
   const [currentSelectedStage, setCurrentSelectedStage] =
     useState(defaultStage);
@@ -55,7 +59,7 @@ const SalesOrderListViewFull = (props) => {
     console.log("currentPageNumber ", currentPageNumber);
 
     const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
     const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
@@ -74,7 +78,7 @@ const SalesOrderListViewFull = (props) => {
       userAccessGroup,
       currentUserDepartment,
       initialFilterObject,
-      empIDFromUserObjectInLocalStorage
+      empIDFromUserObjectInLocalStorage,
     );
   };
 
@@ -92,7 +96,7 @@ const SalesOrderListViewFull = (props) => {
     userAccessGroup,
     currentUserDepartment,
     filterObjectFromModal,
-    empIDFromUserObjectInLocalStorage
+    empIDFromUserObjectInLocalStorage,
   ) => {
     console.log("filterObjectFrom Modal", filterObjectFromModal);
 

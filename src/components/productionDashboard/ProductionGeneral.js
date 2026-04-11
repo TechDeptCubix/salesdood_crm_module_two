@@ -220,21 +220,33 @@ const ProductionGeneral = ({
                 readOnly: true,
               }}
             />
-            <TextField
-              label="Unit Cost"
-              variant="outlined"
-              size="small"
-              type="number"
-              value={productionData?.unitCost ?? ""}
-              onChange={(e) => {
-                const val = Number(e.target.value || 0);
-                setPurchaseInvoiceData((prev) => ({ ...prev, unitCost: val }));
-              }}
-              fullWidth
-              InputProps={{
-                readOnly: true,
-              }}
-            />
+            {/* Hide Unit Cost if useraccess contains AC, SW, or ST */}
+            {(() => {
+              let userAccess = "";
+              try {
+                const userObj = JSON.parse(localStorage.getItem("currentUser"));
+                userAccess = userObj?.[0]?.useraccess || "";
+              } catch (e) {}
+              const shouldHideCost = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
+              if (shouldHideCost) return null;
+              return (
+                <TextField
+                  label="Unit Cost"
+                  variant="outlined"
+                  size="small"
+                  type="number"
+                  value={productionData?.unitCost ?? ""}
+                  onChange={(e) => {
+                    const val = Number(e.target.value || 0);
+                    setPurchaseInvoiceData((prev) => ({ ...prev, unitCost: val }));
+                  }}
+                  fullWidth
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                />
+              );
+            })()}
           </div>
           <div className="flex gap-4">
             <TextField

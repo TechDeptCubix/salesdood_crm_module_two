@@ -31,9 +31,9 @@ import PDCOpenPopup from "./PDCOpenPopup";
 import axios from "axios";
 import PDCReportPrint from "./PDCReportPrint";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 
 const PDCReports = () => {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "PDC Received", mode: "PDC_R" },
     { id: "value-2", label: "PDC Issued", mode: "PDC_I" },

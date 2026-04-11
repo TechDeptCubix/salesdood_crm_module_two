@@ -18,8 +18,7 @@ import DetailsTabSaudi from "../../CustomerCreation/Tabs/DetailsTabSaudi";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
-
+const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 const CustomTab = ({ label, icon, ...props }) => (
   <Tab
     label={
@@ -150,7 +149,7 @@ const SupplierCreation = () => {
     fetchAccountListCustomer();
     fetchDeptCodeList();
     const currentUserFromLocal = JSON.parse(
-      localStorage.getItem("currentUser") || []
+      localStorage.getItem("currentUser") || [],
     );
     const vatmodeFromLocal = currentUserFromLocal[0].VATMODE;
     console.log("vatmodeFromLocal:", vatmodeFromLocal);
@@ -189,7 +188,7 @@ const SupplierCreation = () => {
           isBuildingNumber ||
           isPlotId ||
           isSubcity ||
-          isPostalZone
+          isPostalZone,
       );
     }
   }, [financialData, detailsData]);
@@ -280,7 +279,7 @@ const SupplierCreation = () => {
       console.log("SELECTED PREFIX:", selectedPrefix);
       console.log(
         "ACCOUNT LIST:",
-        accountListCustomer.map((a) => a.glcat)
+        accountListCustomer.map((a) => a.glcat),
       );
     } catch (err) {
       console.error("Error while fetching accountlist", err);
@@ -343,7 +342,7 @@ const SupplierCreation = () => {
   const handleAccountListSelect = (selectedAccountNo) => {
     console.log(
       "🚀 ~ handleAccountListSelect ~ selectedAccountNo:",
-      selectedAccountNo
+      selectedAccountNo,
     );
 
     fetchAccountCutomerNewNum(selectedAccountNo);
@@ -719,7 +718,7 @@ const SupplierCreation = () => {
               // }}
               onChange={(e) => {
                 const selectedDept = deptCodeList.find(
-                  (dept) => dept.deptno === e.target.value
+                  (dept) => dept.deptno === e.target.value,
                 );
                 setDeptCode(e.target.value);
                 setDeptDesc(selectedDept ? selectedDept.deptnodesc : "");

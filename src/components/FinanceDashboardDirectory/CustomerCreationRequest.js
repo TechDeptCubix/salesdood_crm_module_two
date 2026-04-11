@@ -21,7 +21,6 @@ import ic_no_data from "../../utils/ic_no_data_to_show.svg";
 import ic_timeline_circle_indicator from "../../utils/ic_timeline_icon.svg";
 import { format, set } from "date-fns";
 
-// import { API_PATHS, COMPANY_CODE } from "../utils/constants";
 
 const CustomerCreationRequest = () => {
   const location = useLocation();

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
 
-import { API_PATHS, COMPANY_CODE } from "../utils/constants";
-
 import useApi from "../hooks/useApiGetPost";
 import BalanceSheetGroup from "./BalanceSheetModeComponentFolder/BalanceSheetGroup.jsx";
 import BalanceSheetDetailed from "./BalanceSheetModeComponentFolder/BalanceSheetDetailed.jsx";
@@ -10,6 +8,10 @@ import BalanceSheetGroupPDF from "./pdf_for_report/BalanceSheetPDFFolder/Balance
 import BalanceSheetDetailedPDF from "./pdf_for_report/BalanceSheetPDFFolder/BalanceSheetDetailedPDF.js";
 
 function BalanceSheetReport() {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
   const [cleanedData, setCleanedData] = useState(null);
   // Define which columns are critical
   const requiredColumns = ["DEBIT", "CREDIT"];
@@ -101,8 +103,8 @@ function BalanceSheetReport() {
   const [parentDetails, setParentDetails] = useState(parentInitialObject);
   const [selectedMode, setSelectedMode] = useState(
     parentInitialObject.mode_list_array?.filter(
-      (itemFilly) => itemFilly.is_selected
-    )[0].mode_code
+      (itemFilly) => itemFilly.is_selected,
+    )[0].mode_code,
   );
 
   // useEffect(() => {
@@ -144,24 +146,24 @@ function BalanceSheetReport() {
     let from_date_to_pass_in_api = parentDetails.from_date;
     let to_date_to_pass_in_api = parentDetails.to_date;
     let zero = parentDetails.checkbox_list_array.filter(
-      (item) => item.checkbox_name == "Include Zero Balance"
+      (item) => item.checkbox_name == "Include Zero Balance",
     )[0]?.is_selected
       ? "y"
       : "-";
     let include_stock = parentDetails.toggle_button_list_array.filter(
-      (item) => item.toggle_name == "Include Stock"
+      (item) => item.toggle_name == "Include Stock",
     )[0]?.is_selected
       ? "y"
       : "-";
     let plus_qty = parentDetails.toggle_button_list_array.filter(
-      (item) => item.toggle_name == "Plus Qty Only"
+      (item) => item.toggle_name == "Plus Qty Only",
     )[0]?.is_selected
       ? "y"
       : "-";
     let selected_department = "ALL";
     let period = "-";
     let selectedMode = parentDetails.mode_list_array.filter(
-      (itemFilly) => itemFilly.is_selected
+      (itemFilly) => itemFilly.is_selected,
     )[0].mode_code;
     let apiURL = `${API_PATHS[0].API_CONFIG}/api/CRMBalanceSheet/${COMPANY_CODE}/${selectedMode}/${from_date_to_pass_in_api}/${to_date_to_pass_in_api}/${zero}/${period}/${selected_department}/${include_stock}/${plus_qty}`;
 
@@ -246,8 +248,8 @@ function BalanceSheetReport() {
       // Filter data
       const cleanedData = datagetTrialBalanceReport?.filter((row) =>
         requiredColumns.every(
-          (col) => row[col] !== null && row[col] !== undefined
-        )
+          (col) => row[col] !== null && row[col] !== undefined,
+        ),
       );
       setCleanedData(cleanedData);
     }

@@ -16,12 +16,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../utils/constants";
 
 const SalesTab = ({
   mode = "quotation", // "quotation" or "salesOrder"
@@ -53,6 +47,16 @@ const SalesTab = ({
   setTypedCoordinatorId,
   typedCoordinatorId,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENT_SELECTED_DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const CURRENT_USER = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : null;
+
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [userDepartment, setUserDepartment] = useState(null);
@@ -80,14 +84,14 @@ const SalesTab = ({
   console.log(
     `productsInQuotationState in ${mode} mode selectedLead`,
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   if (mode === "salesOrder") {
     console.log(
       "project name > sale tab customer_name_from_sales_order_details ",
       projectname,
-      productsInQuotationState
+      productsInQuotationState,
     );
   }
 
@@ -98,7 +102,7 @@ const SalesTab = ({
 
     try {
       const response = await axios.get(
-        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${value}/${userDepartment}`
+        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${value}/${userDepartment}`,
       );
       setOrganizationList(response.data);
     } catch (error) {
@@ -166,7 +170,7 @@ const SalesTab = ({
   const handleVATChange = (event) => {
     console.log(
       `event.target.value handleVATChange ${mode}`,
-      event.target.value
+      event.target.value,
     );
     setVat(event.target.value);
   };
@@ -200,7 +204,7 @@ const SalesTab = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
@@ -223,12 +227,12 @@ const SalesTab = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       `callApiToGetFullHistoryOfStatusChange ${mode} `,
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
@@ -243,7 +247,7 @@ const SalesTab = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
@@ -281,13 +285,13 @@ const SalesTab = ({
     console.log(
       `productsInQuotationState >> selectedLead>> callAPIToChangeStatus ${mode}`,
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
     if (!selectedLead && mode === "quotation") {
       console.log(
-        "selectedLead is undefined for quotation mode, cannot change status"
+        "selectedLead is undefined for quotation mode, cannot change status",
       );
       alert("Cannot change status: Lead information is missing");
       return;
@@ -365,12 +369,12 @@ const SalesTab = ({
         if (mode === "salesOrder") {
           console.log(
             "productsInQuotationState[0].so_ref",
-            productsInQuotationState[0].so_ref
+            productsInQuotationState[0].so_ref,
           );
           setLpoNoState(
             productsInQuotationState[0].so_ref
               ? productsInQuotationState[0].so_ref
-              : ""
+              : "",
           );
         }
 
@@ -382,7 +386,7 @@ const SalesTab = ({
         console.log(
           "customer type after productsInQuotationState ",
           productsInQuotationState[0],
-          typeof productsInQuotationState[0]?.customer_account_from_details
+          typeof productsInQuotationState[0]?.customer_account_from_details,
         );
 
         // Set customer type
@@ -399,19 +403,19 @@ const SalesTab = ({
 
         if (productsInQuotationState[0]?.customer_name_from_details) {
           setTypedCustomerNameFromChild(
-            productsInQuotationState[0]?.customer_name_from_details
+            productsInQuotationState[0]?.customer_name_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.customer_account_from_details) {
           setTypedAccountFromChild(
-            productsInQuotationState[0]?.customer_account_from_details
+            productsInQuotationState[0]?.customer_account_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.project_name_from_details) {
           setTypedProjectNameFromChild(
-            productsInQuotationState[0]?.project_name_from_details
+            productsInQuotationState[0]?.project_name_from_details,
           );
         }
       }
@@ -444,7 +448,7 @@ const SalesTab = ({
         <div className="flex lg:flex-row flex-col gap-2">
           {console.log(
             "typedCustomerNameFromChild >>>",
-            typedCustomerNameFromChild
+            typedCustomerNameFromChild,
           )}
           <div className="lg:mb-0 mb-2   relative">
             <TextField
@@ -536,8 +540,6 @@ const SalesTab = ({
               );
             })}
           </TextField>
-
-         
 
           <TextField
             select

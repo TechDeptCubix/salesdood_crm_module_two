@@ -7,10 +7,10 @@ import { Building, Calendar, Download, RefreshCw } from "lucide-react";
 import axios from "axios";
 // import PDCReportPrint from "./PDCReportPrint";
 
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const DeliveryOrderReports = () => {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "Delivery Order List", mode: "DELIVERYLIST" },
     { id: "value-2", label: "Delivery Order (invoiced)", mode: "DOINVOICED" },

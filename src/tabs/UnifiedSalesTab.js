@@ -16,12 +16,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import {
-  API_PATHS,
-  COMPANY_CODE,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../utils/constants";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
@@ -60,8 +54,17 @@ const SalesTab = ({
   coordinatorList,
   setTypedCoordinatorId,
   typedCoordinatorId,
-  handleAddRow
+  handleAddRow,
 }) => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENT_SELECTED_DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const CURRENT_USER = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : null;
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
@@ -105,7 +108,7 @@ const SalesTab = ({
   console.log(
     `productsInQuotationState in ${mode} mode selectedLead`,
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   useEffect(() => {
@@ -118,7 +121,7 @@ const SalesTab = ({
     console.log(
       "project name > sale tab customer_name_from_sales_order_details ",
       projectname,
-      productsInQuotationState
+      productsInQuotationState,
     );
   }
 
@@ -222,7 +225,7 @@ const SalesTab = ({
   const handleVATChange = (event) => {
     console.log(
       `event.target.value handleVATChange ${mode}`,
-      event.target.value
+      event.target.value,
     );
     setVat(event.target.value);
   };
@@ -256,7 +259,7 @@ const SalesTab = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
@@ -279,12 +282,12 @@ const SalesTab = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       `callApiToGetFullHistoryOfStatusChange ${mode} `,
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
@@ -299,7 +302,7 @@ const SalesTab = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
@@ -336,13 +339,13 @@ const SalesTab = ({
     console.log(
       `productsInQuotationState >> selectedLead>> callAPIToChangeStatus ${mode}`,
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
     if (!selectedLead && mode === "quotation") {
       console.log(
-        "selectedLead is undefined for quotation mode, cannot change status"
+        "selectedLead is undefined for quotation mode, cannot change status",
       );
       alert("Cannot change status: Lead information is missing");
       return;
@@ -419,12 +422,12 @@ const SalesTab = ({
         if (mode === "salesOrder") {
           console.log(
             "productsInQuotationState[0].so_ref",
-            productsInQuotationState[0].so_ref
+            productsInQuotationState[0].so_ref,
           );
           setLpoNoState(
             productsInQuotationState[0].so_ref
               ? productsInQuotationState[0].so_ref
-              : ""
+              : "",
           );
         }
 
@@ -436,7 +439,7 @@ const SalesTab = ({
         console.log(
           "customer type after productsInQuotationState ",
           productsInQuotationState[0],
-          typeof productsInQuotationState[0]?.customer_account_from_details
+          typeof productsInQuotationState[0]?.customer_account_from_details,
         );
 
         // Set customer type
@@ -453,19 +456,19 @@ const SalesTab = ({
 
         if (productsInQuotationState[0]?.customer_name_from_details) {
           setTypedCustomerNameFromChild(
-            productsInQuotationState[0]?.customer_name_from_details
+            productsInQuotationState[0]?.customer_name_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.customer_account_from_details) {
           setTypedAccountFromChild(
-            productsInQuotationState[0]?.customer_account_from_details
+            productsInQuotationState[0]?.customer_account_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.project_name_from_details) {
           setTypedProjectNameFromChild(
-            productsInQuotationState[0]?.project_name_from_details
+            productsInQuotationState[0]?.project_name_from_details,
           );
         }
       }
@@ -486,10 +489,8 @@ const SalesTab = ({
       e.altKey,
       "code:",
       e.code,
-      customerType
+      customerType,
     );
-
-    
 
     // F2 handler
     if (e.key === "F2") {
@@ -554,7 +555,7 @@ const SalesTab = ({
         <div className="flex lg:flex-row flex-col gap-2 w-full">
           {console.log(
             "typedCustomerNameFromChild >>>",
-            typedCustomerNameFromChild
+            typedCustomerNameFromChild,
           )}
           <div className="lg:mb-0 mb-2   relative w-1/2">
             <TextField
@@ -748,9 +749,8 @@ const SalesTab = ({
             name="coordinator"
             value={typedCoordinatorId}
             style={{ marginLeft: 10 }}
-            
             onChange={(e) => {
-              handleChangeCoordinator(e);  // existing handler
+              handleChangeCoordinator(e); // existing handler
               // After coordinator selected, move to salesperson
               setTimeout(() => salespersonInputRef.current?.focus(), 0); // ✅
             }}
@@ -758,9 +758,6 @@ const SalesTab = ({
             variant="standard"
             id="coordinator"
             inputRef={coordinatorInputRef}
-
-            
-          
             sx={{
               "& .MuiInputLabel-root": {
                 fontFamily: "Figtree, sans-serif",
@@ -786,36 +783,35 @@ const SalesTab = ({
             })}
           </TextField>
 
-            <TextField
-              select
-              label="Sales Person"
-              name="salesperson"
-              value={typedSalesPersonId}
-              style={{ marginLeft: 10 }}
-              
-              onChange={(e) => {
-                handleChangeSalesPerson(e);  // existing
-                setTimeout(() => handleAddRow(e), 0); // ✅ ADD
-              }}
-              fullWidth
-              required
-              variant="standard"
-              id="salesperson"
-              inputRef={salespersonInputRef}
-              sx={{
-                "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif",
-                },
-                "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important",
-                },
-              }}
-              slotProps={{
-                inputLabel: {
-                  shrink: true,
-                },
-              }}
-            >
+          <TextField
+            select
+            label="Sales Person"
+            name="salesperson"
+            value={typedSalesPersonId}
+            style={{ marginLeft: 10 }}
+            onChange={(e) => {
+              handleChangeSalesPerson(e); // existing
+              setTimeout(() => handleAddRow(e), 0); // ✅ ADD
+            }}
+            fullWidth
+            required
+            variant="standard"
+            id="salesperson"
+            inputRef={salespersonInputRef}
+            sx={{
+              "& .MuiInputLabel-root": {
+                fontFamily: "Figtree, sans-serif",
+              },
+              "& .MuiInputBase-input:focus": {
+                boxShadow: "none !important",
+              },
+            }}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
+          >
             <MenuItem value="" disabled>
               Select Sales Person
             </MenuItem>
@@ -1038,7 +1034,7 @@ const SalesTab = ({
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
     }
   };

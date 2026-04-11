@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { API_PATHS, COMPANY_CODE } from "../../utils/constants";
 import useApi from "../../hooks/useApiGetPost";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
@@ -36,8 +35,6 @@ import {
 import useApiAthul from "../../hooks/useApi";
 import groupSalesThreeLevels from "../utils/groupSalesThreeLevels";
 
-// 🚨 NEW COMPONENT IMPORTS
-
 import { exportToExcel } from "./exportToExcel";
 
 import StockReportPDF from "./StockReportPDF";
@@ -45,7 +42,10 @@ import StockReportPDF from "./StockReportPDF";
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton";
 import DynamicTableForStockReport from "./DynamicTableForStockReport";
-
+const API_PATHS = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : [{ API_CONFIG: "https://cubixweberp.com:213" }];
+const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 let BASE_URL = "https://cubixweberp.com:213";
 
 console.log("API_PATHS -->", API_PATHS);
@@ -102,7 +102,7 @@ const getDescriptiveColumnKey = (mode, data) => {
   const descriptiveKey = Object.keys(data[0]).find(
     (key) =>
       !isNumericHeader(key) &&
-      !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key)
+      !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key),
   );
 
   // Fallback to the first non-numeric column found, or a default.
@@ -144,7 +144,7 @@ const usePagination = (data) => {
   // Slice the data for the current page
   const paginatedRows = data.slice(
     page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage
+    page * rowsPerPage + rowsPerPage,
   );
 
   return {
@@ -164,7 +164,7 @@ const useScrollLoading = (data) => {
   // Function to load the next set of data
   const loadNextPage = () => {
     setRowsToDisplay((prev) =>
-      Math.min(prev + defaultRowsPerPage, data.length)
+      Math.min(prev + defaultRowsPerPage, data.length),
     );
   };
 
@@ -292,7 +292,7 @@ const StockReport = () => {
     setUserDepartment(currentUser || null);
 
     setCurrentSelectedDepartment(
-      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-"
+      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-",
     );
 
     const today = new Date().toLocaleDateString("en-CA");
@@ -300,19 +300,19 @@ const StockReport = () => {
     setDateTo(today);
 
     getCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`,
     );
     getSubCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`,
     );
     getgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`,
     );
     getSubgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`,
     );
     getJobList(
-      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`,
     );
 
     if (text_search_customer?.trim()?.length != 0) {
@@ -320,7 +320,7 @@ const StockReport = () => {
 
       let DEPTNO = currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-";
       getCustomerList(
-        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${text_search_customer}/${DEPTNO}`
+        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${text_search_customer}/${DEPTNO}`,
       );
     }
 
@@ -331,11 +331,11 @@ const StockReport = () => {
     }
 
     getLocationList(
-      `${API_PATHS[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`,
     );
 
     getSalesmanList(
-      `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${departmentToPassToAPI}`
+      `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${departmentToPassToAPI}`,
     );
 
     handleChipClick({
@@ -389,7 +389,7 @@ const StockReport = () => {
   };
 
   const filteredChips = salesModes.filter((chip) =>
-    chip.label.toLowerCase().includes(chipSearch.toLowerCase())
+    chip.label.toLowerCase().includes(chipSearch.toLowerCase()),
   );
 
   const callStockReportAPI = (pageNumber) => {
@@ -402,7 +402,7 @@ const StockReport = () => {
 
       console.log(
         "location_value_to_paas_to_api",
-        location_value_to_paas_to_api
+        location_value_to_paas_to_api,
       );
       let apiUrlTotal = `${API_PATHS[0].API_CONFIG}/api/CRMStockReport/${COMPANY_CODE}/STK_MAIN_QTY_COST_ASON_TOTALS/${dateTo}/${encodeURIComponent(currentSelectedGroup)}/${encodeURIComponent(currentSelectedSubGroup)}/${encodeURIComponent(currentSelectedCategory)}/${encodeURIComponent(currentSelectedSubCategory)}/${ret_status_for_api}/${location_value_to_paas_to_api}/1/1000`;
       // when total finding 1000 is not using so dummy on downlaod pdf we pass 2 lakh maximum ie row number, also ret_status_for_api is when this total
@@ -420,20 +420,19 @@ const StockReport = () => {
     }
   };
 
-  
-
-
-  
   useEffect(() => {
     set_current_page_number(1);
   }, [currentSelectedModeObject, dateTo, currentSelectedDepartment]);
-  
+
   // EFFECT 2: Call API when page changes OR filters change
   useEffect(() => {
     callStockReportAPI(current_page_number);
-  }, [current_page_number, currentSelectedModeObject, dateTo, currentSelectedDepartment]);
-
-  
+  }, [
+    current_page_number,
+    currentSelectedModeObject,
+    dateTo,
+    currentSelectedDepartment,
+  ]);
 
   // initially dependent on below things now making blank []  sir told put show button for filter values just call api on view button click like when group , subgroup etc changed
   //   [
@@ -455,7 +454,7 @@ const StockReport = () => {
 
   useEffect(() => {
     getFinancialDateApi(
-      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
     );
   }, []);
 
@@ -476,7 +475,7 @@ const StockReport = () => {
     // Exclude internal/helper keys used during grouping/aggregation
     const descriptiveColumnKey = getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      data
+      data,
     );
 
     const excludedKeys = [
@@ -511,8 +510,8 @@ const StockReport = () => {
       const search = searchTextTable.toLowerCase();
       finalData = reportData.filter((row) =>
         Object.values(row).some((value) =>
-          String(value).toLowerCase().includes(search)
-        )
+          String(value).toLowerCase().includes(search),
+        ),
       );
     }
 
@@ -537,7 +536,7 @@ const StockReport = () => {
     // Recalculate the descriptive key based on the final data, not just the raw reportData
     return getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      filteredRows
+      filteredRows,
     );
   }, [currentSelectedModeObject, filteredRows]);
 
@@ -545,7 +544,7 @@ const StockReport = () => {
   const grandColumnTotals = useMemo(() => {
     console.log(
       "calculateGrandTotals(reportData)",
-      calculateGrandTotals(reportData)
+      calculateGrandTotals(reportData),
     );
     return calculateGrandTotals(reportData);
   }, [reportData]);
@@ -558,7 +557,7 @@ const StockReport = () => {
       INVPROF: DynamicTableForStockReport,
       ITMPROF: DynamicTableForStockReport,
     }),
-    []
+    [],
   );
 
   const CurrentTableComponent = currentSelectedModeObject
@@ -611,7 +610,7 @@ const StockReport = () => {
         "Stock_Report.xlsx",
         datagetTotalSeperateAPI,
         currentSelectedModeObject,
-        location_value_to_paas_to_api
+        location_value_to_paas_to_api,
       );
 
       setShowDownloadExcelLoader(false);
@@ -694,7 +693,7 @@ const StockReport = () => {
     window.open(pdfUrl, "_blank");
   };
 
-  const max_date_today = new Date().toISOString().split('T')[0];
+  const max_date_today = new Date().toISOString().split("T")[0];
 
   return (
     <div style={{ height: "calc(100vh - 200px)" }}>
@@ -836,7 +835,7 @@ const StockReport = () => {
                   clickable
                   color={
                     selectedFilters.filter(
-                      (item) => item.value === chip.value
+                      (item) => item.value === chip.value,
                     )[0]?.value
                       ? "primary"
                       : "default"
@@ -976,8 +975,6 @@ const StockReport = () => {
               <div>
                 <button
                   onClick={() => {
-                    
-
                     if (current_page_number === 1) {
                       // We are already at 1, so set_current_page_number(1) won't trigger the useEffect.
                       // We call the API manually here.
@@ -1025,12 +1022,12 @@ const StockReport = () => {
                         loading={loadinggetgroup}
                         value={
                           datagetgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedGroup
+                            (g) => g["GRP CODE"] === currentSelectedGroup,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedGroup(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1074,12 +1071,12 @@ const StockReport = () => {
                         loading={loadinggetSubgroup}
                         value={
                           datagetSubgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubGroup
+                            (g) => g["GRP CODE"] === currentSelectedSubGroup,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubGroup(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1123,12 +1120,12 @@ const StockReport = () => {
                         loading={loadinggetCategory}
                         value={
                           datagetCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedCategory
+                            (g) => g["GRP CODE"] === currentSelectedCategory,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedCategory(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1172,12 +1169,12 @@ const StockReport = () => {
                         loading={loadinggetSubCategory}
                         value={
                           datagetSubCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubCategory
+                            (g) => g["GRP CODE"] === currentSelectedSubCategory,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubCategory(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1365,7 +1362,7 @@ const StockReport = () => {
                 className="bg-blue-500 hover:bg-blue-600  disabled:opacity-50 disabled:cursor-not-allowed text-xs text-white font-semibold px-2 border border-blue-500 hover:border-transparent rounded"
                 onClick={() =>
                   set_current_page_number((prev) =>
-                    prev - 1 >= 1 ? prev - 1 : 1
+                    prev - 1 >= 1 ? prev - 1 : 1,
                   )
                 }
                 disabled={current_page_number === 1}
