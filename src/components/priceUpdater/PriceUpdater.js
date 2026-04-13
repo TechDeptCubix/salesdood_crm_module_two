@@ -83,7 +83,7 @@ export default function PriceUpdater() {
 
   useEffect(() => {
     if (datapostCallUpdatePriceApi) {
-      if (datapostCallUpdatePriceApi.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostCallUpdatePriceApi.result?.trim()?.toUpperCase() === "SAVED") {
         setSnack({
           open: true,
           message: `Price Updated`,

@@ -67,7 +67,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -135,7 +135,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
@@ -418,7 +418,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
       vat
     );
 
-    if (vat == "vatApplied" || vat == "noVat") {
+    if (vat === "vatApplied" || vat === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
@@ -819,7 +819,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
   }, [productsInQuotationState]);
 
   useEffect(() => {
-    if (vat == "vatApplied") {
+    if (vat === "vatApplied") {
       setVatValue(
         productsInQuotationState?.reduce((acc, curr) => {
           if (curr.Lead_ID) {
@@ -830,7 +830,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
         }, 0) * 0.05
       );
       setVatIncluded(true);
-    } else if (vat == "noVat") {
+    } else if (vat === "noVat") {
       setVatValue(0);
       setVatIncluded(false);
     } else {
@@ -917,7 +917,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
 
   useEffect(() => {
     if (discountValue) {
-      if (vatFromSaleTab == "vatApplied") {
+      if (vatFromSaleTab === "vatApplied") {
         setVatValue(
           (productsInQuotationState?.reduce((acc, curr) => {
             if (curr.Lead_ID) {
@@ -1273,7 +1273,7 @@ const SalesOrderScreen = ({ productDetails, onClose }) => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat Amount</p>

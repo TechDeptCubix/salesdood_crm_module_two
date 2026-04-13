@@ -30,7 +30,7 @@ const SampleApprovalListViewFull = (props) => {
     fromDate: "1900-01-01",
     toDate: todayDate,
     task_creator_id:
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+      userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
     task_owner_id:
@@ -187,7 +187,7 @@ const SampleApprovalListViewFull = (props) => {
         },
         timeout: 5000,
       });
-      if (response.result == "Saved") {
+      if (response.result === "Saved") {
         alert("Saved");
       } else {
         alert("Something went wrong");

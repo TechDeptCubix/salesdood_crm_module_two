@@ -44,7 +44,7 @@ function ProfitLossDetailedNew(props) {
 
 
                         {
-                            selected_mode_table_structure.filter((item) => item.mode_table_name == parentDetails.mode_list_array.filter((item) => item.is_selected)[0].mode_name)[0].mode_table_columns.filter((col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE").map((item, i) => {
+                            selected_mode_table_structure.filter((item) => item.mode_table_name === parentDetails.mode_list_array.filter((item) => item.is_selected)[0].mode_name)[0].mode_table_columns.filter((col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE").map((item, i) => {
                                 return (
 
                                     // <th className="px-4 py-2 text-left font-medium text-gray-700">{item.column_name}</th>

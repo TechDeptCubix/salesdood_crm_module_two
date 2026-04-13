@@ -126,7 +126,7 @@ const Users = () => {
   useEffect(() => {
     if (postData) {
       console.log("post data", postData);
-      if (postData.result?.trim()?.toUpperCase() == "SAVED") {
+      if (postData.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Success");
         setInputValue("");
         setLoading(false);
@@ -140,7 +140,7 @@ const Users = () => {
 
   const handleSave = async () => {
     if (currentUserToBeEdited) {
-      if (typedUserRole?.trim()?.toUpperCase() == "ALL") {
+      if (typedUserRole?.trim()?.toUpperCase() === "ALL") {
         alert("please select a role");
         return;
       }
@@ -185,7 +185,7 @@ const Users = () => {
         },
       });
     } else {
-      if (selectedRoleForUserCreation?.trim()?.toUpperCase() == "ALL") {
+      if (selectedRoleForUserCreation?.trim()?.toUpperCase() === "ALL") {
         alert("please select a role");
         return;
       }
@@ -304,7 +304,7 @@ const Users = () => {
       setTypedUserRole(currentUserToBeEdited.accessgrp?.trim());
 
       let filteredEmployee = getDataEmployeeList?.filter(
-        (itemFil) => itemFil.EmpId == currentUserToBeEdited.empcode,
+        (itemFil) => itemFil.EmpId === currentUserToBeEdited.empcode,
       );
 
       console.log("filteredEmployee ", filteredEmployee);

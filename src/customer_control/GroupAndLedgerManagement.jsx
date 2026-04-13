@@ -140,7 +140,7 @@ const GroupAndLedgerManagement = () => {
   useEffect(() => {
     if (selectAccGroupRow) {
       let dynamicDept =
-        department_to_pass_to_api?.trim() == ""
+        department_to_pass_to_api?.trim() === ""
           ? "-"
           : department_to_pass_to_api?.trim();
 

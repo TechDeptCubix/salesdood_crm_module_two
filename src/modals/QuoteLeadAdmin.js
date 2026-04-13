@@ -70,7 +70,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
   3. The warranty claim is subject to in house warranty only, for there modification or repair at the site will not cover the same and will be chargeable.
   `;
   let initialPaymentString =
-    company_code_from_local_storage?.trim().toUpperCase() == "SUNRISE"
+    company_code_from_local_storage?.trim().toUpperCase() === "SUNRISE"
       ? sunrise_payment_terms
       : "";
 
@@ -354,7 +354,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       vat
     );
 
-    if (vat == "vatApplied" || vat == "noVat") {
+    if (vat === "vatApplied" || vat === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
@@ -381,7 +381,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
           setVatValue(
             (productsInQuotationState
               ?.filter((item) => {
-                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                   return false;
                 } else {
                   return true;
@@ -398,7 +398,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
           setVatValue(
             productsInQuotationState
               ?.filter((item) => {
-                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                   return false;
                 } else {
                   return true;
@@ -454,13 +454,13 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       productsInQuotationState[0]
     );
 
-    if (customerType == "registered") {
-      if (typedAccountFromChild == "00000000") {
+    if (customerType === "registered") {
+      if (typedAccountFromChild === "00000000") {
         alert("please search and select registered customer ");
         return;
       }
     } else {
-      if (typedCustomerNameFromChild?.length == 0) {
+      if (typedCustomerNameFromChild?.length === 0) {
         alert("please type customer/organization name");
         return;
       }
@@ -497,7 +497,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       so_amount:
         productsInQuotationState
           ?.filter((item) => {
-            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
               return false;
             } else {
               return true;
@@ -580,7 +580,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       Amount:
         productsInQuotationState
           ?.filter((item) => {
-            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
               return false;
             } else {
               return true;
@@ -604,7 +604,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       total:
         productsInQuotationState
           ?.filter((item) => {
-            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
               return false;
             } else {
               return true;
@@ -874,7 +874,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         setVatValue(
           (productsInQuotationState
             ?.filter((item) => {
-              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                 return false;
               } else {
                 return true;
@@ -901,12 +901,12 @@ const QuotationComponent = ({ productDetails, onClose }) => {
   }, [productsInQuotationState]);
 
   useEffect(() => {
-    if (vat == "vatApplied") {
+    if (vat === "vatApplied") {
       console.log("setvatvalue 6");
       setVatValue(
         (productsInQuotationState
           ?.filter((item) => {
-            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
               return false;
             } else {
               return true;
@@ -923,7 +923,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
           0.05
       );
       setVatIncluded(true);
-    } else if (vat == "noVat") {
+    } else if (vat === "noVat") {
       console.log("setvatvalue 6");
       setVatValue(0);
       setVatIncluded(false);
@@ -933,12 +933,12 @@ const QuotationComponent = ({ productDetails, onClose }) => {
 
   useEffect(() => {
     if (discountValue) {
-      if (vat == "vatApplied") {
+      if (vat === "vatApplied") {
         console.log("setvatvalue 7");
         setVatValue(
           (productsInQuotationState
             ?.filter((item) => {
-              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                 return false;
               } else {
                 return true;
@@ -959,7 +959,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
         setVatValue(
           (productsInQuotationState
             ?.filter((item) => {
-              if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+              if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                 return false;
               } else {
                 return true;
@@ -1098,7 +1098,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -1140,7 +1140,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
@@ -1305,8 +1305,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
                   ? productsInQuotationState
                       ?.filter((item) => {
                         if (
-                          item.itemCustRef == "OPT" ||
-                          item.itemCustRef == "OPTION"
+                          item.itemCustRef === "OPT" ||
+                          item.itemCustRef === "OPTION"
                         ) {
                           return false;
                         } else {
@@ -1460,8 +1460,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
               {productsInQuotationState
                 ?.filter((item) => {
                   if (
-                    item.itemCustRef == "OPT" ||
-                    item.itemCustRef == "OPTION"
+                    item.itemCustRef === "OPT" ||
+                    item.itemCustRef === "OPTION"
                   ) {
                     return false;
                   } else {
@@ -1503,8 +1503,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
                 productsInQuotationState
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef == "OPT" ||
-                      item.itemCustRef == "OPTION"
+                      item.itemCustRef === "OPT" ||
+                      item.itemCustRef === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -1519,8 +1519,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
                 : productsInQuotationState
                     ?.filter((item) => {
                       if (
-                        item.itemCustRef == "OPT" ||
-                        item.itemCustRef == "OPTION"
+                        item.itemCustRef === "OPT" ||
+                        item.itemCustRef === "OPTION"
                       ) {
                         return false;
                       } else {
@@ -1534,7 +1534,7 @@ const QuotationComponent = ({ productDetails, onClose }) => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat Amount</p>
@@ -1550,8 +1550,8 @@ const QuotationComponent = ({ productDetails, onClose }) => {
                     productsInQuotationState
                       ?.filter((item) => {
                         if (
-                          item.itemCustRef == "OPT" ||
-                          item.itemCustRef == "OPTION"
+                          item.itemCustRef === "OPT" ||
+                          item.itemCustRef === "OPTION"
                         ) {
                           return false;
                         } else {

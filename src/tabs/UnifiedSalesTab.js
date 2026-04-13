@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
-import { TextField, Button } from "@mui/material";
-import Box from "@mui/material/Box";
-import { Switch, FormControlLabel } from "@mui/material";
+import { TextField, } from "@mui/material";
+import {  FormControlLabel } from "@mui/material";
 import {
   FormControl,
   FormLabel,
@@ -86,7 +85,6 @@ const SalesTab = ({
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
 
-  const [customerAccount, setCustomerAccount] = useState("");
   const [currentUserAccessGroup, setCurrentUserGroupAccess] = useState(null);
   const [commentState, setCommentState] = useState("");
   const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
@@ -153,14 +151,14 @@ const SalesTab = ({
 
   useEffect(() => {
     // If the search term is too short, don't call the API
-    if (searchTerm.length == 0) {
+    if (searchTerm.length === 0) {
       setOrganizationList([]);
       return;
     }
 
     const delayDebounceFn = setTimeout(() => {
       console.log("Calling Search API for:", searchTerm);
-      if (customerType == "registered") {
+      if (customerType === "registered") {
         fetchOrganizationList(searchTerm);
       } else {
         fetchCashCustomerList(searchTerm);
@@ -220,9 +218,7 @@ const SalesTab = ({
     setCommentState(e.target.value);
   };
 
-  const handleCustomerAccountChange = (event) => {
-    setCustomerAccount(event.target.value);
-  };
+
 
   const initialdefaultVatApplied = () => {
     setVat(vat);
@@ -252,7 +248,7 @@ const SalesTab = ({
     let apiMode =
       mode === "quotation" ? "PROPOSALSTATUSOPTIONS" : "SOSTATUSOPTIONS";
     let task_owner_id = receivedProductInQuotationState
-      ? receivedProductInQuotationState[0].area_code != ""
+      ? receivedProductInQuotationState[0].area_code !== ""
         ? receivedProductInQuotationState[0].area_code
         : "Draft"
       : "-";
@@ -283,17 +279,14 @@ const SalesTab = ({
     }
 
     const currentUserfromLocalStorage = localStorage.getItem("currentUser");
-    let currentUserEMPID = "-";
 
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
         currentUserfromLocalStorage[0],
       );
-      currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
 
-    const currentUserObject = localStorage.getItem("currentUser");
 
     let compcode = COMPANY_CODE;
     let apiMode = mode === "quotation" ? "PROPOSALTIMELINE" : "SOTIMELINE";
@@ -344,8 +337,6 @@ const SalesTab = ({
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
 
-    const currentUserObject = CURRENT_USER;
-
     const jsonObject = [
       {
         CmpCode: COMPANY_CODE,
@@ -379,7 +370,7 @@ const SalesTab = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
           setCommentState("");
           // Only call this if selectedLead exists
@@ -482,7 +473,7 @@ const SalesTab = ({
     if (e.key === "F2") {
       console.log("F2 pressed");
       if (e.target.name === "organization") {
-        if (customerType == "registered") {
+        if (customerType === "registered") {
           setOrganizationList([]);
           setShowDropdown(false);
           setF2CustomerSearch(true);
@@ -562,7 +553,7 @@ const SalesTab = ({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   // Focus first item in dropdown
-                  if (customerType == "registered") {
+                  if (customerType === "registered") {
                     document.querySelector("[data-dropdown-item]")?.focus();
                   } else {
                     document
@@ -574,7 +565,7 @@ const SalesTab = ({
               autoComplete="off"
             />
             {organizationList &&
-              customerType == "registered" &&
+              customerType === "registered" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-full bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
@@ -626,7 +617,7 @@ const SalesTab = ({
               )}
 
             {cashCustomerList &&
-              customerType == "walkin" &&
+              customerType === "walkin" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
@@ -679,8 +670,8 @@ const SalesTab = ({
               )}
 
             {typedCustomerNameFromChild?.length > 0 &&
-              cashCustomerList?.length == 0 &&
-              customerType == "walkin" &&
+              cashCustomerList?.length === 0 &&
+              customerType === "walkin" &&
               showDropdown && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
                   <button
@@ -873,7 +864,7 @@ const SalesTab = ({
             <span style={{ color: "#a7a7a7" }}>Stage</span>
             <span>
               {productsInQuotationState
-                ? productsInQuotationState[0]?.area_code != ""
+                ? productsInQuotationState[0]?.area_code !== ""
                   ? productsInQuotationState[0]?.area_code
                   : "Draft"
                 : "Draft"}
@@ -922,7 +913,7 @@ const SalesTab = ({
             <span style={{ color: "#a7a7a7" }}>Stage</span>
             <span>
               {productsInQuotationState
-                ? productsInQuotationState[0]?.area_code != ""
+                ? productsInQuotationState[0]?.area_code !== ""
                   ? productsInQuotationState[0]?.area_code
                   : "Draft"
                 : "Draft"}
@@ -1071,7 +1062,7 @@ const SalesTab = ({
 
       <div className=" lg:w-[40%] w-full">
         {productsInQuotationState &&
-          productsInQuotationState[0]?.quotation_number != "" && (
+          productsInQuotationState[0]?.quotation_number !== "" && (
             <QuotationCommentContainer
               callAPIToChangeStatus={callAPIToChangeStatus}
               fullHistoryOfStatusChange={fullHistoryOfStatusChange}

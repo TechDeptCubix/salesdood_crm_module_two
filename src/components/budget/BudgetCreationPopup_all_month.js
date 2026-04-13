@@ -137,7 +137,7 @@ const BudgetCreationPopup_all_month = (props) => {
 
   useEffect(() => {
     if (datapostBudget) {
-      if (datapostBudget.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostBudget.result?.trim()?.toUpperCase() === "SAVED") {
         setDate("");
         setAmount("");
 

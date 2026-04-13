@@ -462,7 +462,7 @@ const StockList = () => {
   };
 
   const handleInputChangeProductCreation = (e) => {
-    if (e.target.name == "code") {
+    if (e.target.name === "code") {
       if (timerObject.current) {
         clearTimeout(timerObject.current);
       }
@@ -487,12 +487,12 @@ const StockList = () => {
 
     console.log("callProductSavingAPI ", objectToSendToState);
 
-    if (objectToSendToState.code?.trim() == "") {
+    if (objectToSendToState.code?.trim() === "") {
       alert("item code cannot be empty");
       return;
     }
 
-    if (objectToSendToState.description?.trim() == "") {
+    if (objectToSendToState.description?.trim() === "") {
       alert("item description cannot be empty");
       return;
     }
@@ -512,29 +512,29 @@ const StockList = () => {
         location: objectToSendToState.weblink,
         store_no: objectToSendToState.origin,
         qty_open:
-          (objectToSendToState.op_qty + "")?.trim() == ""
+          (objectToSendToState.op_qty + "")?.trim() === ""
             ? "0"
             : objectToSendToState.op_qty + "",
         rcvd_ytd: "0",
         issd_ytd: "0",
         qty_rorder:
-          (objectToSendToState.min_qty + "")?.trim() == ""
+          (objectToSendToState.min_qty + "")?.trim() === ""
             ? "0"
             : objectToSendToState.min_qty + "",
         cost_unit:
-          (objectToSendToState.cost_unit + "")?.trim() == ""
+          (objectToSendToState.cost_unit + "")?.trim() === ""
             ? "0"
             : objectToSendToState.cost_unit + "",
         cost_avg:
-          (objectToSendToState.cost_avg + "")?.trim() == ""
+          (objectToSendToState.cost_avg + "")?.trim() === ""
             ? "0"
             : objectToSendToState.cost_avg + "",
         price_unit:
-          (objectToSendToState.cash_price + "")?.trim() == ""
+          (objectToSendToState.cash_price + "")?.trim() === ""
             ? "0"
             : objectToSendToState.cash_price + "",
         packing:
-          (objectToSendToState.fixed_cost + "")?.trim() == ""
+          (objectToSendToState.fixed_cost + "")?.trim() === ""
             ? "0"
             : objectToSendToState.fixed_cost + "",
         discount: "0",
@@ -566,14 +566,14 @@ const StockList = () => {
         rcvd12: "0",
         issd12: "0",
         price2:
-          (objectToSendToState.credit_price + "")?.trim() == ""
+          (objectToSendToState.credit_price + "")?.trim() === ""
             ? "0"
             : objectToSendToState.credit_price + "",
         min_qty: "0",
         max_qty: "0",
         do_pending: "0",
         cost_open:
-          (objectToSendToState.cost_open + "")?.trim() == ""
+          (objectToSendToState.cost_open + "")?.trim() === ""
             ? "0"
             : objectToSendToState.cost_open + "",
         packprice1: "0",
@@ -582,19 +582,19 @@ const StockList = () => {
         qty2: "0",
         perishable: "",
         cost_fifo:
-          (objectToSendToState.dcp + "")?.trim() == ""
+          (objectToSendToState.dcp + "")?.trim() === ""
             ? "0"
             : objectToSendToState.dcp + "",
         weight: "0",
         surf_cost: "0",
         supplier: objectToSendToState.message_2,
-        dac: objectToSendToState.product_type == "inventory" ? "0" : "1",
+        dac: objectToSendToState.product_type === "inventory" ? "0" : "1",
         deptno: "", // pass user here so they can know ho entered it also on listing time show created date also so can know time
         packcost: "0",
         phy_qty: "0",
         phy_date: "",
         price3:
-          (objectToSendToState.block_price + "")?.trim() == ""
+          (objectToSendToState.block_price + "")?.trim() === ""
             ? "0"
             : objectToSendToState.block_price + "",
         fraction2: "0",
@@ -609,7 +609,7 @@ const StockList = () => {
         exp_date: "",
         bonus: "0",
         priced:
-          (objectToSendToState.spl_price + "")?.trim() == ""
+          (objectToSendToState.spl_price + "")?.trim() === ""
             ? "0"
             : objectToSendToState.spl_price + "",
         pricee: "0",
@@ -619,11 +619,11 @@ const StockList = () => {
         pricei: "0",
         pricej: "0",
         gweight:
-          (objectToSendToState.volume + "")?.trim() == ""
+          (objectToSendToState.volume + "")?.trim() === ""
             ? "0"
             : objectToSendToState.volume + "",
         nweight:
-          (objectToSendToState.weight + "")?.trim() == ""
+          (objectToSendToState.weight + "")?.trim() === ""
             ? "0"
             : objectToSendToState.weight + "",
         measment: "",
@@ -667,8 +667,8 @@ const StockList = () => {
     axios
       .post(apiUrl, arrayToSendToApi)
       .then((res) => {
-        if (res.data.result == "Saved") {
-          if (modeFromPopup == "EDIT") {
+        if (res.data.result === "Saved") {
+          if (modeFromPopup === "EDIT") {
             alert("Product edited successfully");
             setSearchItem("");
             fetchStockList();
@@ -693,7 +693,7 @@ const StockList = () => {
     let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`;
 
     axios.get(url).then((res) => {
-      if (res.data.length == 0) {
+      if (res.data.length === 0) {
         setItemCodeAlreadyPresentInDb(false);
       } else {
         setItemCodeAlreadyPresentInDb(true);
@@ -743,7 +743,7 @@ const StockList = () => {
           fixed_cost: editObject.packing,
           message: editObject.desc2,
           message_2: editObject.supplier,
-          product_type: editObject.dac == "0" ? "inventory" : "service", // or service
+          product_type: editObject.dac === "0" ? "inventory" : "service", // or service
           location: "",
           store_no: "",
         };

@@ -624,7 +624,7 @@ const ItemCreation = () => {
   };
 
   const handleChange = (field, value) => {
-    if (field == "code") {
+    if (field === "code") {
       if (formData.code.length > 0) {
         codeDupCheck(value);
       }

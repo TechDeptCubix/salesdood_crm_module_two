@@ -514,7 +514,7 @@ const Drawer = ({
                 className=" flex items-center justify-center rounded-lg bg-blue-100 p-2 hover:bg-blue-200 text-blue-500"
                 aria-label="Address"
               >{
-                (selectedLead.lead_teamid == "0" || selectedLead.lead_teamid == "") ? "Create Quotation" : "Modify Quotation"
+                (selectedLead.lead_teamid === "0" || selectedLead.lead_teamid === "") ? "Create Quotation" : "Modify Quotation"
 
               }
                 

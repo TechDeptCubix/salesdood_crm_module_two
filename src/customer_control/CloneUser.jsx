@@ -75,7 +75,7 @@ function CloneUser(props) {
 
   useEffect(() => {
     if (dataPostClone) {
-      if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
+      if (dataPostClone?.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Successfully Cloned User");
         setSelectedEmployeeObjectFromAutoComplete(null);
         setSelectedEmployeeObjectFromAutoCompleteTo(null);

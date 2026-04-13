@@ -284,7 +284,7 @@ const Leads = () => {
         console.log("res is ", dataForAPI);
         setOpenSubmitSnackbar(true); // Show success snackbar
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setMessageForUser({
             result: "success",
             title: "Success",

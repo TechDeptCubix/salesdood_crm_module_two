@@ -377,7 +377,7 @@ const QuotationPDF_2 = ({
                 vatValue > 0 ?
                     setNetValueState(
                         productsInQuotationFromAPI?.filter((item) => {
-                            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                 return false
                             }
                             else {
@@ -391,7 +391,7 @@ const QuotationPDF_2 = ({
                         +
                         ((
                             productsInQuotationFromAPI?.filter((item) => {
-                                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                     return false
                                 }
                                 else {
@@ -407,7 +407,7 @@ const QuotationPDF_2 = ({
                     :
                     setNetValueState(
                         productsInQuotationFromAPI?.filter((item) => {
-                            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                 return false
                             }
                             else {
@@ -441,7 +441,7 @@ const QuotationPDF_2 = ({
             <Page size="A4" style={styles.page}>
 
                 {
-                    (productsInQuotationFromAPI[0]?.area_code == "Draft" || productsInQuotationFromAPI[0]?.area_code == "For Approval")
+                    (productsInQuotationFromAPI[0]?.area_code === "Draft" || productsInQuotationFromAPI[0]?.area_code === "For Approval")
                     &&
                     <Text style={{ position: "absolute", top: "40%", left: "30%", ...styles.watermarkText }} fixed >
                         Draft Copy
@@ -578,7 +578,7 @@ const QuotationPDF_2 = ({
 
                                     {
                                         item.itemImageBase64 ?
-                                            item.itemImageBase64 == "" ?
+                                            item.itemImageBase64 === "" ?
                                                 <View></View>
                                                 :
                                                 item.itemImageBase64.includes("data:image/") ?
@@ -594,10 +594,10 @@ const QuotationPDF_2 = ({
                                 </Text>
                                 <Text style={[styles.tableCellBody, { flex: 0.8 }, styles.descriptionText]}>{item.itemUnit || '--'}</Text>
                                 <Text style={[styles.tableCellBody, { flex: 0.6, paddingLeft: 1 }, styles.descriptionText]}>{item.itemQuantity || '--'}</Text>
-                                <Text style={[styles.tableCellBody, { flex: 1.3 }, styles.descriptionText]}>{item.itemFoc == "FOC" ? "FOC" : parseFloat(item.itemPrice).toFixed(2)}</Text>
-                                <Text style={[styles.tableCellBodyAmount, { flex: 1.3 }, styles.descriptionText]}>{item.itemFoc == "FOC" ? "FOC"
+                                <Text style={[styles.tableCellBody, { flex: 1.3 }, styles.descriptionText]}>{item.itemFoc === "FOC" ? "FOC" : parseFloat(item.itemPrice).toFixed(2)}</Text>
+                                <Text style={[styles.tableCellBodyAmount, { flex: 1.3 }, styles.descriptionText]}>{item.itemFoc === "FOC" ? "FOC"
                                     :
-                                    (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") ?
+                                    (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") ?
                                         ""
                                         :
                                         parseFloat(item.itemAmount).toFixed(2)
@@ -636,7 +636,7 @@ const QuotationPDF_2 = ({
                             <Text >Total Value: </Text>
                             <Text >
                                 {productsInQuotationFromAPI?.filter((item) => {
-                                    if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                    if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                         return false
                                     }
                                     else {
@@ -665,7 +665,7 @@ const QuotationPDF_2 = ({
                                     {parseFloat(
 
                                         productsInQuotationFromAPI?.filter((item) => {
-                                            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                                 return false
                                             }
                                             else {
@@ -689,7 +689,7 @@ const QuotationPDF_2 = ({
                                     parseFloat(
                                        ( (
                                             productsInQuotationFromAPI?.filter((item) => {
-                                                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                                if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                                     return false
                                                 }
                                                 else {
@@ -716,7 +716,7 @@ const QuotationPDF_2 = ({
                                 {isVatpresent ?
                                     (
                                         productsInQuotationFromAPI?.filter((item) => {
-                                            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                                 return false
                                             }
                                             else {
@@ -731,7 +731,7 @@ const QuotationPDF_2 = ({
 
                                         ((
                                             productsInQuotationFromAPI?.filter((item) => {
-                                                if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                                if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                                     return false
                                                 }
                                                 else {
@@ -746,7 +746,7 @@ const QuotationPDF_2 = ({
                                     :
                                     (
                                         productsInQuotationFromAPI?.filter((item) => {
-                                            if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+                                            if (item.itemCustRef === "OPT" || item.itemCustRef === "OPTION") {
                                                 return false
                                             }
                                             else {

@@ -178,10 +178,10 @@ const ItemSearchPopupQuotation = ({
 
   useEffect(() => {
     if (currentF2ItemForSearchPopup) {
-      if (currentF2ItemForSearchPopup.itemCustRef == "OPT") {
+      if (currentF2ItemForSearchPopup.itemCustRef === "OPT") {
         setCurrentCheckedStatusOfThisItem(true);
       }
-      if (currentF2ItemForSearchPopup.itemFoc == "FOC") {
+      if (currentF2ItemForSearchPopup.itemFoc === "FOC") {
         setCurrentCheckedStatusOfThisItemFOC(true);
       }
     }
@@ -333,7 +333,7 @@ const ItemSearchPopupQuotation = ({
                       onClick={() => setCurrentViewingProduct(product.Code)}
                       key={index}
                       className={
-                        currentViewingProduct == product.Code
+                        currentViewingProduct === product.Code
                           ? "px-1  py-1 border bg-blue-200 "
                           : "px-1  py-1 border bg-white hover:bg-gray-200"
                       }

@@ -107,7 +107,7 @@ const LocationTransferGeneral = ({
               setWorkOrderData({
                 ...WorkOrderData,
                 salespersonId: e.target.value,
-                from_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code == e.target.value)[0]?.DESC
+                from_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code === e.target.value)[0]?.DESC
               })
             }
           >
@@ -130,7 +130,7 @@ const LocationTransferGeneral = ({
               setWorkOrderData({
                 ...WorkOrderData,
                 cordinatorid: e.target.value,
-                to_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code == e.target.value)[0]?.DESC
+                to_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code === e.target.value)[0]?.DESC
               })
             }
           >

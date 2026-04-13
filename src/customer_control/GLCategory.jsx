@@ -103,7 +103,7 @@ function GLCategory() {
     useEffect(() => {
 
         if (datapostUpdateGLSettings) {
-            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Success")
             }
         }
@@ -174,7 +174,7 @@ function GLCategory() {
 
 
                                             {currentEditingAccountGL ?
-                                                currentEditingAccountGL?.LIST == item?.LIST ?
+                                                currentEditingAccountGL?.LIST === item?.LIST ?
                                                     <input onChange={(e) => handleInputAccountNumber(e)} value={typedAccountNumber} className="border border-red-300 rounded px-3 py-0 text-right no-spinner" />
                                                     :
                                                     <p>{item?.LIST}</p>

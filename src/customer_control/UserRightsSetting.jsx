@@ -81,7 +81,7 @@ function UserRightsSetting() {
   useEffect(() => {
     if (dataModuleList) {
       let filteredArray = dataModuleList.filter((itemFil) => {
-        return itemFil.MODULEID?.trim()?.toUpperCase() == "SALESDOOD";
+        return itemFil.MODULEID?.trim()?.toUpperCase() === "SALESDOOD";
       });
       if (filteredArray?.length > 0) {
         setSelectedModuleID("SALESDOOD");
@@ -103,7 +103,7 @@ function UserRightsSetting() {
 
   useEffect(() => {
     if (datapostUpdateUserRights) {
-      if (datapostUpdateUserRights?.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostUpdateUserRights?.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Updated User rights");
       }
     }
@@ -156,7 +156,7 @@ function UserRightsSetting() {
   }, []);
 
   useEffect(() => {
-    if (selectedCategoryID?.cat == "ALL" && arrayToPassToAPI == null) {
+    if (selectedCategoryID?.cat === "ALL" && arrayToPassToAPI === null) {
       // select category instead of moduleid category comes under submodule
       getUserRights(
         `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/USERRIGHTS/${user_name}/-`,
@@ -166,14 +166,14 @@ function UserRightsSetting() {
 
       if (selectedCategoryID?.cat != "ALL") {
         const filtered = arrayToPassToAPI?.filter(
-          (user) => user.category == selectedCategoryID?.cat,
+          (user) => user.category === selectedCategoryID?.cat,
         );
 
         if (toggleViewOnOffList.On) {
-          const filteredOn = filtered?.filter((user) => user.HasAccess == "T");
+          const filteredOn = filtered?.filter((user) => user.HasAccess === "T");
           setFilteredRightsList(filteredOn);
         } else if (toggleViewOnOffList.Off) {
-          const filteredOff = filtered?.filter((user) => user.HasAccess == "F");
+          const filteredOff = filtered?.filter((user) => user.HasAccess === "F");
           setFilteredRightsList(filteredOff);
         } else {
           setFilteredRightsList(filtered);
@@ -181,12 +181,12 @@ function UserRightsSetting() {
       } else {
         if (toggleViewOnOffList.On) {
           const filteredOn = arrayToPassToAPI?.filter(
-            (user) => user.HasAccess == "T",
+            (user) => user.HasAccess === "T",
           );
           setFilteredRightsList(filteredOn);
         } else if (toggleViewOnOffList.Off) {
           const filteredOff = arrayToPassToAPI?.filter(
-            (user) => user.HasAccess == "F",
+            (user) => user.HasAccess === "F",
           );
           setFilteredRightsList(filteredOff);
         } else {
@@ -201,37 +201,37 @@ function UserRightsSetting() {
       console.log("toggleViewOnOffList ", toggleViewOnOffList);
 
       if (toggleViewOnOffList.All) {
-        if (selectedCategoryID?.cat == "ALL") {
+        if (selectedCategoryID?.cat === "ALL") {
           setFilteredRightsList(arrayToPassToAPI);
         } else {
           const filteredNew = arrayToPassToAPI?.filter(
-            (user) => user.category == selectedCategoryID?.cat,
+            (user) => user.category === selectedCategoryID?.cat,
           );
           setFilteredRightsList(filteredNew);
         }
       } else if (toggleViewOnOffList.On) {
         const filtered = arrayToPassToAPI?.filter(
-          (user) => user.HasAccess == "T",
+          (user) => user.HasAccess === "T",
         );
 
-        if (selectedCategoryID?.cat == "ALL") {
+        if (selectedCategoryID?.cat === "ALL") {
           setFilteredRightsList(filtered);
         } else {
           const filteredNew = filtered?.filter(
-            (user) => user.category == selectedCategoryID?.cat,
+            (user) => user.category === selectedCategoryID?.cat,
           );
           setFilteredRightsList(filteredNew);
         }
       } else if (toggleViewOnOffList.Off) {
         const filtered = arrayToPassToAPI?.filter(
-          (user) => user.HasAccess == "F",
+          (user) => user.HasAccess === "F",
         );
 
-        if (selectedCategoryID?.cat == "ALL") {
+        if (selectedCategoryID?.cat === "ALL") {
           setFilteredRightsList(filtered);
         } else {
           const filteredNew = filtered?.filter(
-            (user) => user.category == selectedCategoryID?.cat,
+            (user) => user.category === selectedCategoryID?.cat,
           );
           setFilteredRightsList(filteredNew);
         }
@@ -243,7 +243,7 @@ function UserRightsSetting() {
     console.log("codeName ", codeName);
 
     if (
-      selectedUserRights?.findIndex((itemParent) => itemParent == codeName) >= 0
+      selectedUserRights?.findIndex((itemParent) => itemParent === codeName) >= 0
     ) {
       setSelectedUserRights(
         selectedUserRights?.filter((item) => item != codeName),
@@ -266,7 +266,7 @@ function UserRightsSetting() {
         task_creator_id: "ADMIN",
         useraccess:
           arrayToPassToAPI
-            ?.filter((itemFil) => itemFil.HasAccess == "T")
+            ?.filter((itemFil) => itemFil.HasAccess === "T")
             ?.map((item) => {
               return item.code;
             })
@@ -322,8 +322,8 @@ function UserRightsSetting() {
 
     let newUserRights = arrayToPassToAPI?.map((itemURights) => {
       // console.log("itemURights", itemURights)
-      if (itemURights.code == codeFromClick) {
-        if (valueFromSwitch == "T") {
+      if (itemURights.code === codeFromClick) {
+        if (valueFromSwitch === "T") {
           return { ...itemURights, HasAccess: "F" };
         } else {
           return { ...itemURights, HasAccess: "T" };
@@ -400,16 +400,16 @@ function UserRightsSetting() {
             } */}
 
       {
-        // earlier like this (selectedModuleID?.trim() == "" || selectedCategoryID?.cat?.trim() == "" || selectedCategoryID?.cat?.trim() == undefined) ?
+        // earlier like this (selectedModuleID?.trim() === "" || selectedCategoryID?.cat?.trim() === "" || selectedCategoryID?.cat?.trim() === undefined) ?
 
-        selectedCategoryID?.cat?.trim() == "" ||
-        selectedCategoryID?.cat?.trim() == undefined ? (
+        selectedCategoryID?.cat?.trim() === "" ||
+        selectedCategoryID?.cat?.trim() === undefined ? (
           <p className="mt-2 text-md text-red-500">
             Please select module and category
           </p>
         ) : (
           <>
-            {arrayToPassToAPI?.length == 0 && getLoadingUserRights == false ? (
+            {arrayToPassToAPI?.length === 0 && getLoadingUserRights === false ? (
               <div className="p-4">
                 <img style={{ width: "100px" }} src={ic_no_data}></img>{" "}
                 <p className="mt-3">No data found</p>
@@ -630,9 +630,9 @@ function UserRightsSetting() {
                                     )
                                   }
                                   control={
-                                    <Switch checked={item.HasAccess == "T"} />
+                                    <Switch checked={item.HasAccess === "T"} />
                                   }
-                                  label={item.HasAccess == "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
+                                  label={item.HasAccess === "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
                                 />
                               }
                             </td>

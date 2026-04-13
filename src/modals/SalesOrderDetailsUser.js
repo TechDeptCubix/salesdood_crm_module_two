@@ -69,7 +69,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -137,7 +137,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
@@ -451,7 +451,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       vat,
     );
 
-    if (vat == "vatApplied" || vat == "noVat") {
+    if (vat === "vatApplied" || vat === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
@@ -533,22 +533,22 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       productsInQuotationState,
     );
 
-    if (lpoNoState == "") {
+    if (lpoNoState === "") {
       alert("Please Enter LPO");
       return;
     }
-    if (projectname == "") {
+    if (projectname === "") {
       alert("Please Enter Project Name");
       return;
     }
 
     if (selectedLead.sale_man) {
-      if (selectedLead.sale_man == "") {
+      if (selectedLead.sale_man === "") {
         alert("Please Enter Sales person");
         return;
       }
     } else {
-      if (selectedLead.Sales_Person == "") {
+      if (selectedLead.Sales_Person === "") {
         alert("Please Enter Sales person");
         return;
       }
@@ -904,7 +904,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
   }, [productsInQuotationState]);
 
   useEffect(() => {
-    if (vat == "vatApplied") {
+    if (vat === "vatApplied") {
       setVatValue(
         productsInQuotationState?.reduce((acc, curr) => {
           if (curr.Lead_ID) {
@@ -915,7 +915,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
         }, 0) * 0.05,
       );
       setVatIncluded(true);
-    } else if (vat == "noVat") {
+    } else if (vat === "noVat") {
       setVatValue(0);
       setVatIncluded(false);
     } else {
@@ -1006,7 +1006,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
 
   useEffect(() => {
     if (discountValue) {
-      if (vat == "vatApplied") {
+      if (vat === "vatApplied") {
         setVatValue(
           (productsInQuotationState?.reduce((acc, curr) => {
             if (curr.Lead_ID) {
@@ -1361,7 +1361,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat Amount</p>
@@ -1612,8 +1612,8 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
             productsInQuotationState,
           )}
           {productsInQuotationState ? (
-            productsInQuotationState[0].area_code == "For Approval" ||
-            productsInQuotationState[0].area_code == "Approved" ? (
+            productsInQuotationState[0].area_code === "For Approval" ||
+            productsInQuotationState[0].area_code === "Approved" ? (
               <p style={{ color: "#f00" }}>
                 Cannot Save while Quotation Stage is{" "}
                 {productsInQuotationState[0].area_code}

@@ -381,7 +381,7 @@ const VATReport = () => {
       let ret_status_for_api = current_statusOfReturnCheckbox;
 
       let fifo_status_for_api = "N";
-      if (current_statusOfFifoCheckbox == true) {
+      if (current_statusOfFifoCheckbox === true) {
         fifo_status_for_api = "N";
       } else {
         fifo_status_for_api = "N"; // what to pass - or anything else now put N just for testing
@@ -559,7 +559,7 @@ const VATReport = () => {
       currentSelectedModeObject.value,
     );
 
-    if (currentSelectedModeObject.value == "VATFTA") {
+    if (currentSelectedModeObject.value === "VATFTA") {
       // if (!filteredRows || filteredRows?.length === 0) return;
       if (!VatReturnsFormPDF) return;
 
@@ -573,16 +573,16 @@ const VATReport = () => {
       console.log(
         "A item N1 N2 new",
         filteredRows?.filter(
-          (item) => item.Rowid?.trim().toUpperCase() == "B",
+          (item) => item.Rowid?.trim().toUpperCase() === "B",
         )[0]?.N1,
         filteredRows?.filter(
-          (item) => item.Rowid?.trim().toUpperCase() == "B",
+          (item) => item.Rowid?.trim().toUpperCase() === "B",
         )[0]?.N2,
       );
 
       const getFormattedValue = (rowId, columnKey) => {
         const row = filteredRows?.filter(
-          (item) => item.Rowid?.trim().toUpperCase() == rowId,
+          (item) => item.Rowid?.trim().toUpperCase() === rowId,
         )[0];
         const rawValue = row ? row[columnKey] : 0;
         return formatNumber(rawValue);

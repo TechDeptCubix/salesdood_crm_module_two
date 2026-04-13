@@ -52,7 +52,7 @@ const UploadSealSignPopup = ({ isOpen, onClose, currentDetailsForImageUpload }) 
 
             // confirm what to pass in code if username is blank what to pass
 
-            if (currentDetailsForImageUpload?.userObject?.loginame?.trim() == "") {
+            if (currentDetailsForImageUpload?.userObject?.loginame?.trim() === "") {
                 alert("Username missing, cannot upload")
                 return
             }
@@ -85,7 +85,7 @@ const UploadSealSignPopup = ({ isOpen, onClose, currentDetailsForImageUpload }) 
 
             console.log("Image Upload Success:", response.data);
 
-            if (response.data.result?.trim()?.toUpperCase() == "SAVED") {
+            if (response.data.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Success")
                 handleRemove();
                 onClose();

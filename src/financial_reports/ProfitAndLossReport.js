@@ -177,7 +177,7 @@ function ProfitAndLossReport() {
 
             console.log(`🧹 before Cleaning  ${datagetTrialBalanceReport}`, parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code);
 
-            if (parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code == "PLMONTH") {
+            if (parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code === "PLMONTH") {
                
                 setCleanedData(datagetTrialBalanceReport);
             } else {

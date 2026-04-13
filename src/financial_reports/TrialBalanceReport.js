@@ -170,9 +170,9 @@ function TrialBalanceReport() {
 
   //     let from_date_to_pass_in_api = parentDetails.from_date
   //     let to_date_to_pass_in_api = parentDetails.to_date
-  //     let zero = parentDetails.checkbox_list_array.filter((item) => item.checkbox_name == "Include Zero Balance")[0]?.is_selected ? "y" : "-"
-  //     let include_stock = parentDetails.toggle_button_list_array.filter((item) => item.toggle_name == "Include Stock")[0]?.is_selected ? "y" : "-"
-  //     let plus_qty = parentDetails.toggle_button_list_array.filter((item) => item.toggle_name == "Plus Qty Only")[0]?.is_selected ? "y" : "-"
+  //     let zero = parentDetails.checkbox_list_array.filter((item) => item.checkbox_name === "Include Zero Balance")[0]?.is_selected ? "y" : "-"
+  //     let include_stock = parentDetails.toggle_button_list_array.filter((item) => item.toggle_name === "Include Stock")[0]?.is_selected ? "y" : "-"
+  //     let plus_qty = parentDetails.toggle_button_list_array.filter((item) => item.toggle_name === "Plus Qty Only")[0]?.is_selected ? "y" : "-"
   //     let selected_department = "ALL"
   //     let apiURL = `${API_PATHS[0].API_CONFIG}/api/CRMTrialBalance/${COMPANY_CODE}/${selectedModeForAPI}/${from_date_to_pass_in_api}/${to_date_to_pass_in_api}/${zero}/${selected_department}/${include_stock}/${plus_qty}`
 
@@ -185,17 +185,17 @@ function TrialBalanceReport() {
     let from_date_to_pass_in_api = parentDetails.from_date;
     let to_date_to_pass_in_api = parentDetails.to_date;
     let zero = parentDetails.checkbox_list_array.filter(
-      (item) => item.checkbox_name == "Include Zero Balance",
+      (item) => item.checkbox_name === "Include Zero Balance",
     )[0]?.is_selected
       ? "y"
       : "-";
     let include_stock = parentDetails.toggle_button_list_array.filter(
-      (item) => item.toggle_name == "Include Stock",
+      (item) => item.toggle_name === "Include Stock",
     )[0]?.is_selected
       ? "y"
       : "-";
     let plus_qty = parentDetails.toggle_button_list_array.filter(
-      (item) => item.toggle_name == "Plus Qty Only",
+      (item) => item.toggle_name === "Plus Qty Only",
     )[0]?.is_selected
       ? "y"
       : "-";

@@ -71,7 +71,7 @@ const QualifiedLeads = () => {
     const userAccessGroup = currentUserObject[0].accessgrp;
 
     let taskCordinatorValue =
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+      userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
         ? empIDFromUserObjectInLocalStorage
         : "-";
     let taskSalesValue =
@@ -224,7 +224,7 @@ const QualifiedLeads = () => {
 
   const viewLead = (id) => {
     // console.log('id in viewLead',id)
-    const lead = filteredQualifiedLeadRows.find((lead) => lead.lead_id == id);
+    const lead = filteredQualifiedLeadRows.find((lead) => lead.lead_id === id);
     console.log("lead", lead);
     setSelectedLead(lead);
     setShowDrawer(true); // Show Drawer

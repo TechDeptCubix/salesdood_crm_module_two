@@ -5,6 +5,7 @@ import DocumentHeader from "../invoiceList/DocumentHeader";
 import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 import Modal from "../common/CommonModal";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const PurchaseOrderList = () => {
   const [p1Value, setP1Value] = useState("ALL");
@@ -115,7 +116,11 @@ const PurchaseOrderList = () => {
               modalType={"close"}
               setModalType={setModalType}
               f5Mode={"POSETTLEMENT"}
-              showApproveReject={checkIfUserHasAccess("FW")}
+              showApproveReject={
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
+                  ? true
+                  : canUserSeeThis("HN") || canUserSeeThis("MG")
+              }
               reviewMode="PURCHASEORDER"
             />
           </div>

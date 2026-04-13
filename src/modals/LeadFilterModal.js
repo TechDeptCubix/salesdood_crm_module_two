@@ -77,8 +77,8 @@ const LeadFilterModal = ({
 
   useEffect(()=>{
 
-    if(selectedRange == "custom"){
-      setFilterValuesState({...filterValuesState, fromDate: (filterValuesState.fromDate == "1900-01-01" ? filterValuesState.toDate : filterValuesState.fromDate)})
+    if(selectedRange === "custom"){
+      setFilterValuesState({...filterValuesState, fromDate: (filterValuesState.fromDate === "1900-01-01" ? filterValuesState.toDate : filterValuesState.fromDate)})
     }
 
   },[selectedRange])

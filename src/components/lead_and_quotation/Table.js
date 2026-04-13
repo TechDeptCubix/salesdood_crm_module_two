@@ -13,8 +13,7 @@ import LeadSelectModal from "../../modals/LeadSelectModal";
 import LeadFilterModal from "../../modals/LeadFilterModal";
 import filter from "../../utils/filter.png";
 import { format } from "date-fns";
-import { DataGrid } from "@mui/x-data-grid";
-import { Box, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import ViewLead from "../../modals/ViewLead";
 import TableGrouped from "./TableGrouped";
 
@@ -69,7 +68,7 @@ const TableComponent = ({
     fromDate: "1900-01-01",
     toDate: todayDate,
     task_coordinator:
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+      userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
     task_salesperson:
@@ -675,7 +674,7 @@ const TableComponent = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setShowDeleteModal(false);
           callLeadListFilter(initialFilterObject);
         }

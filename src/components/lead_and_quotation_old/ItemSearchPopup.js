@@ -244,7 +244,7 @@ const ItemSearchPopup = ({
     );
 
     let itemCodeForLocationSearch = productEntries?.filter(
-      (item) => item.id == currentF2ItemForSearchPopup.id
+      (item) => item.id === currentF2ItemForSearchPopup.id
     )[0]?.itemCode;
 
     if (itemCodeForLocationSearch) {
@@ -329,7 +329,7 @@ const ItemSearchPopup = ({
                       onClick={() => setCurrentViewingProduct(product.Code)}
                       key={index}
                       className={
-                        currentViewingProduct == product.Code
+                        currentViewingProduct === product.Code
                           ? "px-1  py-1 border bg-blue-200 "
                           : "px-1  py-1 border bg-white hover:bg-gray-200"
                       }

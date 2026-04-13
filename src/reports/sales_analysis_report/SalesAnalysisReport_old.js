@@ -839,7 +839,7 @@ const SalesAnalysisReport_old = () => {
       return ["VAT_AMOUNT", "COMMISSION", "AMOUNT", "AMOUNT_EXCLVAT"];
     }
 
-    if (mode == "SALESLIST_CASH") {
+    if (mode === "SALESLIST_CASH") {
       return ["VAT_AMOUNT", "COMMISSION", "AMOUNT", "AMOUNT_EXCLVAT"];
     }
 

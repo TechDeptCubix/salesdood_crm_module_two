@@ -221,7 +221,7 @@ const PhysicalStockEntry = () => {
   const [error, setError] = useState(null);
 
   const fetchData = async () => {
-    if (selectLocation?.trim() == "" || selectLocation == "-") {
+    if (selectLocation?.trim() === "" || selectLocation === "-") {
       alert("please select location");
       return;
     }
@@ -269,9 +269,9 @@ const PhysicalStockEntry = () => {
 
   // useEffect(()=>{
 
-  //   if(takenOnly == true){
+  //   if(takenOnly === true){
   //       fetchData("PHYSTKVARIATION_TAKENONLY")
-  //   }else if (takenOnly == false){
+  //   }else if (takenOnly === false){
   //       fetchData("PHYSTKVARIATION")
   //   }
 
@@ -305,7 +305,7 @@ const PhysicalStockEntry = () => {
 
   useEffect(() => {
     if (datapostPhysicalStockEntry) {
-      if (datapostPhysicalStockEntry.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostPhysicalStockEntry.result?.trim()?.toUpperCase() === "SAVED") {
         setSnack({
           open: true,
           message: `Physical Stock Saved ${datapostPhysicalStockEntry.invoiceNo}`,

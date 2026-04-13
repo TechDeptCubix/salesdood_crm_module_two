@@ -346,14 +346,14 @@ function ProductCreationEdit(props) {
                 <fieldset className="mt-4" style={{ display: "flex" }}>
 
                     <div class="flex items-center mb-4">
-                        <input onChange={(e) => handleInputChangeProductCreation(e)} id="country-option-1" type="radio" name="product_type" value="inventory" class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" checked={objectToSendToState.product_type == "inventory"} />
+                        <input onChange={(e) => handleInputChangeProductCreation(e)} id="country-option-1" type="radio" name="product_type" value="inventory" class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" checked={objectToSendToState.product_type === "inventory"} />
                         <label for="country-option-1" class="block ms-2  text-sm font-medium text-gray-900 dark:text-black-300">
                             INVENTORY
                         </label>
                     </div>
 
                     <div class="flex items-center mb-4 ms-3">
-                        <input onChange={(e) => handleInputChangeProductCreation(e)} id="country-option-2" type="radio" name="product_type" value="service" class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" checked={objectToSendToState.product_type == "service"} />
+                        <input onChange={(e) => handleInputChangeProductCreation(e)} id="country-option-2" type="radio" name="product_type" value="service" class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" checked={objectToSendToState.product_type === "service"} />
                         <label for="country-option-2" class="block ms-2 text-sm font-medium text-gray-900 dark:text-black-300">
                             SERVICE
                         </label>

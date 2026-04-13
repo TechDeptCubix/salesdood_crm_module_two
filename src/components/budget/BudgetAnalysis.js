@@ -481,7 +481,7 @@ const BudgetAnalysis = () => {
                           className={`px-2 py-2 text-right border-b bg-gray-50 font-semibold text-xs ${
                             totals.variance < 0
                               ? "text-red-600" :
-                               totals.variance == 0  ? "" : "text-green-600"
+                               totals.variance === 0  ? "" : "text-green-600"
                           }`}
                         >
                           {formatCurrency(totals.variance)}

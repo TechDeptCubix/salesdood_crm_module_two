@@ -25,7 +25,7 @@ function TrialBalanceAccountMovement(props) {
   // ✅ Helper: check if all key numeric fields are null/0
   const isRowEmpty = (r) => {
     const vals = [r.OPENBAL, r.DEBIT, r.CREDIT, r.BALANCE];
-    return vals.every((v) => v == null || v === 0);
+    return vals.every((v) => v === null || v === 0);
   };
 
   return (

@@ -71,11 +71,11 @@ const QuotationListFilterModal = ({
   }, []);
 
   useEffect(() => {
-    if (selectedRange == "custom") {
+    if (selectedRange === "custom") {
       setFilterValuesState({
         ...filterValuesState,
         fromDate:
-          filterValuesState.fromDate == "1900-01-01"
+          filterValuesState.fromDate === "1900-01-01"
             ? filterValuesState.toDate
             : filterValuesState.fromDate,
       });
@@ -250,7 +250,7 @@ const QuotationListFilterModal = ({
             </select>
           </div> */}
 
-          {(userAccessGroup?.trim().toUpperCase() == "ADMIN" || userAccessGroup?.trim().toUpperCase() == "CADMIN" || userAccessGroup?.trim().toUpperCase() == "COORDINATOR") && (
+          {(userAccessGroup?.trim().toUpperCase() === "ADMIN" || userAccessGroup?.trim().toUpperCase() === "CADMIN" || userAccessGroup?.trim().toUpperCase() === "COORDINATOR") && (
             <div className="flex justify-between items-center border-b pb-2">
               <span className="text-gray-700">Coordinator</span>
               <select
@@ -271,9 +271,9 @@ const QuotationListFilterModal = ({
             </div>
           )}
 
-          {(userAccessGroup?.trim().toUpperCase() == "ADMIN" ||
-          userAccessGroup?.trim().toUpperCase() == "CADMIN" ||
-            userAccessGroup?.trim().toUpperCase() == "COORDINATOR") && (
+          {(userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
+          userAccessGroup?.trim().toUpperCase() === "CADMIN" ||
+            userAccessGroup?.trim().toUpperCase() === "COORDINATOR") && (
               <div className="flex justify-between items-center border-b pb-2">
                 <span className="text-gray-700">Salesperson</span>
                 <select

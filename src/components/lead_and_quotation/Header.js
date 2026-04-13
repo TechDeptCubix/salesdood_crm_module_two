@@ -225,7 +225,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     const currentUserName = CURRENT_USER_NAME;
     let currentDepartment = localStorage.getItem("currentSelectedDepartment");
 
-    if (currentDepartment?.trim() == "") {
+    if (currentDepartment?.trim() === "") {
       currentDepartment = currentUser[0].DEPTNO;
     }
     localStorage.setItem("currentSelectedDepartment", currentDepartment);

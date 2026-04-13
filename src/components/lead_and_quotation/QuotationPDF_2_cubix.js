@@ -372,8 +372,8 @@ const QuotationPDF_2_cubix = ({
               productsInQuotationFromAPI
                 ?.filter((item) => {
                   if (
-                    item.itemCustRef == "OPT" ||
-                    item.itemCustRef == "OPTION"
+                    item.itemCustRef === "OPT" ||
+                    item.itemCustRef === "OPTION"
                   ) {
                     return false;
                   } else {
@@ -387,8 +387,8 @@ const QuotationPDF_2_cubix = ({
                 ((productsInQuotationFromAPI
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef == "OPT" ||
-                      item.itemCustRef == "OPTION"
+                      item.itemCustRef === "OPT" ||
+                      item.itemCustRef === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -406,8 +406,8 @@ const QuotationPDF_2_cubix = ({
               productsInQuotationFromAPI
                 ?.filter((item) => {
                   if (
-                    item.itemCustRef == "OPT" ||
-                    item.itemCustRef == "OPTION"
+                    item.itemCustRef === "OPT" ||
+                    item.itemCustRef === "OPTION"
                   ) {
                     return false;
                   } else {
@@ -447,8 +447,8 @@ const QuotationPDF_2_cubix = ({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {(productsInQuotationFromAPI[0]?.area_code == "Draft" ||
-          productsInQuotationFromAPI[0]?.area_code == "For Approval") && (
+        {(productsInQuotationFromAPI[0]?.area_code === "Draft" ||
+          productsInQuotationFromAPI[0]?.area_code === "For Approval") && (
           <Text
             style={{
               position: "absolute",
@@ -694,7 +694,7 @@ const QuotationPDF_2_cubix = ({
                   "CUBIX" && (
                   <Text style={styles.tableCellProductImageBody}>
                     {item.itemImageBase64 ? (
-                      item.itemImageBase64 == "" ? (
+                      item.itemImageBase64 === "" ? (
                         <View></View>
                       ) : item.itemImageBase64.includes("data:image/") ? (
                         <Image
@@ -717,14 +717,14 @@ const QuotationPDF_2_cubix = ({
                   {item.itemQuantity || "--"}
                 </Text>
                 <Text style={[styles.tableCellBody, styles.descriptionText]}>
-                  {item.itemFoc == "FOC"
+                  {item.itemFoc === "FOC"
                     ? 0
                     : parseFloat(item.itemPrice).toFixed(2)}
                 </Text>
                 <Text style={[styles.tableCellBodyAmount]}>
-                  {item.itemFoc == "FOC"
+                  {item.itemFoc === "FOC"
                     ? 0
-                    : item.itemCustRef == "OPT" || item.itemCustRef == "OPTION"
+                    : item.itemCustRef === "OPT" || item.itemCustRef === "OPTION"
                     ? ""
                     : parseFloat(item.itemAmount).toFixed(2)}
                 </Text>
@@ -774,8 +774,8 @@ const QuotationPDF_2_cubix = ({
                 {productsInQuotationFromAPI
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef == "OPT" ||
-                      item.itemCustRef == "OPTION"
+                      item.itemCustRef === "OPT" ||
+                      item.itemCustRef === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -816,8 +816,8 @@ const QuotationPDF_2_cubix = ({
                     productsInQuotationFromAPI
                       ?.filter((item) => {
                         if (
-                          item.itemCustRef == "OPT" ||
-                          item.itemCustRef == "OPTION"
+                          item.itemCustRef === "OPT" ||
+                          item.itemCustRef === "OPTION"
                         ) {
                           return false;
                         } else {
@@ -851,8 +851,8 @@ const QuotationPDF_2_cubix = ({
                         ((productsInQuotationFromAPI
                           ?.filter((item) => {
                             if (
-                              item.itemCustRef == "OPT" ||
-                              item.itemCustRef == "OPTION"
+                              item.itemCustRef === "OPT" ||
+                              item.itemCustRef === "OPTION"
                             ) {
                               return false;
                             } else {
@@ -885,8 +885,8 @@ const QuotationPDF_2_cubix = ({
                       productsInQuotationFromAPI
                         ?.filter((item) => {
                           if (
-                            item.itemCustRef == "OPT" ||
-                            item.itemCustRef == "OPTION"
+                            item.itemCustRef === "OPT" ||
+                            item.itemCustRef === "OPTION"
                           ) {
                             return false;
                           } else {
@@ -900,8 +900,8 @@ const QuotationPDF_2_cubix = ({
                       ((productsInQuotationFromAPI
                         ?.filter((item) => {
                           if (
-                            item.itemCustRef == "OPT" ||
-                            item.itemCustRef == "OPTION"
+                            item.itemCustRef === "OPT" ||
+                            item.itemCustRef === "OPTION"
                           ) {
                             return false;
                           } else {
@@ -919,8 +919,8 @@ const QuotationPDF_2_cubix = ({
                       productsInQuotationFromAPI
                         ?.filter((item) => {
                           if (
-                            item.itemCustRef == "OPT" ||
-                            item.itemCustRef == "OPTION"
+                            item.itemCustRef === "OPT" ||
+                            item.itemCustRef === "OPTION"
                           ) {
                             return false;
                           } else {

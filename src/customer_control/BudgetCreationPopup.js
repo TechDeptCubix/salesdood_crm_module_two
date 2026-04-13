@@ -70,22 +70,22 @@ const BudgetCreationPopup = (props) => {
     let apiUrl = `${BASE_URL}/api/BudgetCRM`;
     e.preventDefault();
 
-    if (date == "") {
+    if (date === "") {
       alert("please select date ");
       return;
     }
 
-    if (amount == "") {
+    if (amount === "") {
       alert("please enter amount ");
       return;
     }
 
-    if (selectedOption.Description == "") {
+    if (selectedOption.Description === "") {
       alert("please select cost center ");
       return;
     }
 
-    if (selectedDepartment.deptno == "") {
+    if (selectedDepartment.deptno === "") {
       alert("please select department ");
       return;
     }
@@ -122,7 +122,7 @@ const BudgetCreationPopup = (props) => {
 
   useEffect(() => {
     if (datapostBudget) {
-      if (datapostBudget.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostBudget.result?.trim()?.toUpperCase() === "SAVED") {
         setDate("");
         setAmount("");
 

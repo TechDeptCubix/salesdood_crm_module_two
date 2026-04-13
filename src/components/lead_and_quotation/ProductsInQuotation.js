@@ -169,7 +169,7 @@ const ProductsInQuotation = ({
   }
 
   function moveCaretToEnd(el) {
-    if (typeof el.selectionStart == "number") {
+    if (typeof el.selectionStart === "number") {
       el.selectionStart = el.selectionEnd = el.value.length;
     } else if (typeof el.createTextRange != "undefined") {
       el.focus();
@@ -723,7 +723,7 @@ const ProductsInQuotation = ({
                   />
                 </td>
                 <td className=" border w-[40px]">
-                  {row.itemFoc == "FOC" ? (
+                  {row.itemFoc === "FOC" ? (
                     <p
                       style={{
                         display: "inline-flex",
@@ -763,7 +763,7 @@ const ProductsInQuotation = ({
                   )}
                 </td>
                 <td className=" border w-[30px] text-center">
-                  {row.itemFoc == "FOC" ? (
+                  {row.itemFoc === "FOC" ? (
                     <p
                       style={{
                         display: "inline-flex",
@@ -777,7 +777,7 @@ const ProductsInQuotation = ({
                     <input
                       type="number"
                       value={
-                        row.itemCustRef == "OPT" || row.itemCustRef == "OPTION"
+                        row.itemCustRef === "OPT" || row.itemCustRef === "OPTION"
                           ? ""
                           : row.Lead_ID
                           ? row.Prod_Qty * row.Prod_Price
@@ -795,7 +795,7 @@ const ProductsInQuotation = ({
                       <input
                         type="text"
                         disabled={
-                          row.Have_Sample?.toUpperCase()?.trim() == "APPROVED"
+                          row.Have_Sample?.toUpperCase()?.trim() === "APPROVED"
                             ? true
                             : false
                         }

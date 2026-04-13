@@ -26,7 +26,7 @@ export const exportToExcel = (data, fileName = 'Report.xlsx', datagetTotalSepera
 
         const r = normalizeKeys(row);
 
-        if (mode_to_pass_to_api == "STK_MAIN_QTY_COST_ASON") {
+        if (mode_to_pass_to_api === "STK_MAIN_QTY_COST_ASON") {
             return {
                 'Sl No': index + 1,
                 'Code': r.code?.trim() || '',
@@ -46,7 +46,7 @@ export const exportToExcel = (data, fileName = 'Report.xlsx', datagetTotalSepera
             }
         }
 
-        if (mode_to_pass_to_api == "STK_LOC_QTY_COST_ASON") {
+        if (mode_to_pass_to_api === "STK_LOC_QTY_COST_ASON") {
             return {
                 'Sl No': index + 1,
                 'Code': r.code?.trim() || '',

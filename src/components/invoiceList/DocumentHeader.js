@@ -439,43 +439,30 @@ const DocumentHeader = ({
 
             {showFilter && (
               <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-lg p-0.5 border border-white/20">
-                {documentType === "QUOTATION"
-                  ? ["ALL", "OPEN"].map((opt) => {
-                      const valueToPass = opt === "ALL" ? "-" : "OPEN";
-                      const isActive = showType === valueToPass;
+                {["ALL", "OPEN"].map((opt) => {
+                  const valueToPass =
+                    documentType === "QUOTATION"
+                      ? opt === "ALL"
+                        ? "-"
+                        : "OPEN"
+                      : opt;
 
-                      return (
-                        <button
-                          key={opt}
-                          onClick={() => setShowType(valueToPass)}
-                          className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                            isActive
-                              ? "bg-white text-indigo-700 shadow-sm"
-                              : "text-white/90 hover:text-white hover:bg-white/10"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })
-                  : ["ALL", "OPEN"].map((opt) => {
-                      const valueToPass = opt;
-                      const isActive = showType === valueToPass;
+                  const isActive = showType === valueToPass;
 
-                      return (
-                        <button
-                          key={opt}
-                          onClick={() => setShowType(valueToPass)}
-                          className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                            isActive
-                              ? "bg-white text-indigo-700 shadow-sm"
-                              : "text-white/90 hover:text-white hover:bg-white/10"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
+                  return (
+                    <button
+                      key={opt}
+                      onClick={() => setShowType(valueToPass)}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                        isActive
+                          ? "bg-white text-indigo-700 shadow-sm"
+                          : "text-white/90 hover:text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
               </div>
             )}
 

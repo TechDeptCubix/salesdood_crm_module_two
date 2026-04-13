@@ -25,7 +25,7 @@ const MenuListSelection = (props) => {
   }, [dataSubmoduleList]);
 
   useEffect(() => {
-    if (data?.result?.trim().toUpperCase() == "SAVED") {
+    if (data?.result?.trim().toUpperCase() === "SAVED") {
       alert("Successfully Saved");
       callProductsAlloted();
     }

@@ -3,6 +3,7 @@ import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import DocumentHeader from "./DocumentHeader";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const DoList = () => {
   const [p1Value, setP1Value] = useState("ALL");
@@ -110,13 +111,16 @@ const DoList = () => {
               totalCount={totalCount}
               showSidebar={showSidebar}
               docLabel={"DO"}
-              enableF5Action={true}
+              enableF5Action={
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
+                  ? true
+                  : canUserSeeThis("XS")
+              }
               config={config}
               refreshDocumentList={refreshDocumentList}
               f5Mode={"DOSETTLEMENT"}
               modalType="close"
               setModalType={setModalType}
-
             />
           </div>
         </div>

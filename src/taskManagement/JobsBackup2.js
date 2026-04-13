@@ -238,7 +238,7 @@ const JobsBackup2 = () => {
     console.log("this job is moved to completed moveJobId", moveJobId);
 
     const jobToMove = filteredLeadRows?.find(
-      (item) => item.Job_id == moveJobId,
+      (item) => item.Job_id === moveJobId,
     );
 
     const jobEntryTime = jobToMove?.Job_entryTime;

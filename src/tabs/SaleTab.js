@@ -110,7 +110,7 @@ const SaleTab = ({
 
   const handleChange = (event) => {
     // may be did this to prevent walkin to registered conversion
-    // if (selectedLead?.lead_account == "00000000") {
+    // if (selectedLead?.lead_account === "00000000") {
     //   return
     // }
     const newCustomerType = event.target.value;
@@ -152,7 +152,7 @@ const SaleTab = ({
     initialdefaultVatApplied();
 
     // earlier like this but not needed because in any stage customer type can change
-    // if (selectedLead?.lead_account == "00000000") {
+    // if (selectedLead?.lead_account === "00000000") {
     //   onCustomerTypeChange("walkin")
     // }
   }, []);
@@ -291,7 +291,7 @@ const SaleTab = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
 
           setCommentState("");
@@ -323,7 +323,7 @@ const SaleTab = ({
       );
       // set customer type
       if (
-        productsInQuotationState[0].customer_account_from_details == "00000000"
+        productsInQuotationState[0].customer_account_from_details === "00000000"
       ) {
         onCustomerTypeChange("walkin");
       } else {

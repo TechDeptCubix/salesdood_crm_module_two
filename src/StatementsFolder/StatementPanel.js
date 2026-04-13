@@ -347,7 +347,7 @@ export default function StatementPanel({
           selectedAccountToAPI?.trim() !== "-" &&
           selectedAccount2ToAPI?.trim() === "-"
         ) {
-          if (isSummary == true) {
+          if (isSummary === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }
@@ -369,7 +369,7 @@ export default function StatementPanel({
               return "AGEPDC_GRP";
             }
             return "AGE_GRP1"; // Default Group summary
-          } else if (isDetails == true) {
+          } else if (isDetails === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }
@@ -397,7 +397,7 @@ export default function StatementPanel({
           selectedAccountToAPI?.trim() !== "-" &&
           selectedAccount2ToAPI?.trim() !== "-"
         ) {
-          if (isSummary == true) {
+          if (isSummary === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }
@@ -422,7 +422,7 @@ export default function StatementPanel({
               return "AGE_GRP3";
             }
             return "AGE_GRP3"; // Default Group summary
-          } else if (isDetails == true) {
+          } else if (isDetails === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }
@@ -450,7 +450,7 @@ export default function StatementPanel({
           selectedAccountToAPI?.trim() === "-" &&
           selectedAccount2ToAPI?.trim() !== "-"
         ) {
-          if (isSummary == true) {
+          if (isSummary === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }
@@ -475,7 +475,7 @@ export default function StatementPanel({
               return "AGE_GRP3";
             }
             return "AGE_GRP3"; // Default Group summary
-          } else if (isDetails == true) {
+          } else if (isDetails === true) {
             if (monthwise) {
               return "MONTH_GRP";
             }

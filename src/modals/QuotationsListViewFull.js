@@ -27,7 +27,7 @@ const QuotationsListViewFull = () => {
 
   let defaultStage = "-";
 
-  if (userAccessGroup?.trim().toUpperCase() == "ADMIN") {
+  if (userAccessGroup?.trim().toUpperCase() === "ADMIN") {
     // defaultStage = "For Approval" earlier
     defaultStage = "-";
   }
@@ -146,8 +146,8 @@ const QuotationsListViewFull = () => {
         userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
         userAccessGroup?.trim().toUpperCase() === "CADMIN" ||
         userAccessGroup?.trim().toUpperCase() === "CACCOUNTS" ||
-        userAccessGroup?.trim().toUpperCase() == "C STORES" ||
-        userAccessGroup?.trim().toUpperCase() == "C ACC JUNIOR"
+        userAccessGroup?.trim().toUpperCase() === "C STORES" ||
+        userAccessGroup?.trim().toUpperCase() === "C ACC JUNIOR"
       ) {
         url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${filterObjectFromModal.task_creator_id}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
       } else {
@@ -214,7 +214,7 @@ const QuotationsListViewFull = () => {
   };
 
   const handleInput = (e) => {
-    if (e.target.value == "") {
+    if (e.target.value === "") {
       setInitialFilterObject((prev) => ({ ...prev, free_text: "-" }));
     } else {
       setInitialFilterObject((prev) => ({

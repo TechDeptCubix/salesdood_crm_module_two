@@ -397,7 +397,7 @@ const InvoiceProfitAnalysisReport = () => {
       let ret_status_for_api = current_statusOfReturnCheckbox;
 
       let fifo_status_for_api = "N";
-      if (current_statusOfFifoCheckbox == true) {
+      if (current_statusOfFifoCheckbox === true) {
         fifo_status_for_api = "N";
       } else {
         fifo_status_for_api = "N"; // what to pass - or anything else now put N just for testing

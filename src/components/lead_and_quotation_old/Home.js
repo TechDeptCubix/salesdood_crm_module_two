@@ -144,7 +144,7 @@ function Home() {
         "groupedModuleSubmoduleMain filtered in screen",
         groupedModuleSubmoduleMain?.filter(
           (itemFilly) =>
-            itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID
+            itemFilly.MODULEID === currentSelectedMouleObject?.MODULEID
         )
       )}
 
@@ -155,7 +155,7 @@ function Home() {
         {groupedModuleSubmoduleMain
           ?.filter(
             (itemFilly) =>
-              itemFilly.MODULEID == currentSelectedMouleObject?.MODULEID
+              itemFilly.MODULEID === currentSelectedMouleObject?.MODULEID
           )[0]
           ?.SUBMODULES?.map((submodule, index) => (
             <motion.div
@@ -169,8 +169,8 @@ function Home() {
                   <div className="flex items-center">
                     {/* <div className={`w-12 h-12 shadow rounded-lg bg-gradient-to-r ${submodule.color} flex items-center justify-center`}>
 
-                    {sub_module_list.filter((itemFilly) => itemFilly.sub_module_id == submodule.SUBMODULEID)?.length == 1 ?
-                      <img style={{ width: "30px", height: "30px" }} src={sub_module_list.filter((itemFilly) => itemFilly.sub_module_id == submodule.SUBMODULEID)[0].image} /> :
+                    {sub_module_list.filter((itemFilly) => itemFilly.sub_module_id === submodule.SUBMODULEID)?.length === 1 ?
+                      <img style={{ width: "30px", height: "30px" }} src={sub_module_list.filter((itemFilly) => itemFilly.sub_module_id === submodule.SUBMODULEID)[0].image} /> :
                       <img style={{ width: "30px", height: "30px" }} src={ic_no_logo} />
                     }
                   </div> */}
@@ -204,7 +204,7 @@ function Home() {
                   <div className="space-y-1">
                     {currentSubmodules?.map(
                       (submoduleItem, subIndex) =>
-                        submoduleItem.SUBMODULEID == submodule.SUBMODULEID &&
+                        submoduleItem.SUBMODULEID === submodule.SUBMODULEID &&
                         submoduleItem.MENUS.map((itemMenu) => {
                           return (
                             <div
@@ -229,7 +229,7 @@ function Home() {
                                       .trim()
                                       ?.toUpperCase() ===
                                     prevRoute.trim()?.toUpperCase()
-                                )[0]?.menu_id == itemMenu.MENUID
+                                )[0]?.menu_id === itemMenu.MENUID
                                   ? "p-2 flex items-center justify-between bg-gray-300 hover:cursor-pointer group"
                                   : "p-2 flex items-center justify-between hover:bg-gray-300 hover:cursor-pointer transition-colors duration-200 group"
                               }
@@ -244,7 +244,7 @@ function Home() {
                                   (itemFilly) =>
                                     itemFilly.menu_id?.trim()?.toUpperCase() ==
                                     itemMenu.MENUID?.trim()?.toUpperCase()
-                                )?.length == 1 ? (
+                                )?.length === 1 ? (
                                   <img
                                     style={{ width: "20px", height: "20px" }}
                                     src={
@@ -283,7 +283,7 @@ function Home() {
                                     .trim()
                                     ?.toUpperCase() ===
                                   prevRoute.trim()?.toUpperCase()
-                              )[0]?.menu_id == itemMenu.MENUID ? (
+                              )[0]?.menu_id === itemMenu.MENUID ? (
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
                                   viewBox="0 0 24 24"

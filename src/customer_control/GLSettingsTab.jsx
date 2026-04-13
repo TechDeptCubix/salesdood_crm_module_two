@@ -118,7 +118,7 @@ const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
     useEffect(() => {
 
         if (datapostUpdateGLSettings) {
-            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Success")
                 setCurrentEditingAccountGL(null); 
                 setTypedAccountNumber(null)
@@ -196,7 +196,7 @@ const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
 
                                             {currentEditingAccountGL ?
-                                                currentEditingAccountGL?.DESCRIPTION == item?.DESCRIPTION ?
+                                                currentEditingAccountGL?.DESCRIPTION === item?.DESCRIPTION ?
                                                     // <input onChange={(e) => handleInputAccountNumber(e)} value={typedAccountNumber} className="border border-red-300 rounded px-3 py-0 text-right no-spinner" />
                                                     <AutoCompleteCommon typeOfAutocomplete={"Choose A/C"}
                                                     setMethod={setTypedAccountNumber}
@@ -214,7 +214,7 @@ const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
                                                 <div>
                                                     {currentEditingAccountGL ?
                                                         // currentEditingAccountGL.ACCOUNT != typedAccountNumber.ACCOUNT ?
-                                                        currentEditingAccountGL?.DESCRIPTION == item?.DESCRIPTION ?
+                                                        currentEditingAccountGL?.DESCRIPTION === item?.DESCRIPTION ?
                                                             <div className="flex">
                                                                 <button onClick={() => { setCurrentEditingAccountGL(null); setTypedAccountNumber(null) }} className='bg-gray-100 text-gray-700 font-semibold rounded p-0 my-4' >Cancel</button>
                                                                 <button onClick={() => updateGLSettings({})} className='ms-2 bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4' >Update</button>

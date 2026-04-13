@@ -64,7 +64,7 @@ function DepartmentRightsSetting() {
   useEffect(() => {
     if (datapostUpdateDepartmentRights) {
       if (
-        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() == "SAVED"
+        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() === "SAVED"
       ) {
         alert("Updated Department rights");
       }
@@ -73,7 +73,7 @@ function DepartmentRightsSetting() {
 
   const saveDepartmentRights = () => {
     let arraytoPass = updatedDepartmentRights
-      ?.filter((itemFil) => itemFil.AccessStatus == "T")
+      ?.filter((itemFil) => itemFil.AccessStatus === "T")
       ?.map((item) => {
         return {
           CMPCODE: COMPANY_CODE,
@@ -115,8 +115,8 @@ function DepartmentRightsSetting() {
         </div>
 
         <>
-          {datagetgetDepartmentList?.length == 0 &&
-          loadinggetDepartmentList == false ? (
+          {datagetgetDepartmentList?.length === 0 &&
+          loadinggetDepartmentList === false ? (
             <div className="p-4">
               <img style={{ width: "100px" }} src={ic_no_data}></img>{" "}
               <p className="mt-3">No data found</p>
@@ -166,9 +166,9 @@ function DepartmentRightsSetting() {
                                 )
                               }
                               control={
-                                <Switch checked={item.AccessStatus == "T"} />
+                                <Switch checked={item.AccessStatus === "T"} />
                               }
-                              label={item.AccessStatus == "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
+                              label={item.AccessStatus === "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
                             />
                           }
                         </td>

@@ -248,7 +248,7 @@ const SaleTabSalesOrder = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
 
           setCommentState("");

@@ -11,9 +11,7 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
   }, []);
 
   const fetchModifyVNoData = async (modifyVoucherNo) => {
-    let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
+   
 
     let currentSelectedDepartment = localStorage.getItem(
       "currentSelectedDepartment",
@@ -38,7 +36,7 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
   };
 
   return (
-    <div className="mx-4 mt-6 border rounded bg-white overflow-x-auto overflow-y-auto h-[30vh] mx-auto">
+    <div className="mx-4 mt-6 border rounded bg-white overflow-x-auto overflow-y-auto h-[30vh] ">
       <table className="min-w-full border-collapse text-sm max-h-600">
         <thead className="bg-gray-100 sticky top-0 z-20">
           <tr className="min-h-12">

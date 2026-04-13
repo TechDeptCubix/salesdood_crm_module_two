@@ -128,7 +128,7 @@ function AccountRegFormPopup(props) {
     if (datagetDuplicateCheckOnAcc) {
       console.log("response of check duplicate", datagetDuplicateCheckOnAcc);
 
-      if (datagetDuplicateCheckOnAcc[0]?.Column1 == 1) {
+      if (datagetDuplicateCheckOnAcc[0]?.Column1 === 1) {
         alert("Account Number already exists");
         return;
       }
@@ -139,7 +139,7 @@ function AccountRegFormPopup(props) {
     console.log("e, indexOfTyped ", e, indexOfTyped);
 
     let newArray = accNumberArray?.map((item, index) => {
-      if (indexOfTyped == index) {
+      if (indexOfTyped === index) {
         if (e.target.value > 9 || e.target.value < 0) {
           return item;
         } else {
@@ -234,7 +234,7 @@ function AccountRegFormPopup(props) {
       modeTopass = "M";
     }
 
-    if (objectDetails.account_description?.trim()?.length == 0) {
+    if (objectDetails.account_description?.trim()?.length === 0) {
       alert("Please enter description");
       return;
     }
@@ -257,7 +257,7 @@ function AccountRegFormPopup(props) {
               acctype: selectAccGroupRow.TYPE,
               currency: objectDetails.fc || "AED",
               openbal:
-                objectDetails.open_bal?.trim() == ""
+                objectDetails.open_bal?.trim() === ""
                   ? 0
                   : objectDetails.open_bal,
               startbal: 0.0,
@@ -378,7 +378,7 @@ function AccountRegFormPopup(props) {
               },
             }
           );
-        } else if (res.data[0]?.Column1 == 1 && accToEditAccountForm) {
+        } else if (res.data[0]?.Column1 === 1 && accToEditAccountForm) {
           let arraytoPass = [
             {
               CmpCode: COMPANY_CODE,
@@ -388,7 +388,7 @@ function AccountRegFormPopup(props) {
               acctype: selectAccGroupRow.TYPE,
               currency: objectDetails.fc ? objectDetails.fc : "AED",
               openbal:
-                objectDetails.open_bal?.trim() == ""
+                objectDetails.open_bal?.trim() === ""
                   ? 0
                   : objectDetails.open_bal,
               startbal: 0.0,
@@ -517,7 +517,7 @@ function AccountRegFormPopup(props) {
 
   useEffect(() => {
     if (dataPostClone) {
-      if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
+      if (dataPostClone?.result?.trim()?.toUpperCase() === "SAVED") {
         setAccNumberArray(initialAccNumberArray);
         setAccGroupDescription("");
         // Reset form state

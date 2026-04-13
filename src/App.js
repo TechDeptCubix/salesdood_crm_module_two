@@ -410,12 +410,12 @@ function AppContent() {
                       element={<DeviceDetails />}
                     />
 
-                    <Route path="/stock_upload" element={<StockUpload />} />
                     <Route
                       path="/settings/application_utilities"
                       element={<ApplicationUtilities />}
                     />
                   </Route>
+                  <Route path="/stock_upload" element={<StockUpload />} />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
                   <Route path="jobs" element={<JobsDashboard />} />

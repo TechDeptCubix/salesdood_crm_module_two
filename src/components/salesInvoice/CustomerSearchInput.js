@@ -1,5 +1,5 @@
 import { PlusIcon, Search, UserRoundPlus, Users, X } from "lucide-react";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import useKeyboardNavigation from "../../hooks/useKeyboardNavigation";
 
 const CustomerSearchInput = ({
@@ -18,6 +18,38 @@ const CustomerSearchInput = ({
   loadingCreditCustomers,
   setAccountNumber,
 }) => {
+  // State for GL Setting Account (SI-CA-D)
+  const [glAccount, setGlAccount] = useState(null);
+  const [glAccDesc, setGlAccDesc] = useState(null);
+
+  useEffect(() => {
+    // Fetch GL Setting for SI-CA-D when component mounts or when company/dept changes
+    const fetchGLSetting = async () => {
+      try {
+        const BASE_URL = localStorage.getItem("apiPaths")
+          ? JSON.parse(localStorage.getItem("apiPaths"))[0]?.API_CONFIG
+          : "https://cubixweberp.com:213";
+        const companyCode = localStorage.getItem("companyCode") || "-";
+        const dept =
+          localStorage.getItem("currentSelectedDepartment") || "MAIN";
+        const screencode = "si";
+        const url = `${BASE_URL}/api/CRMGLSettings/${companyCode}/Scrn_code/${screencode}/-/${dept}/-`;
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          const siCaD = data.find((item) => item.Scrn_code === "SI-CA-D");
+          if (siCaD) {
+            setGlAccount(siCaD.ACCOUNT);
+            setGlAccDesc(siCaD.accdesc);
+          }
+        }
+      } catch (e) {
+        // Ignore errors for now
+      }
+    };
+    fetchGLSetting();
+  }, []);
   useEffect(() => {
     if (!showSuggestions) {
       setHighlightedIndex(-1);
@@ -153,7 +185,9 @@ const CustomerSearchInput = ({
               <div className="flex items-center gap-1 px-1.5 py-1 bg-blue-600 rounded-full font-medium flex-shrink-0">
                 <span className="text-white text-sm">Account Dr:</span>
                 <span className=" text-blue-600 bg-white px-2 py-1 rounded-full text-xs font-semibold">
-                  {accountData.account || accountData.cust_acc || 0}
+                  {invoiceData.paymentType === "cash"
+                    ? glAccount || "-"
+                    : accountData.account || accountData.cust_acc || 0}
                 </span>
               </div>
             </div>

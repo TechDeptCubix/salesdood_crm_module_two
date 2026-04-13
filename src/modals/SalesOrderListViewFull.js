@@ -34,7 +34,7 @@ const SalesOrderListViewFull = (props) => {
     fromDate: "1900-01-01",
     toDate: todayDate,
     task_creator_id:
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+      userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
     task_owner_id:
@@ -166,7 +166,7 @@ const SalesOrderListViewFull = (props) => {
   };
 
   const handleInput = (e) => {
-    if (e.target.value == "") {
+    if (e.target.value === "") {
       setInitialFilterObject((prev) => ({ ...prev, free_text: "-" }));
     } else {
       setInitialFilterObject((prev) => ({
