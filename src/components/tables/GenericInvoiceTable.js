@@ -871,7 +871,6 @@ const GenericInvoiceTable = ({
       //SAMPLE_ISSUE
       //STOCKTRANSFERIN
 
-
       // Use Cost field for these screens, else SelPrice
       const screensUseCost = [
         "PURCHASEINVOICE",
@@ -879,9 +878,15 @@ const GenericInvoiceTable = ({
         "SAMPLE_ISSUE",
         "STOCKTRANSFERIN",
       ];
-      const screenCode = config.screenCode ? config.screenCode.toUpperCase() : "";
+      const screenCode = config.screenCode
+        ? config.screenCode.toUpperCase()
+        : "";
       const useCost = screensUseCost.some((code) => screenCode.includes(code));
-      const priceField = Object.values(config.columnFieldMap).includes("unitCost") ? "unitCost" : "unitPrice";
+      const priceField = Object.values(config.columnFieldMap).includes(
+        "unitCost",
+      )
+        ? "unitCost"
+        : "unitPrice";
 
       const oldItem = items.find((item) => item.id === rowId);
       const codeHasChanged = oldItem?.code !== selectedItem.Code;
@@ -894,8 +899,12 @@ const GenericInvoiceTable = ({
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
               [priceField]: useCost
-                ? (selectedItem.Cost || selectedItem.unitCost || selectedItem.UnitCost || selectedItem.UNISTCOST || 0)
-                : (selectedItem.SelPrice || selectedItem.SELPRICE || 0),
+                ? selectedItem.Cost ||
+                  selectedItem.unitCost ||
+                  selectedItem.UnitCost ||
+                  selectedItem.UNISTCOST ||
+                  0
+                : selectedItem.SelPrice || selectedItem.SELPRICE || 0,
             }
           : item,
       );
@@ -1253,6 +1262,14 @@ const GenericInvoiceTable = ({
                 color: isVatDisabled ? "#9ca3af" : "inherit",
                 cursor: isVatDisabled ? "not-allowed" : "text",
                 textAlign: !isCodeField ? "right" : "left",
+                "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+                  WebkitAppearance: "none",
+                  margin: 0,
+                },
+                /* hide number spinners — Firefox */
+                "&[type=number]": {
+                  MozAppearance: "textfield",
+                },
               },
             }}
             onClick={() => {

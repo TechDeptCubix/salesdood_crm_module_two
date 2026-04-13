@@ -115,7 +115,7 @@ const StockMovement = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -191,7 +191,7 @@ const StockMovement = () => {
   if (includeWZChecked) {
     if (
       ["FASTMOVING", "ITEMMOVING", "NONMOVING", "STOCKMOVEMENT"].includes(
-        selectedMod
+        selectedMod,
       )
     ) {
       wzValue = "C";
@@ -240,54 +240,54 @@ const StockMovement = () => {
   };
 
   const handleExport = () => {
-  if (!stockMovementList || stockMovementList.length === 0) {
-    alert("No data to export");
-    return;
-  }
+    if (!stockMovementList || stockMovementList.length === 0) {
+      alert("No data to export");
+      return;
+    }
 
-  const columns = tableHeaders.map((key) => ({
-    field: key,
-    headerName: key.replace(/_/g, " ").toUpperCase(),
-  }));
-  
-      exportToCSV(columns, stockMovementList, "Stock_Movement_List");
-    };
-  
-    const exportToCSV = (columns, exportData, exportFileName = "export") => {
-      if (!columns || !exportData || exportData.length === 0) return;
-  
-      // Create header row
-      const headerRow = columns.map((col) => col.headerName);
-  
-      // Create data rows
-      const dataRows = exportData?.map((row) =>
-        columns.map((col) => {
-          let value = row[col.field] ?? "";
-  
-          // Special formatting for date
-          if (col.field === "CHQDATE" && value) {
-            value = dayjs(value).format("DD/MM/YYYY");
-          }
-  
-          return `"${String(value).replace(/"/g, '""')}"`;
-        })
-      );
-  
-      // Combine header + data
-      const csvContent = [headerRow, ...dataRows]
-        .map((row) => row.join(","))
-        .join("\n");
-  
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${exportFileName}.csv`);
-      link.style.visibility = "hidden";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    };
+    const columns = tableHeaders.map((key) => ({
+      field: key,
+      headerName: key.replace(/_/g, " ").toUpperCase(),
+    }));
+
+    exportToCSV(columns, stockMovementList, "Stock_Movement_List");
+  };
+
+  const exportToCSV = (columns, exportData, exportFileName = "export") => {
+    if (!columns || !exportData || exportData.length === 0) return;
+
+    // Create header row
+    const headerRow = columns.map((col) => col.headerName);
+
+    // Create data rows
+    const dataRows = exportData?.map((row) =>
+      columns.map((col) => {
+        let value = row[col.field] ?? "";
+
+        // Special formatting for date
+        if (col.field === "CHQDATE" && value) {
+          value = dayjs(value).format("DD/MM/YYYY");
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
+      }),
+    );
+
+    // Combine header + data
+    const csvContent = [headerRow, ...dataRows]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${exportFileName}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="flex justify-center items-start">
@@ -602,17 +602,17 @@ const StockMovement = () => {
           {/* Action Buttons: Print & Export */}
           <div className="flex flex-col gap-3 py-2">
             <div className="flex justify-between items-center gap-4">
-            <button
-              onClick={fetchStockMovementList}
-              className="flex-1 flex items-center justify-center gap-2 
+              <button
+                onClick={fetchStockMovementList}
+                className="flex-1 flex items-center justify-center gap-2 
                bg-indigo-500 text-white 
                font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
                transform hover:scale-[1.02] active:scale-100 
                transition-all duration-200 text-sm"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Apply
-            </button>
+              >
+                <RefreshCw className="w-4 h-4" />
+                Apply
+              </button>
               {/* <button
                 // onClick={() => setIsPDCIssuedPrint(true)}
                 className="flex-1 flex items-center justify-center gap-2 
@@ -642,14 +642,14 @@ const StockMovement = () => {
       <div className="w-[1200px] h-[77vh] shadow-md scrollbar-auto-hide relative">
         {/* LOADER */}
         {loading && (
-  <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
-    <div className="flex flex-col items-center gap-2">
-      <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-      <span className="text-xs text-gray-600 font-medium">
-        Loading stock Movement...
-      </span>
-    </div>
-  </div>
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+            <div className="flex flex-col items-center gap-2">
+              <div className="h-10 w-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+              <span className="text-xs text-gray-600 font-medium">
+                Loading stock Movement...
+              </span>
+            </div>
+          </div>
         )}
 
         {/* NO DATA */}

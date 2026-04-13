@@ -18,7 +18,6 @@ const CustomerSearchInput = ({
   loadingCreditCustomers,
   setAccountNumber,
 }) => {
-  // State for GL Setting Account (SI-CA-D)
   const [glAccount, setGlAccount] = useState(null);
   const [glAccDesc, setGlAccDesc] = useState(null);
 

@@ -112,7 +112,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     governor: "",
     governorModified: false,
     modificationComment: "",
-    vatStatus: "VAT Applied",
+    vatStatus: VATPERCENTAGE === "0" ? "0% VAT" : "VAT Applied",
     inv_no: "",
     vehicleNo: "",
     primaryErrorField: "",
