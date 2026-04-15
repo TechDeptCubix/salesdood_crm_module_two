@@ -748,7 +748,7 @@ const Payment2 = () => {
           accountype: "3",
         };
       }
-      // -50 - D == 50 , 50 - C == 50
+      // -50 - D === 50 , 50 - C === 50
 
       // Final Payload
       return differenceEntry

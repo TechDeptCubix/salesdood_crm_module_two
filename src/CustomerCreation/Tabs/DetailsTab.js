@@ -17,7 +17,7 @@ import {
 import axios from "axios";
 
 const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
   console.log("🚀 ~ DetailsTab ~ accountNoEdit:", accountNoEdit);
   // --- All form fields in one object ---

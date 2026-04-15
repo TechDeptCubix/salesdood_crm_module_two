@@ -79,7 +79,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     vatStatus: "VAT Applied",
     documentNo: "",
     date: todayDate,
-    paymentMode: "cash",
+    paymentMode: "credit",
     invNo: "",
     supplier: "",
     unregSupplier: "",
@@ -236,11 +236,17 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
   // Auto-save logic: persist new document drafts to localStorage
   useEffect(() => {
-    if (mode === "new" && items.some((it) => it.code && it.code.trim() !== "")) {
+    if (
+      mode === "new" &&
+      items.some((it) => it.code && it.code.trim() !== "")
+    ) {
       const draft = {
         items,
       };
-      localStorage.setItem(`cubix_draft_${documentType}`, JSON.stringify(draft));
+      localStorage.setItem(
+        `cubix_draft_${documentType}`,
+        JSON.stringify(draft),
+      );
     }
   }, [items, documentType, mode]);
 

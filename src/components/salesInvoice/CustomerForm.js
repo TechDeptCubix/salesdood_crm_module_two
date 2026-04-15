@@ -27,7 +27,7 @@ const UnifiedCustomerForm = ({
     alternatePhone: "",
     whatsappPrimary: false,
     whatsappAlternate: false,
-    title: "Mr.",
+    title: "",
     contactName: "",
     nickname: "",
     email: "",

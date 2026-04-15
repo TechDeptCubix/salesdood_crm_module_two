@@ -11,7 +11,7 @@ const Group2Selector = ({
   setValue,
   onSelectedAccountParent,
 }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const inputRef = useRef();
   const [inputValue2, setInputValue2] = useState("");
   const [filteredAccounts, setFilteredAccounts] = useState([]);
@@ -124,7 +124,7 @@ const Group2Selector = ({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-       if (e.key === "F2" && document.activeElement === inputRef.current) {
+      if (e.key === "F2" && document.activeElement === inputRef.current) {
         e.preventDefault();
         // setModalOpen1(true);
         setIsModalOpenGroup2(true);

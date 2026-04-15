@@ -15,10 +15,8 @@ import axios from "axios";
 import { FaEye } from "react-icons/fa";
 import FinancialPopup from "./FinancialPopup";
 
-
 const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
-
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("🚀 ~ FinancialTab ~ accountNoEdit:", accountNoEdit);
   // All form fields in one object
   const [form, setForm] = useState({

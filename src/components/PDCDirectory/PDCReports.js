@@ -33,7 +33,7 @@ import PDCReportPrint from "./PDCReportPrint";
 
 
 const PDCReports = () => {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "PDC Received", mode: "PDC_R" },
     { id: "value-2", label: "PDC Issued", mode: "PDC_I" },

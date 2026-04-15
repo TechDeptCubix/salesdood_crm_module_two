@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import useApi from "../hooks/useApi";
-import { API_PATHS } from "../utils/constants";
 
 const ChartContainer = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [funnelData, setFunnelData] = useState([]);
   const [loading, setLoading] = useState(true);
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
 
   useEffect(() => {
     fetchFunnelData();

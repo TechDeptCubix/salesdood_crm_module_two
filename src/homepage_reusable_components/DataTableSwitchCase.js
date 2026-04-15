@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import Paper from "@mui/material/Paper";
-import axios from "axios";
-import { format } from "date-fns";
-import { differenceInDays, parseISO } from "date-fns";
-import { Tooltip } from "@mui/material";
-import { CheckCircle, Warning, Error } from "@mui/icons-material";
 import useApi from "../hooks/useApi";
 
 const DataTableSwitchCase = ({ endpoint }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  // const COMPANY_CODE = localStorage.getItem("companyCode");
   console.log("endpoint DataTableSwitchCase", endpoint);
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const [tableData, setTableData] = useState([]);
   const [page, setPage] = useState(0);
@@ -53,13 +49,13 @@ const DataTableSwitchCase = ({ endpoint }) => {
   };
 
   const getColumn = () => {
-    if (endpoint == "Current_Stock_Position") {
+    if (endpoint === "Current_Stock_Position") {
       return [
         { field: "GROUP", headerName: "Group", flex: 0.3 },
         { field: "CurrentQty", headerName: "Current Qty", flex: 1 },
         { field: "StockValue", headerName: "Stock Value", flex: 2 },
       ];
-    } else if (endpoint == "Stock_By_Location") {
+    } else if (endpoint === "Stock_By_Location") {
       return [
         {
           field: "StoreLocationCode",
@@ -73,7 +69,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         { field: "TotalQty", headerName: "TotalQty", flex: 2 },
         { field: "StockValue", headerName: "Stock Value", flex: 2 },
       ];
-    } else if (endpoint == "Fast_Moving_Items_90Days_Top50") {
+    } else if (endpoint === "Fast_Moving_Items_90Days_Top50") {
       return [
         { field: "ItemCode", headerName: "Item Code", flex: 0.3 },
         { field: "ItemDescription", headerName: "Item Description", flex: 1 },
@@ -81,7 +77,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         { field: "TotalSoldQty", headerName: "Total Sold Qty", flex: 0.3 },
         { field: "TransactionCount", headerName: "Transaction Count", flex: 1 },
       ];
-    } else if (endpoint == "Non_Moving_Items_90Days") {
+    } else if (endpoint === "Non_Moving_Items_90Days") {
       return [
         { field: "ItemCode", headerName: "Item Code", flex: 0.3 },
         { field: "ItemDescription", headerName: "Item Description", flex: 1 },
@@ -89,13 +85,13 @@ const DataTableSwitchCase = ({ endpoint }) => {
         { field: "AvgCost", headerName: "AvgCost", flex: 0.3 },
         { field: "StockValue", headerName: "StockValue", flex: 1 },
       ];
-    } else if (endpoint == "Inventory_Valuation_Report") {
+    } else if (endpoint === "Inventory_Valuation_Report") {
       return [
         { field: "ItemGroup", headerName: "Item Code", flex: 0.3 },
         { field: "TotalQty", headerName: "Item Description", flex: 1 },
         { field: "TotalValue", headerName: "CurrentQty", flex: 2 },
       ];
-    } else if (endpoint == "Stock_Aging_Report") {
+    } else if (endpoint === "Stock_Aging_Report") {
       return [
         { field: ["0-30 Days"], headerName: "0-30 Days", flex: 0.3 },
         { field: ["31-60 Days"], headerName: "31-60 Days", flex: 1 },
@@ -104,7 +100,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         { field: ["180+ Days"], headerName: "180+ Days", flex: 2 },
         { field: "TotalValue", headerName: "Total Value", flex: 2 },
       ];
-    } else if (endpoint == "Todays_Sales_Branch") {
+    } else if (endpoint === "Todays_Sales_Branch") {
       return [
         { field: "Branch_ID", headerName: "Branch ID", flex: 0.3 },
         { field: "Branch_Name", headerName: "Branch_Name", flex: 1 },
@@ -114,7 +110,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         { field: "CreditReturn", headerName: "CreditReturn", flex: 2 },
         { field: "NetAmount", headerName: "NetAmount", flex: 2 },
       ];
-    } else if (endpoint == "Todays_Sales_Branch_Salesperson") {
+    } else if (endpoint === "Todays_Sales_Branch_Salesperson") {
       return [
         { field: "Branch_ID", headerName: "Branch ID", flex: 0.3 },
         { field: "Branch_Name", headerName: "Branch_Name", flex: 1 },
@@ -131,14 +127,14 @@ const DataTableSwitchCase = ({ endpoint }) => {
   const columns = getColumn();
 
   const getRow = () => {
-    if (endpoint == "Current_Stock_Position") {
+    if (endpoint === "Current_Stock_Position") {
       return tableData.map((item, index) => ({
         id: item.GROUP,
         GROUP: item.GROUP,
         CurrentQty: item.CurrentQty,
         StockValue: item.StockValue,
       }));
-    } else if (endpoint == "Stock_By_Location") {
+    } else if (endpoint === "Stock_By_Location") {
       return tableData.map((item, index) => ({
         id: item.StoreLocationCode,
         StoreLocationCode: item.StoreLocationCode,
@@ -149,7 +145,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         TotalQty: item.TotalQty,
         StockValue: item.StockValue,
       }));
-    } else if (endpoint == "Fast_Moving_Items_90Days_Top50") {
+    } else if (endpoint === "Fast_Moving_Items_90Days_Top50") {
       return tableData.map((item, index) => ({
         id: item.ItemCode,
         ItemCode: item.ItemCode,
@@ -158,7 +154,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         TotalSoldQty: item.TotalSoldQty,
         TransactionCount: item.TransactionCount,
       }));
-    } else if (endpoint == "Non_Moving_Items_90Days") {
+    } else if (endpoint === "Non_Moving_Items_90Days") {
       return tableData.map((item, index) => ({
         id: item.ItemCode,
         ItemCode: item.ItemCode,
@@ -167,13 +163,13 @@ const DataTableSwitchCase = ({ endpoint }) => {
         AvgCost: item.AvgCost,
         StockValue: item.StockValue,
       }));
-    } else if (endpoint == "Inventory_Valuation_Report") {
+    } else if (endpoint === "Inventory_Valuation_Report") {
       return tableData.map((item, index) => ({
         id: item.ItemGroup,
         TotalQty: item.TotalQty,
         TotalValue: item.TotalValue,
       }));
-    } else if (endpoint == "Stock_Aging_Report") {
+    } else if (endpoint === "Stock_Aging_Report") {
       return tableData.map((item, index) => ({
         id: item.ItemGroup,
         ["0-30 Days"]: item["0-30 Days"],
@@ -183,7 +179,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         ["180+ Days"]: item["180+ Days"],
         TotalValue: item.TotalValue,
       }));
-    } else if (endpoint == "Todays_Sales_Branch") {
+    } else if (endpoint === "Todays_Sales_Branch") {
       return tableData.map((item, index) => ({
         id: item.Branch_ID,
         Branch_ID: item.Branch_ID,
@@ -194,7 +190,7 @@ const DataTableSwitchCase = ({ endpoint }) => {
         CreditReturn: item.CreditReturn,
         NetAmount: item.NetAmount,
       }));
-    } else if (endpoint == "Todays_Sales_Branch_Salesperson") {
+    } else if (endpoint === "Todays_Sales_Branch_Salesperson") {
       return tableData.map((item, index) => ({
         id: item.Salesman,
         Branch_ID: item.Branch_ID,

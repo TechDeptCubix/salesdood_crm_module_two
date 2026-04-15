@@ -144,7 +144,7 @@ import ContractQuotationScreen from "./contractQuotation/ContractQuotation.js";
 import ChequeRegister from "./components/chequePrint/ChequeRegister.js";
 import ContractDashboard from "./contractQuotation/ContractDashboard.js";
 import ProjectsDashboard from "./components/ProjectsDashboardDirectory/ProjectsDashboard.js";
-import AiTutor from "./components/aiTutor/AiTutor.js";
+// import AiTutor from "./components/aiTutor/AiTutor.js";
 import StockTransferOutList from "./components/stockTransfer/StockTransferOutList.js";
 import StockTransferInList from "./components/stockTransfer/StockTransferInList.js";
 import GitHome from "./components/goodsInTransit/GitHome.js";
@@ -410,12 +410,12 @@ function AppContent() {
                       element={<DeviceDetails />}
                     />
 
-                    <Route path="/stock_upload" element={<StockUpload />} />
                     <Route
                       path="/settings/application_utilities"
                       element={<ApplicationUtilities />}
                     />
                   </Route>
+                  <Route path="/stock_upload" element={<StockUpload />} />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
                   <Route path="jobs" element={<JobsDashboard />} />
@@ -481,7 +481,7 @@ function AppContent() {
                     path="financeApprovalDashboard"
                     element={<FinanceDashboard />}
                   />
-                  <Route path="ai_tutor" element={<AiTutor />} />
+                  {/* <Route path="ai_tutor" element={<AiTutor />} /> */}
                   {/* jinu latest path dec 13 */}
                   <Route
                     path="purchase_analysis_report"

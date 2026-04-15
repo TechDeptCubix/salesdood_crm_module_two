@@ -18,7 +18,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import { API_PATHS } from "../utils/constants";
 
 const SaleTabSalesOrder = ({
   selectedLead,
@@ -34,11 +33,15 @@ const SaleTabSalesOrder = ({
   projectname,
   setprojectname,
 }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+
   console.log(
     "project name > sale tab customer_name_from_sales_order_details ",
     projectname,
-    productsInQuotationState
+    productsInQuotationState,
   );
 
   const [customerAccount, setCustomerAccount] = useState(""); // State to hold the TRN value
@@ -66,7 +69,7 @@ const SaleTabSalesOrder = ({
   console.log(
     "productsInQuotationState in SaleTabSalesOrder selectedLead",
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   const [localCustomerType, setLocalCustomerType] = useState(customerType);
@@ -110,7 +113,7 @@ const SaleTabSalesOrder = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
@@ -132,16 +135,16 @@ const SaleTabSalesOrder = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       "callApiToGetFullHistoryOfStatusChange SaleTab ",
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("currentUser"),
     );
 
     let currentUserEMPID = "-";
@@ -149,13 +152,13 @@ const SaleTabSalesOrder = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
     }
 
@@ -186,11 +189,11 @@ const SaleTabSalesOrder = ({
     console.log(
       "productsInQuotationState >> selectedLead>> callAPIToChangeStatus",
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("currentUser"),
     );
 
     let currentUserEMPID = "-";
@@ -198,13 +201,13 @@ const SaleTabSalesOrder = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
     }
 
@@ -214,7 +217,7 @@ const SaleTabSalesOrder = ({
     console.log(
       "userAccessGroupNow  selectedLead.deptno >>",
       userAccessGroupNow,
-      selectedLead.deptno
+      selectedLead.deptno,
     );
 
     const jsonObject = [
@@ -245,7 +248,7 @@ const SaleTabSalesOrder = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
 
           setCommentState("");
@@ -268,13 +271,13 @@ const SaleTabSalesOrder = ({
       if (productsInQuotationState[0]) {
         console.log(
           "productsInQuotationState[0].so_ref",
-          productsInQuotationState[0].so_ref
+          productsInQuotationState[0].so_ref,
         );
 
         setLpoNoState(
           productsInQuotationState[0].so_ref
             ? productsInQuotationState[0].so_ref
-            : ""
+            : "",
         );
         callApiToGetNextActionList(productsInQuotationState);
         callApiToGetFullHistoryOfStatusChange(productsInQuotationState);
@@ -350,8 +353,8 @@ const SaleTabSalesOrder = ({
               {selectedLead?.qtn_no
                 ? selectedLead?.qtn_no
                 : selectedLead?.Prop_No
-                ? selectedLead?.Prop_No
-                : selectedLead?.Proposal_No}
+                  ? selectedLead?.Prop_No
+                  : selectedLead?.Proposal_No}
             </span>
           </p>
 

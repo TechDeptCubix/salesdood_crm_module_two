@@ -120,7 +120,7 @@ const PurchaseGeneral = ({
         setSuggestions([]);
       }
     },
-    [purchaseInvoiceData.paymentMode, BASE_URL, COMPANY_CODE, DEPARTMENT_NO]
+    [purchaseInvoiceData.paymentMode, BASE_URL, COMPANY_CODE, DEPARTMENT_NO],
   );
 
   useEffect(() => {
@@ -283,11 +283,11 @@ const PurchaseGeneral = ({
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
       alert(
         "Failed to save supplier: " +
-          (error.response ? error.response.data : error.message)
+          (error.response ? error.response.data : error.message),
       );
     }
   };
@@ -379,12 +379,13 @@ const PurchaseGeneral = ({
               purchaseInvoiceData.purchaseDate ||
               new Date().toISOString().split("T")[0]
             }
-            onChange={(e) =>
+            onChange={(e) => {
+              const newDate = e.target.value;
               setPurchaseInvoiceData({
                 ...purchaseInvoiceData,
-                purchaseDate: e.target.value,
-              })
-            }
+                purchaseDate: newDate,
+              });
+            }}
             InputLabelProps={{ shrink: true }}
             fullWidth
           />
@@ -456,6 +457,7 @@ const PurchaseGeneral = ({
           value={selectedSupplier}
           onChange={handleSupplierChange}
           inputValue={inputValue}
+          autoFocus
           onInputChange={(event, newInputValue) => {
             setInputValue(newInputValue);
           }}
@@ -469,6 +471,7 @@ const PurchaseGeneral = ({
               label="Supplier"
               variant="outlined"
               size="small"
+              autoFocus
               placeholder="Search supplier..."
               onKeyDown={(e) => {
                 if (e.key === "F2") {
@@ -693,10 +696,10 @@ const PurchaseGeneral = ({
           modalState.type === "add"
             ? "Add New Supplier"
             : modalState.type === "cr-list"
-            ? "Select Supplier"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "Supplier"
+              ? "Select Supplier"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "Supplier"
         }
         size={modalState.type === "add" ? "xxl" : "xxl"}
         header={modalState.type === "add" ? false : true}

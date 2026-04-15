@@ -4,7 +4,6 @@ import ic_no_data from "../img/ic_no_data.svg";
 import CommonTreetructure from "../components/lead_and_quotation/CommonTreeStructureMenu";
 
 
-
 const Roles = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";
 
@@ -83,7 +82,7 @@ const Roles = () => {
     console.log("itemFromlick ", itemFromlick);
 
     let fillyLength = selectedMenusToGiveToRole.filter(
-      (itemFilly) => itemFilly.MENUNAME == itemFromlick.MENUNAME
+      (itemFilly) => itemFilly.MENUNAME === itemFromlick.MENUNAME
     ).length;
     if (fillyLength > 0) {
       let fillyArray = selectedMenusToGiveToRole.filter(
@@ -106,7 +105,7 @@ const Roles = () => {
 
     if (
       selectedRolesToRemove?.findIndex(
-        (itemParent) => itemParent == roleName
+        (itemParent) => itemParent === roleName
       ) >= 0
     ) {
       setSelectedRolesToRemove(
@@ -190,7 +189,7 @@ const Roles = () => {
   useEffect(() => {
     if (postData) {
       console.log("post data", postData);
-      if (postData.result?.trim()?.toUpperCase() == "SAVED") {
+      if (postData.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Success");
         setInputValue("");
         setLoading(false);
@@ -294,7 +293,7 @@ because + , & etc breaks the url so 404 error  comes*/}
 
       <h2 className="text-lg font-bold mb-4 mt-6">Current List Of Roles</h2>
       <div className="mt-3">
-        {getData?.length == 0 && getLoading == false && (
+        {getData?.length === 0 && getLoading === false && (
           <p className="flex justify-center items-center flex-col">
             {" "}
             <img style={{ width: "120px" }} src={ic_no_data} />
@@ -308,7 +307,7 @@ because + , & etc breaks the url so 404 error  comes*/}
               onClick={() => clickedOnCheckMarkSubModule(item.ROLE)}
             >
               {selectedRolesToRemove?.findIndex(
-                (itemParent) => itemParent == item.ROLE
+                (itemParent) => itemParent === item.ROLE
               ) >= 0 ? (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

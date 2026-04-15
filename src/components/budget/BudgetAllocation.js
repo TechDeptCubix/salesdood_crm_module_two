@@ -3,9 +3,7 @@ import { RefreshCw, ArrowRight } from "lucide-react";
 import BudgetCreationPopup_all_month from "./BudgetCreationPopup_all_month";
 
 export default function BudgetList() {
-
-    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
-
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const generateYearList = (count = 100) => {
     const currentYear = new Date().getFullYear();
     return Array.from({ length: count }, (_, index) => currentYear + index);
@@ -17,15 +15,14 @@ export default function BudgetList() {
     "INCOME",
     "ASSETS",
     "LIABILITIES",
-    "EQUITIES"
+    "EQUITIES",
   ];
 
   const [selectedYear, setSelectedYear] = useState(year_array_list[0]);
   const [currentCallingYear, setCurrentCallingYear] = useState("");
-  
 
   const [selectedType, setSelectedType] = useState(list_of_types[0]);
-  const [currentRowToEdit, setCurrentRowToEdit] = useState(null)
+  const [currentRowToEdit, setCurrentRowToEdit] = useState(null);
 
   const [budgetCreationForm, setBudgetCreationForm] = useState(false);
 
@@ -43,7 +40,7 @@ export default function BudgetList() {
     setLoading(true);
     setError(null);
 
-    setCurrentCallingYear(selectedYear)
+    setCurrentCallingYear(selectedYear);
     try {
       let API_PATHS = localStorage.getItem("apiPaths")
         ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -52,7 +49,7 @@ export default function BudgetList() {
       const BASE_URL =
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        `${BASE_URL}/api/CRMbudjetlist/${COMPANY_CODE}/${selectedYear}/${selectedType}/-`
+        `${BASE_URL}/api/CRMbudjetlist/${COMPANY_CODE}/${selectedYear}/${selectedType}/-`,
       );
 
       if (!response.ok) {
@@ -77,12 +74,11 @@ export default function BudgetList() {
     });
   };
 
-  useEffect(()=>{
-    if(selectedYear && selectedType){
-
-      fetchListOfBudget()
+  useEffect(() => {
+    if (selectedYear && selectedType) {
+      fetchListOfBudget();
     }
-  },[selectedYear, selectedType])
+  }, [selectedYear, selectedType]);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -90,12 +86,13 @@ export default function BudgetList() {
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Budget Allocation</h1>
+              <h1 className="text-2xl font-bold text-gray-800">
+                Budget Allocation
+              </h1>
               <p className="text-gray-600 mt-1 text-sm">Total: {data.length}</p>
-              <p className="text-gray-600 mt-1 text-sm">Showing data of : {currentCallingYear} </p>
-              
-              
-              
+              <p className="text-gray-600 mt-1 text-sm">
+                Showing data of : {currentCallingYear}{" "}
+              </p>
             </div>
 
             <div>
@@ -106,9 +103,7 @@ export default function BudgetList() {
                 <select
                   value={selectedYear}
                   onChange={(e) => {
-                   
-
-                    console.log("selected year", e.target.value)
+                    console.log("selected year", e.target.value);
 
                     setSelectedYear(e.target.value);
                   }}
@@ -125,7 +120,6 @@ export default function BudgetList() {
               </div>
             </div>
 
-
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Type
@@ -135,7 +129,7 @@ export default function BudgetList() {
                   value={selectedType}
                   onChange={(e) => {
                     const selected = list_of_types.find(
-                      (item) => item === e.target.value
+                      (item) => item === e.target.value,
                     );
 
                     setSelectedType(selected);
@@ -152,8 +146,6 @@ export default function BudgetList() {
                 </select>
               </div>
             </div>
-
-            
 
             <button
               onClick={fetchListOfBudget}
@@ -262,7 +254,7 @@ export default function BudgetList() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => {
-                            setCurrentRowToEdit(transfer)
+                            setCurrentRowToEdit(transfer);
                             setAccountFromparent(transfer.account);
                             setBudgetCreationForm((prev) => !prev);
                           }}
@@ -372,9 +364,9 @@ export default function BudgetList() {
           <BudgetCreationPopup_all_month
             setBudgetCreationForm={setBudgetCreationForm}
             accountFromparent={accountFromparent}
-            currentRowToEdit = {currentRowToEdit}
-            yearFromParent = {selectedYear}
-            refreshListAfterSaving = {fetchListOfBudget}
+            currentRowToEdit={currentRowToEdit}
+            yearFromParent={selectedYear}
+            refreshListAfterSaving={fetchListOfBudget}
           />
         </div>
       )}

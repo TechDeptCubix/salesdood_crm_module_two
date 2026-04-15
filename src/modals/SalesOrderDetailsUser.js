@@ -30,13 +30,14 @@ import { format } from "date-fns";
 import SaleTabSalesOrder from "../tabs/SaleTabSalesOrder";
 import UnifiedSaleTab from "../tabs/UnifiedSalesTab";
 import SalesTab from "../tabs/UnifiedSalesTab";
-import {
-  API_PATHS,
-  CURRENT_SELECTED_DEPARTMENT,
-} from "../utils/constants";
 
 const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENT_SELECTED_DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "-";
 
   const [isCallingTemplateListApi, setIsCallingTemplateListApi] =
     useState(false);
@@ -68,7 +69,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -136,14 +137,14 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
           setTemplateName("");
         } else {
           alert(
-            "something went wrong, please enter different name or please try later"
+            "something went wrong, please enter different name or please try later",
           );
         }
       })
@@ -237,7 +238,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
             console.log(
               "result of quotation details ",
               res.data,
-              new Date().getTime()
+              new Date().getTime(),
             );
 
             let productListFromAlreadySendQuotation = res.data.map(
@@ -272,7 +273,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
                   customer_name_from_sales_order_details: item.accdesc,
                   customer_account_from_sales_order_details: item.cust_acc,
                 };
-              }
+              },
             );
 
             if (productListFromAlreadySendQuotation) {
@@ -280,7 +281,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
                 console.log(
                   "   ",
                   productListFromAlreadySendQuotation[0],
-                  parseFloat(productListFromAlreadySendQuotation[0].foot1)
+                  parseFloat(productListFromAlreadySendQuotation[0].foot1),
                 );
 
                 if (
@@ -294,7 +295,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
 
                 if (productListFromAlreadySendQuotation[0].payment) {
                   setPaymentState(
-                    productListFromAlreadySendQuotation[0].payment
+                    productListFromAlreadySendQuotation[0].payment,
                   );
                 }
               }
@@ -339,7 +340,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
   const checkingForQuotation = async (selectedLeadFromUseEffect) => {
     console.log(
       "selectedLeadFromUseEffect Quotelead",
-      selectedLeadFromUseEffect
+      selectedLeadFromUseEffect,
     );
 
     try {
@@ -380,8 +381,8 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       const imageUrl = URL.createObjectURL(file); // Generate a preview URL.
       setProducts((prev) =>
         prev.map((product) =>
-          product.id === rowId ? { ...product, image: imageUrl } : product
-        )
+          product.id === rowId ? { ...product, image: imageUrl } : product,
+        ),
       );
     }
   };
@@ -447,19 +448,19 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     console.log(
       "event.target.checked handleToggle event, vatFromSaleTab",
       event.target.checked,
-      vat
+      vat,
     );
 
-    if (vat == "vatApplied" || vat == "noVat") {
+    if (vat === "vatApplied" || vat === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
-        vat
+        vat,
       );
     } else {
       console.log(
         "event.target.checked handleToggle else",
-        event.target.checked
+        event.target.checked,
       );
 
       setVatIncluded(event.target.checked);
@@ -469,7 +470,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
           "event.target.checked handleToggle else >>> again if productsInQuotationState",
           event.target.checked,
           productsInQuotationState,
-          discountValue
+          discountValue,
         );
 
         if (discountValue) {
@@ -478,19 +479,19 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
               return acc + curr.itemQuantity * curr.itemPrice;
             }, 0) -
               discountValue) *
-              0.05
+              0.05,
           );
         } else {
           setVatValue(
             productsInQuotationState?.reduce((acc, curr) => {
               return acc + curr.itemQuantity * curr.itemPrice;
-            }, 0) * 0.05
+            }, 0) * 0.05,
           );
         }
       } else {
         console.log(
           "event.target.checked handleToggle else >>> again else",
-          event.target.checked
+          event.target.checked,
         );
 
         setVatValue(0);
@@ -529,25 +530,25 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     console.log(
       "handleSave Order>> Details User",
       selectedLead,
-      productsInQuotationState
+      productsInQuotationState,
     );
 
-    if (lpoNoState == "") {
+    if (lpoNoState === "") {
       alert("Please Enter LPO");
       return;
     }
-    if (projectname == "") {
+    if (projectname === "") {
       alert("Please Enter Project Name");
       return;
     }
 
     if (selectedLead.sale_man) {
-      if (selectedLead.sale_man == "") {
+      if (selectedLead.sale_man === "") {
         alert("Please Enter Sales person");
         return;
       }
     } else {
-      if (selectedLead.Sales_Person == "") {
+      if (selectedLead.Sales_Person === "") {
         alert("Please Enter Sales person");
         return;
       }
@@ -738,7 +739,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
       "handleInputChange row id productsInQuotationState",
       id,
       field,
-      productsInQuotationState
+      productsInQuotationState,
     );
 
     // Set the current value being typed
@@ -784,7 +785,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     setTimeout(async () => {
       try {
         const response = await fetch(
-          `${API_PATHS[0].API_CONFIG}/api/Search_Items/${COMPANY_CODE}/Sitem/${itemCode}`
+          `${API_PATHS[0].API_CONFIG}/api/Search_Items/${COMPANY_CODE}/Sitem/${itemCode}`,
         );
 
         console.log("API response status:", response.status); // Log API response status
@@ -803,7 +804,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     setIsSubmittingForm(true);
 
     const isDuplicate = productEntries.some(
-      (product) => product.itemCode === setProductCode
+      (product) => product.itemCode === setProductCode,
     );
     if (isDuplicate) {
       // alert('this item already exists')
@@ -813,7 +814,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode
+      (product) => product.Code === setProductCode,
     );
 
     if (selectedProduct) {
@@ -832,8 +833,8 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry
-        )
+            : entry,
+        ),
       );
     }
     setIsDropdownOpen(false);
@@ -863,21 +864,21 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     if (productsInQuotationState) {
       console.log(
         "productsInQuotationState before setting to local",
-        productsInQuotationState
+        productsInQuotationState,
       );
 
       localStorage.setItem(
         "currentEdittingProductsList",
-        JSON.stringify(productsInQuotationState)
+        JSON.stringify(productsInQuotationState),
       );
       const itemCodeInProducts = productsInQuotationState?.map(
-        (itemcodeProd) => itemcodeProd.itemCode
+        (itemcodeProd) => itemcodeProd.itemCode,
       );
       // console.log("itemCodeInProducts:", itemCodeInProducts);
 
       // Check if any item has isSelectedItemCodeCorrect as false
       const hasIncorrectItemCode = productsInQuotationState?.some(
-        (item) => !item.isSelectedItemCodeCorrect
+        (item) => !item.isSelectedItemCodeCorrect,
       );
 
       if (hasIncorrectItemCode) {
@@ -892,7 +893,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
             } else {
               return acc + curr.itemQuantity * curr.itemPrice;
             }
-          }, 0) * Number(0.05)
+          }, 0) * Number(0.05),
         );
       } else if (vat === "noVat") {
         setVatValue(0);
@@ -903,7 +904,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
   }, [productsInQuotationState]);
 
   useEffect(() => {
-    if (vat == "vatApplied") {
+    if (vat === "vatApplied") {
       setVatValue(
         productsInQuotationState?.reduce((acc, curr) => {
           if (curr.Lead_ID) {
@@ -911,10 +912,10 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
           } else {
             return (acc = acc + curr.itemQuantity * curr.itemPrice);
           }
-        }, 0) * 0.05
+        }, 0) * 0.05,
       );
       setVatIncluded(true);
-    } else if (vat == "noVat") {
+    } else if (vat === "noVat") {
       setVatValue(0);
       setVatIncluded(false);
     } else {
@@ -930,7 +931,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     console.log("productToDelete::", e.target.value);
 
     const remainingRows = productEntries.filter(
-      (entry) => !selectedRows.includes(entry.id)
+      (entry) => !selectedRows.includes(entry.id),
     );
 
     // Ensure at least one row exists
@@ -982,7 +983,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
     console.log(
       "productsInQuotation :",
       productsInQuotationState,
-      currentProductEntryRowId
+      currentProductEntryRowId,
     );
   }, [productsInQuotationState, currentProductEntryRowId]);
 
@@ -1005,7 +1006,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
 
   useEffect(() => {
     if (discountValue) {
-      if (vat == "vatApplied") {
+      if (vat === "vatApplied") {
         setVatValue(
           (productsInQuotationState?.reduce((acc, curr) => {
             if (curr.Lead_ID) {
@@ -1015,7 +1016,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
             }
           }, 0) -
             discountValue) *
-            Number(0.05)
+            Number(0.05),
         );
       } else {
         setVatValue(
@@ -1027,7 +1028,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
             }
           }, 0) -
             discountValue) *
-            0
+            0,
         );
       }
     }
@@ -1112,7 +1113,8 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
         )}
 
         {productsInQuotationState?.some(
-          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode?.length > 0
+          (prod) =>
+            !prod.isSelectedItemCodeCorrect && prod.itemCode?.length > 0,
         ) ? (
           <Snackbar
             open={openSnackbar}
@@ -1342,14 +1344,14 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
               Taxable Amount{" "}
               {console.log(
                 "productsInQuotationState taxable amount ",
-                productsInQuotationState
+                productsInQuotationState,
               )}
             </p>
             <span style={{ fontWeight: "bold" }}>
               {isNaN(
                 productsInQuotationState?.reduce((acc, curr) => {
                   return acc + curr.itemQuantity * curr.itemPrice;
-                }, 0) - (discountValue ? discountValue : 0)
+                }, 0) - (discountValue ? discountValue : 0),
               )
                 ? "--"
                 : productsInQuotationState?.reduce((acc, curr) => {
@@ -1359,7 +1361,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat Amount</p>
@@ -1378,7 +1380,7 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
                       } else {
                         return (acc = acc + curr.itemQuantity * curr.itemPrice);
                       }
-                    }, 0) + (!isNaN(vatValue) ? vatValue : 0)
+                    }, 0) + (!isNaN(vatValue) ? vatValue : 0),
                   ).toFixed(2)
                 : "--"}
             </span>{" "}
@@ -1607,11 +1609,11 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
         <div className="p-6 flex justify-center items-center ">
           {console.log(
             "productinQuotation before Savw>> ",
-            productsInQuotationState
+            productsInQuotationState,
           )}
           {productsInQuotationState ? (
-            productsInQuotationState[0].area_code == "For Approval" ||
-            productsInQuotationState[0].area_code == "Approved" ? (
+            productsInQuotationState[0].area_code === "For Approval" ||
+            productsInQuotationState[0].area_code === "Approved" ? (
               <p style={{ color: "#f00" }}>
                 Cannot Save while Quotation Stage is{" "}
                 {productsInQuotationState[0].area_code}
@@ -1651,8 +1653,8 @@ const SalesOrderDetailsUser = ({ productDetails, onClose }) => {
                 prevProducts.map((product) =>
                   product.image === modalImage // Find the product with the matching image
                     ? { ...product, image: newImageUrl } // Update its image
-                    : product
-                )
+                    : product,
+                ),
               );
             }
           }}

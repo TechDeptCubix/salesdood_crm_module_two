@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
-import { TextField, Button } from "@mui/material";
-import Box from "@mui/material/Box";
-import { Switch, FormControlLabel } from "@mui/material";
+import { TextField, } from "@mui/material";
+import {  FormControlLabel } from "@mui/material";
 import {
   FormControl,
   FormLabel,
@@ -16,11 +15,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import {
-  API_PATHS,
-  CURRENT_SELECTED_DEPARTMENT,
-  CURRENT_USER,
-} from "../utils/constants";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
@@ -61,15 +55,21 @@ const SalesTab = ({
   typedCoordinatorId,
   handleAddRow,
   fetchCashCustomerList,
-  setCashCustomerList,
-  cashCustomerList,
-  setShowDropdown,
-  showDropdown
 }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const CURRENT_SELECTED_DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const CURRENT_USER = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : null;
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const { request: requestSaveCustomer } = useApi();
 
@@ -85,7 +85,6 @@ const SalesTab = ({
   const [userDepartment, setUserDepartment] = useState(null);
   const [organizationList, setOrganizationList] = useState([]);
 
-  const [customerAccount, setCustomerAccount] = useState("");
   const [currentUserAccessGroup, setCurrentUserGroupAccess] = useState(null);
   const [commentState, setCommentState] = useState("");
   const [openSubmitSnackbar, setOpenSubmitSnackbar] = useState(false);
@@ -108,7 +107,7 @@ const SalesTab = ({
   console.log(
     `productsInQuotationState in ${mode} mode selectedLead`,
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   useEffect(() => {
@@ -121,7 +120,7 @@ const SalesTab = ({
     console.log(
       "project name > sale tab customer_name_from_sales_order_details ",
       projectname,
-      productsInQuotationState
+      productsInQuotationState,
     );
   }
 
@@ -140,8 +139,6 @@ const SalesTab = ({
     }
   };
 
-  
-
   const handleChangeCustomerName = (event) => {
     if (mode === "quotation") {
       setTypedCustomerNameFromChild(event.target.value);
@@ -154,14 +151,14 @@ const SalesTab = ({
 
   useEffect(() => {
     // If the search term is too short, don't call the API
-    if (searchTerm.length == 0) {
+    if (searchTerm.length === 0) {
       setOrganizationList([]);
       return;
     }
 
     const delayDebounceFn = setTimeout(() => {
       console.log("Calling Search API for:", searchTerm);
-      if (customerType == "registered") {
+      if (customerType === "registered") {
         fetchOrganizationList(searchTerm);
       } else {
         fetchCashCustomerList(searchTerm);
@@ -212,7 +209,7 @@ const SalesTab = ({
   const handleVATChange = (event) => {
     console.log(
       `event.target.value handleVATChange ${mode}`,
-      event.target.value
+      event.target.value,
     );
     setVat(event.target.value);
   };
@@ -221,9 +218,7 @@ const SalesTab = ({
     setCommentState(e.target.value);
   };
 
-  const handleCustomerAccountChange = (event) => {
-    setCustomerAccount(event.target.value);
-  };
+
 
   const initialdefaultVatApplied = () => {
     setVat(vat);
@@ -246,14 +241,14 @@ const SalesTab = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
     let apiMode =
       mode === "quotation" ? "PROPOSALSTATUSOPTIONS" : "SOSTATUSOPTIONS";
     let task_owner_id = receivedProductInQuotationState
-      ? receivedProductInQuotationState[0].area_code != ""
+      ? receivedProductInQuotationState[0].area_code !== ""
         ? receivedProductInQuotationState[0].area_code
         : "Draft"
       : "-";
@@ -269,12 +264,12 @@ const SalesTab = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       `callApiToGetFullHistoryOfStatusChange ${mode} `,
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
@@ -284,17 +279,14 @@ const SalesTab = ({
     }
 
     const currentUserfromLocalStorage = localStorage.getItem("currentUser");
-    let currentUserEMPID = "-";
 
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
-      currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
 
-    const currentUserObject = localStorage.getItem("currentUser");
 
     let compcode = COMPANY_CODE;
     let apiMode = mode === "quotation" ? "PROPOSALTIMELINE" : "SOTIMELINE";
@@ -326,13 +318,13 @@ const SalesTab = ({
     console.log(
       `productsInQuotationState >> selectedLead>> callAPIToChangeStatus ${mode}`,
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     // Add null check for selectedLead
     if (!selectedLead && mode === "quotation") {
       console.log(
-        "selectedLead is undefined for quotation mode, cannot change status"
+        "selectedLead is undefined for quotation mode, cannot change status",
       );
       alert("Cannot change status: Lead information is missing");
       return;
@@ -344,8 +336,6 @@ const SalesTab = ({
     if (currentUserfromLocalStorage) {
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     }
-
-    const currentUserObject = CURRENT_USER;
 
     const jsonObject = [
       {
@@ -380,7 +370,7 @@ const SalesTab = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
           setCommentState("");
           // Only call this if selectedLead exists
@@ -409,12 +399,12 @@ const SalesTab = ({
         if (mode === "salesOrder") {
           console.log(
             "productsInQuotationState[0].so_ref",
-            productsInQuotationState[0].so_ref
+            productsInQuotationState[0].so_ref,
           );
           setLpoNoState(
             productsInQuotationState[0].so_ref
               ? productsInQuotationState[0].so_ref
-              : ""
+              : "",
           );
         }
 
@@ -426,7 +416,7 @@ const SalesTab = ({
         console.log(
           "customer type after productsInQuotationState ",
           productsInQuotationState[0],
-          typeof productsInQuotationState[0]?.customer_account_from_details
+          typeof productsInQuotationState[0]?.customer_account_from_details,
         );
 
         // Set customer type
@@ -443,19 +433,19 @@ const SalesTab = ({
 
         if (productsInQuotationState[0]?.customer_name_from_details) {
           setTypedCustomerNameFromChild(
-            productsInQuotationState[0]?.customer_name_from_details
+            productsInQuotationState[0]?.customer_name_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.customer_account_from_details) {
           setTypedAccountFromChild(
-            productsInQuotationState[0]?.customer_account_from_details
+            productsInQuotationState[0]?.customer_account_from_details,
           );
         }
 
         if (productsInQuotationState[0]?.project_name_from_details) {
           setTypedProjectNameFromChild(
-            productsInQuotationState[0]?.project_name_from_details
+            productsInQuotationState[0]?.project_name_from_details,
           );
         }
       }
@@ -476,16 +466,14 @@ const SalesTab = ({
       e.altKey,
       "code:",
       e.code,
-      customerType
+      customerType,
     );
-
-    
 
     // F2 handler
     if (e.key === "F2") {
       console.log("F2 pressed");
       if (e.target.name === "organization") {
-        if (customerType == "registered") {
+        if (customerType === "registered") {
           setOrganizationList([]);
           setShowDropdown(false);
           setF2CustomerSearch(true);
@@ -544,7 +532,7 @@ const SalesTab = ({
         <div className="flex lg:flex-row flex-col gap-2 w-full">
           {console.log(
             "typedCustomerNameFromChild >>>",
-            typedCustomerNameFromChild
+            typedCustomerNameFromChild,
           )}
           <div className="lg:mb-0 mb-2   relative w-1/2">
             <TextField
@@ -565,7 +553,7 @@ const SalesTab = ({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   // Focus first item in dropdown
-                  if (customerType == "registered") {
+                  if (customerType === "registered") {
                     document.querySelector("[data-dropdown-item]")?.focus();
                   } else {
                     document
@@ -577,7 +565,7 @@ const SalesTab = ({
               autoComplete="off"
             />
             {organizationList &&
-              customerType == "registered" &&
+              customerType === "registered" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-full bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
@@ -629,7 +617,7 @@ const SalesTab = ({
               )}
 
             {cashCustomerList &&
-              customerType == "walkin" &&
+              customerType === "walkin" &&
               showDropdown &&
               typedCustomerNameFromChild?.length > 0 && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
@@ -682,8 +670,8 @@ const SalesTab = ({
               )}
 
             {typedCustomerNameFromChild?.length > 0 &&
-              cashCustomerList?.length == 0 &&
-              customerType == "walkin" &&
+              cashCustomerList?.length === 0 &&
+              customerType === "walkin" &&
               showDropdown && (
                 <div className="absolute top-15 left-0 w-64 bg-gray-100 max-h-[300px] overflow-y-auto scrollbar-thin shadow-lg z-10 border border-gray-300">
                   <button
@@ -738,9 +726,8 @@ const SalesTab = ({
             name="coordinator"
             value={typedCoordinatorId}
             style={{ marginLeft: 10 }}
-            
             onChange={(e) => {
-              handleChangeCoordinator(e);  // existing handler
+              handleChangeCoordinator(e); // existing handler
               // After coordinator selected, move to salesperson
               setTimeout(() => salespersonInputRef.current?.focus(), 0); // ✅
             }}
@@ -748,9 +735,6 @@ const SalesTab = ({
             variant="standard"
             id="coordinator"
             inputRef={coordinatorInputRef}
-
-            
-          
             sx={{
               "& .MuiInputLabel-root": {
                 fontFamily: "Figtree, sans-serif",
@@ -776,36 +760,35 @@ const SalesTab = ({
             })}
           </TextField>
 
-            <TextField
-              select
-              label="Sales Person"
-              name="salesperson"
-              value={typedSalesPersonId}
-              style={{ marginLeft: 10 }}
-              
-              onChange={(e) => {
-                handleChangeSalesPerson(e);  // existing
-                setTimeout(() => handleAddRow(e), 0); // ✅ ADD
-              }}
-              fullWidth
-              required
-              variant="standard"
-              id="salesperson"
-              inputRef={salespersonInputRef}
-              sx={{
-                "& .MuiInputLabel-root": {
-                  fontFamily: "Figtree, sans-serif",
-                },
-                "& .MuiInputBase-input:focus": {
-                  boxShadow: "none !important",
-                },
-              }}
-              slotProps={{
-                inputLabel: {
-                  shrink: true,
-                },
-              }}
-            >
+          <TextField
+            select
+            label="Sales Person"
+            name="salesperson"
+            value={typedSalesPersonId}
+            style={{ marginLeft: 10 }}
+            onChange={(e) => {
+              handleChangeSalesPerson(e); // existing
+              setTimeout(() => handleAddRow(e), 0); // ✅ ADD
+            }}
+            fullWidth
+            required
+            variant="standard"
+            id="salesperson"
+            inputRef={salespersonInputRef}
+            sx={{
+              "& .MuiInputLabel-root": {
+                fontFamily: "Figtree, sans-serif",
+              },
+              "& .MuiInputBase-input:focus": {
+                boxShadow: "none !important",
+              },
+            }}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
+          >
             <MenuItem value="" disabled>
               Select Sales Person
             </MenuItem>
@@ -881,7 +864,7 @@ const SalesTab = ({
             <span style={{ color: "#a7a7a7" }}>Stage</span>
             <span>
               {productsInQuotationState
-                ? productsInQuotationState[0]?.area_code != ""
+                ? productsInQuotationState[0]?.area_code !== ""
                   ? productsInQuotationState[0]?.area_code
                   : "Draft"
                 : "Draft"}
@@ -930,7 +913,7 @@ const SalesTab = ({
             <span style={{ color: "#a7a7a7" }}>Stage</span>
             <span>
               {productsInQuotationState
-                ? productsInQuotationState[0]?.area_code != ""
+                ? productsInQuotationState[0]?.area_code !== ""
                   ? productsInQuotationState[0]?.area_code
                   : "Draft"
                 : "Draft"}
@@ -1028,7 +1011,7 @@ const SalesTab = ({
     } catch (error) {
       console.error(
         "Upload Error:",
-        error.response ? error.response.data : error.message
+        error.response ? error.response.data : error.message,
       );
     }
   };
@@ -1079,7 +1062,7 @@ const SalesTab = ({
 
       <div className=" lg:w-[40%] w-full">
         {productsInQuotationState &&
-          productsInQuotationState[0]?.quotation_number != "" && (
+          productsInQuotationState[0]?.quotation_number !== "" && (
             <QuotationCommentContainer
               callAPIToChangeStatus={callAPIToChangeStatus}
               fullHistoryOfStatusChange={fullHistoryOfStatusChange}

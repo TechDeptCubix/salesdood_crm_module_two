@@ -315,7 +315,9 @@ const LoginPage = () => {
                     ) : (
                       companies.map((comp) => (
                         <option key={comp.COMPID} value={comp.COMPID}>
-                          {comp.COMPID} - {comp.COMPNAME}
+                          {comp.COMPNAME}
+                          
+                          {/* {comp.COMPID} - {comp.COMPNAME} */}
                         </option>
                       ))
                     )}

@@ -22,7 +22,7 @@ import axios from "axios";
 
 
 const PDCF2Popup = ({ setPdcDrModalOpen }) => {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
     const [filteredAccounts, setFilteredAccounts] = useState([]);
     const [searchVoucherAccountTerm, setSearchVoucherAccountTerm] = useState("");
     const [accounts, setAccounts] = useState([]);

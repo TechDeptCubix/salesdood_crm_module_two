@@ -19,7 +19,8 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DetailsTabSaudi from "./Tabs/DetailsTabSaudi";
 
 const CustomerCreation = () => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const [customerName, setCustomerName] = useState("");
   const [deptCode, setDeptCode] = useState("");
   const [deptDesc, setDeptDesc] = useState("");

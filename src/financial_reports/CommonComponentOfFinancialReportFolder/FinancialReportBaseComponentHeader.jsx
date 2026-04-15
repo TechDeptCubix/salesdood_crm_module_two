@@ -62,7 +62,7 @@ export default function FinancialReportBaseComponentHeader(props) {
   useEffect(() => {
     if (mode) {
       let new_mode_array = parentDetails.mode_list_array.map((item) => {
-        if (item.mode_code == mode) {
+        if (item.mode_code === mode) {
           return { ...item, is_selected: true };
         } else {
           return { ...item, is_selected: false };
@@ -85,7 +85,7 @@ export default function FinancialReportBaseComponentHeader(props) {
 
   const handleCheckbox = (e) => {
     let newArray = checkbox_list_from_parent.map((item) => {
-      if (item.checkbox_name == e.target.name) {
+      if (item.checkbox_name === e.target.name) {
         return { ...item, is_selected: !item.is_selected };
       } else {
         return item;

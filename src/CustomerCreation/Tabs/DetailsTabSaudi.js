@@ -22,8 +22,7 @@ const DetailsTabSaudi = ({
   accountNoEdit,
   selectedAccountNo,
 }) => {
-
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
   console.log("🚀 ~ DetailsTab ~ accountNoEdit:", accountNoEdit);
   // --- All form fields in one object ---
@@ -148,7 +147,7 @@ const DetailsTabSaudi = ({
           country: fetched.country || "",
           city: fetched.hide || "",
           note: fetched.dumpfield || "",
-          // selectedSalesman: fetched.sale_man || "", 
+          // selectedSalesman: fetched.sale_man || "",
           creditMethod: fetched.CREDITMETHOD || "",
           buildingNumber: fetched.address4,
           postalZone: fetched.grade,
@@ -162,10 +161,10 @@ const DetailsTabSaudi = ({
     }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     if (detailsData?.sale_man && salesmanList.length > 0) {
       const matchedSalesman = salesmanList.find(
-        (s) => s.EMP_ID === detailsData.sale_man
+        (s) => s.EMP_ID === detailsData.sale_man,
       );
       setSelectedSalesman(matchedSalesman || null);
     }

@@ -236,30 +236,40 @@ const GenericInvoiceTable = ({
   }, [initialRowUnitOptions]);
 
   // Fetch total count for modal stock listing
-  const fetchModalTotalCount = useCallback(async (query = "-", searchByValue = searchBy) => {
-    try {
-      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
-      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-      const response = await request({
-        url: url,
-        method: "GET",
-        timeout: 5000,
-      });
-      if (Array.isArray(response) && response[0]?.CNT) {
-        setModalTotalRows(Number(response[0].CNT));
-      } else {
+  const fetchModalTotalCount = useCallback(
+    async (query = "-", searchByValue = searchBy) => {
+      try {
+        const effectiveQuery =
+          query?.trim() === "" ? "-" : query?.trim() || "-";
+        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const response = await request({
+          url: url,
+          method: "GET",
+          timeout: 5000,
+        });
+        if (Array.isArray(response) && response[0]?.CNT) {
+          setModalTotalRows(Number(response[0].CNT));
+        } else {
+          setModalTotalRows(0);
+        }
+      } catch (err) {
+        console.error("Failed to fetch total count", err);
         setModalTotalRows(0);
       }
-    } catch (err) {
-      console.error("Failed to fetch total count", err);
-      setModalTotalRows(0);
-    }
-  }, [BASE_URL, COMPANY_CODE, searchBy]);
+    },
+    [BASE_URL, COMPANY_CODE, searchBy],
+  );
 
   // For Product Modal (Paginated API)
   const fetchProductDataForModal = useCallback(
-    async (query = "-", searchByValue = searchBy, location = "A", page = modalPageNumber, limit = modalPageSize) => {
+    async (
+      query = "-",
+      searchByValue = searchBy,
+      location = "A",
+      page = modalPageNumber,
+      limit = modalPageSize,
+    ) => {
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
@@ -425,9 +435,22 @@ const GenericInvoiceTable = ({
 
   useEffect(() => {
     if (isModalOpen) {
-      fetchProductDataForModal(modalSearchQuery, searchBy, "A", modalPageNumber, modalPageSize);
+      fetchProductDataForModal(
+        modalSearchQuery,
+        searchBy,
+        "A",
+        modalPageNumber,
+        modalPageSize,
+      );
     }
-  }, [modalPageNumber, modalPageSize, isModalOpen, searchBy, fetchProductDataForModal, modalSearchQuery]);
+  }, [
+    modalPageNumber,
+    modalPageSize,
+    isModalOpen,
+    searchBy,
+    fetchProductDataForModal,
+    modalSearchQuery,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -740,7 +763,6 @@ const GenericInvoiceTable = ({
         e.preventDefault();
         addItem();
       }
-      
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -844,10 +866,22 @@ const GenericInvoiceTable = ({
       // MODIFIED: Don't fetch units immediately, just set the default unit
       const defaultUnit = selectedItem.Unit || "";
 
-      // Determine which field holds the price for the current document
-      // earlier we checked for the header string "Unit Cost", which fails when
-      // the column map uses a key like "UnitCost" (no space) as in some configs
-      // (e.g. stock transfer). Instead, look at the mapped field values.
+      // PURCHASEINVOICE
+      //PURCHASE_ORDER
+      //SAMPLE_ISSUE
+      //STOCKTRANSFERIN
+
+      // Use Cost field for these screens, else SelPrice
+      const screensUseCost = [
+        "PURCHASEINVOICE",
+        "PURCHASE_ORDER",
+        "SAMPLE_ISSUE",
+        "STOCKTRANSFERIN",
+      ];
+      const screenCode = config.screenCode
+        ? config.screenCode.toUpperCase()
+        : "";
+      const useCost = screensUseCost.some((code) => screenCode.includes(code));
       const priceField = Object.values(config.columnFieldMap).includes(
         "unitCost",
       )
@@ -864,7 +898,13 @@ const GenericInvoiceTable = ({
               code: selectedItem.Code,
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
-              [priceField]: selectedItem.Cost || 0,
+              [priceField]: useCost
+                ? selectedItem.Cost ||
+                  selectedItem.unitCost ||
+                  selectedItem.UnitCost ||
+                  selectedItem.UNISTCOST ||
+                  0
+                : selectedItem.SelPrice || selectedItem.SELPRICE || 0,
             }
           : item,
       );
@@ -1222,6 +1262,14 @@ const GenericInvoiceTable = ({
                 color: isVatDisabled ? "#9ca3af" : "inherit",
                 cursor: isVatDisabled ? "not-allowed" : "text",
                 textAlign: !isCodeField ? "right" : "left",
+                "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+                  WebkitAppearance: "none",
+                  margin: 0,
+                },
+                /* hide number spinners — Firefox */
+                "&[type=number]": {
+                  MozAppearance: "textfield",
+                },
               },
             }}
             onClick={() => {

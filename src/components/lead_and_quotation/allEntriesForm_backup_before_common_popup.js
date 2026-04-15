@@ -17,8 +17,12 @@ import CreditCustomerList from "../common/CreditCustomerList";
 import Modal from "../common/CommonModal";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
+<<<<<<< HEAD
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+=======
 
 
+>>>>>>> 3d76b0e69237a4ff5976a2de0a71be5b6e86e67a
   const [currencyList, setCurrencyList] = useState(null);
 
   const [currency, setCurrency] = useState(currencyList?.[0]?.curno || "-");
@@ -270,11 +274,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   //     if (e.key === "F2") {
   //       // Handle the keyup event
   //       console.log("f2 pressed")
-  //       if (e.target.name == "organization") {
+  //       if (e.target.name === "organization") {
   //         setF2CustomerSearch(true)
 
   //       }
-  //       if (e.target.name == "itemcode") {
+  //       if (e.target.name === "itemcode") {
   //         setF2PopupViewToggle(true)
   //       }
 
@@ -513,7 +517,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     let salesmanNameToPutInForm = "";
 
     let salesPersonNameObject = salespersonList?.find(
-      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim(),
+      (item) => item.EMP_ID?.trim() === customer.sale_man?.trim(),
     );
     if (salesPersonNameObject) {
       salesmanNameToPutInForm = customer.sale_man;
@@ -901,12 +905,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           // lead_coordinator:
-          //   accessgroupFromLocal == "COORDINATOR" ||
-          //   accessgroupFromLocal == "ADMIN"
+          //   accessgroupFromLocal === "COORDINATOR" ||
+          //   accessgroupFromLocal === "ADMIN"
           //     ? currentUserEMPID?.trim()
           //     : "-", // if selected coordinator is general pass -
           lead_coordinator:
-            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
+            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
           lead_salesperson: dataForAPI.salesperson?.trim(), //
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -964,7 +968,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           lead_coordinator:
-            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator,
+            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator,
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1027,7 +1031,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
         setOpenDialogBox(true);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setMessageForUser({
             result: "success",
             title: "Success",
@@ -1774,8 +1778,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           {/* <div className="mb-0">
             <p>Coordinator</p>
             <h4>
-              {accessgroupFromLocal == "COORDINATOR" ||
-              accessgroupFromLocal == "ADMIN"
+              {accessgroupFromLocal === "COORDINATOR" ||
+              accessgroupFromLocal === "ADMIN"
                 ? userName
                 : "GENERAL"}
             </h4>
@@ -2016,7 +2020,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           </div>
 
           <div className="mb-0">
-            {"United Arab Emirates" == formData.country ? (
+            {"United Arab Emirates" === formData.country ? (
               <TextField
                 select
                 label={territoryLabel}

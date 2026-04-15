@@ -326,11 +326,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   //     if (e.key === "F2") {
   //       // Handle the keyup event
   //       console.log("f2 pressed")
-  //       if (e.target.name == "organization") {
+  //       if (e.target.name === "organization") {
   //         setF2CustomerSearch(true)
 
   //       }
-  //       if (e.target.name == "itemcode") {
+  //       if (e.target.name === "itemcode") {
   //         setF2PopupViewToggle(true)
   //       }
 
@@ -543,10 +543,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         const formattedQuery = itemCode.replace(/\//g, "%2F");
 
         const location = currentUserObject.filter(
-          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+          (item) => item.DEPTNO === currentDepartmentFromLocalStorage
         )[0]
           ? currentUserObject.filter(
-              (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+              (item) => item.DEPTNO === currentDepartmentFromLocalStorage
             )[0].VAN
           : "-";
 
@@ -614,7 +614,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     let salesmanNameToPutInForm = "";
 
     let salesPersonNameObject = salespersonList?.find(
-      (item) => item.EMP_ID?.trim() == customer.sale_man?.trim()
+      (item) => item.EMP_ID?.trim() === customer.sale_man?.trim()
     );
     if (salesPersonNameObject) {
       salesmanNameToPutInForm = customer.sale_man;
@@ -882,7 +882,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   };
 
   const handleSubmit = async (e) => {
-    if (Number(formData.autoid) == 0 && formData.account == "00000000") {
+    if (Number(formData.autoid) === 0 && formData.account === "00000000") {
       let name_number_combined =
         formData.organization?.trim() + formData.phone?.trim();
 
@@ -994,7 +994,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     
 //set salesperson name if accegrp is COORDINATOR
     if (
-      accessgroupFromLocal?.trim()?.toUpperCase() == "COORDINATOR"
+      accessgroupFromLocal?.trim()?.toUpperCase() === "COORDINATOR"
     ) {
       let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
       if (empIdFromLocal) {
@@ -1045,12 +1045,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           // lead_coordinator:
-          //   accessgroupFromLocal == "COORDINATOR" ||
-          //   accessgroupFromLocal == "ADMIN"
+          //   accessgroupFromLocal === "COORDINATOR" ||
+          //   accessgroupFromLocal === "ADMIN"
           //     ? currentUserEMPID?.trim()
           //     : "-", // if selected coordinator is general pass -
           lead_coordinator:
-            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
+            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
           lead_salesperson: dataForAPI.salesperson?.trim(), //
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1108,7 +1108,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           lead_coordinator:
-            dataForAPI.coordinator == "GENERAL" ? "-" : dataForAPI.coordinator,
+            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator,
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1171,7 +1171,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
         setOpenDialogBox(true);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setMessageForUser({
             result: "success",
             title: "Success",
@@ -2045,8 +2045,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           {/* <div className="mb-0">
             <p>Coordinator</p>
             <h4>
-              {accessgroupFromLocal == "COORDINATOR" ||
-              accessgroupFromLocal == "ADMIN"
+              {accessgroupFromLocal === "COORDINATOR" ||
+              accessgroupFromLocal === "ADMIN"
                 ? userName
                 : "GENERAL"}
             </h4>

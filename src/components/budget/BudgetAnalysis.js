@@ -4,7 +4,7 @@ import axios from "axios"
 import * as XLSX from 'xlsx';
 
 const BudgetAnalysis = () => {
-    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedAccountType, setSelectedAccountType] = useState("");
   const [selectedDeptNo, setSelectedDeptNo] = useState("-");
@@ -481,7 +481,7 @@ const BudgetAnalysis = () => {
                           className={`px-2 py-2 text-right border-b bg-gray-50 font-semibold text-xs ${
                             totals.variance < 0
                               ? "text-red-600" :
-                               totals.variance == 0  ? "" : "text-green-600"
+                               totals.variance === 0  ? "" : "text-green-600"
                           }`}
                         >
                           {formatCurrency(totals.variance)}

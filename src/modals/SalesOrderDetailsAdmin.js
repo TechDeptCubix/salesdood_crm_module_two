@@ -72,7 +72,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -140,7 +140,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
@@ -415,7 +415,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
       vatFromSaleTab
     );
 
-    if (vatFromSaleTab == "vatApplied" || vatFromSaleTab == "noVat") {
+    if (vatFromSaleTab === "vatApplied" || vatFromSaleTab === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
@@ -833,7 +833,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
   }, [productsInQuotationState]);
 
   useEffect(() => {
-    if (vatFromSaleTab == "vatApplied") {
+    if (vatFromSaleTab === "vatApplied") {
       setVatValue(
         productsInQuotationState?.reduce((acc, curr) => {
           if (curr.Lead_ID) {
@@ -844,7 +844,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
         }, 0) * 0.05
       );
       setVatIncluded(true);
-    } else if (vatFromSaleTab == "noVat") {
+    } else if (vatFromSaleTab === "noVat") {
       setVatValue(0);
       setVatIncluded(false);
     } else {
@@ -939,7 +939,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
 
   useEffect(() => {
     if (discountValue) {
-      if (vatFromSaleTab == "vatApplied") {
+      if (vatFromSaleTab === "vatApplied") {
         setVatValue(
           (productsInQuotationState?.reduce((acc, curr) => {
             if (curr.Lead_ID) {
@@ -1295,7 +1295,7 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span>
+            <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat Amount</p>
@@ -1541,8 +1541,8 @@ const SalesOrderDetailsAdmin = ({ productDetails, onClose }) => {
 
         <div className="p-6 flex justify-center items-center ">
           {productsInQuotationState ? (
-            productsInQuotationState[0].area_code == "For Approval" ||
-            productsInQuotationState[0].area_code == "Approved" ? (
+            productsInQuotationState[0].area_code === "For Approval" ||
+            productsInQuotationState[0].area_code === "Approved" ? (
               <p style={{ color: "#f00" }}>
                 Cannot Save while Quotation Stage is{" "}
                 {productsInQuotationState[0].area_code}

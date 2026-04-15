@@ -44,7 +44,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
     if (datagetTemplateOfAModule) {
       console.log("res",
-        datagetTemplateOfAModule?.findIndex((item) => item.COMPID == selectTemplateCompany)
+        datagetTemplateOfAModule?.findIndex((item) => item.COMPID === selectTemplateCompany)
       )
     }
   }, [selecteSubmoduleList, datagetTemplateOfAModule, selectedModuleInATemplateCompany])
@@ -59,7 +59,7 @@ const ModuleListOfCompanyAdmin = (props) => {
   useEffect(() => {
 
     if (datagetCloneModuleToACompany) {
-      if (datagetCloneModuleToACompany[0].Column1?.trim()?.toUpperCase() == "SAVED") {
+      if (datagetCloneModuleToACompany[0].Column1?.trim()?.toUpperCase() === "SAVED") {
         alert("Successfully Cloned Module")
 
         let apiUrl = `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${company_details?.COMPID}/SUBMODULES/${selectedItem.MODULEID}`
@@ -86,7 +86,7 @@ const ModuleListOfCompanyAdmin = (props) => {
     getMenuListInAModuleInACompany(`https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${company_details.COMPID}/MAINMENU/${selectedSubModule?.SUBMODULEID}`)
 
 
-    if (selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID == selectedSubModule?.SUBMODULEID) >= 0) {
+    if (selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID === selectedSubModule?.SUBMODULEID) >= 0) {
 
       setSelecteSubmoduleList(selecteSubmoduleList?.filter((item) => item.SUBMODULEID != selectedSubModule?.SUBMODULEID))
     } else {
@@ -107,7 +107,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
   useEffect(() => {
     console.log("dataAddSubmodulesToCompany ", dataAddSubmodulesToCompany)
-    if (dataAddSubmodulesToCompany?.result?.trim().toUpperCase() == "SAVED") {
+    if (dataAddSubmodulesToCompany?.result?.trim().toUpperCase() === "SAVED") {
       alert("Edited SubModule")
       callProductsAlloted()
       getSubModulesInAModule(selectedItem)
@@ -117,7 +117,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
   useEffect(() => {
     console.log("dataRemoveModulesOfACompany ", dataRemoveModulesOfACompany)
-    if (dataRemoveModulesOfACompany?.result?.trim().toUpperCase() == "SAVED") {
+    if (dataRemoveModulesOfACompany?.result?.trim().toUpperCase() === "SAVED") {
       alert("Removed Module")
       callProductsAlloted()
     }
@@ -126,7 +126,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
   useEffect(() => {
     console.log("dataAllotModulesToCompany ", dataAllotModulesToCompany)
-    if (dataAllotModulesToCompany?.result?.trim().toUpperCase() == "SAVED") {
+    if (dataAllotModulesToCompany?.result?.trim().toUpperCase() === "SAVED") {
       alert("Alloted Module")
       callProductsAlloted()
 
@@ -396,7 +396,7 @@ const ModuleListOfCompanyAdmin = (props) => {
               <div className='shadow p-2 '>
 
                 {
-                  dataProductsAlloted?.length == 0 && !loadingProductsAlloted ? <p>No modules alloted</p>
+                  dataProductsAlloted?.length === 0 && !loadingProductsAlloted ? <p>No modules alloted</p>
                     :
                     <div>
 
@@ -486,7 +486,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                               <div className='mt-2'>{datagetTemplateOfAModule?.map((item) => {
                                 return (
                                   <div>
-                                    <div className={item.COMPID == selectTemplateCompany ? "bg-blue-500 text-gray-100 p-2 mt-2 flex rounded flex justify-between items-center" : "bg-gray-100 p-2 mt-2 flex rounded flex justify-between items-center"} >
+                                    <div className={item.COMPID === selectTemplateCompany ? "bg-blue-500 text-gray-100 p-2 mt-2 flex rounded flex justify-between items-center" : "bg-gray-100 p-2 mt-2 flex rounded flex justify-between items-center"} >
 
                                       <span className='flex' onClick={() => setSelectTemplateCompany(item.COMPID)}>
                                         <svg className='w-10 me-1' xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-700" viewBox="0 0 20 20" fill="currentColor">
@@ -506,12 +506,12 @@ const ModuleListOfCompanyAdmin = (props) => {
                                     </div>
 
                                     {
-                                      item.COMPID == selectTemplateCompany &&
+                                      item.COMPID === selectTemplateCompany &&
 
                                       <div className='ms-4'>
 
                                         {
-                                          (dataSubModulesInAModule?.length == 0 && !loadingSubModulesInAModule) ?
+                                          (dataSubModulesInAModule?.length === 0 && !loadingSubModulesInAModule) ?
                                             <p className='p-2'>No submodule found</p>
                                             :
                                             <p className='font-light text-gray-900 my-4'>Sub Module List</p>
@@ -534,7 +534,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                                                   }
                                                 </div>
 
-                                                {item.SUBMODULEID == selectedModuleInATemplateCompany &&
+                                                {item.SUBMODULEID === selectedModuleInATemplateCompany &&
                                                   datagetMenuListInAModule?.map((itemMenuChild) => {
                                                     return (
                                                       <p className='ms-4 bg-gray-100 rounded p-2 mt-2 font-light'>{itemMenuChild.MENUNAME}</p>
@@ -561,7 +561,7 @@ const ModuleListOfCompanyAdmin = (props) => {
 
                             {/* 
                             {
-                              (dataSubModulesInAModule?.length == 0 && loadingSubModulesInAModule == false) ?
+                              (dataSubModulesInAModule?.length === 0 && loadingSubModulesInAModule === false) ?
                                 <p>No submodules found</p>
                                 :
                                 <button onClick={() => addSubModulesToCompany(dataSubModulesInAModule)} className='bg-gray-100 text-black-700 font-semibold px-4 py-2 rounded mt-3'>Save</button>
@@ -574,11 +574,11 @@ const ModuleListOfCompanyAdmin = (props) => {
                               {
                                 dataSubModulesListInACompany?.map((item) => {
                                   return (
-                                    <div className={selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID == item?.SUBMODULEID) >= 0 ? "bg-gray-100 p-2 mt-2" : ""} >
+                                    <div className={selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID === item?.SUBMODULEID) >= 0 ? "bg-gray-100 p-2 mt-2" : ""} >
 
                                       <div className='flex items-center'>
 
-                                        {selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID == item?.SUBMODULEID) >= 0 ? <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        {selecteSubmoduleList?.findIndex((itemParent) => itemParent?.SUBMODULEID === item?.SUBMODULEID) >= 0 ? <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                           <circle cx="12" cy="12" r="9" strokeWidth="2" />
                                           <circle cx="12" cy="12" r="5" fill="currentColor" />
                                         </svg>
@@ -603,7 +603,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                                       {
 
 
-                                        selecteSubmoduleList?.findIndex((itemFind) => itemFind.SUBMODULEID == item.SUBMODULEID) >= 0 &&
+                                        selecteSubmoduleList?.findIndex((itemFind) => itemFind.SUBMODULEID === item.SUBMODULEID) >= 0 &&
                                         datagetMenuListInAModuleInACompany?.map((itemMenuChild) => {
                                           return (
                                             <p className='ms-4 bg-gray-100 rounded p-2 mt-2 text-black'>{itemMenuChild.MENUNAME}</p>
@@ -617,7 +617,7 @@ const ModuleListOfCompanyAdmin = (props) => {
                               }
 
                               {
-                                (dataSubModulesListInACompany?.length == 0 && loadingSubModulesListInACompany == false) ?
+                                (dataSubModulesListInACompany?.length === 0 && loadingSubModulesListInACompany === false) ?
                                   <p>No submodules found</p>
                                   :
                                   <button onClick={() => removeSubModulesOfACompany()} className='bg-red-100 text-red-600 font-semibold px-5 py-2 rounded mt-2'>Remove</button>

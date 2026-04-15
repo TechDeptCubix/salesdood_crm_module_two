@@ -15,7 +15,7 @@ import DocumentTabNew from "./DocumentTabNew";
 
 // const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   console.log("accountNo in doc details:", accountNo);
   console.log("accountNoEdit in doc details:", accountNoEdit);
   const docNewRef = useRef();

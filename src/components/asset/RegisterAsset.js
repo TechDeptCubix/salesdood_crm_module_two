@@ -251,7 +251,7 @@ export default function RegisterAsset() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
 
-    if (name == "supplier") {
+    if (name === "supplier") {
       fetchCreditSuppliers(value);
     }
   };
@@ -264,15 +264,15 @@ export default function RegisterAsset() {
   };
 
   const generateDepreciationSchedule = async (objectForDepreciation) => {
-    // if (selectedDepreciationAccount?.ACCOUNT?.trim()?.length == 0) {
+    // if (selectedDepreciationAccount?.ACCOUNT?.trim()?.length === 0) {
     //   alert("please select Depreciation A/C");
     //   return;
     // }
-    // if (selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length == 0) {
+    // if (selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length === 0) {
     //   alert("please select Accumulated Depreciation A/C");
     //   return;
     // }
-    // if (selectedAssetAccount?.ACCOUNT?.trim()?.length == 0) {
+    // if (selectedAssetAccount?.ACCOUNT?.trim()?.length === 0) {
     //   alert("please select Asset A/C");
     //   return;
     // }
@@ -490,22 +490,22 @@ export default function RegisterAsset() {
 
     if (schedule_list_to_loop?.length > 0) {
       if (
-        selectedDepreciationAccount == null ||
-        selectedDepreciationAccount?.ACCOUNT?.trim()?.length == 0
+        selectedDepreciationAccount === null ||
+        selectedDepreciationAccount?.ACCOUNT?.trim()?.length === 0
       ) {
         alert("please select depreciation account");
         return;
       }
       if (
-        selectedAccumulatedDepreciationAccount == null ||
-        selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length == 0
+        selectedAccumulatedDepreciationAccount === null ||
+        selectedAccumulatedDepreciationAccount?.ACCOUNT?.trim()?.length === 0
       ) {
         alert("please select accumulated depreciation account");
         return;
       }
       if (
-        selectedAssetAccount == null ||
-        selectedAssetAccount?.ACCOUNT?.trim()?.length == 0
+        selectedAssetAccount === null ||
+        selectedAssetAccount?.ACCOUNT?.trim()?.length === 0
       ) {
         alert("please select asset account");
         return;
@@ -517,7 +517,7 @@ export default function RegisterAsset() {
           mode: currentMode,
           AssetNo: formData.assetNo, // pe passed getting number actually pe for purchase enquiry later we will change
           RegDate:
-            currentMode == "EDIT"
+            currentMode === "EDIT"
               ? currentAssetToEdit?.RegDate
               : getTodayDate(),
           Barcode: formData.barcode, // qr code generation needed
@@ -572,7 +572,7 @@ export default function RegisterAsset() {
           mode: currentMode,
           AssetNo: formData.assetNo, // pe passed getting number actually pe for purchase enquiry later we will change
           RegDate:
-            currentMode == "EDIT"
+            currentMode === "EDIT"
               ? currentAssetToEdit?.RegDate
               : getTodayDate(),
           Barcode: formData.barcode, // qr code generation needed
@@ -708,7 +708,7 @@ export default function RegisterAsset() {
       if (!file) return;
 
       try {
-        if (currentMode == "EDIT") {
+        if (currentMode === "EDIT") {
           const reader = new FileReader();
           reader.onloadend = () => {
             setPreviewUrl(reader.result);
@@ -826,7 +826,7 @@ export default function RegisterAsset() {
 
       showSnackbar("Image uploaded successfully!", "success");
 
-      if (currentMode == "EDIT") {
+      if (currentMode === "EDIT") {
         fetchImage();
 
         setPendingFile(null); // Clear pending file after success
@@ -917,9 +917,9 @@ export default function RegisterAsset() {
   useEffect(() => {
     console.log("dataPostRegisterAsset", dataPostRegisterAsset);
 
-    if (dataPostRegisterAsset?.result?.trim()?.toUpperCase() == "SAVED") {
+    if (dataPostRegisterAsset?.result?.trim()?.toUpperCase() === "SAVED") {
       showSnackbar("Saved", "success");
-      if (currentMode == "EDIT") {
+      if (currentMode === "EDIT") {
         navigate("/asset_register_list");
       }
 
@@ -950,7 +950,7 @@ export default function RegisterAsset() {
       //   uploadImage(pendingFile, dataPostRegisterAsset?.result?.autoid);
       // }
 
-      // if(currentMode == "ENTRY"){
+      // if(currentMode === "ENTRY"){
       //   getVoucherNumber(
       //     `${BASE_URL}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/GET/PE/-`
       //   );
@@ -997,12 +997,12 @@ export default function RegisterAsset() {
                 General Information
               </h2>
 
-              {currentMode == "ENTRY" && (
+              {currentMode === "ENTRY" && (
                 <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
                   NEW ENTRY{" "}
                 </span>
               )}
-              {currentMode == "EDIT" && (
+              {currentMode === "EDIT" && (
                 <span className="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded">
                   EDIT MODE
                 </span>

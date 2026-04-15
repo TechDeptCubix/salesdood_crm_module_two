@@ -101,7 +101,7 @@ export default function DeviceDetails(props) {
 
         console.log(" postUpdateData ", postUpdateData)
 
-        if (postUpdateData?.result?.trim()?.toUpperCase() == "GENERATED") {
+        if (postUpdateData?.result?.trim()?.toUpperCase() === "GENERATED") {
             alert("Successfully Updated ")
             getDeviceList()
             setCurrentSelectedRow(null)

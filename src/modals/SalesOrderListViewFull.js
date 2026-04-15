@@ -8,14 +8,17 @@ import QuotationListFilterModal from "./QuotationListFilterModal";
 import ic_filter from "../utils/ic_filter.png";
 import TextField from "@mui/material/TextField";
 import useApi from "../hooks/useApi";
-import { API_PATHS } from "../utils/constants";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PaginationControls from "../components/lead_and_quotation/PaginationControls";
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 import QuotationDetailsPopup from "../components/lead_and_quotation/QuotationDetailsPopup";
 
 const SalesOrderListViewFull = (props) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+
   let defaultStage = "-";
   const [currentSelectedStage, setCurrentSelectedStage] =
     useState(defaultStage);
@@ -31,7 +34,7 @@ const SalesOrderListViewFull = (props) => {
     fromDate: "1900-01-01",
     toDate: todayDate,
     task_creator_id:
-      userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+      userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
     task_owner_id:
@@ -56,7 +59,7 @@ const SalesOrderListViewFull = (props) => {
     console.log("currentPageNumber ", currentPageNumber);
 
     const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
     const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
@@ -75,7 +78,7 @@ const SalesOrderListViewFull = (props) => {
       userAccessGroup,
       currentUserDepartment,
       initialFilterObject,
-      empIDFromUserObjectInLocalStorage
+      empIDFromUserObjectInLocalStorage,
     );
   };
 
@@ -93,7 +96,7 @@ const SalesOrderListViewFull = (props) => {
     userAccessGroup,
     currentUserDepartment,
     filterObjectFromModal,
-    empIDFromUserObjectInLocalStorage
+    empIDFromUserObjectInLocalStorage,
   ) => {
     console.log("filterObjectFrom Modal", filterObjectFromModal);
 
@@ -163,7 +166,7 @@ const SalesOrderListViewFull = (props) => {
   };
 
   const handleInput = (e) => {
-    if (e.target.value == "") {
+    if (e.target.value === "") {
       setInitialFilterObject((prev) => ({ ...prev, free_text: "-" }));
     } else {
       setInitialFilterObject((prev) => ({

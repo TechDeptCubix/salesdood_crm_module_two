@@ -18,7 +18,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert from "@mui/material/Alert";
-import { API_PATHS } from "../utils/constants";
 
 const SaleTab = ({
   selectedLead,
@@ -36,7 +35,11 @@ const SaleTab = ({
   setTypedProjectNameFromChild,
   typedProjectNameFromChild,
 }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+
   const [showDropdown, setShowDropdown] = useState(false);
 
   const [userDepartment, setUserDepartment] = useState(null);
@@ -46,7 +49,7 @@ const SaleTab = ({
   }, []);
 
   const currentDepartmentFromLocalStorage = localStorage.getItem(
-    "currentSelectedDepartment"
+    "currentSelectedDepartment",
   );
 
   const [organizationList, setOrganizationList] = useState([]);
@@ -71,7 +74,7 @@ const SaleTab = ({
   console.log(
     "productsInQuotationState in SaleTab selectedLead",
     productsInQuotationState,
-    selectedLead
+    selectedLead,
   );
 
   const [nextActionArray, setNextActionArray] = useState(null);
@@ -85,7 +88,7 @@ const SaleTab = ({
     } else {
       try {
         const response = await axios.get(
-          `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${value}/${userDepartment}`
+          `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${value}/${userDepartment}`,
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -107,7 +110,7 @@ const SaleTab = ({
 
   const handleChange = (event) => {
     // may be did this to prevent walkin to registered conversion
-    // if (selectedLead?.lead_account == "00000000") {
+    // if (selectedLead?.lead_account === "00000000") {
     //   return
     // }
     const newCustomerType = event.target.value;
@@ -126,7 +129,7 @@ const SaleTab = ({
   const handleVATChange = (event) => {
     console.log(
       "event.target.value handleVATChange SaleTab",
-      event.target.value
+      event.target.value,
     );
     setVat(event.target.value);
   };
@@ -149,7 +152,7 @@ const SaleTab = ({
     initialdefaultVatApplied();
 
     // earlier like this but not needed because in any stage customer type can change
-    // if (selectedLead?.lead_account == "00000000") {
+    // if (selectedLead?.lead_account === "00000000") {
     //   onCustomerTypeChange("walkin")
     // }
   }, []);
@@ -157,7 +160,7 @@ const SaleTab = ({
   const callApiToGetNextActionList = (receivedProductInQuotationState) => {
     console.log(
       "receivedProductInQuotationState ",
-      receivedProductInQuotationState
+      receivedProductInQuotationState,
     );
 
     let compcode = COMPANY_CODE;
@@ -179,16 +182,16 @@ const SaleTab = ({
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
-    receivedProductInQuotationState
+    receivedProductInQuotationState,
   ) => {
     console.log(
       "callApiToGetFullHistoryOfStatusChange SaleTab ",
       receivedProductInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("currentUser"),
     );
 
     let currentUserEMPID = "-";
@@ -196,13 +199,13 @@ const SaleTab = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
     }
 
@@ -231,11 +234,11 @@ const SaleTab = ({
     console.log(
       "productsInQuotationState >> selectedLead>> callAPIToChangeStatus",
       productsInQuotationState,
-      selectedLead
+      selectedLead,
     );
 
     const currentUserfromLocalStorage = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("currentUser"),
     );
 
     let currentUserEMPID = "-";
@@ -243,13 +246,13 @@ const SaleTab = ({
     if (currentUserfromLocalStorage) {
       console.log(
         "currentUserfromLocalStorage[0] ",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
       currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
     } else {
       console.log(
         "currentUserfromLocalStorage[0] else",
-        currentUserfromLocalStorage[0]
+        currentUserfromLocalStorage[0],
       );
     }
 
@@ -259,7 +262,7 @@ const SaleTab = ({
     console.log(
       "userAccessGroupNow  selectedLead.deptno >>",
       userAccessGroupNow,
-      selectedLead.deptno
+      selectedLead.deptno,
     );
 
     const jsonObject = [
@@ -288,7 +291,7 @@ const SaleTab = ({
         },
       })
       .then((res) => {
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           setOpenSubmitSnackbar(true);
 
           setCommentState("");
@@ -316,11 +319,11 @@ const SaleTab = ({
       console.log(
         "customer type after productsInQuotationState ",
         productsInQuotationState[0],
-        typeof productsInQuotationState[0].customer_account_from_details
+        typeof productsInQuotationState[0].customer_account_from_details,
       );
       // set customer type
       if (
-        productsInQuotationState[0].customer_account_from_details == "00000000"
+        productsInQuotationState[0].customer_account_from_details === "00000000"
       ) {
         onCustomerTypeChange("walkin");
       } else {
@@ -328,13 +331,13 @@ const SaleTab = ({
       }
 
       setTypedCustomerNameFromChild(
-        productsInQuotationState[0].customer_name_from_details
+        productsInQuotationState[0].customer_name_from_details,
       );
       setTypedAccountFromChild(
-        productsInQuotationState[0].customer_account_from_details
+        productsInQuotationState[0].customer_account_from_details,
       );
       setTypedProjectNameFromChild(
-        productsInQuotationState[0].project_name_from_details
+        productsInQuotationState[0].project_name_from_details,
       );
     }
   }, [productsInQuotationState]);
@@ -452,7 +455,7 @@ const SaleTab = ({
             <div className="flex">
               {console.log(
                 "typedCustomerNameFromChild >>>",
-                typedCustomerNameFromChild
+                typedCustomerNameFromChild,
               )}
               <div className="mb-0 relative">
                 <TextField

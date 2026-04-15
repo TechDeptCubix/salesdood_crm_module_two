@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import { Button, Box, MenuItem } from "@mui/material";
+import { Button, Box,  } from "@mui/material";
 
 const PurchaseItemsTable = () => {
   const [rows, setRows] = useState([

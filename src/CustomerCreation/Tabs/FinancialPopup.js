@@ -3,8 +3,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import axios from "axios";
 
 const FinancialPopup = ({ data, setOBPopup }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
-  
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [currencies, setCurrencies] = useState([]);
 

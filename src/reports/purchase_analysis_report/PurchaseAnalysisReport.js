@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { API_PATHS } from "../../utils/constants";
 import useApi from "../../hooks/useApiGetPost";
 import {
   Chip,
@@ -44,6 +43,10 @@ import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton"
 import DynamicTableForPurchaseAnalysis from "./DynamicTableForPurchaseAnalysis";
 
 let BASE_URL = "https://cubixweberp.com:213";
+const API_PATHS = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : [{ API_CONFIG: "https://cubixweberp.com:213" }];
+const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
 console.log("API_PATHS -->", API_PATHS);
 if (API_PATHS) {
@@ -207,13 +210,13 @@ const PurchaseAnalysisReport = () => {
     { label: "Purchase Local", value: "PURCHASE_LOCAL" },
 
     { label: "Purchase Import", value: "PURCHASE_IMPORT" },
-    
+
     { label: "FOC Items", value: "PURCHASE_ITEMWISEFOC" }, //
-    
+
     { label: "Itemwise Purchase", value: "PURCHASE_ITEMWISE" },
 
     { label: "Purchase Requistion", value: "PURCHASE_REQUEST" }, //
-    
+
     { label: "Purchase Return List", value: "PURCHASERETURNLIST" },
 
     { label: "Itemwise Purchase Return", value: "PURCHASERETURN_ITEMWISE" },
@@ -225,7 +228,6 @@ const PurchaseAnalysisReport = () => {
     { label: "Itemwise Summary", value: "PURCHASE_ITEMWISE_SUMMARY" },
 
     { label: "Monthwise Group", value: "PURCHASE_GROUP_MONTH" },
-
 
     // { label: "Non stock purchase", value: "NONSTOCK_PURCHASE" },//not needed removed
   ];
@@ -392,7 +394,7 @@ const PurchaseAnalysisReport = () => {
       let ret_status_for_api = current_statusOfReturnCheckbox;
 
       let fifo_status_for_api = "N";
-      if (current_statusOfFifoCheckbox == true) {
+      if (current_statusOfFifoCheckbox === true) {
         fifo_status_for_api = "N";
       } else {
         fifo_status_for_api = "N"; // what to pass - or anything else now put N just for testing

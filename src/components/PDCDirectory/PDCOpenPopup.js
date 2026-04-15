@@ -5,7 +5,7 @@ import axios from "axios";
 
 
 const PDCOpenPopup = ({ data, setOpenPDC }) => {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [currencies, setCurrencies] = useState([]);
 

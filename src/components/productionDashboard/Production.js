@@ -875,16 +875,28 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           )} */}
         </main>
       </div>
-      <div className="w-full lg:px-10 p-1 mt-2 grid grid-cols-4">
-        <div className=" col-span-3">
-          <div className="p-4 bg-white shadow border border-purple-200 rounded-lg text-center">
-            <div className="text-sm text-gray-600 mb-1">Net Amount</div>
-            <div className="text-2xl font-bold text-blue-600">
-              {totals.netAmount}
+      {/* Hide Net Amount if useraccess contains AC, SW, or ST */}
+      {(() => {
+        let userAccess = "";
+        try {
+          const userObj = JSON.parse(localStorage.getItem("currentUser"));
+          userAccess = userObj?.[0]?.useraccess || "";
+        } catch (e) {}
+        const shouldHideCost = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
+        if (shouldHideCost) return null;
+        return (
+          <div className="w-full lg:px-10 p-1 mt-2 grid grid-cols-4">
+            <div className=" col-span-3">
+              <div className="p-4 bg-white shadow border border-purple-200 rounded-lg text-center">
+                <div className="text-sm text-gray-600 mb-1">Net Amount</div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {totals.netAmount}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
       <Modal
         isOpen={isModificationModalOpen}
         onClose={() => setIsModificationModalOpen(false)}

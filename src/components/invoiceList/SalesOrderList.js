@@ -7,7 +7,7 @@ import checkIfUserHasAccess from "../common/UserCheckAccess";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const SalesOrderList = () => {
-  const [p1Value, setP1Value] = useState("ALL");
+  const [p1Value, setP1Value] = useState("OPEN");
   const [modalType, setModalType] = useState("close");
 
   const {
@@ -112,13 +112,18 @@ const SalesOrderList = () => {
               totalCount={totalCount}
               showSidebar={showSidebar}
               docLabel={"SO"}
-              enableF5Action={true}
+              enableF5Action={
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
+                  ? true
+                  : canUserSeeThis("SG")
+              }
               config={config}
               refreshDocumentList={refreshDocumentList}
               f5Mode={"SOSETTLEMENT"}
               modalType={"close"}
               setModalType={setModalType}
               showApproveReject={
+                canUserSeeThis("LY") ||
                 canUserSeeThis("YT") ||
                 config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
               }

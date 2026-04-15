@@ -12,7 +12,8 @@ import ic_clone from "../img/ic_clone.png";
 import { data } from "react-router-dom";
 
 function CloneUser(props) {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const { setShowClonePopup, clickedUserFromList } = props;
 
   const [
@@ -74,7 +75,7 @@ function CloneUser(props) {
 
   useEffect(() => {
     if (dataPostClone) {
-      if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
+      if (dataPostClone?.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Successfully Cloned User");
         setSelectedEmployeeObjectFromAutoComplete(null);
         setSelectedEmployeeObjectFromAutoCompleteTo(null);

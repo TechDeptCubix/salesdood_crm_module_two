@@ -16,7 +16,7 @@ const Group1Selector = ({
   setValue,
   onSelectedAccountParent,
 }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const inputRef = useRef(null);
   const [inputValue1, setInputValue1] = useState("-");
   const [filteredAccounts, setFilteredAccounts] = useState(null);

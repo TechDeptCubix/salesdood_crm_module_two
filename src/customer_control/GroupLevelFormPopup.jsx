@@ -16,6 +16,7 @@ import { Save } from "lucide-react";
 function GroupLevelFormPopup(props) {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const [loadingForSaving, setLoadingForSaving] = useState(false);
+  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const {
     setShowGroupLevelForm,
@@ -86,7 +87,7 @@ function GroupLevelFormPopup(props) {
     if (datagetDuplicateCheckOnAcc) {
       console.log("response of check duplicate", datagetDuplicateCheckOnAcc);
 
-      if (datagetDuplicateCheckOnAcc[0]?.Column1 == 1) {
+      if (datagetDuplicateCheckOnAcc[0]?.Column1 === 1) {
         alert("Account Number already exists");
         return;
       }
@@ -97,7 +98,7 @@ function GroupLevelFormPopup(props) {
     console.log("e, indexOfTyped ", e, indexOfTyped);
 
     let newArray = accNumberArray?.map((item, index) => {
-      if (indexOfTyped == index) {
+      if (indexOfTyped === index) {
         if (e.target.value > 9 || e.target.value < 0) {
           return item;
         } else {
@@ -151,12 +152,12 @@ function GroupLevelFormPopup(props) {
       numberToCheck = accToEdit.TYPE;
     }
 
-    if (accGroupDescription?.trim()?.length == 0) {
+    if (accGroupDescription?.trim()?.length === 0) {
       alert("Please enter description");
       return;
     }
 
-    if (accCTPercentage?.trim()?.length == 0) {
+    if (accCTPercentage?.trim()?.length === 0) {
       alert("Please enter Corporate Tax allowable deduction percentage");
       return;
     }
@@ -191,7 +192,7 @@ function GroupLevelFormPopup(props) {
               "Content-Type": "application/json",
             },
           });
-        } else if (res.data[0]?.Column1 == 1 && accToEdit) {
+        } else if (res.data[0]?.Column1 === 1 && accToEdit) {
           let arraytoPass = [
             {
               CmpCode: COMPANY_CODE,
@@ -227,7 +228,7 @@ function GroupLevelFormPopup(props) {
     if (dataPostClone) {
       setLoadingForSaving(false);
 
-      if (dataPostClone?.result?.trim()?.toUpperCase() == "SAVED") {
+      if (dataPostClone?.result?.trim()?.toUpperCase() === "SAVED") {
         setAccNumberArray(initialAccNumberArray);
         setAccGroupDescription("");
         setAccCTPercentage("0");

@@ -93,7 +93,7 @@ function CommonTreetructure(props) {
 
         if (selectedMenuToTransfer) {
 
-            if (selectedMenuToTransfer?.filter((itemFilly) => itemFilly.MENUID == menuItemObject.MENUID)?.length > 0) {
+            if (selectedMenuToTransfer?.filter((itemFilly) => itemFilly.MENUID === menuItemObject.MENUID)?.length > 0) {
 
                 newArray = selectedMenuToTransfer?.filter((itemFilly) => itemFilly.MENUID != menuItemObject.MENUID)
             } else {
@@ -112,14 +112,14 @@ function CommonTreetructure(props) {
 
         if (rawDataFromAPI && selectedProjectObject) {
 
-            console.log("rawDataFromAPI filtering", selectedProjectObject, rawDataFromAPI, rawDataFromAPI?.filter((itemFilly) => itemFilly.PRODUCTID == selectedProjectObject?.PRODUCTID))
+            console.log("rawDataFromAPI filtering", selectedProjectObject, rawDataFromAPI, rawDataFromAPI?.filter((itemFilly) => itemFilly.PRODUCTID === selectedProjectObject?.PRODUCTID))
 
 
             const grouped = [];
 
 
 
-            rawDataFromAPI?.filter((itemFilly) => itemFilly.PRODUCTID == selectedProjectObject?.PRODUCTID).forEach(item => {
+            rawDataFromAPI?.filter((itemFilly) => itemFilly.PRODUCTID === selectedProjectObject?.PRODUCTID).forEach(item => {
                 // Find or create module
                 let module = grouped.find(m => m.MODULEID === item.MODULEID);
                 if (!module) {
@@ -289,7 +289,7 @@ function CommonTreetructure(props) {
         if (datapostTransferMenuToRole) {
             console.log("datapostTransferMenuToRole")
 
-            if (datapostTransferMenuToRole?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostTransferMenuToRole?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Transfereed menu to Role")
 
                 if (callMenuOfRoleAgain) {
@@ -307,7 +307,7 @@ function CommonTreetructure(props) {
         if (datapostDeleteMenuFromRole) {
             console.log("datapostDeleteMenuFromRole")
 
-            if (datapostDeleteMenuFromRole?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostDeleteMenuFromRole?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Deleted menu to Role")
 
                 if (callMenuOfRoleAgain) {
@@ -326,7 +326,7 @@ function CommonTreetructure(props) {
         if (datapostAddMenuToClientCompany) {
             console.log("datapostAddMenuToClientCompany")
 
-            if (datapostAddMenuToClientCompany?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostAddMenuToClientCompany?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Successfully transferred menu")
 
                 if (callRefreshMethod) {
@@ -346,7 +346,7 @@ function CommonTreetructure(props) {
         if (datapostDeleteMenuToClientCompany) {
             console.log("datapostDeleteMenuToClientCompany")
 
-            if (datapostDeleteMenuToClientCompany?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostDeleteMenuToClientCompany?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Successfully deleted menu")
 
                 if (callRefreshMethod) {
@@ -389,7 +389,7 @@ function CommonTreetructure(props) {
             return
         }
 
-        if (selectedMenuToTransfer?.length == 0) {
+        if (selectedMenuToTransfer?.length === 0) {
             alert("No menu selected, please select Menu ")
             return
         }
@@ -400,29 +400,29 @@ function CommonTreetructure(props) {
 
         let checkAllFieldsForEmpty = selectedMenuToTransfer.filter((item) => {
 
-            if ((clientCompanyId == null || clientCompanyId == undefined) && (clientCompanyId == null || clientCompanyId == undefined)) {
+            if ((clientCompanyId === null || clientCompanyId === undefined) && (clientCompanyId === null || clientCompanyId === undefined)) {
                 console.log("commpany issue")
                 return true
             }
 
-            if (item.PRODUCTID == null || item.PRODUCTID == undefined) {
+            if (item.PRODUCTID === null || item.PRODUCTID === undefined) {
                 return true
             }
 
 
-            if (item.MODULEID == null || item.MODULEID == undefined) {
+            if (item.MODULEID === null || item.MODULEID === undefined) {
                 return true
             }
 
-            if (item.SUBMODULEID == null || item.SUBMODULEID == undefined) {
+            if (item.SUBMODULEID === null || item.SUBMODULEID === undefined) {
                 return true
             }
 
-            if (item.MENUID == null || item.MENUID == undefined) {
+            if (item.MENUID === null || item.MENUID === undefined) {
                 return true
             }
 
-            if (item.MENUNAME == null || item.MENUNAME == undefined) {
+            if (item.MENUNAME === null || item.MENUNAME === undefined) {
                 return true
             }
 
@@ -491,7 +491,7 @@ function CommonTreetructure(props) {
             return
         }
 
-        if (selectedMenuToTransfer?.length == 0) {
+        if (selectedMenuToTransfer?.length === 0) {
             alert("No menu selected, please select Menu ")
             return
         }
@@ -502,29 +502,29 @@ function CommonTreetructure(props) {
 
         let checkAllFieldsForEmpty = selectedMenuToTransfer.filter((item) => {
 
-            if ((clientCompanyId == null || clientCompanyId == undefined) && (clientCompanyId == null || clientCompanyId == undefined)) {
+            if ((clientCompanyId === null || clientCompanyId === undefined) && (clientCompanyId === null || clientCompanyId === undefined)) {
                 console.log("commpany issue")
                 return true
             }
 
-            if (item.PRODUCTID == null || item.PRODUCTID == undefined) {
+            if (item.PRODUCTID === null || item.PRODUCTID === undefined) {
                 return true
             }
 
 
-            if (item.MODULEID == null || item.MODULEID == undefined) {
+            if (item.MODULEID === null || item.MODULEID === undefined) {
                 return true
             }
 
-            if (item.SUBMODULEID == null || item.SUBMODULEID == undefined) {
+            if (item.SUBMODULEID === null || item.SUBMODULEID === undefined) {
                 return true
             }
 
-            if (item.MENUID == null || item.MENUID == undefined) {
+            if (item.MENUID === null || item.MENUID === undefined) {
                 return true
             }
 
-            if (item.MENUNAME == null || item.MENUNAME == undefined) {
+            if (item.MENUNAME === null || item.MENUNAME === undefined) {
                 return true
             }
 
@@ -578,7 +578,7 @@ function CommonTreetructure(props) {
                         <h2 style={{ display: "flex", alignItems: "center" }}> <svg className='w-10 me-1' xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-gray-700" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M4 3a1 1 0 00-1 1v13h2v-2a1 1 0 011-1h2a1 1 0 011 1v2h2v-2a1 1 0 011-1h2a1 1 0 011 1v2h2V4a1 1 0 00-1-1H4zm3 4a1 1 0 100-2 1 1 0 000 2zm3 0a1 1 0 100-2 1 1 0 000 2zm3 0a1 1 0 100-2 1 1 0 000 2zM7 9a1 1 0 100-2 1 1 0 000 2zm3 0a1 1 0 100-2 1 1 0 000 2zm3 0a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zm3 0a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
                         </svg>
-                            {typeOfTree} {typeOfTree == "Role And Menus" && roleId && <span> - {roleId}</span>}
+                            {typeOfTree} {typeOfTree === "Role And Menus" && roleId && <span> - {roleId}</span>}
                         </h2>
 
                         <div className='flex' style={{ width: "100%" }}>
@@ -710,7 +710,7 @@ function CommonTreetructure(props) {
                                                         <div className="space-y-1">
                                                             {submodule.MENUS?.map((menu) => (
                                                                 datagetAllMenuOfThisRole?.filter((itemFilly) => {
-                                                                    return itemFilly.MENUID == menu.MENUID
+                                                                    return itemFilly.MENUID === menu.MENUID
                                                                 })[0] ?
                                                                     <div
                                                                         key={menu.MENUID}
@@ -776,7 +776,7 @@ function CommonTreetructure(props) {
                                 }}>
 
 
-                                    {transferType && transferType == "transfer_menu_role" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToRole()}>Transfer Menu To {roleId ? roleId : ""} Role
+                                    {transferType && transferType === "transfer_menu_role" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToRole()}>Transfer Menu To {roleId ? roleId : ""} Role
                                         <svg style={{ marginLeft: "10px" }} width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff">
                                             <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
                                             <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
@@ -787,7 +787,7 @@ function CommonTreetructure(props) {
 
                                     </button>}
 
-                                    {transferType && transferType == "transfer_menu_to_client_company_from_cubot" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToClientCompany()}>Transfer Menu To {clientCompanyId ? clientCompanyId : ""} Company
+                                    {transferType && transferType === "transfer_menu_to_client_company_from_cubot" && <button className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow-md transition duration-300 flex items-center" onClick={() => addMenuToClientCompany()}>Transfer Menu To {clientCompanyId ? clientCompanyId : ""} Company
                                         <svg style={{ marginLeft: "10px" }} width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff">
                                             <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
                                             <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
@@ -800,11 +800,11 @@ function CommonTreetructure(props) {
 
 
 
-                                    {deleteType == "delete_menu_from_role" && transferType != "transfer_menu_role" && transferType != "transfer_menu_to_client_company_from_cubot" && selectedMenuToTransfer && selectedMenuToTransfer.length > 0 &&
+                                    {deleteType === "delete_menu_from_role" && transferType != "transfer_menu_role" && transferType != "transfer_menu_to_client_company_from_cubot" && selectedMenuToTransfer && selectedMenuToTransfer.length > 0 &&
                                         <button onClick={() => deleteMenusFromRole()} className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-900 disabled:opacity-50">Delete</button>
                                     }
 
-                                    {(deleteType == "delete_menu_from_client_company" || deleteType == "delete_menu_from_template_company") && transferType != "transfer_menu_role" && transferType != "transfer_menu_to_client_company_from_cubot" && selectedMenuToTransfer && selectedMenuToTransfer.length > 0 &&
+                                    {(deleteType === "delete_menu_from_client_company" || deleteType === "delete_menu_from_template_company") && transferType != "transfer_menu_role" && transferType != "transfer_menu_to_client_company_from_cubot" && selectedMenuToTransfer && selectedMenuToTransfer.length > 0 &&
                                         <button onClick={() => deleteMenuInClientCompany()} className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-900 disabled:opacity-50">Delete</button>
                                     }
 

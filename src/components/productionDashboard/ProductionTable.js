@@ -48,6 +48,35 @@ const ProductionTable = ({
   useEffect(() => {
     fetchSalesmanList();
   }, []);
+  // Hide cost columns if useraccess contains AC, SW, or ST
+  let userAccess = "";
+  try {
+    const userObj = JSON.parse(localStorage.getItem("currentUser"));
+    userAccess = userObj?.[0]?.useraccess || "";
+  } catch (e) {}
+
+  const shouldHideCost = ["AC", "SW", "ST"].some((code) =>
+    userAccess.includes(code),
+  );
+
+  // Filter columns if needed
+  let filteredConfig = productiontableConfig;
+  if (shouldHideCost) {
+    const costFields = ["unitCost", "amount", "total"];
+    const filteredOrder = productiontableConfig.defaultColumnsOrder.filter(
+      (col) => !["Unit Cost", "Amount", "Total"].includes(col),
+    );
+    const filteredFieldMap = { ...productiontableConfig.columnFieldMap };
+    ["Unit Cost", "Amount", "Total"].forEach((col) => {
+      delete filteredFieldMap[col];
+    });
+    filteredConfig = {
+      ...productiontableConfig,
+      defaultColumnsOrder: filteredOrder,
+      columnFieldMap: filteredFieldMap,
+    };
+  }
+
   return (
     <GenericInvoiceTable
       items={items}
@@ -57,7 +86,7 @@ const ProductionTable = ({
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}
       documentData={purchaseData}
-      config={productiontableConfig}
+      config={filteredConfig}
       initialRowUnitOptions={initialRowUnitOptions}
       showOtherCostButton={false}
       onShowOtherCost={() => setIsOtherCostEnabled?.((v) => !v)}

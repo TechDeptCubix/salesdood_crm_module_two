@@ -12,7 +12,11 @@ const CustomerHealthCharts = ({ endPoint }) => {
   const todayDate = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
   const { request } = useApi();
   const fetchChartData = async () => {
-    const url = `${process.env.REACT_APP_BASE_URL}:213/api/HRDashboard/${COMPANY_CODE}/MAIN/${endPoint}/2024-01-01/${todayDate}/-/-/-/-/-`;
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+    const API_PATHS = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : [];
+    const url = `${API_PATHS[0].API_CONFIG}/api/HRDashboard/${COMPANY_CODE}/MAIN/${endPoint}/2024-01-01/${todayDate}/-/-/-/-/-`;
 
     try {
       const response = await request({
@@ -62,12 +66,12 @@ const CustomerHealthCharts = ({ endPoint }) => {
           {renderChart(
             chartData["Total Active Customers"],
             "Active Customers",
-            "#28a745"
+            "#28a745",
           )}
           {renderChart(
             chartData["New Customers (6M)"],
             "New Customers",
-            "#17a2b8"
+            "#17a2b8",
           )}
           {renderChart(chartData["Inactive (3M)"], "Inactive", "#dc3545")}
           {renderChart(chartData["Reactivated (3M)"], "Reactivated", "#ffc107")}
@@ -77,12 +81,12 @@ const CustomerHealthCharts = ({ endPoint }) => {
           {renderChart(
             chartData["Current6MonthsSales"],
             "Current 6 Months Sales",
-            "#28a745"
+            "#28a745",
           )}
           {renderChart(
             chartData["Previous6MonthsSales"],
             "Previous 6 Months Sales",
-            "#17a2b8"
+            "#17a2b8",
           )}
           {renderChart(chartData["GrowthPercent"], "Growth %", "#1664C0")}
         </>

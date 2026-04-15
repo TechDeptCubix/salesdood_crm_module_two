@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function AssetRegisterList() {
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const navigate = useNavigate();
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
 
   useEffect(() => {
     fetchAssets();

@@ -26,7 +26,8 @@ import {
 import Modal from "../components/common/CommonModal";
 
 const GroupAndLedgerManagement = () => {
-const COMPANY_CODE = localStorage.getItem("companyCode");
+
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -139,7 +140,7 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
   useEffect(() => {
     if (selectAccGroupRow) {
       let dynamicDept =
-        department_to_pass_to_api?.trim() == ""
+        department_to_pass_to_api?.trim() === ""
           ? "-"
           : department_to_pass_to_api?.trim();
 

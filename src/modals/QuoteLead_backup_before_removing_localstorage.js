@@ -166,7 +166,7 @@ Warranty Terms
 3. The warranty claim is subject to in house warranty only, for there modification or repair at the site will not cover the same and will be chargeable.
 `;
   let initialPaymentString =
-    company_code_from_local_storage?.trim().toUpperCase() == "SUNRISE"
+    company_code_from_local_storage?.trim().toUpperCase() === "SUNRISE"
       ? sunrise_payment_terms
       : "";
 
@@ -271,7 +271,7 @@ Warranty Terms
   useEffect(() => {
     setUserDepartment(localStorage.getItem("currentSelectedDepartment"));
 
-    if (selectedLead == null) {
+    if (selectedLead === null) {
       const savedProducts = localStorage.getItem("quotation_products");
       setProductsInQuotation(savedProducts ? JSON.parse(savedProducts) : null);
 
@@ -439,7 +439,7 @@ Warranty Terms
         });
     } else if (
       selectedLeadFromUseEffect &&
-      selectedLeadFromUseEffect.Cnt == 0
+      selectedLeadFromUseEffect.Cnt === 0
     ) {
       let newlyCreatedObjectWhenZeroItems = {
         id: new Date().getTime(),
@@ -576,7 +576,7 @@ Warranty Terms
                   Have_Sample: item.Have_Sample,
                   head1: item.head1,
                   sample_quantity_requested: item.Sample_Qty,
-                  itemFoc: item.so_fccost == 0 ? "FOC" : "",
+                  itemFoc: item.so_fccost === 0 ? "FOC" : "",
                   so_disc: item.so_disc,
                   so_doc: item.lead_campaignid,
                   payment: item.payment,
@@ -745,7 +745,7 @@ Warranty Terms
     if (selectedLead) {
       // if (selectedLead.lead_id) {
       // if (previous_page_url_last_part) {
-      //   if (previous_page_url_last_part.name == "quotationsListViewFull") {
+      //   if (previous_page_url_last_part.name === "quotationsListViewFull") {
       //     console.log("second line");
       //     getAlreadySendQuotation(selectedLead.Prop_No);
       //     setAlreadySentQuotationNumber(selectedLead.Prop_No);
@@ -880,7 +880,7 @@ Warranty Terms
       vat
     );
 
-    if (vat == "vatApplied" || vat == "noVat") {
+    if (vat === "vatApplied" || vat === "noVat") {
       console.log(
         "event.target.checked handleToggle if >>>++>>>",
         event.target.checked,
@@ -907,8 +907,8 @@ Warranty Terms
             ((productsInQuotationState
               ?.filter((item) => {
                 if (
-                  item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                  item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                  item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                  item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                 ) {
                   return false;
                 } else {
@@ -927,8 +927,8 @@ Warranty Terms
             (productsInQuotationState
               ?.filter((item) => {
                 if (
-                  item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                  item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                  item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                  item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                 ) {
                   return false;
                 } else {
@@ -986,9 +986,9 @@ Warranty Terms
 
     console.log("selectedCustomerObject ", selectedCustomerObject);
 
-    if(customerType == "walkin"){
+    if(customerType === "walkin"){
 
-      if(selectedCustomerObject == "" || selectedCustomerObject == null || selectedCustomerObject == undefined){
+      if(selectedCustomerObject === "" || selectedCustomerObject === null || selectedCustomerObject === undefined){
         alert("please search and select walkin customer ");
 
         return
@@ -997,15 +997,15 @@ Warranty Terms
     }
 
     if (quotationNumberOfThisLead) {
-      if (customerType == "registered") {
-        if (typedAccountFromChild == "00000000") {
+      if (customerType === "registered") {
+        if (typedAccountFromChild === "00000000") {
           alert("please search and select registered customer ");
           return;
         }
       } else {
         if (
-          typedCustomerNameFromChild?.length == 0 ||
-          (productsInQuotationState[0].autoid == "0" &&
+          typedCustomerNameFromChild?.length === 0 ||
+          (productsInQuotationState[0].autoid === "0" &&
             !selectedCustomerObject.AutoId)
         ) {
           alert("please choose walkin customer.");
@@ -1014,29 +1014,29 @@ Warranty Terms
       }
     } else {
       if (selectedLead) {
-        if (customerType == "registered") {
-          if (typedAccountFromChild == "00000000") {
+        if (customerType === "registered") {
+          if (typedAccountFromChild === "00000000") {
             alert("please search and select registered customer ");
             return;
           }
         } else {
           if (
-            typedCustomerNameFromChild?.length == 0 ||
-            (selectedLead.autoid == "0" && !selectedCustomerObject.AutoId)
+            typedCustomerNameFromChild?.length === 0 ||
+            (selectedLead.autoid === "0" && !selectedCustomerObject.AutoId)
           ) {
             alert("please choose walkin customer..");
             return;
           }
         }
       } else {
-        if (customerType == "registered") {
-          if (typedAccountFromChild == "00000000") {
+        if (customerType === "registered") {
+          if (typedAccountFromChild === "00000000") {
             alert("please search and select registered customer ");
             return;
           }
         } else {
           if (
-            typedCustomerNameFromChild?.length == 0 ||
+            typedCustomerNameFromChild?.length === 0 ||
             !selectedCustomerObject.AutoId
           ) {
             alert("please choose walkin customer...");
@@ -1050,7 +1050,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+        (item) => item.itemFoc != "FOC" && item.itemPrice === 0
       )?.length > 0
     ) {
       alert("Please enter price for Non FOC items");
@@ -1059,7 +1059,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+        (item) => item.itemQuantity === 0 || item.itemQuantity === ""
       )?.length > 0
     ) {
       alert("Please enter qty for all items");
@@ -1106,8 +1106,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1196,8 +1196,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1223,8 +1223,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1286,40 +1286,40 @@ Warranty Terms
   };
 
   const handleSaveQuotationNew = async () => {
-    if (typedAccountFromChild == undefined) {
+    if (typedAccountFromChild === undefined) {
       alert("Customer account details missing");
       return;
     }
 
-    // if (selectedCustomerObject.sale_man == undefined) {
+    // if (selectedCustomerObject.sale_man === undefined) {
     //   alert("Salesman details missing")
     //   return
     // }
 
-    // if (typedProjectNameFromChild == undefined) {
+    // if (typedProjectNameFromChild === undefined) {
     //   alert("Project details missing")
     //   return
     // }
 
-    if (typedCustomerNameFromChild == undefined) {
+    if (typedCustomerNameFromChild === undefined) {
       alert("Customer name details missing");
       return;
     }
 
-    // if (customerSubject == null) {
+    // if (customerSubject === null) {
     //   alert("Customer subject details missing")
     //   return
     // }
 
     // if nothing entered undefined can come as value in field so check that also
-    if (customerType == "registered") {
-      if (typedAccountFromChild == "00000000") {
+    if (customerType === "registered") {
+      if (typedAccountFromChild === "00000000") {
         alert("please search and select registered customer ");
         return;
       }
     } else {
       if (
-        typedCustomerNameFromChild?.length == 0 ||
+        typedCustomerNameFromChild?.length === 0 ||
         !selectedCustomerObject.AutoId
       ) {
         alert("please choose walkin customer....");
@@ -1329,14 +1329,14 @@ Warranty Terms
 
     console.log("inside  handleSaveQuotation");
 
-    if (productsInQuotationState == null) {
+    if (productsInQuotationState === null) {
       alert("Please add atleast one product");
       return;
     }
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemFoc != "FOC" && item.itemPrice == 0
+        (item) => item.itemFoc != "FOC" && item.itemPrice === 0
       )?.length > 0
     ) {
       alert("Please enter price for Non FOC items");
@@ -1345,7 +1345,7 @@ Warranty Terms
 
     if (
       productsInQuotationState?.filter(
-        (item) => item.itemQuantity == 0 || item.itemQuantity == ""
+        (item) => item.itemQuantity === 0 || item.itemQuantity === ""
       )?.length > 0
     ) {
       alert("Please enter qty for all items");
@@ -1389,8 +1389,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1454,8 +1454,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1481,8 +1481,8 @@ Warranty Terms
         productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1713,10 +1713,10 @@ Warranty Terms
         );
 
         const location = currentUserObject.filter(
-          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+          (item) => item.DEPTNO === currentDepartmentFromLocalStorage
         )[0]
           ? currentUserObject.filter(
-              (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+              (item) => item.DEPTNO === currentDepartmentFromLocalStorage
             )[0].VAN
           : "-";
 
@@ -1841,8 +1841,8 @@ Warranty Terms
           (productsInQuotationState
             ?.filter((item) => {
               if (
-                item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
               ) {
                 return false;
               } else {
@@ -1882,7 +1882,7 @@ Warranty Terms
   }, [typedProjectNameFromChild]);
 
   useEffect(() => {
-    if (typedCustomerNameFromChild || typedCustomerNameFromChild?.length == 0) {
+    if (typedCustomerNameFromChild || typedCustomerNameFromChild?.length === 0) {
       localStorage.setItem(
         "quotation_typedCustomerNameFromChild",
         JSON.stringify(typedCustomerNameFromChild)
@@ -1929,13 +1929,13 @@ Warranty Terms
   useEffect(() => {
     console.log("vat:in quotelead", vat);
 
-    if (vat == "vatApplied") {
+    if (vat === "vatApplied") {
       setVatValue(
         ((productsInQuotationState
           ?.filter((item) => {
             if (
-              item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-              item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+              item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+              item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
             ) {
               return false;
             } else {
@@ -1954,7 +1954,7 @@ Warranty Terms
           100
       );
       setVatIncluded(true);
-    } else if (vat == "noVat") {
+    } else if (vat === "noVat") {
       setVatValue(0);
       setVatIncluded(false);
     } else if (vat === "vatExempted") {
@@ -2051,13 +2051,13 @@ Warranty Terms
 
   useEffect(() => {
     if (discountValue) {
-      if (vat == "vatApplied") {
+      if (vat === "vatApplied") {
         setVatValue(
           (productsInQuotationState
             ?.filter((item) => {
               if (
-                item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
               ) {
                 return false;
               } else {
@@ -2079,8 +2079,8 @@ Warranty Terms
           (productsInQuotationState
             ?.filter((item) => {
               if (
-                item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
               ) {
                 return false;
               } else {
@@ -2175,7 +2175,7 @@ Warranty Terms
       .get(apiUrl)
       .then((res) => {
         let newArray = res.data.filter((itemFilter) => {
-          return itemCodeFromClick == itemFilter.mastercode;
+          return itemCodeFromClick === itemFilter.mastercode;
         });
 
         setPaymentState(newArray[0].description ? newArray[0].description : "");
@@ -2217,7 +2217,7 @@ Warranty Terms
       .then((res) => {
         setIsCallingAddToTemplateListApi(false);
 
-        if (res.data.result == "Saved") {
+        if (res.data.result === "Saved") {
           alert("templated added successfully");
 
           setShowAddToTemplateForm(false);
@@ -2273,10 +2273,10 @@ Warranty Terms
     );
 
     const location = currentUserObject.filter(
-      (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+      (item) => item.DEPTNO === currentDepartmentFromLocalStorage
     )[0]
       ? currentUserObject.filter(
-          (item) => item.DEPTNO == currentDepartmentFromLocalStorage
+          (item) => item.DEPTNO === currentDepartmentFromLocalStorage
         )[0].VAN
       : "-";
     let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -2468,8 +2468,8 @@ Warranty Terms
                 {productsInQuotationState
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -2632,8 +2632,8 @@ Warranty Terms
               {productsInQuotationState
                 ?.filter((item) => {
                   if (
-                    item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                    item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                    item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                    item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                   ) {
                     return false;
                   } else {
@@ -2668,8 +2668,8 @@ Warranty Terms
                   productsInQuotationState
                     ?.filter((item) => {
                       if (
-                        item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                        item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                        item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                        item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                       ) {
                         return false;
                       } else {
@@ -2704,8 +2704,8 @@ Warranty Terms
                 productsInQuotationState
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -2721,8 +2721,8 @@ Warranty Terms
                     productsInQuotationState
                       ?.filter((item) => {
                         if (
-                          item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                          item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                          item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                          item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                         ) {
                           return false;
                         } else {
@@ -2737,10 +2737,10 @@ Warranty Terms
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <p>Vat % </p>
-            {/* <span style={{ fontWeight: "bold" }}>{vatValue == 0 ? 0 : 5}</span> */}
+            {/* <span style={{ fontWeight: "bold" }}>{vatValue === 0 ? 0 : 5}</span> */}
             {console.log("vatValue-->", vatValue)}
             <span style={{ fontWeight: "bold" }}>
-              {vatValue == 0 ? 0 : dynamicVatFromAPI}
+              {vatValue === 0 ? 0 : dynamicVatFromAPI}
             </span>
           </div>
           <div className=" flex justify-between ">
@@ -2756,8 +2756,8 @@ Warranty Terms
                 productsInQuotationState
                   ?.filter((item) => {
                     if (
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                      item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                      item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                     ) {
                       return false;
                     } else {
@@ -2773,8 +2773,8 @@ Warranty Terms
                     productsInQuotationState
                       ?.filter((item) => {
                         if (
-                          item.itemCustRef?.trim()?.toUpperCase() == "OPT" ||
-                          item.itemCustRef?.trim()?.toUpperCase() == "OPTION"
+                          item.itemCustRef?.trim()?.toUpperCase() === "OPT" ||
+                          item.itemCustRef?.trim()?.toUpperCase() === "OPTION"
                         ) {
                           return false;
                         } else {
@@ -3008,7 +3008,7 @@ Warranty Terms
         {/* </Box> */}
 
         {console.log("productsInQuotationState-->", productsInQuotationState)}
-        {selectedLead == null ? (
+        {selectedLead === null ? (
           <div className="p-6 flex justify-center items-center ">
             <button
               // onClick={togglePopup}
@@ -3027,12 +3027,12 @@ Warranty Terms
 
             {
               productsInQuotationState?.length > 0 ? (
-                productsInQuotationState[0].area_code == "For Approval" ||
-                productsInQuotationState[0].area_code == "Approved" ||
+                productsInQuotationState[0].area_code === "For Approval" ||
+                productsInQuotationState[0].area_code === "Approved" ||
                 productsInQuotationState[0].area_code ==
                   "Customer Submission & Awaiting Approval" ||
-                productsInQuotationState[0].area_code == "Customer Approval" ||
-                productsInQuotationState[0].area_code == "Won -Sales Order" ? (
+                productsInQuotationState[0].area_code === "Customer Approval" ||
+                productsInQuotationState[0].area_code === "Won -Sales Order" ? (
                   <p style={{ color: "#f00" }}>
                     Cannot Save while Quotation Stage is{" "}
                     {productsInQuotationState[0].area_code}

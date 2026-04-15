@@ -8,7 +8,7 @@ import PDCReports from "./PDCReports";
 import axios from "axios";
 
 const PDCDashboard = () => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);

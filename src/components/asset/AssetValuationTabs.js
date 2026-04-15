@@ -225,7 +225,7 @@ function ValuationTab(props) {
     const depreciation_months =
       parseFloat(depreciationObject.depreciation_months) || 0;
 
-    if (depreciation_months == 0) {
+    if (depreciation_months === 0) {
       return;
     }
 
@@ -277,7 +277,7 @@ function ValuationTab(props) {
     //   alert("Periodic depreciation amount not set");
     //   return false;
     // }
-    // if (depreciationObject.start_date?.trim() == "") {
+    // if (depreciationObject.start_date?.trim() === "") {
     //   alert("Enter valid start date");
     //   return;
     // }

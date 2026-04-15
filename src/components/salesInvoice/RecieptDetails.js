@@ -13,7 +13,7 @@ const RecieptDetails = ({
   setCommissionAccounts,
   DEPARTMENT,
 }) => {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [parentTabValue, setParentTabValue] = useState("1");
   const [visiblePaymentCount, setVisiblePaymentCount] = useState(1);
 
@@ -55,7 +55,7 @@ const RecieptDetails = ({
       }
 
       const availableMode = paymentModes.find(
-        (mode) => !selectedModes.includes(mode.Rcvd_Mode)
+        (mode) => !selectedModes.includes(mode.Rcvd_Mode),
       );
 
       if (availableMode) {
@@ -99,7 +99,7 @@ const RecieptDetails = ({
     const fetchCommissionAccounts = async () => {
       try {
         const res = await fetch(
-          `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/SI/-/${DEPARTMENT}/-`
+          `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/SI/-/${DEPARTMENT}/-`,
         );
         const data = await res.json();
 
@@ -172,11 +172,11 @@ const RecieptDetails = ({
 
                         // Filter available modes
                         const availableModes = paymentModes.filter(
-                          (mode) => !selectedModes.includes(mode.Rcvd_Mode)
+                          (mode) => !selectedModes.includes(mode.Rcvd_Mode),
                         );
 
                         const selectedModeObj = paymentModes.find(
-                          (m) => m.Rcvd_Mode === selectedMode
+                          (m) => m.Rcvd_Mode === selectedMode,
                         );
 
                         return (
@@ -208,7 +208,7 @@ const RecieptDetails = ({
                                   value={selectedMode}
                                   onChange={(e) => {
                                     const modeObj = paymentModes.find(
-                                      (m) => m.Rcvd_Mode === e.target.value
+                                      (m) => m.Rcvd_Mode === e.target.value,
                                     );
                                     onChange({
                                       ...data,

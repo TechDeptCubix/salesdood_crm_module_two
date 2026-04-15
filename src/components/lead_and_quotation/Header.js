@@ -6,6 +6,7 @@ import {
   AiOutlineMail,
   AiOutlineBell,
   AiOutlineClose,
+  AiOutlineUser,
 } from "react-icons/ai";
 import { RiFullscreenLine } from "react-icons/ri";
 import InputLabel from "@mui/material/InputLabel";
@@ -15,11 +16,18 @@ import Select from "@mui/material/Select";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../../css/Header.css";
 import { CURRENT_USER_NAME } from "../../utils/constants";
-import { LogOut, MessageSquare, Power, Settings, X } from "lucide-react";
+import {
+  ChevronDown,
+  LogOut,
+  MessageSquare,
+  Power,
+  Settings,
+  X,
+} from "lucide-react";
 import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
 import useApi from "../../utils/useApi";
-import AiTutor from "../aiTutor/AiTutor";
-import AiTutorModal from "../aiTutor/AiTutor";
+// import AiTutor from "../aiTutor/AiTutor";
+// import AiTutorModal from "../aiTutor/AiTutor";
 import Modal from "../common/CommonModal";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
@@ -29,6 +37,24 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   const [searchItem, setSearchItem] = useState("");
   const [team, setTeam] = useState("");
   const [dept, setDept] = useState("");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+  // Close profile dropdown when clicking outside
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    function handleClickOutside(event) {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [profileMenuOpen]);
 
   const rightSidebarRef = useRef(null);
   const toggleButtonRef = useRef(null);
@@ -41,6 +67,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+  const COMPANY_NAME = API_PATHS[0]?.COMPNAME || "Company";
   const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] =
     useState(null);
   const {
@@ -198,7 +225,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     const currentUserName = CURRENT_USER_NAME;
     let currentDepartment = localStorage.getItem("currentSelectedDepartment");
 
-    if (currentDepartment?.trim() == "") {
+    if (currentDepartment?.trim() === "") {
       currentDepartment = currentUser[0].DEPTNO;
     }
     localStorage.setItem("currentSelectedDepartment", currentDepartment);
@@ -362,13 +389,28 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   return (
     <header className="text-black p-1 flex items-center bg-[#f8f8f8] justify-between w-full ">
       <div className="flex gap-6 justify-between items-center header-logo-togglebutton-container">
-        <div className="flex gap-2">
-          <img
-            onClick={handleClick}
-            src={salesDood2}
-            alt="Salesdood"
-            className="rounded w-auto lg:h-14 h-12 text-xl text-black font-semibold cursor-pointer"
-          />
+        <div
+          className="flex items-center gap-3 group cursor-pointer"
+          onClick={handleClick}
+        >
+          <div className="relative">
+            <img
+              src={salesDood2}
+              alt="Logo"
+              className="w-auto h-12 lg:h-14 transition-transform duration-300 group-hover:scale-105"
+            />
+            {/* Subtle glow effect behind logo */}
+            <div className="absolute inset-0 bg-blue-400/10 blur-xl rounded-full -z-10 group-hover:bg-blue-400/20 transition-all"></div>
+          </div>
+
+          {/* <div className="flex flex-col leading-tight border-l border-gray-300 pl-3 hidden sm:flex">
+            <span className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
+              Licensed to
+            </span>
+            <span className="font-semibold  bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-500">
+              {COMPANY_NAME}
+            </span>
+          </div> */}
         </div>
 
         <div className="lg:hidden flex items-center gap-1 ">
@@ -480,7 +522,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           )}
         </div>
 
-        <div className="max-sm:w-full max-sm:mb-4">
+        {/* <div className="max-sm:w-full max-sm:mb-4">
           <FormControl
             sx={{
               minWidth: { xs: "100%", sm: 110 },
@@ -524,7 +566,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
               <MenuItem value="teamD">Team D</MenuItem>
             </Select>
           </FormControl>
-        </div>
+        </div> */}
 
         {/* Department Select */}
         <div className="max-sm:w-full max-sm:mb-6">
@@ -574,65 +616,145 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         </div>
 
         <div className="flex items-center justify-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-6 max-sm:mt-4">
-          <div className="flex items-center justify-center gap-3 max-sm:justify-around max-sm:py-4 max-sm:border-t max-sm:border-b max-sm:border-gray-200">
-            {/* <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
-              <AiOutlineMail className="text-xl" />
-              <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                4
-              </span>
-            </button> */}
-            {API_PATHS[0]?.AI_FEATURE === "true" && canUserSeeThis("ZD") && (
-              <button
-                onClick={() => setTutorOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-lg shadow-indigo-500/20"
-              >
-                <MessageSquare size={18} />
-                <span className="font-semibold text-sm">AI Tutor</span>
-              </button>
-            )}
-            <button className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full">
+          {/* Action Buttons Group */}
+          <div className="flex items-center justify-center gap-2 max-sm:justify-around max-sm:py-4 max-sm:border-t max-sm:border-b max-sm:border-gray-200">
+            {API_PATHS &&
+              API_PATHS[0]?.AI_FEATURE === "true" &&
+              localStorage.getItem("currentUser") &&
+              canUserSeeThis("ZD") && (
+                <button
+                  onClick={() => setTutorOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-lg shadow-indigo-500/20 mr-2"
+                >
+                  <MessageSquare size={16} />
+                  <span className="font-semibold text-xs lg:text-sm">
+                    AI Tutor
+                  </span>
+                </button>
+              )}
+
+            {/* Notification Bell */}
+            <button className="text-gray-600 relative hover:text-indigo-600 transition-colors duration-200 p-2 hover:bg-indigo-50 rounded-full">
               <AiOutlineBell className="text-xl" />
-              <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+              <span className="absolute top-1 right-1 bg-green-600 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center border-2 border-[#f8f8f8]">
                 7
               </span>
             </button>
+
+            {/* Fullscreen Toggle */}
             <button
               onClick={toggleFullScreen}
               title="Toggle Full screen"
-              className="text-black relative hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full"
+              className="text-gray-600 hover:text-indigo-600 transition-colors duration-200 p-2 hover:bg-indigo-50 rounded-full"
             >
               <RiFullscreenLine className="text-xl" />
             </button>
+
+            {/* Settings Button */}
             <button
               onClick={() => navigate("/settings")}
-              className="text-black hover:text-blue-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-full"
+              title="Settings"
+              className="text-gray-600 hover:text-indigo-600 transition-colors duration-200 p-2 hover:bg-indigo-50 rounded-full"
             >
               <AiOutlineSetting className="text-xl" />
             </button>
-            <button
-              title="Logout"
-              onClick={onSignOut}
-              className="text-white bg-red-500 lg:flex hidden flex-col items-center  transition-colors duration-200 p-1.5 hover:bg-red-600 rounded"
-            >
-              <LogOut size={20} />
-              <span className=" text-xs font-medium">Sign Out</span>
-            </button>
           </div>
 
-          {/* User Profile Section */}
-          <div className="flex flex-col justify-center items-center  max-sm:py-3">
-            <img
-              src="https://static.vecteezy.com/system/resources/previews/024/766/958/non_2x/default-male-avatar-profile-icon-social-media-user-free-vector.jpg"
-              alt="User Avatar"
-              className="w-10 h-10 rounded-full object-cover border border-gray-200  max-sm:w-16 max-sm:h-16"
-            />
-            <p className="text-sm font-medium text-gray-700 max-sm:text-base capitalize">
-              {userName}
-            </p>
+          {/* User Profile Section with Integrated Dropdown */}
+          <div
+            className="relative border-l border-gray-300 pl-4  max-sm:border-t max-sm:pt-4 max-sm:border-l-0 max-sm:pl-0"
+            ref={profileMenuRef}
+          >
+            <div
+              className="flex items-center gap-3 cursor-pointer p-1 rounded transition-colors duration-200 hover:bg-gray-50 group"
+              onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+            >
+              <div className="flex flex-col items-end hidden lg:flex transition-opacity group-hover:opacity-80">
+                <p className="text-sm font-bold text-gray-800 leading-none capitalize">
+                  {userName}
+                </p>
+                <p className="text-[10px] font-medium text-indigo-500 mt-1 uppercase tracking-tighter bg-indigo-100 px-1.5 py-0.5 rounded">
+                  {COMPANY_NAME}
+                </p>
+              </div>
+
+              <div className="relative transition-transform group-hover:scale-105">
+                <img
+                  src="https://static.vecteezy.com/system/resources/previews/024/766/958/non_2x/default-male-avatar-profile-icon-social-media-user-free-vector.jpg"
+                  alt="User Avatar"
+                  className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md"
+                />
+                {/* Dropdown Indicator */}
+                <div className="absolute -bottom-1 -right-1 bg-white rounded-full shadow-sm border border-gray-100 p-0.5">
+                  <ChevronDown
+                    size={10}
+                    className={`text-gray-600 transition-transform duration-300 ${profileMenuOpen ? "rotate-180" : ""}`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Dropdown Menu Portal */}
+            {profileMenuOpen && (
+              <>
+                {/* Invisible backdrop to catch outside clicks */}
+                <div
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setProfileMenuOpen(false)}
+                ></div>
+
+                <div className="absolute right-0 mt-3 w-52 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 py-2 overflow-hidden animate-in fade-in zoom-in slide-in-from-top-2 duration-200">
+                  {/* Mobile User Info (Hidden on Desktop) */}
+                  <div className="px-4 py-3 border-b border-gray-50 lg:hidden bg-gray-50/50">
+                    <p className="text-sm font-bold text-gray-800">
+                      {userName}
+                    </p>
+                    <p className="text-[10px] text-indigo-500 font-bold uppercase">
+                      {COMPANY_NAME}
+                    </p>
+                  </div>
+
+                  <button
+                    // onClick={() => {
+                    //   setProfileMenuOpen(false);
+                    //   navigate("/profile");
+                    // }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                  >
+                    <AiOutlineUser size={18} />
+                    My Profile
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      navigate("/settings");
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                  >
+                    <AiOutlineSetting size={18} />
+                    Account Settings
+                  </button>
+
+                  <div className="my-1 border-t border-gray-100"></div>
+
+                  <button
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      onSignOut();
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors font-semibold"
+                  >
+                    <LogOut size={18} />
+                    Sign Out
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
-      {tutorOpen && <AiTutorModal onClose={() => setTutorOpen(false)} />}
+      {/* {tutorOpen && <AiTutorModal onClose={() => setTutorOpen(false)} />} */}
       {/* <Modal
         onClose={() => setTutorOpen(false)}
         isOpen={tutorOpen}

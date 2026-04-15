@@ -87,7 +87,7 @@ const LeadStatusModal = ({
         window.location.reload();
         // setOpenDialogBox(true);
 
-        // if (res.data.result == "Saved") {
+        // if (res.data.result === "Saved") {
         //   setMessageForUser({
         //     result: "success",
         //     title: "Success",

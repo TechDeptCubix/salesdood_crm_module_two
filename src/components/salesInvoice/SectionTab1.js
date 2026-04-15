@@ -590,10 +590,7 @@ const SectionTab1 = ({
                 fullWidth
                 variant="filled"
                 label="VAT Status"
-                value={
-                  invoiceData.vatStatus ||
-                  (COMPANY_CODE === "SHENGEE" ? "0% VAT" : "")
-                }
+                value={invoiceData.vatStatus}
                 onChange={(e) =>
                   setInvoiceData({ ...invoiceData, vatStatus: e.target.value })
                 }

@@ -13,7 +13,7 @@ import axios from "axios";
 
 
 const DocumentManagerModal = ({ selectedRowData, config }) => {
-    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const IMAGE_PATH = `${config.SERVER_PATH}DOCUMENT_UPLOAD`;
   const DOC_TYPE = "PURCHASEINVOICEDOCUMENT";
 

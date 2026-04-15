@@ -3,13 +3,11 @@ import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
 const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
-
-   
-const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const today = new Date().toISOString().split("T")[0];
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
-  
+
   const [accounts, setAccounts] = useState(null);
   const [amounts, setAmounts] = useState([]);
   const [selectedToggle, setSelectedToggle] = useState([]);
@@ -26,7 +24,7 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
     if (Array.isArray(amounts)) {
       const totalAmount = amounts.reduce((acc, val) => {
         const num = parseFloat(val);
-        return acc + (isNaN(num) ? 0 : num); 
+        return acc + (isNaN(num) ? 0 : num);
       }, 0);
       setSumOfAmounts(Number(totalAmount.toFixed(2)));
     } else {
@@ -48,9 +46,6 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/RECEIPTS/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
-    
-
-
 
     try {
       const response = await axios.get(apiUrl);
@@ -72,7 +67,7 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
       setAccountsToTransfer((prev) => {
         const updated = [...prev];
         const accountIndex = updated.findIndex(
-          (acc) => acc.INV === accounts[index].INV
+          (acc) => acc.INV === accounts[index].INV,
         );
         if (accountIndex !== -1) {
           updated[accountIndex] = {
@@ -94,20 +89,25 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
 
     setAmounts((prev) => {
       const updated = [...prev];
-      updated[index] = checked ? Number(accounts[index]?.BALAMT * accounts[index]?.RATE) : "";
+      updated[index] = checked
+        ? Number(accounts[index]?.BALAMT * accounts[index]?.RATE)
+        : "";
       return updated;
     });
 
-    // Update accountsToTransfer based on checkbox state. 
+    // Update accountsToTransfer based on checkbox state.
     if (checked) {
       const selectedAcc = {
         ...accounts[index],
-        AMOUNT: amounts[index] || Number(accounts[index]?.BALAMT * accounts[index]?.RATE) || 0,
+        AMOUNT:
+          amounts[index] ||
+          Number(accounts[index]?.BALAMT * accounts[index]?.RATE) ||
+          0,
       };
       setAccountsToTransfer((prev) => [...prev, selectedAcc]);
     } else {
       setAccountsToTransfer((prev) =>
-        prev.filter((acc) => acc.INV !== accounts[index].INV)
+        prev.filter((acc) => acc.INV !== accounts[index].INV),
       );
     }
   };
@@ -116,8 +116,6 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
     console.log("Accounts to transfer:", accountsToTransfer);
     onDataToSend(accountsToTransfer);
   };
-
- 
 
   return (
     <div className="max-h-[800px] max-w-9xl mx-auto overflow-y-auto">
@@ -162,7 +160,9 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
                     <input
                       type="number"
                       value={amounts[index] ?? ""}
-                      onChange={(e) => handleAmountChange(index, e.target.value)}
+                      onChange={(e) =>
+                        handleAmountChange(index, e.target.value)
+                      }
                       className="w-full border-none text-right rounded font-semibold text-sm"
                     />
                   </td>
@@ -172,7 +172,9 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
                         type="checkbox"
                         className="peer sr-only"
                         checked={!!selectedToggle[index]}
-                        onChange={(e) => handleSelectToggle(index, e.target.checked)}
+                        onChange={(e) =>
+                          handleSelectToggle(index, e.target.checked)
+                        }
                       />
                       <span
                         className="
@@ -197,7 +199,9 @@ const COMPANY_CODE = localStorage.getItem("companyCode");
                     {acc?.INV ?? "-"}
                   </td>
                   <td className="border bg-white px-2 py-1 text-center">
-                    {acc?.INVDATE ? dayjs(acc.INVDATE).format("DD/MM/YYYY") : "-"}
+                    {acc?.INVDATE
+                      ? dayjs(acc.INVDATE).format("DD/MM/YYYY")
+                      : "-"}
                   </td>
                   <td className="border bg-white px-2 py-1 text-right">
                     {acc?.CUR ?? "-"}

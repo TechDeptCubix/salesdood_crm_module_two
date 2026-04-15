@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, View, History } from "lucide-react";
-import {
-  Box,
-  createTheme,
-  IconButton,
-  Tab,
-  ThemeProvider,
-  Tooltip,
-} from "@mui/material";
+import { Save, View, History } from "lucide-react";
+import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import FloatingItemInformation from "./FloatingItemInformation";
 import SectionTab1 from "./SectionTab1";
@@ -72,7 +65,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
-  const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
 
   // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
@@ -120,7 +112,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     governor: "",
     governorModified: false,
     modificationComment: "",
-    vatStatus: "VAT Applied",
+    vatStatus: VATPERCENTAGE === "0" ? "0% VAT" : "VAT Applied",
     inv_no: "",
     vehicleNo: "",
     primaryErrorField: "",
@@ -369,7 +361,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
       })();
     }
-  }, [transferredData]);
+  }, [transferredData, BASE_URL, COMPANY_CODE]);
 
   //  transfer from DO when coming from InvoiceGenerationTab
   useEffect(() => {
@@ -427,7 +419,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           terms: main.terms,
           vatStatus: main.deliv_site,
           date: main[fieldMap.documentDate]?.slice(0, 10),
-          paymentType: main.cashcred === "C" ? "cash" : "credit",
+          paymentType: main.cashcred?.trim() === "C" ? "cash" : "credit",
           currency: main.fc,
           currencyRate: main.rate || 1,
           remarks: main.comments || "",
@@ -447,10 +439,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
         setTransferInvNo(main?.sr_inv_no);
-        setAccountType(main.cashcred === "C" ? "cash" : "credit");
+        setAccountType(main.cashcred?.trim() === "C" ? "cash" : "credit");
         handleAccountSelect(
-          main.cashcred === "C" ? main.type_no || main.autoid : main.cust_acc,
-          main.cashcred === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C"
+            ? main.type_no || main.autoid
+            : main.cust_acc,
+          main.cashcred?.trim() === "C" ? "cash" : "credit",
         );
 
         if (config.features.showReceipt) {
@@ -559,7 +553,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           terms: main.terms,
           vatStatus: main.deliv_site,
           date: main[fieldMap.documentDate]?.slice(0, 10),
-          paymentType: main.cashcred === "C" ? "cash" : "credit",
+          paymentType: main.cashcred?.trim() === "C" ? "cash" : "credit",
           currency: main.fc,
           currencyRate: main.rate || 1,
           remarks: main.comments || "",
@@ -567,8 +561,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           project: main.insurance || "",
         }));
         handleAccountSelect(
-          main.cashcred === "C" ? main.type_no || main.autoid : main.cust_acc,
-          main.cashcred === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C"
+            ? main.type_no || main.autoid
+            : main.cust_acc,
+          main.cashcred?.trim() === "C" ? "cash" : "credit",
         );
 
         if (config.features.showReceipt) {
@@ -794,7 +790,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           duedate: main.due_date?.slice(0, 10),
           terms: "0",
           date: main.so_date?.slice(0, 10),
-          paymentType: main.cashcred === "C" ? "cash" : "credit",
+          paymentType: main.cashcred?.trim() === "C" ? "cash" : "credit",
           currency: main.fc || main.lead_currencycode,
           currencyRate: main.so_fcrate || main.lead_currencyrate || 1,
           remarks: main.comments || "",
@@ -807,12 +803,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }));
 
         setDiscountAmount(totalDiscount);
-        setAccountType(main.cashcred === "C" ? "cash" : "credit");
+        setAccountType(main.cashcred?.trim() === "C" ? "cash" : "credit");
         handleAccountSelect(
-          main.cashcred === "C"
+          main.cashcred?.trim() === "C"
             ? main.type_no || main.autoid
             : main.cust_acc || main.lead_account,
-          main.cashcred === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C" ? "cash" : "credit",
         );
       }
 
@@ -1189,8 +1185,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       return { blocked: true, exceeded: false, overdue: false, balance };
     }
 
-    if (isCreditBlock && totalAmount > balance) {
-      return { blocked: false, exceeded: true, overdue: false, balance };
+    const creditLimit = Number(accountData?.climit || 0);
+    const outstanding = dr - cr;
+    const availableCredit = creditLimit - outstanding;
+
+    if (isCreditBlock && totalAmount > availableCredit) {
+      return {
+        blocked: false,
+        exceeded: true,
+        overdue: false,
+        balance: availableCredit,
+      };
     }
 
     if (ddays > 0 && duedays > ddays) {

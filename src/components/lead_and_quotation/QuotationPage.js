@@ -59,7 +59,7 @@ const QuotationPage = () => {
     setShowModal(false);
   };
 
-  if (companyCode == null) {
+  if (companyCode === null) {
     return (
       <div>
         <p>Loading</p>
@@ -67,7 +67,7 @@ const QuotationPage = () => {
     );
   }
 
-  return companyCode?.trim().toUpperCase() == "SUNRISE" ? (
+  return companyCode?.trim().toUpperCase() === "SUNRISE" ? (
     <PDFViewer style={{ width: "100%", height: "90vh" }}>
       <QuotationPDF_2
         selectedLead={selectedLead}

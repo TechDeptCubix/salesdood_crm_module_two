@@ -624,7 +624,7 @@ const ItemCreation = () => {
   };
 
   const handleChange = (field, value) => {
-    if (field == "code") {
+    if (field === "code") {
       if (formData.code.length > 0) {
         codeDupCheck(value);
       }
@@ -803,7 +803,7 @@ const ItemCreation = () => {
           qty: 0,
         },
       ];
-    } 
+    }
 
     await axios.post(`${apiBaseURL}/api/CRMBOM`, payload);
     BOMRef.current.resetBOM(); //grandChild Ref
@@ -983,7 +983,6 @@ const ItemCreation = () => {
       <div className="flex justify-left items-center gap-8">
         <h2 className="text-xl text-gray-800 ">Item Creation Dashboard</h2>
 
-      
         <div>
           {/* <label className="block text-xs text-gray-600  my-2  ">
                 Retail Price
@@ -1313,7 +1312,7 @@ const ItemCreation = () => {
       </div>
 
       {/* Buttons */}
-      {canUserSeeThis("AE") && (
+      {canUserSeeThis("AE") ? (
         <div className="flex justify-center space-x-3 pt-4">
           <Tooltip
             title={
@@ -1351,6 +1350,12 @@ const ItemCreation = () => {
           >
             Clear
           </button>
+        </div>
+      ) : (
+        <div className="flex justify-center space-x-3 pt-4">
+          <span className="text-red-500 font-semibold">
+            You do not have access to create or edit items.
+          </span>
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Save, Printer, Loader, View, Sparkles, History } from "lucide-react";
+import { Save, Loader, View, Sparkles, History } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { HelpOutline } from "@mui/icons-material";
@@ -48,8 +48,12 @@ const PurchaseInvoice = ({
 
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const todayDate = getTodayDate();
-  const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
+  const [aiDocumentUploader, setIsAiDocumentUploader] = useState(false);
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
   const [isSaving, setIsSaving] = useState(false);
@@ -88,10 +92,10 @@ const PurchaseInvoice = ({
   // Document data
   const [documentData, setDocumentData] = useState({
     purchaseType: config.defaultValues.purchaseType || "Local",
-    vatStatus: "VAT Applied",
+    vatStatus: VATPERCENTAGE > 0 ? "VAT Applied" : "0% VAT",
     documentNo: "",
     date: todayDate,
-    paymentMode: "cash",
+    paymentMode: "credit",
     invNo: "",
     supplier: "",
     unregSuppl: "",
@@ -111,10 +115,6 @@ const PurchaseInvoice = ({
     invNumber: "",
     vatAcc: "",
   });
-  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-    ? JSON.parse(localStorage.getItem("currentUser"))
-    : "";
-  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   const fetchDocumentDetail = async (documentNo) => {
     try {
@@ -346,11 +346,17 @@ const PurchaseInvoice = ({
 
   // Auto-save logic: persist new document drafts to localStorage
   useEffect(() => {
-    if (mode === "new" && items.some((it) => it.code && it.code.trim() !== "")) {
+    if (
+      mode === "new" &&
+      items.some((it) => it.code && it.code.trim() !== "")
+    ) {
       const draft = {
         items,
       };
-      localStorage.setItem(`cubix_draft_${documentType}`, JSON.stringify(draft));
+      localStorage.setItem(
+        `cubix_draft_${documentType}`,
+        JSON.stringify(draft),
+      );
     }
   }, [items, documentType, mode]);
 
@@ -656,6 +662,11 @@ const PurchaseInvoice = ({
     }
 
     return response.json();
+  };
+  const formatToBackendDate = (dateStr) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
   };
   const handleSave = async () => {
     if (!documentData.supplier) {

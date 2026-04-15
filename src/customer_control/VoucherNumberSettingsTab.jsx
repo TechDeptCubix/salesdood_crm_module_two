@@ -3,7 +3,8 @@ import useApi from "../utils/useApi";
 import Modal from "../components/common/CommonModal";
 
 function VoucherNumberSettingsTab() {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const [isCommonMode, setIsCommonMode] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);

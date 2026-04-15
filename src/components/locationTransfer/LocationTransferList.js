@@ -4,7 +4,7 @@ import { RefreshCw, ArrowRight } from "lucide-react";
 
 
 export default function LocationTransferList() {
-   const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

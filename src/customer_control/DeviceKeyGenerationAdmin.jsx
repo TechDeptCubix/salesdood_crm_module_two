@@ -28,7 +28,7 @@ const DeviceKeyGeneration = (props) => {
 
     useEffect(()=>{
 
-        if(data?.result?.trim()?.toUpperCase() == "GENERATED"){
+        if(data?.result?.trim()?.toUpperCase() === "GENERATED"){
             alert("Successfully Generated Device Key ")
             setShowDeviceKeyGeneration(prev => !prev)
             getDeviceList()

@@ -599,7 +599,7 @@ const ProductsInfo = ({
                     }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   /> */}
-                  {Number(row.itemCurrentStock) == 0 &&
+                  {Number(row.itemCurrentStock) === 0 &&
                   row.itemCurrentStock != "" ? (
                     <div style={{ backgroundColor: "#f00", padding: "6px" }}>
                       {row.itemCurrentStock}
@@ -667,7 +667,7 @@ const ProductsInfo = ({
                   <input
                     type="number"
                     value={
-                      row.itemQuantity == ""
+                      row.itemQuantity === ""
                         ? "-/-"
                         : row.Prod_Qty * row.Prod_Price ||
                           row.itemQuantity * row.itemPrice

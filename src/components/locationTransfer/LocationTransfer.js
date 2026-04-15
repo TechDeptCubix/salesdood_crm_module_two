@@ -276,7 +276,7 @@ const LocationTransfer = ({
   const handleSave = async () => {
     try {
       if (
-        documentData.salespersonId?.trim() == documentData.cordinatorid?.trim()
+        documentData.salespersonId?.trim() === documentData.cordinatorid?.trim()
       ) {
         alert("From and To Location Cannot be Same");
       }

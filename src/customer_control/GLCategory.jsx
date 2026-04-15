@@ -3,8 +3,8 @@ import useApi from "../utils/useApi";
 import GLSettingsTabPopup from "./GLSettingsTabPopup";
 
 function GLCategory() {
-    const COMPANY_CODE = localStorage.getItem("companyCode");
-const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+    const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentEditingAccountGL, setCurrentEditingAccountGL] = useState(null)
     const currentEditingAccountGLRef = useRef()
@@ -103,7 +103,7 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
     useEffect(() => {
 
         if (datapostUpdateGLSettings) {
-            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() == "SAVED") {
+            if (datapostUpdateGLSettings?.result?.trim()?.toUpperCase() === "SAVED") {
                 alert("Success")
             }
         }
@@ -174,7 +174,7 @@ const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
 
                                             {currentEditingAccountGL ?
-                                                currentEditingAccountGL?.LIST == item?.LIST ?
+                                                currentEditingAccountGL?.LIST === item?.LIST ?
                                                     <input onChange={(e) => handleInputAccountNumber(e)} value={typedAccountNumber} className="border border-red-300 rounded px-3 py-0 text-right no-spinner" />
                                                     :
                                                     <p>{item?.LIST}</p>

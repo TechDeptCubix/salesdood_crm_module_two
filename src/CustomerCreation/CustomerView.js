@@ -13,9 +13,8 @@ import {
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
-
 const CustomerView = () => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const location = useLocation();
   const customerType = location.state?.customerType;
 
@@ -98,7 +97,7 @@ const CustomerView = () => {
       const filtered = tableRows.filter(
         (rec) =>
           rec.ACCOUNT?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          rec.DESCRIPTION?.toLowerCase().includes(searchTerm.toLowerCase())
+          rec.DESCRIPTION?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
       setFilteredRows(filtered);
     }
@@ -295,17 +294,17 @@ const CustomerView = () => {
           {/* <span className="px-3 py-1 text-xs text-gray-700">
             Page {currentPage} of {totalPages}
           </span> */}
-   <button
-      onClick={() => paginate(currentPage + 1)}
-      disabled={currentPage === totalPages || filteredRows.length === 0}
-      className={`px-3 py-1 text-xs rounded-lg ${
-        currentPage === totalPages || filteredRows.length === 0
-          ? "bg-gray-200 cursor-not-allowed text-gray-500"
-          : "bg-blue-600 text-white hover:bg-blue-700"
-      }`}
-    >
-      Next
-    </button>
+          <button
+            onClick={() => paginate(currentPage + 1)}
+            disabled={currentPage === totalPages || filteredRows.length === 0}
+            className={`px-3 py-1 text-xs rounded-lg ${
+              currentPage === totalPages || filteredRows.length === 0
+                ? "bg-gray-200 cursor-not-allowed text-gray-500"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            }`}
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>

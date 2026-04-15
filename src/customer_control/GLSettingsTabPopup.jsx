@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
 
 function GLSettingsTabPopup(props) {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const { typedAccountNumber, setTypedAccountNumber } = props;

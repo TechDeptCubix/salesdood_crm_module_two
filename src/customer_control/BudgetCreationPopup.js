@@ -7,7 +7,8 @@ import MuiAlert from "@mui/material/Alert";
 import axios from "axios";
 
 const BudgetCreationPopup = (props) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+    const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
   const [departmentList, setDepartmentList] = useState(null);
   const { setBudgetCreationForm, accountFromparent } = props;
   const [date, setDate] = useState("");
@@ -69,22 +70,22 @@ const BudgetCreationPopup = (props) => {
     let apiUrl = `${BASE_URL}/api/BudgetCRM`;
     e.preventDefault();
 
-    if (date == "") {
+    if (date === "") {
       alert("please select date ");
       return;
     }
 
-    if (amount == "") {
+    if (amount === "") {
       alert("please enter amount ");
       return;
     }
 
-    if (selectedOption.Description == "") {
+    if (selectedOption.Description === "") {
       alert("please select cost center ");
       return;
     }
 
-    if (selectedDepartment.deptno == "") {
+    if (selectedDepartment.deptno === "") {
       alert("please select department ");
       return;
     }
@@ -121,7 +122,7 @@ const BudgetCreationPopup = (props) => {
 
   useEffect(() => {
     if (datapostBudget) {
-      if (datapostBudget.result?.trim()?.toUpperCase() == "SAVED") {
+      if (datapostBudget.result?.trim()?.toUpperCase() === "SAVED") {
         setDate("");
         setAmount("");
 

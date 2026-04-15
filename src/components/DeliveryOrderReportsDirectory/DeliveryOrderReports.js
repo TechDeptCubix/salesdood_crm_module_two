@@ -10,9 +10,7 @@ import axios from "axios";
 import PDCReportPrint from "../PDCDirectory/PDCReportPrint";
 
 const DeliveryOrderReports = () => {
-
-    const COMPANY_CODE = localStorage?.getItem("companyCode") || "";
-
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "Delivery Order List", mode: "DELIVERYLIST" },
     { id: "value-2", label: "Delivery Order (invoiced)", mode: "DOINVOICED" },
@@ -74,7 +72,7 @@ const DeliveryOrderReports = () => {
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
     axios
@@ -128,7 +126,7 @@ const DeliveryOrderReports = () => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -203,7 +201,7 @@ const DeliveryOrderReports = () => {
         }
 
         return `"${String(value).replace(/"/g, '""')}"`;
-      })
+      }),
     );
 
     const csvContent = [headerRow, ...dataRows]

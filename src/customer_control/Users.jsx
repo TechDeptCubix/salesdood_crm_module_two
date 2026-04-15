@@ -13,19 +13,15 @@ import ic_new_user from "../img/ic_new_user.png";
 import ic_list from "../img/ic_list.png";
 import ListOfUsers from "./ListOfUsers";
 import ic_edit_user from "../img/ic_edit_user.png";
-
-
-import axios from "axios"
 import UploadSealSignPopup from "./UploadSealSignPopup";
 import ViewUploadedSealSignPopup from "./ViewUploadedSealSignPopup";
-
 const Users = () => {
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [showUploadPopup, setShowUploadPopup] = useState(false);
   const [showViewPopup, setShowViewPopup] = useState(false);
 
-  const [currentDetailsForImageUpload, setCurrentDetailsForImageUpload] = useState(null)
-
+  const [currentDetailsForImageUpload, setCurrentDetailsForImageUpload] =
+    useState(null);
 
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -33,7 +29,14 @@ const Users = () => {
 
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
+  const [COMPANY_CODE, setCompanyCode] = useState(
+    localStorage.getItem("companyCode") || "-",
+  );
 
+  useEffect(() => {
+    const code = localStorage.getItem("companyCode") || "-";
+    setCompanyCode(code);
+  }, []);
   const [clickedUserFromList, setClickedUserFromList] = useState(null);
   const [
     selectedEmployeeObjectFromAutoComplete,
@@ -123,7 +126,7 @@ const Users = () => {
   useEffect(() => {
     if (postData) {
       console.log("post data", postData);
-      if (postData.result?.trim()?.toUpperCase() == "SAVED") {
+      if (postData.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Success");
         setInputValue("");
         setLoading(false);
@@ -137,7 +140,7 @@ const Users = () => {
 
   const handleSave = async () => {
     if (currentUserToBeEdited) {
-      if (typedUserRole?.trim()?.toUpperCase() == "ALL") {
+      if (typedUserRole?.trim()?.toUpperCase() === "ALL") {
         alert("please select a role");
         return;
       }
@@ -146,7 +149,7 @@ const Users = () => {
         typedUsername,
         typedPassword,
         typedSalesmanCode,
-        typedEmployeeCode
+        typedEmployeeCode,
       );
 
       // removed harcoded checking of role SALESPERSON if they didnt choose salesperson pass blank
@@ -182,7 +185,7 @@ const Users = () => {
         },
       });
     } else {
-      if (selectedRoleForUserCreation?.trim()?.toUpperCase() == "ALL") {
+      if (selectedRoleForUserCreation?.trim()?.toUpperCase() === "ALL") {
         alert("please select a role");
         return;
       }
@@ -191,7 +194,7 @@ const Users = () => {
         typedUsername,
         typedPassword,
         typedSalesmanCode,
-        typedEmployeeCode
+        typedEmployeeCode,
       );
 
       if (
@@ -204,7 +207,7 @@ const Users = () => {
       }
 
       getUsersForDuplicateCheckOnSave(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`,
       )
         .then((res) => {
           console.log("res of user dupe check", res);
@@ -243,18 +246,20 @@ const Users = () => {
   };
 
   useEffect(() => {
+    if (!COMPANY_CODE) return;
+
     getRoles(
-      `${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`
+      `${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`,
     );
 
     getEmployeeList(
-      `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`
+      `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`,
     );
 
     getSalesmanList(
-      `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`
+      `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
     );
-  }, []);
+  }, [COMPANY_CODE]);
 
   useEffect(() => {
     if (getDataRoles) {
@@ -268,13 +273,17 @@ const Users = () => {
     }
   }, [arrayORoles]);
 
-  useEffect(() => {
-    if (!currentUserToBeEdited) {
-      getUsersForDuplicateCheck(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`
-      );
-    }
-  }, [typedUsername]);
+  // useEffect(() => {
+  //   if (!typedUsername || currentUserToBeEdited) return;
+
+  //   const timer = setTimeout(() => {
+  //     getUsersForDuplicateCheck(
+  //       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`,
+  //     );
+  //   }, 500); // wait 500ms
+
+  //   return () => clearTimeout(timer);
+  // }, [typedUsername, COMPANY_CODE]);
 
   useEffect(() => {
     if (getDataforDuplicateCheck?.length > 0) {
@@ -286,7 +295,7 @@ const Users = () => {
     console.log(
       "currentUserToBeEdited arrayORoles",
       currentUserToBeEdited,
-      arrayORoles
+      arrayORoles,
     );
     if (currentUserToBeEdited) {
       setTypedUsername(currentUserToBeEdited.loginame);
@@ -295,12 +304,12 @@ const Users = () => {
       setTypedUserRole(currentUserToBeEdited.accessgrp?.trim());
 
       let filteredEmployee = getDataEmployeeList?.filter(
-        (itemFil) => itemFil.EmpId == currentUserToBeEdited.empcode
+        (itemFil) => itemFil.EmpId === currentUserToBeEdited.empcode,
       );
 
       console.log("filteredEmployee ", filteredEmployee);
       setSelectedEmployeeObjectFromAutoComplete(
-        filteredEmployee ? filteredEmployee[0] : null
+        filteredEmployee ? filteredEmployee[0] : null,
       );
 
       setTypedSalesmanCode(currentUserToBeEdited.sales_man?.trim());
@@ -313,19 +322,14 @@ const Users = () => {
     }
   }, [selectedEmployeeObjectFromAutoComplete]);
 
-
   const uploadImage = async (doctype_from_button_click, doctype_from_click) => {
-
     // if (!selectedFile) {
     //   console.error("No file selected");
     //   return;
     // }
-
     // try {
     //   const companyCode = localStorage.getItem("companyCode") || "-";
-
     //   const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
-
     //   const formDataObject = new FormData();
     //   formDataObject.append("DOC_CODE", itemCode || "");
     //   formDataObject.append("DOC_TYPE", "USERSEAL");
@@ -337,7 +341,6 @@ const Users = () => {
     //     `${apiPaths[0].IMG_SERVERPATH}\\DOCUMENT_UPLOAD`
     //   );
     //   formDataObject.append("description", "test");
-
     //   const response = await axios.post(
     //     `${apiPaths[0].IMG_POST_PATH}/api/Image/upload`,
     //     formDataObject,
@@ -345,24 +348,19 @@ const Users = () => {
     //       headers: { "Content-Type": "multipart/form-data" },
     //     }
     //   );
-
-
     //   showSnackbar("Image uploaded successfully!", "success");
-
-
     // } catch (error) {
     //   console.error("Image Upload Failed:", error);
     //   showSnackbar("Failed to upload image!", "error");
-
     // }
   };
-
 
   return (
     <div className=" mx-auto p-6 bg-white rounded shadow-md">
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${showClonePopup ? "" : "hidden"
-          }`}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${
+          showClonePopup ? "" : "hidden"
+        }`}
       >
         <CloneUser
           setShowClonePopup={setShowClonePopup}
@@ -559,9 +557,9 @@ const Users = () => {
               options.filter(
                 (option) =>
                   option.EmpId.toLowerCase().includes(
-                    inputValue.toLowerCase()
+                    inputValue.toLowerCase(),
                   ) ||
-                  option.Name.toLowerCase().includes(inputValue.toLowerCase())
+                  option.Name.toLowerCase().includes(inputValue.toLowerCase()),
               )
             }
           />
@@ -583,7 +581,7 @@ const Users = () => {
         setShowClonePopup={setShowClonePopup}
         setClickedUserFromList={setClickedUserFromList}
         setShowUploadPopup={setShowUploadPopup}
-        setCurrentDetailsForImageUpload = {setCurrentDetailsForImageUpload}
+        setCurrentDetailsForImageUpload={setCurrentDetailsForImageUpload}
         setShowViewPopup={setShowViewPopup}
       />
 
@@ -593,13 +591,12 @@ const Users = () => {
         currentDetailsForImageUpload={currentDetailsForImageUpload}
       />
 
-<ViewUploadedSealSignPopup
-  isOpen={showViewPopup}
-  onClose={() => setShowViewPopup(false)}
-  
-  currentDetailsForImageUpload={currentDetailsForImageUpload}
-  title="View Seal"
-/>
+      <ViewUploadedSealSignPopup
+        isOpen={showViewPopup}
+        onClose={() => setShowViewPopup(false)}
+        currentDetailsForImageUpload={currentDetailsForImageUpload}
+        title="View Seal"
+      />
     </div>
   );
 };

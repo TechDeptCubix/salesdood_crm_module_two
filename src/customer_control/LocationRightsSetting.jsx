@@ -15,10 +15,10 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import ic_user from "../img/ic_user.png";
 import UserRightsSetting from "./UserRightsSetting";
 
-
 function LocationRightsSetting() {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  // const COMPANY_CODE = localStorage.getItem("companyCode");
   const [updatedDepartmentRights, setUpdatedDepartmentRights] = useState(null);
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const {
     data: datagetgetLocationList,
@@ -64,7 +64,7 @@ function LocationRightsSetting() {
   useEffect(() => {
     if (datapostUpdateDepartmentRights) {
       if (
-        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() == "SAVED"
+        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() === "SAVED"
       ) {
         alert("Updated Location rights");
       }
@@ -73,7 +73,7 @@ function LocationRightsSetting() {
 
   const saveDepartmentRights = () => {
     let arraytoPass = updatedDepartmentRights
-      ?.filter((itemFil) => itemFil.AccessStatus == "T")
+      ?.filter((itemFil) => itemFil.AccessStatus === "T")
       ?.map((item) => {
         return {
           CMPCODE: COMPANY_CODE,
@@ -116,8 +116,8 @@ function LocationRightsSetting() {
         </div>
 
         <>
-          {datagetgetLocationList?.length == 0 &&
-          loadinggetLocationList == false ? (
+          {datagetgetLocationList?.length === 0 &&
+          loadinggetLocationList === false ? (
             <div className="p-4">
               <img style={{ width: "100px" }} src={ic_no_data}></img>{" "}
               <p className="mt-3">No data found</p>
@@ -167,9 +167,9 @@ function LocationRightsSetting() {
                                 )
                               }
                               control={
-                                <Switch checked={item.AccessStatus == "T"} />
+                                <Switch checked={item.AccessStatus === "T"} />
                               }
-                              label={item.AccessStatus == "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
+                              label={item.AccessStatus === "T" ? "On" : "Off"} // Dynamic label based on state onChange={handleChange}
                             />
                           }
                         </td>

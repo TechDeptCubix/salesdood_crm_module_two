@@ -86,7 +86,7 @@ const DepartmentTab = (props) => {
         setCompanyData((prev) => ({ ...prev, [name]: value }));
         setErrors((prev) => ({ ...prev, [name]: "" }));
 
-        if (name == "COMPID") {
+        if (name === "COMPID") {
             let apiUrl = `https://cubixweberp.com:301/api/CpaysCount/CUBOT/CMPCOUNT/${e.target.value}/-`
             console.log("api url", apiUrl)
             getDuplicateCheckOnTyping(apiUrl)
@@ -102,7 +102,7 @@ const DepartmentTab = (props) => {
 
             console.log("response of check duplicate", getData)
 
-            if (getData[0]?.Column1 == 1) {
+            if (getData[0]?.Column1 === 1) {
                 alert("Company code already exists")
                 return
             }
@@ -116,7 +116,7 @@ const DepartmentTab = (props) => {
 
         console.log("postData", postData)
 
-        if (postData?.result == "Saved") {
+        if (postData?.result === "Saved") {
 
             if (showDeleteDepartmentPopup) {
                 setShowDeleteDepartmentPopup(false)
@@ -142,7 +142,7 @@ const DepartmentTab = (props) => {
         let apiUrl = `https://cubixweberp.com:301/api/CpaysCount/CUBOT/CMPCOUNT/${companyData.COMPID}/-`
         console.log("getDuplicateCheckOnSubmit", getDuplicateCheckOnSubmit(apiUrl).then((res) => {
             console.log("getDuplicateCheckOnSubmit then", res)
-            if (res?.data[0]?.Column1 == 0) {
+            if (res?.data[0]?.Column1 === 0) {
 
                 if (!validate()) return;
 
@@ -268,7 +268,7 @@ const DepartmentTab = (props) => {
                     <div key={name} className="mt-4">
 
                         {
-                            (name == "deptno" && currentDepartmentToBeEdited) ?
+                            (name === "deptno" && currentDepartmentToBeEdited) ?
                                 <>
                                     <div className="">
 

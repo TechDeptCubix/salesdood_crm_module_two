@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import FinancialReportBaseComponentHeader from "./CommonComponentOfFinancialReportFolder/FinancialReportBaseComponentHeader.jsx";
-import { API_PATHS } from "../utils/constants";
 import useApi from "../hooks/useApiGetPost";
 import ProfitLossGroup from "./ProfitAndLossModeComponentFolder/ProfitLossGroup.jsx";
 import ProfitLossGroupPDF from "./pdf_for_report/ProfitLossPDFFolder/ProfitLossGroupPDF.js";
@@ -11,7 +10,10 @@ import ProfitLossMonthGroup from "./ProfitAndLossModeComponentFolder/ProfitLossM
 import ProfitLossMonthPDF from "./pdf_for_report/ProfitLossPDFFolder/ProfitLossMonthPDF.js";
 
 function ProfitAndLossReport() {
-    const COMPANY_CODE = localStorage.getItem("companyCode");
+      const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+    const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
     const [cleanedData, setCleanedData] = useState(null);
     const [isFinancialDataReady, setIsFinancialDataReady] = useState(false);
     const [hasCalledInitialAPI, setHasCalledInitialAPI] = useState(false);
@@ -175,7 +177,7 @@ function ProfitAndLossReport() {
 
             console.log(`🧹 before Cleaning  ${datagetTrialBalanceReport}`, parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code);
 
-            if (parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code == "PLMONTH") {
+            if (parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code === "PLMONTH") {
                
                 setCleanedData(datagetTrialBalanceReport);
             } else {

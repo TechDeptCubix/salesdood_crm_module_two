@@ -115,7 +115,7 @@ const ViewLead = ({
       fromDate: "1900-01-01",
       toDate: todayDate,
       task_coordinator:
-        userAccessGroup?.trim().toUpperCase() == "COORDINATOR"
+        userAccessGroup?.trim().toUpperCase() === "COORDINATOR"
           ? empIDFromUserObjectInLocalStorage
           : "-",
       task_salesperson:

@@ -6,13 +6,14 @@ import axios from "axios";
 import RecieptDocument from "./RecieptDocument";
 
 const RecieptPreview3 = () => {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
+  // const COMPANY_CODE = localStorage.getItem("companyCode");
   const navigate = useNavigate();
   const location = useLocation();
 
   const [receiptData, setReceiptData] = useState([]);
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   useEffect(() => {
     fetchRecieptReport();
   }, []);
