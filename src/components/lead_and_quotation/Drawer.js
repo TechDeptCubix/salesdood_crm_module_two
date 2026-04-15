@@ -332,6 +332,89 @@ const Drawer = ({
     callSalesPersonListAPI();
   }, []);
 
+  const updateLeadStatus = (dataForAPI) => {
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
+
+    let arrayWeHaveToGiveToAPI = [
+      {
+        CmpCode: company_code_from_local_storage,
+        mode: "EDIT",
+        lead_id: dataForAPI.lead_id,
+        lead_entryTime: dataForAPI.lead_entryTime,
+        lead_creatorid: dataForAPI.lead_creatorid,
+        lead_coordinator: dataForAPI.lead_coordinator,
+        lead_salesperson: dataForAPI.lead_salesperson,
+        lead_teamid: dataForAPI.lead_teamid,
+        lead_CampaignId: dataForAPI.lead_CampaignId,
+        lead_account: dataForAPI.lead_account,
+        lead_organization: dataForAPI.lead_organization,
+        lead_notes: dataForAPI.lead_notes,
+        lead_country: dataForAPI.lead_country,
+        lead_city: dataForAPI.lead_city,
+        lead_territory: dataForAPI.lead_territory,
+        lead_area: dataForAPI.lead_area,
+        lead_streetaddress: dataForAPI.lead_streetaddress,
+        lead_location: dataForAPI.lead_location,
+        lead_appartment: dataForAPI.lead_appartment,
+        lead_primarycontact: dataForAPI.lead_primarycontact,
+        lead_primarycontacttitle: dataForAPI.lead_primarycontacttitle,
+        lead_phone: dataForAPI.lead_phone,
+        lead_isphonewhatsapp: dataForAPI.lead_isphonewhatsapp,
+        lead_alt_phone: dataForAPI.lead_alt_phone,
+        lead_alt_isphonewhatsapp: dataForAPI.lead_alt_isphonewhatsapp,
+        lead_email: dataForAPI.lead_email,
+        lead_stage: "",
+        lead_probability: Number(dataForAPI.lead_probability),
+        lead_priority: dataForAPI.lead_priority,
+        lead_priority: dataForAPI.lead_priority,
+        lead_source: dataForAPI.lead_source,
+        lead_status: dataForAPI.lead_status,
+        lead_assignedto: dataForAPI.lead_assignedto,
+        lead_bookedamount: Number(dataForAPI.lead_bookedamount),
+        lead_currencycode: dataForAPI.lead_currencycode,
+        lead_currencyrate: "1",
+        deptno: "",
+        prod_code: "",
+        prod_Description: "",
+        prod_Unit: "",
+        prod_Qty: 0,
+        prod_Price: 0,
+        prod_Amount: 0,
+        prod_Comments: "",
+        prod_imagepath: "",
+      },
+    ];
+    const jsonToSend = JSON.stringify(arrayWeHaveToGiveToAPI);
+    console.log("arrayWeHaveToGiveToAPI:", arrayWeHaveToGiveToAPI);
+    console.log("jsonToSend:", jsonToSend);
+
+    const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatusUpdate/${company_code_from_local_storage}/LEADSTATUS/${dataForAPI.lead_id}/${dataForAPI.lead_status}`;
+
+    axios
+      .get(apiUrl, jsonToSend, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        console.log("res is ", dataForAPI);
+        console.log("success lead status change");
+
+       
+        window.location.reload();
+      
+      })
+      .catch((err) => {
+        console.log("error while posting lead", err.response.data);
+      });
+  };
+
+  const clickedOnResetAsNewLead = ()=>{
+    updateLeadStatus({ ...selectedLead, lead_status: "newLead" })
+  }
+
   return (
     <div>
       {isModalOpen && (
@@ -419,17 +502,17 @@ const Drawer = ({
                 {/* Lead Created on: {selectedLead.leadEntryTime } */}
 
                 <p className="text-gray-500 ">
-                  Phone: {selectedLead.lead_phone || "(973) 401 1282"}
+                  Phone: {selectedLead.lead_phone || ""}
                 </p>
                 <p className="text-gray-500 ">
-                  Email: {selectedLead.lead_email || "d.collins@boyle.info"}
+                  Email: {selectedLead.lead_email || ""}
                 </p>
                 <p className="text-gray-500  flex items-center justify-center gap-2">
                   {/* Stage: {selectedLead.stage || "d.collins@boyle.info"} */}
                   <p>{/* Stage: */}</p>
 
                   <button
-                    className={`w-full text-white text-center p-1 my-0.5 rounded ${
+                    className={`text-white text-center p-1 my-0.5 rounded ${
                       selectedLead.lead_stage === "new"
                         ? "bg-yellow-500"
                         : selectedLead.lead_stage === "discovery"
@@ -450,6 +533,11 @@ const Drawer = ({
                         selectedLead.lead_stage.slice(1)
                       : "No Stage Assigned"}
                   </button>
+
+{
+  selectedLead.lead_stage === "new" &&  <button className="rounded-lg bg-black p-2 hover:bg-blue-800 text-white" onClick={()=>clickedOnResetAsNewLead(selectedLead)}>Reset as New Lead</button>
+}
+                 
                 </p>
                 <p className="text-gray-500 ">
                   Organization:{" "}

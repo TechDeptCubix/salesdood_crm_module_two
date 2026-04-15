@@ -56,7 +56,7 @@ const LeadStatusModal = ({
         lead_bookedamount: Number(dataForAPI.lead_bookedamount),
         lead_currencycode: dataForAPI.lead_currencycode,
         lead_currencyrate: "1",
-        deptno: "HO",
+        deptno: "",
         prod_code: "",
         prod_Description: "",
         prod_Unit: "",
@@ -82,8 +82,6 @@ const LeadStatusModal = ({
       .then((res) => {
         console.log("res is ", dataForAPI);
         console.log("success lead status change");
-
-        closeStatusModal();
         window.location.reload();
         // setOpenDialogBox(true);
 

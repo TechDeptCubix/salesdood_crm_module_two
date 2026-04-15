@@ -81,22 +81,44 @@ const QualifiedLeads = () => {
         ? empIDFromUserObjectInLocalStorage
         : "-";
 
-        let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage;
+       
+
+
+    let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage ; // filterObjectFromModal.task_salesperson earlier 
+
+    let idOfCoordinatorToPassInAPI = empIDFromUserObjectInLocalStorage ;
+
+    let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage ;
 
     const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
       ? JSON.parse(localStorage.getItem("currentUser"))
       : "";
+
     const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-    if (USER_ACCESS.indexOf("OO") !== -1) {
-      console.log("String is present, that means self view");
+    if (USER_ACCESS.indexOf("ZK") !== -1) {
+      console.log("String is present, that means salesperson view");
       // just pass sales person because OO is present
     } else {
       idOfSalesPersonToPassInAPI = "-";
     }
 
+    if (USER_ACCESS.indexOf("ZL") !== -1) {
+      console.log("String is present, that means cordinator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCoordinatorToPassInAPI = "-";
+    }
+
+    if (USER_ACCESS.indexOf("ZM") !== -1) {
+      console.log("String is present, that means creator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCreatorViewToPassInAPI = "-";
+    }
+
    //const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/ALL/-/-/-/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-?task_coordinator=${taskCordinatorValue}&task_salesperson=${taskSalesValue}&task_creator_id=-`;
 
-    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/all/${taskCordinatorValue}/${idOfSalesPersonToPassInAPI}/${empIDFromUserObjectInLocalStorage}/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-`
+    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/all/${idOfCoordinatorToPassInAPI}/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/qualified/-`
 
     setIsLoadingLeads(true); // 👈 start loader
 

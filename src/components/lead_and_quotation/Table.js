@@ -546,22 +546,42 @@ const TableComponent = ({
       );
     }
 
-    let idOfSalesPersonToPassInAPI = filterObjectFromModal.task_salesperson;
+    let idOfSalesPersonToPassInAPI = currentUserEMPID ; // filterObjectFromModal.task_salesperson earlier 
+
+    let idOfCoordinatorToPassInAPI = currentUserEMPID ;
+
+    let idOfCreatorViewToPassInAPI = currentUserEMPID ;
 
     const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
       ? JSON.parse(localStorage.getItem("currentUser"))
       : "";
+
     const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-    if (USER_ACCESS.indexOf("OO") !== -1) {
-      console.log("String is present, that means self view");
+    if (USER_ACCESS.indexOf("ZK") !== -1) {
+      console.log("String is present, that means salesperson view");
       // just pass sales person because OO is present
     } else {
       idOfSalesPersonToPassInAPI = "-";
     }
 
+    if (USER_ACCESS.indexOf("ZL") !== -1) {
+      console.log("String is present, that means cordinator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCoordinatorToPassInAPI = "-";
+    }
+
+    if (USER_ACCESS.indexOf("ZM") !== -1) {
+      console.log("String is present, that means creator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCreatorViewToPassInAPI = "-";
+    }
+
     
 // after currentUserEMPID lead id after status stage
-    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/EXqualified/${filterObjectFromModal.task_coordinator}/${idOfSalesPersonToPassInAPI}/${currentUserEMPID}/-/${currentSelectedDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-`
+// pass - if admin or other users in lead_creatorid but if selfview is enabled in rights pass -
+    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/EXqualified/${idOfCoordinatorToPassInAPI}/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/${currentSelectedDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-`
                                                                                     
 
     setIsLoadingLeads(true); // 👈 start loader
