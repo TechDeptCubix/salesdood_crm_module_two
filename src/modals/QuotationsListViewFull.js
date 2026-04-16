@@ -11,6 +11,8 @@ import PaginationControls from "../components/lead_and_quotation/PaginationContr
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 
 const QuotationsListViewFull = () => {
+
+
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
     : "-";
@@ -147,7 +149,7 @@ const QuotationsListViewFull = () => {
 
     let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage ; // filterObjectFromModal.task_salesperson earlier 
 
-    let idOfCoordinatorToPassInAPI = empIDFromUserObjectInLocalStorage ;
+    
 
     let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage ;
 
@@ -160,22 +162,30 @@ const QuotationsListViewFull = () => {
       console.log("String is present, that means salesperson view");
       // just pass sales person because OO is present
     } else {
-      idOfSalesPersonToPassInAPI = "-";
+      if(filterObjectFromModal?.task_owner_id && filterObjectFromModal?.task_owner_id != "-"){
+        idOfSalesPersonToPassInAPI = filterObjectFromModal?.task_owner_id
+      }else{
+        idOfSalesPersonToPassInAPI = "-";
+      }
+     
+      
     }
 
-    if (USER_ACCESS.indexOf("ZL") !== -1) {
-      console.log("String is present, that means cordinator view");
-      // just pass sales person because OO is present
-    } else {
-      idOfCoordinatorToPassInAPI = "-";
-    }
 
     if (USER_ACCESS.indexOf("ZM") !== -1) {
       console.log("String is present, that means creator view");
       // just pass sales person because OO is present
     } else {
-      idOfCreatorViewToPassInAPI = "-";
+      if(filterObjectFromModal?.task_creator_id && filterObjectFromModal?.task_creator_id != "-"){
+        idOfCreatorViewToPassInAPI = filterObjectFromModal?.task_creator_id
+      }else{
+        idOfCreatorViewToPassInAPI = "-";
+      }
+      
     }
+
+    let stageToPassToAPI =  currentSelectedStage
+
 
     // controller is CRMTaskMainListFilter confirmed
      
@@ -185,7 +195,7 @@ const QuotationsListViewFull = () => {
 
     // url path structure is CRMTaskMainListFilter/cmpcode/mode/task_owner_id/task_creator_id/job_code/taskid/task_owner_department/datfrom/ dateto/freetext/priority/stage in place of priority pagination number is passed 
 
-    url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+    url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
 
       const response = await requestQuotationList({
         url: url,
@@ -400,9 +410,13 @@ const QuotationsListViewFull = () => {
                 Customer Submission & Awaiting Approval
               </MenuItem>
               <MenuItem value="Customer Approval">Customer Approval</MenuItem>
-              <MenuItem value="Customer Rejection-Negotiation">
-                Customer Rejection-Negotiation
+              <MenuItem value="Customer Negotiation">
+              Customer Negotiation
               </MenuItem>
+               <MenuItem value="Lost-Customer Rejection">
+                Customer Rejection
+              </MenuItem>
+              
             </TextField>
           </div>
 
@@ -457,6 +471,8 @@ const QuotationsListViewFull = () => {
           applyFilters={applyFilters}
           closeFilter={() => setShowLeadFilter(false)}
           fetchQuotationList={fetchQuotationList}
+          currentSelectedStage={currentSelectedStage}
+          setCurrentSelectedStage = {setCurrentSelectedStage}
         />
       )}
     </div>

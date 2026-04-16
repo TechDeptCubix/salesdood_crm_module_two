@@ -561,14 +561,25 @@ const TableComponent = ({
       console.log("String is present, that means salesperson view");
       // just pass sales person because OO is present
     } else {
-      idOfSalesPersonToPassInAPI = "-";
+      if(filterObjectFromModal?.task_salesperson  && filterObjectFromModal?.task_salesperson?.trim() != "" ){
+        idOfSalesPersonToPassInAPI = filterObjectFromModal?.task_salesperson;
+      }else{
+        idOfSalesPersonToPassInAPI = "-";
+      }
+      
     }
 
     if (USER_ACCESS.indexOf("ZL") !== -1) {
       console.log("String is present, that means cordinator view");
       // just pass sales person because OO is present
     } else {
-      idOfCoordinatorToPassInAPI = "-";
+      
+       if(filterObjectFromModal?.task_coordinator  && filterObjectFromModal?.task_coordinator?.trim() != "" ){
+        idOfCoordinatorToPassInAPI = filterObjectFromModal?.task_coordinator
+       }else{
+        idOfCoordinatorToPassInAPI = "-";
+       }
+      
     }
 
     if (USER_ACCESS.indexOf("ZM") !== -1) {

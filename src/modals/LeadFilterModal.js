@@ -14,6 +14,13 @@ const LeadFilterModal = ({
   let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths") ? JSON.parse( localStorage.getItem("apiPaths") ) : "-"
 
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+      ? JSON.parse(localStorage.getItem("currentUser"))
+      : "";
+
+  const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+  
+
   console.log("from lead filter rows:", rows);
 
   const currentDepartmentFromLocalStorage = localStorage.getItem("currentSelectedDepartment");
@@ -225,7 +232,8 @@ const LeadFilterModal = ({
             </select>
           </div> */}
 
-          {/* Coordinator */}
+
+          {(USER_ACCESS.indexOf("ZL") !== -1) ? null :
           <div className="flex justify-between items-center border-b pb-2">
             <span className="text-gray-700">Coordinator</span>
             <select
@@ -239,21 +247,28 @@ const LeadFilterModal = ({
               })}
             </select>
           </div>
+}
 
-          {/* Salesperson */}
-          <div className="flex justify-between items-center border-b pb-2">
-            <span className="text-gray-700">Salesperson</span>
-            <select
-              className="text-gray-500 text-sm border border-gray-300 rounded px-2 py-1"
-              value={filterValuesState.task_salesperson}
-              onChange={(e) => setFilterValuesState({...filterValuesState, task_salesperson:e.target.value}) }
-            >
-              <option value="">Select Salesperson</option>
-              {salespersonList?.map((item) => {
-                return <option value={item.EMP_ID}>{item.NAME}</option>;
-              })}
-            </select>
-          </div>
+          {
+  (USER_ACCESS.indexOf("ZK") !== -1) ? null :
+
+   
+   <div className="flex justify-between items-center border-b pb-2">
+   <span className="text-gray-700">Salesperson</span>
+   <select
+     className="text-gray-500 text-sm border border-gray-300 rounded px-2 py-1"
+     value={filterValuesState.task_salesperson}
+     onChange={(e) => setFilterValuesState({...filterValuesState, task_salesperson:e.target.value}) }
+   >
+     <option value="">Select Salesperson</option>
+     {salespersonList?.map((item) => {
+       return <option value={item.EMP_ID}>{item.NAME}</option>;
+     })}
+   </select>
+ </div>
+}
+
+         
 
          
         </div>

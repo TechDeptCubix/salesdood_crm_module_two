@@ -5,7 +5,9 @@ import axios from "axios";
 const QuotationListFilterModal = ({
   closeFilter,
   isQualifiedLeads,
-  fetchQuotationList
+  fetchQuotationList,
+  setCurrentSelectedStage,
+  currentSelectedStage
 }) => {
 
   let company_code_from_local_storage = localStorage.getItem("companyCode") ? localStorage.getItem("companyCode") : "-"
@@ -19,8 +21,41 @@ const QuotationListFilterModal = ({
     "currentSelectedDepartment"
   );
 
+  const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
+
+  let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage ; // filterObjectFromModal.task_salesperson earlier 
+
+  let idOfCoordinatorToPassInAPI = empIDFromUserObjectInLocalStorage ;
+
+  let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage ;
+
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+
+  const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+  if (USER_ACCESS.indexOf("ZK") !== -1) {
+    console.log("String is present, that means salesperson view");
+    // just pass sales person because OO is present
+  } else {
+    idOfSalesPersonToPassInAPI = "-";
+  }
+
+  if (USER_ACCESS.indexOf("ZL") !== -1) {
+    console.log("String is present, that means cordinator view");
+    // just pass sales person because OO is present
+  } else {
+    idOfCoordinatorToPassInAPI = "-";
+  }
+
+  if (USER_ACCESS.indexOf("ZM") !== -1) {
+    console.log("String is present, that means creator view");
+    // just pass sales person because OO is present
+  } else {
+    idOfCreatorViewToPassInAPI = "-";
+  }
+
   const [selectedRange, setSelectedRange] = useState("");
-  const [selectedStage, setSelectedStage] = useState("");
   const [selectedLeadSource, setSelectedLeadSource] = useState("");
   const [createDate, setCreateDate] = useState("");
   const [coordinatorList, setCoordinatorList] = useState(null);
@@ -190,27 +225,32 @@ const QuotationListFilterModal = ({
           )}
 
           {/* Lead Stage */}
-          {isQualifiedLeads && (
+          
             <div className="flex justify-between items-center border-b pb-2">
-              <span className="text-gray-700">Lead Stage</span>
+              <span className="text-gray-700">Stage</span>
               <select
-                className="text-gray-500 text-sm border border-gray-300 rounded px-2 py-1"
-                value={selectedStage}
-                onChange={(e) => setSelectedStage(e.target.value)}
+                className="text-gray-500 text-sm border border-gray-300 rounded px-2 py-1 max-w-[100px]"
+                value={currentSelectedStage}
+                onChange={(e) => setCurrentSelectedStage(e.target.value)}
               >
-                <option value="">Select</option>
-                <option value="new">New</option>
-                <option value="discovery">Discovery</option>
-                <option value="proposal">Proposal</option>
-                <option value="negotiation">Negotiation</option>
-                <option value="won">Won</option>
-                <option value="lost">Lost</option>
+                <option value="-">All</option>
+                <option value="Draft">Draft</option>
+                <option value="For Approval">For Approval</option>
+                <option value="Approved">Approved</option>
+                <option value="Customer Submission & Awaiting Approval">Customer Submission & Awaiting Approval</option>
+                <option value="Customer Approval">Customer Approval</option>
+                <option value="Customer Negotiation">Customer Negotiation</option>
+                <option value="Lost-Customer Rejection">Customer Rejection</option>
+                
+
+               
+
               </select>
             </div>
-          )}
+        
 
           {/* Lead Status */}
-          {!isQualifiedLeads && (
+          {/* {!isQualifiedLeads && (
             <div className="flex justify-between items-center border-b pb-2 mt-2">
               <span className="text-gray-700">Lead Status</span>
               <select
@@ -230,7 +270,7 @@ const QuotationListFilterModal = ({
                 <option value="unQualified">Unqualified</option>
               </select>
             </div>
-          )}
+          )} */}
 
           {/* Lead Source */}
           {/* <div className="flex justify-between items-center border-b pb-2">
@@ -250,7 +290,7 @@ const QuotationListFilterModal = ({
             </select>
           </div> */}
 
-          {(userAccessGroup?.trim().toUpperCase() === "ADMIN" || userAccessGroup?.trim().toUpperCase() === "CADMIN" || userAccessGroup?.trim().toUpperCase() === "COORDINATOR") && (
+          {/* {(userAccessGroup?.trim().toUpperCase() === "ADMIN" || userAccessGroup?.trim().toUpperCase() === "CADMIN" || userAccessGroup?.trim().toUpperCase() === "COORDINATOR") && (
             <div className="flex justify-between items-center border-b pb-2">
               <span className="text-gray-700">Coordinator</span>
               <select
@@ -269,11 +309,31 @@ const QuotationListFilterModal = ({
                 })}
               </select>
             </div>
-          )}
+          )} */}
 
-          {(userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
-          userAccessGroup?.trim().toUpperCase() === "CADMIN" ||
-            userAccessGroup?.trim().toUpperCase() === "COORDINATOR") && (
+
+{(USER_ACCESS.indexOf("ZM") !== -1)  ? null : 
+              <div className="flex justify-between items-center border-b pb-2">
+                <span className="text-gray-700">Creator</span>
+                <select
+                  className="text-gray-500 text-sm border border-gray-300 rounded px-2 py-1"
+                  value={filterValuesState.task_creator_id}
+                  onChange={(e) =>
+                    setFilterValuesState({
+                      ...filterValuesState,
+                      task_creator_id: e.target.value?.trim(),
+                    })
+                  }
+                >
+                  <option value="">Select Creator</option>
+                  {salespersonList?.map((item) => {
+                    return <option value={item.EMP_ID}>{item.NAME}</option>;
+                  })}
+                </select>
+              </div>
+}
+
+          {(USER_ACCESS.indexOf("ZK") !== -1)  ? null : 
               <div className="flex justify-between items-center border-b pb-2">
                 <span className="text-gray-700">Salesperson</span>
                 <select
@@ -292,7 +352,8 @@ const QuotationListFilterModal = ({
                   })}
                 </select>
               </div>
-            )}
+}
+            
         </div>
       </div>
     </div>

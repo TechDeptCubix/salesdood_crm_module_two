@@ -72,8 +72,6 @@ const SalesTab = ({
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const { request: requestSaveCustomer } = useApi();
 
