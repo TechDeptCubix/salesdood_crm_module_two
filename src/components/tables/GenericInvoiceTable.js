@@ -97,6 +97,8 @@ const GenericInvoiceTable = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeComponent, setActiveComponent] = useState(null);
+  const [selectedProductForSidebar, setSelectedProductForSidebar] =
+    useState(null);
   const [modalSuggestions, setModalSuggestions] = useState([]);
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
@@ -132,13 +134,10 @@ const GenericInvoiceTable = ({
   };
 
   const renderSidebarContent = () => {
-    if (!activeComponent) return null;
-    const focusedItem = items?.find((i) => i.id === focusedRowId);
-    if (!focusedItem || (!focusedItem.code && !activeComponent)) return null;
+    if (!activeComponent || !selectedProductForSidebar) return null;
 
-    const selectedProduct = { Code: focusedItem.code, id: focusedItem.code };
     const mode = modeMap[activeComponent.component];
-    const componentProps = { selectedProduct, mode };
+    const componentProps = { selectedProduct: selectedProductForSidebar, mode };
 
     switch (activeComponent.component) {
       case "DeliveryOrder":
@@ -646,6 +645,10 @@ const GenericInvoiceTable = ({
               const buttonConfig = functionKeys[e.key];
               if (buttonConfig) {
                 setActiveComponent(buttonConfig);
+                setSelectedProductForSidebar({
+                  Code: focusedItem.code,
+                  id: focusedItem.code,
+                });
                 setSidebarOpen(true);
               }
             }
@@ -2132,9 +2135,13 @@ const GenericInvoiceTable = ({
           onClose={() => {
             setSidebarOpen(false);
             setActiveComponent(null);
+            setSelectedProductForSidebar(null);
           }}
-          title={activeComponent?.label}
-          selectedProduct={selectedProduct}
+          title={
+            activeComponent?.fullLabel || activeComponent?.label || "Details"
+          }
+          button={activeComponent?.button || ""}
+          selectedProduct={selectedProductForSidebar}
           width={1000}
         >
           {renderSidebarContent()}
