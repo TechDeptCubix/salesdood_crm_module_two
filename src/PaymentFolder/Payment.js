@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Switch, FormControlLabel, RadioGroup, Radio } from "@mui/material";
 import dayjs from "dayjs";
 import {
   FileText,
@@ -13,8 +12,6 @@ import {
   TrendingDown,
   Briefcase,
   Home,
-  Menu,
-  X,
   TicketCheck,
   Landmark,
   HandCoins,
@@ -22,10 +19,8 @@ import {
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
 import {
-  FaExpand,
   FaSave,
-  FaPrint,
-  FaTimes,
+  
   FaEye,
   FaPlus,
 } from "react-icons/fa";
@@ -1865,7 +1860,7 @@ const Payment = () => {
           header={true}
         >
           <CreditCustomerList
-            defaultType="Suppliers"
+            defaultType="All"
             handleCustomerSelect={handleDrAccountSelect}
           />
         </Modal>

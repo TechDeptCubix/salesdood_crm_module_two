@@ -6,8 +6,6 @@ import {
   MapPin,
   Users,
   TrendingUp,
-  Globe,
-  Star,
   CheckCircle,
   Database,
 } from "lucide-react";

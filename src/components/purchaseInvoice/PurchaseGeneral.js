@@ -376,14 +376,13 @@ const PurchaseGeneral = ({
             variant="outlined"
             size="small"
             value={
-              purchaseInvoiceData.purchaseDate ||
-              new Date().toISOString().split("T")[0]
+              purchaseInvoiceData.date || new Date().toISOString().split("T")[0]
             }
             onChange={(e) => {
               const newDate = e.target.value;
               setPurchaseInvoiceData({
                 ...purchaseInvoiceData,
-                purchaseDate: newDate,
+                date: newDate,
               });
             }}
             InputLabelProps={{ shrink: true }}

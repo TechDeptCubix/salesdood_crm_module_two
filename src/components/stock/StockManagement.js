@@ -57,7 +57,7 @@ const StockManagement = () => {
     async (
       query,
       searchByValue,
-      location = "A",
+      location = DEPARTMENT_LOCATIOIN,
       page = pageNumber,
       limit = pageSize,
     ) => {

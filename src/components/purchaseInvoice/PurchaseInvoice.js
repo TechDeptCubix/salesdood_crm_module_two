@@ -663,11 +663,7 @@ const PurchaseInvoice = ({
 
     return response.json();
   };
-  const formatToBackendDate = (dateStr) => {
-    if (!dateStr) return "";
-    const [year, month, day] = dateStr.split("-");
-    return `${day}/${month}/${year}`;
-  };
+
   const handleSave = async () => {
     if (!documentData.supplier) {
       alert("Please select a supplier");

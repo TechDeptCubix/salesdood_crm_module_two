@@ -15,6 +15,11 @@ import InvoiceSuggestionList from "../salesInvoice/InvoiceSuggestionList";
 import ColumnManagingModal from "../salesInvoice/ColumnManagingModal";
 import ProductListing from "../salesInvoice/ProductsModal";
 import Modal from "../common/CommonModal";
+import ReuseSidebar from "../salesInvoice/ReuseSidebar";
+import AllDoSidebar from "../salesInvoice/AllDoSidebar";
+import GenericComponent from "../salesInvoice/GenericComponent";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import { useNavigate } from "react-router-dom";
 
 const GenericInvoiceTable = ({
   items,
@@ -43,9 +48,7 @@ const GenericInvoiceTable = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
-  const [departmentLocation, setDepartmentLocation] = useState(
-    localStorage.getItem("departmentLocation") || "A",
-  );
+  const departmentLocation = localStorage.getItem("departmentLocation") || "A";
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
@@ -92,6 +95,8 @@ const GenericInvoiceTable = ({
   const [focusedRowId, setFocusedRowId] = useState(null);
   const [focusedCell, setFocusedCell] = useState({ rowId: null, field: null });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeComponent, setActiveComponent] = useState(null);
   const [modalSuggestions, setModalSuggestions] = useState([]);
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
@@ -108,6 +113,58 @@ const GenericInvoiceTable = ({
   const PAGE_SIZE = 50;
 
   const { request, loading } = useApi();
+  const navigate = useNavigate();
+
+  const modeMap = {
+    AllTransactions: "All_Transactions",
+    DeliveryOrder: "Dorder",
+    SalesOrder: "Sorder",
+    Quotations: "Quot",
+    PendingOrder: "Porder",
+    OrderRequest: "Orderreq",
+    SalesmanRequest: "Smanreq",
+    Claim: "Claim",
+    Sales: "Sales",
+    Purchase: "Purchase",
+    QuotationTrack: "Quot_Track",
+    Transit: "Transit",
+    ItemDetails: "ItemDetails",
+  };
+
+  const renderSidebarContent = () => {
+    if (!activeComponent) return null;
+    const focusedItem = items?.find((i) => i.id === focusedRowId);
+    if (!focusedItem || (!focusedItem.code && !activeComponent)) return null;
+
+    const selectedProduct = { Code: focusedItem.code, id: focusedItem.code };
+    const mode = modeMap[activeComponent.component];
+    const componentProps = { selectedProduct, mode };
+
+    switch (activeComponent.component) {
+      case "DeliveryOrder":
+      case "PendingOrder":
+      case "SalesOrder":
+      case "Sales":
+      case "SalesmanRequest":
+      case "Purchase":
+      case "AllTransactions":
+      case "Transit":
+      case "QuotationTrack":
+      case "Quotations":
+      case "OrderRequest":
+      case "Claim":
+        return (
+          <AllDoSidebar
+            {...componentProps}
+            exportFileName={activeComponent?.fullLabel}
+          />
+        );
+      default:
+        return (
+          <GenericComponent title={activeComponent.label} {...componentProps} />
+        );
+    }
+  };
 
   // Validation helper function
   const validateRequiredFields = useCallback(() => {
@@ -266,7 +323,7 @@ const GenericInvoiceTable = ({
     async (
       query = "-",
       searchByValue = searchBy,
-      location = "A",
+      location = departmentLocation,
       page = modalPageNumber,
       limit = modalPageSize,
     ) => {
@@ -304,12 +361,19 @@ const GenericInvoiceTable = ({
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE, modalPageNumber, modalPageSize],
+    [
+      searchBy,
+      BASE_URL,
+      COMPANY_CODE,
+      modalPageNumber,
+      modalPageSize,
+      departmentLocation,
+    ],
   );
 
   // For Suggestions (with pagination)
   const fetchSuggestionsWithPagination = useCallback(
-    async (query = "", page = 1, location = "A") => {
+    async (query = "", page = 1, location = departmentLocation) => {
       const formattedQuery = query.replace(/\//g, "%2F");
 
       try {
@@ -417,7 +481,13 @@ const GenericInvoiceTable = ({
   const openProductModal = async (rowId, query = "-") => {
     setModalSearchQuery(query);
     setModalPageNumber(1);
-    fetchProductDataForModal(query, searchBy, "A", 1, modalPageSize);
+    fetchProductDataForModal(
+      query,
+      searchBy,
+      departmentLocation,
+      1,
+      modalPageSize,
+    );
     fetchModalTotalCount(query, searchBy);
     setIsModalOpen(true);
     setShowSidebar(false);
@@ -427,10 +497,22 @@ const GenericInvoiceTable = ({
     async (query = "-") => {
       setModalSearchQuery(query);
       setModalPageNumber(1);
-      fetchProductDataForModal(query, searchBy, "A", 1, modalPageSize);
+      fetchProductDataForModal(
+        query,
+        searchBy,
+        departmentLocation,
+        1,
+        modalPageSize,
+      );
       fetchModalTotalCount(query, searchBy);
     },
-    [fetchProductDataForModal, fetchModalTotalCount, searchBy, modalPageSize],
+    [
+      fetchProductDataForModal,
+      fetchModalTotalCount,
+      searchBy,
+      modalPageSize,
+      departmentLocation,
+    ],
   );
 
   useEffect(() => {
@@ -438,7 +520,7 @@ const GenericInvoiceTable = ({
       fetchProductDataForModal(
         modalSearchQuery,
         searchBy,
-        "A",
+        departmentLocation,
         modalPageNumber,
         modalPageSize,
       );
@@ -450,30 +532,124 @@ const GenericInvoiceTable = ({
     searchBy,
     fetchProductDataForModal,
     modalSearchQuery,
+    departmentLocation,
   ]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      // Check if we are interacting within this table
+      const isInThisTable =
+        tableRef.current && tableRef.current.contains(e.target);
+
+      // Check if we're in a modal
+      const isInModal =
+        e.target.closest(".modal-container") ||
+        document.querySelector('[role="dialog"]') ||
+        document.querySelector(".MuiModal-root");
+
+      const isInAccountField =
+        e.target.hasAttribute("data-field-type") &&
+        e.target.getAttribute("data-field-type") === "account";
+
       if (e.key === "F2" && focusedRowId !== null && !isModalOpen) {
-        // Check if the focused element is within THIS specific table
-        const isInThisTable =
-          tableRef.current && tableRef.current.contains(e.target);
-
-        // Check if we're in a modal (any modal)
-        const isInModal =
-          e.target.closest(".modal-container") ||
-          document.querySelector('[role="dialog"]') ||
-          document.querySelector(".MuiModal-root");
-
-        // Check if the active element has a data-field-type attribute (from OtherCostSection)
-        const isInAccountField =
-          e.target.hasAttribute("data-field-type") &&
-          e.target.getAttribute("data-field-type") === "account";
-
         if (isInThisTable && !isInModal && !isInAccountField) {
           e.preventDefault();
           e.stopPropagation();
           openProductModal(focusedRowId);
+        }
+      }
+
+      // Handle function keys for sidebar components
+      if (
+        e.key.startsWith("F") &&
+        e.key !== "F2" &&
+        focusedRowId !== null &&
+        !isModalOpen
+      ) {
+        if (isInThisTable && !isInModal && !isInAccountField) {
+          const focusedItem = items?.find((i) => i.id === focusedRowId);
+          if (focusedItem && focusedItem.code) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (e.key === "F3") {
+              if (canUserSeeThis("JM")) {
+                navigate("/itemCreation", { state: focusedItem.code });
+                return;
+              }
+            }
+
+            const functionKeys = {
+              F1: {
+                component: "SalesOrder",
+                label: "Sales Order Pending",
+                fullLabel: "Sales Order Pending",
+                button: "F1",
+              },
+              F4: {
+                component: "OrderRequest",
+                label: "Order request",
+                fullLabel: "Order Request",
+                button: "F4",
+              },
+              F7: {
+                component: "Sales",
+                label: "Sales History",
+                fullLabel: "Sales History",
+                button: "F7",
+              },
+              F8: {
+                component: "Purchase",
+                label: "Purchase History",
+                fullLabel: "Purchase History",
+                button: "F8",
+              },
+              F9: {
+                component: "AllTransactions",
+                label: "Complete Transaction History",
+                fullLabel: "Complete Transaction History",
+                button: "F9",
+              },
+              F10: {
+                component: "PendingOrder",
+                label: "Pending Purchase Order",
+                fullLabel: "Pending Purchase Order",
+                button: "F10",
+              },
+              F11: {
+                component: "QuotationHistory",
+                label: "Quotation History",
+                fullLabel: "Quotation History",
+                button: "F11",
+              },
+              F12: {
+                component: "OrderRequestHistory",
+                label: "Order Request History",
+                fullLabel: "Order Request History",
+                button: "F12",
+              },
+            };
+
+            let accessKeyAndFunctionKeyMap = {
+              F1: "JT",
+              F4: "JS",
+              F7: "NV",
+              F8: "JN",
+              F9: "JV",
+              F10: "JO",
+              F11: "JU",
+              F12: "JO",
+            };
+
+            let result = canUserSeeThis(accessKeyAndFunctionKeyMap[e.key]);
+            if (result) {
+              const buttonConfig = functionKeys[e.key];
+              if (buttonConfig) {
+                setActiveComponent(buttonConfig);
+                setSidebarOpen(true);
+              }
+            }
+          }
         }
       }
     };
@@ -483,7 +659,7 @@ const GenericInvoiceTable = ({
     return () => {
       document.removeEventListener("keydown", handleKeyDown, { capture: true });
     };
-  }, [focusedRowId, isModalOpen]);
+  }, [focusedRowId, isModalOpen, items, navigate]);
 
   // pass context to calculateRowValues so the purchase config can distribute other costs
   const calculatedItems = useMemo(() => {
@@ -598,30 +774,6 @@ const GenericInvoiceTable = ({
 
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
-
-  // Monitor departmentLocation changes and update items
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const newDeptLocation = localStorage.getItem("departmentLocation") || "A";
-      setDepartmentLocation(newDeptLocation);
-    };
-
-    // Listen for storage changes (from other tabs/windows or within this component)
-    window.addEventListener("storage", handleStorageChange);
-
-    // Also watch for changes within this component by checking periodically
-    const intervalId = setInterval(() => {
-      const newDeptLocation = localStorage.getItem("departmentLocation") || "A";
-      if (newDeptLocation !== departmentLocation) {
-        setDepartmentLocation(newDeptLocation);
-      }
-    }, 500); // Check every 500ms
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      clearInterval(intervalId);
-    };
-  }, [departmentLocation]);
 
   useEffect(() => {
     if (departmentLocation) {
@@ -1971,6 +2123,22 @@ const GenericInvoiceTable = ({
             />
           </div>
         </Modal>
+      )}
+
+      {/* ReuseSidebar for detailed analytics / transactions */}
+      {sidebarOpen && (
+        <ReuseSidebar
+          isOpen={sidebarOpen}
+          onClose={() => {
+            setSidebarOpen(false);
+            setActiveComponent(null);
+          }}
+          title={activeComponent?.label}
+          selectedProduct={selectedProduct}
+          width={1000}
+        >
+          {renderSidebarContent()}
+        </ReuseSidebar>
       )}
     </div>
   );

@@ -17,11 +17,7 @@ const ItemRequestModal = ({
     }))
   );
 
-  const handleQtyChange = (index, value) => {
-    const updated = [...requestItems];
-    updated[index].requestedQty = Number(value) || 0;
-    setRequestItems(updated);
-  };
+ 
 
   const handleNotesChange = (index, value) => {
     const updated = [...requestItems];
