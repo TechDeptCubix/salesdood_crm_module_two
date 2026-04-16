@@ -1048,9 +1048,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           //   accessgroupFromLocal === "COORDINATOR" ||
           //   accessgroupFromLocal === "ADMIN"
           //     ? currentUserEMPID?.trim()
-          //     : "-", // if selected coordinator is general pass -
+          //     : "-", // if selected coordinator is general pass - pass blank if general passed confirmed manoj sir 
           lead_coordinator:
-            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator, // if selected coordinator is general pass -
+            dataForAPI.coordinator == "GENERAL" ? "" : dataForAPI.coordinator, // if selected coordinator is general pass blank string
           lead_salesperson: dataForAPI.salesperson?.trim(), //
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1108,7 +1108,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           lead_coordinator:
-            dataForAPI.coordinator === "GENERAL" ? "-" : dataForAPI.coordinator,
+            dataForAPI.coordinator == "GENERAL" ? "" : dataForAPI.coordinator,// if selected coordinator is general pass blank string
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1777,6 +1777,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
               fullWidth
               // required={isEmailRequired}
               variant="standard"
+              error={canUserSeeThis("ZJ") && (!formData.email || !emailRegex.test(formData.email))}
+              helperText={
+                canUserSeeThis("ZJ") && formData.email && !emailRegex.test(formData.email)
+                  ? "Enter a valid email address (e.g., example@domain.com)"
+                  : ""
+              }
               // error={
               //   isEmailRequired &&
               //   (!formData.email || !emailRegex.test(formData.email))
@@ -2513,6 +2519,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 formData.phone &&
                 formData.salesperson &&
                 formData.status && 
+                
+                (!canUserSeeThis("ZJ") || (formData.email && emailRegex.test(formData.email))) &&
                 (!canUserSeeThis("ZH") || formData.campaignId) 
                   ? "bg-blue-500 hover:bg-blue-700"
                   : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
@@ -2524,6 +2532,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 !formData.status ||
                 !formData.salesperson ||
                 !formData.phone || 
+                (canUserSeeThis("ZJ") && (!formData.email || !emailRegex.test(formData.email))) ||
                 (canUserSeeThis("ZH") && !formData.campaignId)
               }
             >

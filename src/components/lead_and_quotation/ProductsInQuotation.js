@@ -426,6 +426,13 @@ const ProductsInQuotation = ({
                         
                         // focus goes to qty
                         setPendingQtyFocus(row.id); // 
+                      }else{
+                        
+                        handleInputChange(
+                          row.id,
+                          row.Prod_code ? "Prod_code" : "itemCode",
+                          newValue
+                        );
                       }
                       setHighlightedIndex(-1);
                     }}
@@ -666,13 +673,13 @@ const ProductsInQuotation = ({
                   <input
                     type="text"
                     value={row.Prod_Unit || row.itemUnit}
-                    onChange={(e) =>
-                      handleInputChange(
-                        row.Prod_code || row.id,
-                        row.Prod_code ? "Prod_Unit" : "itemUnit",
-                        e.target.value
-                      )
-                    }
+                    // onChange={(e) =>
+                    //   handleInputChange(
+                    //     row.Prod_code || row.id,
+                    //     row.Prod_code ? "Prod_Unit" : "itemUnit",
+                    //     e.target.value
+                    //   )
+                    // }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
                 </td>

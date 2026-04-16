@@ -55,6 +55,10 @@ const SalesTab = ({
   typedCoordinatorId,
   handleAddRow,
   fetchCashCustomerList,
+  setCashCustomerList,
+  cashCustomerList,
+  setShowDropdown,
+  showDropdown,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -68,8 +72,6 @@ const SalesTab = ({
   const projectInputRef = useRef(null);
   const coordinatorInputRef = useRef(null);
   const salespersonInputRef = useRef(null);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [cashCustomerList, setCashCustomerList] = useState([]);
 
   const { request: requestSaveCustomer } = useApi();
 
@@ -720,11 +722,11 @@ const SalesTab = ({
             }}
           />
 
-          <TextField
+          {/* <TextField
             select
             label="Coordinator"
             name="coordinator"
-            value={typedCoordinatorId}
+            value={typedCoordinatorId ?? ""}
             style={{ marginLeft: 10 }}
             onChange={(e) => {
               handleChangeCoordinator(e); // existing handler
@@ -758,6 +760,58 @@ const SalesTab = ({
                 <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
               );
             })}
+          </TextField> */}
+
+          <TextField
+            select
+            label="Coordinator"
+            name="coordinator"
+            value={typedCoordinatorId ?? ""}
+            // ...from here added
+            displayEmpty
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: {
+                displayEmpty: true,
+                renderValue: (value) => {
+                  if (value === "" || value === null || value === undefined) {
+                    return "GENERAL";
+                  }
+                  return (
+                    coordinatorList?.find(
+                      (item) => item.EMP_ID?.trim() === value
+                    )?.NAME || value
+                  );
+                },
+              },
+            }}
+            // ...addition ends here
+            style={{ marginLeft: 10 }}
+            onChange={(e) => {
+              handleChangeCoordinator(e); // existing handler
+              // After coordinator selected, move to salesperson
+              setTimeout(() => salespersonInputRef.current?.focus(), 0); // ✅
+            }}
+            fullWidth
+            variant="standard"
+            id="coordinator"
+            inputRef={coordinatorInputRef}
+            sx={{
+              "& .MuiInputLabel-root": {
+                fontFamily: "Figtree, sans-serif",
+              },
+              "& .MuiInputBase-input:focus": {
+                boxShadow: "none !important",
+              },
+            }}
+           
+          >
+            <MenuItem value="">GENERAL</MenuItem>
+            {coordinatorList
+              ?.filter((item) => item.EMP_ID?.trim() !== "")
+              .map((item) => (
+                <MenuItem value={item.EMP_ID?.trim()}>{item.NAME}</MenuItem>
+              ))}
           </TextField>
 
           <TextField

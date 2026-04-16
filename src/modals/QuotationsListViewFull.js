@@ -11,6 +11,8 @@ import PaginationControls from "../components/lead_and_quotation/PaginationContr
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
 
 const QuotationsListViewFull = () => {
+
+
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
     : "-";
@@ -128,31 +130,72 @@ const QuotationsListViewFull = () => {
     try {
       let url = "";
 
-      let idOfSalesPersonToPassInAPI = filterObjectFromModal.task_owner_id;
 
-      const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-        ? JSON.parse(localStorage.getItem("currentUser"))
-        : "";
-      const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-      if (USER_ACCESS.indexOf("OO") !== -1) {
-        console.log("String is present, that means self view");
-        // just pass sales person because OO is present
-      } else {
+      // if (
+      //   userAccessGroup?.trim().toUpperCase() === "COORDINATOR" ||
+      //   userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
+      //   userAccessGroup?.trim().toUpperCase() === "CADMIN" ||
+      //   userAccessGroup?.trim().toUpperCase() === "CACCOUNTS" ||
+      //   userAccessGroup?.trim().toUpperCase() == "C STORES" ||
+      //   userAccessGroup?.trim().toUpperCase() == "C ACC JUNIOR"
+      // ) {
+      //   url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${filterObjectFromModal.task_creator_id}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+      // } else {
+      //   url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/-/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+      // }
+
+      const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+    const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
+
+    let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage ; // filterObjectFromModal.task_salesperson earlier 
+
+    
+
+    let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage ;
+
+    const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+      ? JSON.parse(localStorage.getItem("currentUser"))
+      : "";
+
+    const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+    if (USER_ACCESS.indexOf("ZK") !== -1) {
+      console.log("String is present, that means salesperson view");
+      // just pass sales person because OO is present
+    } else {
+      if(filterObjectFromModal?.task_owner_id && filterObjectFromModal?.task_owner_id != "-"){
+        idOfSalesPersonToPassInAPI = filterObjectFromModal?.task_owner_id
+      }else{
         idOfSalesPersonToPassInAPI = "-";
       }
+     
+      
+    }
 
-      if (
-        userAccessGroup?.trim().toUpperCase() === "COORDINATOR" ||
-        userAccessGroup?.trim().toUpperCase() === "ADMIN" ||
-        userAccessGroup?.trim().toUpperCase() === "CADMIN" ||
-        userAccessGroup?.trim().toUpperCase() === "CACCOUNTS" ||
-        userAccessGroup?.trim().toUpperCase() === "C STORES" ||
-        userAccessGroup?.trim().toUpperCase() === "C ACC JUNIOR"
-      ) {
-        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${filterObjectFromModal.task_creator_id}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
-      } else {
-        url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/-/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${currentSelectedStage}`;
+
+    if (USER_ACCESS.indexOf("ZM") !== -1) {
+      console.log("String is present, that means creator view");
+      // just pass sales person because OO is present
+    } else {
+      if(filterObjectFromModal?.task_creator_id && filterObjectFromModal?.task_creator_id != "-"){
+        idOfCreatorViewToPassInAPI = filterObjectFromModal?.task_creator_id
+      }else{
+        idOfCreatorViewToPassInAPI = "-";
       }
+      
+    }
+
+    let stageToPassToAPI =  currentSelectedStage
+
+
+    // controller is CRMTaskMainListFilter confirmed
+     
+     // salesperson owner id 
+     // coordinator as  creator id 
+    //  area codes tage 
+
+    // url path structure is CRMTaskMainListFilter/cmpcode/mode/task_owner_id/task_creator_id/job_code/taskid/task_owner_department/datfrom/ dateto/freetext/priority/stage in place of priority pagination number is passed 
+
+    url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
 
       const response = await requestQuotationList({
         url: url,
@@ -176,6 +219,8 @@ const QuotationsListViewFull = () => {
     setCurrentUserGroupAccess(userAccessGroup);
   }, []);
 
+  // this two functions can be merged if needed because previous_page_url_last_part was initially thought as a way to check if it is from admin page
+  // this variable previous_page_url_last_part just console logged in Quotelead , now in Salestab we check if admin then only shows approve button so no use of this variable 
   const goToAdminQuotationPage = (clickedListItem) => {
     let selectedLead = {
       ...clickedListItem,
@@ -185,6 +230,7 @@ const QuotationsListViewFull = () => {
       lead_salesperson: clickedListItem.Sales_Person,
       lead_coordinator: clickedListItem.Coordinator,
       deptno: clickedListItem.Dept,
+      lead_email: clickedListItem.lead_email,
     };
     console.log("selectedLead>>> Admin List", selectedLead);
 
@@ -364,9 +410,13 @@ const QuotationsListViewFull = () => {
                 Customer Submission & Awaiting Approval
               </MenuItem>
               <MenuItem value="Customer Approval">Customer Approval</MenuItem>
-              <MenuItem value="Customer Rejection-Negotiation">
-                Customer Rejection-Negotiation
+              <MenuItem value="Customer Negotiation">
+              Customer Negotiation
               </MenuItem>
+               <MenuItem value="Lost-Customer Rejection">
+                Customer Rejection
+              </MenuItem>
+              
             </TextField>
           </div>
 
@@ -421,6 +471,8 @@ const QuotationsListViewFull = () => {
           applyFilters={applyFilters}
           closeFilter={() => setShowLeadFilter(false)}
           fetchQuotationList={fetchQuotationList}
+          currentSelectedStage={currentSelectedStage}
+          setCurrentSelectedStage = {setCurrentSelectedStage}
         />
       )}
     </div>

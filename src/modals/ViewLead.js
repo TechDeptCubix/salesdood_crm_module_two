@@ -129,21 +129,45 @@ const ViewLead = ({
     };
 
 
-     let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage;
+    
+
+    let idOfSalesPersonToPassInAPI = currentUserEMPID ; // filterObjectFromModal.task_salesperson earlier 
+
+    let idOfCoordinatorToPassInAPI = currentUserEMPID ;
+
+    let idOfCreatorViewToPassInAPI = currentUserEMPID ;
 
     const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
       ? JSON.parse(localStorage.getItem("currentUser"))
       : "";
+
     const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-    if (USER_ACCESS.indexOf("OO") !== -1) {
-      console.log("String is present, that means self view");
+    if (USER_ACCESS.indexOf("ZK") !== -1) {
+      console.log("String is present, that means salesperson view");
       // just pass sales person because OO is present
     } else {
       idOfSalesPersonToPassInAPI = "-";
     }
+
+    if (USER_ACCESS.indexOf("ZL") !== -1) {
+      console.log("String is present, that means cordinator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCoordinatorToPassInAPI = "-";
+    }
+
+    if (USER_ACCESS.indexOf("ZM") !== -1) {
+      console.log("String is present, that means creator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCreatorViewToPassInAPI = "-";
+    }
+
     //const apiurl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/-/-/-/${selectedLead.lead_id}/${userDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${textToSearch}/${filterObjectFromModal.lead_status}/-?task_coordinator=${filterObjectFromModal.task_coordinator}&task_salesperson=${filterObjectFromModal.task_salesperson}&task_creator_id=${currentUserEMPID}`;
 
-    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/${filterObjectFromModal.task_coordinator}/${idOfSalesPersonToPassInAPI}/${currentUserEMPID}/${selectedLead.lead_id}/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/-/-`
+    // pass - if admin or other users in lead_creatorid but if selfview is enabled in rights pass -
+
+    const apiurl =  `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMLeadMainList/${company_code_from_local_storage}/Single/${idOfCoordinatorToPassInAPI}/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/${selectedLead.lead_id}/${userDepartment}/1900-01-01/${todayDate}/${textToSearch}/-/-`
 
     axios
       .get(apiurl)
@@ -541,7 +565,7 @@ const ViewLead = ({
               campaignId:
             </span>
             <span className="text-gray-800 ">
-              {selectedLeadSingle?.campaignId || "N/A"}
+              {selectedLeadSingle?.lead_CampaignId || "N/A"}
             </span>
           </div>
 

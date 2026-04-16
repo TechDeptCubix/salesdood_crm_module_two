@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
   },
   logo: { width: 110, height: 80 },
   header_image: { width: "100%" },
+  header_image_sunrise: { width: "100%", marginHorizontal: -8 },
   prodImage: { width: 40, height: 40 },
   prodImage_No_image: { width: 20, height: 20 },
   sectionAbove: { marginTop: 4 },
@@ -423,6 +424,7 @@ const QuotationPDF_2_cubix = ({
   }, [productsInQuotationFromAPI]);
 
   const [sunriseHeader, setSunriseHeader] = useState(null);
+  const [sunriseFooter, setSunriseFooter] = useState(null);
 
   // 1. Get and Normalize Company Code
   const rawCompanyCode = localStorage.getItem("companyCode") || "-";
@@ -439,6 +441,17 @@ const QuotationPDF_2_cubix = ({
             ? data
             : `data:image/png;base64,${data}`;
           setSunriseHeader(formatted);
+        })
+        .catch((err) => console.error("Error loading Sunrise header:", err));
+
+        fetch("/data/sunrisedxb_footer.txt")
+        .then((res) => res.text())
+        .then((data) => {
+          // Add data URI prefix if it's missing in the text file
+          const formattedFooter = data.startsWith("data:image")
+            ? data
+            : `data:image/png;base64,${data}`;
+          setSunriseFooter(formattedFooter);
         })
         .catch((err) => console.error("Error loading Sunrise header:", err));
     }
@@ -467,7 +480,14 @@ const QuotationPDF_2_cubix = ({
           <View style={{ width: "100%" }}>
             <View style={{ width: "100%" }}>
               {sunriseHeader ? (
-                <Image src={sunriseHeader} style={styles.header_image} />
+                <Image
+                  src={sunriseHeader}
+                  style={
+                    sunriseHeader
+                      ? styles.header_image_sunrise
+                      : styles.header_image
+                  }
+                />
               ) : apiPaths_from_local_storage[0]?.REP_HEADER?.includes(
                   "data:image/"
                 ) ? (
@@ -481,22 +501,23 @@ const QuotationPDF_2_cubix = ({
             {/* <Text style={styles.headerText}>{apiPaths_from_local_storage[0].COMPNAME} </Text> */}
 
             {productsInQuotationFromAPI[0].salespersonName ? (
-  <View style={{ marginTop: sunriseHeader ? -50 : 0 }}>
-    <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
+              <View style={{ marginTop: sunriseHeader ? -50 : 0 }}>
+                <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
 
-    <View style={{ flexDirection: "column", marginTop: 4 }}>
-      {arrangeSalesPersonNameArray(
-        splitText(productsInQuotationFromAPI[0].salespersonName)
-      )?.map((item, index) => (
-        <Text key={index} style={{ fontWeight: "bold", marginRight: 4 }}>
-          {item}
-        </Text>
-      ))}
-    </View>
-  </View>
-) : null}
-
-
+                <View style={{ flexDirection: "column", marginTop: 4 }}>
+                  {arrangeSalesPersonNameArray(
+                    splitText(productsInQuotationFromAPI[0].salespersonName)
+                  )?.map((item, index) => (
+                    <Text
+                      key={index}
+                      style={{ fontWeight: "bold", marginRight: 4 }}
+                    >
+                      {item}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+            ) : null}
           </View>
         </View>
 
@@ -982,10 +1003,21 @@ const QuotationPDF_2_cubix = ({
             }
           />
 
-          <Image
-            style={{ paddingHorizontal: 8 }}
-            src={apiPaths_from_local_storage[0].REP_FOOTER}
-          />
+          {sunriseFooter ? (
+            <Image
+              src={sunriseFooter}
+              style={
+                 styles.header_image
+              }
+            />
+          ) : apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
+              "data:image/"
+            ) ? (
+            <Image
+              style={{ paddingHorizontal: 8 }}
+              src={apiPaths_from_local_storage[0].REP_FOOTER}
+            />
+          ) : null}
         </View>
       </Page>
     </Document>
