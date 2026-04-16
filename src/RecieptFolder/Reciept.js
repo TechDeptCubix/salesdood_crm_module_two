@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Switch, FormControlLabel, RadioGroup, Radio } from "@mui/material";
 import dayjs from "dayjs";
 import {
   FileText,
@@ -13,22 +12,13 @@ import {
   TrendingDown,
   Briefcase,
   Home,
-  Menu,
-  X,
   TicketCheck,
   Landmark,
   HandCoins,
 } from "lucide-react";
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
-import {
-  FaExpand,
-  FaSave,
-  FaPrint,
-  FaTimes,
-  FaEye,
-  FaPlus,
-} from "react-icons/fa";
+import { FaSave, FaEye, FaPlus } from "react-icons/fa";
 import { TbLayoutSidebarRightExpand } from "react-icons/tb";
 import { TbLayoutSidebarLeftExpand } from "react-icons/tb";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -339,7 +329,7 @@ const Reciept = () => {
   //   setFilteredCreditAccounts(creditAccounts);
   // }, [creditAccounts]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!inputCreditValue?.trim()) {
       setFilteredCreditAccounts(creditAccounts);
     } else {
@@ -347,12 +337,11 @@ const Reciept = () => {
       const filtered = creditAccounts?.filter(
         (acc) =>
           acc.ACCOUNT?.toLowerCase()?.includes(term) ||
-          acc.DESCRIPTION?.toLowerCase()?.includes(term)
+          acc.DESCRIPTION?.toLowerCase()?.includes(term),
       );
       setFilteredCreditAccounts(filtered);
     }
   }, [inputCreditValue, creditAccounts]);
-
 
   const [selected, setSelected] = useState("cash");
 
@@ -1394,7 +1383,7 @@ const Reciept = () => {
                           setSelectedDebitAccount(acc);
                           // sendAccountToParent(acc.ACCOUNT);
 
-                           fetchOutstandingRV(acc?.ACCOUNT)
+                          fetchOutstandingRV(acc?.ACCOUNT);
                         }}
                         className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0 "
                       >
@@ -2257,7 +2246,7 @@ const Reciept = () => {
           header={true}
         >
           <CreditCustomerList
-            defaultType="Bank"
+            defaultType="All"
             handleCustomerSelect={handleCrAccountSelect}
           />
         </Modal>

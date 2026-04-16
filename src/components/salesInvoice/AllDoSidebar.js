@@ -67,7 +67,7 @@ const TRANSACTION_TYPES = {
 const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [isToggleOn, setIsToggleOn] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState(
-    CURRENT_SELECTED_DEPARTMENT
+    CURRENT_SELECTED_DEPARTMENT,
   );
   const [departmentList, setDepartmentList] = useState([]);
   const [columns, setColumns] = useState([]);
@@ -163,7 +163,8 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     // Get all departments from user array
     let allDepartments = currentUser || [];
     // Get current selected department from localStorage
-    const currentSelectedDepartment = localStorage.getItem("currentSelectedDepartment") || "-";
+    const currentSelectedDepartment =
+      localStorage.getItem("currentSelectedDepartment") || "-";
 
     // If -CD is present, only show currentSelectedDepartment
     if (userAccessString.includes("-CD")) {
@@ -203,14 +204,14 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
 
     const safeProductId = String(selectedProduct?.id || "").replace(
       /\//g,
-      "%2F"
+      "%2F",
     );
 
     const fetchData = async () => {
       setLoading(true);
       try {
         const response = await fetch(
-          `${API_BASE_URL}/${mode}/${safeProductId}/${selectedDepartment}/${trYear}/-`
+          `${API_BASE_URL}/${mode}/${safeProductId}/${selectedDepartment}/${trYear}/-`,
         );
         const data = await response.json();
 
@@ -246,17 +247,17 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
           // Apply custom column configuration
           const configuredColumns = configureColumns(
             generatedColumns,
-            isAllTransactions
+            isAllTransactions,
           );
 
           // Remove RunningQty if it already exists (to re-add it in the correct position)
           const filteredColumns = configuredColumns.filter(
-            (col) => col.field !== "RunningQty"
+            (col) => col.field !== "RunningQty",
           );
 
           // Find the index of Qty column (changed from Actqty)
           const qtyIndex = filteredColumns.findIndex(
-            (col) => col.field === "Qty"
+            (col) => col.field === "Qty",
           );
 
           // Create the Running Qty column with proper configuration
@@ -323,7 +324,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     };
 
     fetchData();
-  }, [selectedProduct, mode, trYear, selectedDepartment, API_BASE_URL]);
+  }, [selectedProduct, mode, trYear, selectedDepartment]);
 
   const toggleTrYear = () => {
     setTrYear((prev) => (prev === "Prior" ? "-" : "Prior"));

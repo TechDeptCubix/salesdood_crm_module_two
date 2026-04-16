@@ -11,7 +11,7 @@ const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
   //   "https://cubixweberp.com:213";
   const API_BASE_URL = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}`;
 
-  const { request, loading } = useApi();
+  const { request } = useApi();
 
   const getSafeProductId = (product) =>
     product?.id?.toString()?.replace(/\//g, "%2F") || "";
@@ -71,8 +71,9 @@ const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
                   {alt.Substitutes}
                 </div>
                 <div
-                  className={`rounded font-semibold text-center inline-block ${alt.Qty >= 0 ? "text-green-700" : "text-red-700"
-                    }`}
+                  className={`rounded font-semibold text-center inline-block ${
+                    alt.Qty >= 0 ? "text-green-700" : "text-red-700"
+                  }`}
                 >
                   {alt.Qty}
                 </div>
@@ -106,13 +107,14 @@ const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
             <div className="flex flex-wrap gap-3 min-w-fit">
               {Object.entries(itemStatsData)
                 ?.filter(([key]) => !["code", "idesc"]?.includes(key))
-                ?.filter(([key]) => key === "LastSalesPrice" ? checkIfUserHasAccess("NR") : true)
+                ?.filter(([key]) =>
+                  key === "LastSalesPrice" ? checkIfUserHasAccess("NR") : true,
+                )
                 ?.map(([key, value]) => (
                   <div
                     key={key}
                     className="bg-gray-50 rounded-lg px-2 py-2 flex-shrink-0 hover:bg-gray-100 transition-colors border border-gray-200 min-w-[140px] "
                   >
-
                     <div className="text-xs font-medium text-gray-600 mb-1">
                       {key}
                     </div>

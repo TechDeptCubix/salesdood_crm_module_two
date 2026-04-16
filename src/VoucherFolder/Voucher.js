@@ -213,7 +213,7 @@ const Voucher = () => {
       setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
       setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
       onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
-      // setJvDate(modifyVoucherDataFromView.modifyVDate);
+      setJvDate(modifyVoucherDataFromView.modifyVDate);
       setComment(modifyVoucherDataFromView.description || "");
     }
     setDataFromEdit(true);
@@ -2734,6 +2734,7 @@ const Voucher = () => {
                                 curRefs.current[index]?.focus();
                               }
                             }}
+                            type="number"
                             className="w-full text-right px-2 py-1 text-sm border-none rounded"
                           />
                         </td>

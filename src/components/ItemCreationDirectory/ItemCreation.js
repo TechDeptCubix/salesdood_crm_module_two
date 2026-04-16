@@ -34,6 +34,9 @@ import {
   FaBarcode,
 } from "react-icons/fa";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import ProductListing from "../salesInvoice/ProductsModal";
+import Modal from "../common/CommonModal";
+
 const ItemCreation = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
@@ -56,6 +59,15 @@ const ItemCreation = () => {
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
   const [partTableData, setPartTableData] = useState([]);
   const [isSaveDisabled, setIsSaveDisabled] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalSuggestions, setModalSuggestions] = useState([]);
+  const [searchBy, setSearchBy] = useState("UNIVERSAL");
+  const [modalPageNumber, setModalPageNumber] = useState(1);
+  const [modalPageSize] = useState(500);
+  const [modalTotalRows, setModalTotalRows] = useState(0);
+  const [modalSearchQuery, setModalSearchQuery] = useState("-");
+  const [loadingModalData, setLoadingModalData] = useState(false);
 
   const BOMRef = useRef();
 
@@ -658,8 +670,192 @@ const ItemCreation = () => {
   };
 
   const handleCreateNewItem = () => {
-    setFormData({ ...formData, code: "" }); // clear field
+    // Keep the code so the user can modify it (e.g. append a suffix)
     setShowCodeModal(false);
+  };
+
+  const fetchModalTotalCount = async (
+    query = "-",
+    searchByValue = searchBy,
+  ) => {
+    try {
+      let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const BASE_URL = apiPaths[0]?.API_CONFIG;
+      const COMPANY_CODE = localStorage.getItem("companyCode");
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+      const response = await axios.get(url);
+      if (Array.isArray(response.data) && response.data[0]?.CNT) {
+        setModalTotalRows(Number(response.data[0].CNT));
+      } else {
+        setModalTotalRows(0);
+      }
+    } catch (err) {
+      console.error("Failed to fetch total count", err);
+      setModalTotalRows(0);
+    }
+  };
+
+  const fetchProductDataForModal = async (
+    query = "-",
+    searchByValue = searchBy,
+    location = "A",
+    page = modalPageNumber,
+    limit = modalPageSize,
+  ) => {
+    try {
+      setLoadingModalData(true);
+      let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const BASE_URL = apiPaths[0]?.API_CONFIG;
+      const COMPANY_CODE = localStorage.getItem("companyCode");
+      const departmentLocation =
+        localStorage.getItem("departmentLocation") || "A";
+
+      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+      const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${departmentLocation}/-/${page}/${limit}`;
+      const response = await axios.get(url);
+      if (response.data) {
+        setModalSuggestions(response.data);
+      } else {
+        setModalSuggestions([]);
+      }
+    } catch (err) {
+      console.error("Failed to fetch product data", err);
+      setModalSuggestions([]);
+    } finally {
+      setLoadingModalData(false);
+    }
+  };
+
+  const handleModalSearchQueryChange = async (query = "-") => {
+    setModalSearchQuery(query);
+    setModalPageNumber(1);
+    await fetchProductDataForModal(query, searchBy, "A", 1, modalPageSize);
+    await fetchModalTotalCount(query, searchBy);
+  };
+
+  useEffect(() => {
+    if (isModalOpen) {
+      fetchProductDataForModal(
+        modalSearchQuery,
+        searchBy,
+        "A",
+        modalPageNumber,
+        modalPageSize,
+      );
+    }
+  }, [modalPageNumber, modalPageSize, isModalOpen, searchBy]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Check if not in a particular input field where F2 might mean something else, though F2 is usually free
+      if (e.key === "F2" && !isModalOpen) {
+        e.preventDefault();
+        setModalSearchQuery("-");
+        setModalPageNumber(1);
+        fetchProductDataForModal("-", searchBy, "A", 1, modalPageSize);
+        fetchModalTotalCount("-", searchBy);
+        setIsModalOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isModalOpen, searchBy, modalPageSize, modalPageNumber]);
+
+  const handleProductSelectFromModal = async (product) => {
+    console.log("Product selected for replication:", product);
+    setIsModalOpen(false);
+    try {
+      let company_code_from_local_storage = localStorage.getItem("companyCode")
+        ? localStorage.getItem("companyCode")
+        : "-";
+      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
+
+      const res = await axios.get(
+        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${product.Code}/-`,
+      );
+
+      const item = res.data[0];
+
+      const mappedData = {
+        ...initialFormData,
+        code: item.code || "",
+        oem: item.batch || "",
+        description: item.desc || "",
+        modelNo: item.modelno1 || "",
+
+        makeInactive: item.active === "A",
+        onlineMarketplace: item.VOLACTIVE === "A",
+        blockFromOrder: item.SPRICETYPE === "A",
+        group: item.group || "",
+        subGroup: item.sgroup || "",
+        category: item.categ || "",
+        subCategory: item.scateg || "",
+        openingQty: item.qty_open || "",
+        openingCost: item.cost_open || "",
+        baseUnit: item.unit || "",
+        baseBin: item.location || "",
+        minQty: item.qty_rorder || "",
+
+        classType: item.modelno3 || "",
+
+        volume: item.gweight || "0",
+        weight: item.weight || "0",
+        hsCode: item.class || "0",
+        origin: item.store_no || "",
+        flashCommentType: item.desc2 || "",
+
+        retailPrice: item.price_unit || "0",
+        resellerPrice: item.price2 || "0",
+        exportPrice: item.priced || "0",
+        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "0",
+
+        dcp: item.cost_fifo || "0",
+        lpCost: item.LPCOST || "0",
+        costAvg: item.cost_avg || "0",
+        balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
+
+        ocGrossWeight: item.GrossWeight_OC || "0",
+        ocNetWeight: item.NetWeight_OC || "0",
+        ocCartonSize: item.CartonSize_OC || "0",
+        ocPcsBox: item.PcsBox_OC || "0",
+        ocLength: item.Length_OC || "0",
+        ocBreadth: item.Breadth_OC || "0",
+        ocHeight: item.Height_OC || "0",
+        ocCbm: item.CBM_Master_OC || "0",
+
+        icWeight: item.Weight_IC || "0",
+        icCartonSize: item.CartonSize_IC || "0",
+        icQtyBox: item.Qty_InnerBox_IC || "0",
+        icLength: item.Length_IC || "0",
+        icBreadth: item.Breadth_IC || "0",
+        icHeight: item.Height_IC || "0",
+        icCbm: item.CBM_InnerBox_IC || "0",
+
+        desc1: item.desc1 || "",
+      };
+
+      setMakeInactive(mappedData.makeInactive);
+      setOnlineMarketplace(mappedData.onlineMarketplace);
+      setBlockFromOrder(mappedData.blockFromOrder);
+      setFormData(mappedData);
+      setSelectedItemType(item.dac === false ? "service" : "inventory");
+      setIsEdit(false);
+      setFetchImageAllow(true);
+
+      if (item.code) {
+        codeDupCheck(item.code);
+      }
+    } catch (error) {
+      console.error("Error loading item details for replication");
+    }
   };
 
   const handleEditExistingItem = async (editItemCode) => {
@@ -1405,6 +1601,40 @@ const ItemCreation = () => {
           {snackbarMessage}
         </Alert>
       </Snackbar>
+
+      {/* Auto-fill from Products Modal using F2 */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={"Select Product to Clone Content"}
+        size="xxl"
+        header={true}
+      >
+        <div className="product-modal-container">
+          <ProductListing
+            modalSuggestions={modalSuggestions}
+            handleProductSelect={handleProductSelectFromModal}
+            onSearchQueryChange={handleModalSearchQueryChange}
+            loading={loadingModalData}
+            setSearchBy={setSearchBy}
+            searchBy={searchBy}
+            pageNumber={modalPageNumber}
+            pageSize={modalPageSize}
+            totalRows={modalTotalRows}
+            onPageChange={setModalPageNumber}
+            searchQuery={modalSearchQuery}
+            onRefresh={() =>
+              fetchProductDataForModal(
+                modalSearchQuery,
+                searchBy,
+                "A",
+                modalPageNumber,
+                modalPageSize,
+              )
+            }
+          />
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -3,7 +3,6 @@ import salesDood2 from "../../utils/salesDood2.png";
 import {
   AiOutlineSetting,
   AiOutlineSearch,
-  AiOutlineMail,
   AiOutlineBell,
   AiOutlineClose,
   AiOutlineUser,
@@ -28,7 +27,6 @@ import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoLi
 import useApi from "../../utils/useApi";
 // import AiTutor from "../aiTutor/AiTutor";
 // import AiTutorModal from "../aiTutor/AiTutor";
-import Modal from "../common/CommonModal";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const Header = ({ setCurrentSelectedMouleObject }) => {
@@ -70,15 +68,11 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   const COMPANY_NAME = API_PATHS[0]?.COMPNAME || "Company";
   const [groupedModuleSubmoduleMain, setGroupedModuleSubmoduleMain] =
     useState(null);
-  const {
-    data: datagetAllMenuOfThisRole,
-    loading: loadinggetAllMenuOfThisRole,
-    error: errorgetAllMenuOfThisRole,
-    get: getAllMenuOfThisRole,
-  } = useApi();
+  const { data: datagetAllMenuOfThisRole, get: getAllMenuOfThisRole } =
+    useApi();
   console.log(
     "group module sub module main from header",
-    groupedModuleSubmoduleMain
+    groupedModuleSubmoduleMain,
   );
   console.log("Menu list from Header component", datagetAllMenuOfThisRole);
   const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
@@ -90,7 +84,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
           )
         ) {
           return module.MODULEID;
@@ -106,7 +100,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         if (
           sub.MENUS.some(
             (m) =>
-              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+              m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
           )
         ) {
           return module;
@@ -119,7 +113,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     for (const module of groupedModuleSubmoduleMain || []) {
       for (const sub of module.SUBMODULES || []) {
         const menu = sub.MENUS.find(
-          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase()
+          (m) => m.MENUID?.trim().toUpperCase() === menuId.trim().toUpperCase(),
         );
         if (menu) {
           return menu.MENUNAME;
@@ -176,10 +170,20 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     setDept(userSelectedDepartment);
     localStorage.setItem("currentSelectedDepartment", userSelectedDepartment);
 
+    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+    if (currentUserObject) {
+      const selectedDeptObj = currentUserObject.find(
+        (dept) => dept.DEPTNO?.trim() === userSelectedDepartment?.trim(),
+      );
+      if (selectedDeptObj && selectedDeptObj.DEPTLOC) {
+        localStorage.setItem("departmentLocation", selectedDeptObj.DEPTLOC);
+      }
+    }
+
     try {
       const baseUrl = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
-        `${baseUrl}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${userSelectedDepartment}/-`
+        `${baseUrl}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${userSelectedDepartment}/-`,
       );
       const data = await response.json();
 
@@ -222,21 +226,34 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
 
   useEffect(() => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-    const currentUserName = CURRENT_USER_NAME;
+    // const currentUserName = CURRENT_USER_NAME;
     let currentDepartment = localStorage.getItem("currentSelectedDepartment");
 
-    if (currentDepartment?.trim() === "") {
-      currentDepartment = currentUser[0].DEPTNO;
+    if (
+      !currentDepartment ||
+      currentDepartment?.trim() === "" ||
+      currentDepartment === "null"
+    ) {
+      currentDepartment = currentUser?.[0]?.DEPTNO || "";
     }
     localStorage.setItem("currentSelectedDepartment", currentDepartment);
 
     console.log(
       "currentUser in Header currentDepartment",
       currentUser,
-      currentDepartment
+      currentDepartment,
     );
 
     if (currentUser) {
+      const selectedDeptObj = currentUser.find(
+        (dept) => dept.DEPTNO?.trim() === currentDepartment?.trim(),
+      );
+      if (selectedDeptObj && selectedDeptObj.DEPTLOC) {
+        localStorage.setItem("departmentLocation", selectedDeptObj.DEPTLOC);
+      } else if (currentUser[0]?.DEPTLOC) {
+        localStorage.setItem("departmentLocation", currentUser[0].DEPTLOC);
+      }
+
       setUserDepartment(currentUser);
       setUserName(currentUser[0]?.user);
       setDept(currentDepartment);
@@ -340,7 +357,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           grouped.push(module);
         }
         let submodule = module.SUBMODULES.find(
-          (sm) => sm.SUBMODULEID === item.SUBMODULEID
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID,
         );
         if (!submodule) {
           submodule = {
@@ -378,7 +395,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch((err) => {
         console.error(
-          `Error trying to enable full-screen mode: ${err.message} (${err.name})`
+          `Error trying to enable full-screen mode: ${err.message} (${err.name})`,
         );
       });
     } else {
@@ -464,8 +481,6 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           <X className="w-6 h-6" />
         </button>
 
-        
-
         <div className="relative max-sm:w-full max-sm:mb-6">
           <input
             type="text"
@@ -486,7 +501,6 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
             </div>
           )}
 
-         
           {filteredMenus?.length > 0 && (
             <div
               ref={searchDropdownRef}
@@ -511,7 +525,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                   </span>
                   <span
                     className={`text-xs text-white uppercase ${getModuleColor(
-                      getModuleId(menu.menu_id)
+                      getModuleId(menu.menu_id),
                     )} px-2 py-0.5 rounded-full font-semibold truncate`}
                   >
                     {getModuleId(menu.menu_id)}
