@@ -292,7 +292,7 @@ const Reciept = () => {
     console.log("inputCreditValue?.length ", inputCreditValue?.length);
     if (inputCreditValue?.length > 1) {
       setIsTableVisible(true);
-      // fetchOutstandingRV();
+      fetchOutstandingRV();
       setCrInputWrapperFocus(false);
     } else {
       setIsTableVisible(false);
@@ -1888,7 +1888,7 @@ const Reciept = () => {
                   type="button"
                   // onClick={() => console.log("Filter:", fromDate, "to", toDate)}
                   // onClick={fetchOutstandingRV}
-                  onClick={fetchOutstandingRV(selectedCreditAccount?.ACCOUNT)}
+                  onClick={fetchOutstandingRV}
                   className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
                 >
                   Apply

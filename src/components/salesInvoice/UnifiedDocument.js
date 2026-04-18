@@ -144,9 +144,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   });
   const [paymentModes, setPaymentModes] = useState([]);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
-  const [items, setItems] = useState(stockData);
+  const [currentLocation, setCurrentLocation] = useState(
+    localStorage.getItem("departmentLocation") || "A",
+  );
+  const [items, setItems] = useState(() => {
+    const deptLocation = localStorage.getItem("departmentLocation") || "A";
+    return stockData.map((item) => ({
+      ...item,
+      location: item.location || deptLocation,
+    }));
+  });
   const [areaCodes, setAreaCodes] = useState([]);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [deliveryTabValue, setDeliveryTabValue] = useState("1");
   const [parentTabValue, setParentTabValue] = useState("1");
   const [advancePercentage, setAdvancePercentage] = useState("");
@@ -1954,6 +1962,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             setShowSidebar={setShowSidebar}
             setItemInfo={setItemInfo}
             setCurrentLocation={setCurrentLocation}
+            currentLocation={currentLocation}
             extraFields={[]}
             calculateRowValues={calculateRowValues}
             invoiceData={documentData}

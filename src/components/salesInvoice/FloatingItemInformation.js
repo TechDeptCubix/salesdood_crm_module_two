@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import useApi from "../../hooks/useApi";
-import checkIfUserHasAccess from "../common/UserCheckAccess"
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const FloatingItemInformation = ({
   itemInfo,
@@ -17,7 +17,6 @@ const FloatingItemInformation = ({
   const [error, setError] = useState(null);
   const { request } = useApi();
 
-
   useEffect(() => {
     const fetchItemInfo = async () => {
       if (!productCode || !companyCode || !API_BASE_URL || !showSidebar) return;
@@ -26,7 +25,7 @@ const FloatingItemInformation = ({
       setError(null);
 
       try {
-        const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${productCode}/${currentLocation}/-`;
+        const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${productCode}/${(currentLocation || "-").trim()}/-`;
         const response = await request({
           url: url,
           method: "GET",
@@ -51,9 +50,9 @@ const FloatingItemInformation = ({
   useEffect(() => {
     const fetchBranchData = async () => {
       if (!productCode || !API_BASE_URL || !showSidebar) return;
-      const encodedProductCode = encodeURIComponent(productCode);
+      // const encodedProductCode = encodeURIComponent(productCode);
       try {
-        const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodedProductCode}/-/-`;
+        const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${productCode}/-/-`;
         const response = await request({
           url: url,
           method: "GET",
@@ -69,12 +68,30 @@ const FloatingItemInformation = ({
     fetchBranchData();
   }, [productCode, API_BASE_URL, showSidebar, currentLocation]);
 
-  const sortedBranchData = [...branchData].sort((a, b) => b.Qty - a.Qty);
+  const sortedBranchData = [...branchData].sort((a, b) => {
+    const getSortWeight = (qty) => {
+      if (qty > 0) return 1; // Highest priority
+      if (qty < 0) return 2; // Middle priority
+      return 3; // Lowest priority (0)
+    };
 
+    const weightA = getSortWeight(a.Qty);
+    const weightB = getSortWeight(b.Qty);
+
+    // If weights are different, sort by weight (1 comes first)
+    if (weightA !== weightB) {
+      return weightA - weightB;
+    }
+
+    // If both are in the same category (e.g., both > 0),
+    // sort them descending by value (optional, but looks cleaner)
+    return b.Qty - a.Qty;
+  });
   return (
     <div
-      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${showSidebar ? "translate-x-0" : "translate-x-full"
-        }`}
+      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${
+        showSidebar ? "translate-x-0" : "translate-x-full"
+      }`}
     >
       <div className="p-2 text-xs">
         <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
@@ -127,16 +144,14 @@ const FloatingItemInformation = ({
                 {itemData.PO_PEND || "0"}
               </span>
             </div>
-            {
-              checkIfUserHasAccess("AC") &&
+            {checkIfUserHasAccess("AC") && (
               <div className="flex justify-between items-center py-1 border-b border-gray-100">
                 <span className="text-gray-600 text-xs">Cost Avg:</span>
                 <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">
                   {itemData.Cost_Avg?.toFixed(2) || "0.00"}
                 </span>
               </div>
-            }
-
+            )}
 
             <div className="flex justify-between items-center py-1 border-b border-gray-100">
               <span className="text-gray-600 text-xs">Retail:</span>
@@ -165,14 +180,14 @@ const FloatingItemInformation = ({
                 {itemData.Block_Price?.toFixed(2) || "0.000"}
               </span>
             </div>
-            {checkIfUserHasAccess("NR") &&
+            {checkIfUserHasAccess("NR") && (
               <div className="flex justify-between items-center py-1 border-b border-gray-100">
                 <span className="text-gray-600 text-xs">LS Price:</span>
                 <span className="font-semibold text-xs bg-blue-100 px-1 py-0.5 rounded">
                   {itemData.LSPrice?.toFixed(2) || "0.000"}
                 </span>
               </div>
-            }
+            )}
 
             <div className="flex justify-between items-center py-1 border-b border-gray-100">
               <span className="text-gray-600 text-xs">LCS Price:</span>
@@ -205,10 +220,11 @@ const FloatingItemInformation = ({
                 <div
                   key={`${branch.LOC}-${index}`}
                   className={`p-1.5 rounded border flex items-center justify-between text-[11px] leading-tight
-            ${branch.Qty > 0
-                      ? "border-green-200 bg-green-50"
-                      : "border-red-200 bg-red-50"
-                    }`}
+            ${
+              branch.Qty > 0
+                ? "border-green-200 bg-green-50"
+                : "border-red-200 bg-red-50"
+            }`}
                 >
                   <span
                     className="font-semibold text-blue-700 truncate w-12"
@@ -220,8 +236,9 @@ const FloatingItemInformation = ({
                   <div className="flex items-center gap-1 w-10 justify-end">
                     <span className="text-gray-500">Qty:</span>
                     <span
-                      className={`font-medium ${branch.Qty > 0 ? "text-green-700" : "text-red-600"
-                        }`}
+                      className={`font-medium ${
+                        branch.Qty > 0 ? "text-green-700" : "text-red-600"
+                      }`}
                     >
                       {branch.Qty}
                     </span>

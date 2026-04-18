@@ -12,6 +12,7 @@ const SalesInvoiceTable = ({
   invoiceData,
   initialRowUnitOptions,
   setFocusedProductCode,
+  currentLocation,
 }) => {
   return (
     <GenericInvoiceTable
@@ -20,6 +21,7 @@ const SalesInvoiceTable = ({
       setShowSidebar={setShowSidebar}
       setItemInfo={setItemInfo}
       setCurrentLocation={setCurrentLocation}
+      currentLocation={currentLocation}
       extraFields={extraFields}
       documentData={invoiceData}
       config={salesInvoiceConfig}
