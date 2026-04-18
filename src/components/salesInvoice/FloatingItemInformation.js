@@ -10,12 +10,19 @@ const FloatingItemInformation = ({
   companyCode,
   API_BASE_URL,
   department,
+  onStockInhandUpdate,
 }) => {
   const [itemData, setItemData] = useState(null);
   const [branchData, setBranchData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { request } = useApi();
+
+  useEffect(() => {
+    if (itemData && onStockInhandUpdate) {
+      onStockInhandUpdate(itemData.Br_Qty);
+    }
+  }, [itemData, onStockInhandUpdate]);
 
   useEffect(() => {
     const fetchItemInfo = async () => {

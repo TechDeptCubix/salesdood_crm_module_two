@@ -19,6 +19,7 @@ import ReuseSidebar from "../salesInvoice/ReuseSidebar";
 import AllDoSidebar from "../salesInvoice/AllDoSidebar";
 import GenericComponent from "../salesInvoice/GenericComponent";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 import { useNavigate } from "react-router-dom";
 
 const GenericInvoiceTable = ({
@@ -41,6 +42,8 @@ const GenericInvoiceTable = ({
   setFocusedProductCode,
   readOnly = false,
   hideAddButton = true,
+  currentStockInhand,
+  documentType,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -912,6 +915,7 @@ const GenericInvoiceTable = ({
 
       // If the edited field is the location, notify parent so FloatingItemInformation refetches
       if (field === "location") {
+        pendingStockCheckRef.current = id;
         // find the updated row to get its code and new location
         const updatedRow = updatedItems.find((r) => r.id === id);
         const newLoc = (updatedRow?.location || "").toString().trim();
@@ -1316,8 +1320,80 @@ const GenericInvoiceTable = ({
     [items, onItemsChange],
   );
 
+  const pendingStockCheckRef = useRef(null);
+
+  const validateStock = useCallback(
+    (item, requestedQty, availableStock) => {
+      if (requestedQty > availableStock) {
+        let isBlocked = true;
+
+        if (documentType === "SALESINVOICE") {
+          isBlocked = checkIfUserHasAccess("AM");
+        } else if (documentType === "SALESORDER") {
+          isBlocked = checkIfUserHasAccess("AP");
+        }
+
+        if (isBlocked) {
+          alert(`Qty exceeded available qty (Available: ${availableStock})`);
+          return false;
+        } else {
+          if (!window.confirm("Do you want to enter with minus qty?")) {
+            return false;
+          }
+        }
+      }
+      return true;
+    },
+    [documentType],
+  );
+
+  //  whenever currentStockInhand changes and a row is focused
+  useEffect(() => {
+    if (focusedRowId === null || currentStockInhand === null) return;
+
+    const focusedItem = items.find((it) => it.id === focusedRowId);
+    if (!focusedItem || !focusedItem.code || focusedItem.qty <= 0) return;
+
+    const qty = parseFloat(focusedItem.qty) || 0;
+    const stock = parseFloat(currentStockInhand) || 0;
+
+    if (qty > stock) {
+      const isValid = validateStock(focusedItem, qty, stock);
+      if (!isValid) {
+        const safeStock = Math.max(0, stock);
+        updateItemWithFlagReset(focusedRowId, "qty", safeStock);
+      }
+    }
+
+    pendingStockCheckRef.current = null;
+  }, [currentStockInhand]); // ← only depend on currentStockInhand changing
   const updateItemWithFlagReset = useCallback(
     (id, field, value) => {
+      // Mark for stock re-validation if code or location changes
+      if (field === "code" || field === "location") {
+        pendingStockCheckRef.current = id;
+      }
+
+      // Stock Validation for Quantity field editing
+      if (
+        field === "qty" &&
+        id === focusedRowId &&
+        currentStockInhand !== null
+      ) {
+        const requestedQty = parseFloat(value) || 0;
+        const availableStock = parseFloat(currentStockInhand) || 0;
+
+        if (
+          !validateStock(
+            items.find((i) => i.id === id),
+            requestedQty,
+            availableStock,
+          )
+        ) {
+          return;
+        }
+      }
+
       // Find the current item *before* updating
       const currentItem = items.find((item) => item.id === id);
       // Check if the code is actually changing
@@ -1365,8 +1441,25 @@ const GenericInvoiceTable = ({
           return newSet;
         });
       }
+
+      // Ensure sidebar updates when code or location changes
+      if (field === "code" || field === "location") {
+        const updatedRow = updatedItems.find((r) => r.id === id);
+        const newLoc = (updatedRow?.location || "").toString().trim();
+        if (newLoc) {
+          setCurrentLocation(newLoc);
+        }
+      }
     },
-    [items, onItemsChange], // 'items' is already a dependency
+    [
+      items,
+      onItemsChange,
+      focusedRowId,
+      currentStockInhand,
+      // documentType,
+      validateStock,
+      setCurrentLocation,
+    ],
   );
 
   const renderEditableCell = useCallback(
@@ -2075,7 +2168,7 @@ const GenericInvoiceTable = ({
                 className="inline-flex items-center px-2 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
               >
                 <Plus className="w-4 h-4 mr-2 lg:flex hidden" />
-                Add Row{" "} 
+                Add Row{" "}
                 <span className="lg:flex hidden text-xs text-gray-300 ml-1 font-normal">
                   (Alt+A)
                 </span>

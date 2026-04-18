@@ -1904,9 +1904,9 @@ const Reciept = () => {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-4 my-4">
+          <div className="flex items-center justify-between gap-4 my-4">
             {isTableVisible && (
-              <div className="flex justify-between gap-4 ">
+              <div className="flex justify-between gap-2 items-center w-full ">
                 <button
                   onClick={onSaveReceipt}
                   disabled={

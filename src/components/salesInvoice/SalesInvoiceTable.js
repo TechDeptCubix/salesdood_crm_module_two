@@ -13,6 +13,8 @@ const SalesInvoiceTable = ({
   initialRowUnitOptions,
   setFocusedProductCode,
   currentLocation,
+  currentStockInhand,
+  documentType,
 }) => {
   return (
     <GenericInvoiceTable
@@ -27,6 +29,8 @@ const SalesInvoiceTable = ({
       config={salesInvoiceConfig}
       initialRowUnitOptions={initialRowUnitOptions}
       setFocusedProductCode={setFocusedProductCode}
+      currentStockInhand={currentStockInhand}
+      documentType={documentType}
     />
   );
 };
