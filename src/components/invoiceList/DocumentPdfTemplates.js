@@ -1,6 +1,5 @@
 import autoTable from "jspdf-autotable";
 import { convertAmountToWords } from "./NumberWordHelper";
-
 const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
   ? JSON.parse(localStorage.getItem("currentUser"))
   : "";
@@ -342,6 +341,7 @@ const PurchaseOrderTemplate = (
   VATMODE,
   REPORT_SEAL_IMAGE = null,
   REPORT_SIGNATURE = null,
+  statusStamp,
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
@@ -381,7 +381,9 @@ const PurchaseOrderTemplate = (
   doc.setFontSize(7);
   doc.setFont(undefined, "normal");
   doc.setTextColor(100, 100, 100);
-  doc.text("Page 1 of 1", pageWidth - margin, yPosition - 2, { align: "right" });
+  doc.text("Page 1 of 1", pageWidth - margin, yPosition - 2, {
+    align: "right",
+  });
   doc.setTextColor(0, 0, 0);
 
   // Left Box
@@ -410,7 +412,9 @@ const PurchaseOrderTemplate = (
   detailY += 8;
   doc.text("PO DATE", labelX, detailY);
   const poDate = firstItem.po_date
-    ? new Date(firstItem.po_date).toLocaleDateString("en-GB").replace(/\//g, "-")
+    ? new Date(firstItem.po_date)
+        .toLocaleDateString("en-GB")
+        .replace(/\//g, "-")
     : "";
   doc.text(poDate, valueX, detailY);
 
@@ -421,29 +425,26 @@ const PurchaseOrderTemplate = (
   const sigSectionHeight = 20;
   const termsHeight = 20;
   const totalsRowH = 6;
-  const totalsRows = 4 + (Number(firstItem.rdoff || firstItem.round_off || 0) !== 0 ? 1 : 0);
+  const totalsRows =
+    4 + (Number(firstItem.rdoff || firstItem.round_off || 0) !== 0 ? 1 : 0);
   const calcTotalsBoxHeight = totalsRows * totalsRowH + 8;
 
   // margin.bottom reserves space so autoTable stops before the bottom sections
   const totalReserved =
-    footerImgHeight +
-    sigSectionHeight +
-    termsHeight +
-    calcTotalsBoxHeight +
-    8;
+    footerImgHeight + sigSectionHeight + termsHeight + calcTotalsBoxHeight + 8;
 
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
 
   const columns = [
-    { header: "Slno",        ratio: 0.07, align: "center" },
-    { header: "Code",        ratio: 0.15, align: "center" },
-    { header: "Description", ratio: 0.36, align: "left"   },
-    { header: "Unit",        ratio: 0.10, align: "center" },
-    { header: "Qty",         ratio: 0.08, align: "center" },
-    { header: "Unit Price",  ratio: 0.12, align: "right"  },
-    { header: "Amount",      ratio: 0.12, align: "right"  },
+    { header: "Slno", ratio: 0.07, align: "center" },
+    { header: "Code", ratio: 0.15, align: "center" },
+    { header: "Description", ratio: 0.36, align: "left" },
+    { header: "Unit", ratio: 0.1, align: "center" },
+    { header: "Qty", ratio: 0.08, align: "center" },
+    { header: "Unit Price", ratio: 0.12, align: "right" },
+    { header: "Amount", ratio: 0.12, align: "right" },
   ];
 
   const columnStyles = {};
@@ -458,7 +459,9 @@ const PurchaseOrderTemplate = (
   const tableBody = data.map((item, index) => {
     const qty = Number(item.po_qty2 || item.tr_qty2 || item.po_qty || 0);
     const unitPrice = Number(item.po_cost || item.po_fccost || 0);
-    const lineAmount = Number(item.fline_tota || item.line_total || qty * unitPrice);
+    const lineAmount = Number(
+      item.fline_tota || item.line_total || qty * unitPrice,
+    );
     return [
       (index + 1).toString(),
       item.po_icode || item.icode || "",
@@ -473,7 +476,12 @@ const PurchaseOrderTemplate = (
   // Pad with empty rows to visually fill space down to reserved area
   const tableStartY = yPosition;
   const targetTableEndY =
-    pageHeight - footerImgHeight - sigSectionHeight - termsHeight - calcTotalsBoxHeight - 8;
+    pageHeight -
+    footerImgHeight -
+    sigSectionHeight -
+    termsHeight -
+    calcTotalsBoxHeight -
+    8;
   const estimatedRowHeight = 10;
   const headerRowHeight = 10;
   const usedHeight = headerRowHeight + tableBody.length * estimatedRowHeight;
@@ -539,7 +547,7 @@ const PurchaseOrderTemplate = (
   });
 
   // ===== KEY FIX: use actual rendered table bottom, not pre-calculated =====
-  const totalsStartY = doc.lastAutoTable.finalY;  // ← touches table directly
+  const totalsStartY = doc.lastAutoTable.finalY; // ← touches table directly
 
   // ===== TOTALS BOX =====
   const grossAmount = data.reduce((sum, item) => {
@@ -615,18 +623,11 @@ const PurchaseOrderTemplate = (
   doc.line(margin + 20, termsStartY + 14, margin + 80, termsStartY + 14);
   doc.text(firstItem.foot1 || "", margin + 22, termsStartY + 13);
 
-  // DRAFT stamp
-  if (REPORT_SEAL_IMAGE) {
-    const sealW = 45;
-    const sealH = 28;
-    const sealX = pageWidth / 2 - sealW / 2;
-    const sealY = termsStartY - 4;
-    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealW, sealH);
-  }
-
   // ===== PREPARED BY / APPROVED BY — pinned fixed above footer =====
   const sigLineY = pageHeight - footerImgHeight - 8;
+  const isApproved = data[0]?.status1 === "Y";
 
+  // 1. Draw Signature (if exists)
   if (REPORT_SIGNATURE) {
     const sigW = 30;
     const sigH = 15;
@@ -635,13 +636,36 @@ const PurchaseOrderTemplate = (
     doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigW, sigH);
   }
 
+  // 2. Draw Company Seal (Original Seal)
+  if (REPORT_SEAL_IMAGE) {
+    const sealW = 40;
+    const sealH = 25;
+    // Positioned slightly to the left of the "Approved By" area
+    const sealX = pageWidth - margin - 85;
+    const sealY = sigLineY - 30;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealW, sealH);
+  }
+
+  // 3. Draw Status Stamp (Draft or Approved) in the SAME PLACE
+  if (statusStamp) {
+    const stampW = 35;
+    const stampH = 20;
+    // Align with the right margin, placed right above the "Approved By" text
+    const stampX = pageWidth - margin - stampW;
+    const stampY = sigLineY - 28; // Just above the text line
+
+    // Note: We use the same coordinates for both Draft and Approved now
+    doc.addImage(statusStamp, "PNG", stampX, stampY, stampW, stampH);
+  }
+
+  // 4. Text Labels
   doc.setFontSize(8);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.tranship || "ACCOUNTS4", margin, sigLineY - 6);
+
   doc.setFont(undefined, "normal");
   doc.text("Prepared By", margin, sigLineY);
   doc.text("Approved By", pageWidth - margin, sigLineY, { align: "right" });
-
   // Footer on all pages
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
@@ -4105,6 +4129,7 @@ const generatePDF = (
   VATMODE,
   REPORT_SEAL_IMAGE = null,
   REPORT_SIGNATURE = null,
+  statusStamp = null,
 ) => {
   if (!data || data.length === 0) return;
 
@@ -4141,6 +4166,7 @@ const generatePDF = (
           VATMODE,
           REPORT_SEAL_IMAGE,
           REPORT_SIGNATURE,
+          statusStamp,
         );
         return;
       default:
@@ -4156,6 +4182,7 @@ const generatePDF = (
           VATMODE,
           REPORT_SEAL_IMAGE,
           REPORT_SIGNATURE,
+          statusStamp,
         );
         return;
     }

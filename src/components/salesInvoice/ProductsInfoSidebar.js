@@ -11,9 +11,6 @@ const ProductInfoSidebar = ({
 }) => {
   const [branchData, setBranchData] = useState([]);
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-  // const API_PATHS =
-  //   JSON.parse(localStorage.getItem("apiPaths")) ||
-  //   "https://cubixweberp.com:213";
   const API_BASE_URL = `${BASE_URL}/api/CRMStockList/${COMPANY_CODE}`;
 
   const { request, loading } = useApi();
@@ -40,7 +37,20 @@ const ProductInfoSidebar = ({
     };
 
     fetchBranchData();
-  }, [selectedProduct, isVisible]);
+  }, [selectedProduct, isVisible, API_BASE_URL]);
+
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === "Escape" && isVisible) {
+        onClose();
+      }
+    };
+
+    if (isVisible) {
+      window.addEventListener("keydown", handleEsc);
+    }
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isVisible, onClose]);
 
   const sortedBranchData = [...branchData]?.sort((a, b) => b.Qty - a.Qty);
 

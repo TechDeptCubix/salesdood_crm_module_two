@@ -30,6 +30,7 @@ const GenericInvoiceTable = ({
   extraFields = [],
   documentData,
   config,
+  currentLocation,
   initialRowUnitOptions,
   onShowOtherCost,
   showOtherCostButton = false,
@@ -418,7 +419,10 @@ const GenericInvoiceTable = ({
         return;
       }
 
-      const cacheKey = `${searchBy}_${query.toLowerCase()}_page1`;
+      const currentRow = items.find((r) => r.id === rowId);
+      const rowLocation = currentRow?.location || departmentLocation;
+
+      const cacheKey = `${searchBy}_${query.toLowerCase()}_${rowLocation}_page1`;
 
       if (suggestionCacheRef.current.has(cacheKey)) {
         const cachedData = suggestionCacheRef.current.get(cacheKey);
@@ -432,7 +436,11 @@ const GenericInvoiceTable = ({
       }
 
       debounceTimeoutRef.current = setTimeout(async () => {
-        const data = await fetchSuggestionsWithPagination(query, 1);
+        const data = await fetchSuggestionsWithPagination(
+          query,
+          1,
+          rowLocation,
+        );
 
         setSuggestions(data);
         setShowSuggestions(true);
@@ -442,7 +450,13 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE],
+    [
+      searchBy,
+      fetchSuggestionsWithPagination,
+      PAGE_SIZE,
+      items,
+      departmentLocation,
+    ],
   );
 
   const loadMoreSuggestions = useCallback(
@@ -452,8 +466,15 @@ const GenericInvoiceTable = ({
       setIsFetchingMore(true);
       const nextPage = suggestionPage + 1;
 
+      const currentRow = items.find((r) => r.id === activeSuggestionRowId);
+      const rowLocation = currentRow?.location || departmentLocation;
+
       try {
-        const data = await fetchSuggestionsWithPagination(query, nextPage);
+        const data = await fetchSuggestionsWithPagination(
+          query,
+          nextPage,
+          rowLocation,
+        );
 
         if (data.length > 0) {
           setSuggestions((prev) => [...prev, ...data]);
@@ -474,19 +495,19 @@ const GenericInvoiceTable = ({
       isFetchingMore,
       hasMoreSuggestions,
       fetchSuggestionsWithPagination,
+      items,
+      activeSuggestionRowId,
+      departmentLocation,
     ],
   );
 
   const openProductModal = async (rowId, query = "-") => {
+    const currentRow = items.find((r) => r.id === rowId);
+    const rowLocation = currentRow?.location || departmentLocation;
+
     setModalSearchQuery(query);
     setModalPageNumber(1);
-    fetchProductDataForModal(
-      query,
-      searchBy,
-      departmentLocation,
-      1,
-      modalPageSize,
-    );
+    fetchProductDataForModal(query, searchBy, rowLocation, 1, modalPageSize);
     fetchModalTotalCount(query, searchBy);
     setIsModalOpen(true);
     setShowSidebar(false);
@@ -572,7 +593,7 @@ const GenericInvoiceTable = ({
             e.stopPropagation();
 
             if (e.key === "F3") {
-              if (canUserSeeThis("JM")) {
+              if (canUserSeeThis("AE")) {
                 navigate("/itemCreation", { state: focusedItem.code });
                 return;
               }
@@ -630,17 +651,22 @@ const GenericInvoiceTable = ({
             };
 
             let accessKeyAndFunctionKeyMap = {
-              F1: "JT",
+              F1: "",
+              F2: "JT",
               F4: "JS",
-              F7: "NV",
+              F7: "JO",
               F8: "JN",
               F9: "JV",
-              F10: "JO",
               F11: "JU",
-              F12: "JO",
             };
 
-            let result = canUserSeeThis(accessKeyAndFunctionKeyMap[e.key]);
+            let requiredKey = accessKeyAndFunctionKeyMap[e.key];
+            if (requiredKey === undefined) {
+              return; // unsupported or removed F key
+            }
+
+            let result =
+              requiredKey === "" ? true : canUserSeeThis(requiredKey);
             if (result) {
               const buttonConfig = functionKeys[e.key];
               if (buttonConfig) {
@@ -778,21 +804,21 @@ const GenericInvoiceTable = ({
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
 
-  useEffect(() => {
-    if (departmentLocation) {
-      const updatedItems = items.map((item) => ({
-        ...item,
-        location: departmentLocation,
-      }));
+  // useEffect(() => {
+  //   if (departmentLocation) {
+  //     const updatedItems = items.map((item) => ({
+  //       ...item,
+  //       location: departmentLocation,
+  //     }));
 
-      if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
-        onItemsChange(updatedItems);
-        console.log(
-          `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`,
-        );
-      }
-    }
-  }, [departmentLocation]);
+  //     if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
+  //       onItemsChange(updatedItems);
+  //       console.log(
+  //         `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`,
+  //       );
+  //     }
+  //   }
+  // }, [departmentLocation]);
 
   const insertRowAbove = () => {
     if (!validateCodeField()) {
@@ -804,7 +830,8 @@ const GenericInvoiceTable = ({
       const index = items.findIndex((item) => item.id === selectedId);
 
       const newRowId = Date.now();
-      const newItem = newItemTemplate(newRowId, index + 1, departmentLocation);
+      const currentItemLocation = items[index]?.location || departmentLocation;
+      const newItem = newItemTemplate(newRowId, index + 1, currentItemLocation);
 
       const newItems = [...items];
       newItems.splice(index, 0, newItem);
@@ -836,10 +863,12 @@ const GenericInvoiceTable = ({
     }
 
     const newRowId = Date.now();
+    const lastItemLocation =
+      items.length > 0 ? items[items.length - 1].location : departmentLocation;
     const newItem = newItemTemplate(
       newRowId,
       items.length + 1,
-      departmentLocation,
+      lastItemLocation || departmentLocation,
     );
 
     onItemsChange([...items, newItem]);
@@ -933,36 +962,20 @@ const GenericInvoiceTable = ({
   const showSidebarWithItem = useCallback(
     (item) => {
       clearHoverTimeout();
-      setCurrentLocation(item.location);
+      const targetLoc = (item.location || departmentLocation).trim();
 
-      // if (item.code || item.description) {
-      //   setItemInfo({
-      //     qtyInhand: 20,
-      //     cashPrice: 300,
-      //     pDoQty: 5,
-      //     costAvg: 120,
-      //     lSalesprice: 20,
-      //     lpCost: 600,
-      //     lCSalesprice: 400,
-      //     pSoQty: 20,
-      //     pPoQty: 800,
-      //   });
-      // } else {
-      //   setItemInfo({
-      //     qtyInhand: 0,
-      //     cashPrice: "0.00",
-      //     pDoQty: 0,
-      //     costAvg: "0.00",
-      //     lSalesprice: "0.00",
-      //     lpCost: "0.00",
-      //     lCSalesprice: "0.00",
-      //     pSoQty: 0,
-      //     pPoQty: 0,
-      //   });
-      // }
+      if (targetLoc !== currentLocation) {
+        setCurrentLocation(targetLoc);
+      }
       setShowSidebar(true);
     },
-    [setCurrentLocation, setShowSidebar, clearHoverTimeout],
+    [
+      setCurrentLocation,
+      setShowSidebar,
+      clearHoverTimeout,
+      departmentLocation,
+      currentLocation,
+    ],
   );
 
   const hideSidebarWithDelay = useCallback(() => {
@@ -985,7 +998,7 @@ const GenericInvoiceTable = ({
         item.code,
       );
       if (setFocusedProductCode) {
-        setFocusedProductCode(item.code || null);
+        setFocusedProductCode(item.code ? item.code : null);
       }
     },
     [showSidebarWithItem, setFocusedProductCode],
@@ -1081,6 +1094,7 @@ const GenericInvoiceTable = ({
           return newSet;
         });
       }
+
       setShowSuggestions(false);
       setSelectedSuggestionIndex(-1);
       setActiveSuggestionRowId(null);
@@ -1097,7 +1111,7 @@ const GenericInvoiceTable = ({
         }
       }, 100);
     },
-    [items, onItemsChange, config.columnFieldMap],
+    [items, onItemsChange, config.columnFieldMap, setCurrentLocation],
   );
 
   const getVisibleFields = useCallback(() => {
@@ -1140,7 +1154,7 @@ const GenericInvoiceTable = ({
         const newItem = newItemTemplate(
           newRowId,
           items.length + 1,
-          departmentLocation,
+          currentLocation,
         );
 
         onItemsChange([...items, newItem]);
@@ -2061,7 +2075,10 @@ const GenericInvoiceTable = ({
                 className="inline-flex items-center px-2 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
               >
                 <Plus className="w-4 h-4 mr-2 lg:flex hidden" />
-                Add Row
+                Add Row{" "} 
+                <span className="lg:flex hidden text-xs text-gray-300 ml-1 font-normal">
+                  (Alt+A)
+                </span>
               </button>
             )}
           </div>

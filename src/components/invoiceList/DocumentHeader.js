@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import jsPDF from "jspdf";
 import generatePDF from "./DocumentPdfTemplates";
+import DRAFTIMAGE from "../../utils/draft.png";
+import APPROVEDIMAGE from "../../utils/approved.png";
 
 const DocumentHeader = ({
   title,
@@ -211,7 +213,7 @@ const DocumentHeader = ({
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
-
+      let statusStamp = null;
       const requiresStatusCheck = [
         "SALES_ORDER",
         "PURCHASE_ORDER",
@@ -254,6 +256,10 @@ const DocumentHeader = ({
           }
         }
       }
+      if (documentType === "PURCHASE_ORDER") {
+        statusStamp =
+          deliveryData[0]?.status1 === "Y" ? APPROVEDIMAGE : DRAFTIMAGE;
+      }
 
       generatePDF(
         doc,
@@ -270,6 +276,7 @@ const DocumentHeader = ({
         VATMODE,
         reportSealImage,
         reportTranshipSignature,
+        statusStamp,
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);

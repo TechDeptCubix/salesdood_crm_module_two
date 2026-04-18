@@ -144,42 +144,23 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
       button: "F9",
     },
     {
-      id: "f10",
-      component: "PendingOrder",
-      label: "Pending Purchase Order",
-      fullLabel: "Pending Purchase Order",
-      button: "F10",
-    },
-    {
       id: "f11",
       component: "QuotationHistory",
       label: "Quotation History",
       fullLabel: "Quotation History",
       button: "F11",
     },
-    {
-      id: "f12",
-      component: "OrderRequestHistory",
-      label: "Order Request History",
-      fullLabel: "Order Request History",
-      button: "F12",
-    },
   ];
-
-
 
   // Map function keys to access keys for permission check
   const accessKeyAndFunctionKeyMap = {
-    F1: "JT",
-    F2: "JS",
-    F3: "JU",
+    F1: "",
+    F2: "JT",
     F4: "JS",
-    F7: "NV",
+    F7: "JO",
     F8: "JN",
     F9: "JV",
-    F10: "JO",
     F11: "JU",
-    F12: "JO",
   };
 
   const handleButtonClick = (button, isDisabled) => {
@@ -197,15 +178,17 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         disabled={!selectedProduct}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedProduct
-          ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
-          : "bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed"
-          }`}
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+          selectedProduct
+            ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
+            : "bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed"
+        }`}
       >
         Actions
         <ChevronDown
-          className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""
-            }`}
+          className={`w-4 h-4 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -216,7 +199,7 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
             {buttons.map((button) => {
               // Determine if this button should be disabled based on access
               const accessKey = accessKeyAndFunctionKeyMap[button.button];
-              const hasAccess = accessKey ? canUserSeeThis(accessKey) : true;
+              const hasAccess = accessKey === "" ? true : (accessKey ? canUserSeeThis(accessKey) : true);
               const isDisabled = !hasAccess;
               return (
                 <button
@@ -224,13 +207,17 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
                   onClick={() => handleButtonClick(button, isDisabled)}
                   disabled={isDisabled}
                   className={`w-full px-4 py-2 text-left text-sm flex items-center justify-between group transition-colors
-                    ${isDisabled
-                      ? "text-gray-400 bg-gray-50 cursor-not-allowed"
-                      : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"}
+                    ${
+                      isDisabled
+                        ? "text-gray-400 bg-gray-50 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                    }
                   `}
                 >
                   <span>{button.fullLabel}</span>
-                  <span className={`bg-blue-600 text-white px-1.5 py-0.5 rounded text-xs font-bold ${isDisabled ? "opacity-40" : ""}`}>
+                  <span
+                    className={`bg-blue-600 text-white px-1.5 py-0.5 rounded text-xs font-bold ${isDisabled ? "opacity-40" : ""}`}
+                  >
                     {button.button}
                   </span>
                 </button>

@@ -211,11 +211,12 @@ const ProductListing = ({
         event.preventDefault();
         console.log("event.key.startsWith && selectedProduct", event.key);
         if (event.key === "F3") {
-          if (canUserSeeThis("JM")) {
+          if (canUserSeeThis("AE")) {
             handleNavigateEdit(selectedProduct);
             return;
           } else {
             console.log("no access");
+            return;
           }
         }
         const functionKeys = {
@@ -280,22 +281,26 @@ const ProductListing = ({
             button: "F12",
           },
         };
-        // F10 AND F12 HIDE IF NO JO IE F6 SALES HISTORY // F11 NOT SHOWN BY ATHUL BUT I JUST PUT JO
+        // Mapping of Function Keys to App Privileges.
         let accessKeyAndFunctionKeyMap = {
-          F1: "JT",
-          F2: "JS",
-          F3: "JU",
+          F1: "", 
+          F2: "JT",
+          // F3 is handled globally above
           F4: "JS",
-          // F5: "JT",
-          // F6: "JO",
-          F7: "NV",
+          F7: "JO",
           F8: "JN",
           F9: "JV",
-          F10: "JO",
           F11: "JU",
-          F12: "JO",
         };
-        let result = canUserSeeThis(accessKeyAndFunctionKeyMap[event.key]);
+        
+        let requiredKey = accessKeyAndFunctionKeyMap[event.key];
+        
+        // Block keys that are not explicitly matched in the new requirement mapped dictionary.
+        if (requiredKey === undefined) {
+           return;
+        }
+
+        let result = requiredKey === "" ? true : canUserSeeThis(requiredKey);
         if (result) {
           const buttonConfig = functionKeys[event.key];
           if (buttonConfig) {
