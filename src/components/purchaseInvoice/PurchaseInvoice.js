@@ -1154,7 +1154,7 @@ const PurchaseInvoice = ({
           <PurchaseTable
             items={items}
             onItemsChange={setItems}
-            setShowSidebar={setShowSidebar}
+            setShowSidebar={setShowSidebar}u
             setItemInfo={setItemInfo}
             setCurrentLocation={setCurrentLocation}
             extraFields={[]}
@@ -1171,6 +1171,7 @@ const PurchaseInvoice = ({
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
+            documentType={documentType}
           />
 
           {isOtherCostEnabled && (

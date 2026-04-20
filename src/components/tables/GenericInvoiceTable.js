@@ -91,6 +91,7 @@ const GenericInvoiceTable = ({
   const debounceTimeoutRef = useRef(null);
   const suggestionCacheRef = useRef(new Map());
   const currentRequestRef = useRef(null);
+  const isShowingStockAlertRef = useRef(false);
 
   const [locationOptions, setLocationOptions] = useState([]);
   const [rowUnitOptions, setRowUnitOptions] = useState({});
@@ -306,7 +307,7 @@ const GenericInvoiceTable = ({
         const response = await request({
           url: url,
           method: "GET",
-          timeout: 5000,
+          // timeout: 5000,
         });
         if (Array.isArray(response) && response[0]?.CNT) {
           setModalTotalRows(Number(response[0].CNT));
@@ -746,6 +747,7 @@ const GenericInvoiceTable = ({
       apiResponse.map((loc) => ({
         value: loc.loc_code.trim(),
         label: loc.DESC.trim(),
+        locn: loc.locn ? loc.locn.trim() : "",
       }));
 
     const fetchLocationsAndSetDefault = async () => {
@@ -760,44 +762,44 @@ const GenericInvoiceTable = ({
         setLocationOptions(mappedLocations);
 
         // Second, fetch department list to get deptloc for current department
-        const deptRes = await fetch(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`,
-        );
-        const departmentList = await deptRes.json();
-        const currentDept = departmentList.find(
-          (dept) => dept.deptno.trim() === DEPARTMENT.trim(),
-        );
-        console.log("Current Department Data:", currentDept);
-        if (currentDept && currentDept.deptloc) {
-          const deptLocationCode = currentDept.deptloc.trim();
+        // const deptRes = await fetch(
+        //   `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`,
+        // );
+        // const departmentList = await deptRes.json();
+        // const currentDept = departmentList.find(
+        //   (dept) => dept.deptno.trim() === DEPARTMENT.trim(),
+        // );
+        // console.log("Current Department Data:", currentDept);
+        // if (currentDept && currentDept.deptloc) {
+        //   const deptLocationCode = currentDept.deptloc.trim();
 
-          const locationExists = mappedLocations.some(
-            (loc) => loc.value === deptLocationCode,
-          );
+        //   const locationExists = mappedLocations.some(
+        //     (loc) => loc.value === deptLocationCode,
+        //   );
 
-          if (locationExists) {
-            // Store the department-specific default location
-            localStorage.setItem("departmentLocation", deptLocationCode);
-          } else {
-            // Fallback to first location if department location doesn't exist
-            console.warn(
-              `Department location "${deptLocationCode}" not found in location list. Using first available location.`,
-            );
-            localStorage.setItem(
-              "departmentLocation",
-              mappedLocations[0]?.value || "",
-            );
-          }
-        } else {
-          // Fallback if department not found
-          console.warn(
-            `Department "${DEPARTMENT}" not found in department list. Using first available location.`,
-          );
-          localStorage.setItem(
-            "departmentLocation",
-            mappedLocations[0]?.value || "",
-          );
-        }
+        //   if (locationExists) {
+        //     // Store the department-specific default location
+        //     localStorage.setItem("departmentLocation", deptLocationCode);
+        //   } else {
+        //     // Fallback to first location if department location doesn't exist
+        //     console.warn(
+        //       `Department location "${deptLocationCode}" not found in location list. Using first available location.`,
+        //     );
+        //     localStorage.setItem(
+        //       "departmentLocation",
+        //       mappedLocations[0]?.value || "",
+        //     );
+        //   }
+        // } else {
+        //   // Fallback if department not found
+        //   console.warn(
+        //     `Department "${DEPARTMENT}" not found in department list. Using first available location.`,
+        //   );
+        //   localStorage.setItem(
+        //     "departmentLocation",
+        //     mappedLocations[0]?.value || "",
+        //   );
+        // }
       } catch (err) {
         console.error("Error fetching locations or departments:", err);
         setLocationOptions([]);
@@ -1323,42 +1325,63 @@ const GenericInvoiceTable = ({
   const pendingStockCheckRef = useRef(null);
 
   const validateStock = useCallback(
-    (item, requestedQty, availableStock) => {
+    (item, requestedQty, availableStock, isBlur = false) => {
+      if (!["SALESINVOICE", "SALESORDER"].includes(documentType)) return true;
+
+      const currentLocation = locationOptions.find(
+        (loc) => loc.value === item.location,
+      );
+
+      //  Prevent duplicate alerts
+      if (isShowingStockAlertRef.current) return false;
+
       if (requestedQty > availableStock) {
         let isBlocked = true;
 
-        if (documentType === "SALESINVOICE") {
+        if (currentLocation && currentLocation.locn === "MINUS") {
+          isBlocked = false; // Bypass the user restriction for these locations
+        } else if (documentType === "SALESINVOICE") {
           isBlocked = checkIfUserHasAccess("AM");
         } else if (documentType === "SALESORDER") {
           isBlocked = checkIfUserHasAccess("AP");
         }
 
         if (isBlocked) {
+          isShowingStockAlertRef.current = true;
           alert(`Qty exceeded available qty (Available: ${availableStock})`);
+          isShowingStockAlertRef.current = false;
           return false;
-        } else {
-          if (!window.confirm("Do you want to enter with minus qty?")) {
-            return false;
-          }
+        } else if (isBlur) {
+          isShowingStockAlertRef.current = true;
+          const confirmed = window.confirm(
+            `Entered qty exceeds available qty (${availableStock}).\nDo you want to enter with minus qty?`,
+          );
+          isShowingStockAlertRef.current = false;
+          if (!confirmed) return false;
         }
       }
+
       return true;
     },
-    [documentType],
+    [documentType, locationOptions],
   );
 
-  //  whenever currentStockInhand changes and a row is focused
   useEffect(() => {
     if (focusedRowId === null || currentStockInhand === null) return;
+    if (!["SALESINVOICE", "SALESORDER"].includes(documentType)) return;
 
     const focusedItem = items.find((it) => it.id === focusedRowId);
-    if (!focusedItem || !focusedItem.code || focusedItem.qty <= 0) return;
+
+    //  Skip if qty hasn't been entered yet
+    if (!focusedItem || !focusedItem.code) return;
 
     const qty = parseFloat(focusedItem.qty) || 0;
+    if (qty <= 0) return; //  Don't validate if qty not entered
+
     const stock = parseFloat(currentStockInhand) || 0;
 
     if (qty > stock) {
-      const isValid = validateStock(focusedItem, qty, stock);
+      const isValid = validateStock(focusedItem, qty, stock, true);
       if (!isValid) {
         const safeStock = Math.max(0, stock);
         updateItemWithFlagReset(focusedRowId, "qty", safeStock);
@@ -1366,7 +1389,8 @@ const GenericInvoiceTable = ({
     }
 
     pendingStockCheckRef.current = null;
-  }, [currentStockInhand]); // ← only depend on currentStockInhand changing
+  }, [currentStockInhand]);
+
   const updateItemWithFlagReset = useCallback(
     (id, field, value) => {
       // Mark for stock re-validation if code or location changes
@@ -1374,23 +1398,29 @@ const GenericInvoiceTable = ({
         pendingStockCheckRef.current = id;
       }
 
-      // Stock Validation for Quantity field editing
+      // Stock Validation for Quantity field editing (Immediate check for BLOCKED users only)
       if (
         field === "qty" &&
         id === focusedRowId &&
         currentStockInhand !== null
       ) {
         const requestedQty = parseFloat(value) || 0;
-        const availableStock = parseFloat(currentStockInhand) || 0;
 
-        if (
-          !validateStock(
-            items.find((i) => i.id === id),
-            requestedQty,
-            availableStock,
-          )
-        ) {
-          return;
+        //  Skip validation if qty is 0 or empty
+        if (requestedQty <= 0) {
+          // fall through — allow clearing the field
+        } else {
+          const availableStock = parseFloat(currentStockInhand) || 0;
+          if (
+            !validateStock(
+              items.find((i) => i.id === id),
+              requestedQty,
+              availableStock,
+              false,
+            )
+          ) {
+            return;
+          }
         }
       }
 
@@ -1561,6 +1591,25 @@ const GenericInvoiceTable = ({
             }}
             onBlur={(e) => {
               e.stopPropagation();
+              // Validate stock on blur for qty field
+              if (field === "qty" && currentStockInhand !== null) {
+                const qtyValue = parseFloat(item.qty) || 0;
+                const stockValue = parseFloat(currentStockInhand) || 0;
+
+                // Only validate if user actually entered a positive quantity
+                if (qtyValue > 0 && qtyValue > stockValue) {
+                  const isValid = validateStock(
+                    item,
+                    qtyValue,
+                    stockValue,
+                    true,
+                  );
+                  if (!isValid) {
+                    const safeStock = Math.max(0, stockValue);
+                    updateItemWithFlagReset(rowId, "qty", safeStock);
+                  }
+                }
+              }
               handleCellBlur();
               setTimeout(() => {
                 if (activeSuggestionRowId === rowId) {

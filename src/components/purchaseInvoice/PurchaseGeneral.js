@@ -592,7 +592,7 @@ const PurchaseGeneral = ({
           </div>
           <div className="flex gap-4">
             <TextField
-              label="Inv No"
+              label="Supp. Inv No"
               fullWidth
               size="small"
               variant="outlined"

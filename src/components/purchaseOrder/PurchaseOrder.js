@@ -854,6 +854,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
+            documentType={documentType}
           />
         </main>
         <div className="w-full lg:px-10 p-1 mt-2">
