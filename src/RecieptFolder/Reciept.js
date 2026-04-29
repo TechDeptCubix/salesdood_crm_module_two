@@ -248,6 +248,15 @@ const Reciept = () => {
     }
   }, [debitModalOpen]);
 
+  // Ensure selectedCurrency is initialized once currencies are loaded
+  useEffect(() => {
+    if (currencies.length > 0 && !selectedCurrency) {
+      const defaultCurrency =
+        currencies.find((item) => item.rate === 1) || currencies[0];
+      setSelectedCurrency(defaultCurrency);
+    }
+  }, [currencies, selectedCurrency]);
+
   useEffect(() => {
     setDifferenceAmount(amtRecieved - sumOfAmounts);
   }, [amtRecieved, sumOfAmounts]);
@@ -752,6 +761,10 @@ const Reciept = () => {
 
   const onSaveReceipt = () => {
     console.log("onSaveReceipt called");
+    if (!commentsInput || commentsInput.trim() === "") {
+      alert("Please enter comments before saving.");
+      return;
+    }
     if (isChequeInvalid) {
       alert("Please fill Cheque No, Date and Bank");
       return;
@@ -823,7 +836,7 @@ const Reciept = () => {
         costc: cCenterInput || "",
         chqno: chequeNO || "",
         chqdate: chequeDate || "",
-        rate: selectedCurrency?.rate?.toFixed(6) || "",
+        rate: (selectedCurrency || currencies[0])?.rate?.toFixed(6) || "",
         pdcstatus: "",
         pdc_acc: "", // will be overridden
         reason: commentsInput || "",
@@ -832,9 +845,11 @@ const Reciept = () => {
         ref: "",
         entry_ref: "entry_ref",
         type: "", // will be overridden
-        curno: selectedCurrency?.curno || "",
+        curno: (selectedCurrency || currencies[0])?.curno || "",
         curamount:
-          (amtRecieved * (selectedCurrency?.rate ?? 1)).toFixed(3) || "",
+          (
+            amtRecieved * ((selectedCurrency || currencies[0])?.rate ?? 1)
+          ).toFixed(3) || "",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "", // will be overridden
         depn_p: "0",
@@ -871,7 +886,7 @@ const Reciept = () => {
         account: selectedDr || inputDebitValueAccount || "",
         ref: isOnAc ? "ON A/C" : rvnoFromAPI + "" || "",
         type: "D",
-        curno: selectedCurrency?.curno || "",
+        curno: (selectedCurrency || currencies[0])?.curno || "",
         accountype: "1",
       };
 
@@ -889,7 +904,7 @@ const Reciept = () => {
             account: inputCreditValueAccount || "",
             ref: "ON A/C",
             type: "C",
-            curno: selectedCurrency?.curno || "",
+            curno: (selectedCurrency || currencies[0])?.curno || "",
             accountype: "2",
           },
         ];
@@ -926,7 +941,7 @@ const Reciept = () => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: differenceAmount < 0 ? "D" : "C",
-          curno: selectedCurrency?.curno || "",
+          curno: (selectedCurrency || currencies[0])?.curno || "",
           accountype: "3",
         };
       }
@@ -1732,7 +1747,7 @@ const Reciept = () => {
               <div>
                 <label className="text-sm font-medium flex items-center gap-1">
                   <FaCommentDots className="w-4 h-4 text-gray-600" />
-                  Comments
+                  Comments <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   className="w-full text-gray-700  border border-gray-300  px-2 py-1 rounded mt-1"
@@ -1904,9 +1919,9 @@ const Reciept = () => {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-4 my-4">
+          <div className="flex items-center justify-between gap-4 my-4">
             {isTableVisible && (
-              <div className="flex justify-between gap-4 ">
+              <div className="flex justify-between gap-2 items-center w-full ">
                 <button
                   onClick={onSaveReceipt}
                   disabled={

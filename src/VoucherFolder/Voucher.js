@@ -265,6 +265,15 @@ const Voucher = () => {
     }
   }, [value]);
 
+  // Ensure selectedCurrency is initialized once currencies are loaded
+  useEffect(() => {
+    if (currencies.length > 0 && !selectedCurrency) {
+      const defaultCurrency =
+        currencies.find((item) => item.rate === 1) || currencies[0];
+      setSelectedCurrency(defaultCurrency);
+    }
+  }, [currencies, selectedCurrency]);
+
   useEffect(() => {
     setFilteredAccounts(
       searchVoucherAccountTerm
@@ -454,8 +463,8 @@ const Voucher = () => {
         DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
         ty: lastRow?.ty === "D" ? "C" : "D",
         AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
-        CUR: selectedCurrency || "",
-        rate: 1,
+        CUR: (selectedCurrency || currencies[0])?.curno || "",
+        rate: (selectedCurrency || currencies[0])?.rate || 1,
         FCBalAmt: 0,
         chqNo: "",
         chqDate: "",
@@ -1037,7 +1046,8 @@ const Voucher = () => {
         costc: row.costCode || "",
         chqno: row.chqNo || "",
         chqdate: row.chqDate || null,
-        rate: row.rate + "" || "1",
+        rate:
+          (row.rate || (selectedCurrency || currencies[0])?.rate) + "" || "1",
         pdcstatus: "",
         pdc_acc: row.pdcAcc || "0",
         reason: "",
@@ -1046,7 +1056,11 @@ const Voucher = () => {
         ref: row.INV || "",
         entry_ref: row.DESCR || "",
         type: row.ty || "",
-        curno: row.curno || "AED",
+        curno:
+          row.curno ||
+          row.CUR ||
+          (selectedCurrency || currencies[0])?.curno ||
+          "AED",
         // curamount: row?.curamount || row?.FCBalAmt ,
         curamount: row?.curamount ? row?.curamount : 0,
         user_id: user_from_local_storage?.trim() || "",
@@ -1181,7 +1195,8 @@ const Voucher = () => {
         chqno: row.chqno || "",
         // chqdate: row.chqdate || null,
         chqdate: cleanDate(row.chqdate),
-        rate: row.rate + "" || "1",
+        rate:
+          (row.rate || (selectedCurrency || currencies[0])?.rate) + "" || "1",
         pdcstatus: "",
         pdc_acc: row.pdc_acc || "0",
         reason: "",
@@ -1190,7 +1205,11 @@ const Voucher = () => {
         ref: row.ref || "",
         entry_ref: row.DESCR || "",
         type: row.ty || "",
-        curno: row.curno || "AED",
+        curno:
+          row.curno ||
+          row.CUR ||
+          (selectedCurrency || currencies[0])?.curno ||
+          "AED",
         // curamount: row?.curamount || row?.FCBalAmt,
         curamount: row?.curamount ? row?.curamount : 0,
         user_id: user_from_local_storage?.trim() || "",

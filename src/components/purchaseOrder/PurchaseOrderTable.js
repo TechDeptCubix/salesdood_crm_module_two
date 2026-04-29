@@ -19,6 +19,7 @@ const PurchaseOrderTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  documentType,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -64,6 +65,7 @@ const PurchaseOrderTable = ({
       otherCosts={otherCosts}
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
+      documentType={documentType}
     />
   );
 };

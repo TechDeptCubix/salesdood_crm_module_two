@@ -117,13 +117,37 @@ const ConfigCard = ({
         const missingCodes = data.notMatchingItems
           .map((item) => item.code)
           .join(", ");
-        setExcelError(`The following items are not in stock: ${missingCodes}`);
-        setLoadingExcel(false);
-        return; // Halt the process here
-      }
+        
+        const proceed = window.confirm(
+          `The following items are not in stock or not found:\n${missingCodes}\n\nDo you want to skip these and import the rest?`
+        );
 
-      // 4. If result is "Success" and no missing items, proceed
-      await onImportExcel(excelData);
+        if (proceed) {
+          const missingSet = new Set(
+            data.notMatchingItems.map((item) => String(item.code).trim().toLowerCase())
+          );
+          
+          const validExcelData = excelData.filter((row) => {
+            const code = String(row.code || row.Code || "").trim().toLowerCase();
+            return !missingSet.has(code);
+          });
+
+          if (validExcelData.length === 0) {
+            setExcelError("No valid items left to import.");
+            setLoadingExcel(false);
+            return;
+          }
+
+          await onImportExcel(validExcelData);
+        } else {
+          setExcelError(`The following items are not in stock: ${missingCodes}`);
+          setLoadingExcel(false);
+          return; // Halt the process here
+        }
+      } else {
+        // 4. If result is "Success" and no missing items, proceed
+        await onImportExcel(excelData);
+      }
 
       setExcelData([]);
       setExcelFileName("");
@@ -193,10 +217,21 @@ const ConfigCard = ({
         timeout: 10000,
       });
       console.log("Response", response);
-      setDocTransfer(response || []);
+      let fetchedDocs = response || [];
+      // Ensure IMPXL is available for all documents that use this config card
+      if (!fetchedDocs.some((doc) => doc.TransferDocID === "IMPXL")) {
+        fetchedDocs = [
+          ...fetchedDocs,
+          { TransferDocID: "IMPXL", TransferDocName: "Import Excel" },
+        ];
+      }
+      setDocTransfer(fetchedDocs);
     } catch (err) {
       console.error("Error loading data:", err);
-      setDocTransfer([]);
+      // Fallback to ensuring IMPXL is available
+      setDocTransfer([
+        { TransferDocID: "IMPXL", TransferDocName: "Import Excel" },
+      ]);
     }
   };
 

@@ -2,14 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { PencilLine, RefreshCcw } from "lucide-react";
 
-import {
-  Search,
-  Package,
-  Plus,
-  Loader,
-  ChevronDown,
-  Settings,
-} from "lucide-react";
+import { Search, Package, Loader, ChevronDown, Settings } from "lucide-react";
 import { Alert, Box, Snackbar } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import ProductsModalBottomTables from "./ProductsModalBottomTables";
@@ -26,7 +19,6 @@ import useApi from "../../hooks/useApi";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import SalesmanRequestModal from "./SalesmanRequestModal";
-
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const ProductListing = ({
@@ -206,10 +198,14 @@ const ProductListing = ({
         return;
       }
 
-      // Handle function keys
-      if (event.key.startsWith("F") && selectedProduct) {
+      // Handle function keys (F1-F12)
+      if (
+        event.key.startsWith("F") &&
+        event.key.length > 1 &&
+        selectedProduct
+      ) {
         event.preventDefault();
-        console.log("event.key.startsWith && selectedProduct", event.key);
+        console.log("Function key pressed:", event.key);
         if (event.key === "F3") {
           if (canUserSeeThis("AE")) {
             handleNavigateEdit(selectedProduct);
@@ -283,7 +279,7 @@ const ProductListing = ({
         };
         // Mapping of Function Keys to App Privileges.
         let accessKeyAndFunctionKeyMap = {
-          F1: "", 
+          F1: "",
           F2: "JT",
           // F3 is handled globally above
           F4: "JS",
@@ -292,12 +288,12 @@ const ProductListing = ({
           F9: "JV",
           F11: "JU",
         };
-        
+
         let requiredKey = accessKeyAndFunctionKeyMap[event.key];
-        
+
         // Block keys that are not explicitly matched in the new requirement mapped dictionary.
         if (requiredKey === undefined) {
-           return;
+          return;
         }
 
         let result = requiredKey === "" ? true : canUserSeeThis(requiredKey);

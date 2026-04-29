@@ -981,22 +981,40 @@ const PurchaseInvoiceStandard = (
 
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
+
   doc.text("INV NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.inv_no?.toString() || "", valueX, detailsY);
 
   detailsY += 5;
+
   doc.setFont(undefined, "normal");
   doc.text("DATE:", labelX, detailsY);
+
   const docDate = firstItem.date
     ? new Date(firstItem.date).toLocaleDateString("en-GB")
     : "";
+
   doc.text(docDate, valueX, detailsY);
 
   detailsY += 5;
-  doc.text("REF:", labelX, detailsY);
+
+  doc.setFont(undefined, "normal");
+  doc.text("Supp. Inv:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.ref?.toString() || "-", valueX, detailsY);
+
+  detailsY += 5;
+
+  if (firstItem.docref && firstItem.docref.trim() !== "") {
+    doc.setFont(undefined, "normal");
+    doc.text("DOC REF:", labelX, detailsY);
+
+    doc.setFont(undefined, "bold");
+    doc.text(firstItem.docref.toString(), valueX, detailsY);
+
+    detailsY += 5;
+  }
 
   yPosition += boxHeight + 10;
 
@@ -1170,6 +1188,7 @@ const PurchaseInvoiceStandard = (
     }
   }
 };
+
 const PurchaseInvoiceWithOtherCosts = (
   doc,
   pageWidth,
@@ -1185,369 +1204,469 @@ const PurchaseInvoiceWithOtherCosts = (
   if (!data || data.length === 0) return;
   const firstItem = data[0];
 
+  const FONT = "helvetica";
+  const margin = 15;
+  const contentWidth = pageWidth - 2 * margin;
+
+  const BORDER_COLOR = [0, 0, 0];
+  const BORDER_WIDTH = 0.1;
+
   const headerHeight = REPORT_HEADER_IMAGE
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
     : 0;
-  let yPosition = headerHeight + 10;
+  let yPosition = headerHeight + 5;
 
-  doc.setFontSize(20);
-  doc.setFont(undefined, "bold");
-  doc.setTextColor(0, 0, 0);
+  // ─── 1. Title ────────────────────────────────────────────────────────────────
+  doc.setFontSize(13);
+  doc.setFont(FONT, "bold");
   doc.text("PURCHASE INVOICE", pageWidth / 2, yPosition, { align: "center" });
-  yPosition += 10;
+  yPosition += 12;
 
-  const margin = 15;
-  const boxGap = 2;
-  const contentWidth = pageWidth - 2 * margin;
-  const supplierBoxWidth = contentWidth * 0.7;
-  const docBoxWidth = contentWidth * 0.3 - boxGap;
-  const boxHeight = 25;
+  // ─── 2. Supplier + Header Info ───────────────────────────────────────────────
+  const rightLabelX = pageWidth - margin - 68;
+  const rightValueX = pageWidth - margin - 44;
+  const maxValueW = 44;
+  const lineH = 4.8;
 
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.rect(margin, yPosition, supplierBoxWidth, boxHeight);
-  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 8);
+  doc.setFontSize(8.5);
 
-  doc.setFont(undefined, "normal");
-  doc.text(`TRN: ${firstItem.trn || ""}`, margin + 2, yPosition + 21);
-
-  const detailsX = margin + supplierBoxWidth + boxGap;
-  doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
-
-  const labelX = detailsX + 2;
-  const valueX = detailsX + 20;
-  let detailsY = yPosition + 5;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("PINV NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.inv_no?.toString() || "", valueX, detailsY);
-
-  detailsY += 5;
-  doc.setFont(undefined, "normal");
-  doc.text("DATE:", labelX, detailsY);
-  const docDate = firstItem.date
-    ? new Date(firstItem.date).toLocaleDateString("en-GB")
-    : "";
-  doc.text(docDate, valueX, detailsY);
-
-  detailsY += 5;
-  doc.text("REF:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.ref?.toString() || "-", valueX, detailsY);
-
-  detailsY += 5;
-  doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("INV NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.inv?.toString() || "", valueX, detailsY);
-
-  // detailsY += 5;
-  yPosition += boxHeight + 10;
-
-  const leftMargin = 15;
-  const rightMargin = 15;
-  const usableWidth = pageWidth - leftMargin - rightMargin;
-
-  const columns = [
-    { header: "SN", ratio: 0.05, align: "center" },
-    { header: "CODE", ratio: 0.12, align: "center" },
-    { header: "DESCRIPTION", ratio: 0.3, align: "left" },
-    { header: "UNIT", ratio: 0.08, align: "center" },
-    { header: "QTY", ratio: 0.08, align: "center" },
-    { header: "UNIT PRICE", ratio: 0.1, align: "right" },
-    { header: "OTHER COST", ratio: 0.1, align: "right" },
-    { header: "AMOUNT", ratio: 0.17, align: "right" },
+  const headerInfo = [
+    { label: "PINV NO", value: firstItem.inv_no || "" },
+    { label: "P.ORD NO", value: firstItem.pord_no || "0" },
+    {
+      label: "DATE",
+      value: firstItem.date
+        ? new Date(firstItem.date).toLocaleDateString("en-GB")
+        : "",
+    },
+    { label: "INV NO", value: firstItem.inv || "" },
+    { label: "DOC REF", value: firstItem.docref || "" },
   ];
 
-  const columnStyles = {};
-  columns.forEach((col, index) => {
-    columnStyles[index] = {
-      cellWidth: usableWidth * col.ratio,
-      halign: col.align,
-    };
+  const splitValues = headerInfo.map((info) =>
+    doc.splitTextToSize(info.value, maxValueW),
+  );
+
+  // Customer Name (Wrap if long)
+  doc.setFont(FONT, "bold");
+  doc.setFontSize(9);
+
+  const customerName = firstItem.accdesc || "";
+
+  // Wrap name to left-side width
+  const nameLines = doc.splitTextToSize(customerName, rightLabelX - margin - 5);
+
+  // Print wrapped name
+  doc.text(nameLines, margin, yPosition);
+
+  // === Build Full Address ===
+  const fullAddress = [
+    firstItem.address1?.trim(),
+    firstItem.address2?.trim(),
+    firstItem.address3?.trim(),
+  ]
+    .filter((addr) => addr && addr !== "")
+    .join(", ");
+
+  // Wrap address
+  doc.setFont(FONT, "normal");
+  doc.setFontSize(8);
+
+  const addressLines = doc.splitTextToSize(
+    fullAddress,
+    rightLabelX - margin - 5,
+  );
+
+  // === Phone Line ===
+  const phoneText = `Tel: ${firstItem.phone || "-"}`;
+
+  const addressStartY = yPosition + nameLines.length * lineH;
+
+  doc.text(addressLines, margin, addressStartY);
+  const phoneStartY = addressStartY + addressLines.length * lineH;
+
+  doc.text(phoneText, margin, phoneStartY);
+  // Adjust right side starting Y
+  let rightY = yPosition;
+  headerInfo.forEach((info, i) => {
+    const lines = splitValues[i];
+
+    doc.setFont(FONT, "bold");
+    doc.setFontSize(8.5);
+    doc.text(info.label, rightLabelX, rightY);
+
+    doc.setFont(FONT, "normal");
+    doc.text(":", rightValueX - 5, rightY);
+    doc.text(lines, rightValueX, rightY);
+
+    rightY += lines.length * lineH;
   });
 
-  const tableHead = [columns.map((col) => col.header)];
+  const leftHeight = (nameLines.length + addressLines.length + 1) * lineH; // +1 for phone
+  const leftStart = yPosition + leftHeight;
 
-  // Build table body with proper mapping
+  yPosition = Math.max(rightY, leftStart) + 3;
+  // ─── 3. Purchase Type ────────────────────────────────────────────────────────
+  doc.setFontSize(8.5);
+  doc.setFont(FONT, "normal");
+  doc.text("PURCH. TYPE:", margin, yPosition);
+  doc.setFont(FONT, "bold");
+  doc.text(
+    firstItem.local === "I" ? "IMPORT" : "LOCAL",
+    margin + 27,
+    yPosition,
+  );
+  yPosition += 6;
+
+  // ─── 4. Amount Summary Row ───────────────────────────────────────────────────
+  const totalOtherCost = otherCosts.reduce(
+    (sum, c) =>
+      sum + Number(c.amount || c.curamount || 0) * Number(c.rate || 1),
+    0,
+  );
+  const fcAmount = Number(firstItem.amount || 0);
+  const fcRate = Number(firstItem.rate || 1);
+  const totalAED = fcAmount * fcRate;
+
+  doc.setDrawColor(...BORDER_COLOR);
+  doc.setLineWidth(BORDER_WIDTH);
+  doc.rect(margin, yPosition - 3.5, contentWidth, 8);
+
+  doc.setFontSize(8);
+  doc.setTextColor(0, 0, 0);
+
+  const amtY = yPosition + 1;
+  let cursorX = margin + 2;
+
+  // AMOUNT label + bold value
+  doc.setFont(FONT, "normal");
+  doc.text("AMOUNT  :  ", cursorX, amtY);
+  doc.setFont(FONT, "bold");
+  doc.text(
+    `${firstItem.fc || "AED"} ${fcAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
+    cursorX + doc.getTextWidth("AMOUNT  :  "),
+    amtY,
+  );
+
+  // FC RATE label + bold value
+  cursorX = margin + 60;
+  doc.setFont(FONT, "normal");
+  doc.text("FC RATE  :  ", cursorX, amtY);
+  doc.setFont(FONT, "bold");
+  doc.text(fcRate.toFixed(3), cursorX + doc.getTextWidth("FC RATE  :  "), amtY);
+
+  // OTHER COST label + bold value
+  cursorX = margin + 100;
+  doc.setFont(FONT, "normal");
+  doc.text("OTHER COST  :  ", cursorX, amtY);
+  doc.setFont(FONT, "bold");
+  doc.text(
+    totalOtherCost.toLocaleString(undefined, { minimumFractionDigits: 2 }),
+    cursorX + doc.getTextWidth("OTHER COST  :  "),
+    amtY,
+  );
+
+  // AMOUNT AED — label normal, value bold, right-aligned
+  const aedValue = totalAED.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+  });
+  const aedLabel = "AMOUNT AED:  ";
+  doc.setFont(FONT, "bold");
+  const aedValueW = doc.getTextWidth(aedValue);
+  doc.setFont(FONT, "normal");
+
+  const aedRightEdge = pageWidth - margin - 2;
+  doc.setFont(FONT, "bold");
+  doc.text(aedValue, aedRightEdge, amtY, { align: "right" });
+  doc.setFont(FONT, "normal");
+  doc.text(aedLabel, aedRightEdge - aedValueW, amtY, { align: "right" });
+
+  yPosition += 10;
+
+  // ─── 5. Amount in Words ──────────────────────────────────────────────────────
+  doc.setFontSize(7.5);
+  doc.setFont(FONT, "normal");
+  doc.setTextColor(0, 0, 0);
+
+  const fcWords = convertAmountToWords(
+    fcAmount,
+    firstItem.fc || "USD",
+  ).toUpperCase();
+  const aedWords = convertAmountToWords(totalAED, "AED").toUpperCase();
+
+  doc.text(fcWords, margin, yPosition);
+  yPosition += 5;
+  doc.text(aedWords, margin, yPosition);
+  yPosition += 4;
+
+  // ─── 6. Items Table ──────────────────────────────────────────────────────────
+  const columns = [
+    { header: "SINO", ratio: 0.045 },
+    { header: "CODE", ratio: 0.105 },
+    { header: "DESCRIPTION", ratio: 0.3 },
+    { header: "QTY", ratio: 0.07 },
+    { header: "RATE", ratio: 0.085 },
+    { header: "AED", ratio: 0.085 },
+    { header: "O.C", ratio: 0.075 },
+    { header: "LCOST", ratio: 0.08 },
+    { header: "TOTAL COST", ratio: 0.155 },
+  ];
+  const numCols = columns.length;
+
   const tableBody = data.map((item, idx) => {
-    const qty = Number(item.qty || item.tr_qty2 || 0) || 0;
-    // determine unit price from common fields (fallback chain)
-    const unitPrice =
-      Number(
-        item.funit_pric ?? item.unitPrice ?? item.price ?? item.rate ?? 0,
-      ) || 0;
-    const baseAmount = qty * unitPrice;
-
-    // line other cost = per unit * qty
-    const lineOtherCost = item.POTHERCOST;
-
-    // final line amount includes distributed other cost
-    const lineAmount = baseAmount + lineOtherCost;
-
-    // map fields to columns (adjust these keys as per your data shape)
-    const code = item.code || item.item || item.ItemCode || item.partno || "";
-    const desc = item.accdesc || item.desc || item.ItemDesc || "";
-    const unit = item.unit || item.uom || item.Unit || "";
+    const qty = Number(item.qty || item.tr_qty2 || 0);
+    const rate = Number(item.funit_pric || item.rate || 0);
+    const aed = rate * fcRate;
+    const lineOtherCost = Number(item.POTHERCOST || 0);
+    const ocPerUnit = qty > 0 ? lineOtherCost / qty : 0;
+    const landedCost = aed + ocPerUnit;
+    const totalLineCost = qty * landedCost;
 
     return [
       idx + 1,
-      code,
-      desc,
-      unit,
+      item.code || "",
+      item.idesc || item.itemdesc || "",
       qty.toString(),
-      unitPrice.toFixed(2),
-      lineOtherCost.toFixed(3),
-      lineAmount.toFixed(2),
+      rate.toFixed(2),
+      aed.toFixed(2),
+      ocPerUnit.toFixed(3),
+      landedCost.toFixed(3),
+      totalLineCost.toFixed(2),
     ];
   });
-
-  const tableStartY = yPosition;
 
   autoTable(doc, {
-    head: tableHead,
+    head: [columns.map((c) => c.header)],
     body: tableBody,
-    startY: tableStartY,
+    startY: yPosition,
     theme: "plain",
     styles: {
-      fontSize: 8,
-      cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
-      overflow: "linebreak",
+      fontSize: 7,
+      font: FONT,
       textColor: [0, 0, 0],
+      cellPadding: { top: 2, bottom: 2, left: 2, right: 2 },
+      lineWidth: 0,
+      fillColor: false,
     },
     headStyles: {
+      font: FONT,
       fontStyle: "bold",
       halign: "center",
-      fillColor: [3, 135, 189],
-      textColor: [250, 250, 250],
+      fillColor: false,
+      textColor: [0, 0, 0],
+      lineWidth: 0,
     },
-    columnStyles,
-    margin: { left: leftMargin, right: rightMargin },
-    tableWidth: usableWidth,
+    bodyStyles: { fillColor: false },
+    columnStyles: {
+      0: { halign: "center" },
+      2: {
+        // ← DESCRIPTION column
+        cellPadding: { top: 3.5, bottom: 3.5, left: 2, right: 2 },
+        lineHeightFactor: 1.6, // ← more space between wrapped lines
+      },
+      3: { halign: "center" },
+      4: { halign: "right" },
+      5: { halign: "right" },
+      6: { halign: "right" },
+      7: { halign: "right" },
+      8: { halign: "right" },
+    },
+    tableLineWidth: BORDER_WIDTH,
+    tableLineColor: BORDER_COLOR,
+    margin: { left: margin, right: margin },
+    showHead: "everyPage",
+    didDrawCell: (hookData) => {
+      const { doc: d, cell, column, row } = hookData;
+      const isLastCol = column.index === numCols - 1;
+      const isHeader = row.section === "head";
+
+      d.setDrawColor(...BORDER_COLOR);
+      d.setLineWidth(BORDER_WIDTH);
+
+      if (!isLastCol) {
+        d.line(
+          cell.x + cell.width,
+          cell.y,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
+      }
+      if (isHeader) {
+        d.line(
+          cell.x,
+          cell.y + cell.height,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
+      }
+    },
+    didDrawPage: (hookData) => {
+      if (REPORT_HEADER_IMAGE && hookData.pageNumber > 1) {
+        drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE);
+      }
+    },
   });
 
-  let currentY = doc.lastAutoTable.finalY + 5;
+  yPosition = doc.lastAutoTable.finalY + 8;
 
-  if (otherCosts && otherCosts.length > 0) {
-    // Section Header with colored background
-    doc.setFillColor(52, 73, 94); // Dark blue-gray
-    doc.rect(leftMargin, currentY, usableWidth, 8, "F");
+  // ─── 7. Other Cost Information ───────────────────────────────────────────────
+  doc.setFontSize(8.5);
+  doc.setFont(FONT, "bold");
+  doc.setTextColor(0, 0, 0);
+  doc.text("OTHER COST INFORMATION", margin, yPosition);
+  yPosition += 2;
 
-    doc.setFontSize(10);
-    doc.setFont(undefined, "bold");
-    doc.setTextColor(255, 255, 255);
-    doc.text(
-      `${firstItem.local ? "LOCAL" : "IMPORT"} EXPENSE BREAKDOWN`,
-      leftMargin + 3,
-      currentY + 5.5,
-    );
-    doc.setTextColor(0, 0, 0);
+  const expenseBody = otherCosts.map((cost) => [
+    cost.account || "",
+    cost.costc || "STOCK",
+    cost.ref || cost.ttref || "-",
+    (
+      Number(cost.amount || cost.curamount || 0) * Number(cost.rate || 1)
+    ).toFixed(2),
+  ]);
 
-    currentY += 10;
+  autoTable(doc, {
+    head: [["ACCOUNT", "ACCOUNT DESCRIPTION", "DETAILS", "AMOUNT"]],
+    body: expenseBody,
+    startY: yPosition,
+    theme: "plain",
+    styles: {
+      fontSize: 7,
+      font: FONT,
+      textColor: [0, 0, 0],
+      cellPadding: { top: 2, bottom: 2, left: 2, right: 2 },
+      lineWidth: 0,
+      fillColor: false,
+    },
+    headStyles: {
+      font: FONT,
+      fontStyle: "bold",
+      fillColor: false,
+      textColor: [0, 0, 0],
+      lineWidth: 0,
+    },
+    bodyStyles: { fillColor: false },
+    columnStyles: { 3: { halign: "right" } },
+    tableLineWidth: BORDER_WIDTH,
+    tableLineColor: BORDER_COLOR,
+    margin: { left: margin, right: margin },
+    showHead: "everyPage",
+    didDrawCell: (hookData) => {
+      const { doc: d, cell, column, row } = hookData;
+      const isLastCol = column.index === 3;
+      const isHeader = row.section === "head";
 
-    const expenseColumns = [
-      { header: "ACCOUNT", ratio: 0.12, align: "left" },
-      { header: "DESCRIPTION", ratio: 0.28, align: "left" },
-      { header: "REF", ratio: 0.15, align: "left" },
-      { header: "CURRENCY", ratio: 0.08, align: "center" },
-      { header: "FC AMOUNT", ratio: 0.1, align: "right" },
-      { header: "RATE", ratio: 0.08, align: "right" },
-      { header: "AED AMOUNT", ratio: 0.12, align: "right" },
-      { header: "STATUS", ratio: 0.07, align: "center" },
-    ];
+      d.setDrawColor(...BORDER_COLOR);
+      d.setLineWidth(BORDER_WIDTH);
 
-    const expenseColStyles = {};
-    expenseColumns.forEach((col, index) => {
-      expenseColStyles[index] = {
-        cellWidth: usableWidth * col.ratio,
-        halign: col.align,
-      };
-    });
+      if (!isLastCol) {
+        d.line(
+          cell.x + cell.width,
+          cell.y,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
+      }
+      if (isHeader) {
+        d.line(
+          cell.x,
+          cell.y + cell.height,
+          cell.x + cell.width,
+          cell.y + cell.height,
+        );
+      }
+    },
+  });
 
-    const expenseHead = [expenseColumns.map((col) => col.header)];
-    const expenseBody = otherCosts.map((cost) => {
-      const fcAmount = Number(cost.curamount ?? cost.amount ?? 0) || 0;
-      const rate = Number(cost.rate ?? 1) || 1;
-      const aedAmount = fcAmount * rate;
+  yPosition = doc.lastAutoTable.finalY + 10;
 
-      return [
-        cost.account || "",
-        cost.costc || "",
-        cost.ref || cost.ttref || "-",
-        cost.curno || "AED",
-        fcAmount.toFixed(2),
-        rate.toFixed(3),
-        aedAmount.toFixed(2),
-        // status column left blank if not provided
-        cost.status1 || "",
-      ];
-    });
-
-    // Add total row (AED)
-    const totalAED = otherCosts.reduce((sum, cost) => {
-      const fcAmount = Number(cost.curamount ?? cost.amount ?? 0) || 0;
-      const rate = Number(cost.rate ?? 1) || 1;
-      return sum + fcAmount * rate;
-    }, 0);
-
-    expenseBody.push([
-      "",
-      "",
-      "",
-      "",
-      "",
-      {
-        content: "TOTAL:",
-        colSpan: 2,
-        styles: {
-          halign: "right",
-          fontStyle: "bold",
-          fillColor: [240, 240, 240],
-        },
-      },
-      {
-        content: totalAED.toFixed(2),
-        styles: { fontStyle: "bold", fillColor: [240, 240, 240] },
-      },
-      "",
-    ]);
-
-    autoTable(doc, {
-      head: expenseHead,
-      body: expenseBody,
-      startY: currentY,
-      theme: "striped",
-      styles: {
-        fontSize: 8,
-        cellPadding: { top: 2.5, right: 2, bottom: 2.5, left: 2 },
-        overflow: "linebreak",
-        textColor: [0, 0, 0],
-        lineColor: [200, 200, 200],
-        lineWidth: 0.1,
-      },
-      headStyles: {
-        fontStyle: "bold",
-        halign: "center",
-        fillColor: [41, 128, 185], // Modern blue
-        textColor: [255, 255, 255],
-        fontSize: 8.5,
-      },
-      alternateRowStyles: {
-        fillColor: [245, 248, 250],
-      },
-      columnStyles: expenseColStyles,
-      margin: { left: leftMargin, right: rightMargin },
-      tableWidth: usableWidth,
-    });
-
-    currentY = doc.lastAutoTable.finalY + 10;
+  // ─── 8. Net Total Summary ────────────────────────────────────────────────────
+  const summaryBlockHeight = 30;
+  if (yPosition + summaryBlockHeight > pageHeight - 20) {
+    doc.addPage();
+    yPosition =
+      (REPORT_HEADER_IMAGE
+        ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+        : 0) + 10;
   }
 
-  // Recalculate gross amount including distributed other costs (so totals reflect what's shown on lines)
-  const grossAmount = tableBody.reduce((sum, r) => {
-    // last column is AMOUNT (string)
-    const val = Number(String(r[r.length - 1]).replace(/,/g, "")) || 0;
-    return sum + val;
-  }, 0);
+  const totalCostSum = tableBody.reduce((sum, row) => sum + Number(row[8]), 0);
+  const discount = Number(firstItem.discount || 0);
+  const vatAmount = Number(firstItem.vat_amount || 0);
+  const netTotal = totalCostSum - discount + vatAmount;
 
-  const otherCostTotal = (otherCosts || []).reduce((sum, cost) => {
-    return sum + (Number(cost.amount ?? cost.curamount) || 0);
-  }, 0);
+  // Words box
+  doc.setDrawColor(...BORDER_COLOR);
+  doc.setLineWidth(BORDER_WIDTH);
+  doc.rect(margin, yPosition, contentWidth * 0.58, 22);
 
-  const discount = Number(firstItem.discount || firstItem.disc_amt || 0);
-  const taxableAmount = grossAmount - discount;
-  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
-  const vatAmount = vatRate > 0 ? taxableAmount * (vatRate / 100) : 0;
-  const roundOff = Number(firstItem.rdoff || 0);
-  const grandTotal = taxableAmount + vatAmount + roundOff;
+  doc.setFontSize(7.5);
+  doc.setFont(FONT, "normal");
+  const netWords = convertAmountToWords(
+    netTotal,
+    otherCosts[0]?.fc || "AED",
+  ).toUpperCase();
+  doc.text(
+    doc.splitTextToSize(netWords, contentWidth * 0.54),
+    margin + 2,
+    yPosition + 5,
+  );
 
-  const boxMargin = 15;
-  const boxWidth = pageWidth - 2 * boxMargin;
-  // const boxHeight = 35;
-  const boxStartY = currentY;
+  // Summary lines (right)
+  const totalLabelX = margin + contentWidth * 0.63;
+  const totalValueX = pageWidth - margin - 2;
 
-  doc.setDrawColor(180);
-  doc.setLineWidth(0.1);
-  doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
+  const summary = [
+    { label: "TOTAL", value: totalCostSum.toFixed(2) },
+    { label: "DISCOUNT", value: discount.toFixed(2) },
+    { label: "VAT AMOUNT", value: vatAmount.toFixed(2) },
+    { label: "NET TOTAL", value: netTotal.toFixed(2), bold: true },
+  ];
 
-  const leftX = boxMargin + 3;
-  const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
-  let leftY = boxStartY + 6;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("Amount in Words:", leftX, leftY);
-  leftY += 5;
-  doc.setFont(undefined, "normal");
   doc.setFontSize(8);
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
-  const amountLines = doc.splitTextToSize(amountInWords, leftMaxWidth);
-  doc.text(amountLines, leftX, leftY);
-  leftY += amountLines.length * 4;
+  summary.forEach((item, i) => {
+    const rowY = yPosition + i * 5.5;
+    doc.setFont(FONT, item.bold ? "bold" : "normal");
+    doc.text(item.label, totalLabelX, rowY);
+    doc.text(item.value, totalValueX, rowY, { align: "right" });
+    doc.setDrawColor(...BORDER_COLOR);
+    doc.setLineWidth(0.2);
+    doc.line(totalLabelX, rowY + 1.5, totalValueX, rowY + 1.5);
+  });
 
-  leftY += 3;
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("Currency:", leftX, leftY);
-  doc.setFont(undefined, "normal");
-  doc.text(firstItem.fc || "AED", leftX + 20, leftY);
+  // ─── 9. Signatures ───────────────────────────────────────────────────────────
+  yPosition += 38;
 
-  const rightLabelX = pageWidth / 2 + 10;
-  const rightValueX = pageWidth - boxMargin - 3;
-  let rightY = boxStartY + 6;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-
-  doc.text("Items Total:", rightLabelX, rightY);
-  doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 4;
-
-  doc.text("Discount:", rightLabelX, rightY);
-  doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
-
-  doc.text("Taxable Amount:", rightLabelX, rightY);
-  doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 4;
-
-  doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
-  doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
-
-  doc.setFontSize(10);
-  doc.text("Net Total:", rightLabelX, rightY);
-  doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
-
-  currentY = boxStartY + boxHeight + 5;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  doc.text(firstItem.remarks || "", 15, currentY + 4);
-  currentY += 10;
-
-  doc.setFont(undefined, "bold");
-  doc.text("RECEIVED BY", 15, currentY);
-  doc.text("PREPARED BY", pageWidth / 2, currentY, { align: "center" });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, { align: "right" });
-
-  if (REPORT_FOOTER_IMAGE) {
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
-    }
+  if (yPosition + 20 > pageHeight - 15) {
+    doc.addPage();
+    yPosition =
+      (REPORT_HEADER_IMAGE
+        ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+        : 0) + 15;
   }
+
+  const sigLineY = yPosition - 5;
+  const sigW = 40;
+
+  doc.setDrawColor(...BORDER_COLOR);
+  doc.setLineWidth(BORDER_WIDTH);
+  doc.line(margin, sigLineY, margin + sigW, sigLineY);
+  doc.line(
+    pageWidth / 2 - sigW / 2,
+    sigLineY,
+    pageWidth / 2 + sigW / 2,
+    sigLineY,
+  );
+  doc.line(pageWidth - margin - sigW, sigLineY, pageWidth - margin, sigLineY);
+
+  doc.setFontSize(8.5);
+  doc.setFont(FONT, "normal");
+  doc.setTextColor(0, 0, 0);
+  doc.text("Prepared By", margin, yPosition);
+  doc.text("Verified By", pageWidth / 2, yPosition, { align: "center" });
+  doc.text("Approved By", pageWidth - margin, yPosition, { align: "right" });
+
+  yPosition += 15;
 };
 
 // Generic Layout without Header (WITH HEADER AND FOOTER)

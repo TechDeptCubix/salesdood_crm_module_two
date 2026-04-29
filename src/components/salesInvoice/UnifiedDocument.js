@@ -69,6 +69,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const [todayDate, setTodayDate] = useState(getTodayDate);
+  const [currentStockInhand, setCurrentStockInhand] = useState(null);
 
   const [documentData, setDocumentData] = useState({
     paymentType: config.defaultValues.paymentType,
@@ -1969,6 +1970,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             getVatPercent={getVatPercent}
             initialRowUnitOptions={initialRowUnitOptions}
             setFocusedProductCode={setFocusedProductCode}
+            currentStockInhand={currentStockInhand}
+            documentType={documentType}
           />
           {checkIfUserHasAccess("FT") && (
             <FloatingItemInformation
@@ -1978,6 +1981,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               API_BASE_URL={BASE_URL}
               productCode={focusedProductCode}
               department={DEPARTMENT}
+              onStockInhandUpdate={setCurrentStockInhand}
             />
           )}
         </div>

@@ -1,70 +1,44 @@
-import React, { useRef, useState } from "react";
-
+import React, { useRef, useState, useEffect } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import {
-  ArrowRight,
-  ArrowUpRight,
   FolderOpen,
   Sparkles,
   X,
+  Compass,
+  FileText,
+  Layers,
+  ArrowUpRight,
 } from "lucide-react";
-
-import "../../css/Home.css";
-
-import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
-
-import {
-  getAllMenuModulePathAndLogo,
-  getAllSubModuleImages,
-} from "../../utils/MenuModulePathAndLogoListOfThisProduct";
-
-import { useOutletContext } from "react-router-dom";
+import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoListOfThisProduct";
 import ChatAssistantModal from "./ChatAssistantModal";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import "../../css/Home.css";
 
 const LoadingSpinner = () => (
   <div className="flex flex-col items-center justify-center py-20">
-    <div className="relative w-20 h-20">
-      <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+    <div className="relative w-16 h-16">
+      <div className="absolute inset-0 border-4 border-blue-100 rounded-full"></div>
       <div className="absolute inset-0 border-4 border-t-blue-600 rounded-full animate-spin"></div>
     </div>
-    <p className="mt-6 text-gray-600 font-medium">Loading</p>
+    <p className="mt-4 text-slate-500 font-medium">Loading Workspace...</p>
   </div>
 );
+
 function Home() {
-  const COMPANY_CODE = localStorage.getItem("companyCode");
-  let API_PATHS = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
-  const prevRoute = sessionStorage.getItem("previousRoute");
+  const navigate = useNavigate();
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [currentSubmodules, setCurrentSubmodules] = useState([]);
+
   const {
     currentSelectedMouleObject,
     groupedModuleSubmoduleMain,
     loadinggetAllMenuOfThisRole,
   } = useOutletContext();
-
   const menu_list = getAllMenuModulePathAndLogo();
-  const sub_module_list = getAllSubModuleImages();
-
-  const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
-    useState(null);
-
-  const navigate = useNavigate();
-
-  const getRoleOfUser = () => {
-    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-
-    const userAccessGroup = currentUserObject[0].accessgrp;
-
-    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
-  };
-
-  useEffect(() => {
-    getRoleOfUser();
-  }, []);
-
-  const [currentSubmodules, setCurrentSubmodules] = useState([]);
+  const prevRoute = sessionStorage.getItem("previousRoute") || "";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
 
   useEffect(() => {
     if (groupedModuleSubmoduleMain && currentSelectedMouleObject?.MODULEID) {
@@ -75,173 +49,113 @@ function Home() {
     }
   }, [groupedModuleSubmoduleMain, currentSelectedMouleObject]);
 
-  console.log(
-    "currentSelectedMouleObject Home groupedModuleSubmoduleMain menu_list_hardcoded -->",
-    currentSelectedMouleObject,
-    groupedModuleSubmoduleMain,
-    menu_list,
-  );
-
   return (
-    <div className=" bg-gray-50/50 ">
+    <div className="  px-4 py-8 md:px-6">
       {loadinggetAllMenuOfThisRole ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500 animate-pulse">
-            Loading system modules...
-          </p>
-        </div>
-      ) : groupedModuleSubmoduleMain ? (
-        <div className="max-w-[1600px] mx-auto">
-          {/* Module Header Section */}
-          <div className="px-8 mb-8">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-1.5 bg-blue-600 rounded-full"></div>
-              <div>
-                <h2 className="text-xl font-semibold text-blue-700 tracking-tight uppercase">
-                  {currentSelectedMouleObject?.MODULENAME}
-                </h2>
-
-                <p className="text-sm text-gray-500">
-                  Select a submodule to manage your tasks
-                </p>
-              </div>
-            </div>
+        <LoadingSpinner />
+      ) : currentSubmodules.length > 0 ? (
+        <div className="max-w-[1500px] mx-auto">
+          {/* Section Heading */}
+          <div className="mb-6 px-2">
+            <h1 className="text-2xl font-bold text-slate-900 capitalize">
+              {currentSelectedMouleObject?.MODULENAME}
+            </h1>
           </div>
 
-          {/* Submodule Grid */}
-          <div className="px-8 pb-12">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
-              {groupedModuleSubmoduleMain
-                ?.filter(
-                  (m) => m.MODULEID === currentSelectedMouleObject?.MODULEID,
-                )[0]
-                ?.SUBMODULES?.map((submodule, index) => (
-                  <div
-                    key={submodule.SUBMODULEID}
-                    className="bg-white rounded-xl shadow-lg  hover:border-blue-300 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 overflow-hidden group/card"
-                    style={{
-                      animation: `fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${
-                        index * 0.05
-                      }s both`,
-                    }}
-                  >
-                    {/* Submodule Header */}
-                    <div className="px-5 py-4 bg-white border-b border-gray-100 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        {/* Accent + Icon */}
-                        <div className="flex items-center gap-2">
-                          {/* Vertical line */}
-                          <span className="h-8 w-1 bg-blue-500 rounded-full" />
+          {/* Submodule Bento Grid */}
+          <div className="columns-1 lg:columns-2 xl:columns-3 gap-8 space-y-8">
+            {" "}
+            {currentSubmodules.map((submodule, idx) => (
+              <div
+                key={submodule.SUBMODULEID}
+                className="bg-white rounded-[2rem] border border-slate-200/60 shadow-sm overflow-hidden flex flex-col"
+              >
+                <div className="p-4 border-b border-slate-50 bg-slate-50/30">
+                  <div className="flex items-center justify-between gap-4">
+                    {/* Left Side: Icon and Title Group */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="shrink-0 p-2.5 bg-white rounded-xl shadow-sm border border-slate-100 text-blue-600">
+                        <Layers size={18} />
+                      </div>
+                      <h3 className="text-base font-bold text-slate-800 tracking-tight truncate">
+                        {submodule.SUBMODULENAME}
+                      </h3>
+                    </div>
+
+                    {/* Right Side: Badge */}
+                    <span className="shrink-0 text-[10px] font-black text-slate-400 bg-slate-100/80 px-2 py-1 rounded-lg border border-slate-200/50 uppercase tracking-tighter">
+                      {submodule.MENUS?.length || 0} Items
+                    </span>
+                  </div>
+                </div>
+
+                {/* Grid Menu Area */}
+                <div className="p-4 grid grid-cols-2 gap-3">
+                  {submodule.MENUS?.map((itemMenu) => {
+                    const matchedMenu = menu_list.find(
+                      (m) =>
+                        m.menu_id.trim().toUpperCase() ===
+                        itemMenu.MENUID?.trim().toUpperCase(),
+                    );
+                    const isActive =
+                      matchedMenu?.url_path.trim().toUpperCase() ===
+                      prevRoute.trim().toUpperCase();
+
+                    return (
+                      <button
+                        key={itemMenu.MENUID}
+                        onClick={() =>
+                          matchedMenu
+                            ? navigate(matchedMenu.url_path)
+                            : alert("Path not found")
+                        }
+                        className={`group relative flex flex-col items-start p-4 rounded-2xl transition-all duration-300 text-left hover:-translate-y-1 ${
+                          isActive
+                            ? "bg-blue-600 shadow-lg shadow-blue-200 ring-4 ring-blue-50"
+                            : "bg-white border border-slate-100 hover:border-blue-200 hover:shadow-md"
+                        }`}
+                      >
+                        <div
+                          className={`mb-3 p-2 rounded-lg transition-colors ${
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+                          }`}
+                        >
+                          <FileText size={18} strokeWidth={2.5} />
                         </div>
 
-                        {/* Title */}
-                        <h5 className="text-sm font-bold text-gray-800 tracking-wide">
-                          {submodule.SUBMODULENAME}
-                        </h5>
-                      </div>
+                        <span
+                          className={`text-xs font-bold leading-tight line-clamp-2 ${
+                            isActive ? "text-white" : "text-slate-700"
+                          }`}
+                        >
+                          {itemMenu.MENUNAME}
+                        </span>
 
-                      {/* Menu count */}
-                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold border border-blue-200">
-                        {submodule.MENUS?.length || 0} Menus
-                      </span>
-                    </div>
-
-                    {/* Menu List */}
-                    <div className="p-2">
-                      <div className="space-y-1">
-                        {currentSubmodules
-                          ?.filter(
-                            (s) => s.SUBMODULEID === submodule.SUBMODULEID,
-                          )
-                          .flatMap((s) => s.MENUS)
-                          .map((itemMenu) => {
-                            const matchedMenu = menu_list.find(
-                              (m) =>
-                                m.menu_id.trim().toUpperCase() ===
-                                itemMenu.MENUID?.trim().toUpperCase(),
-                            );
-
-                            const isActive =
-                              menu_list.find(
-                                (m) =>
-                                  m.url_path.trim().toUpperCase() ===
-                                  prevRoute.trim().toUpperCase(),
-                              )?.menu_id === itemMenu.MENUID;
-
-                            return (
-                              <button
-                                key={itemMenu.MENUID}
-                                onClick={() =>
-                                  matchedMenu
-                                    ? navigate(matchedMenu.url_path)
-                                    : alert("No path defined")
-                                }
-                                className={`
-                              w-full group relative flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200
-                              ${
-                                isActive
-                                  ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                                  : "text-gray-600 hover:bg-blue-50 hover:text-blue-700"
-                              }
-                            `}
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <div
-                                    className={`
-                                flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
-                                ${
-                                  isActive
-                                    ? "bg-white/20"
-                                    : "bg-gray-100 group-hover:bg-blue-100"
-                                }
-                              `}
-                                  >
-                                    {matchedMenu?.image ? (
-                                      <img
-                                        className="w-4 h-4 object-contain"
-                                        src={matchedMenu.image}
-                                        alt=""
-                                      />
-                                    ) : (
-                                      <div
-                                        className={`w-2 h-2 rounded-full ${
-                                          isActive ? "bg-white" : "bg-gray-400"
-                                        }`}
-                                      />
-                                    )}
-                                  </div>
-
-                                  <span className="text-[13px] font-semibold truncate">
-                                    {itemMenu.MENUNAME}
-                                  </span>
-                                </div>
-
-                                {isActive ? (
-                                  <ArrowRight className="w-4 h-4 flex-shrink-0" />
-                                ) : (
-                                  <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all translate-x-[-4px] group-hover:translate-x-0" />
-                                )}
-                              </button>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
+                        <ArrowUpRight
+                          size={14}
+                          className={`absolute top-3 right-3 transition-opacity ${
+                            isActive
+                              ? "text-white opacity-60"
+                              : "text-slate-300 opacity-0 group-hover:opacity-100"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-32 text-center">
-          <div className="bg-gray-100 p-4 rounded-full mb-4">
-            <FolderOpen className="w-8 h-8 text-gray-400" />
-          </div>
-          <p className="text-gray-500 font-medium">
-            No submodules found for this module
-          </p>
+        <div className="flex flex-col items-center justify-center py-32 text-slate-400">
+          <FolderOpen size={48} strokeWidth={1} className="mb-4" />
+          <p className="font-medium">No submodules configured.</p>
         </div>
       )}
+
       {API_PATHS[0]?.AI_FEATURE === "true" && canUserSeeThis("ZC") && (
         <div className="fixed bottom-10 right-10 z-[999] flex flex-col items-end">
           {isAssistantOpen && (

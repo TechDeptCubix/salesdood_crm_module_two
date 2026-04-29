@@ -65,19 +65,6 @@ import SalesTableCustomerGroupwiseAggregated from "./SalesTableCustomerGroupwise
 import SalesTableFlatCASHReturnPDF from "./SalesTableFlatCASHReturnPDF";
 import SalesTableSalespersonGroupAggregatedPDF from "./SalesTableSalespersonGroupAggregatedPDF";
 
-const API_PATHS = localStorage.getItem("apiPaths")
-  ? JSON.parse(localStorage.getItem("apiPaths"))
-  : [{ API_CONFIG: "https://cubixweberp.com:213" }];
-const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-let BASE_URL = "https://cubixweberp.com:213";
-
-console.log("API_PATHS -->", API_PATHS);
-if (API_PATHS) {
-  if (API_PATHS?.length > 0) {
-    BASE_URL = API_PATHS[0].API_CONFIG;
-  }
-}
-
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
 const formatNumber = (val) =>
@@ -176,6 +163,19 @@ const useScrollLoading = (data) => {
 };
 
 const SalesAnalysisReport = () => {
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [{ API_CONFIG: "https://cubixweberp.com:213" }];
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  let BASE_URL = "https://cubixweberp.com:213";
+
+  console.log("API_PATHS -->", API_PATHS);
+  if (API_PATHS) {
+    if (API_PATHS?.length > 0) {
+      BASE_URL = API_PATHS[0].API_CONFIG;
+    }
+  }
+
   const { request, loading } = useApiAthul();
 
   const [showItemList, setShowItemList] = useState(false);

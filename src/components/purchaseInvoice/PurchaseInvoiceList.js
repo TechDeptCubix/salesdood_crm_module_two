@@ -67,7 +67,7 @@ const PurchaseInvoiceList = () => {
           BASE_URL={config.BASE_URL}
           COMPANY_CODE={config.COMPANY_CODE}
           DEPARTMENT={config.DEPARTMENT_NO}
-          title={"Purchase Invoice "}
+          title={"Purchase Invoice"}
           searchTerm={searchTerm}
           searchType={searchType}
           setSearchTerm={setSearchTerm}

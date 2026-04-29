@@ -53,6 +53,7 @@ const PaymentView = () => {
     const filtered = payments?.filter(
       (payment) =>
         payment.SUPPLIER?.toLowerCase().includes(term) ||
+        payment.PV_NO?.toLowerCase().includes(term) ||
         payment.REMARKS?.toLowerCase().includes(term),
     );
     setFilteredPayments(filtered);
