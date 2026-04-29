@@ -57,6 +57,7 @@ const RecieptView = () => {
     const filtered = receipts?.filter(
       (receipt) =>
         receipt.SUPPLIER?.toLowerCase().includes(term) ||
+        receipt.RV_NO?.toLowerCase().includes(term) ||
         receipt.REMARKS?.toLowerCase().includes(term),
     );
     setFilteredReceipts(filtered);

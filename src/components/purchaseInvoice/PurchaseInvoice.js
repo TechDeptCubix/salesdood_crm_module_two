@@ -36,6 +36,7 @@ const PurchaseInvoice = ({
   const location = useLocation();
   const navigate = useNavigate();
   const { request } = useApi();
+  const defaultLocation = localStorage.getItem("defaultLocation") || "A";
   const config = getDocumentConfig(documentType);
 
   const DEPARTMENT =
@@ -163,6 +164,7 @@ const PurchaseInvoice = ({
           vatAccImp: header.vataccImp || prev.vatAccImp || "",
 
           voucherType: header.vouchertype || prev.voucherType || "",
+          docRef: header.docref || prev.docRef || "",
         }));
         const supplierObj = {
           ACCOUNT: (header.account || "").toString().trim(),
@@ -190,8 +192,7 @@ const PurchaseInvoice = ({
           const qty =
             Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
 
-          const unitCost =
-            Number(r.unit_price ?? r.funit_pric ?? r.unit_price ?? 0) || 0;
+          const unitCost = Number(r.funit_pric) || 0;
 
           const amount =
             Number(r.fline_tota ?? r.amount ?? r.fline_total ?? 0) || 0;
@@ -207,7 +208,7 @@ const PurchaseInvoice = ({
             unit: r.unit || "",
             qty: qty,
             unitCost: unitCost,
-            unitBCCost: r.unitBCCost ?? unitCost,
+            unitBCCost: r.unit_price,
             amount: amount,
             othCost: othCostPerUnit,
             x: r.x || "",
@@ -558,6 +559,72 @@ const PurchaseInvoice = ({
       console.error("Error fetching transfer data:", err);
     }
   };
+  const handleImportExcel = async (rows = []) => {
+    if (!rows || rows.length === 0) {
+      alert("No rows found in the uploaded file.");
+      return;
+    }
+
+    try {
+      // Normalize keys to lowercase for flexible header names
+      const normalized = rows.map((r) => {
+        const n = {};
+        Object.keys(r || {}).forEach((k) => {
+          n[k.toLowerCase().trim()] = r[k];
+        });
+        return n;
+      });
+
+      const mappedItems = normalized.map((r, idx) => {
+        const code = r.code || r.prod_code || r.icode || "";
+        const description = r.description || r.desc || r.idesc || "";
+        const qty = Number(r.qty || r.quantity || 0) || 0;
+        const unitCost =
+          Number(
+            r["unit cost"] ||
+              r.unitcost ||
+              r.cost ||
+              r["unit price"] ||
+              r.unitprice ||
+              r.price ||
+              0,
+          ) || 0;
+        const unit = (r.unit || "").toString().trim();
+
+        return {
+          id: Date.now() + idx,
+          sino: idx + 1,
+          code: String(code).trim(),
+          description: String(description).trim(),
+          location: defaultLocation,
+          unit,
+          qty,
+          unitCost, // Using unitCost for Purchase Invoice
+          "Discount%": 0,
+          discount: 0,
+          fraction: "1",
+          // vatEnabled: true,
+          amount: (qty * unitCost).toFixed(2),
+          total: (qty * unitCost).toFixed(2),
+        };
+      });
+
+      // fetch unit options for these items and set into state
+      const initialRowUnitOptions = await fetchUnitOptionsForItems(
+        mappedItems,
+        BASE_URL,
+        COMPANY_CODE,
+      );
+
+      setItems(mappedItems);
+      setInitialRowUnitOptions(initialRowUnitOptions);
+
+      alert(`Imported ${mappedItems.length} rows from Excel.`);
+    } catch (err) {
+      console.error("Error importing excel rows", err);
+      alert("Import failed. Check console for details.");
+    }
+  };
   const handleAiDocumentFinalize = async (finalizedData) => {
     console.log("AI Document Finalized Data:", finalizedData);
 
@@ -731,7 +798,7 @@ const PurchaseInvoice = ({
           mawb: "",
           hwab: "",
           lcno: "",
-          docref: "",
+          docref: documentData.docRef || "",
           cfagent: documentData.cfAgent || "",
           purchAccount: documentData.debitAcc,
           purchAccDesc: CURRENT_USER,
@@ -772,7 +839,7 @@ const PurchaseInvoice = ({
           x: item.x || "",
           cntrl: item.cntrl || "",
           frac: item.fraction || "1",
-          "vat%": item.vatPercent?.toString() || "5",
+          "vat%": item.VATPERCENTAGE?.toString() || "5",
           VatamtLine: item.vatAmount?.toString() || "0",
           Mastinfo: item.mastInfo || "",
           pono: item.pono || "0",
@@ -1080,7 +1147,7 @@ const PurchaseInvoice = ({
                       title="Restore last unsaved draft (Alt+R)"
                     >
                       <History className="w-4 h-4" />
-                      Restore Draft (Alt + R)
+                      Restore (Alt + R)
                     </button>
                     <button
                       onClick={handlePrint}
@@ -1126,6 +1193,7 @@ const PurchaseInvoice = ({
                     setSelectedSupplier={setSelectedSupplier}
                     supplierData={supplierData}
                     documentType="PURCHASEINVOICE"
+                    mode={mode}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>
@@ -1154,7 +1222,8 @@ const PurchaseInvoice = ({
           <PurchaseTable
             items={items}
             onItemsChange={setItems}
-            setShowSidebar={setShowSidebar}u
+            setShowSidebar={setShowSidebar}
+            u
             setItemInfo={setItemInfo}
             setCurrentLocation={setCurrentLocation}
             extraFields={[]}
@@ -1203,6 +1272,7 @@ const PurchaseInvoice = ({
               invoiceNoFromState={documentNoFromState}
               accountData={supplierData}
               onTransfer={handleTransfer}
+              onImportExcel={handleImportExcel}
             />
 
             <SummaryTotalCard

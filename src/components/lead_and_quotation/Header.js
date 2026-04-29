@@ -60,6 +60,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
 
   const menu_list = getAllMenuModulePathAndLogo();
   const [filteredMenus, setFilteredMenus] = useState([]);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
 
   const COMPANY_CODE = localStorage.getItem("companyCode");
   let API_PATHS = localStorage.getItem("apiPaths")
@@ -289,6 +290,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
   useEffect(() => {
     if (searchItem.trim() === "") {
       setFilteredMenus([]);
+      setFocusedIndex(-1);
     } else {
       const normalizedSearch = searchItem.toLowerCase().replace(/\s+/g, "_");
       const filtered = menu_list.filter((menu) => {
@@ -306,6 +308,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         );
       });
       setFilteredMenus(filtered);
+      setFocusedIndex(-1);
     }
   }, [searchItem, menu_list, groupedModuleSubmoduleMain]);
 
@@ -416,18 +419,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
               alt="Logo"
               className="w-auto h-12 lg:h-14 transition-transform duration-300 group-hover:scale-105"
             />
-            {/* Subtle glow effect behind logo */}
-            <div className="absolute inset-0 bg-blue-400/10 blur-xl rounded-full -z-10 group-hover:bg-blue-400/20 transition-all"></div>
           </div>
-
-          {/* <div className="flex flex-col leading-tight border-l border-gray-300 pl-3 hidden sm:flex">
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
-              Licensed to
-            </span>
-            <span className="font-semibold  bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-500">
-              {COMPANY_NAME}
-            </span>
-          </div> */}
         </div>
 
         <div className="lg:hidden flex items-center gap-1 ">
@@ -486,6 +478,40 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
             type="text"
             value={searchItem}
             onChange={handleSearchChange}
+            onKeyDown={(e) => {
+              if (filteredMenus?.length > 0) {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setFocusedIndex((prev) =>
+                    prev < filteredMenus.length - 1 ? prev + 1 : 0,
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setFocusedIndex((prev) =>
+                    prev > 0 ? prev - 1 : filteredMenus.length - 1,
+                  );
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (
+                    focusedIndex >= 0 &&
+                    focusedIndex < filteredMenus.length
+                  ) {
+                    const menu = filteredMenus[focusedIndex];
+                    const moduleObj = getModuleObject(menu.menu_id);
+                    if (moduleObj && setCurrentSelectedMouleObject) {
+                      setCurrentSelectedMouleObject(moduleObj);
+                    }
+                    navigate(menu.url_path);
+                    setSearchItem("");
+                    setFilteredMenus([]);
+                    setFocusedIndex(-1);
+                  }
+                } else if (e.key === "Escape") {
+                  setFilteredMenus([]);
+                  setFocusedIndex(-1);
+                }
+              }
+            }}
             placeholder="Search menu..."
             className="w-full py-2 pl-10 pr-4 rounded-lg bg-white text-black placeholder-gray-400 border border-gray-200 shadow-sm max-sm:border-gray-300"
           />
@@ -506,7 +532,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
               ref={searchDropdownRef}
               className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto mt-1"
             >
-              {filteredMenus?.map((menu) => (
+              {filteredMenus?.map((menu, index) => (
                 <div
                   key={menu.menu_id}
                   onClick={() => {

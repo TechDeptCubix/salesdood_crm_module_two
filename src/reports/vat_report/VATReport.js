@@ -4,58 +4,26 @@ import {
   Chip,
   Button,
   Input,
-  Checkbox,
-  FormControlLabel,
   MenuItem,
   Select,
-  CircularProgress,
   Box,
   Grid,
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Typography,
-  TablePagination,
-  TableFooter,
-  Autocomplete,
   TextField,
-  Radio,
-  RadioGroup,
-  FormControl,
-  FormLabel,
-  Switch,
 } from "@mui/material";
-import vatReportData from "./dummyData";
 import VatReturnsFormPDF from "./VatReturnsFormPDF";
 
 // Placeholder imports (assuming these exist in the actual project structure)
 import useApiAthul from "../../hooks/useApi";
 import groupSalesThreeLevels from "../utils/groupSalesThreeLevels";
 
-// 🚨 NEW COMPONENT IMPORTS
-
 import VATReportPDF from "./VATReportPDF";
 
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton";
 import DynamicTableForVatReport from "./DynamicTableForVatReport";
-
-const API_PATHS = localStorage.getItem("apiPaths")
-  ? JSON.parse(localStorage.getItem("apiPaths"))
-  : [{ API_CONFIG: "https://cubixweberp.com:213" }];
-let BASE_URL = "https://cubixweberp.com:213";
-const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-
-console.log("API_PATHS -->", API_PATHS);
-if (API_PATHS) {
-  if (API_PATHS?.length > 0) {
-    BASE_URL = API_PATHS[0].API_CONFIG;
-  }
-}
+import * as XLSX from "xlsx";
 
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
@@ -183,6 +151,18 @@ const useScrollLoading = (data) => {
 };
 
 const VATReport = () => {
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [{ API_CONFIG: "https://cubixweberp.com:213" }];
+  let BASE_URL = "https://cubixweberp.com:213";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+
+  console.log("API_PATHS -->", API_PATHS);
+  if (API_PATHS) {
+    if (API_PATHS?.length > 0) {
+      BASE_URL = API_PATHS[0].API_CONFIG;
+    }
+  }
   const [reference, setReference] = useState("-");
 
   const [text_search_customer, setTextSearchCustomer] = useState("");
@@ -389,7 +369,7 @@ const VATReport = () => {
 
       //let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMPurchaseAnalysisrep/${COMPANY_CODE}/${mode_to_pass_to_api}/${dateFrom}/${dateTo}/${currentSelectedGroup}/${currentSelectedSubGroup}/${currentSelectedCategory}/${currentSelectedSubCategory}/-/-/${ret_status_for_api}/${currentSelectedDepartment}/${customer_account_to_api}/-/${fifo_status_for_api}`
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMVatReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${currentSelectedDepartment}/${reference}/-/-/${dateFrom}/${dateTo}/1900-01-01/1900-01-01`;
+      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMVatReport/${COMPANY_CODE}/${mode_to_pass_to_api}/${currentSelectedDepartment}/${reference}/-/-/${dateFrom}/${dateTo}/1900-01-01/1900-01-01?${Date.now()}`;
 
       getSalesOrderReportAPI(apiUrl);
     }
@@ -580,18 +560,25 @@ const VATReport = () => {
         )[0]?.N2,
       );
 
-      const getFormattedValue = (rowId, columnKey) => {
+      const getRawValue = (rowId, columnKey) => {
         const row = filteredRows?.filter(
           (item) => item.Rowid?.trim().toUpperCase() === rowId,
         )[0];
-        const rawValue = row ? row[columnKey] : 0;
-        return formatNumber(rawValue);
+        return row ? row[columnKey] : 0;
+      };
+
+      const getFormattedValue = (rowId, columnKey) => {
+        return formatNumber(getRawValue(rowId, columnKey));
       };
 
       // Helper function to safely get and format a total
       const getFormattedTotal = (totalValue) => {
         return formatNumber(totalValue);
       };
+
+      // Retrieve Current User Configuration for Saudi Format Check
+      const currentUser = JSON.parse(localStorage.getItem("currentUser")) || [];
+      const isSaudiPhase1 = currentUser[0]?.VATMODE === "SAUDIPHASE1";
 
       // --- Totals Calculation (Needs to be formatted later) ---
       const totals_output = filteredRows
@@ -619,139 +606,233 @@ const VATReport = () => {
         );
 
       // --- VAT on Sales and All Other Output (Table 1) ---
-      let outputVat = [
-        {
-          no: "1.A",
-          category: "Standard rate supplies in Abu Dhabi",
-          amount: getFormattedValue("A", "N1"),
-          vatAmount: getFormattedValue("A", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.B",
-          category: "Standard rate supplies in Dubai",
-          amount: getFormattedValue("B", "N1"),
-          vatAmount: getFormattedValue("B", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.C",
-          category: "Standard rate supplies in Sharjah",
-          amount: getFormattedValue("C", "N1"),
-          vatAmount: getFormattedValue("C", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.D",
-          category: "Standard rate supplies in Ajman",
-          amount: getFormattedValue("D", "N1"),
-          vatAmount: getFormattedValue("D", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.E",
-          category: "Standard rate supplies in Umm Al Quwain",
-          amount: getFormattedValue("E", "N1"),
-          vatAmount: getFormattedValue("E", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.F",
-          category: "Standard rate supplies in Ras Al Khaimah",
-          amount: getFormattedValue("F", "N1"),
-          vatAmount: getFormattedValue("F", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "1.G",
-          category: "Standard rate supplies in Fujairah",
-          amount: getFormattedValue("G", "N1"),
-          vatAmount: getFormattedValue("G", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "2",
-          category:
-            "Tax Refunds provided to Tourists under the Tax Refunds for Tourists Scheme*",
-          amount: getFormattedValue("H", "N1"),
-          vatAmount: getFormattedValue("H", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "3",
-          category: "Supplies subject to the reverse charge provisions*",
-          amount: getFormattedValue("I", "N1"),
-          vatAmount: getFormattedValue("I", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "4",
-          category: "Zero rated supplies*",
-          amount: getFormattedValue("J", "N1"),
-          vatAmount: getFormattedValue("J", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "5",
-          category: "Exempt supplies*",
-          amount: getFormattedValue("K", "N1"),
-          vatAmount: getFormattedValue("K", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "6",
-          category: "Goods imported into the UAE*",
-          amount: getFormattedValue("L", "N1"),
-          vatAmount: getFormattedValue("L", "N2"),
-          adjustment: "",
-        },
-        {
-          no: "7",
-          category: "Adjustments to goods imported into the UAE*",
-          amount: getFormattedValue("M", "N1"),
-          vatAmount: getFormattedValue("M", "N2"),
-          adjustment: "",
-        },
+      let outputVat = [];
+      let inputVat = [];
 
-        // Format the final totals using the same formatter
-        {
-          no: "8",
-          category: "Totals",
-          amount: getFormattedTotal(totals_output.N1),
-          vatAmount: getFormattedTotal(totals_output.N2),
-          adjustment: "",
-        },
-      ];
+      if (isSaudiPhase1) {
+        const standardRatedAmount = ["A", "B", "C", "D", "E", "F", "G"].reduce(
+          (sum, id) => sum + getRawValue(id, "N1"),
+          0,
+        );
+        const standardRatedVat = ["A", "B", "C", "D", "E", "F", "G"].reduce(
+          (sum, id) => sum + getRawValue(id, "N2"),
+          0,
+        );
 
-      // --- VAT on Expenses and All Other Inputs (Table 2) ---
-      let inputVat = [
-        {
-          no: "9",
-          category: "Standard rated Expenses *",
-          amount: getFormattedValue("P", "N1"),
-          vatAmount: getFormattedValue("P", "N2"),
-        },
-        {
-          no: "10",
-          category: "Supplies subject to the reverse charge provisions *",
-          amount: getFormattedValue("Q", "N1"),
-          vatAmount: getFormattedValue("Q", "N2"),
-        },
+        outputVat = [
+          {
+            no: "1",
+            category: "Standard rated sales",
+            amount: getFormattedTotal(standardRatedAmount),
+            vatAmount: getFormattedTotal(standardRatedVat),
+            adjustment: "",
+          },
+          {
+            no: "2",
+            category:
+              "Private Healthcare / Private Education sales to citizens",
+            amount: "0.00",
+            vatAmount: "0.00",
+            adjustment: "",
+          },
+          {
+            no: "3",
+            category: "Zero rated domestic sales",
+            amount: getFormattedValue("J", "N1"),
+            vatAmount: getFormattedValue("J", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "4",
+            category: "Exports",
+            amount: "0.00",
+            vatAmount: "0.00",
+            adjustment: "",
+          },
+          {
+            no: "5",
+            category: "Exempt sales",
+            amount: getFormattedValue("K", "N1"),
+            vatAmount: getFormattedValue("K", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "6",
+            category: "Total Sales",
+            amount: getFormattedTotal(totals_output.N1),
+            vatAmount: getFormattedTotal(totals_output.N2),
+            adjustment: "",
+          },
+        ];
 
-        // Format the final totals
-        {
-          no: "11",
-          category: "Totals*",
-          amount: getFormattedTotal(totals_input.N1),
-          vatAmount: getFormattedTotal(totals_input.N2),
-        },
-      ];
+        inputVat = [
+          {
+            no: "7",
+            category: "Standard rated domestic purchases",
+            amount: getFormattedValue("P", "N1"),
+            vatAmount: getFormattedValue("P", "N2"),
+          },
+          {
+            no: "8",
+            category: "Imports subject to VAT paid at customs",
+            amount: getFormattedValue("L", "N1"),
+            vatAmount: getFormattedValue("L", "N2"),
+          },
+          {
+            no: "9",
+            category:
+              "Imports subject to VAT accounted for through reverse charge mechanism",
+            amount: getFormattedValue("Q", "N1"),
+            vatAmount: getFormattedValue("Q", "N2"),
+          },
+          {
+            no: "10",
+            category: "Zero rated purchases",
+            amount: "0.00",
+            vatAmount: "0.00",
+          },
+          {
+            no: "11",
+            category: "Exempt purchases",
+            amount: "0.00",
+            vatAmount: "0.00",
+          },
+          {
+            no: "12",
+            category: "Total purchases",
+            amount: getFormattedTotal(totals_input.N1),
+            vatAmount: getFormattedTotal(totals_input.N2),
+          },
+        ];
+      } else {
+        outputVat = [
+          {
+            no: "1.A",
+            category: "Standard rate supplies in Abu Dhabi",
+            amount: getFormattedValue("A", "N1"),
+            vatAmount: getFormattedValue("A", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.B",
+            category: "Standard rate supplies in Dubai",
+            amount: getFormattedValue("B", "N1"),
+            vatAmount: getFormattedValue("B", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.C",
+            category: "Standard rate supplies in Sharjah",
+            amount: getFormattedValue("C", "N1"),
+            vatAmount: getFormattedValue("C", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.D",
+            category: "Standard rate supplies in Ajman",
+            amount: getFormattedValue("D", "N1"),
+            vatAmount: getFormattedValue("D", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.E",
+            category: "Standard rate supplies in Umm Al Quwain",
+            amount: getFormattedValue("E", "N1"),
+            vatAmount: getFormattedValue("E", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.F",
+            category: "Standard rate supplies in Ras Al Khaimah",
+            amount: getFormattedValue("F", "N1"),
+            vatAmount: getFormattedValue("F", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "1.G",
+            category: "Standard rate supplies in Fujairah",
+            amount: getFormattedValue("G", "N1"),
+            vatAmount: getFormattedValue("G", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "2",
+            category:
+              "Tax Refunds provided to Tourists under the Tax Refunds for Tourists Scheme*",
+            amount: getFormattedValue("H", "N1"),
+            vatAmount: getFormattedValue("H", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "3",
+            category: "Supplies subject to the reverse charge provisions*",
+            amount: getFormattedValue("I", "N1"),
+            vatAmount: getFormattedValue("I", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "4",
+            category: "Zero rated supplies*",
+            amount: getFormattedValue("J", "N1"),
+            vatAmount: getFormattedValue("J", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "5",
+            category: "Exempt supplies*",
+            amount: getFormattedValue("K", "N1"),
+            vatAmount: getFormattedValue("K", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "6",
+            category: "Goods imported into the UAE*",
+            amount: getFormattedValue("L", "N1"),
+            vatAmount: getFormattedValue("L", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "7",
+            category: "Adjustments to goods imported into the UAE*",
+            amount: getFormattedValue("M", "N1"),
+            vatAmount: getFormattedValue("M", "N2"),
+            adjustment: "",
+          },
+          {
+            no: "8",
+            category: "Totals",
+            amount: getFormattedTotal(totals_output.N1),
+            vatAmount: getFormattedTotal(totals_output.N2),
+            adjustment: "",
+          },
+        ];
+
+        inputVat = [
+          {
+            no: "9",
+            category: "Standard rated Expenses *",
+            amount: getFormattedValue("P", "N1"),
+            vatAmount: getFormattedValue("P", "N2"),
+          },
+          {
+            no: "10",
+            category: "Supplies subject to the reverse charge provisions *",
+            amount: getFormattedValue("Q", "N1"),
+            vatAmount: getFormattedValue("Q", "N2"),
+          },
+          {
+            no: "11",
+            category: "Totals*",
+            amount: getFormattedTotal(totals_input.N1),
+            vatAmount: getFormattedTotal(totals_input.N2),
+          },
+        ];
+      }
 
       // --- Net VAT Due ---
       let netVatDue = {
         totalDueTax: getFormattedTotal(totals_output.N2),
         totalRecoverableTax: getFormattedTotal(totals_input.N2),
-        // Calculate and format the difference
         payableTax: getFormattedTotal(totals_output.N2 - totals_input.N2),
         excessRefundRequest:
           "Do you wish to request a refund for the above amount of excess recoverable tax",
@@ -759,7 +840,10 @@ const VATReport = () => {
 
       // Render your PDF component
       const doc = (
-        <VatReturnsFormPDF data={{ outputVat, inputVat, netVatDue }} />
+        <VatReturnsFormPDF
+          data={{ outputVat, inputVat, netVatDue }}
+          isSaudiPhase1={isSaudiPhase1}
+        />
       );
 
       // Generate PDF as blob
@@ -779,6 +863,7 @@ const VATReport = () => {
       };
     } else {
       if (!filteredRows || filteredRows?.length === 0) return;
+      console.log("filteredRows", filteredRows);
       if (!VATReportPDF) return;
 
       // Open a blank window first to avoid popup block
@@ -906,6 +991,35 @@ const VATReport = () => {
     }
   };
 
+  const clickedOnExportExcel = () => {
+    if (!filteredRows || filteredRows.length === 0) {
+      alert("No data to export");
+      return;
+    }
+
+    // Process data to exclude internal properties ('id', etc) if needed
+    const exportData = filteredRows.map((row) => {
+      const newRow = { ...row };
+      delete newRow.isGroupHeader;
+      delete newRow.isSubHeader;
+      delete newRow.isSubSubHeader;
+      delete newRow.totalAmount;
+      delete newRow.totalAmountExclVAT;
+      delete newRow.Rowid;
+      return newRow;
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "VAT Report");
+
+    // Generate filename based on date and mode
+    const modeName = currentSelectedModeObject?.label || "Report";
+    const fileName = `VAT_Report_${modeName}_${new Date().toISOString().split("T")[0]}.xlsx`;
+
+    XLSX.writeFile(workbook, fileName);
+  };
+
   return (
     <div style={{ height: "calc(100vh - 200px)" }}>
       {/* Header panel Omitted for Brevity */}
@@ -945,14 +1059,26 @@ const VATReport = () => {
               </svg>
               Print
             </button>
-            {/* <button
-                            onClick={clickedOnExport}
-                            className="flex items-center px-3 py-2 bg-white hover:bg-gray-100 text-gray-800 rounded-md text-sm font-medium transition duration-200"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.8" stroke="currentColor" className="w-5 h-5 mr-1 text-indigo-600"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2m-4-4-4 4m0 0-4-4m4 4V4" /></svg>
-                            Export
-                        </button> */}
+            <button
+              onClick={clickedOnExportExcel}
+              className="flex items-center px-3 py-2 bg-white hover:bg-gray-100 text-gray-800 rounded-md text-sm font-medium transition duration-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="1.8"
+                stroke="currentColor"
+                className="w-5 h-5 mr-1 text-emerald-600"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                />
+              </svg>
+              Excel
+            </button>
             {currentSelectedModeObject && filteredRows && (
               <ReportDownloadButton
                 ReportPDF={VATReportPDF}

@@ -66,14 +66,28 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   // === Client Info Section ===
   const leftBoxWidth = contentWidth * 0.65;
+
+  // Build full address safely
+  const fullAddress = [
+    firstItem.address1,
+    firstItem.address2,
+    firstItem.address3,
+  ]
+    .filter((addr) => addr && addr.trim() !== "")
+    .join(", ");
+
+  // Client text lines
   const leftTextLines = [
     firstItem.custref || firstItem.tr_desc || "Client Name",
+
+    fullAddress, 
+
     `TEL: ${firstItem.tel || "-"}`,
     `TRN: ${firstItem.governor || "-"}`,
   ];
+
   const lineHeightLeft = 5.5;
   const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
-
   // === Right Section: Invoice Info ===
   const rightTextLines = [
     `Invoice No: ${firstItem.inv_no || "-"}`,

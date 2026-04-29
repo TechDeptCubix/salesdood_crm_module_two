@@ -279,7 +279,47 @@ export function generateColumnsFromData(data) {
           renderCell: (params) => <ImageCellWithPreview value={params.value} />,
         };
       }
+      if (key === "Ptype") {
+        return {
+          ...baseColumn,
+          renderCell: (params) => {
+            const ptype = String(params.value || "")
+              .trim()
+              .toUpperCase();
 
+            let label = "";
+            let color = "";
+
+            switch (ptype) {
+              case "IMPORT":
+                label = "IMPORT";
+                color = "#2563eb"; // blue
+                break;
+
+              case "LOCAL":
+                label = "LOCAL";
+                color = "#16a34a"; // green
+                break;
+
+              default:
+                label = ptype || "UNKNOWN";
+                color = "#6b7280"; // gray
+            }
+
+            return (
+              <div
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: "600",
+                  color,
+                }}
+              >
+                {label}
+              </div>
+            );
+          },
+        };
+      }
       // console.log("baseColumn", baseColumn);
       return baseColumn;
     });

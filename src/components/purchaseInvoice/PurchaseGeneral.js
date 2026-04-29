@@ -29,6 +29,7 @@ const PurchaseGeneral = ({
   selectedSupplier,
   setSelectedSupplier,
   supplierData,
+  mode,
 }) => {
   const [modalState, setModalState] = useState({
     isOpen: false,
@@ -196,6 +197,33 @@ const PurchaseGeneral = ({
     }
   }, [BASE_URL, COMPANY_CODE]);
 
+  const fetchNextNumber = useCallback(async () => {
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/GRVSERIAL/I/-/-/-/-/${DEPARTMENT_NO}/0/0`;
+
+    try {
+      const response = await request({ url, method: "GET" });
+
+      if (response?.length > 0) {
+        const serial = response[0].GRV_Serial;
+        // Example: LP-2315-220426
+
+        const parts = serial.split("-");
+
+        if (parts.length >= 2) {
+          const sequencePart = parts[1];
+          // 2315
+
+          setPurchaseInvoiceData((prev) => ({
+            ...prev,
+            prefix: sequencePart,
+          }));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch NextNumber", error);
+    }
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
+
   useEffect(() => {
     fetchGLSettings();
   }, [fetchGLSettings]);
@@ -303,6 +331,58 @@ const PurchaseGeneral = ({
     if (!option) return "";
     return option.DESCRIPTION || option.name || "";
   };
+  const generateImportDocRef = (date, sequence) => {
+    const dateStr = date || new Date().toISOString().split("T")[0];
+
+    try {
+      const [year, month, day] = dateStr.split("-");
+
+      const formattedDate = `${day}${month}${year.slice(-2)}`;
+
+      return `IP-${sequence}-${formattedDate}`;
+    } catch {
+      return `IP-${sequence}-XXXXXX`;
+    }
+  };
+  useEffect(() => {
+    if (
+      (COMPANY_CODE === "SUNRISEJP" || COMPANY_CODE === "SUNRISEWEB") &&
+      purchaseInvoiceData.purchaseType === "Import" &&
+      mode !== "view" &&
+      mode !== "edit"
+    ) {
+      fetchNextNumber();
+    }
+  }, [purchaseInvoiceData.purchaseType, COMPANY_CODE, mode, fetchNextNumber]);
+
+  useEffect(() => {
+    if (purchaseInvoiceData.prefix) {
+      const newDocRef = generateImportDocRef(
+        purchaseInvoiceData.date,
+        purchaseInvoiceData.prefix,
+      );
+
+      setPurchaseInvoiceData((prev) => ({
+        ...prev,
+        docRef: newDocRef,
+      }));
+    }
+  }, [purchaseInvoiceData.date, purchaseInvoiceData.prefix]);
+
+  // Auto-set VAT Status based on Purchase Type
+  useEffect(() => {
+    if (purchaseInvoiceData.purchaseType === "Import") {
+      setPurchaseInvoiceData((prev) => ({
+        ...prev,
+        vatStatus: "0% VAT",
+      }));
+    } else if (purchaseInvoiceData.purchaseType === "Local") {
+      setPurchaseInvoiceData((prev) => ({
+        ...prev,
+        vatStatus: "VAT Applied",
+      }));
+    }
+  }, [purchaseInvoiceData.purchaseType, setPurchaseInvoiceData]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
@@ -578,19 +658,28 @@ const PurchaseGeneral = ({
         </div>
       </div>
 
-      <div className="lg:col-span-4 col-span-1 flex flex-col gap-4 justify-between">
+      <div className="lg:col-span-4 col-span-1">
         <div className="flex flex-col gap-4">
-          {/* Just for Same UI Alignement - Field not using */}
-          <div className="flex gap-4 invisible">
-            <TextField
-              label="Inv No"
-              fullWidth
-              size="small"
-              variant="outlined"
-              className=""
-            />
-          </div>
-          <div className="flex gap-4">
+          {/* Row 1: Internal Reference (Conditional) */}
+          {(COMPANY_CODE === "SUNRISEJP" || COMPANY_CODE === "SUNRISEWEB") &&
+          purchaseInvoiceData.purchaseType === "Import" ? (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col justify-center px-3 py-2 bg-slate-50 border border-dashed border-slate-200 rounded-lg">
+                <div className="flex items-baseline gap-1 font-mono font-bold text-sm">
+                  <span className="text-blue-900">
+                    {purchaseInvoiceData.docRef}
+                  </span>
+                </div>
+
+                <span className="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">
+                  IP + sequence + (DDMMYY)
+                </span>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Row 2: Standard Info */}
+          <div className="grid grid-cols-2 gap-4">
             <TextField
               label="Supp. Inv No"
               fullWidth
@@ -617,7 +706,7 @@ const PurchaseGeneral = ({
               }
               helperText={
                 purchaseInvoiceData.trn && purchaseInvoiceData.trn.length !== 15
-                  ? "TRN must be exactly 15 digits"
+                  ? "TRN must be 15 digits"
                   : ""
               }
               onChange={(e) =>
@@ -628,9 +717,11 @@ const PurchaseGeneral = ({
               }
             />
           </div>
-          <div className="flex gap-4">
+
+          {/* Row 3: Additional Details */}
+          <div className="grid grid-cols-2 gap-4">
             <TextField
-              label="Unreg Suppl"
+              label="Unreg Supplier"
               fullWidth
               size="small"
               variant="outlined"
@@ -648,37 +739,28 @@ const PurchaseGeneral = ({
               size="small"
               variant="outlined"
               value={purchaseInvoiceData.jobCode || ""}
+              onKeyDown={(e) => {
+                if (e.key === "F2") {
+                  e.preventDefault();
+                  setModalState({ isOpen: true, type: "job-list" });
+                }
+              }}
               onChange={(e) =>
                 setPurchaseInvoiceData({
                   ...purchaseInvoiceData,
                   jobCode: e.target.value,
                 })
               }
-              onKeyDown={(e) => {
-                if (e.key === "F2") {
-                  e.preventDefault();
-                  setModalState({
-                    isOpen: true,
-                    type: "job-list",
-                  });
-                }
-              }}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
                       onClick={() =>
-                        setModalState({
-                          isOpen: true,
-                          type: "job-list",
-                        })
+                        setModalState({ isOpen: true, type: "job-list" })
                       }
                       size="small"
-                      sx={{
-                        padding: 0.3,
-                      }}
                     >
-                      <Search className=" text-gray-500" size={16} />
+                      <Search className="text-gray-400" size={16} />
                     </IconButton>
                   </InputAdornment>
                 ),

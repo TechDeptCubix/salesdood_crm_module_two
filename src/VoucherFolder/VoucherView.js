@@ -60,7 +60,7 @@ const VoucherView = () => {
     const filtered = receipts?.length
       ? receipts.filter((receipt) => {
           const description = (receipt.DESRIPTION || "").toLowerCase();
-          const vNo = (receipt.V_NO || "").toLowerCase();
+          const vNo = (receipt.V_NO || receipt.JVNO || "").toLowerCase();
           return description.includes(term) || vNo.includes(term);
         })
       : [];
@@ -80,11 +80,15 @@ const VoucherView = () => {
   const onBack = () => {
     navigate("/voucher");
   };
-  const onEdit = (modifyVoucherNo, modifyVoucherType) => {
-    console.log("🚀 ~ onEdit ~ modifyVoucherNo:", modifyVoucherNo);
+  const onEdit = (rec) => {
+    console.log(" ~ onEdit ~ rec:", rec);
+
     const modifyVoucherData = {
-      modifyVNO: modifyVoucherNo,
-      modifyVType: modifyVoucherType,
+      modifyVNO: rec.V_NO?.trim(),
+      modifyVType: rec.JVTYPE,
+      modifyVDate: dayjs(rec.V_DATE).format("YYYY-MM-DD"),
+      amount: rec.AMOUNT,
+      description: rec.DESRIPTION,
     };
 
     navigate("/voucher", { state: { modifyVoucherData } });
@@ -239,7 +243,7 @@ const VoucherView = () => {
                       <td className="px-2 py-1 border-b text-sm text-gray-600 ">
                         <div className="flex justify-end items-right gap-2">
                           <button
-                            onClick={() => onEdit(rec.V_NO.trim(), rec.JVTYPE)}
+                            onClick={() => onEdit(rec)}
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >
                             <FaEdit className="text-white" size={12} />

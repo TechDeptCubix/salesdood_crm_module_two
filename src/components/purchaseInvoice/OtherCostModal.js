@@ -168,10 +168,10 @@ const OtherCostSection = ({
             return calculateOtherCostValues(updated, currencies);
           }
           return cost;
-        })
+        }),
       );
     },
-    [calculateOtherCostValues, currencies, setOtherCosts]
+    [calculateOtherCostValues, currencies, setOtherCosts],
   );
 
   // Handle amount blur (finalize calculation)
@@ -182,14 +182,14 @@ const OtherCostSection = ({
           if (cost.id === rowId) {
             return calculateOtherCostValues(
               { ...cost, lastEdited: field },
-              currencies
+              currencies,
             );
           }
           return cost;
-        })
+        }),
       );
     },
-    [calculateOtherCostValues, currencies, setOtherCosts]
+    [calculateOtherCostValues, currencies, setOtherCosts],
   );
 
   // Select account from suggestions
@@ -208,8 +208,8 @@ const OtherCostSection = ({
                 [field]: account.account,
                 [descField]: account.description,
               }
-            : cost
-        )
+            : cost,
+        ),
       );
 
       // Close suggestions
@@ -226,7 +226,7 @@ const OtherCostSection = ({
         inputRefs.current[inputKey]?.focus();
       }, 0);
     },
-    [activeCell, setOtherCosts]
+    [activeCell, setOtherCosts],
   );
 
   // Handle customer select from modal
@@ -248,20 +248,20 @@ const OtherCostSection = ({
                 [field]: account.account || account.ACCOUNT,
                 [descField]: account.description || account.DESCRIPTION,
               }
-            : cost
-        )
+            : cost,
+        ),
       );
 
       setCcModalOpen(false);
       setActiveCell({ rowId: null, field: null });
     },
-    [activeCell, setOtherCosts]
+    [activeCell, setOtherCosts],
   );
 
   // Delete selected rows
   const deleteSelectedRows = useCallback(() => {
     setOtherCosts((prev) =>
-      prev.filter((cost) => !selectedRowIds.includes(cost.id))
+      prev.filter((cost) => !selectedRowIds.includes(cost.id)),
     );
     setSelectedRowIds([]);
   }, [selectedRowIds, setOtherCosts]);
@@ -269,25 +269,25 @@ const OtherCostSection = ({
   // Calculate totals
   const calculateTotals = useMemo(() => {
     const validCosts = otherCosts.filter(
-      (cost) => cost.drAcc?.trim() && cost.crAcc?.trim()
+      (cost) => cost.drAcc?.trim() && cost.crAcc?.trim(),
     );
 
     // Only sum the base amounts for other costs (without VAT)
     const totalOtherCost = validCosts.reduce(
       (sum, cost) => sum + (Number(cost.baseAmount) || 0),
-      0
+      0,
     );
 
     // Calculate line-wise VAT totals (for display only)
     const totalVat = validCosts.reduce(
       (sum, cost) => sum + (Number(cost.vatAmt) || 0),
-      0
+      0,
     );
 
     // Calculate total with VAT (for display only in other cost section)
     const totalWithVat = validCosts.reduce(
       (sum, cost) => sum + (Number(cost.total) || 0),
-      0
+      0,
     );
 
     return {
@@ -349,7 +349,7 @@ const OtherCostSection = ({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   setSelectedSuggestionIndex((i) =>
-                    Math.min(i + 1, suggestions.length - 1)
+                    Math.min(i + 1, suggestions.length - 1),
                   );
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
@@ -383,14 +383,14 @@ const OtherCostSection = ({
       // handleAccountSearch,
       selectAccountSuggestion,
       // handleAmountBlur,
-    ]
+    ],
   );
 
   const renderSelectCell = useCallback(
     (params, field, options) => {
       // Get all possible values from options
       const optionValues = options.map(
-        (option) => option.code || option.value || ""
+        (option) => option.code || option.value || "",
       );
       // If the current value is not in options, fallback to ""
       const value = optionValues.includes(params.value) ? params.value : "";
@@ -426,7 +426,7 @@ const OtherCostSection = ({
         </FormControl>
       );
     },
-    [updateOtherCost]
+    [updateOtherCost],
   );
 
   // Render VAT toggle
@@ -448,7 +448,7 @@ const OtherCostSection = ({
         </div>
       );
     },
-    [updateOtherCost]
+    [updateOtherCost],
   );
 
   // Column definitions
@@ -555,7 +555,7 @@ const OtherCostSection = ({
         ),
       },
     ],
-    [renderEditableCell, renderSelectCell, renderVatToggle, currencies]
+    [renderEditableCell, renderSelectCell, renderVatToggle, currencies],
   );
 
   return (
@@ -637,7 +637,7 @@ const OtherCostSection = ({
         <div style={{ padding: 8 }}>
           <CreditCustomerList
             handleCustomerSelect={handleCustomerSelect}
-            defaultType={ccDefaultType}
+            defaultType="All" //Default type changed from cctype to All as per the requirement (DEEPA 25/04/2026)
             showSidebar={true}
           />
         </div>

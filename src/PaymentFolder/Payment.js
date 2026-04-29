@@ -18,12 +18,7 @@ import {
 } from "lucide-react";
 import ClearIcon from "@mui/icons-material/Clear";
 import axios from "axios";
-import {
-  FaSave,
-  
-  FaEye,
-  FaPlus,
-} from "react-icons/fa";
+import { FaSave, FaEye, FaPlus } from "react-icons/fa";
 import {
   TbLayoutSidebarRightExpand,
   TbLayoutSidebarLeftExpand,
@@ -294,8 +289,8 @@ const Payment = () => {
 
   useEffect(() => {
     if (inputDebitValue?.length > 1) {
-      // fetchOutstandingPV(inputDebitValue);
       setIsTableVisible(true);
+      fetchOutstandingPV(selectedDebitAccount?.ACCOUNT); // ← ADD THIS
       setDrWrapperFocus(false);
     } else {
       setIsTableVisible(false);
@@ -305,7 +300,6 @@ const Payment = () => {
       setDrWrapperFocus(true);
     }
   }, [inputDebitValue]);
-
   // useEffect(() => {
   //   if (isTableVisible) {
   //     fetchOutstandingPV(selectedDebitAccount?.ACCOUNT);
@@ -336,18 +330,18 @@ const Payment = () => {
   // }, [creditAccounts]);
 
   useEffect(() => {
-  if (!inputDebitValue?.trim()) {
-    setFilteredCreditAccounts(creditAccounts);
-  } else {
-    const term = inputDebitValue?.toLowerCase();
-    const filtered = creditAccounts?.filter(
-      (acc) =>
-        acc.ACCOUNT?.toLowerCase()?.includes(term) ||
-        acc.DESCRIPTION?.toLowerCase()?.includes(term)
-    );
-    setFilteredCreditAccounts(filtered);
-  }
-}, [inputDebitValue, creditAccounts]);
+    if (!inputDebitValue?.trim()) {
+      setFilteredCreditAccounts(creditAccounts);
+    } else {
+      const term = inputDebitValue?.toLowerCase();
+      const filtered = creditAccounts?.filter(
+        (acc) =>
+          acc.ACCOUNT?.toLowerCase()?.includes(term) ||
+          acc.DESCRIPTION?.toLowerCase()?.includes(term),
+      );
+      setFilteredCreditAccounts(filtered);
+    }
+  }, [inputDebitValue, creditAccounts]);
 
   useEffect(() => {
     let valueToAPI = "";
@@ -369,6 +363,15 @@ const Payment = () => {
       }
     }
   }, [paymentMethod]);
+
+  // Ensure selectedCurrency is initialized once currencies are loaded
+  useEffect(() => {
+    if (currencies.length > 0 && !selectedCurrency) {
+      const defaultCurrency =
+        currencies.find((item) => item.rate === 1) || currencies[0];
+      setSelectedCurrency(defaultCurrency);
+    }
+  }, [currencies, selectedCurrency]);
 
   const debitSearchInputRef = useRef(null);
   const creditSearchInputRef = useRef(null);
@@ -650,6 +653,11 @@ const Payment = () => {
   }, [outstandingPV]);
 
   const onSavePayment = () => {
+    if (!commentsInput || commentsInput.trim() === "") {
+      alert("Please enter comments before saving.");
+      return;
+    }
+
     if (isChequeInvalid) {
       alert("Please fill Cheque No, Date and Bank");
       return;
@@ -714,7 +722,7 @@ const Payment = () => {
         costc: cCenterInput || "",
         chqno: chequeNO || "",
         chqdate: chequeDate || null,
-        rate: selectedCurrency?.rate?.toFixed(6) || "",
+        rate: (selectedCurrency || currencies[0])?.rate?.toFixed(6) || "",
         pdcstatus: "",
         pdc_acc: "",
         reason: commentsInput || "",
@@ -723,8 +731,11 @@ const Payment = () => {
         ref: "",
         entry_ref: "",
         type: "",
-        curno: selectedCurrency?.curno || "",
-        curamount: (amtPaid * (selectedCurrency?.rate ?? 1)).toFixed(3) || "",
+        curno: (selectedCurrency || currencies[0])?.curno || "",
+        curamount:
+          (amtPaid * ((selectedCurrency || currencies[0])?.rate ?? 1)).toFixed(
+            3,
+          ) || "",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "",
         depn_p: "0",
@@ -760,7 +771,7 @@ const Payment = () => {
         account: selectedCr || inputCreditValueAccount || "",
         ref: pvnoFromAPI + "" || "",
         type: "C",
-        curno: selectedCurrency?.curno || "",
+        curno: (selectedCurrency || currencies[0])?.curno || "",
         accountype: "1",
       };
 
@@ -774,7 +785,7 @@ const Payment = () => {
           account: inputDebitValueAccount || "",
           ref: "ON A/C",
           type: "D",
-          curno: selectedCurrency?.curno || "",
+          curno: (selectedCurrency || currencies[0])?.curno || "",
           accountype: "2",
         };
 
@@ -784,7 +795,8 @@ const Payment = () => {
         return [creditWithOnAcRef, debitOnAc];
       }
 
-      const debitEntries = outstandingPV?.map((outPV, index) => {
+      const debitEntries = outstandingPV
+        ?.map((outPV, index) => {
           const amount = Number(amounts[index]);
           if (!amount || amount === 0) return null;
           return {
@@ -811,7 +823,7 @@ const Payment = () => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: differenceAmount < 0 ? "D" : "C",
-          curno: selectedCurrency?.curno || "",
+          curno: (selectedCurrency || currencies[0])?.curno || "",
           accountype: "3",
         };
       }
@@ -1207,7 +1219,7 @@ const Payment = () => {
                         setinputDebitValueAccount(acc.ACCOUNT);
                         setinputDebitValueDescription(acc.DESCRIPTION);
                         setselectedDebitAccount(acc);
-                        fetchOutstandingPV(acc?.ACCOUNT)
+                        fetchOutstandingPV(acc?.ACCOUNT);
                       }}
                       className="px-3 py-2 text-sm flex items-center justify-left gap-6 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
                     >
@@ -1414,7 +1426,9 @@ const Payment = () => {
           </div>
           <div className="col-span-4">
             <div>
-              <label className="text-sm font-medium">Comments</label>
+              <label className="text-sm font-medium">
+                Comments <span className="text-red-500">*</span>
+              </label>
               <textarea
                 className="w-full text-gray-700 border border-gray-300 px-2 py-1 rounded mt-1"
                 value={commentsInput}
@@ -1638,7 +1652,7 @@ const Payment = () => {
             <div className="mb-1 flex justify-between gap-2">
               <button
                 type="button"
-                onClick={fetchOutstandingPV(selectedDebitAccount?.ACCOUNT)}
+                onClick={fetchOutstandingPV}
                 className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
               >
                 Apply

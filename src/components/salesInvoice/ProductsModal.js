@@ -198,10 +198,14 @@ const ProductListing = ({
         return;
       }
 
-      // Handle function keys
-      if (event.key.startsWith("F") && selectedProduct) {
+      // Handle function keys (F1-F12)
+      if (
+        event.key.startsWith("F") &&
+        event.key.length > 1 &&
+        selectedProduct
+      ) {
         event.preventDefault();
-        console.log("event.key.startsWith && selectedProduct", event.key);
+        console.log("Function key pressed:", event.key);
         if (event.key === "F3") {
           if (canUserSeeThis("AE")) {
             handleNavigateEdit(selectedProduct);

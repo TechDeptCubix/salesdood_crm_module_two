@@ -422,7 +422,7 @@ const DocumentHeader = ({
 
           {/* Only for PURCHASE_INVOICE */}
           <div className="flex items-center gap-2">
-            {documentType === "PURCHASE_INVOICE" && (
+            {/* {documentType === "PURCHASE_INVOICE" && (
               <div className="flex items-center gap-2 mr-2">
                 <button
                   onClick={onBarcodeClick}
@@ -442,7 +442,7 @@ const DocumentHeader = ({
                   <span className="hidden sm:inline">New Arrival</span>
                 </button>
               </div>
-            )}
+            )} */}
 
             {showFilter && (
               <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-lg p-0.5 border border-white/20">
