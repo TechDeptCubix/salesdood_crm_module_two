@@ -168,7 +168,7 @@ const GitHome = ({ documentType = DOCUMENT_TYPES.GOODS_IN_TRANSIT }) => {
           desc: row.idesc,
           loc: row.po_locn,
           unit: row.unit?.trim(),
-          pendQty: row.shp2_qty, // Sample shows shp2_qty has values for pend
+          pendQty: row.shp2_qty, 
           shipQty: row.po_qty,
           cost: row.po_cost,
           cntrl: row.souid || "",
@@ -401,6 +401,7 @@ const GitHome = ({ documentType = DOCUMENT_TYPES.GOODS_IN_TRANSIT }) => {
       const detailData = await detailRes.json();
       console.log("[GitHome] Detail Transfer Response:", detailData);
       if (detailData && detailData.length > 0) {
+        console.log("Detail Data:", detailData);
         const importedItems = detailData.map((row, idx) => ({
           id: idx + 1,
           poNo: row.po_no || row.ORDNO || row.SONO,
@@ -1070,19 +1071,19 @@ const GitHome = ({ documentType = DOCUMENT_TYPES.GOODS_IN_TRANSIT }) => {
                   </span>
                 </div>
 
-                {/* Rcvd Qty */}
-                <div className="py-3.5 px-2 text-right">
-                  <span className="mono text-xs text-slate-400">
-                    {item.rcvdQty || 0}
-                  </span>
-                </div>
-
+                {/* Ord Qty */}
                 <div className="py-3.5 px-2 text-right">
                   <span className="mono text-xs text-slate-400">
                     {item.pendQty.toLocaleString()}
                   </span>
                 </div>
-
+                {/* Rcvd Qty */}
+                <div className="py-3.5 px-2 text-right">
+                  <span className="mono text-xs text-slate-400">
+                    {/* {item.ordQty.toLocaleString()} */}
+                  </span>
+                </div>
+                {/* Ship Qty */}
                 <div className="py-3.5 px-2 flex justify-end">
                   <div
                     className={`inline-flex items-center rounded-lg border transition-all duration-200 ${isActive ? "border-emerald-300 bg-emerald-50 shadow-sm shadow-emerald-100" : "border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/30"}`}

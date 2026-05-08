@@ -202,7 +202,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       return;
     }
 
-    const safeProductId = String(selectedProduct?.id || "").replace(
+    const safeProductId = String(selectedProduct?.Code || "").replace(
       /\//g,
       "%2F",
     );

@@ -20,6 +20,8 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
   if (!invoiceData || invoiceData.length === 0) return;
 
+  doc.setFont("helvetica", "normal");
+
   const firstItem = invoiceData[0];
   const isVatApplied = firstItem.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
@@ -28,40 +30,60 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const companyTRN =
     CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
+  const margin = 10;
+  const footerHeight = 40;
+  const sectionHeight = 25;
+  const signatureHeight = 30;
+  const bottomBlockHeight = sectionHeight + signatureHeight + 10;
+
   // Space for pre-printed header
   let yPosition = 45;
 
-  // === TAX INVOICE Header ===
+  // === TAX / COMMERCIAL INVOICE Header ===
   doc.setFontSize(16);
   doc.setFont(undefined, "bold");
-  doc.text("TAX INVOICE", pageWidth / 2, yPosition, { align: "center" });
+  doc.text(
+    isVatApplied ? "TAX INVOICE" : "COMMERCIAL INVOICE",
+    pageWidth / 2,
+    yPosition,
+    { align: "center" },
+  );
   yPosition += 6;
 
-  doc.setFontSize(10);
-  doc.setFont(undefined, "normal");
-  doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
-    align: "center",
-  });
+  if (isVatApplied) {
+    doc.setFontSize(10);
+    doc.setFont(undefined, "normal");
+    doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
+      align: "center",
+    });
+  }
   yPosition += 5;
 
   doc.setFontSize(10);
 
-  const margin = 10;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
-
-  // === Client Info Section ===
   const leftBoxWidth = contentWidth * 0.65;
+
+  // Build full address
+  const fullAddress = [
+    firstItem.address1,
+    firstItem.address2,
+    firstItem.address3,
+  ]
+    .filter((addr) => addr && addr.trim() !== "")
+    .join(", ");
+
   const leftTextLines = [
     firstItem.custref || firstItem.tr_desc || "Client Name",
+    fullAddress,
     `TEL: ${firstItem.tel || "-"}`,
     `TRN: ${firstItem.governor || "-"}`,
   ];
+
   const lineHeightLeft = 5.5;
   const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
 
-  // === Right Section: Invoice Info ===
-  const rightBoxWidth = contentWidth * 0.35 - boxGap;
   const rightTextLines = [
     `Invoice No: ${firstItem.inv_no || "-"}`,
     `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
@@ -71,10 +93,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
   ];
   const lineHeightRight = 5.5;
   const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
-
   const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
 
-  // Draw Left Info (No Rect)
+  // Draw Left Info
   let leftY = yPosition + 4;
   doc.setFont(undefined, "bold");
   doc.text(leftTextLines[0], margin + 2, leftY);
@@ -84,10 +105,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
     doc.text(leftTextLines[i], margin + 2, leftY);
   }
 
-  // Draw Right Info (No Rect)
+  // Draw Right Info
   const rightBoxX = margin + leftBoxWidth + boxGap;
   let rightY = yPosition + 4;
-  doc.setFont(undefined, "normal");
   for (let i = 0; i < rightTextLines.length; i++) {
     doc.text(rightTextLines[i], rightBoxX + 2, rightY);
     rightY += lineHeightRight;
@@ -95,19 +115,22 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
   yPosition += boxHeight + 5;
 
-  // === Main Items Table (No Code - uses SN) ===
-  const tableHead = [
-    [
-      "SN",
-      "Description",
-      "Unit",
-      "Qty",
-      "Unit Price",
-      "VAT%",
-      "VAT AMT",
-      "Amount",
-    ],
-  ];
+  // === Items Table (SN instead of Code) ===
+  // VAT AMT column only shown when VAT is applied
+  const tableHead = isVatApplied
+    ? [
+        [
+          "SN",
+          "Description",
+          "Unit",
+          "Qty",
+          "Unit Price",
+          "VAT%",
+          "VAT AMT",
+          "Amount",
+        ],
+      ]
+    : [["SN", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
   const lineItems = invoiceData.map((item, index) => {
     const unitPrice = item.funit_pric || 0;
@@ -115,7 +138,6 @@ const NoCodeWithoutHeaderLayoutPrint = (
     const lineTotal = unitPrice * qty;
     const lineVat = lineTotal * vatRate;
     const lineTotalWithVat = lineTotal + lineVat;
-
     return {
       sn: (index + 1).toString(),
       desc: item.idesc || item.tr_desc || "",
@@ -128,38 +150,49 @@ const NoCodeWithoutHeaderLayoutPrint = (
     };
   });
 
-  const tableBody = lineItems.map((item) => [
-    item.sn,
-    item.desc,
-    item.uom,
-    item.qty,
-    item.price,
-    item.vatPercent,
-    item.vatAmount,
-    item.amount,
-  ]);
+  const tableBody = lineItems.map((item) =>
+    isVatApplied
+      ? [
+          item.sn,
+          item.desc,
+          item.uom,
+          item.qty,
+          item.price,
+          item.vatPercent,
+          item.vatAmount,
+          item.amount,
+        ]
+      : [
+          item.sn,
+          item.desc,
+          item.uom,
+          item.qty,
+          item.price,
+          item.vatPercent,
+          item.amount,
+        ],
+  );
 
-  const columnStyles = {
-    0: { halign: "center", cellWidth: 10 },
-    1: { halign: "left", cellWidth: 65 }, // Wider Description
-    2: { halign: "center", cellWidth: 15 },
-    3: { halign: "center", cellWidth: 15 },
-    4: { halign: "right", cellWidth: 20 },
-    5: { halign: "center", cellWidth: 15 },
-    6: { halign: "right", cellWidth: 20 },
-    7: { halign: "right", cellWidth: 30 },
-  };
-
-  const bottomContentHeight = 70;
-  const footerHeight = 40;
-  const availableHeight =
-    pageHeight - yPosition - bottomContentHeight - footerHeight;
-  const estimatedRowHeight = 10;
-  const requiredRows = Math.floor(availableHeight / estimatedRowHeight);
-
-  while (tableBody.length < requiredRows) {
-    tableBody.push(["", "", "", "", "", "", "", ""]);
-  }
+  const columnStyles = isVatApplied
+    ? {
+        0: { halign: "center", cellWidth: 10 },
+        1: { halign: "left", cellWidth: 65 },
+        2: { halign: "center", cellWidth: 15 },
+        3: { halign: "center", cellWidth: 15 },
+        4: { halign: "right", cellWidth: 20 },
+        5: { halign: "center", cellWidth: 15 },
+        6: { halign: "right", cellWidth: 20 },
+        7: { halign: "right", cellWidth: 30 },
+      }
+    : {
+        0: { halign: "center", cellWidth: 10 },
+        1: { halign: "left", cellWidth: 85 }, // wider — freed from VAT AMT
+        2: { halign: "center", cellWidth: 15 },
+        3: { halign: "center", cellWidth: 15 },
+        4: { halign: "right", cellWidth: 20 },
+        5: { halign: "center", cellWidth: 15 },
+        6: { halign: "right", cellWidth: 30 },
+      };
 
   autoTable(doc, {
     head: tableHead,
@@ -168,9 +201,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
     theme: "plain",
     tableWidth: "auto",
     margin: {
-      left: 10,
-      right: 10,
-      bottom: bottomContentHeight + footerHeight,
+      left: margin,
+      right: margin,
+      bottom: footerHeight + 5,
     },
     styles: { fontSize: 8, cellPadding: 2, overflow: "linebreak" },
     headStyles: {
@@ -185,7 +218,6 @@ const NoCodeWithoutHeaderLayoutPrint = (
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
-      // Vertical lines for all cells
       doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
       doc.line(
         cell.x + cell.width,
@@ -194,7 +226,6 @@ const NoCodeWithoutHeaderLayoutPrint = (
         cell.y + cell.height,
       );
 
-      // Horizontal lines only for header and absolute last row
       if (data.row.section === "head") {
         doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
         doc.line(
@@ -213,20 +244,19 @@ const NoCodeWithoutHeaderLayoutPrint = (
       }
     },
     didDrawPage: function (data) {
-      const pageNumber = doc.internal.getCurrentPageInfo().pageNumber;
-      const totalPages = doc.internal.getNumberOfPages();
-      doc.setFontSize(8);
-      doc.setTextColor(100);
-      doc.text(
-        `Page ${pageNumber} of ${totalPages}`,
-        pageWidth / 2,
-        pageHeight - 10,
-        { align: "center" },
-      );
+      // No header/footer images — pre-printed stationery
     },
   });
 
-  // Calculate Totals
+  // After table: check if bottom block fits on current page
+  const tableEndY = doc.lastAutoTable.finalY || yPosition;
+  const spaceLeft = pageHeight - footerHeight - 5 - tableEndY;
+
+  if (spaceLeft < bottomBlockHeight) {
+    doc.addPage();
+  }
+
+  // === Calculate Totals ===
   const subtotal = invoiceData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
@@ -237,11 +267,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const grandTotal = taxableAmount + vatAmount;
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
-  // === Totals Section (Fixed Bottom) ===
-  const sectionHeight = 25;
-  const signatureHeight = 30;
+  // Pin totals block to bottom of last page
   const sectionTopY =
-    pageHeight - footerHeight - sectionHeight - signatureHeight - 10;
+    pageHeight - footerHeight - signatureHeight - sectionHeight - 5;
 
   doc.rect(margin, sectionTopY, contentWidth, sectionHeight);
 
@@ -250,12 +278,11 @@ const NoCodeWithoutHeaderLayoutPrint = (
   doc.setFont(undefined, "normal");
   doc.text("Remarks :", margin + 4, textY);
   textY += 6;
-
-  const wordsX = margin + 5;
-  doc.text(amountInWords, wordsX, textY, { maxWidth: contentWidth * 0.6 });
+  doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.6 });
 
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
+
   const printRightLine = (label, value, bold = false) => {
     doc.setFont(undefined, bold ? "bold" : "normal");
     doc.text(label, rightX - 45, totalsY);
@@ -271,13 +298,13 @@ const NoCodeWithoutHeaderLayoutPrint = (
   }
   printRightLine("Grand total", grandTotal, true);
 
-  // Signature Section
-  const sigY = pageHeight - footerHeight - 20;
-  doc.line(15, sigY, 80, sigY);
-  doc.text("Receiver's Signature", 45, sigY + 5, { align: "center" });
+  // === Signature Section ===
+  const sigY = sectionTopY + sectionHeight + signatureHeight - 10;
 
-  const rightLineStartX = pageWidth - 80;
-  const rightLineEndX = pageWidth - 15;
+  doc.line(15, sigY, 80, sigY);
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.text("Receiver's Signature", 45, sigY + 5, { align: "center" });
 
   if (reportSealImage) {
     const sealSize = 25;
@@ -286,10 +313,22 @@ const NoCodeWithoutHeaderLayoutPrint = (
     doc.addImage(reportSealImage, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
-  doc.line(rightLineStartX, sigY, rightLineEndX, sigY);
+  doc.line(pageWidth - 80, sigY, pageWidth - 15, sigY);
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, {
     align: "center",
   });
+
+  // Stamp correct "Page X of Y" on all pages
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFontSize(8);
+    doc.setTextColor(100);
+    doc.text(`Page ${p} of ${totalPages}`, pageWidth / 2, pageHeight - 10, {
+      align: "center",
+    });
+    doc.setTextColor(0);
+  }
 };
 
 export default NoCodeWithoutHeaderLayoutPrint;

@@ -1069,9 +1069,10 @@ const GenericInvoiceTable = ({
         item.id === rowId
           ? {
               ...item,
-              code: selectedItem.Code,
+              code: (selectedItem.Code || "").trim(),
               description: selectedItem.Description,
               unit: codeHasChanged ? defaultUnit : item.unit,
+              itemCost: selectedItem.Cost || 0,
               [priceField]: useCost
                 ? selectedItem.Cost ||
                   selectedItem.unitCost ||

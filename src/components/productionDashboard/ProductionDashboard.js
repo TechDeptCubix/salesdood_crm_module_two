@@ -63,7 +63,7 @@ const ProductionDashboard = () => {
       }
       try {
         const resp = await request({
-          url: `${config.BASE_URL}/api/cpayscount/${config.COMPANY_CODE}/ISPRODUCTITEM/${productCode}/-`,
+          url: `${config.BASE_URL}/api/cpayscount/${config.COMPANY_CODE}/ISPRODUCTITEM/${encodeURIComponent(productCode)}/-`,
           method: "GET",
         });
         const cnt = Number(resp?.[0]?.CNT ?? 0);

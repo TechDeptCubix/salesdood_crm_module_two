@@ -32,7 +32,7 @@ const FloatingItemInformation = ({
       setError(null);
 
       try {
-        const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${productCode}/${(currentLocation || "-").trim()}/-`;
+        const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${encodeURIComponent(productCode)}/${(currentLocation || "-").trim()}/-`;
         const response = await request({
           url: url,
           method: "GET",
@@ -59,7 +59,7 @@ const FloatingItemInformation = ({
       if (!productCode || !API_BASE_URL || !showSidebar) return;
       // const encodedProductCode = encodeURIComponent(productCode);
       try {
-        const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${productCode}/-/-`;
+        const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodeURIComponent(productCode)}/-/-`;
         const response = await request({
           url: url,
           method: "GET",

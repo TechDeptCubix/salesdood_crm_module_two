@@ -86,6 +86,20 @@ const PurchaseGeneral = ({
     }
   };
 
+  useEffect(() => {
+    if (
+      (COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
+        COMPANY_CODE?.toUpperCase() === "SUNRISEWEB") &&
+      mode === "new" &&
+      !purchaseInvoiceData.jobCode
+    ) {
+      setPurchaseInvoiceData((prev) => ({
+        ...prev,
+        jobCode: "GIT",
+      }));
+    }
+  }, [COMPANY_CODE, mode, purchaseInvoiceData.jobCode, setPurchaseInvoiceData]);
+
   const fetchCreditSuppliers = async (query = "-") => {
     const safeQuery = encodeURIComponent(query);
     const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/Suppliers/-/${safeQuery}`;
@@ -346,7 +360,8 @@ const PurchaseGeneral = ({
   };
   useEffect(() => {
     if (
-      (COMPANY_CODE === "SUNRISEJP" || COMPANY_CODE === "SUNRISEWEB") &&
+      (COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
+        COMPANY_CODE?.toUpperCase() === "SUNRISEWEB") &&
       purchaseInvoiceData.purchaseType === "Import" &&
       mode !== "view" &&
       mode !== "edit"
@@ -661,7 +676,8 @@ const PurchaseGeneral = ({
       <div className="lg:col-span-4 col-span-1">
         <div className="flex flex-col gap-4">
           {/* Row 1: Internal Reference (Conditional) */}
-          {(COMPANY_CODE === "SUNRISEJP" || COMPANY_CODE === "SUNRISEWEB") &&
+          {(COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
+            COMPANY_CODE?.toUpperCase() === "SUNRISEWEB") &&
           purchaseInvoiceData.purchaseType === "Import" ? (
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col justify-center px-3 py-2 bg-slate-50 border border-dashed border-slate-200 rounded-lg">
@@ -720,52 +736,77 @@ const PurchaseGeneral = ({
 
           {/* Row 3: Additional Details */}
           <div className="grid grid-cols-2 gap-4">
-            <TextField
-              label="Unreg Supplier"
-              fullWidth
-              size="small"
-              variant="outlined"
-              value={purchaseInvoiceData.unregSupplier || ""}
-              onChange={(e) =>
-                setPurchaseInvoiceData({
-                  ...purchaseInvoiceData,
-                  unregSupplier: e.target.value,
-                })
-              }
-            />
-            <TextField
-              label="Job Code"
-              fullWidth
-              size="small"
-              variant="outlined"
-              value={purchaseInvoiceData.jobCode || ""}
-              onKeyDown={(e) => {
-                if (e.key === "F2") {
-                  e.preventDefault();
-                  setModalState({ isOpen: true, type: "job-list" });
+            {COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
+            COMPANY_CODE?.toUpperCase() === "SUNRISEWEB" ? (
+              <TextField
+                select
+                label="Status"
+                fullWidth
+                size="small"
+                variant="outlined"
+                value={purchaseInvoiceData.jobCode || "GIT"}
+                onChange={(e) =>
+                  setPurchaseInvoiceData({
+                    ...purchaseInvoiceData,
+                    jobCode: e.target.value,
+                  })
                 }
-              }}
-              onChange={(e) =>
-                setPurchaseInvoiceData({
-                  ...purchaseInvoiceData,
-                  jobCode: e.target.value,
-                })
-              }
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() =>
-                        setModalState({ isOpen: true, type: "job-list" })
-                      }
-                      size="small"
-                    >
-                      <Search className="text-gray-400" size={16} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
+              >
+                <MenuItem value="GIT">GIT</MenuItem>
+                <MenuItem value="CONFIRMED">CONFIRMED</MenuItem>
+              </TextField>
+            ) : (
+              <TextField
+                label="Unreg Supplier"
+                fullWidth
+                size="small"
+                variant="outlined"
+                value={purchaseInvoiceData.unregSupplier || ""}
+                onChange={(e) =>
+                  setPurchaseInvoiceData({
+                    ...purchaseInvoiceData,
+                    unregSupplier: e.target.value,
+                  })
+                }
+              />
+            )}
+
+            {COMPANY_CODE?.toUpperCase() !== "SUNRISEJP" &&
+              COMPANY_CODE?.toUpperCase() !== "SUNRISEWEB" && (
+                <TextField
+                  label="Job Code"
+                  fullWidth
+                  size="small"
+                  variant="outlined"
+                  value={purchaseInvoiceData.jobCode || ""}
+                  onKeyDown={(e) => {
+                    if (e.key === "F2") {
+                      e.preventDefault();
+                      setModalState({ isOpen: true, type: "job-list" });
+                    }
+                  }}
+                  onChange={(e) =>
+                    setPurchaseInvoiceData({
+                      ...purchaseInvoiceData,
+                      jobCode: e.target.value,
+                    })
+                  }
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() =>
+                            setModalState({ isOpen: true, type: "job-list" })
+                          }
+                          edge="end"
+                        >
+                          <Search size={16} />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              )}
           </div>
         </div>
       </div>

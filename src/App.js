@@ -338,10 +338,6 @@ function AppContent() {
                     path="/stock_transfer_in_list"
                     element={<StockTransferInList />}
                   />
-                  <Route
-                    path="/stock_transfer_out_list"
-                    element={<StockTransferOutList />}
-                  />
                   <Route path="/goods_in_transit" element={<GitHome />} />
                   <Route path="/goods_in_transit_list" element={<GitList />} />
                   <Route path="/warranty_claim" element={<WarrantyClaim />} />

@@ -108,7 +108,8 @@ const ProductListing = ({
   const processedRows = useMemo(() => {
     if (modalSuggestions && modalSuggestions.length > 0) {
       return modalSuggestions.map((item, index) => ({
-        id: item.Code || index + 1,
+        // Use a unique combination of Code and index to prevent duplicate key warnings
+        id: item.Code ? `${item.Code}-${index}` : index + 1,
         ...item,
       }));
     }
@@ -392,7 +393,7 @@ const ProductListing = ({
 
   const navigate = useNavigate();
   const handleNavigateEdit = (selectedProduct) => {
-    console.log("selectedProduct:", selectedProduct);
+    console.log("selectedProduct EDIT:", selectedProduct);
     if (selectedProduct?.Code) {
       if (canUserSeeThis("JM")) {
         navigate("/itemCreation", { state: selectedProduct?.Code });

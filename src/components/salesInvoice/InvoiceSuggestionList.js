@@ -80,7 +80,7 @@ const InvoiceSuggestionList = ({
         root: containerElement,
         rootMargin: "50px",
         threshold: 0.1,
-      }
+      },
     );
 
     observer.observe(triggerElement);
@@ -127,13 +127,13 @@ const InvoiceSuggestionList = ({
         e.preventDefault();
         e.stopPropagation();
         setSelectedSuggestionIndex((prevIndex) =>
-          prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0
+          prevIndex < suggestions.length - 1 ? prevIndex + 1 : 0,
         );
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         e.stopPropagation();
         setSelectedSuggestionIndex((prevIndex) =>
-          prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1
+          prevIndex > 0 ? prevIndex - 1 : suggestions.length - 1,
         );
       } else if (e.key === "Enter") {
         e.preventDefault();
@@ -144,7 +144,7 @@ const InvoiceSuggestionList = ({
         ) {
           selectCodeSuggestion(
             activeSuggestionRowId,
-            suggestions[selectedSuggestionIndex]
+            suggestions[selectedSuggestionIndex],
           );
         }
       } else if (e.key === "Escape") {
@@ -218,9 +218,10 @@ const InvoiceSuggestionList = ({
                   ref={(el) => (rowRefs.current[index] = el)}
                   suggestion={suggestion}
                   isSelected={selectedSuggestionIndex === index}
-                  onSelect={(suggestion) =>
-                    selectCodeSuggestion(activeSuggestionRowId, suggestion)
-                  }
+                  onSelect={(suggestion) => {
+                    selectCodeSuggestion(activeSuggestionRowId, suggestion);
+                    console.log("Suggestion data", suggestion);
+                  }}
                   onHover={() => setSelectedSuggestionIndex(index)}
                 />
               ))}

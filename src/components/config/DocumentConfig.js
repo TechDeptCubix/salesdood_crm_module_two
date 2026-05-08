@@ -105,6 +105,7 @@ export const documentConfigs = {
       documentSono: "so_no",
       documentQuotno: "quotno",
       documentInvno: "inv_no",
+      refreshType: "DORD",
     },
     defaultValues: {
       documentNo: "",
@@ -249,7 +250,7 @@ export const documentConfigs = {
     defaultValues: {
       documentNo: "",
       paymentType: "credit",
-      deliveryType: "CUST_COLLECT",
+      deliveryType: "",
     },
     features: {
       showReceipt: false,
