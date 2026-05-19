@@ -589,6 +589,20 @@ const TableComponent = ({
       idOfCreatorViewToPassInAPI = "-";
     }
 
+    if (USER_ACCESS.indexOf("ZL") !== -1) {
+      console.log("String is present, that means cordinator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCoordinatorToPassInAPI = "-";
+    }
+
+    if (USER_ACCESS.indexOf("ZM") !== -1) {
+      console.log("String is present, that means creator view");
+      // just pass sales person because OO is present
+    } else {
+      idOfCreatorViewToPassInAPI = "-";
+    }
+
     
 // after currentUserEMPID lead id after status stage
 // pass - if admin or other users in lead_creatorid but if selfview is enabled in rights pass -

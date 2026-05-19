@@ -77,9 +77,9 @@ const Header = ({ parentDetails }) => (
           />
         )}
         <View style={{ textAlign: "center", marginTop: 10 }}>
-        
+
           <Text style={{ fontSize: 12, fontWeight: "bold", marginTop: 5 }}>
-            Balance Sheet Grouped Report
+            Profit and Loss Grouped Report
           </Text>
         </View>
       </View>
@@ -225,17 +225,19 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
         );
       })}
 
-      {/* GRAND TOTAL */}
+      {/* GRAND TOTAL -> NET PROFIT/LOSS */}
       <View style={styles.tableRow} wrap={false}>
-        {columns.map((col, i) => {
+        {columns.map((col, i, arr) => {
+          const isBalance = col.column_key_from_api === "BALANCE";
+          const balanceIndex = arr.findIndex(c => c.column_key_from_api === "BALANCE");
+          const textIndex = balanceIndex > 0 ? balanceIndex - 1 : 0;
+
           let content = "";
-          if (col.column_key_from_api === "DEBIT")
-            content = grandTotal.DEBIT.toFixed(2);
-          else if (col.column_key_from_api === "CREDIT")
-            content = grandTotal.CREDIT.toFixed(2);
-          else if (col.column_key_from_api === "BALANCE")
-            content = grandTotal.BALANCE.toFixed(2);
-          else if (i === 0) content = "Grand Total:";
+          if (i === textIndex) {
+            content = grandTotal.BALANCE < 0 ? 'Net Profit:' : 'Net Loss:';
+          } else if (isBalance) {
+            content = Math.abs(grandTotal.BALANCE).toFixed(2);
+          }
 
           return (
             <View
@@ -247,15 +249,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                 { flex: colWidths[i] },
               ]}
             >
-              <Text
-                style={
-                  ["DEBIT", "CREDIT", "BALANCE"].includes(
-                    col.column_key_from_api
-                  )
-                    ? styles.textRight
-                    : styles.textLeft
-                }
-              >
+              <Text style={isBalance || i === textIndex ? styles.textRight : styles.textLeft}>
                 {content}
               </Text>
             </View>

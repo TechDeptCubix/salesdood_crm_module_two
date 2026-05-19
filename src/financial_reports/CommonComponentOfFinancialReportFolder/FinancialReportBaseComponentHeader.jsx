@@ -253,9 +253,8 @@ export default function FinancialReportBaseComponentHeader(props) {
               setParentDetails((prev) => ({ ...prev, from_date: newFromDate }));
             }}
             disabled={isDateFromDisabled} // ✅ disable dynamically
-            className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
-              isDateFromDisabled ? "bg-gray-100 cursor-not-allowed" : ""
-            }`}
+            className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 ${isDateFromDisabled ? "bg-gray-100 cursor-not-allowed" : ""
+              }`}
           />
         </div>
 
@@ -316,9 +315,8 @@ export default function FinancialReportBaseComponentHeader(props) {
             <button
               onClick={handleDownload}
               disabled={isGenerating}
-              className={`px-4 py-2 rounded text-white ${
-                isGenerating ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
-              }`}
+              className={`px-4 py-2 rounded text-white ${isGenerating ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+                }`}
             >
               {isGenerating ? (
                 <>
@@ -337,12 +335,12 @@ export default function FinancialReportBaseComponentHeader(props) {
           >
             Print
           </button>
-          <button
+          {/* <button
             onClick={handleExport}
             className="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700"
           >
             Export
-          </button>
+          </button> */}
         </div>
       </div>
 
