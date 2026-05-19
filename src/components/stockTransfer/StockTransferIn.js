@@ -23,7 +23,6 @@ import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import Modal from "../common/CommonModal";
 import SummaryTotalCard from "../salesInvoice/SummaryTotalCard";
 import ConfigCard from "../salesInvoice/ConfigCard";
-import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import StockTransferInGeneral from "./StockTransferInGeneral";

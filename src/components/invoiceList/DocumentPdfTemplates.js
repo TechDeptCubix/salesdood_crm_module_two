@@ -278,7 +278,10 @@ const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
     row.push(qty.toFixed(2));
 
     // if (config.showPricing) {
-    const unitCost = item.unit_cost || item.unit_ppric || item.rate || 0;
+    const unitCost =
+      item.unit?.toUpperCase() === "FOC"
+        ? 0
+        : (item.unit_cost ?? item.unit_ppric ?? item.rate ?? 0);
     const amount = qty * unitCost;
 
     row.push(unitCost.toFixed(2));
@@ -551,6 +554,11 @@ const PurchaseOrderTemplate = (
 
   // ===== TOTALS BOX =====
   const grossAmount = data.reduce((sum, item) => {
+    if (
+      item.unit?.toUpperCase() === "FOC" ||
+      item.po_unit?.toUpperCase() === "FOC"
+    )
+      return sum;
     return sum + Number(item.fline_tota || item.line_total || 0);
   }, 0);
   const discount = Number(firstItem.po_disc || firstItem.po_fdisc || 0);
@@ -860,6 +868,11 @@ const GoodsInTransitTemplate = (
   let currentY = doc.lastAutoTable.finalY + 5;
 
   const grossAmount = data.reduce((sum, item) => {
+    if (
+      item.unit?.toUpperCase() === "FOC" ||
+      item.po_unit?.toUpperCase() === "FOC"
+    )
+      return sum;
     const lineAmount = Number(item.fline_tota || item.line_total || 0);
     return sum + lineAmount;
   }, 0);
@@ -1082,6 +1095,7 @@ const PurchaseInvoiceStandard = (
   let currentY = doc.lastAutoTable.finalY + 5;
 
   const grossAmount = data.reduce((sum, item) => {
+    if (item.unit?.toUpperCase() === "FOC") return sum;
     const amount = Number(item.AmountLine || item.amount || 0);
     return sum + amount;
   }, 0);
@@ -1865,8 +1879,21 @@ const GenericWithoutHeaderLayoutPrint = (
   // ==== Totals Section ====
   if (config.showPricing) {
     const grossAmount = data.reduce((sum, item) => {
-      const qty = item.tr_qty || item.so_qty || 0;
-      const unitCost = item.unit_cost || item.unit_ppric || item.rate || 0;
+      // Check FOC item
+      const isFOC =
+        item.foc === 1 ||
+        item.foc === true ||
+        item.unit?.toUpperCase() === "FOC" ||
+        item.freeQty > 0;
+
+      if (isFOC) {
+        return sum;
+      }
+
+  const qty = item.tr_qty || item.so_qty || item.qty || 0;
+
+  const unitCost =
+    item.unit_cost || item.unit_ppric || item.rate || item.unitPrice || 0;
       return sum + qty * unitCost;
     }, 0);
 
@@ -2328,10 +2355,24 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
   // ==== Totals Section - WITH ADVANCE, WITHOUT BALANCE ====
   if (config.showPricing) {
     const grossAmount = data.reduce((sum, item) => {
-      const qty = item.tr_qty || item.so_qty || 0;
-      const unitCost = item.unit_cost || item.unit_ppric || item.rate || 0;
-      return sum + qty * unitCost;
-    }, 0);
+      // Check FOC item
+      const isFOC = 
+        item.foc === 1 ||
+        item.foc === true ||
+        item.unit?.toUpperCase() === "FOC" ||
+        item.freeQty > 0;
+
+      if (isFOC) {
+        return sum;
+      }
+
+  const qty = item.tr_qty || item.so_qty || item.qty || 0;
+
+  const unitCost =
+    item.unit_cost || item.unit_ppric || item.rate || item.unitPrice || 0;
+
+  return sum + qty * unitCost;
+}, 0);
 
     const discount = firstItem.discount || firstItem.disc_amt || 0;
     const taxableAmount = grossAmount - discount;
@@ -3146,7 +3187,10 @@ const SalesReturnTemplate = (
   // ==== Calculations ====
   const grossAmount = data.reduce((sum, item) => {
     const qty = item.tr_qty || 0;
-    const unitPrice = item.unit_ppric || item.unit_price || 0;
+    const unitPrice =
+      item.unit?.toUpperCase() === "FOC"
+        ? 0
+        : (item.unit_ppric ?? item.unit_price ?? 0);
     return sum + qty * unitPrice;
   }, 0);
 

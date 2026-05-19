@@ -69,7 +69,16 @@ const PurchaseInvoice = ({
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
 
-  const [items, setItems] = useState(purchaseData);
+  const [items, setItems] = useState(() => {
+    const deptLocation =
+      localStorage.getItem("departmentLocation") ||
+      localStorage.getItem("defaultLocation") ||
+      "A";
+    return purchaseData.map((item) => ({
+      ...item,
+      location: item.location || deptLocation,
+    }));
+  });
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
@@ -188,6 +197,10 @@ const PurchaseInvoice = ({
         );
         setRoundOff(header.rdoff ?? header.rdoff ?? 0);
 
+        const deptLocation =
+          localStorage.getItem("departmentLocation") ||
+          localStorage.getItem("defaultLocation") ||
+          "A";
         const mappedItems = rows.map((r, idx) => {
           const qty =
             Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
@@ -204,7 +217,7 @@ const PurchaseInvoice = ({
             sino: idx + 1,
             code: (r.code || "").toString().trim(),
             description: r.idesc || r.description || "",
-            location: r.locn || r.location || "",
+            location: r.locn || r.location || deptLocation,
             unit: r.unit || "",
             qty: qty,
             unitCost: unitCost,
@@ -540,7 +553,12 @@ const PurchaseInvoice = ({
           sino: idx + 1,
           code: row.code || row.po_icode || row.so_icode || row.idesc,
           description: row.idesc,
-          location: row.po_locn || row.locn,
+          location:
+            row.po_locn ||
+            row.locn ||
+            localStorage.getItem("departmentLocation") ||
+            localStorage.getItem("defaultLocation") ||
+            "A",
           unit: row.unit?.trim(),
           qty: row.po_qty || row.so_qty,
           unitCost: row.cost_unit || row.so_fccost || row.po_cost,
@@ -691,6 +709,10 @@ const PurchaseInvoice = ({
           qty: item.quantity || 0,
           unitCost: item.unitPrice || 0,
           unit: "Nos",
+          location:
+            localStorage.getItem("departmentLocation") ||
+            localStorage.getItem("defaultLocation") ||
+            "A",
           amount: item.total || 0,
           remarks: "",
           vatEnabled: true,
