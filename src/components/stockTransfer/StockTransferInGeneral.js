@@ -9,6 +9,7 @@ import {
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 import { Search } from "lucide-react";
+import { DOCUMENT_TYPES } from "../config/DocumentConfig";
 
 const StockTransferInGeneral = ({
   WorkOrderData,
@@ -26,6 +27,8 @@ const StockTransferInGeneral = ({
   DEPARTMENT_NO,
   type = "SAMPLEISSUE",
   setModalState,
+  handleBranchTransferDocList, setShowBranchTransferModal
+
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -54,7 +57,7 @@ const StockTransferInGeneral = ({
   useEffect(() => {
     fetchList(
       `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT_NO}`,
-      setSalesmanList
+      setSalesmanList,
     );
   }, []);
 
@@ -111,7 +114,7 @@ const StockTransferInGeneral = ({
                     isOpen: true,
                     type: "credit-customer",
                     target: "dr",
-                    defaultType: "Expenses",
+                    defaultType: type === DOCUMENT_TYPES.BRANCH_TRANSFER ? "InterCompany" : "Expenses",
                   });
                 }
               }}
@@ -125,7 +128,7 @@ const StockTransferInGeneral = ({
                           isOpen: true,
                           type: "credit-customer",
                           target: "dr",
-                          defaultType: "Expenses",
+                          defaultType: type === DOCUMENT_TYPES.BRANCH_TRANSFER ? "InterCompany" : "Expenses",
                         })
                       }
                     >
@@ -199,6 +202,20 @@ const StockTransferInGeneral = ({
               }}
             />
           </Grid>
+
+          {/* Branch Transfer Doc List Button */}
+          <div className="flex justify-center items-center">
+            <button
+              className="rounded-md bg-blue-400 hover:bg-blue-500 text-white py-1"
+              // variant="outlined"
+              fullWidth
+              size="small"
+
+              onClick={() => setShowBranchTransferModal(true)}
+            >
+              Branch Transfer Doc List
+            </button>
+          </div>
         </Grid>
       </div>
 
@@ -248,7 +265,7 @@ const StockTransferInGeneral = ({
               ),
             }}
           />
-          
+
           <TextField
             label="Cost Center"
             name="costCenter"

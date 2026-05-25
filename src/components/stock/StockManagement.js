@@ -15,7 +15,7 @@ const StockManagement = () => {
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
   const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(500);
+  const [pageSize, setPageSize] = useState(250);
   const [totalRows, setTotalRows] = useState(0);
 
   const { request } = useApi();
@@ -141,8 +141,9 @@ const StockManagement = () => {
   };
 
   return (
-    <div className="h-screen  w-[calc(100vw-5rem)]">
+    <div className="h-screen w-[calc(100vw-5rem)]">
       <ProductListing
+        isFullPage={true}
         modalSuggestions={products}
         loading={loading}
         searchBy={searchBy}

@@ -17,7 +17,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
 import { stockTransferInData } from "../salesInvoice/data";
-import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
+import { calculateStockTransferInRow as calculateRowValues } from "../config/StockTransferInTableConfig";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import Modal from "../common/CommonModal";
@@ -26,6 +26,7 @@ import ConfigCard from "../salesInvoice/ConfigCard";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import StockTransferInGeneral from "./StockTransferInGeneral";
+import BranchTransferDocListModal from "./BranchTransferDocListModal";
 import StockTransferInTable from "./StockTransferInTable";
 import JobCodeList from "../common/JobCodeList";
 import CreditCustomerList from "../common/CreditCustomerList";
@@ -46,11 +47,19 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const INVMETHOD = CURRENT_USER_OBJECT[0]?.invMethod;
+  const defaultLocation = localStorage.getItem("defaultLocation") || "A";
+
+
   const todayDate = getTodayDate();
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
   const transferredData = location?.state;
   // console.log("Transferred Data to Sample Issue:", transferredData);
+
 
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
@@ -58,7 +67,8 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(stockTransferInData);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  console.log("items after state", items)
+  const [currentLocation, setCurrentLocation] = useState(defaultLocation);
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
@@ -75,10 +85,16 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [drDesc, setDrDesc] = useState("");
   const [crAccount, setCrAccount] = useState("");
   const [crDesc, setCrDesc] = useState("");
+  const [cosAccount, setCosAccount] = useState("");
+  const [incomeAccount, setIncomeAccount] = useState("");
   const [modalState, setModalState] = useState({
     isOpen: false,
     type: "", // 'add', 'edit', 'list', 'cr-list','cash-list'
     customer: null,
+  });
+  const [branchTransferRef, setBranchTransferRef] = useState({
+    troutNo: "",   // saved as tr_refno
+    originDept: "", // saved as origin
   });
 
   const handleParentTabChange = (event, newValue) => {
@@ -118,7 +134,47 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     job: "",
     requestedBy: "",
     costCenter: "",
+    marginPercent: 0,
+    documentType,
   });
+  const [showBranchTransferModal, setShowBranchTransferModal] = useState(false);
+  // Handle branch transfer doc selection
+  const handleBranchTransferSelected = (row, fetchedItems) => {
+    console.log("Modal data from branch transfer in", fetchedItems)
+    // Store the ref fields for the save payload
+    setBranchTransferRef({
+      troutNo: row.TROUT_NO || "",
+      originDept: row.DEPTNO?.trim() || "",
+    });
+    // Set Source Department in the form
+    setDocumentData((prev) => ({
+      ...prev,
+      customer: row.DEPTNO?.trim() || "",
+    }));
+
+    // Map fetched line items into the grid
+    const mappedItems = fetchedItems.map((item, idx) => ({
+      id: idx + 1,
+      sino: idx + 1,
+      code: item.code || "",
+      description: item.idesc || "",
+      location: item.locn || "A",
+      unit: item.unit || "PCS",
+      qty: Number(item.tr_qty) || 0,
+      unitCost: Number(item.unit_cost) || 0,
+      unitPrice: Number(item.unit_price) || 0,
+      discountPercent: Number(item.discount) || 0,
+      amount: Number(item.line_total) || 0,
+      fraction: item.fraction != null ? String(item.fraction) : "1",
+      vatPercent: Number(item.bcdisc) || 0,
+      cntrl: item.soGuid || "",
+      oem: "",
+    }));
+
+    setItems(mappedItems);
+  };
+
+
 
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
@@ -128,9 +184,13 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         items,
       }),
     );
+    console.log("Items Data in Totals", processedItems)
 
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
+      processedItems.reduce(
+        (sum, item) => sum + (Number(item.billedAmount) || 0),
+        0,
+      ),
     );
 
     const rowVatSum = round(
@@ -160,6 +220,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     const currencyRate = Number(documentData.currencyRate) || 1;
     const bcAmt = round(netAmount * currencyRate);
 
+    const costAmountTotal = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
+    );
+
     return {
       grossAmount: grossAmount.toFixed(2),
       taxableAmount: taxableAmount.toFixed(2),
@@ -168,6 +232,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       roundOff: roundOffValue.toFixed(2),
       netAmount: netAmount.toFixed(2),
       bcAmt: bcAmt.toFixed(2),
+      costAmountTotal: costAmountTotal.toFixed(2),
     };
   };
 
@@ -240,18 +305,46 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       const settings = response || [];
       setGlSettings(settings);
 
-      const dr = settings.find(
-        (item) => item.Scrn_code === transferConfig.glSettingKeys.debit,
-      );
-      const cr = settings.find(
-        (item) => item.Scrn_code === transferConfig.glSettingKeys.credit,
-      );
+      // const dr = settings.find(
+      //   (item) => item.Scrn_code === transferConfig.glSettingKeys.debit,
+      // );
+      // const cr = settings.find(
+      //   (item) => item.Scrn_code === transferConfig.glSettingKeys.credit,
+      // );
 
-      setDrAccount(dr?.ACCOUNT || "");
-      setDrDesc(dr?.accdesc || "");
+      if (documentType === DOCUMENT_TYPES.BRANCH_TRANSFER) {
+        setDrAccount("");
+        setDrDesc("");
+        const cosAccount = settings.find(
+          (item) => item.Scrn_code === "SI-COG-D",
+        );
+        const incomeAccount = settings.find(
+          (item) => item.Scrn_code === "SI-CR-C",
+        );
+        const stkAcc = settings.find(
+          (item) => item.Scrn_code === "SI-STK-C",
+        );
+        setCosAccount(cosAccount?.ACCOUNT || "");
+        setIncomeAccount(incomeAccount?.ACCOUNT || "")
+        setCrAccount(stkAcc?.ACCOUNT || "")
+        setCrDesc(stkAcc?.accdesc || "")
+      }
+      if (documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN) {
+        setCrAccount("")
+        setCrDesc("")
+        const stkAcc = settings.find(
+          (item) => item.Scrn_code === "SI-STK-C",
+        );
+        setDrAccount(stkAcc?.ACCOUNT || "")
+        setDrDesc(stkAcc?.accdesc || "")
 
-      setCrAccount(cr?.ACCOUNT || "");
-      setCrDesc(cr?.accdesc || "");
+      } else {
+        // setDrAccount(dr?.ACCOUNT || "");
+        // setDrDesc(dr?.accdesc || "");
+      }
+
+      // setCrAccount(cr?.ACCOUNT || "");
+      // setCrDesc(cr?.accdesc || "");
     } catch (error) {
       console.error("Failed to fetch GL settings", error);
       setGlSettings([]);
@@ -260,13 +353,41 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       setCrAccount("");
       setCrDesc("");
     }
-  }, [BASE_URL, COMPANY_CODE, DEPARTMENT, transferConfig]);
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT, transferConfig, documentType]);
 
   useEffect(() => {
     if (mode === "new") {
       fetchGLSettings();
     }
   }, [mode, fetchGLSettings]);
+
+  const fetchMarginPercent = useCallback(async () => {
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/${DEPARTMENT}/-`;
+    try {
+      const response = await request({
+        url,
+        method: "GET",
+        timeout: 10000,
+      });
+      if (Array.isArray(response) && response.length > 0) {
+        const deptInfo = response[0];
+        const marginVal = Number(deptInfo?.pinvapr) || 0;
+        setDocumentData((prev) => ({
+          ...prev,
+          marginPercent: marginVal,
+        }));
+        console.log("Fetched margin percentage:", marginVal);
+      }
+    } catch (error) {
+      console.error("Failed to fetch margin percentage", error);
+    }
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
+
+  useEffect(() => {
+    if (mode === "new") {
+      fetchMarginPercent();
+    }
+  }, [fetchMarginPercent]);
 
   // useEffect(() => {
   //   if (documentData.salespersonAcc) {
@@ -308,43 +429,52 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
       // Determine cap value based on document type
       const capValue =
-        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "OT" : "IN";
-
+        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "OT" :
+          documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ?
+            "BO" :
+            documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ?
+              "BI" :
+              "IN";
+      // Calculate margin and billedPrice for each item before building payload
+      const processedFilteredItems = filteredItems.map((item) =>
+        calculateRowValues(item, documentData, { items })
+      );
+      console.log("Items Data in Payload", processedFilteredItems);
       // Map line items to payload format
-      const lineItemsPayload = filteredItems.map((item, index) => ({
+      const lineItemsPayload = processedFilteredItems.map((item, index) => ({
         Slno: index + 1,
         code: item.code || "",
         description: item.description || "",
         locn: item.location || "A",
         unit: item.unit || "PCS",
         qty: Number(item.qty) || 0,
-        "Unit Price": Number(item.unitPrice) || 0,
+        "Unit Price": Number(item.billedPrice?.toFixed(2)) || 0, //Billed price
         "Disc%": Number(item.discountPercent) || 0,
         Ldisc_amt:
           Number(item.qty) *
-            Number(item.unitPrice) *
-            (Number(item.discountPercent) / 100) || 0,
-        Amount: Number(item.amount) || 0,
+          Number(item.unitPrice) *
+          (Number(item.discountPercent) / 100) || 0,
+        Amount: Number(item.amount?.toFixed(2)) || 0,
         x: "",
         cntrl: item.cntrl || "",
         Fraction: Number(item.fraction) || 1,
         "vat%": Number(item.vatPercent) || 0,
-        "Unit Cost": Number(item.unitCost) || 0,
+        "Unit Cost": Number(item.unitCost?.toFixed(3)) || 0,
         dono: "0",
         sono: "0",
         quotno: "0",
         Avlqty: "0",
         Vatamt: Number(item.vatAmount) || 0,
         BDiscsplit: "0",
-        total: Number(item.total) || 0,
+        total: Number(item.total?.toFixed(2)) || 0,
         oem: item.oem || "",
         Bin: "",
         rcvd_mode1: "",
         rcvd_mode1_acc: "",
-        rcvd_mode1_amt: 0,
+        rcvd_mode1_amt: item.margin?.toFixed(2) || 0, //margin
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
-        rcvd_mode2_amt: 0,
+        rcvd_mode2_amt: documentData.marginPercent?.toFixed(2) || "",
         commi_acc_Dr: "",
         commi_acc_Cr: "",
         commi_amt: 0,
@@ -360,7 +490,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         inv_no: documentData.documentNo || "",
         cust_acc: drAccount || "",
         inv_total: totals.netAmount || "0.00",
-        inv_cost: "0",
+        inv_cost: totals.costAmountTotal,
         jv_num: "0",
         comments: documentData.remarks || "",
         disc_amt: discountAmount || "0",
@@ -369,7 +499,9 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         do_no: "0",
         due_date: documentData.date || todayDate,
         area_code: "",
-        type: documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "O" : "I",
+        type: documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+          ? "O" : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+            ? "O" : "I",
         do_data: documentData.requestedBy || "",
         q_no: "0",
         inv_type: "",
@@ -378,19 +510,19 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         costc: documentData.costCenter || "",
         job_code: documentData.job || "",
         inv_fctota: totals.netAmount || "0.00",
-        fc: "AED",
+        fc: documentData.currency || 'AED',
         awb: "",
         blno: "",
         pkg: "",
         rate2: "0",
         rate: 1,
         invcurr: "",
-        supl_code: "",
+        supl_code: incomeAccount || "", //income account SI-CR-C
         status: "",
-        tr_refno: "",
+        tr_refno: branchTransferRef.troutNo || "",   // TROUT_NO from selected doc
         payment: "",
         manuf: "",
-        origin: "",
+        origin: branchTransferRef.originDept || "", //DEPT
         shipment: "",
         delivery: "",
         packing: "",
@@ -410,9 +542,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         commdue: "0",
         comm_paid: "0",
         commp: "0",
-        type_no: crAccount || "",
+        // type_no: crAccount || "",
+        type_no: "",
         paid_amt: "0",
-        client_pd: documentData.vatStatus || "VAT Applied",
+        client_pd: documentData.vatStatus || "",
         tel: "",
         custref: "",
         terms: "0",
@@ -436,11 +569,11 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         time: "",
         lab_charge: "0",
         oth_charge: 0,
-        s: "",
+        s: documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ? INVMETHOD : "", //cos as method
         m: "0",
         d: "0",
         e: "0",
-        w: "0.05",
+        w: "0",
         wa: "0",
         pgroup: "",
         upd: "",
@@ -449,15 +582,14 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         vehicleno: "",
         drivername: "",
         deliv_site: "",
-        head1: "",
+        head1: documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ? cosAccount : "", //SI-COG-D
         cap: capValue,
         salesacc: crAccount || "",
         salesAccDesc: crDesc || "",
         ...item,
       }));
-
       console.log("Stock Transfer Payload to save:", finalPayload);
-
+      // return
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
       const response = await request({
@@ -472,15 +604,26 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       // Handle success response
       if (response && response.result === "Saved") {
         const transferNumber = response.invoiceNo;
-        alert(`Stock Transfer #${transferNumber} saved successfully!`);
-        navigate("/sample_issue_list");
+        alert(`${documentType} ${transferNumber} saved successfully!`);
+        navigate(documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+          ? "/sample_issue_list"
+          : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+            ? "/branch_transfer_list"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+              ? "/branch_transfer_in_list"
+              : "/stock_transfer_in_list");
       } else if (response && response.result) {
-        alert(`Stock Transfer saved successfully!`);
-        navigate("/sample_issue_list");
+        alert(`${documentType} saved successfully!`);
+        navigate(documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+          ? "/sample_issue_list"
+          : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+            ? "/branch_transfer_list"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+              ? "/branch_transfer_in_list"
+              : "/stock_transfer_in_list");
       } else {
         alert(
-          `Failed to save Stock Transfer: ${
-            response?.message || "Unknown error"
+          `Failed to save ${documentType}: ${response?.message || "Unknown error"
           }`,
         );
       }
@@ -492,7 +635,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     }
   };
 
-  const handlePrint = () => {};
+  const handlePrint = () => { };
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
@@ -523,6 +666,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+          marginPercent: main.rcvd_mode2_amt || "",
         }));
 
         setDrAccount(main.cust_acc || "");
@@ -540,12 +684,16 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           location: row.locn || currentLocation || "MAIN SHOP",
           unit: row.unit || row.punit || "",
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
-          unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,
+          unitCost: row.unit_cost?.toFixed(3) || "",
           discount: row.discount || 0,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc || 0,
           cntrl: row.soGuid || row.it_slno || "",
           amount: row.line_total || row.fline_tota || 0,
+          rcvd_qty: row.rcvd_qty,
+          rcvd_amt: row.rcvd_mode1_amt,
+          billed_amt: row.billed_amt,
+          billed_qty: row.billed_qty
         }));
 
         setItems(mappedItems);
@@ -683,8 +831,11 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                     BASE_URL={BASE_URL}
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
-                    type="STOCKTRANSFERIN"
+                    type={documentType}
                     setModalState={setModalState}
+                    showBranchTransferModal={showBranchTransferModal}
+                    setShowBranchTransferModal={setShowBranchTransferModal}
+                    onBranchTransferSelected={handleBranchTransferSelected}
                   />
                 </TabPanel>
 
@@ -701,57 +852,149 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             </ThemeProvider>
           </div>
         </div>
-        <main className="w-full mt-4 relative">
-          <StockTransferInTable
-            items={items}
-            onItemsChange={setItems}
-            setShowSidebar={setShowSidebar}
-            setCurrentLocation={setCurrentLocation}
-            extraFields={[]}
-            purchaseData={documentData}
-            initialRowUnitOptions={initialRowUnitOptions}
-            setInitialRowUnitOptions={setInitialRowUnitOptions}
-            calculateWorkOrderRow={calculateRowValues}
-            invoiceData={documentData}
-            getVatPercent={getWorkOrderVatPercent}
-            BASE_URL={BASE_URL}
-            COMPANY_CODE={COMPANY_CODE}
-            DEPARTMENT_NO={DEPARTMENT}
-          />
-        </main>
-        <div className="w-full lg:px-10 p-1 mt-2">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-            <ConfigCard
+        {documentType !== DOCUMENT_TYPES.BRANCH_TRANSFER_IN && (
+          <main className="w-full mt-4 relative">
+            <StockTransferInTable
+              items={items}
+              onItemsChange={setItems}
+              setShowSidebar={setShowSidebar}
+              setCurrentLocation={setCurrentLocation}
+              extraFields={[]}
+              purchaseData={documentData}
+              initialRowUnitOptions={initialRowUnitOptions}
+              setInitialRowUnitOptions={setInitialRowUnitOptions}
+              calculateWorkOrderRow={calculateRowValues}
               invoiceData={documentData}
-              setAutoVatIsOn={setAutoVatIsOn}
-              setInvoiceData={setDocumentData}
-              autoVatIsOn={autoVatIsOn}
-              documentType={documentType}
-              config={config}
-              setIsModalOpen={setIsTransferModalOpen}
-              isModalOpen={transferModalOpen}
-              invoiceNoFromState={documentNoFromState}
-              accountData={supplierData}
+              getVatPercent={getWorkOrderVatPercent}
+              BASE_URL={BASE_URL}
+              COMPANY_CODE={COMPANY_CODE}
+              DEPARTMENT_NO={DEPARTMENT}
             />
+          </main>
+        )}
+        {/* Modal Data */}
 
-            <SummaryTotalCard
-              totals={totals}
-              setInvoiceData={setDocumentData}
-              invoiceData={documentData}
-              handlePrint={handlePrint}
-              handleSave={handleSave}
-              roundOff={roundOff}
-              setRoundOff={setRoundOff}
-              discountAmount={discountAmount}
-              setDiscountAmount={setDiscountAmount}
-              mode={mode}
-              autoVatIsOn={autoVatIsOn}
-              setVatAmountManual={setVatAmountManual}
-              config={config}
-              setIsModificationModalOpen={setIsModificationModalOpen}
-            />
+
+        {/* Branch Transfer IN selected items table */}
+        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN && items && items.length > 0 && (
+          <div className="w-full lg:px-10 p-1 mt-2">
+            <div className="bg-white rounded-lg shadow border border-gray-200 p-4">
+              <h2 className="text-lg font-semibold mb-2">Selected Branch Transfer Items</h2>
+              <div className="overflow-x-auto">
+                <table className="min-w-full border text-sm">
+                  <thead>
+                    <tr className="bg-gray-100">
+                      <th className="border px-2 py-1">SI No</th>
+                      <th className="border px-2 py-1">Code</th>
+                      <th className="border px-2 py-1">Description</th>
+                      <th className="border px-2 py-1">Unit Price</th>
+                      <th className="border px-2 py-1">Location</th>
+                      <th className="border px-2 py-1">Unit</th>
+                      <th className="border px-2 py-1">Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item, idx) => (
+                      <tr key={item.id || idx}>
+                        <td className="border px-2 py-1 text-center">{item.sino || idx + 1}</td>
+                        <td className="border px-2 py-1">{item.code}</td>
+                        <td className="border px-2 py-1">{item.description}</td>
+                        <td className="border px-2 py-1 text-right">{item.unitPrice ?? item["unitPrice"] ?? item["Unit Price"] ?? 0}</td>
+                        <td className="border px-2 py-1">{item.location}</td>
+                        <td className="border px-2 py-1">{item.unit}</td>
+                        <td className="border px-2 py-1 text-right">{item.qty}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Modal Data */}
+
+        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER || documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (
+          <div className="w-full lg:px-10 p-1 mt-2">
+            <div className="flex flex-col md:flex-row items-center justify-between p-4 bg-white rounded-lg shadow border border-gray-200 gap-4">
+              <div className="flex flex-row items-center gap-4">
+                <div className="text-lg font-semibold text-gray-700">
+                  Total Amount:{" "}
+                  <span className="text-2xl font-bold text-blue-600">
+                    {totals.netAmount}
+                  </span>
+                </div>
+                <div className="text-lg font-semibold text-gray-700">
+                  Total Cost:{" "}
+                  <span className="text-2xl font-bold text-green-600">
+                    {totals.costAmountTotal}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => {
+                    if (mode === "edit") {
+                      setIsModificationModalOpen(true);
+                    } else {
+                      handleSave();
+                    }
+                  }}
+                  disabled={mode === "view" || isSaving}
+                  title={mode === "view" ? "Disabled in view mode" : ""}
+                  className="flex items-center gap-2 px-6 py-2.5 bg-green-500 text-white text-sm font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      {mode === "edit" ? "Update" : "Save"}
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="w-full lg:px-10 p-1 mt-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+              <ConfigCard
+                invoiceData={documentData}
+                setAutoVatIsOn={setAutoVatIsOn}
+                setInvoiceData={setDocumentData}
+                autoVatIsOn={autoVatIsOn}
+                documentType={documentType}
+                config={config}
+                setIsModalOpen={setIsTransferModalOpen}
+                isModalOpen={transferModalOpen}
+                invoiceNoFromState={documentNoFromState}
+                accountData={supplierData}
+              />
+
+              <SummaryTotalCard
+                totals={totals}
+                setInvoiceData={setDocumentData}
+                invoiceData={documentData}
+                handlePrint={handlePrint}
+                handleSave={handleSave}
+                roundOff={roundOff}
+                setRoundOff={setRoundOff}
+                discountAmount={discountAmount}
+                setDiscountAmount={setDiscountAmount}
+                mode={mode}
+                autoVatIsOn={autoVatIsOn}
+                setVatAmountManual={setVatAmountManual}
+                config={config}
+                setIsModificationModalOpen={setIsModificationModalOpen}
+              />
+            </div>
+          </div>
+        )}
       </div>
       <Modal
         isOpen={isModificationModalOpen}
@@ -831,6 +1074,26 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           />
         )}
       </Modal>
+      <Modal
+        isOpen={showBranchTransferModal}
+        onClose={() => setShowBranchTransferModal(false)}
+        size="xl"
+        header={true}
+        title="Branch Transfer Doc List"
+        showFullScreen={false}
+      >
+        <BranchTransferDocListModal
+          isOpen={showBranchTransferModal}
+          onClose={() => setShowBranchTransferModal(false)}
+          BASE_URL={BASE_URL}
+          COMPANY_CODE={COMPANY_CODE}
+          DEPARTMENT={DEPARTMENT}
+          crAccount={crAccount}
+          onBranchTransferSelected={handleBranchTransferSelected}
+        />
+      </Modal>
+
+
     </div>
   );
 };

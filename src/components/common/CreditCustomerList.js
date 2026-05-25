@@ -112,11 +112,10 @@ const VirtualList = ({
             return (
               <div
                 key={`${item.ACCOUNT}-${actualIndex}`}
-                className={`absolute w-full cursor-pointer border-b border-gray-100 ${
-                  actualIndex === selectedIndex
-                    ? "bg-blue-100"
-                    : "hover:bg-gray-100"
-                }`}
+                className={`absolute w-full cursor-pointer border-b border-gray-100 ${actualIndex === selectedIndex
+                  ? "bg-blue-100"
+                  : "hover:bg-gray-100"
+                  }`}
                 style={{
                   top: actualIndex * itemHeight,
                   height: itemHeight,
@@ -163,13 +162,12 @@ const VirtualList = ({
                 {/* Balance Column */}
                 {checkIfUserHasAccess("CT") && (
                   <div
-                    className={`px-3 py-3 text-sm text-right font-medium ${
-                      item.BALANCE > 0
-                        ? "text-green-600"
-                        : item.BALANCE < 0
-                          ? "text-red-600"
-                          : "text-gray-700"
-                    }`}
+                    className={`px-3 py-3 text-sm text-right font-medium ${item.BALANCE > 0
+                      ? "text-green-600"
+                      : item.BALANCE < 0
+                        ? "text-red-600"
+                        : "text-gray-700"
+                      }`}
                     style={{
                       width: columnWidths.balance,
                       minWidth: columnWidths.balance,
@@ -441,9 +439,8 @@ const CreditCustomerList = ({
         {/* Sidebar - Independent Scroll */}
         {sidebarVisible && (
           <div
-            className={`${
-              sidebarVisible ? "translate-x-0" : "-translate-x-full"
-            } fixed md:static top-0 left-0 z-50 md:z-auto w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out h-full flex flex-col`}
+            className={`${sidebarVisible ? "translate-x-0" : "-translate-x-full"
+              } fixed md:static top-0 left-0 z-50 md:z-auto w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out h-full flex flex-col`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sidebar Header - Fixed */}
@@ -481,11 +478,10 @@ const CreditCustomerList = ({
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors group
                         ${disable ? "opacity-60 cursor-not-allowed" : ""}
-                        ${
-                          isSelected
+                        ${isSelected
                             ? "bg-blue-100 text-blue-700 border border-blue-200"
                             : "text-gray-700 hover:bg-gray-100"
-                        }`}
+                          }`}
                         disabled={disable}
                         title={
                           index < 9 && !disable
@@ -500,11 +496,10 @@ const CreditCustomerList = ({
                         {index < 9 && !disable && (
                           <kbd
                             className={`px-2 py-0.5 text-xs font-mono rounded border transition-all lg:block hidden
-                            ${
-                              isSelected
+                            ${isSelected
                                 ? "bg-blue-200 border-blue-300 text-blue-800"
                                 : "bg-gray-100 border-gray-300 text-gray-600 group-hover:bg-gray-200 group-hover:border-gray-400"
-                            }`}
+                              }`}
                           >
                             ⌘{index + 1}
                           </kbd>
@@ -517,7 +512,7 @@ const CreditCustomerList = ({
             </div>
 
             {/* Keyboard shortcuts help - Fixed at bottom */}
-            <div className="p-4 border-t border-gray-200 lg:flex flex-col hidden flex-shrink-0 bg-gray-50">
+            { /* <div className="p-4 border-t border-gray-200 lg:flex flex-col hidden flex-shrink-0 bg-gray-50">
               <p className="text-xs font-semibold text-gray-500 uppercase mb-3 flex items-center">
                 <span>Keyboard Shortcuts</span>
               </p>
@@ -553,7 +548,7 @@ const CreditCustomerList = ({
                   </kbd>
                 </div>
               </div>
-            </div>
+            </div>*/}
           </div>
         )}
 

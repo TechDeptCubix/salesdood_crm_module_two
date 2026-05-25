@@ -117,7 +117,7 @@ const ConfigCard = ({
         const missingCodes = data.notMatchingItems
           .map((item) => item.code)
           .join(", ");
-        
+
         const proceed = window.confirm(
           `The following items are not in stock or not found:\n${missingCodes}\n\nDo you want to skip these and import the rest?`
         );
@@ -126,7 +126,7 @@ const ConfigCard = ({
           const missingSet = new Set(
             data.notMatchingItems.map((item) => String(item.code).trim().toLowerCase())
           );
-          
+
           const validExcelData = excelData.filter((row) => {
             const code = String(row.code || row.Code || "").trim().toLowerCase();
             return !missingSet.has(code);
@@ -164,9 +164,8 @@ const ConfigCard = ({
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
-    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${
-      accountData?.account || accountData?.ACCOUNT || "-"
-    }/${DEPARTMENT}/${query}/-`;
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account || accountData?.ACCOUNT || "-"
+      }/${DEPARTMENT}/${query}/-`;
     try {
       const response = await request({
         url: url,
@@ -687,9 +686,8 @@ const ConfigCard = ({
                       </span>
                       <div className="flex items-center justify-center gap-2 mt-1">
                         <span
-                          className={`text-sm font-medium ${
-                            autoVatIsOn ? "text-green-600" : "text-gray-500"
-                          }`}
+                          className={`text-sm font-medium ${autoVatIsOn ? "text-green-600" : "text-gray-500"
+                            }`}
                         >
                           {autoVatIsOn ? "ON" : "OFF"}
                         </span>

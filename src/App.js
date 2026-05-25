@@ -157,6 +157,8 @@ import PriceUpdater from "./components/priceUpdater/PriceUpdater";
 import OutstandingPreview from "./StatementsFolder/OutstandingPreview.js";
 import CompanyTabAdmin from "./customer_control/CompanyTabAdmin.jsx";
 import DeviceDetails from "./customer_control/DeviceDetails.jsx";
+import BranchTransferList from "./components/stockTransfer/BranchTransferList.js";
+import BranchTransferInList from "./components/stockTransfer/BranchTransferInList.js";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -328,6 +330,34 @@ function AppContent() {
                       <StockTransfer
                         documentType={DOCUMENT_TYPES.STOCKTRANSFEROUT}
                       />
+                    }
+                  />
+                  <Route
+                    path="/branch_transfer"
+                    element={
+                      <StockTransfer
+                        documentType={DOCUMENT_TYPES.BRANCH_TRANSFER}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/branch_transfer_in"
+                    element={
+                      <StockTransfer
+                        documentType={DOCUMENT_TYPES.BRANCH_TRANSFER_IN}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/branch_transfer_list"
+                    element={
+                      <BranchTransferList />
+                    }
+                  />
+                  <Route
+                    path="/branch_transfer_in_list"
+                    element={
+                      <BranchTransferInList />
                     }
                   />
                   <Route

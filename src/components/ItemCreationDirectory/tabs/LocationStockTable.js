@@ -113,7 +113,7 @@ const LocationStockTable = ({
             <td className="px-4 py-3 text-center text-gray-600">
               <input
                 type="number"
-                value={loc.OPEN_QTY}
+                value={5}
                 onChange={(e) =>
                   handleLocationChange(index, "OPEN_QTY", e.target.value)
                 }

@@ -159,6 +159,11 @@ export function generateColumnsFromData(data) {
                 label = "PARTIAL";
                 color = "#ca8a04"; // yellow
                 break;
+              case "RECEIVED":
+              case "RECEIVED":
+                label = "RECEIVED";
+                color = "#16a34a";
+                break;
 
               // OPEN cases (same as previous default)
               case "OPEN":

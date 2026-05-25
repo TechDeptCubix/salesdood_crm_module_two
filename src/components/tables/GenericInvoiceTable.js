@@ -113,13 +113,14 @@ const GenericInvoiceTable = ({
   const [currentSearchQuery, setCurrentSearchQuery] = useState("");
 
   const [modalPageNumber, setModalPageNumber] = useState(1);
-  const [modalPageSize] = useState(500);
+  const [modalPageSize] = useState(250);
   const [modalTotalRows, setModalTotalRows] = useState(0);
   const [modalSearchQuery, setModalSearchQuery] = useState("-");
 
   const PAGE_SIZE = 50;
 
   const { request, loading } = useApi();
+  const { request: modalRequest, loading: modalLoading } = useApi();
   const navigate = useNavigate();
 
   const modeMap = {
@@ -304,7 +305,7 @@ const GenericInvoiceTable = ({
           query?.trim() === "" ? "-" : query?.trim() || "-";
         const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
         const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-        const response = await request({
+        const response = await modalRequest({
           url: url,
           method: "GET",
           // timeout: 5000,
@@ -340,7 +341,7 @@ const GenericInvoiceTable = ({
 
         const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
 
-        const response = await request({
+        const response = await modalRequest({
           url: url,
           method: "GET",
           signal: controller.signal,
@@ -506,12 +507,9 @@ const GenericInvoiceTable = ({
   );
 
   const openProductModal = async (rowId, query = "-") => {
-    const currentRow = items.find((r) => r.id === rowId);
-    const rowLocation = currentRow?.location || departmentLocation;
-
+    setFocusedRowId(rowId);
     setModalSearchQuery(query);
     setModalPageNumber(1);
-    fetchProductDataForModal(query, searchBy, rowLocation, 1, modalPageSize);
     fetchModalTotalCount(query, searchBy);
     setIsModalOpen(true);
     setShowSidebar(false);
@@ -521,30 +519,19 @@ const GenericInvoiceTable = ({
     async (query = "-") => {
       setModalSearchQuery(query);
       setModalPageNumber(1);
-      fetchProductDataForModal(
-        query,
-        searchBy,
-        departmentLocation,
-        1,
-        modalPageSize,
-      );
       fetchModalTotalCount(query, searchBy);
     },
-    [
-      fetchProductDataForModal,
-      fetchModalTotalCount,
-      searchBy,
-      modalPageSize,
-      departmentLocation,
-    ],
+    [fetchModalTotalCount, searchBy],
   );
 
   useEffect(() => {
     if (isModalOpen) {
+      const currentRow = items.find((r) => r.id === focusedRowId);
+      const rowLocation = currentRow?.location || departmentLocation;
       fetchProductDataForModal(
         modalSearchQuery,
         searchBy,
-        departmentLocation,
+        rowLocation,
         modalPageNumber,
         modalPageSize,
       );
@@ -557,6 +544,8 @@ const GenericInvoiceTable = ({
     fetchProductDataForModal,
     modalSearchQuery,
     departmentLocation,
+    focusedRowId,
+    items,
   ]);
 
   useEffect(() => {
@@ -1979,7 +1968,15 @@ const GenericInvoiceTable = ({
   );
 
   const columns = useMemo(() => {
-    const baseColumns = columnManagerColumns.map((column) => {
+    const isBranchTransfer = documentData?.documentType === "BRANCHTRANSFER";
+    const filteredColumns = columnManagerColumns.filter((col) => {
+      if (!isBranchTransfer && ["margin", "billedPrice", "billedAmount"].includes(col.field)) {
+        return false;
+      }
+      return true;
+    });
+
+    const baseColumns = filteredColumns.map((column) => {
       const field = column.field;
 
       if (field === "location") {
@@ -1988,6 +1985,8 @@ const GenericInvoiceTable = ({
           { [field]: column.width },
           { renderEditableCell, renderSelectCell, renderVatToggle },
           locationOptions,
+          undefined,
+          documentData
         );
       } else if (field === "unit") {
         return getBaseColumn(
@@ -2003,6 +2002,9 @@ const GenericInvoiceTable = ({
               ),
             renderVatToggle,
           },
+          undefined,
+          undefined,
+          documentData
         );
       } else if (field === "salesperson") {
         return getBaseColumn(
@@ -2014,12 +2016,18 @@ const GenericInvoiceTable = ({
               renderSelectCell(params, field, salesmanOptions || []),
             renderVatToggle,
           },
+          undefined,
+          undefined,
+          documentData
         );
       } else {
         return getBaseColumn(
           field,
           { [field]: column.width },
           { renderEditableCell, renderSelectCell, renderVatToggle },
+          undefined,
+          undefined,
+          documentData
         );
       }
     });
@@ -2034,6 +2042,7 @@ const GenericInvoiceTable = ({
     rowUnitOptions,
     getBaseColumn,
     salesmanOptions,
+    documentData,
   ]);
 
   useEffect(() => {
@@ -2297,7 +2306,7 @@ const GenericInvoiceTable = ({
                 }
               }}
               onSearchQueryChange={handleModalSearchQueryChange}
-              loading={loading}
+              loading={modalLoading}
               setSearchBy={setSearchBy}
               searchBy={searchBy}
               pageNumber={modalPageNumber}
@@ -2305,15 +2314,17 @@ const GenericInvoiceTable = ({
               totalRows={modalTotalRows}
               onPageChange={setModalPageNumber}
               searchQuery={modalSearchQuery}
-              onRefresh={() =>
+              onRefresh={() => {
+                const currentRow = items.find((r) => r.id === focusedRowId);
+                const rowLocation = currentRow?.location || departmentLocation;
                 fetchProductDataForModal(
                   modalSearchQuery,
                   searchBy,
-                  departmentLocation,
+                  rowLocation,
                   modalPageNumber,
                   modalPageSize,
-                )
-              }
+                );
+              }}
             />
           </div>
         </Modal>

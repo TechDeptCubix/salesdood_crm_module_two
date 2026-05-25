@@ -158,10 +158,17 @@ const PurchaseGeneral = ({
     const findAcc = (code) =>
       gls.find((x) => x.Scrn_code === code)?.ACCOUNT?.trim() || "";
 
+    const findAccName = (code) =>
+      gls.find((x) => x.Scrn_code === code)?.accdesc?.trim() || "";
+
     let vatACC = "########";
+    let vatAccName = "";
     let txtDr = "########";
+    let txtDrName = "";
     let vatimpcr = "########";
+    let vatimpcrName = "";
     let cashcus = "########";
+    let cashcusName = "";
 
     const isLocal = purchaseType === "Local";
     const isImport = purchaseType === "Import";
@@ -169,35 +176,52 @@ const PurchaseGeneral = ({
     // VAT Account Logic (matches backend)
     if (isLocal) {
       vatACC = findAcc("IR-VT-D") || "########";
+      vatAccName = findAccName("IR-VT-D") || "";
     } else {
-      vatACC = findAcc("IR-VTR-D");
+      vatACC = findAcc("IR-VTR-D") || "########";
+      vatAccName = findAccName("IR-VTR-D") || "";
       // If IR-VTR-D is empty or not 8 characters, fallback to IR-VT-D
       if (!vatACC || vatACC.length !== 8) {
         vatACC = findAcc("IR-VT-D") || "########";
+        vatAccName = findAccName("IR-VT-D") || "";
       }
     }
 
     // Import VAT Credit Account
     if (isImport) {
       vatimpcr = findAcc("IR-VT-C") || "########";
+      vatimpcrName = findAccName("IR-VT-C") || "";
     }
 
     // Debit Account Logic
     if (isImport) {
       txtDr = findAcc("IR-IM-D") || "########";
+      txtDrName = findAccName("IR-IM-D") || "";
     } else if (isLocal) {
       txtDr = findAcc("IR-LO-D") || "########";
+      txtDrName = findAccName("IR-LO-D") || "";
     }
 
     // Cash Customer Account
     cashcus = findAcc("IR-CA-C") || "########";
+    cashcusName = findAccName("IR-CA-C") || "";
 
     // Override for COS method
     if (invmethod === "COS") {
       txtDr = findAcc("IR-STK-D") || "########";
+      txtDrName = findAccName("IR-STK-D") || "";
     }
 
-    return { vatACC, debitAcc: txtDr, vatimpcr, cashcus };
+    return {
+      vatACC,
+      debitAcc: txtDr,
+      vatimpcr,
+      cashcus,
+      vatAccName,
+      txtDrName,
+      vatimpcrName,
+      cashcusName,
+    };
   };
 
   const fetchGLSettings = useCallback(async () => {
@@ -292,6 +316,11 @@ const PurchaseGeneral = ({
         vatAcc: accounts.vatACC,
         vatAccImp: accounts.vatimpcr,
         creditAcc: newCreditAcc,
+
+        vatAccName: accounts.vatAccName,
+        debitAccName: accounts.txtDrName,
+        vatAccImpName: accounts.vatimpcrName,
+        creditAccName: accounts.cashcusName,
       };
     });
   }, [
