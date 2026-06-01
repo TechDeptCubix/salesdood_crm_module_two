@@ -204,7 +204,7 @@ const StockTransferInGeneral = ({
           </Grid>
 
           {/* Branch Transfer Doc List Button */}
-          <div className="flex justify-center items-center">
+          {/* <div className="flex justify-center items-center">
             <button
               className="rounded-md bg-blue-400 hover:bg-blue-500 text-white py-1"
               // variant="outlined"
@@ -215,7 +215,7 @@ const StockTransferInGeneral = ({
             >
               Branch Transfer Doc List
             </button>
-          </div>
+          </div> */}
         </Grid>
       </div>
 
@@ -367,7 +367,7 @@ const StockTransferInGeneral = ({
             value={WorkOrderData?.customer || ""}
             InputProps={{ readOnly: true }}
           />
-          <TextField
+          {/* <TextField
             select
             label="Transfer Status"
             variant="outlined"
@@ -384,7 +384,13 @@ const StockTransferInGeneral = ({
             <MenuItem value="DRAFT">DRAFT</MenuItem>
             <MenuItem value="CONFIRM">CONFIRM</MenuItem>
             <MenuItem value="CANCELLED">CANCELLED</MenuItem>
-          </TextField>
+          </TextField> */}
+          <button
+            className="rounded-md bg-blue-400 hover:bg-blue-500 text-white py-1"
+            onClick={() => setShowBranchTransferModal(true)}
+          >
+            Branch Transfer Doc List
+          </button>
         </div>
         <TextField
           multiline

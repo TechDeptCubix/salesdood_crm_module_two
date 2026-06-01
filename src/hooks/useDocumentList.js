@@ -212,6 +212,16 @@ const useDocumentList = (config) => {
         }
       }
     }
+    if (docType === "BTOUT") {
+      const docStatus = selectedRowData["STATUS"]
+      if (docStatus === "RECEIVED") {
+        alert(
+          `Branch Transfer Out ${docNo} cannot be edited because it has already been received.`,
+        );
+        return;
+      }
+
+    }
 
     navigate(editRoute, {
       state: { docNo, mode: "edit" },

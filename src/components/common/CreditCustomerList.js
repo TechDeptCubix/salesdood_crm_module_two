@@ -188,6 +188,7 @@ const CreditCustomerList = ({
   showSidebar = true,
   handleCustomerSelect,
   defaultType = "All",
+  companyCode,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState(defaultType || "All");
@@ -202,7 +203,7 @@ const CreditCustomerList = ({
   const [tableHeight, setTableHeight] = useState(400); // default fallback
   const containerRef = useRef(null);
 
-  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  const COMPANY_CODE = companyCode || localStorage?.getItem("companyCode") || "-";
   const DEPARTMENT_NO =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const API_PATHS = localStorage.getItem("apiPaths")

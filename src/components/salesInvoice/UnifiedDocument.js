@@ -1395,6 +1395,24 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     }
     let itemsToSave = [...items];
 
+    // --- QTY VALIDATION: Prevent saving with empty or zero qty ---
+    const itemsWithEmptyQty = itemsToSave.filter((item) => {
+      const code = (item?.code || "").toString().trim();
+      if (code === "") return false; // skip empty rows
+      const qty = parseFloat(item.qty);
+      return isNaN(qty) || qty === 0 || item.qty === "" || item.qty === null || item.qty === undefined;
+    });
+
+    if (itemsWithEmptyQty.length > 0) {
+      const rowNumbers = itemsWithEmptyQty
+        .map((item) => item.sino || itemsToSave.indexOf(item) + 1)
+        .join(", ");
+      alert(
+        `Please fill in the Qty field for row(s): ${rowNumbers}. Qty cannot be empty or zero.`
+      );
+      return;
+    }
+
     // --- STOCK CHECK VALIDATION (Sales Invoice Only) ---
     if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
       try {

@@ -92,6 +92,7 @@ const GenericInvoiceTable = ({
   const suggestionCacheRef = useRef(new Map());
   const currentRequestRef = useRef(null);
   const isShowingStockAlertRef = useRef(false);
+  const minusQtyApprovedRowsRef = useRef(new Set());
 
   const [locationOptions, setLocationOptions] = useState([]);
   const [rowUnitOptions, setRowUnitOptions] = useState({});
@@ -1367,6 +1368,10 @@ const GenericInvoiceTable = ({
           );
           isShowingStockAlertRef.current = false;
           if (!confirmed) return false;
+          // Mark this item as approved for minus qty so re-focus doesn't re-trigger
+          if (item?.id) {
+            minusQtyApprovedRowsRef.current.add(item.id);
+          }
         }
       }
 
@@ -1387,13 +1392,20 @@ const GenericInvoiceTable = ({
     const qty = parseFloat(focusedItem.qty) || 0;
     if (qty <= 0) return; //  Don't validate if qty not entered
 
+    // Skip re-validation if this row was already approved for minus qty
+    if (minusQtyApprovedRowsRef.current.has(focusedRowId)) return;
+
     const stock = parseFloat(currentStockInhand) || 0;
 
     if (qty > stock) {
       const isValid = validateStock(focusedItem, qty, stock, true);
       if (!isValid) {
-        const safeStock = Math.max(0, stock);
-        updateItemWithFlagReset(focusedRowId, "qty", safeStock);
+        // Only reset to available stock if it's positive, otherwise keep existing qty
+        if (stock > 0) {
+          updateItemWithFlagReset(focusedRowId, "qty", stock);
+        } else {
+          updateItemWithFlagReset(focusedRowId, "qty", qty);
+        }
       }
     }
 
@@ -1627,6 +1639,9 @@ const GenericInvoiceTable = ({
                 const qtyValue = parseFloat(item.qty) || 0;
                 const stockValue = parseFloat(currentStockInhand) || 0;
 
+                // Clear minus qty approval if qty changed (force re-validation)
+                minusQtyApprovedRowsRef.current.delete(rowId);
+
                 // Only validate if user actually entered a positive quantity
                 if (qtyValue > 0 && qtyValue > stockValue) {
                   const isValid = validateStock(
@@ -1636,8 +1651,12 @@ const GenericInvoiceTable = ({
                     true,
                   );
                   if (!isValid) {
-                    const safeStock = Math.max(0, stockValue);
-                    updateItemWithFlagReset(rowId, "qty", safeStock);
+                    // Only reset to available stock if positive, otherwise keep qty
+                    if (stockValue > 0) {
+                      updateItemWithFlagReset(rowId, "qty", stockValue);
+                    } else {
+                      updateItemWithFlagReset(rowId, "qty", qtyValue);
+                    }
                   }
                 }
               }

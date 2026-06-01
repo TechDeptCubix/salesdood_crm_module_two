@@ -55,7 +55,7 @@ const BranchTransferInList = () => {
                 BASE_URL={config.BASE_URL}
                 COMPANY_CODE={config.COMPANY_CODE}
                 DEPARTMENT={config.DEPARTMENT_NO}
-                title="Branch Transfer Out List"
+                title="Branch Transfer In List"
                 searchTerm={searchTerm}
                 searchType={searchType}
                 setSearchTerm={setSearchTerm}
@@ -114,6 +114,8 @@ const BranchTransferInList = () => {
                             f5Mode={"POSETTLEMENT"}
                             showApproveReject={false}
                             reviewMode="PURCHASEORDER"
+                            showEdit={false}
+
                         />
                     </div>
                 </div>
