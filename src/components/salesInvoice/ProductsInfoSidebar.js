@@ -19,8 +19,9 @@ const ProductInfoSidebar = ({
       setBranchData([]);
       return;
     }
+    console.log("selectedProduct", selectedProduct);
     const safeProductId =
-      selectedProduct?.id?.toString().replace(/\//g, "%2F") || "";
+      selectedProduct?.Code?.toString().replace(/\//g, "%2F") || "";
 
     const fetchBranchData = async () => {
       try {
@@ -64,7 +65,10 @@ const ProductInfoSidebar = ({
         <div className="mb-2 pb-2 p-2 border-b border-gray-200 flex justify-between items-center  sticky top-0 bg-white z-10">
           {selectedProduct && (
             <p className="text-sm text-gray-600 break-words break-all">
-              {selectedProduct.name || selectedProduct.id || "N/A"}
+              {selectedProduct?.name ||
+                selectedProduct?.Code ||
+                selectedProduct?.code ||
+                "N/A"}
             </p>
           )}
           <button

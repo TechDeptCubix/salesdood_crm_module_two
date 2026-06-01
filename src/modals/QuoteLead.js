@@ -47,6 +47,7 @@ import canUserSeeThis from "../components/common/CheckCanUserSeeThis";
 
 const QuotationComponent = ({ productDetails, onClose }) => {
 
+  const [discountPercentage, setDiscountPercentage] = useState(0)
   const [departmentLocationForItemSearch, setDepartmentLocationForItemSearch] = useState("A")
   const [
     productsInQuotationAsFromApiForPDF,
@@ -2329,6 +2330,28 @@ Warranty Terms
     }
   };
 
+  function calculatePercentage() {
+
+    let amountForPercentage = productsInQuotationState?.filter((item) => {
+      if (item.itemCustRef == "OPT" || item.itemCustRef == "OPTION") {
+        return false
+      }
+      else {
+        return true
+      }
+    }).reduce((acc, curr) => {
+      if (curr.Lead_ID) {
+        return (acc = acc + curr.Prod_Qty * curr.Prod_Price);
+      } else {
+        return (acc = acc + curr.itemQuantity * curr.itemPrice);
+      }
+    }, 0)
+
+    let discountValueAfterCalc = (discountPercentage / 100) * amountForPercentage;
+
+    setDiscountValue(parseFloat(discountValueAfterCalc.toFixed(2)))
+  }
+
   return (
     <ThemeProvider theme={theme}>
       <div
@@ -2662,13 +2685,14 @@ Warranty Terms
         />
 
         <div
-          className=" lg:w-[30%] w-full flex-col flex ml-auto"
-          // style={{
-          //   display: "flex",
-          //   flexDirection: "column",
-          //   width: "30%",
-          //   marginLeft: "auto",
-          // }}
+          // className=" lg:w-[30%] w-full flex-col flex ml-auto"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            width: "30%",
+            marginLeft: "auto",
+          }}
+          
         >
           <div className=" flex justify-between ">
             <p>Amount </p>
@@ -2697,6 +2721,23 @@ Warranty Terms
 
           <div className=" flex justify-between ">
             <p style={{ marginRight: "30px" }}>Special Discount</p>
+            
+            <TextField
+
+              sx={{ width: 70 }}
+              value={discountPercentage}
+              size="small"
+              variant="standard"
+              placeholder="Disc. %"
+              type="number"
+              inputProps={{ min: 0, style: { textAlign: 'right' } }}
+              onChange={(e) => setDiscountPercentage(e.target.value)}
+            />
+
+            <button onClick={() => calculatePercentage()} class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"> <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 5l7 7-7 7" />
+            </svg></button>
+            
             <TextField
               width="50px"
               value={discountValue}

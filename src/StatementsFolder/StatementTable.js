@@ -18,7 +18,7 @@ const StatementTable = ({ tableData }) => {
       return;
     }
     const searchedTableData = tableData?.filter((row) =>
-      row.DESCRIPTION?.toLowerCase().includes(searchAccountTerm.toLowerCase())
+      row.DESCRIPTION?.toLowerCase().includes(searchAccountTerm.toLowerCase()),
     );
     setFilteredTableData(searchedTableData);
   }, [searchAccountTerm, tableData]);
@@ -27,13 +27,13 @@ const StatementTable = ({ tableData }) => {
 
   const debitTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.DEBIT || 0),
-    0
+    0,
   );
   console.log("Debit Total from", debitTotal);
 
   const creditTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.CREDIT || 0),
-    0
+    0,
   );
   console.log("Credit Total from", creditTotal);
 
@@ -165,8 +165,8 @@ const StatementTable = ({ tableData }) => {
                     {Number(row.CREDIT).toFixed(2)}
                   </td>
                   <td className="text-sm border px-3 py-2 text-right">
-                    {/* {Number(row.BALANCE).toFixed(2)} */}
-                    {Number(row.DEBIT - row.CREDIT).toFixed(2)}
+                    {Number(row.BALANCE).toFixed(2)}
+                    {/* {Number(row.DEBIT - row.CREDIT).toFixed(2)} */}
                   </td>
 
                   {viewMore && (

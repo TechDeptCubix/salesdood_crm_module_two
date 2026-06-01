@@ -53,7 +53,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [focusedProductCode, setFocusedProductCode] = useState(null);
   const [isItemRequestModalOpen, setIsItemRequestModalOpen] = useState(false);
   const [qItemsForRequest, setQItemsForRequest] = useState([]);
-
+  const masterCompanyCode = localStorage.getItem("masterCompanyCode") || "-";
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
@@ -68,6 +68,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   // console.log("User Access", USER_ACCESS);
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const INVMETHOD = CURRENT_USER_OBJECT[0]?.invMethod;
   const [todayDate, setTodayDate] = useState(getTodayDate);
   const [currentStockInhand, setCurrentStockInhand] = useState(null);
 
@@ -183,8 +184,34 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [accountNumber, setAccountNumber] = useState(null);
   const [accountData, setAccountData] = useState(null);
   const [accountType, setAccountType] = useState("cash");
+  const [glSettings, setGlSettings] = useState([]);
 
   const { request: requestAccountData } = useApi();
+
+  // Fetch GL Settings for COS method (Sales Invoice & Sales Return only)
+  useEffect(() => {
+    if (
+      INVMETHOD === "COS" &&
+      (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+        documentType === DOCUMENT_TYPES.SALES_RETURN)
+    ) {
+      const fetchGLSettings = async () => {
+        try {
+          const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/SI/-/${DEPARTMENT}/-`;
+          const response = await request({
+            url,
+            method: "GET",
+            timeout: 10000,
+          });
+          setGlSettings(response || []);
+        } catch (err) {
+          console.error("Failed to fetch GL settings for COS", err);
+          setGlSettings([]);
+        }
+      };
+      fetchGLSettings();
+    }
+  }, [INVMETHOD, documentType, BASE_URL, COMPANY_CODE, DEPARTMENT]);
 
   const transferredData = location?.state?.transferredData || null;
   // console.log("Transferred Data from Distribution Dashboard:", transferredData);
@@ -503,6 +530,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
+          itemCost: row.unit_cost || row.unitCost || 0,
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
         }));
@@ -1263,21 +1291,31 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     department,
     fieldMap,
   ) => {
-    const response = await fetch(
-      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap.refreshType}/${documentNumber}/${department}`,
-      {
+    try {
+      const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap}/${documentNumber}/${department}`;
+      console.log("Calling refreshStockDocument URL:", url);
+
+      const response = await fetch(url, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-      },
-    );
+      });
 
-    if (!response.ok) {
-      throw new Error("Stock refresh failed");
+      const refreshResult = await response.json();
+      console.log("Stock refresh response:", refreshResult);
+
+      if (!response.ok) {
+        throw new Error(`Stock refresh failed with status: ${response.status}`);
+      }
+
+      return refreshResult;
+    } catch (error) {
+      console.error("Error in refreshStockDocument:", error);
+      // We don't necessarily want to throw here to prevent the whole save flow from being "failed"
+      // if the document was already saved successfully.
+      return { error: error.message };
     }
-
-    return response.json();
   };
 
   // Save handler
@@ -1356,8 +1394,52 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       }
     }
     let itemsToSave = [...items];
+
+    // --- STOCK CHECK VALIDATION (Sales Invoice Only) ---
+    if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
+      try {
+        const checkPayload = itemsToSave
+          .filter((it) => (it?.code || "").toString().trim() !== "")
+          .map((it) => ({
+            cmpcode: COMPANY_CODE,
+            code: String(it.code).trim(),
+          }));
+
+        if (checkPayload.length > 0) {
+          const response = await fetch(`${BASE_URL}/api/StockCheck`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(checkPayload),
+          });
+
+          if (!response.ok) {
+            throw new Error("Stock verification API failed.");
+          }
+
+          const data = await response.json();
+
+          if (data.notMatchingItems && data.notMatchingItems.length > 0) {
+            const missingCodes = data.notMatchingItems
+              .map((it) => it.code)
+              .join(", ");
+            alert(
+              `The following items are not in stock or not found:\n${missingCodes}\n\nPlease remove or correct these items before saving.`,
+            );
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Stock check failed:", err);
+        alert("Stock verification failed. Please check your connection.");
+        return;
+      }
+    }
+
     // Validation: prevent saving Sales Orders that include item codes ending with "-Q"
-    if (documentType === DOCUMENT_TYPES.SALES_ORDER) {
+    if (
+      documentType === DOCUMENT_TYPES.SALES_ORDER &&
+      masterCompanyCode?.toUpperCase() === "SUNRISEGROUP"
+    ) {
       const qItems = itemsToSave.filter((it) => {
         const code = (it?.code || "").toString().trim();
         return code !== "" && code.toUpperCase().endsWith("-Q");
@@ -1400,6 +1482,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       }
     }
     const fieldMap = config.fieldMappings;
+    const totalDocumentCost = itemsToSave
+      .filter((item) => item.code && item.code.trim() !== "")
+      .reduce(
+        (sum, item) =>
+          sum +
+          Number(item.qty || 0) *
+            Number(item.itemCost || item.unitCost || item["Unit Cost"] || 0),
+        0,
+      )
+      .toString();
+
     const documentRows = itemsToSave
       .filter((item) => item.code && item.code.trim() !== "")
       .map((item, idx) => {
@@ -1415,12 +1508,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             accountData?.account ||
             "0",
           [fieldMap.documentTotal]: totals.totalAmount?.toString() || "0",
-          [fieldMap.documentCost]: items
-            .reduce(
-              (sum, i) => sum + Number(i.unitCost || i["Unit Cost"] || 0),
-              0,
-            )
-            .toString(),
+          [fieldMap.documentCost]: totalDocumentCost,
 
           // Common fields
           [fieldMap.documentJvNo || "jv_num"]: documentData.jv_num || "0",
@@ -1428,7 +1516,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           disc_amt: Number(discountAmount) || "0",
           sale_man: documentData.salesman || "",
           [fieldMap.documentLpoNo || "lpo_no"]: documentData.lpo_no || "0",
-          [fieldMap.documentInvno]: documentData.inv_no || "0",
+          [fieldMap.documentInvno]:
+            documentData.inv_no || documentData.documentNo,
           due_date: documentData.duedate || todayDate,
           area_code: documentData.areacode || "",
           type: documentData.deliveryType || "",
@@ -1462,11 +1551,23 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           custom: "",
           validity: "",
           foot1: "",
-          frdet: "",
+          frdet:
+            INVMETHOD === "COS" &&
+            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+              documentType === DOCUMENT_TYPES.SALES_RETURN)
+              ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
+                ""
+              : "",
           fruprice: "0",
           framt: "0",
           fob: "",
-          repeat: "",
+          repeat:
+            INVMETHOD === "COS" &&
+            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+              documentType === DOCUMENT_TYPES.SALES_RETURN)
+              ? glSettings.find((g) => g.Scrn_code === "SI-COMCA-C")?.ACCOUNT ||
+                ""
+              : "",
           comm: "0",
           date_paid: `${todayDate}`,
           commdue: "0",
@@ -1502,7 +1603,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           time: "",
           lab_charge: "0",
           oth_charge: 0,
-          s: "",
+          s:
+            documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+            documentType === DOCUMENT_TYPES.SALES_RETURN
+              ? INVMETHOD
+              : "",
           m: "0",
           d: "0",
           e: roundOff?.toString() || "0",
@@ -1525,7 +1630,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
           // Item-specific fields
           Slno: idx + 1,
-          code: item.code || "",
+          code: (item.code || "").toString().trim(),
           description: item.description || "",
           locn: item.location,
           unit: item.unit || "",
@@ -1545,7 +1650,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           Fraction: item.fraction || "1",
           "vat%": item.vatPercent?.toString() || VATPERCENTAGE,
           "Unit Cost":
-            item.unitCost?.toString() || item["Unit Cost"]?.toString() || "0",
+            item.itemCost?.toString() ||
+            item.unitCost?.toString() ||
+            item["Unit Cost"]?.toString() ||
+            "0",
           dono: item.dono || "0",
           sono: item.sono || "0",
           [fieldMap.documentQuotno]: item.quotno || "0",
@@ -1602,21 +1710,29 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                 : documentType === DOCUMENT_TYPES.SALES_RETURN
                   ? "srno"
                   : "doNo";
-        alert(
-          `${config.title} no: ${result?.[docNoField]} saved successfully.`,
-        );
+        const savedDocNo =
+          mode === "edit" || documentNoFromState
+            ? documentData.documentNo
+            : result?.[docNoField] ||
+              result?.invoiceNo ||
+              result?.soNo ||
+              result?.qoNo ||
+              result?.srno ||
+              result?.doNo;
+
+        alert(`${config.title} no: ${savedDocNo} saved successfully.`);
 
         // Clear the draft after successful save
         localStorage.removeItem(`cubix_draft_${documentType}`);
-        if (
-          fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_INVOICE ||
-          fieldMap?.documentFctota === DOCUMENT_TYPES.SALES_RETURN
-        ) {
+
+        const refreshType = config.fieldMappings.refreshType;
+        if (refreshType && savedDocNo) {
+          console.log(`Triggering stock refresh for ${refreshType}: ${savedDocNo}`);
           await refreshStockDocument(
             COMPANY_CODE,
-            result?.[docNoField],
+            savedDocNo,
             DEPARTMENT,
-            fieldMap,
+            refreshType,
           );
         }
 

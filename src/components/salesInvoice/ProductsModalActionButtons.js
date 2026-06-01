@@ -199,11 +199,16 @@ const ProductsActionsDropdown = ({ onButtonClick, selectedProduct }) => {
             {buttons.map((button) => {
               // Determine if this button should be disabled based on access
               const accessKey = accessKeyAndFunctionKeyMap[button.button];
-              const hasAccess = accessKey === "" ? true : (accessKey ? canUserSeeThis(accessKey) : true);
+              const hasAccess =
+                accessKey === ""
+                  ? true
+                  : accessKey
+                    ? canUserSeeThis(accessKey)
+                    : true;
               const isDisabled = !hasAccess;
               return (
                 <button
-                  key={button.id}
+                  key={button.Code}
                   onClick={() => handleButtonClick(button, isDisabled)}
                   disabled={isDisabled}
                   className={`w-full px-4 py-2 text-left text-sm flex items-center justify-between group transition-colors

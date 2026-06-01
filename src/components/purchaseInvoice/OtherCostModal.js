@@ -88,12 +88,19 @@ const OtherCostSection = ({
     };
   }, []);
 
-  // Initialize with one row if empty
+  // Initialize with one row if empty and handle initial focus
   useEffect(() => {
     if (currencies.length > 0 && otherCosts.length === 0) {
-      setOtherCosts([createNewRow()]);
+      const initialRow = createNewRow();
+      setOtherCosts([initialRow]);
+
+      // Focus first row drAcc
+      setTimeout(() => {
+        const inputKey = `${initialRow.id}-drAcc`;
+        inputRefs.current[inputKey]?.focus();
+      }, 300);
     }
-  }, [otherCosts.length, currencies.length, createNewRow, setOtherCosts]);
+  }, [currencies.length, otherCosts.length, createNewRow, setOtherCosts]);
 
   const calculateOtherCostValues = useCallback((cost, currencies) => {
     const curCode = cost.cur;
@@ -135,7 +142,14 @@ const OtherCostSection = ({
 
   // Add new row
   const addOtherCostRow = useCallback(() => {
-    setOtherCosts((prev) => [...prev, createNewRow()]);
+    const newRow = createNewRow();
+    setOtherCosts((prev) => [...prev, newRow]);
+
+    // Focus drAcc of the new row
+    setTimeout(() => {
+      const inputKey = `${newRow.id}-drAcc`;
+      inputRefs.current[inputKey]?.focus();
+    }, 100);
   }, [createNewRow, setOtherCosts]);
 
   // Update cost field
@@ -221,7 +235,7 @@ const OtherCostSection = ({
 
       // Focus next field
       setTimeout(() => {
-        const nextField = field === "drAcc" ? "ref" : "remarks";
+        const nextField = field === "drAcc" ? "ref" : "crDescription";
         const inputKey = `${rowId}-${nextField}`;
         inputRefs.current[inputKey]?.focus();
       }, 0);
@@ -246,13 +260,22 @@ const OtherCostSection = ({
             ? {
                 ...cost,
                 [field]: account.account || account.ACCOUNT,
-                [descField]: account.description || account.DESCRIPTION,
+                [descField]:
+                  account.description?.trim() || account.DESCRIPTION?.trim(),
               }
             : cost,
         ),
       );
 
       setCcModalOpen(false);
+
+      // Focus next field
+      setTimeout(() => {
+        const nextField = field === "drAcc" ? "ref" : "crDescription";
+        const inputKey = `${rowId}-${nextField}`;
+        inputRefs.current[inputKey]?.focus();
+      }, 100);
+
       setActiveCell({ rowId: null, field: null });
     },
     [activeCell, setOtherCosts],
@@ -318,24 +341,35 @@ const OtherCostSection = ({
               const value = e.target.value;
               updateOtherCost(rowId, field, value);
             }}
+            onBlur={() => {
+              if (field === "amount" || field === "fcAmount") {
+                handleAmountBlur(rowId, field);
+              }
+            }}
             onKeyDown={(e) => {
               // Prevent DataGrid from capturing space key
               if (e.key === " " && type !== "number") {
                 e.stopPropagation();
               }
 
-              // F2 to open accounts modal
-              if (e.key === "F2" && isAccountField) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (e.nativeEvent) {
-                  e.nativeEvent.stopImmediatePropagation();
-                }
+              // F2 to open accounts modal or add new row
+              if (e.key === "F2") {
+                if (isAccountField) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (e.nativeEvent) {
+                    e.nativeEvent.stopImmediatePropagation();
+                  }
 
-                setCcDefaultType(field === "drAcc" ? "Asset" : "Suppliers");
-                setActiveCell({ rowId, field });
-                setCcModalOpen(true);
-                return;
+                  setCcDefaultType(field === "drAcc" ? "Asset" : "Suppliers");
+                  setActiveCell({ rowId, field });
+                  setCcModalOpen(true);
+                  return;
+                } else if (field === "crDescription") {
+                  e.preventDefault();
+                  addOtherCostRow();
+                  return;
+                }
               }
 
               // Handle suggestion navigation
@@ -354,15 +388,22 @@ const OtherCostSection = ({
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
                   setSelectedSuggestionIndex((i) => Math.max(i - 1, 0));
-                } else if (e.key === "Enter") {
-                  e.preventDefault();
-                  const selected =
-                    suggestions[selectedSuggestionIndex] || suggestions[0];
-                  if (selected) selectAccountSuggestion(selected);
                 } else if (e.key === "Escape") {
                   e.preventDefault();
                   setShowSuggestions(false);
                   setSelectedSuggestionIndex(-1);
+                }
+              }
+
+              if (e.key === "Enter") {
+                if (isActiveSuggestion) {
+                  e.preventDefault();
+                  const selected =
+                    suggestions[selectedSuggestionIndex] || suggestions[0];
+                  if (selected) selectAccountSuggestion(selected);
+                } else if (field === "crDescription") {
+                  e.preventDefault();
+                  addOtherCostRow();
                 }
               }
             }}
@@ -382,7 +423,7 @@ const OtherCostSection = ({
       updateOtherCost,
       // handleAccountSearch,
       selectAccountSuggestion,
-      // handleAmountBlur,
+      handleAmountBlur,
     ],
   );
 
@@ -570,28 +611,54 @@ const OtherCostSection = ({
             rowSelectionModel={selectedRowIds}
             hideFooter
             disableRowSelectionOnClick
+            columnHeaderHeight={45}
+            autoHeight
             rowHeight={40}
-            headerHeight={30}
+            headerHeight={38}
+            disableColumnMenu
             sx={{
               border: "none",
-              fontFamily: "figtree,sans-serif",
+              fontFamily: "inherit",
+              position: "relative",
               fontSize: "0.875rem",
               "& .MuiDataGrid-cell": {
                 borderColor: "#e5e7eb",
-                padding: "0",
-                // "&:focus, &:focus-within": {
-                //   outline: "none",
-                // },
+                padding: 0,
+                "&:focus, &:focus-within": {
+                  outline: "none",
+                  backgroundColor: "inherit",
+                },
               },
               "& .MuiDataGrid-columnHeaders": {
                 backgroundColor: "#f9fafb",
-                borderBottom: "2px solid #d1d5db",
+                borderBottom: "1px solid #d1d5db",
               },
               "& .MuiDataGrid-columnHeader": {
                 fontWeight: 600,
                 color: "#374151",
                 backgroundColor: "#e5e7eb",
-                padding: "0 8px",
+                borderRight: "1px solid #e5e7eb",
+                "&:last-of-type": {
+                  borderRight: "none",
+                },
+              },
+              "& .MuiDataGrid-columnSeparator": {
+                color: "#d1d5db",
+                visibility: "visible",
+              },
+              "& .MuiDataGrid-row:hover": {
+                backgroundColor: "#f3f4f6",
+              },
+              "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
+                {
+                  outline: "2px solid #3b82f6",
+                  outlineOffset: "-1px",
+                },
+              "& .MuiDataGrid-row.Mui-selected": {
+                backgroundColor: "inherit",
+              },
+              "& .MuiDataGrid-row:nth-of-type(even)": {
+                backgroundColor: "#fafafa",
               },
             }}
           />

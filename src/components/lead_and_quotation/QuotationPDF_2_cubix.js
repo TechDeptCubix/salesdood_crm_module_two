@@ -429,33 +429,75 @@ const QuotationPDF_2_cubix = ({
   // 1. Get and Normalize Company Code
   const rawCompanyCode = localStorage.getItem("companyCode") || "-";
   const normalizedCode = rawCompanyCode.trim().toUpperCase();
+  // Added a loading state to track image acquisition progress
+  const [isLoadingImages, setIsLoadingImages] = useState(true);
+
+  // useEffect(() => {
+  //   // 2. Exact match check with Uppercase normalization
+  //   if (normalizedCode === "SUNRISEWEB" || normalizedCode === "SUNRISEDXB") {
+
+  //     setIsLoadingImages(true);
+
+  //     fetch("/data/sunrisedxb_header.txt")
+  //       .then((res) => res.text())
+  //       .then((data) => {
+  //         // Add data URI prefix if it's missing in the text file
+  //         const formatted = data.startsWith("data:image")
+  //           ? data
+  //           : `data:image/png;base64,${data}`;
+  //         setSunriseHeader(formatted);
+  //       })
+  //       .catch((err) => console.error("Error loading Sunrise header:", err));
+
+  //       fetch("/data/sunrisedxb_footer.txt")
+  //       .then((res) => res.text())
+  //       .then((data) => {
+  //         // Add data URI prefix if it's missing in the text file
+  //         const formattedFooter = data.startsWith("data:image")
+  //           ? data
+  //           : `data:image/png;base64,${data}`;
+  //         setSunriseFooter(formattedFooter);
+  //       })
+  //       .catch((err) => console.error("Error loading Sunrise header:", err));
+  //   }
+  // }, [normalizedCode]);
 
   useEffect(() => {
-    // 2. Exact match check with Uppercase normalization
     if (normalizedCode === "SUNRISEWEB" || normalizedCode === "SUNRISEDXB") {
-      fetch("/data/sunrisedxb_header.txt")
-        .then((res) => res.text())
-        .then((data) => {
-          // Add data URI prefix if it's missing in the text file
-          const formatted = data.startsWith("data:image")
-            ? data
-            : `data:image/png;base64,${data}`;
-          setSunriseHeader(formatted);
-        })
-        .catch((err) => console.error("Error loading Sunrise header:", err));
+      setIsLoadingImages(true);
+      
+      // Load both text files simultaneously using Promise.all
+      Promise.all([
+        fetch("/data/sunrisedxb_header.txt").then((res) => res.text()),
+        fetch("/data/sunrisedxb_footer.txt").then((res) => res.text())
+      ])
+      .then(([headerData, footerData]) => {
+        const formattedHeader = headerData.startsWith("data:image")
+          ? headerData
+          : `data:image/png;base64,${headerData}`;
+        
+        const formattedFooter = footerData.startsWith("data:image")
+          ? footerData
+          : `data:image/png;base64,${footerData}`;
 
-        fetch("/data/sunrisedxb_footer.txt")
-        .then((res) => res.text())
-        .then((data) => {
-          // Add data URI prefix if it's missing in the text file
-          const formattedFooter = data.startsWith("data:image")
-            ? data
-            : `data:image/png;base64,${data}`;
-          setSunriseFooter(formattedFooter);
-        })
-        .catch((err) => console.error("Error loading Sunrise header:", err));
+        setSunriseHeader(formattedHeader);
+        setSunriseFooter(formattedFooter);
+        setIsLoadingImages(false);
+      })
+      .catch((err) => {
+        console.error("Error loading Sunrise components:", err);
+        setIsLoadingImages(false);
+      });
+    } else {
+      // If company code doesn't require fetching asset documents, stop loading immediately
+      setIsLoadingImages(false);
     }
   }, [normalizedCode]);
+
+  // Safeguard rule: Do not load the react-pdf structure while async files are resolving
+  if (isLoadingImages) {
+    return <View><Text style={{ padding: 20 }}>Loading Document Layout Assets...</Text></View>;
+  }
 
   return (
     <Document>

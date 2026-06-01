@@ -4,7 +4,6 @@ import {
   FolderOpen,
   Sparkles,
   X,
-  Compass,
   FileText,
   Layers,
   ArrowUpRight,

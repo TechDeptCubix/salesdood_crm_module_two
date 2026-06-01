@@ -110,11 +110,20 @@ const InvoicePrintPreview = ({
   useEffect(() => {
     if (invoiceNo) {
       fetchInvoiceData();
-      fetchQRCodeData();
+
+      if (COMPANY_CODE === "SAURISE") {
+        fetchQRCodeData();
+      }
+
       fetchSealData();
     }
-  }, [invoiceNo, fetchInvoiceData, fetchQRCodeData, fetchSealData]);
-
+  }, [
+    invoiceNo,
+    fetchInvoiceData,
+    fetchQRCodeData,
+    fetchSealData,
+    COMPANY_CODE,
+  ]);
   const generateQRCodeImage = async (qrData) => {
     if (!qrData) return null;
 

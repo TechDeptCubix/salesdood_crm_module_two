@@ -157,6 +157,7 @@ import PriceUpdater from "./components/priceUpdater/PriceUpdater";
 import OutstandingPreview from "./StatementsFolder/OutstandingPreview.js";
 import CompanyTabAdmin from "./customer_control/CompanyTabAdmin.jsx";
 import DeviceDetails from "./customer_control/DeviceDetails.jsx";
+import PriceManager from "./priceManager/PriceManager.js";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -337,10 +338,6 @@ function AppContent() {
                   <Route
                     path="/stock_transfer_in_list"
                     element={<StockTransferInList />}
-                  />
-                  <Route
-                    path="/stock_transfer_out_list"
-                    element={<StockTransferOutList />}
                   />
                   <Route path="/goods_in_transit" element={<GitHome />} />
                   <Route path="/goods_in_transit_list" element={<GitList />} />
@@ -560,6 +557,8 @@ function AppContent() {
                     element={<ProjectsDashboard />}
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
+                  <Route path="price_manager" element={<PriceManager />} />
+
                   {/* Test Line  */}
                 </Route>
               </Route>

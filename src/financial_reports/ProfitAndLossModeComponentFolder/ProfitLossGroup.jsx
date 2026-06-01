@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from "react";
 
 function ProfitLossGroup(props) {
+  const {
+    datagetTrialBalanceReport,
+    parentDetails,
+    selected_mode_table_structure,
+  } = props;
+  console.log(selected_mode_table_structure, "selected_mode_table_structure");
+  const [expandedNodes, setExpandedNodes] = useState({});
 
-    const { datagetTrialBalanceReport, parentDetails, selected_mode_table_structure } = props
-    const [expandedNodes, setExpandedNodes] = useState({});
-
-
-
-    useEffect(() => {
-        if (datagetTrialBalanceReport) {
-            const allExpanded = Object.fromEntries(
-                datagetTrialBalanceReport.map((d) => [d.NODE, true])
-            );
-            setExpandedNodes(allExpanded);
-        }
-    }, [datagetTrialBalanceReport]);
+  useEffect(() => {
+    if (datagetTrialBalanceReport) {
+      const allExpanded = Object.fromEntries(
+        datagetTrialBalanceReport.map((d) => [d.NODE, true]),
+      );
+      setExpandedNodes(allExpanded);
+    }
+  }, [datagetTrialBalanceReport]);
 
     return (
         < div className="bg-white shadow rounded-lg p-6 mt-6 overflow-x-auto">
@@ -80,23 +82,23 @@ function ProfitLossGroup(props) {
                             BALANCE: (incomeNodeKey ? nodeTotals[incomeNodeKey].BALANCE : 0) + (cogsNodeKey ? nodeTotals[cogsNodeKey].BALANCE : 0),
                         };
 
-                        return (
-                            <>
-                                {Object.entries(
-                                    datagetTrialBalanceReport.reduce((acc, row) => {
-                                        if (!acc[row.NODE]) acc[row.NODE] = [];
-                                        acc[row.NODE].push(row);
-                                        return acc;
-                                    }, {})
-                                ).map(([node, rows], nodeIndex) => {
-                                    const nodeSubtotal = rows.reduce(
-                                        (acc, r) => ({
-                                            DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                                            CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                                            BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                                        }),
-                                        { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-                                    );
+            return (
+              <>
+                {Object.entries(
+                  datagetTrialBalanceReport.reduce((acc, row) => {
+                    if (!acc[row.NODE]) acc[row.NODE] = [];
+                    acc[row.NODE].push(row);
+                    return acc;
+                  }, {}),
+                ).map(([node, rows], nodeIndex) => {
+                  const nodeSubtotal = rows.reduce(
+                    (acc, r) => ({
+                      DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                      CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                      BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                    }),
+                    { DEBIT: 0, CREDIT: 0, BALANCE: 0 },
+                  );
 
                                     return (
                                         <React.Fragment key={nodeIndex}>
@@ -129,34 +131,37 @@ function ProfitLossGroup(props) {
                                                 </td>
                                             </tr>
 
-                                            {/* ROWS UNDER NODE */}
-                                            {expandedNodes[node] &&
-                                                rows.map((row, i) => (
-                                                    <tr key={i} className="hover:bg-gray-50">
-                                                        {selected_mode_table_structure
-                                                            .find(
-                                                                (item) =>
-                                                                    item.mode_table_name ===
-                                                                    parentDetails.mode_list_array.find((m) => m.is_selected)
-                                                                        ?.mode_name
-                                                            )
-                                                            ?.mode_table_columns
-                                                            .filter((col) => col.column_key_from_api !== "NODE")
-                                                            .map((col, ci) => (
-                                                                <td
-                                                                    key={ci}
-                                                                    className={`px-4 py-2 ${["DEBIT", "CREDIT", "BALANCE"].includes(
-                                                                        col.column_key_from_api
-                                                                    )
-                                                                        ? "text-right"
-                                                                        : "text-left"
-                                                                        }`}
-                                                                >
-                                                                    {row[col.column_key_from_api]}
-                                                                </td>
-                                                            ))}
-                                                    </tr>
-                                                ))}
+                      {/* ROWS UNDER NODE */}
+                      {expandedNodes[node] &&
+                        rows.map((row, i) => (
+                          <tr key={i} className="hover:bg-gray-50">
+                            {selected_mode_table_structure
+                              .find(
+                                (item) =>
+                                  item.mode_table_name ===
+                                  parentDetails.mode_list_array.find(
+                                    (m) => m.is_selected,
+                                  )?.mode_name,
+                              )
+                              ?.mode_table_columns.filter(
+                                (col) => col.column_key_from_api !== "NODE",
+                              )
+                              .map((col, ci) => (
+                                <td
+                                  key={ci}
+                                  className={`px-4 py-2 ${
+                                    ["DEBIT", "CREDIT", "BALANCE"].includes(
+                                      col.column_key_from_api,
+                                    )
+                                      ? "text-right"
+                                      : "text-left"
+                                  }`}
+                                >
+                                  {row[col.column_key_from_api]}
+                                </td>
+                              ))}
+                          </tr>
+                        ))}
 
                                             {/* NODE SUBTOTAL */}
                                             {expandedNodes[node] && (
@@ -271,4 +276,4 @@ function ProfitLossGroup(props) {
     )
 }
 
-export default ProfitLossGroup
+export default ProfitLossGroup;

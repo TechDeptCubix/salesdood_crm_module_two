@@ -69,7 +69,16 @@ const PurchaseInvoice = ({
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
 
-  const [items, setItems] = useState(purchaseData);
+  const [items, setItems] = useState(() => {
+    const deptLocation =
+      localStorage.getItem("departmentLocation") ||
+      localStorage.getItem("defaultLocation") ||
+      "A";
+    return purchaseData.map((item) => ({
+      ...item,
+      location: item.location || deptLocation,
+    }));
+  });
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
@@ -188,6 +197,10 @@ const PurchaseInvoice = ({
         );
         setRoundOff(header.rdoff ?? header.rdoff ?? 0);
 
+        const deptLocation =
+          localStorage.getItem("departmentLocation") ||
+          localStorage.getItem("defaultLocation") ||
+          "A";
         const mappedItems = rows.map((r, idx) => {
           const qty =
             Number(r.tr_qty2 ?? r.qty ?? r.pur_qty ?? r.tr_qty ?? 0) || 0;
@@ -204,7 +217,7 @@ const PurchaseInvoice = ({
             sino: idx + 1,
             code: (r.code || "").toString().trim(),
             description: r.idesc || r.description || "",
-            location: r.locn || r.location || "",
+            location: r.locn || r.location || deptLocation,
             unit: r.unit || "",
             qty: qty,
             unitCost: unitCost,
@@ -453,6 +466,10 @@ const PurchaseInvoice = ({
     const currencyRate = Number(documentData.currencyRate) || 1;
     const bcAmt = round(netAmount * currencyRate);
 
+    const totalOtherCosts = otherCosts
+      .filter((oc) => oc.drAcc?.trim() && oc.crAcc?.trim())
+      .reduce((sum, oc) => sum + (Number(oc.baseAmount || oc.amount) || 0), 0);
+
     return {
       grossAmount: grossAmount.toFixed(2),
       taxableAmount: taxableAmount.toFixed(2),
@@ -462,6 +479,7 @@ const PurchaseInvoice = ({
       netAmount: netAmount.toFixed(2),
       // advanceAmount: advance.toFixed(2),
       bcAmt: bcAmt.toFixed(2),
+      otherCharges: totalOtherCosts.toFixed(2),
     };
   };
   const handleTransfer = async (docType, selectedRows) => {
@@ -535,7 +553,12 @@ const PurchaseInvoice = ({
           sino: idx + 1,
           code: row.code || row.po_icode || row.so_icode || row.idesc,
           description: row.idesc,
-          location: row.po_locn || row.locn,
+          location:
+            row.po_locn ||
+            row.locn ||
+            localStorage.getItem("departmentLocation") ||
+            localStorage.getItem("defaultLocation") ||
+            "A",
           unit: row.unit?.trim(),
           qty: row.po_qty || row.so_qty,
           unitCost: row.cost_unit || row.so_fccost || row.po_cost,
@@ -681,11 +704,15 @@ const PurchaseInvoice = ({
         const aiItems = finalizedData.items.map((item, idx) => ({
           id: idx + 1,
           sino: idx + 1,
-          code: item.code || "",
+          code: (item.code || "").toString().trim(),
           description: item.description || "",
           qty: item.quantity || 0,
           unitCost: item.unitPrice || 0,
           unit: "Nos",
+          location:
+            localStorage.getItem("departmentLocation") ||
+            localStorage.getItem("defaultLocation") ||
+            "A",
           amount: item.total || 0,
           remarks: "",
           vatEnabled: true,
@@ -714,21 +741,29 @@ const PurchaseInvoice = ({
     documentNumber,
     department,
   ) => {
-    const response = await fetch(
-      `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PINV/${documentNumber}/${department}`,
-      {
+    try {
+      const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PINV/${documentNumber}/${department}`;
+      console.log("Calling refreshStockDocument (PINV) URL:", url);
+
+      const response = await fetch(url, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-      },
-    );
+      });
 
-    if (!response.ok) {
-      throw new Error("Stock refresh failed");
+      const refreshResult = await response.json();
+      console.log("Stock refresh response (PINV):", refreshResult);
+
+      if (!response.ok) {
+        throw new Error(`Stock refresh failed with status: ${response.status}`);
+      }
+
+      return refreshResult;
+    } catch (error) {
+      console.error("Error in refreshStockDocument (PINV):", error);
+      return { error: error.message };
     }
-
-    return response.json();
   };
 
   const handleSave = async () => {
@@ -748,6 +783,28 @@ const PurchaseInvoice = ({
       alert("Please add at least one item");
       setIsSaving(false);
       return;
+    }
+    if (otherCosts && otherCosts.length > 0) {
+      for (let i = 0; i < otherCosts.length; i++) {
+        const cost = otherCosts[i];
+        const hasData =
+          cost.drAcc?.trim() || cost.crAcc?.trim() || Number(cost.amount) > 0;
+
+        if (hasData) {
+          const isValid =
+            cost.drAcc?.trim() &&
+            cost.crAcc?.trim() &&
+            cost.amount &&
+            Number(cost.amount) > 0;
+          if (!isValid) {
+            alert(
+              `Other Cost row ${i + 1} is invalid.\nCheck Debit, Credit and Amount.`,
+            );
+            setIsSaving(false);
+            return;
+          }
+        }
+      }
     }
     setIsSaving(true);
 
@@ -770,6 +827,46 @@ const PurchaseInvoice = ({
     const supplierAccount = finalSupplier?.ACCOUNT || "";
     const supplierDesc =
       finalSupplier?.DESCRIPTION || finalSupplier?.name || "";
+
+    // --- STOCK CHECK VALIDATION ---
+    try {
+      const checkPayload = calculatedItems
+        .filter((it) => (it?.code || "").toString().trim() !== "")
+        .map((it) => ({
+          cmpcode: COMPANY_CODE,
+          code: String(it.code).trim(),
+        }));
+
+      if (checkPayload.length > 0) {
+        const response = await fetch(`${BASE_URL}/api/StockCheck`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(checkPayload),
+        });
+
+        if (!response.ok) {
+          throw new Error("Stock verification API failed.");
+        }
+
+        const data = await response.json();
+
+        if (data.notMatchingItems && data.notMatchingItems.length > 0) {
+          const missingCodes = data.notMatchingItems
+            .map((it) => it.code)
+            .join(", ");
+          alert(
+            `The following items are not found in stock master:\n${missingCodes}\n\nPlease remove or correct these items before saving.`,
+          );
+          setIsSaving(false);
+          return;
+        }
+      }
+    } catch (err) {
+      console.error("Stock check failed:", err);
+      alert("Stock verification failed. Please check your connection.");
+      setIsSaving(false);
+      return;
+    }
 
     const documentRows = calculatedItems
       .filter((item) => item.code && item.code.trim() !== "")
@@ -826,7 +923,7 @@ const PurchaseInvoice = ({
 
           // Product Info (Line Items)
           Slno: idx + 1,
-          code: item.code || "",
+          code: (item.code || "").toString().trim(),
           description: item.description || "",
           locn: item.location || "",
           unit: item.unit || "",
@@ -876,14 +973,32 @@ const PurchaseInvoice = ({
 
       const result = await response.json();
       console.log("Response from API:", result);
-      await refreshStockDocument(COMPANY_CODE, result["invoiceNo"], DEPARTMENT);
-      if (response?.status === 200) {
-        const invoiceNumber = result?.invoiceNo;
+      if (response?.ok && result) {
+        const invoiceNumber =
+          mode === "edit" || documentNoFromState
+            ? documentData.documentNo
+            : result?.invoiceNo ||
+              result?.srno ||
+              result?.sr_no ||
+              documentData.documentNo ||
+              "";
 
-        // Second API: Save other costs if enabled and has valid data
-        if (isOtherCostEnabled && otherCosts.length > 0) {
+        if (invoiceNumber) {
+          console.log(`Triggering stock refresh for PINV: ${invoiceNumber}`);
+          refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT).catch(
+            (err) => {
+              console.error("Stock refresh failed:", err);
+            },
+          );
+        }
+
+        // Second API: Save other costs if it has valid data
+        if (otherCosts && otherCosts.length > 0) {
           const validOtherCosts = otherCosts.filter(
-            (cost) => cost.drAcc?.trim() && cost.crAcc?.trim(),
+            (cost) =>
+              cost.drAcc?.trim() &&
+              cost.crAcc?.trim() &&
+              Number(cost.amount) > 0,
           );
 
           if (validOtherCosts.length > 0) {
@@ -1006,7 +1121,7 @@ const PurchaseInvoice = ({
               const otherCostResult = await otherCostResponse.json();
               console.log("Other Cost API Response:", otherCostResult);
 
-              if (otherCostResponse?.status !== 200) {
+              if (!otherCostResponse?.ok || !otherCostResult) {
                 console.error("Failed to save other costs:", otherCostResult);
                 alert(
                   `${config.title} failed to save other costs. Please check and try again.`,

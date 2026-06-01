@@ -240,7 +240,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const fetchBomItems = async (productCode) => {
     try {
       setBomLoading(true);
-      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${productCode}/-`;
+      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/${encodeURIComponent(productCode)}/-`;
       // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
 
       const resp = await request({ url, method: "GET" });
@@ -448,7 +448,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     try {
       setServiceLoading(true);
 
-      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/BOQTEMPLATE/${searchText}/-`;
+      const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/BOQTEMPLATE/${encodeURIComponent(searchText)}/-`;
       const resp = await request({
         url,
         method: "GET",

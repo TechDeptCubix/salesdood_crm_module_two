@@ -899,9 +899,21 @@ const GenericInvoiceTable = ({
 
   const updateItem = useCallback(
     (id, field, value) => {
+      const priceField = Object.values(config.columnFieldMap).includes(
+        "unitCost",
+      )
+        ? "unitCost"
+        : "unitPrice";
+
       const updatedItems = items.map((item) => {
         if (item.id === id) {
           const updatedItem = { ...item, [field]: value };
+
+          // If unit becomes FOC, force price to 0
+          if (field === "unit" && value === "FOC") {
+            updatedItem[priceField] = 0;
+            delete updatedItem._manualTotalEdit;
+          }
 
           // When VAT toggle changes, force recalculation by clearing manual flag
           if (field === "vatEnabled") {
@@ -1065,23 +1077,31 @@ const GenericInvoiceTable = ({
       const oldItem = items.find((item) => item.id === rowId);
       const codeHasChanged = oldItem?.code !== selectedItem.Code;
 
-      const updatedItems = items.map((item) =>
-        item.id === rowId
-          ? {
-              ...item,
-              code: selectedItem.Code,
-              description: selectedItem.Description,
-              unit: codeHasChanged ? defaultUnit : item.unit,
-              [priceField]: useCost
+      const updatedItems = items.map((item) => {
+        if (item.id === rowId) {
+          const assignedUnit = codeHasChanged ? defaultUnit : item.unit;
+          const finalPrice =
+            assignedUnit === "FOC"
+              ? 0
+              : useCost
                 ? selectedItem.Cost ||
                   selectedItem.unitCost ||
                   selectedItem.UnitCost ||
                   selectedItem.UNISTCOST ||
                   0
-                : selectedItem.SelPrice || selectedItem.SELPRICE || 0,
-            }
-          : item,
-      );
+                : selectedItem.SelPrice || selectedItem.SELPRICE || 0;
+
+          return {
+            ...item,
+            code: (selectedItem.Code || "").trim(),
+            description: selectedItem.Description,
+            unit: assignedUnit,
+            itemCost: selectedItem.Cost || 0,
+            [priceField]: finalPrice,
+          };
+        }
+        return item;
+      });
 
       onItemsChange(updatedItems);
 
@@ -1429,9 +1449,25 @@ const GenericInvoiceTable = ({
       // Check if the code is actually changing
       const codeIsChanging = field === "code" && currentItem?.code !== value;
 
+      const priceField = Object.values(config.columnFieldMap).includes(
+        "unitCost",
+      )
+        ? "unitCost"
+        : "unitPrice";
+
       const updatedItems = items.map((item) => {
         if (item.id === id) {
-          const updatedItem = { ...item, [field]: value };
+          let newValue = value;
+
+          // If unit is FOC and we're updating a price field, force it to 0
+          if (
+            (field === "unitPrice" || field === "unitCost") &&
+            item.unit === "FOC"
+          ) {
+            newValue = 0;
+          }
+
+          const updatedItem = { ...item, [field]: newValue };
 
           // Clear manual edit flags when base calculation fields change
           if (
@@ -1504,8 +1540,14 @@ const GenericInvoiceTable = ({
       const isVatField = field === "vatPercent" || field === "vatAmount";
       const isVatDisabled = isVatField && item?.vatEnabled === false;
 
+      const isPriceField = field === "unitPrice" || field === "unitCost";
+      const isPriceDisabled = isPriceField && item?.unit === "FOC";
+
+      const isDisabled = isVatDisabled || isPriceDisabled;
+
       let displayValue = params.value || "";
       if (isVatDisabled) displayValue = "0";
+      if (isPriceDisabled) displayValue = "0";
       if (isTotalField && item._manualTotalEdit)
         displayValue = item.total || "";
 
@@ -1523,7 +1565,7 @@ const GenericInvoiceTable = ({
           <InputBase
             type={type}
             value={displayValue}
-            disabled={isVatDisabled}
+            disabled={isDisabled}
             inputProps={{
               title: String(displayValue),
               style: {
@@ -1532,7 +1574,7 @@ const GenericInvoiceTable = ({
                 height: "100%",
                 fontSize: "0.875rem",
                 fontFamily: "inherit",
-                cursor: isVatDisabled ? "not-allowed" : "text",
+                cursor: isDisabled ? "not-allowed" : "text",
               },
             }}
             sx={{
@@ -1540,7 +1582,7 @@ const GenericInvoiceTable = ({
               height: "100%",
               border: "1px solid #e2e5e9",
               borderRadius: "3px",
-              backgroundColor: isVatDisabled
+              backgroundColor: isDisabled
                 ? "#f3f4f6"
                 : isCalculatedField
                   ? "#eff6ff"
@@ -1551,8 +1593,8 @@ const GenericInvoiceTable = ({
                 padding: "0 7px",
                 fontSize: "0.875rem",
                 fontFamily: "inherit",
-                color: isVatDisabled ? "#9ca3af" : "inherit",
-                cursor: isVatDisabled ? "not-allowed" : "text",
+                color: isDisabled ? "#9ca3af" : "inherit",
+                cursor: isDisabled ? "not-allowed" : "text",
                 textAlign: !isCodeField ? "right" : "left",
                 "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
                   WebkitAppearance: "none",
@@ -1715,26 +1757,20 @@ const GenericInvoiceTable = ({
       const rowId = params.row.id;
       const isUnitField = field === "unit";
 
-      // For unit field, ensure current value is always available
-      let validOptions = options || [];
-
-      // If it's a unit field and we have a value but no options yet, create a temporary option
-      if (isUnitField && params.value && validOptions.length === 0) {
-        validOptions = [{ value: params.value, label: params.value }];
-      }
+      // Ensure current value is always available in options
+      let validOptions = [...(options || [])];
 
       // Check if current value exists in options
       const isValidValue = validOptions.some(
         (opt) => opt.value === params.value,
       );
 
-      // For unit field, always use the params.value (even if not in options yet)
-      // For other fields, only use if valid
-      const safeValue = isUnitField
-        ? params.value || ""
-        : isValidValue
-          ? params.value
-          : "";
+      // If current value is not in options, add it as a temporary option
+      if (params.value && !isValidValue) {
+        validOptions.push({ value: params.value, label: params.value });
+      }
+
+      const safeValue = params.value || "";
 
       return (
         <div data-row-id={rowId} data-field={field}>
@@ -1853,10 +1889,6 @@ const GenericInvoiceTable = ({
                   {option.label}
                 </MenuItem>
               ))}
-
-              {!isValidValue && params.value && !isUnitField && (
-                <MenuItem value={params.value}>{params.value}</MenuItem>
-              )}
             </Select>
           </FormControl>
         </div>

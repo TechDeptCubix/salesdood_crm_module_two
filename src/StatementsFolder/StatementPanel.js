@@ -9,7 +9,7 @@ import { TextField, Button, Box } from "@mui/material";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Users, Wallet, Clock } from "lucide-react";
-import { FileText, Printer, Download } from "lucide-react";
+import { FileText, Printer, Download, Eye } from "lucide-react";
 
 import {
   Accordion,
@@ -41,6 +41,12 @@ export default function StatementPanel({
   setIsGroup,
   initialAccountData,
 }) {
+  const [isCallingViewPDFAPI, setIsCallingViewPDFAPI] = useState(false);
+  const [isCallingDownloadPDFAPI, setIsCallingDownloadPDFAPI] = useState(false);
+
+  const [isCallingViewPDFAPIOutstanding, setIsCallingViewPDFAPIOutstanding] = useState(false);
+  const [isCallingDownloadPDFAPIOutstanding, setIsCallingDownloadPDFAPIOutstanding] = useState(false);
+
   const [expanded, setExpanded] = useState("panel1");
   const [value, setValue] = useState("ALL");
 
@@ -50,11 +56,11 @@ export default function StatementPanel({
 
   const [fromDate, setFromDate] = useState(dayjs().format("YYYY-MM-DD"));
   const [systemFromDate, setSystemFromDate] = useState(
-    dayjs().format("YYYY-MM-DD"),
+    dayjs().format("YYYY-MM-DD")
   );
   const [toDate, setToDate] = useState(dayjs().format("YYYY-MM-DD"));
   const [systemToDate, setSystemToDate] = useState(
-    dayjs().format("YYYY-MM-DD"),
+    dayjs().format("YYYY-MM-DD")
   );
 
   const [jobCodeChecked, setJobCodeChecked] = useState(false);
@@ -95,7 +101,8 @@ export default function StatementPanel({
   const [searchTerm, setSearchTerm] = useState("-");
   const [selectedAccountToAPI, setSelectedAccountToAPI] = useState("-");
   const [selectedAccountNameToAPI, setSelectedAccountNameToAPI] = useState("-");
-  const [selectedAccountPhoneToAPI, setSelectedAccountPhoneToAPI] = useState("-");
+  const [selectedAccountPhoneToAPI, setSelectedAccountPhoneToAPI] =
+    useState("-");
   const [selectedAccount2ToAPI, setSelectedAccount2ToAPI] = useState("-");
   const [statementToAPI, setStatementToAPI] = useState("STMT_ACC1");
   const [outStatementToAPI, setOutStatementToAPI] = useState("OUT_ACC1");
@@ -551,7 +558,7 @@ export default function StatementPanel({
     // selectedAccountToAPI
     console.log(
       "🚀 ~ StatementPanel ~ selectedAccountToAPI:",
-      selectedAccountToAPI,
+      selectedAccountToAPI
     );
     console.log("🚀 ~ searchTerm ~ searchTerm:", searchTerm);
 
@@ -593,7 +600,7 @@ export default function StatementPanel({
       : "-";
 
     const currentDepartmentFromLocalStorage = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     );
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/MasterCount/${company_code_from_local_storage}/SALESPERSONLIST/-/${currentDepartmentFromLocalStorage}`;
     axios
@@ -634,13 +641,19 @@ export default function StatementPanel({
 
   const selectedAccountNameFromChild = (acc) => {
     const accountNameSelected = acc?.trim();
-    console.log("selectedAccountNameFromChild accountNameSelected::", accountNameSelected);
+    console.log(
+      "selectedAccountNameFromChild accountNameSelected::",
+      accountNameSelected
+    );
     setSelectedAccountNameToAPI(accountNameSelected);
   };
 
   const selectedAccountPhoneFromChild = (acc) => {
     const accountPhoneSelected = acc?.trim();
-    console.log("selectedAccountPhoneFromChild accountPhoneSelected::", accountPhoneSelected);
+    console.log(
+      "selectedAccountPhoneFromChild accountPhoneSelected::",
+      accountPhoneSelected
+    );
     setSelectedAccountPhoneToAPI(accountPhoneSelected);
   };
 
@@ -664,7 +677,7 @@ export default function StatementPanel({
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -672,7 +685,6 @@ export default function StatementPanel({
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
-
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${company_code_from_local_storage}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/-`;
 
@@ -692,7 +704,7 @@ export default function StatementPanel({
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -810,16 +822,15 @@ export default function StatementPanel({
   const [showStatementAgeingModal, setShowStatementAgeingModal] =
     useState(false);
 
-  // Statement State Variables   
+  // Statement State Variables
   const [statementData, setStatementData] = useState(null);
   const [statementDataRecords, setStatementDataRecords] = useState(null);
-  
-  // Outstanding State Variables   
-    const [outstandingData, setOutstandingData] = useState(null);
+
+  // Outstanding State Variables
+  const [outstandingData, setOutstandingData] = useState(null);
   const [outstandingDataRecords, setOutstandingDataRecords] = useState(null);
 
-
-  // Ageing State Variables   
+  // Ageing State Variables
   const [statementAgeingData, setStatementAgeingData] = useState(null);
 
   const handleOpenStatement = (data) => {
@@ -837,22 +848,21 @@ export default function StatementPanel({
     setShowOutstandingModal(true);
   };
 
-  const handleOpenStatementAgeing = (data , ageingStatementToAPI) => {
-    console.log('ageingStatementToAPI:',ageingStatementToAPI)
+  const handleOpenStatementAgeing = (data, ageingStatementToAPI) => {
+    console.log("ageingStatementToAPI:", ageingStatementToAPI);
     setStatementAgeingData(data);
     setShowStatementAgeingModal(true);
   };
 
   const handleCloseStatement = () => {
-    
     setShowStatementModal(false);
     setStatementData(null);
     setStatementDataRecords(null);
-    
-    setShowOutstandingModal(false)
+
+    setShowOutstandingModal(false);
     setOutstandingData(null);
     setOutstandingDataRecords(null);
-    
+
     setShowStatementAgeingModal(false);
   };
 
@@ -931,7 +941,7 @@ export default function StatementPanel({
   useEffect(() => {
     // Check if any interval is invalid
     const hasInvalid = intervals?.some(
-      (interval, index) => index > 0 && interval <= intervals[index - 1],
+      (interval, index) => index > 0 && interval <= intervals[index - 1]
     );
     setAgeingShowDisabled(hasInvalid);
   }, [intervals]);
@@ -983,49 +993,47 @@ export default function StatementPanel({
   //   }
   // };
 
-
   const onPrintOutstandingStatement = async () => {
-  let company_code_from_local_storage = localStorage.getItem("companyCode")
-    ? localStorage.getItem("companyCode")
-    : "-";
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
 
-  console.log("onPrintOutstandingStatement is clicked");
-  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
+    console.log("onPrintOutstandingStatement is clicked");
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
 
-  let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
-  let agingApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/OUT_AGING_ACC/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+    let agingApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/OUT_AGING_ACC/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
-  try {
-    const [outstandingResponse, agingResponse] = await Promise.all([
-      axios.get(apiUrl),
-      axios.get(agingApiUrl),
-    ]);
+    try {
+      const [outstandingResponse, agingResponse] = await Promise.all([
+        axios.get(apiUrl),
+        axios.get(agingApiUrl),
+      ]);
 
-    const apiData = outstandingResponse.data;
-    const agingData = agingResponse.data;
+      const apiData = outstandingResponse.data;
+      const agingData = agingResponse.data;
 
-    console.log("get apiData:", apiData);
-    console.log("get agingData:", agingData);
+      console.log("get apiData:", apiData);
+      console.log("get agingData:", agingData);
 
-    const data = {
-      selectedAccountToAPI: selectedAccountToAPI,
-      apiData: apiData,
-      agingData: agingData, 
-      fromDate: fromDate,
-      toDate: toDate,
-    };
+      const data = {
+        selectedAccountToAPI: selectedAccountToAPI,
+        apiData: apiData,
+        agingData: agingData,
+        fromDate: fromDate,
+        toDate: toDate,
+      };
 
-    console.log("get outstanding statement on print:", data);
-    handleOpenOutstandingStatement(data);
-
-  } catch (err) {
-    console.error("Error while getting outstanding statement:", err);
-    alert("Error while printing outstanding statement");
-  }
-};
+      console.log("get outstanding statement on print:", data);
+      handleOpenOutstandingStatement(data);
+    } catch (err) {
+      console.error("Error while getting outstanding statement:", err);
+      alert("Error while printing outstanding statement");
+    }
+  };
 
   const onPrintAgeingStatement = async () => {
     console.log("onPrintAgeingStatement is clicked");
@@ -1041,7 +1049,7 @@ export default function StatementPanel({
     const dynamicPart = intervals.join("/");
 
     // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
-    
+
     let apiUrl = "";
     if (isGroup) {
       // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
@@ -1050,7 +1058,7 @@ export default function StatementPanel({
     } else {
       apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAgeing/${company_code_from_local_storage}/${ageingStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/${dynamicPart}/-/-`;
     }
-    
+
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -1063,9 +1071,12 @@ export default function StatementPanel({
       };
       // navigate("/statementDocument", { state: { statementData: data } });
       console.log("get Ageing data on print:", data);
-      console.log("get Ageing ageingStatementToAPI on print:", ageingStatementToAPI);
+      console.log(
+        "get Ageing ageingStatementToAPI on print:",
+        ageingStatementToAPI
+      );
 
-      handleOpenStatementAgeing(data , ageingStatementToAPI);
+      handleOpenStatementAgeing(data, ageingStatementToAPI);
     } catch (err) {
       console.error("Error while getting outstanding statement:", err);
       alert("Error while printing outstanding statement");
@@ -1102,6 +1113,128 @@ export default function StatementPanel({
       onAgeingStatementDataFetched(data);
     } catch (err) {
       console.error("Error while getting ageing statement:", err);
+    }
+  };
+
+  const viewPDFFile = async () => {
+    //let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatementPdf/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/-/-/STATEMENT`;
+
+    setIsCallingViewPDFAPI(true);
+
+    const response = await fetch(apiUrl);
+    const blob = await response.blob();
+
+    setIsCallingViewPDFAPI(false);
+
+    const pdfUrl = window.URL.createObjectURL(blob);
+    window.open(pdfUrl, "_blank");
+  };
+
+  const downloadPDF = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatementPdf/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/-/-/STATEMENT`;
+
+    try {
+      setIsCallingDownloadPDFAPI(true);
+      const response = await fetch(apiUrl, {
+        method: "GET",
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || "Failed to fetch report");
+      }
+      // Get PDF as Blob
+      const blob = await response.blob();
+      // Create download link
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.download = `statement_${selectedAccountToAPI}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(link.href);
+      setIsCallingDownloadPDFAPI(false);
+    } catch (error) {
+      setIsCallingDownloadPDFAPI(false);
+      console.error("Error downloading PDF:", error);
+      alert("Failed to download report");
+    }
+  };
+
+  const viewPDFFileOutstanding = async () => {
+    //let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
+
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingPdf/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/-/-/OUTSTANDING`;
+
+    setIsCallingViewPDFAPIOutstanding(true);
+
+    const response = await fetch(apiUrl);
+    const blob = await response.blob();
+
+    setIsCallingViewPDFAPIOutstanding(false);
+
+    const pdfUrl = window.URL.createObjectURL(blob);
+    window.open(pdfUrl, "_blank");
+  };
+
+  const downloadPDFOutstanding = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingPdf/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/-/-/${fromDate}/${toDate}/-/-/OUTSTANDING`;
+
+    try {
+      setIsCallingDownloadPDFAPIOutstanding(true);
+      const response = await fetch(apiUrl, {
+        method: "GET",
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || "Failed to fetch report");
+      }
+      // Get PDF as Blob
+      const blob = await response.blob();
+      // Create download link
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.download = `statement_${selectedAccountToAPI}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(link.href);
+      setIsCallingDownloadPDFAPIOutstanding(false);
+    } catch (error) {
+      setIsCallingDownloadPDFAPIOutstanding(false);
+      console.error("Error downloading PDF:", error);
+      alert("Failed to download report");
     }
   };
 
@@ -1457,6 +1590,8 @@ export default function StatementPanel({
             </RadioGroup>
           </div>
 
+          <div >
+         
           <div className="flex justify-between gap-2 items-center ">
             <button
               disabled={!selectedAccountToAPI}
@@ -1471,19 +1606,7 @@ export default function StatementPanel({
               <FileText className="w-4 h-4" />
               Show
             </button>
-            {/* <button
-              disabled={!selectedAccountToAPI}
-              onClick={onDownloadPDFAccountStatement}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-yellow-600 hover:bg-yellow-700"
-    }`}
-            >
-              <Download className="w-4 h-4" />
-              Download
-            </button> */}
+
             <button
               disabled={!selectedAccountToAPI}
               onClick={onPrintAccountStatement}
@@ -1497,6 +1620,47 @@ export default function StatementPanel({
               <Printer className="w-4 h-4" />
               Print
             </button>
+            </div>
+
+            <div className="flex justify-between gap-2 items-center ">
+            <button
+              disabled={!selectedAccountToAPI}
+              onClick={downloadPDF}
+              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${
+      !selectedAccountToAPI
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-yellow-600 hover:bg-yellow-700"
+    }`}
+            >
+              {isCallingDownloadPDFAPI && (
+                <span>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                </span>
+              )}
+              <Download className="w-4 h-4" />
+              Download
+            </button>
+
+            <button
+              disabled={!selectedAccountToAPI}
+              onClick={viewPDFFile}
+              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${
+      !selectedAccountToAPI
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-yellow-800 hover:bg-yellow-900"
+    }`}
+            >
+              {isCallingViewPDFAPI && (
+                <span>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                </span>
+              )}
+              <Eye className="w-4 h-4" />
+              View
+            </button>
+            </div>
 
             {/* <div>
               <h3>Statement PDF</h3>
@@ -1650,6 +1814,8 @@ export default function StatementPanel({
             </RadioGroup>
           </Box>
 
+          <div >
+
           <div className="flex justify-between gap-2 items-center ">
             <button
               disabled={!selectedAccountToAPI}
@@ -1677,7 +1843,50 @@ export default function StatementPanel({
               <Printer className="w-4 h-4" />
               Print
             </button>
+            </div>
+
+            <div className="flex justify-between gap-2 items-center ">
+            <button
+              disabled={!selectedAccountToAPI}
+              onClick={downloadPDFOutstanding}
+              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${
+      !selectedAccountToAPI
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-yellow-600 hover:bg-yellow-700"
+    }`}
+            >
+              {isCallingDownloadPDFAPIOutstanding && (
+                <span>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                </span>
+              )}
+              <Download className="w-4 h-4" />
+              Download
+            </button>
+
+            <button
+              disabled={!selectedAccountToAPI}
+              onClick={viewPDFFileOutstanding}
+              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${
+      !selectedAccountToAPI
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-yellow-800 hover:bg-yellow-900"
+    }`}
+            >
+              {isCallingViewPDFAPIOutstanding && (
+                <span>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                </span>
+              )}
+              <Eye className="w-4 h-4" />
+              View
+            </button>
+            </div>
+            
           </div>
+          
         </AccordionDetails>
       </Accordion>
 
@@ -1763,8 +1972,8 @@ export default function StatementPanel({
                     index === 0
                       ? "Starting value"
                       : isInvalid
-                        ? `Must be greater than ${intervals[index - 1]}`
-                        : "Valid"
+                      ? `Must be greater than ${intervals[index - 1]}`
+                      : "Valid"
                   }
                   sx={{
                     "& .MuiInputLabel-root": {
@@ -1915,10 +2124,6 @@ export default function StatementPanel({
           </div>
         </div>
       )}
-
-
-
-
 
       {showStatementAgeingModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">

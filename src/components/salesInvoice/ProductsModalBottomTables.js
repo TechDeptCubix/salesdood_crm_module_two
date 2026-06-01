@@ -14,7 +14,7 @@ const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
   const { request } = useApi();
 
   const getSafeProductId = (product) =>
-    product?.id?.toString()?.replace(/\//g, "%2F") || "";
+    product?.Code?.toString()?.replace(/\//g, "%2F") || "";
 
   const fetchData = async (endpoint, setter) => {
     try {

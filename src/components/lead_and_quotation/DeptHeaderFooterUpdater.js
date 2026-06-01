@@ -5,11 +5,14 @@ import { Upload, Loader2, Eye, Camera } from "lucide-react";
 const DeptHeaderFooterUpdater = () => {
   const [deptList, setDeptList] = useState([]);
   const [selectedDept, setSelectedDept] = useState("");
+  const [selectedDeptObject, setSelectedDeptObject] = useState(null);
   const [uploadType, setUploadType] = useState("rh"); // rh, rf, or seal
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewData, setPreviewData] = useState(null);
   const [isFetchingInfo, setIsFetchingInfo] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingBranchMargin, setIsUploadingBranchMargin] = useState(false);
+  
   const [isFetchingDepts, setIsFetchingDepts] = useState(false);
 
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -26,6 +29,7 @@ const DeptHeaderFooterUpdater = () => {
         setDeptList(response.data);
         if (!selectedDept) {
           setSelectedDept(response.data[0].deptno);
+          setSelectedDeptObject(response.data[0]);
         }
       }
     } catch (error) {
@@ -114,6 +118,85 @@ const DeptHeaderFooterUpdater = () => {
     }
   };
 
+  const handleSaveBranchMarginPercentage = async () => {
+    if (!selectedDeptObject) {
+      alert("Please select a department first.");
+      return;
+    }
+
+ // Clean and validate
+ const trimmedValue = String(selectedDeptObject.pinvapr || "").trim();
+
+ if (!trimmedValue) {
+   alert("Please enter branch margin %");
+   return;
+ }
+
+ // Validate it's a number
+ const numValue = parseFloat(trimmedValue);
+ if (isNaN(numValue)) {
+   alert("Please enter a valid number");
+   return;
+ }
+
+    setIsUploadingBranchMargin(true);
+    try {
+      const apiPaths = JSON.parse(
+        localStorage.getItem("apiPaths") || "[]"
+      );
+      const companyCode =
+        localStorage.getItem("companyCode") || "-";
+      const baseUrl =
+        apiPaths[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+        console.log("apiPaths", apiPaths)
+
+      const arrayToPass = [
+        {
+          compcode: companyCode,
+          mod: "M", // M for modify
+          deptno: selectedDeptObject.deptno,
+          deptnodesc: selectedDeptObject.deptnodesc,
+          listorder: selectedDeptObject.listorder || 4,
+          emirates: selectedDeptObject.emirates || "",
+          deptloc: selectedDeptObject.deptloc || "",
+          ref: selectedDeptObject.ref || "",
+          pinvapr: String(selectedDeptObject.pinvapr || "0"),
+          blkdt: selectedDeptObject.blkdt || null,
+          reportpath: selectedDeptObject.reportpath || "",
+          enable: selectedDeptObject.enable || "",
+        },
+      ];
+
+      let arraytoPassStringified = JSON.stringify(arrayToPass)
+
+
+      console.log("arraytoPassStringified",arraytoPassStringified)
+
+      
+
+      const response = await axios.post(
+        `${baseUrl}/api/CRMDeptReg`,
+        arraytoPassStringified,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        alert("Branch Margin updated successfully!");
+        fetchDeptList(); // Refresh the data
+      }
+    } catch (error) {
+      console.error("Error updating branch margin:", error);
+      alert("Failed to update Branch Margin.");
+    } finally {
+      setIsUploadingBranchMargin(false);
+    }
+  }
+
   return (
     <div className="p-6 space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -125,7 +208,14 @@ const DeptHeaderFooterUpdater = () => {
             </label>
             <select
               value={selectedDept}
-              onChange={(e) => setSelectedDept(e.target.value)}
+              // onChange={(e) => setSelectedDept(e.target.value)}
+              onChange={(e) => {
+                const selected = deptList.find(
+                  (item) => item.deptno === e.target.value
+                );
+                setSelectedDept(e.target.value);
+                setSelectedDeptObject(selected); // Save the full object
+              }}
               disabled={isFetchingDepts}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all disabled:bg-gray-50"
             >
@@ -189,8 +279,8 @@ const DeptHeaderFooterUpdater = () => {
               {uploadType === "rh"
                 ? "Header"
                 : uploadType === "rf"
-                  ? "Footer"
-                  : "Seal"}
+                ? "Footer"
+                : "Seal"}
             </label>
             <div
               className={`border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-blue-400 transition-all cursor-pointer bg-gray-50 ${
@@ -249,6 +339,45 @@ const DeptHeaderFooterUpdater = () => {
               Upload
             </button>
           </div>
+
+          {/* branch margin % start */}
+          <div className="space-y-2 pt-4 border-t border-gray-200">
+            <label className="block text-sm font-medium text-gray-700">
+              Branch Margin % 
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                value={selectedDeptObject?.pinvapr || ""}
+                onChange={(e) => {
+                  setSelectedDeptObject((prev) => ({
+                    ...prev,
+                    pinvapr: e.target.value,
+                  }));
+                }}
+                onWheel={(e) => e.preventDefault()}
+                onKeyDown={(e) => {
+                  if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
+                placeholder=""
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              />
+              <button
+                onClick={handleSaveBranchMarginPercentage}
+                disabled={isUploadingBranchMargin}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-green-300 flex items-center justify-center gap-2 font-medium transition-all shadow-sm"
+              >
+                {isUploadingBranchMargin ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Save"
+                )}
+              </button>
+            </div>
+          </div>
+          {/* branch margin % end */}
         </div>
 
         {/* Preview Section */}

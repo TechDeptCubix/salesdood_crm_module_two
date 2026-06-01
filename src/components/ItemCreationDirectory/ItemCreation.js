@@ -1,10 +1,6 @@
-import Details from "./tabs/Details";
-import Settings from "./tabs/Settings";
 import BasicInformation from "./tabs/BasicInformation";
-
 import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
-import { FaArrowUp, FaArrowDown, FaChartBar } from "react-icons/fa";
 import { data, useLocation } from "react-router-dom";
 
 import axios from "axios";
@@ -36,6 +32,7 @@ import {
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import ProductListing from "../salesInvoice/ProductsModal";
 import Modal from "../common/CommonModal";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const ItemCreation = () => {
   const [tabIndex, setTabIndex] = useState(0);
@@ -68,6 +65,7 @@ const ItemCreation = () => {
   const [modalTotalRows, setModalTotalRows] = useState(0);
   const [modalSearchQuery, setModalSearchQuery] = useState("-");
   const [loadingModalData, setLoadingModalData] = useState(false);
+  const departmentLocation = localStorage.getItem("departmentLocation") || "A";
 
   const BOMRef = useRef();
 
@@ -700,7 +698,7 @@ const ItemCreation = () => {
   const fetchProductDataForModal = async (
     query = "-",
     searchByValue = searchBy,
-    location = "A",
+    location = departmentLocation,
     page = modalPageNumber,
     limit = modalPageSize,
   ) => {
@@ -709,8 +707,6 @@ const ItemCreation = () => {
       let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
       const BASE_URL = apiPaths[0]?.API_CONFIG;
       const COMPANY_CODE = localStorage.getItem("companyCode");
-      const departmentLocation =
-        localStorage.getItem("departmentLocation") || "A";
 
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
@@ -733,7 +729,13 @@ const ItemCreation = () => {
   const handleModalSearchQueryChange = async (query = "-") => {
     setModalSearchQuery(query);
     setModalPageNumber(1);
-    await fetchProductDataForModal(query, searchBy, "A", 1, modalPageSize);
+    await fetchProductDataForModal(
+      query,
+      searchBy,
+      departmentLocation,
+      1,
+      modalPageSize,
+    );
     await fetchModalTotalCount(query, searchBy);
   };
 
@@ -742,7 +744,7 @@ const ItemCreation = () => {
       fetchProductDataForModal(
         modalSearchQuery,
         searchBy,
-        "A",
+        departmentLocation,
         modalPageNumber,
         modalPageSize,
       );
@@ -756,7 +758,13 @@ const ItemCreation = () => {
         e.preventDefault();
         setModalSearchQuery("-");
         setModalPageNumber(1);
-        fetchProductDataForModal("-", searchBy, "A", 1, modalPageSize);
+        fetchProductDataForModal(
+          "-",
+          searchBy,
+          departmentLocation,
+          1,
+          modalPageSize,
+        );
         fetchModalTotalCount("-", searchBy);
         setIsModalOpen(true);
       }
@@ -846,7 +854,7 @@ const ItemCreation = () => {
       setOnlineMarketplace(mappedData.onlineMarketplace);
       setBlockFromOrder(mappedData.blockFromOrder);
       setFormData(mappedData);
-      setSelectedItemType(item.dac === false ? "service" : "inventory");
+      setSelectedItemType("inventory");
       setIsEdit(false);
       setFetchImageAllow(true);
 
@@ -859,6 +867,7 @@ const ItemCreation = () => {
   };
 
   const handleEditExistingItem = async (editItemCode) => {
+    console.log(editItemCode, "editItemCode");
     try {
       let company_code_from_local_storage = localStorage.getItem("companyCode")
         ? localStorage.getItem("companyCode")
@@ -945,7 +954,7 @@ const ItemCreation = () => {
       setOnlineMarketplace(mappedData.onlineMarketplace);
       setBlockFromOrder(mappedData.blockFromOrder);
       setFormData(mappedData);
-      setSelectedItemType(item.dac === false ? "service" : "inventory");
+      setSelectedItemType(item.dac === true ? "service" : "inventory");
       setIsEdit(true);
     } catch (error) {
       console.error("Error loading item details");
@@ -1212,20 +1221,22 @@ const ItemCreation = () => {
                 }
                 label={`Inventory`}
               />
-              <FormControlLabel
-                value="service"
-                control={
-                  <Radio
-                    sx={{
-                      color: "#BD1528",
-                      "&.Mui-checked": {
+              {checkIfUserHasAccess("WP") && (
+                <FormControlLabel
+                  value="service"
+                  control={
+                    <Radio
+                      sx={{
                         color: "#BD1528",
-                      },
-                    }}
-                  />
-                }
-                label={`Service`}
-              />
+                        "&.Mui-checked": {
+                          color: "#BD1528",
+                        },
+                      }}
+                    />
+                  }
+                  label={`Service`}
+                />
+              )}
             </RadioGroup>
           </FormControl>
         </div>
