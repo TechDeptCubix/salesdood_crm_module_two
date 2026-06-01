@@ -498,6 +498,11 @@ const menu_list = [
     menu_id: "Projects_Dashboard",
     url_path: "/projectsDashboard",
     image: view_sales_order_list,
+  }, 
+  {
+    menu_id: "Price_Manager",
+    url_path: "/price_manager",
+    image: view_sales_order_list,
   },
 ];
 
