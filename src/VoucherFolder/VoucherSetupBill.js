@@ -2,8 +2,8 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
-const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
-  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
+  const COMPANY_CODE = companyCode || localStorage.getItem("companyCode") || "-";
   const today = new Date().toISOString().split("T")[0];
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
@@ -14,10 +14,10 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
   const [accountsToTransfer, setAccountsToTransfer] = useState([]);
   const [sumOfAmounts, setSumOfAmounts] = useState(0);
 
-  // Fetch accounts on component mount
+  // Fetch accounts on component mount or when dependencies change
   useEffect(() => {
     fetchSetUpBillAccounts();
-  }, []);
+  }, [COMPANY_CODE, selectedAccount, fromDate, toDate]);
 
   // Update sum of amounts whenever amounts change
   useEffect(() => {
@@ -46,7 +46,7 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/RECEIPTS/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
-
+    console.log("Setup Bill URL", apiUrl)
     try {
       const response = await axios.get(apiUrl);
       const data = response.data;
@@ -62,7 +62,6 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
     updatedAmounts[index] = Number(value) || 0; // Ensure number
     setAmounts(updatedAmounts);
 
-    // If the row is selected, update accountsToTransfer with the new amount
     if (selectedToggle[index]) {
       setAccountsToTransfer((prev) => {
         const updated = [...prev];
@@ -95,7 +94,6 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
       return updated;
     });
 
-    // Update accountsToTransfer based on checkbox state.
     if (checked) {
       const selectedAcc = {
         ...accounts[index],
@@ -118,38 +116,23 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
   };
 
   return (
-    <div className="max-h-[800px] max-w-9xl mx-auto overflow-y-auto">
-      <div className="max-h-[700px] max-w-7xl mx-auto overflow-y-auto border rounded mb-4 bg-gray-100 font-normal">
+    /* Changed to flex layout with a defined height so it behaves correctly as a dashboard widget */
+    <div className="h-[600px] max-w-9xl mx-auto flex flex-col justify-between p-2">
+
+      {/* 1. Scrollable Table Container */}
+      <div className="flex-grow overflow-y-auto border rounded mb-4 bg-gray-100 font-normal">
         <table className="relative w-full text-sm border-collapse">
-          <thead>
+          <thead className="sticky top-0 z-20 bg-gray-100">
             <tr>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Amount
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1 z-10">
-                Select
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Bal Amount
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Ref
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Inv Date
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Cur
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Rate
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                FC Amount
-              </th>
-              <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                Dept No
-              </th>
+              <th className="font-normal border px-2 py-1">Amount</th>
+              <th className="font-normal border px-2 py-1">Select</th>
+              <th className="font-normal border px-2 py-1">Bal Amount</th>
+              <th className="font-normal border px-2 py-1">Ref</th>
+              <th className="font-normal border px-2 py-1">Inv Date</th>
+              <th className="font-normal border px-2 py-1">Cur</th>
+              <th className="font-normal border px-2 py-1">Rate</th>
+              <th className="font-normal border px-2 py-1">FC Amount</th>
+              <th className="font-normal border px-2 py-1">Dept No</th>
             </tr>
           </thead>
           <tbody>
@@ -166,7 +149,7 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
                       className="w-full border-none text-right rounded font-semibold text-sm"
                     />
                   </td>
-                  <td className="border w-24 bg-white  text-center">
+                  <td className="border w-24 bg-white text-center">
                     <label className="relative inline-block w-[3.5em] h-[2em]">
                       <input
                         type="checkbox"
@@ -227,17 +210,19 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend }) => {
           </tbody>
         </table>
       </div>
-      <div className="flex justify-between items-center">
+
+      {/* 2. Sticky Footer Bar */}
+      <div className="flex justify-between items-center bg-white pt-2 border-t">
         <div>
-          <p>
+          <p className="text-sm text-gray-700">
             Total:{" "}
-            <span className="font-semibold text-blue-700">{sumOfAmounts}</span>
+            <span className="font-semibold text-blue-700 text-base">{sumOfAmounts}</span>
           </p>
         </div>
         <button
           onClick={onTransfer}
           type="button"
-          className="bg-blue-500 text-center w-32 rounded-xl h-10 relative text-white text-base font-medium group"
+          className="bg-blue-500 text-center w-32 rounded-xl h-10 relative text-white text-base font-medium group flex-shrink-0"
         >
           <div className="bg-white rounded-lg h-8 w-1/4 flex items-center justify-center absolute left-1 top-[4.5px] group-hover:w-[132px] z-10 duration-500">
             <svg

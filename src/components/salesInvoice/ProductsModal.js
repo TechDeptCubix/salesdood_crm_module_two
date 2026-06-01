@@ -34,6 +34,7 @@ const ProductListing = ({
   pageSize,
   totalRows,
   onPageChange,
+  isFullPage = false,
 }) => {
   const [searchTerm, setSearchTerm] = useState(searchQuery || "");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -108,8 +109,8 @@ const ProductListing = ({
   const processedRows = useMemo(() => {
     if (modalSuggestions && modalSuggestions.length > 0) {
       return modalSuggestions.map((item, index) => ({
-        // Use a unique combination of Code and index to prevent duplicate key warnings
-        id: item.Code ? `${item.Code}-${index}` : index + 1,
+        // Use stable item.Code as the ID if available, otherwise fall back to row-index
+        id: item.Code || `row-${index}`,
         ...item,
       }));
     }
@@ -149,7 +150,7 @@ const ProductListing = ({
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (onSearchQueryChange) {
-        const queryToSend = searchTerm.trim() === "" ? "-" : searchTerm.trim();
+        const queryToSend = searchTerm?.trim() === "" ? "-" : searchTerm?.trim();
         onSearchQueryChange(queryToSend);
       }
     }, 400);
@@ -448,7 +449,7 @@ const ProductListing = ({
   };
 
   return (
-    <div className="w-full bg-gray-50 flex flex-col min-h-screen">
+    <div className={`w-full bg-gray-50 flex flex-col ${isFullPage ? "min-h-screen" : "h-full"}`}>
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-25 z-40"
@@ -553,7 +554,15 @@ const ProductListing = ({
             </div>
           </div>
 
-          <div className="h-96 w-full" ref={tableRef}>
+          <div
+            className="w-full transition-all duration-200"
+            style={{
+              height: isFullPage ? "calc(100vh - 420px)" : "calc(60vh - 120px)",
+              minHeight: isFullPage ? "400px" : "280px",
+              maxHeight: isFullPage ? "none" : "480px"
+            }}
+            ref={tableRef}
+          >
             <Box
               sx={{
                 height: "100%",
@@ -577,6 +586,8 @@ const ProductListing = ({
                 rowCount={totalRows}
                 disableColumnMenu
                 rowHeight={40}
+                rowBuffer={10}
+                columnBuffer={5}
                 onRowSelectionModelChange={handleRowSelectionChange}
                 sx={{
                   border: "none",

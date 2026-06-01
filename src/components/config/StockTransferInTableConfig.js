@@ -1,3 +1,5 @@
+export const BRANCH_TRANSFER_MARGIN_PERCENT = 55;
+
 // 1. Column Order for Stock Transfer In
 export const stockTransferInDefaultColumnsOrder = [
   "Slno",
@@ -6,8 +8,10 @@ export const stockTransferInDefaultColumnsOrder = [
   "Locn",
   "Unit",
   "Qty",
-  "BilledAmount",
   "UnitCost",
+  "Margin",
+  "BilledPrice",
+  "BilledAmount",
   "Amount",
   "Fraction",
   "AvlQty",
@@ -23,6 +27,8 @@ export const stockTransferInColumnFieldMap = {
   Locn: "location",
   Unit: "unit",
   Qty: "qty",
+  Margin: "margin",
+  BilledPrice: "billedPrice",
   BilledAmount: "billedAmount",
   UnitCost: "unitCost",
   Amount: "amount",
@@ -38,14 +44,25 @@ export const getStockTransferInBaseColumn = (
   widthMap,
   renderers,
   locationOptions,
-  unitOptions
+  unitOptions,
+  documentData,
 ) => {
+  let headerName =
+    Object.entries(stockTransferInColumnFieldMap).find(
+      ([, value]) => value === field,
+    )?.[0] || field;
+
+  if (field === "margin") {
+    const marginPercent =
+      documentData?.marginPercent !== undefined
+        ? documentData.marginPercent
+        : BRANCH_TRANSFER_MARGIN_PERCENT;
+    headerName = `Margin (${marginPercent}%)`;
+  }
+
   const baseConfig = {
     field,
-    headerName:
-      Object.entries(stockTransferInColumnFieldMap).find(
-        ([, value]) => value === field
-      )?.[0] || field,
+    headerName,
     width: widthMap?.[field] || 100,
     sortable: false,
     filterable: false,
@@ -53,7 +70,7 @@ export const getStockTransferInBaseColumn = (
   };
 
   // Editable Numeric Fields
-  const numericEditableFields = ["qty", "billedAmount", "unitCost"];
+  const numericEditableFields = ["qty", "unitCost", ""];
   if (numericEditableFields.includes(field)) {
     return {
       ...baseConfig,
@@ -63,12 +80,22 @@ export const getStockTransferInBaseColumn = (
   }
 
   // Calculated / Read-only Numeric Fields
-  const numericReadOnlyFields = ["fraction", "avlQty"];
+  const numericReadOnlyFields = [
+    "fraction",
+    "avlQty",
+    "amount",
+    "billedPrice",
+    "margin",
+    "billedAmount",
+  ];
   if (numericReadOnlyFields.includes(field)) {
     return {
       ...baseConfig,
       type: "number",
-      renderCell: (params) => params.value?.toLocaleString() || 0,
+      renderCell: (params) =>
+        typeof params.value === "number"
+          ? params.value.toFixed(2)
+          : params.value?.toLocaleString() || 0,
     };
   }
 
@@ -100,18 +127,48 @@ export const getStockTransferInBaseColumn = (
   return baseConfig;
 };
 
-// 4. Calculations (Calculates Amount = Qty * UnitCost)
-export const calculateStockTransferInRow = (item) => {
+// margin       = unitCost × marginPercent% (per-unit margin amount)
+// billedPrice  = unitCost + margin         (per-unit billed price)
+// billedAmount = qty × billedPrice         (total line billed amount)
+// amount       = unitCost × qty            (total line cost amount)
+export const calculateStockTransferInRow = (item, documentData = {}) => {
   const qty = Number(item.qty) || 0;
   const unitCost = Number(item.unitCost) || 0;
-  const billedAmount = Number(item.billedAmount) || 0;
+  const amount = unitCost * qty;
+
+  const isBranchTransfer = documentData?.documentType === "BRANCHTRANSFER";
+
+  if (isBranchTransfer) {
+    const marginPercent =
+      documentData?.marginPercent !== undefined
+        ? Number(documentData.marginPercent)
+        : BRANCH_TRANSFER_MARGIN_PERCENT;
+
+    const margin = (unitCost * marginPercent) / 100;
+    const billedPrice = unitCost + margin;
+    const billedAmount = qty * billedPrice;
+
+    return {
+      ...item,
+      qty,
+      unitCost,
+      amount,
+      margin,
+      billedPrice,
+      billedAmount,
+      total: billedAmount,
+    };
+  }
 
   return {
     ...item,
     qty,
     unitCost,
-    billedAmount,
-    amount: qty * unitCost, // Auto-calculating line total
+    amount,
+    margin: 0,
+    billedPrice: unitCost,
+    billedAmount: amount,
+    total: amount,
   };
 };
 
@@ -133,10 +190,12 @@ export const newStockTransferInItem = (id, sino, defaultLocation) => ({
   location: defaultLocation,
   unit: "",
   qty: 0,
-  billedAmount: 0,
   unitCost: 0,
   amount: 0,
-  fraction: 0,
+  margin: 0,
+  billedPrice: 0,
+  billedAmount: 0,
+  fraction: 1,
   avlQty: 0,
   reqDep: "",
   reqNo: "",
@@ -151,6 +210,8 @@ export const stockTransferInColumnPercents = {
   location: 10,
   unit: 8,
   qty: 8,
+  margin: 8,
+  billedPrice: 8,
   billedAmount: 8,
   unitCost: 8,
   amount: 8,

@@ -431,6 +431,25 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Branch_Transfer_Out",
+    url_path: "/branch_transfer",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Branch_Transfer_Out_List",
+    url_path: "/branch_transfer_list",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Branch_Transfer_In_List",
+    url_path: "/branch_transfer_in_list",
+    image: view_sales_order_list,
+  },{
+    menu_id: "Branch_Transfer_In",
+    url_path: "/branch_transfer_in",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Sunrise_Job_Form",
     url_path: "/job_form",
     image: view_sales_order_list,

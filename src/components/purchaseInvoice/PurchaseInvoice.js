@@ -124,6 +124,10 @@ const PurchaseInvoice = ({
     debitAcc: "",
     invNumber: "",
     vatAcc: "",
+    vatAccName: "",
+    debitAccName: "",
+    vatAccImpName: "",
+    creditAccName: "",
   });
 
   const fetchDocumentDetail = async (documentNo) => {
@@ -167,6 +171,7 @@ const PurchaseInvoice = ({
               : "Import",
           shipRef: header.shipref,
           debitAcc: header.purchAccount || prev.debitAcc || "",
+
           creditAcc: header.account || prev.creditAcc || "",
 
           vatAcc: header.vatacc || prev.vatAcc || "",
@@ -898,7 +903,7 @@ const PurchaseInvoice = ({
           docref: documentData.docRef || "",
           cfagent: documentData.cfAgent || "",
           purchAccount: documentData.debitAcc,
-          purchAccDesc: CURRENT_USER,
+          purchAccDesc: documentData.debitAccName || "",
           rate: documentData.currencyRate || "1",
           local: documentData.purchaseType === "Local" ? "0" : "1",
           othercost: totals.otherCharges || "0",
@@ -945,7 +950,7 @@ const PurchaseInvoice = ({
           group: item.group || "",
           "disc%": Number(item["Discount%"]) || "0",
           git: item.git || "0",
-          Salesperson: item.salesperson || "SUN001",
+          Salesperson: item.salesperson || "",
           bin: item.bin || "",
           RemarksLine: item.remarks || "",
           DCP: item.dcp || "0",

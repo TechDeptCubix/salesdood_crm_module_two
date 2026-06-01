@@ -29,11 +29,16 @@ const useColumnManager = ({
   const tableRef = useRef();
   const timeoutRef = useRef(null);
 
+  const dataKeysString = useMemo(() => {
+    if (!data || data.length === 0) return "";
+    return Object.keys(data[0]).join(",");
+  }, [data]);
+
   // Generate base columns from data
   const baseColumns = useMemo(() => {
     if (!data || data.length === 0) return [];
     return generateColumnsFunction ? generateColumnsFunction(data) : [];
-  }, [data, generateColumnsFunction]);
+  }, [dataKeysString, generateColumnsFunction]);
 
   // Extract field names from base columns
   const fieldNames = useMemo(
@@ -301,14 +306,20 @@ const useColumnManager = ({
           });
 
           setUserResizedWidths(parsedWidths);
-          setColumnVisibilityModel(parsedVisibility);
+          // Merge with initial visibility to include new fields
+          setColumnVisibilityModel((prev) => ({ ...prev, ...parsedVisibility }));
         }
 
         if (config?.C_style2) {
           const orderArray = config.C_style2.split(";").map((field) =>
             field.trim()
           );
-          setColumnsOrder(orderArray);
+          // Add any new fields that aren't in the saved order
+          setColumnsOrder((prev) => {
+            const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+            const newFields = defaultOrder.filter((f) => !orderArray.includes(f));
+            return [...orderArray, ...newFields];
+          });
         }
       }
     } catch (err) {

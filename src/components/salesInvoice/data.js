@@ -145,13 +145,15 @@ export const workOrderData = [
     soUid: "",
   },
 ];
+const defaultLocation = localStorage.getItem("defaultLocation") || "A";
+
 export const stockTransferInData = [
   {
     id: 1,
     sino: 1,
     code: "",
     description: "",
-    location: "",
+    location: defaultLocation,
     unit: "",
     qty: 0,
     unitPrice: 0,
@@ -166,6 +168,9 @@ export const stockTransferInData = [
     vatAmount: 0,
     total: 0,
     soUid: "",
+    billedPrice: 0,
+    margin: 0,
+    billedAmount: 0
   },
 ];
 export const countriesList = [

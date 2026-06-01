@@ -22,7 +22,7 @@ const DocumentHeader = ({
   searchTerm,
   setSearchTerm,
   showType,
-  setShowType = () => {},
+  setShowType = () => { },
   onExport,
   total,
   documentType,
@@ -33,8 +33,8 @@ const DocumentHeader = ({
   billedQuotationsCount = 0,
   doctype = "DO NO",
   showFilter = true,
-  onBarcodeClick = () => {},
-  onNewArrivalClick = () => {},
+  onBarcodeClick = () => { },
+  onNewArrivalClick = () => { },
   showPrint = true,
   showActivitySidebar = true,
 }) => {
@@ -126,9 +126,15 @@ const DocumentHeader = ({
                         ? "WORD"
                         : documentType === "WARRANTYCLAIM"
                           ? "CLAIM"
-                          : documentType === "GOODSINTRANSIT"
-                            ? "GIT"
-                            : "DORD";
+                          : documentType === "STOCKTRANSFEROUT"
+                            ? "STOCKTRANSFEROUT"
+                            : documentType === "STOCKTRANSFERIN"
+                              ? "STOCKTRANSFERIN"
+                              : documentType === "BRANCHTRANSFER"
+                                ? "BTOUT"
+                                : documentType === "GOODSINTRANSIT"
+                                  ? "GIT"
+                                  : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -148,9 +154,15 @@ const DocumentHeader = ({
                         ? "WO NO"
                         : documentType === "WARRANTYCLAIM"
                           ? "CLAIM_NO"
-                          : documentType === "GOODSINTRANSIT"
+                          : documentType === "STOCKTRANSFEROUT"
                             ? "GIT NO"
-                            : "DO NO";
+                            : documentType === "STOCKTRANSFERIN"
+                              ? "GIT NO"
+                              : documentType === "BRANCHTRANSFER"
+                                ? "TROUT_NO"
+                                : documentType === "GOODSINTRANSIT"
+                                  ? "GIT NO"
+                                  : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -207,9 +219,11 @@ const DocumentHeader = ({
                         ? "work_order"
                         : documentType === "WARRANTYCLAIM"
                           ? "warranty_claim"
-                          : documentType === "GOODSINTRANSIT"
-                            ? "goods_in_transit"
-                            : "delivery_order";
+                          : documentType === "BRANCHTRANSFER"
+                            ? "branch_transfer_out"
+                            : documentType === "GOODSINTRANSIT"
+                              ? "goods_in_transit"
+                              : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
@@ -329,9 +343,8 @@ const DocumentHeader = ({
           cmpcode: config.COMPANY_CODE,
           doc_no: deliveryData[0]?.[payloadDocNo] || "",
           status: "printed",
-          evaluationcomments: `Printed ${
-            templateLabels[selectedTemplate] || selectedTemplate
-          }`,
+          evaluationcomments: `Printed ${templateLabels[selectedTemplate] || selectedTemplate
+            }`,
           userid: config.CURRENT_USER,
           deptno: config.DEPARTMENT_NO,
           doctype: payloadDocType,
@@ -355,9 +368,8 @@ const DocumentHeader = ({
     <div className={` bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}>
       <div className="px-4 py-4">
         <div
-          className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${
-            documentType === "QUOTATION" ? "mb-4" : ""
-          }`}
+          className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${documentType === "QUOTATION" ? "mb-4" : ""
+            }`}
         >
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -372,11 +384,10 @@ const DocumentHeader = ({
             {showActivitySidebar && (
               <button
                 onClick={() => setShowSidebar(!showSidebar)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                  showSidebar
-                    ? "bg-white text-indigo-700 shadow-md"
-                    : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${showSidebar
+                  ? "bg-white text-indigo-700 shadow-md"
+                  : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
+                  }`}
               >
                 <Activity className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">
@@ -460,11 +471,10 @@ const DocumentHeader = ({
                     <button
                       key={opt}
                       onClick={() => setShowType(valueToPass)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                        isActive
-                          ? "bg-white text-indigo-700 shadow-sm"
-                          : "text-white/90 hover:text-white hover:bg-white/10"
-                      }`}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${isActive
+                        ? "bg-white text-indigo-700 shadow-sm"
+                        : "text-white/90 hover:text-white hover:bg-white/10"
+                        }`}
                     >
                       {opt}
                     </button>
@@ -512,6 +522,18 @@ const DocumentHeader = ({
                   ) : documentType === "GOODSINTRANSIT" ? (
                     <option value="goods_in_transit_template1">
                       Goods In Transit
+                    </option>
+                  ) : documentType === "STOCKTRANSFEROUT" ? (
+                    <option value="stock_transfer_out_template1">
+                      Stock Transfer Out
+                    </option>
+                  ) : documentType === "STOCKTRANSFERIN" ? (
+                    <option value="stock_transfer_in_template1">
+                      Stock Transfer In
+                    </option>
+                  ) : documentType === "BRANCHTRANSFER" ? (
+                    <option value="branch_transfer_out_template1">
+                      Branch Transfer
                     </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
                     <option value="po_template1">Purchase Order</option>
