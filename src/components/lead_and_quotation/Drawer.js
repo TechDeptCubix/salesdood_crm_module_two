@@ -25,7 +25,6 @@ import QuotationComponent from "../../modals/QuoteLead";
 import { useNavigate } from "react-router-dom";
 
 const Drawer = ({
-  filteredQualifiedLeadRows,
   showDrawer,
   setShowDrawer,
   selectedLead,

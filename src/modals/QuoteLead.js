@@ -221,7 +221,7 @@ Warranty Terms
   const [discountValue, setDiscountValue] = useState(0);
 
   const loc = useLocation();
-  const selectedLead = loc.state?.selectedLead; // confirmed since no editing here like in view lead no need to call single api to get lead details
+  const selectedLead = loc.state?.selectedLead ?? null; // confirmed since no editing here like in view lead no need to call single api to get lead details
   const previous_page_url_last_part = loc.state?.previous_page_url_last_part;
   console.log(
     "selectedLead in QuoteLead previous_page_url_last_part",
@@ -1285,6 +1285,11 @@ Warranty Terms
       return;
     }
 
+    if (!typedSalesPersonId || typedSalesPersonId.toString().trim().length === 0) {
+      alert("Please select salesperson");
+      return;
+    }
+
     const requestData = validProducts.map((product, index) => ({
       cmpcode: company_code_from_local_storage, //no problem
       opmode: quotationNumberOfThisLead ? "EDIT" : "SAVE",
@@ -1431,6 +1436,9 @@ Warranty Terms
     }));
 
     console.log(" requestData save quotation ", requestData);
+
+    
+
     const apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposalcrm`; // Replace with your API URL
 
     try {

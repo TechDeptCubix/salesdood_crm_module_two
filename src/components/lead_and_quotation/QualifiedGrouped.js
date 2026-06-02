@@ -1,699 +1,477 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { AiFillDelete } from "react-icons/ai";
 import delete_Vector from "../../utils/delete_Vector.jpg";
-import Drawer from "./Drawer";
 import LeadStageModal from "../../modals/LeadStageModal";
 import expand from "../../utils/expand.png";
 import { useNavigate } from "react-router-dom";
 import { useBreadcrumbs } from "../../modals/BreadcrumbsContext";
-import Breadcrumbs from "@mui/material/Breadcrumbs";
-import Link from "@mui/material/Link";
-import { Link as RouterLink } from "react-router-dom";
 import { useLocation } from "react-router-dom";
-
 import { format } from "date-fns";
 
+// ✅ PERF FIX 1: Lazy-load Drawer — not part of initial bundle, loaded only when first opened
+const Drawer = lazy(() => import("./Drawer"));
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+const PAGE_SIZE = 50; // rows per page per stage group
+
+const stageOrder = ["new", "discovery", "proposal", "negotiation", "won", "lost"];
+
+// ─── Helpers (defined outside component so they are never re-created) ─────────
+const splitText = (str) => str.split(",");
+
+const arrangeSalesPersonNameArray = (arr) => {
+  const mapped = arr.map((t) => {
+    if (t.includes("@"))            return "Email : " + t;
+    if (!isNaN(t.replace(/\s/g, ""))) return "Mob : " + t;
+    return t;
+  });
+  return [
+    mapped.filter((i) => !i.includes("@") && !i.includes("Mob")),
+    mapped.filter((i) => i.includes("Mob")),
+    mapped.filter((i) => i.includes("@")),
+  ];
+};
+
+// ─── Memoised row ─────────────────────────────────────────────────────────────
+// ✅ PERF FIX 2: React.memo — only the row whose checkbox changed re-renders,
+//    not the entire stage group
+const LeadRow = React.memo(({
+  row, isSelected, onCheck, onView, calculateAgedDays, stageMapping,
+}) => {
+  const salesDisplay = row.lead_salespersonName
+    ? arrangeSalesPersonNameArray(splitText(row.lead_salespersonName))?.[0]?.[0] ?? "--"
+    : "--";
+
+  return (
+    <tr className={isSelected ? "bg-blue-100" : ""}>
+      {/* checkbox */}
+      <td className="shadow-sm px-1 py-0.5 w-[20px] text-left">
+        <div className="flex justify-between items-center w-auto">
+          <input
+            type="checkbox"
+            className="rounded border border-sm"
+            checked={isSelected}
+            onChange={() => onCheck(row.lead_id)}
+          />
+          {row?.Cnt > 0 && (
+            <div className="w-1 h-1 bg-green-500 text-xs p-1 rounded-lg" />
+          )}
+        </div>
+      </td>
+
+      {/* lead id */}
+      <td className="shadow-sm px-1 py-0.5 w-[100px]">
+        <div>{row.lead_id}</div>
+      </td>
+
+      {/* date */}
+      <td className="shadow-sm px-1 py-0.5 w-[200px]" style={{ whiteSpace: "nowrap" }}>
+        <div>{format(row.lead_entryTime, "dd-MM-yyyy")}</div>
+      </td>
+
+      {/* salesperson */}
+      <td className="shadow-sm px-1 py-0.5 w-[300px]">
+        <div>{salesDisplay}</div>
+      </td>
+
+      {/* organisation */}
+      <td className="shadow-sm px-1 py-0.5 w-[380px]">
+        <div className="flex items-start justify-between gap-2">
+          {row.lead_organization}
+          {row.lead_teamid !== "0" && (
+            <div style={{
+              backgroundColor: "#000000", borderRadius: "17px",
+              padding: "2px 10px", color: "#ffffff", fontSize: "12px",
+            }}>
+              {row.lead_teamid}
+            </div>
+          )}
+          <div className="flex items-center justify-center gap-2">
+            <img
+              onClick={() => onView(row.lead_id)}
+              src={expand}
+              alt="expand-icon"
+              className="w-4 h-4 cursor-pointer"
+            />
+            <div className="text-xs font-thin bg-gray-400 px-0.5 rounded-lg text-white">
+              {calculateAgedDays(row.lead_entryTime)}
+            </div>
+          </div>
+        </div>
+      </td>
+
+      {/* stage badge */}
+      <td className="shadow-sm px-1 py-0.5 w-[100px] cursor-pointer">
+        {row.lead_stage && (
+          <button className={`w-full text-white text-center p-1 rounded ${
+            row.lead_stage === "new"         ? "bg-yellow-500" :
+            row.lead_stage === "discovery"   ? "bg-teal-500"   :
+            row.lead_stage === "proposal"    ? "bg-sky-500"    :
+            row.lead_stage === "negotiation" ? "bg-orange-600" :
+            row.lead_stage === "won"         ? "bg-green-600"  :
+            row.lead_stage === "lost"        ? "bg-red-600"    : "bg-blue-500"
+          }`}>
+            {stageMapping[row.lead_stage] || row.lead_stage}
+          </button>
+        )}
+      </td>
+
+      <td><div>{row.lead_CampaignId}</div></td>
+      <td className="shadow-sm px-1 py-0.5 w-[100px]"><div>{row.lead_primarycontact}</div></td>
+      <td className="shadow-sm px-1 py-0.5 w-[100px]">{row.lead_primarycontacttitle}</td>
+      <td className="shadow-sm px-1 py-0.5 w-[150px]">{row.lead_email}</td>
+      <td className="shadow-sm px-1 py-0.5 w-[100px] text-center">{row.lead_phone}</td>
+      <td className="shadow-sm px-1 py-0.5 w-[150px]">
+        {row.lead_assignedto?.length > 0
+          ? <a href={`http://maps.google.com/?q=${row.lead_assignedto}`}>View</a>
+          : ""}
+      </td>
+      <td className="shadow-sm px-1 py-0.5 w-[50px] text-center">{row.lead_probability}</td>
+    </tr>
+  );
+});
+
+// ─── Per-stage pagination controls ───────────────────────────────────────────
+const StagePagination = React.memo(({ stage, currentPage, totalPages, totalRecords, onPageChange }) => {
+  if (totalPages <= 1) return null;
+
+  const getPageNumbers = () => {
+    const delta = 2;
+    const range = [];
+    for (
+      let i = Math.max(1, currentPage - delta);
+      i <= Math.min(totalPages, currentPage + delta);
+      i++
+    ) range.push(i);
+
+    if (range[0] > 1) {
+      if (range[0] > 2) range.unshift("...");
+      range.unshift(1);
+    }
+    if (range[range.length - 1] < totalPages) {
+      if (range[range.length - 1] < totalPages - 1) range.push("...");
+      range.push(totalPages);
+    }
+    return range;
+  };
+
+  const start = (currentPage - 1) * PAGE_SIZE + 1;
+  const end   = Math.min(currentPage * PAGE_SIZE, totalRecords);
+
+  return (
+    <div className="flex items-center justify-between px-2 py-1.5 border-t border-gray-200 bg-white">
+      <span className="text-xs text-gray-500">
+        Showing <span className="font-medium">{start}</span>–
+        <span className="font-medium">{end}</span> of{" "}
+        <span className="font-medium">{totalRecords}</span>
+      </span>
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => onPageChange(stage, currentPage - 1)}
+          disabled={currentPage === 1}
+          className="px-2 py-0.5 text-xs rounded border border-gray-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+        >‹</button>
+
+        {getPageNumbers().map((p, idx) =>
+          p === "..." ? (
+            <span key={`el-${idx}`} className="px-1 text-xs text-gray-400">…</span>
+          ) : (
+            <button
+              key={p}
+              onClick={() => onPageChange(stage, p)}
+              className={`px-2 py-0.5 text-xs rounded border ${
+                p === currentPage
+                  ? "bg-blue-500 text-white border-blue-500"
+                  : "border-gray-200 hover:bg-gray-100"
+              }`}
+            >{p}</button>
+          )
+        )}
+
+        <button
+          onClick={() => onPageChange(stage, currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="px-2 py-0.5 text-xs rounded border border-gray-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+        >›</button>
+      </div>
+    </div>
+  );
+});
+
+// ─── Main Component ───────────────────────────────────────────────────────────
 const QualifiedGrouped = ({
-  // openStatusModal,
   stageMapping,
   deleteSelectedLeads,
-  // showDeleteModal,
   calculateAgedDays,
-  // viewLead,
   filteredQualifiedLeadRows,
-  // groupedQualifiedLeads,
-  selectedLeads,
-  setSelectedLeads,
-  // closeDeleteModal,
-  // selectedLead,
-  // handleSave,
-  // handleInputChange,
+  selectedLeads,      // array (converted from Set in parent)
+  setSelectedLeads,   // bridges back to Set in parent
   rows,
   setRows,
   history,
 }) => {
-  // const [selectedLeads, setSelectedLeads] = useState([]); // State to track selected leads
-  const [showDrawer, setShowDrawer] = useState(false);
+
+  const [showDrawer, setShowDrawer]       = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedLead, setSelectedLead] = useState(null);
+  const [selectedLead, setSelectedLead]   = useState(null);
   const [showStageModal, setShowStageModal] = useState(false);
-  const [discoveryLeads, setDiscoveryLeads] = useState(
-    JSON.parse(localStorage.getItem("discoveryLeads")) || [] // Initialize from localStorage if available
-  );
 
-  const [wonLeads, setWonLeads] = useState(
-    JSON.parse(localStorage.getItem("wonLeads")) || [] // Initialize from localStorage if available
-  );
+  const [wonLeads, setWonLeads]   = useState(() => JSON.parse(localStorage.getItem("wonLeads"))  || []);
+  const [lostLeads, setLostLeads] = useState(() => JSON.parse(localStorage.getItem("lostLeads")) || []);
 
-  const [lostLeads, setLostLeads] = useState(
-    JSON.parse(localStorage.getItem("lostLeads")) || [] // Initialize from localStorage if available
-  );
-
-  const handleDelete = () => {
-    setShowDeleteModal(true);
-  };
-
-  const closeDeleteModal = () => {
-    setShowDeleteModal(false); // Close modal
-  };
-
-  const openStatusModal = (lead) => {
-    setSelectedLead(lead);
-    setShowStageModal(true);
-  };
-
-  const closeStatusModal = () => {
-    setShowStageModal(false);
-  };
-
-  const groupedQualifiedLeads = filteredQualifiedLeadRows?.reduce(
-    (groups, lead) => {
-      // const stage = lead.stage || "Unknown";
-      const stage = lead.stage || "new";
-      if (!groups[stage]) {
-        groups[stage] = [];
-      }
-      groups[stage].push(lead);
-      return groups;
-    },
-    {}
-  );
-
-  // console.log('groupedQualifiedLeads::::::::',groupedQualifiedLeads)
-
-  const viewLead = (id) => {
-    const lead = groupedQualifiedLeads.new.find((lead) => lead.lead_id === id);
-    console.log(lead); // Log or return the lead you found
-    setSelectedLead(lead);
-    setShowDrawer(true); // Show Drawer
-  };
-
-  useEffect(() => {
-    // const lead = rows.find((lead) => lead.id === id);
-    // console.log("useEffect selectedLead:",selectedLead)
-  }, [selectedLead]);
-
-  const updateStageToWon = (leadId) => {
-    // Find the lead to update
-    const leadToMoveWon = rows.find((row) => row.lead_id === leadId);
-    if (!leadToMoveWon) return; // Guard against invalid ID
-
-    // Create a new timeline entry for the status change to "Won"
-    const currentTimestamp = new Date().toISOString(); // Get the current timestamp
-    const statusChangeTimeline = {
-      date: currentTimestamp,
-      activity: "Stage changed to Won",
-    };
-
-    // Ensure timeline exists and is an array, then add the new activity
-    const updatedQualifiedLeadWon = {
-      ...leadToMoveWon,
-      stage: "won", // Update stage to won
-      timeline: Array.isArray(leadToMoveWon.timeline)
-        ? [...leadToMoveWon.timeline, statusChangeTimeline] // Add the new timeline entry
-        : [statusChangeTimeline], // If no timeline, create a new array with the status change
-    };
-
-    // Update the rows state and remove the updated lead from rows
-    setRows((prevRows) => {
-      const updatedRows = prevRows.filter((row) => row.lead_id !== leadId);
-      // console.log("updatedRows", updatedRows);
-      // Save updated rows to localStorage
-      //localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
-      return updatedRows; // Update state with the filtered rows
-    });
-
-    // Add the updated lead to the wonLeads list
-    const updatedWonLeads = [...wonLeads, updatedQualifiedLeadWon];
-    setWonLeads(updatedWonLeads);
-    // console.log("updatedWonLeads", updatedWonLeads);
-
-    // Save updated wonLeads to localStorage
-    localStorage.setItem("wonLeads", JSON.stringify(updatedWonLeads));
-
-    // Close the modal
-    setShowStageModal(false);
-  };
-
-  const updateStageToLost = (leadId) => {
-    // Find the lead to update
-    const leadToMoveLost = rows.find((row) => row.lead_id === leadId);
-    if (!leadToMoveLost) return; // Guard against invalid ID
-
-    // Update the lead's stage to "lost"
-    const updatedQualifiedLeadLost = { ...leadToMoveLost, stage: "lost" };
-
-    // Update the rows state and remove the updated lead
-    setRows((prevRows) => {
-      const updatedRows = prevRows.filter((row) => row.lead_id !== leadId);
-      // console.log("updatedRows", updatedRows);
-
-      // Save updated rows to localStorage
-      //localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
-      // localStorage.setItem("lostLeads", JSON.stringify(updatedRows));
-
-      return updatedRows; // Update state with the filtered rows
-    });
-
-    // Add the updated lead to the wonLeads list
-    const updatedLostLeads = [...lostLeads, updatedQualifiedLeadLost];
-    setLostLeads(updatedLostLeads);
-    // console.log("updatedLostLeads", updatedLostLeads);
-
-    // Save updated discoveryLeads to localStorage
-    localStorage.setItem("lostLeads", JSON.stringify(updatedLostLeads));
-
-    // Close the modal
-    setShowStageModal(false);
-  };
-
-  const updateLeadStage = (leadId, newStage) => {
-    console.log("Updating lead stage:", { leadId, newStage });
-
-    // Find and update the lead in rows
-    setRows((prevRows) => {
-      const updatedRows = prevRows.map((row) =>
-        row.lead_id === leadId ? { ...row, stage: newStage } : row
-      );
-      console.log("updatedRows", updatedRows);
-
-      // Save updated rows to localStorage
-      // localStorage.setItem("qualifiedLeads", JSON.stringify(updatedRows));
-      //, JSON.stringify(updatedRows));
-      return updatedRows;
-    });
-
-    // 24-2-2025====================================
-    // // Update groupedQualifiedLeads to reflect the new stage
-    // setFilteredQualifiedGroupedRows((prevLeads) => {
-    //   const updatedLeads = { ...prevLeads };
-
-    //   // Find the old stage group and remove the lead
-    //   for (const [stage, leads] of Object.entries(updatedLeads)) {
-    //     const leadIndex = leads.findIndex((lead) => lead.id === leadId);
-    //     if (leadIndex !== -1) {
-    //       // Remove the lead from the current stage group
-    //       const [lead] = leads.splice(leadIndex, 1);
-
-    //       // Add the lead to the new stage group
-    //       if (!updatedLeads[newStage]) updatedLeads[newStage] = [];
-    //       updatedLeads[newStage].push({ ...lead, stage: newStage });
-
-    //       break;
-    //     }
-    //   }
-
-    //   return updatedLeads;
-    // });
-    // 24-2-2025====================================
-
-    // Close the modal after updating
-    closeStatusModal();
-  };
-
-  const stageOrder = [
-    "new",
-    "discovery",
-    "proposal",
-    "negotiation",
-    "won",
-    "lost",
-  ];
+  // ✅ PERF FIX 3: Per-stage page index stored as { new: 1, discovery: 1, … }
+  const [stagePages, setStagePages] = useState({});
 
   const { showBreadcrumbs, setShowBreadcrumbs } = useBreadcrumbs();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [quoteLeadId, setQuoteLeadId] = useState("");
 
-  const [filteredQualifiedGroupedRows, setFilteredQualifiedGroupedRows] =
-    useState({});
-
-  const [qualifiedLeads, setQualifiedLeads] = useState([]);
-  // const [qualifiedLeads, setQualifiedLeads] = useState(
-  //   JSON.parse(localStorage.getItem("qualifiedLeads"))?.map((lead) => ({
-  //     ...lead,
-  //     stage: lead.stage ?? "new",
-  //   })) || []
-  // );
-  useEffect(() => {
-    // const grouped = rows?.reduce((acc, lead) => {
-    const grouped = qualifiedLeads?.reduce((acc, lead) => {
-      if (!acc[lead.stage]) acc[lead.stage] = [];
-      acc[lead.stage].push(lead);
+  // ─── Group + sort once when data changes ────────────────────────────────────
+  // ✅ PERF FIX 4: useMemo replaces useEffect+setState — no extra render cycle
+  const groupedQualifiedLeads = useMemo(() => {
+    const groups = filteredQualifiedLeadRows?.reduce((acc, lead) => {
+      const stage = lead.stage || "new";
+      if (!acc[stage]) acc[stage] = [];
+      acc[stage].push(lead);
       return acc;
     }, {});
 
-    const sortedGroupedQualifiedLeads = Object.keys(grouped ?? {})
+    // Sort groups by stageOrder
+    return Object.keys(groups ?? {})
       .sort((a, b) => stageOrder.indexOf(a) - stageOrder.indexOf(b))
-      ?.reduce((sorted, key) => {
-        sorted[key] = grouped[key];
-        return sorted;
-      }, {});
+      .reduce((sorted, key) => { sorted[key] = groups[key]; return sorted; }, {});
+  }, [filteredQualifiedLeadRows]);
 
-    setFilteredQualifiedGroupedRows(sortedGroupedQualifiedLeads);
-  }, [rows]);
+  // ✅ PERF FIX 5: selectedLeads as a Set for O(1) lookups inside this component
+  const selectedSet = useMemo(() => new Set(selectedLeads), [selectedLeads]);
 
-  // debugging 24-1-25
-  // useEffect(() => {
-  //   console.log("Rows updated:", rows);
-  // }, [rows]);
+  // ─── Pagination helpers ──────────────────────────────────────────────────────
+  const getPageForStage = useCallback((stage) => stagePages[stage] || 1, [stagePages]);
 
-  // useEffect(() => {
-  //   console.log("Grouped Leads updated:", filteredQualifiedGroupedRows);
-  // }, [filteredQualifiedGroupedRows]);
+  const handlePageChange = useCallback((stage, page) => {
+    setStagePages((prev) => ({ ...prev, [stage]: page }));
+  }, []);
 
-  const navigate = useNavigate();
-
-  const [quoteLeadId, setQuoteLeadId] = useState("");
-
-  const handleQuoteButtonClick = (leadId) => {
-    setQuoteLeadId(leadId);
-    console.log("handleQuoteButtonClick = (leadId):", leadId);
-    navigate(`/qualifiedLeadsTable/quoteLead/${leadId}`);
-    if (setShowDrawer) setShowDrawer(false);
-    setShowBreadcrumbs(true);
-  };
-
-  const handleInputChange = (e, field) => {
-    // console.log("clicked from grouped qualified!!");
-    setSelectedLead((prevLead) => ({
-      ...prevLead,
-      [field]: e.target.value,
-    }));
-  };
-
-  const handleSave = (e) => {
-    e.preventDefault();
-
-    const updatedLead = { ...selectedLead };
-
-    // Flatten the grouped structure into a single array
-    const allLeads = Object.values(filteredQualifiedGroupedRows).flat();
-
-    // Find the original lead
-    const originalLead = allLeads.find((lead) => lead.id === selectedLead.id);
-
-    if (!originalLead) {
-      console.error("Original lead not found.");
-      return;
-    }
-
-    let isChanged = false; // Track if any field has changed
-    const updatedHistory = [...(updatedLead.history || [])]; // Ensure history exists
-
-    // Detect and log changes
-    Object.keys(updatedLead).forEach((field) => {
-      const oldValue = originalLead[field];
-      const newValue = updatedLead[field];
-      if (oldValue !== newValue) {
-        updatedHistory.push({
-          date: new Date().toISOString(),
-          activity: `Field "${field}" updated`,
-          note: `Changed from "${oldValue}" to "${newValue}"`,
-        });
-        isChanged = true;
-      }
-    });
-
-    if (isChanged) {
-      updatedLead.history = updatedHistory;
-    }
-
-    // Update the grouped structure
-    const updatedGroupedLeads = { ...filteredQualifiedGroupedRows };
-    Object.keys(updatedGroupedLeads).forEach((stage) => {
-      updatedGroupedLeads[stage] = updatedGroupedLeads[stage].map((lead) =>
-        lead.id === selectedLead.id ? updatedLead : lead
-      );
-    });
-
-    setFilteredQualifiedGroupedRows(updatedGroupedLeads); // Update state
-    // localStorage.setItem(
-    //   "qualifiedLeads",
-    //   JSON.stringify(Object.values(updatedGroupedLeads).flat())
-    // );
-
-    setShowDrawer(false); // Close the drawer
-  };
-
-  const location = useLocation();
-  // const selectedQuotationDate = location.state?.selectedDate || "";
-  const selectedQuotationDate = location.state?.formattedDate || "";
-  // console.log("location.state:", location.state);
-  // console.log("selectedQuotationDate:", selectedQuotationDate);
-  const isQuotationRoute = location.pathname.includes("quoteLead");
-
+  // Reset pages when data changes (new search/filter)
   useEffect(() => {
+    setStagePages({});
+  }, [filteredQualifiedLeadRows]);
 
-    console.log("selectedLeads ", selectedLeads)
+  // ─── Checkbox handlers ───────────────────────────────────────────────────────
+  const handleRowCheck = useCallback((leadId) => {
+    setSelectedLeads((prev) =>
+      prev.includes(leadId)
+        ? prev.filter((id) => id !== leadId)
+        : [...prev, leadId]
+    );
+  }, [setSelectedLeads]);
 
-  }, [selectedLeads])
+  const handleGroupSelectAll = useCallback((e, leads) => {
+    const groupIds = leads.map((r) => r.lead_id);
+    if (e.target.checked) {
+      setSelectedLeads((prev) => Array.from(new Set([...prev, ...groupIds])));
+    } else {
+      setSelectedLeads((prev) => prev.filter((id) => !groupIds.includes(id)));
+    }
+  }, [setSelectedLeads]);
 
-  const splitText = (stringReceived) => {
-
-    console.log("stringReceived ", stringReceived)
-
-    let n = 10; // insert a character after every 5 characters
-    let insertChar = "\n";
-    let outputString = stringReceived.split(",")
-
-    return (outputString)
-
-  }
-
-  const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
-
-
-    console.log("arrayToBeOrdered ", arrayToBeOrdered)
-
-    let newArray = arrayToBeOrdered.map((textToBeEdited) => {
-
-      if (textToBeEdited.includes("@")) {
-
-        return "Email : " + textToBeEdited
-
-      } else if (!isNaN(textToBeEdited.replace(/\s/g, ""))) {
-        return "Mob : " + textToBeEdited
-      } else {
-        return textToBeEdited
+  // ─── Drawer ──────────────────────────────────────────────────────────────────
+  // ✅ PERF FIX 6: Find the lead once; pass only the single object to Drawer
+  const viewLead = useCallback((id) => {
+    // Search across all groups
+    for (const leads of Object.values(groupedQualifiedLeads)) {
+      const lead = leads.find((l) => l.lead_id === id);
+      if (lead) {
+        setSelectedLead(lead);
+        requestAnimationFrame(() => setShowDrawer(true));
+        return;
       }
+    }
+  }, [groupedQualifiedLeads]);
 
-    })
+  const handleInputChange = useCallback((e, field) => {
+    setSelectedLead((prev) => ({ ...prev, [field]: e.target.value }));
+  }, []);
 
-    let mobObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("Mob")
-    })
+  const handleSave = useCallback((e) => {
+    e.preventDefault();
+    setShowDrawer(false);
+  }, []);
 
-    let emailObject = newArray.filter((itemFilter) => {
-      return itemFilter.includes("@")
-    })
+  // ─── Stage modals ────────────────────────────────────────────────────────────
+  const openStatusModal  = useCallback((lead) => { setSelectedLead(lead); setShowStageModal(true); }, []);
+  const closeStatusModal = useCallback(() => setShowStageModal(false), []);
+  const closeDeleteModal = useCallback(() => setShowDeleteModal(false), []);
 
+  const updateStageToWon = useCallback((leadId) => {
+    const lead = rows.find((r) => r.lead_id === leadId);
+    if (!lead) return;
+    const updated = {
+      ...lead, stage: "won",
+      timeline: Array.isArray(lead.timeline)
+        ? [...lead.timeline, { date: new Date().toISOString(), activity: "Stage changed to Won" }]
+        : [{ date: new Date().toISOString(), activity: "Stage changed to Won" }],
+    };
+    setRows((prev) => prev.filter((r) => r.lead_id !== leadId));
+    const next = [...wonLeads, updated];
+    setWonLeads(next);
+    localStorage.setItem("wonLeads", JSON.stringify(next));
+    setShowStageModal(false);
+  }, [rows, wonLeads, setRows]);
 
-    let nameObject = newArray.filter((itemFilter) => {
-      return !itemFilter.includes("@") && !itemFilter.includes("Mob")
-    })
+  const updateStageToLost = useCallback((leadId) => {
+    const lead = rows.find((r) => r.lead_id === leadId);
+    if (!lead) return;
+    const updated = { ...lead, stage: "lost" };
+    setRows((prev) => prev.filter((r) => r.lead_id !== leadId));
+    const next = [...lostLeads, updated];
+    setLostLeads(next);
+    localStorage.setItem("lostLeads", JSON.stringify(next));
+    setShowStageModal(false);
+  }, [rows, lostLeads, setRows]);
 
-    console.log("arrayToBeOrdered newArray mobObject", newArray, mobObject, emailObject)
+  const updateLeadStage = useCallback((leadId, newStage) => {
+    setRows((prev) => prev.map((r) => r.lead_id === leadId ? { ...r, stage: newStage } : r));
+    closeStatusModal();
+  }, [setRows, closeStatusModal]);
 
-    return [nameObject, mobObject, emailObject]
+  const handleQuoteButtonClick = useCallback((leadId) => {
+    setQuoteLeadId(leadId);
+    navigate(`/qualifiedLeadsTable/quoteLead/${leadId}`);
+    setShowDrawer(false);
+    setShowBreadcrumbs(true);
+  }, [navigate, setShowBreadcrumbs]);
 
-
-  }
-
+  // ─── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="overflow-x-auto  ">
+    <div className="overflow-x-auto">
+
+      {/* Bulk delete button */}
       {selectedLeads?.length > 0 && (
         <div className="mb-2">
           <button
-            // onClick={deleteSelectedLeads}
-            onClick={handleDelete}
+            onClick={() => setShowDeleteModal(true)}
             className="bg-red-500 text-white px-2 py-2 rounded mr-2"
-            disabled={selectedLeads?.length === 0}
+            disabled={selectedLeads.length === 0}
           >
             <AiFillDelete size={18} />
           </button>
         </div>
       )}
-      {console.log("groupedQualifiedLeads::", groupedQualifiedLeads)}
-      {Object.entries(groupedQualifiedLeads).map(([stage, leads]) => (
-        <div key={stage} className="mb-6">
-          <h2 className="text-lg font-thin mb-2">
-            {stageMapping[stage] || stage} Leads ({leads?.length})
-          </h2>
-          <table className="table-auto w-full border-collapse border border-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="shadow-sm px-1 py-0.5 w-[20px] text-left">
-                  <input
-                    type="checkbox"
-                    className="rounded border border-sm shadow"
-                    onChange={(e) =>
-                      setSelectedLeads(
-                        e.target.checked ? leads.map((row) => row.lead_id) : []
-                      )
-                    }
-                    checked={
-                      selectedLeads?.length > 0 &&
-                      leads.every((row) => selectedLeads.includes(row.lead_id))
-                    }
-                  />
-                </th>
 
-                <th className="shadow-sm px-1 py-0.5  text-left font-normal w-[100px]">
-                  Lead ID
-                </th>
-                <th className="shadow-sm px-1 py-0.5  text-left font-normal w-[200px]" style={{ whiteSpace: "nowrap" }}>
-                  Date
-                </th>
-                <th className="shadow-sm px-1 py-0.5  text-left font-normal w-[300px]">
-                  SalesPerson
-                </th>
+      {/* ── One table per stage group ── */}
+      {Object.entries(groupedQualifiedLeads).map(([stage, leads]) => {
+        const currentPage = getPageForStage(stage);
+        const totalPages  = Math.ceil(leads.length / PAGE_SIZE);
 
-                <th className="shadow-sm px-1 py-0.5 w-[380px] text-left font-normal">
-                  Customer / Organization
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">
-                  Stage
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">
-                  Project
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">
-                  Contact Person
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">
-                  Title
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[150px] text-left font-normal ellipsis">
-                  Email
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">
-                  Phone
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[150px] text-left font-normal">
-                  Entry Location
-                </th>
-                <th className="shadow-sm px-1 py-0.5 w-[50px] text-left font-normal">
-                  Probability
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white px-2">
-              {leads.map((row) => (
-                <tr
-                  key={row.lead_id}
-                  className={`${selectedLeads.includes(row.lead_id) ? "bg-blue-100" : ""
-                    }`}
-                >
-                  {console.log("row id is ", row)}
-                  <td className="shadow-sm px-1 py-0.5 w-[20px] text-left">
-                    <div className="flex justify-between items-center w-auto">
-                      <input
-                        type="checkbox"
-                        className="rounded border border-sm"
-                        checked={selectedLeads.includes(row.lead_id)}
-                        onChange={() =>
-                          setSelectedLeads((prev) =>
-                            prev.includes(row.lead_id)
-                              ? prev.filter((id) => id !== row.lead_id)
-                              : [...prev, row.lead_id]
-                          )
-                        }
-                      />
-                      {row?.Cnt > 0 && (
-                        <div className="w-1 h-1 bg-green-500 text-xs p-1 rounded-lg"></div>
-                      )}
-                    </div>
-                  </td>
+        // ✅ Only slice the current page — rest stays in memory, not in the DOM
+        const pagedLeads  = leads.slice(
+          (currentPage - 1) * PAGE_SIZE,
+          currentPage * PAGE_SIZE
+        );
 
+        const allGroupSelected = leads.every((r) => selectedSet.has(r.lead_id));
 
-                  <td className="shadow-sm px-1 py-0.5 w-[100px] ">
-                    <div>
-                      {row.lead_id}
-                    </div>
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[200px] " style={{ whiteSpace: "nowrap" }}>
-                    <div>
-                      {
-                        format(row.lead_entryTime, "dd-MM-yyyy")}
-                    </div>
-                  </td>
+        return (
+          <div key={stage} className="mb-6">
+            <h2 className="text-lg font-thin mb-2">
+              {stageMapping[stage] || stage} Leads ({leads.length})
+            </h2>
 
-                  <td className="shadow-sm px-1 py-0.5 w-[300px] ">
-                    <div>
-
-                      {row.lead_salespersonName
-                        ?
-                        arrangeSalesPersonNameArray(splitText(row.lead_salespersonName
-                        )) ?
-                          arrangeSalesPersonNameArray(splitText(row.lead_salespersonName
-                          ))[0]
-                          : "--"
-                        :
-                        "--"
-                      }
-                    </div>
-                  </td>
-
-                  <td className="shadow-sm px-1 py-0.5 w-[380px]">
-                    <div className="flex items-start justify-between gap-2">
-                      {/* <div>{row.lead_primarycontact}</div> */}
-                      {row.lead_organization}
-
-
-                      {row.lead_teamid !== "0" ?
-                        <div style={{
-                          backgroundColor: "#000000",
-                          borderRadius: "17px",
-                          padding: "2px 10px",
-                          color: "#ffffff",
-                          fontSize:"12px"
-                        }}>
-                          {row.lead_teamid}
-                        </div> : null
-                      }
-
-
-                      <div className="flex items-center  justify-center gap-2">
-                        <img
-                          onClick={() => viewLead(row.lead_id)}
-                          src={expand}
-                          alt="expand-icon"
-                          className="w-4 h-4 cursor-pointer"
-                        />
-                        <div className="text-xs font-thin bg-gray-400 px-0.5 rounded-lg text-white">
-                          {calculateAgedDays(row.lead_entryTime)}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td
-                    className={`shadow-sm px-1 py-0.5 w-[100px] cursor-pointer`}
-                  // onClick={() => openStatusModal(row)}
-                  >
-                    {row.lead_stage && (
-                      <button
-                        className={`w-full text-white text-center p-1 rounded ${row.lead_stage === "new" ? "bg-yellow-500" //
-                          : row.lead_stage === "discovery"
-                            ? "bg-teal-500" //
-                            : row.lead_stage === "proposal"
-                              ? "bg-sky-500" //
-                              : row.lead_stage === "negotiation"
-                                ? "bg-orange-600" //
-                                : row.lead_stage === "won"
-                                  ? "bg-green-600" //
-                                  : row.lead_stage === "lost"
-                                    ? "bg-red-600" //
-                                    : "bg-blue-500" //
-                          }`}
-                      >
-                        {stageMapping[row.lead_stage] || row.lead_stage}{" "}
-                      </button>
-                    )}
-                  </td>
-                  <td>
-                    <div>{row.lead_CampaignId}</div>
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[100px]">
-                    {/* {row.lead_organization} */}
-                    <div>{row.lead_primarycontact}</div>
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[100px]">
-                    {row.lead_primarycontacttitle}
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[150px]">
-                    {row.lead_email}
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[100px] text-center">
-                    {row.lead_phone}
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5 w-[150px] text-ellipsis ">
-                    {row.lead_assignedto?.length > 0 ? <a href={`http://maps.google.com/?q=${row.lead_assignedto}`}>View</a> : "" }
-                    
-                  </td>
-                  <td className="shadow-sm px-1 py-0.5  w-[50px] text-center ">
-                    {row.lead_probability}
-                  </td>
+            <table className="table-auto w-full border-collapse border border-gray-200">
+              <thead className="bg-gray-100 sticky top-0 z-10">
+                <tr>
+                  <th className="shadow-sm px-1 py-0.5 w-[20px] text-left">
+                    <input
+                      type="checkbox"
+                      className="rounded border border-sm shadow"
+                      onChange={(e) => handleGroupSelectAll(e, leads)}
+                      checked={selectedLeads.length > 0 && allGroupSelected}
+                    />
+                  </th>
+                  <th className="shadow-sm px-1 py-0.5 text-left font-normal w-[100px]">Lead ID</th>
+                  <th className="shadow-sm px-1 py-0.5 text-left font-normal w-[200px]" style={{ whiteSpace: "nowrap" }}>Date</th>
+                  <th className="shadow-sm px-1 py-0.5 text-left font-normal w-[300px]">SalesPerson</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[380px] text-left font-normal">Customer / Organization</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">Stage</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">Project</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">Contact Person</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">Title</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[150px] text-left font-normal">Email</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[100px] text-left font-normal">Phone</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[150px] text-left font-normal">Entry Location</th>
+                  <th className="shadow-sm px-1 py-0.5 w-[50px] text-left font-normal">Probability</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {/* Delete Confirmation Modal */}
-          {showDeleteModal && selectedLeads.length > 0 && (
-            <div className="fixed inset-0 z-50 flex justify-center items-center  ">
-              <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full text-center relative">
-                {/* Image Section */}
-                <div className="flex justify-center mb-2">
-                  <img
-                    src={delete_Vector}
-                    alt="Delete Icon"
-                    className="w-1/2 h-auto max-w-xs"
+              </thead>
+              <tbody className="bg-white px-2">
+                {/* ✅ pagedLeads: only PAGE_SIZE rows in the DOM per group */}
+                {pagedLeads.map((row) => (
+                  <LeadRow
+                    key={row.lead_id}
+                    row={row}
+                    isSelected={selectedSet.has(row.lead_id)}
+                    onCheck={handleRowCheck}
+                    onView={viewLead}
+                    calculateAgedDays={calculateAgedDays}
+                    stageMapping={stageMapping}
                   />
-                </div>
+                ))}
+              </tbody>
+            </table>
 
-                {/* Close Button */}
-                <button
-                  className="absolute top-6 right-8 text-gray-500 hover:text-black"
-                  onClick={closeDeleteModal}
-                >
-                  ✖
-                </button>
-
-                {/* Title Section */}
-                <div className="text-xl font-semibold text-black">
-                  {selectedLeads?.length === 1
-                    ? "Lead Selected"
-                    : "Leads Selected"}
-                </div>
-                <div className="text-gray-700 mb-6">
-                  {/* Display different message based on the number of selected rows */}
-                  {selectedLeads?.length === 1 ? (
-                    <span className="font-bold">
-                      {/* Are you sure you want to delete {checkedLead}{" "} */}
-                      Are you sure you want to delete ?
-                    </span>
-                  ) : (
-                    <span className="font-bold">
-                      Are you sure you want to delete {selectedLeads?.length}{" "}
-                      leads?
-                    </span>
-                  )}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex justify-center space-x-4">
-                  {/* Delete Button */}
-                  <button
-                    className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-                    onClick={deleteSelectedLeads} // Call delete function
-                  >
-                    Delete
-                  </button>
-
-                  {/* Cancel Button */}
-                  <button
-                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-                    onClick={closeDeleteModal}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal Dialog for select stage */}
-          {showStageModal && selectedLead && (
-            <LeadStageModal
-              closeStatusModal={closeStatusModal}
-              updateStageToWon={updateStageToWon}
-              updateStageToLost={updateStageToLost}
-              selectedLead={selectedLead}
-              updateLeadStage={updateLeadStage}
-            // updateStageToDiscovery={updateStageToDiscovery}
+            {/* ✅ Per-stage pagination bar */}
+            <StagePagination
+              stage={stage}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalRecords={leads.length}
+              onPageChange={handlePageChange}
             />
-          )}
+          </div>
+        );
+      })}
 
-          {/* {showDrawer && ( */}
+      {/* Delete modal */}
+      {showDeleteModal && selectedLeads.length > 0 && (
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
+          <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full text-center relative">
+            <div className="flex justify-center mb-2">
+              <img src={delete_Vector} alt="Delete Icon" className="w-1/2 h-auto max-w-xs" />
+            </div>
+            <button className="absolute top-6 right-8 text-gray-500 hover:text-black" onClick={closeDeleteModal}>✖</button>
+            <div className="text-xl font-semibold text-black">
+              {selectedLeads.length === 1 ? "Lead Selected" : "Leads Selected"}
+            </div>
+            <div className="text-gray-700 mb-6">
+              {selectedLeads.length === 1 ? (
+                <span className="font-bold">Are you sure you want to delete?</span>
+              ) : (
+                <span className="font-bold">Are you sure you want to delete {selectedLeads.length} leads?</span>
+              )}
+            </div>
+            <div className="flex justify-center space-x-4">
+              <button className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600" onClick={deleteSelectedLeads}>Delete</button>
+              <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300" onClick={closeDeleteModal}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stage modal */}
+      {showStageModal && selectedLead && (
+        <LeadStageModal
+          closeStatusModal={closeStatusModal}
+          updateStageToWon={updateStageToWon}
+          updateStageToLost={updateStageToLost}
+          selectedLead={selectedLead}
+          updateLeadStage={updateLeadStage}
+        />
+      )}
+
+      {/* ✅ Drawer: lazy-loaded, only mounted when open, receives single lead */}
+      {showDrawer && selectedLead && (
+        <Suspense fallback={null}>
           <Drawer
             showDrawer={showDrawer}
             setShowDrawer={setShowDrawer}
@@ -701,17 +479,14 @@ const QualifiedGrouped = ({
             handleInputChange={handleInputChange}
             handleSave={handleSave}
             rows={rows}
-            setRows={setRows} // Passing state and updater function
+            setRows={setRows}
             leadsWithHistory={history}
             stageMapping={stageMapping}
             handleQuoteButtonClick={handleQuoteButtonClick}
             setShowBreadcrumbs={setShowBreadcrumbs}
-          // updatedLead.leadHistory
-          // leadTimeline={selectedLead.leadTimeline}
           />
-          {/* )} */}
-        </div>
-      ))}
+        </Suspense>
+      )}
     </div>
   );
 };
