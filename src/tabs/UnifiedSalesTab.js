@@ -59,6 +59,11 @@ const SalesTab = ({
   cashCustomerList,
   setShowDropdown,
   showDropdown,
+
+  setTypedEmailForQuotationFromChild,
+  typedEmailForQuotationFromChild,
+  setTypedMobileForQuotationFromChild,
+  typedMobileForQuotationFromChild,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -173,6 +178,18 @@ const SalesTab = ({
   const handleChangeProjectName = (event) => {
     if (mode === "quotation") {
       setTypedProjectNameFromChild(event.target.value);
+    }
+  };
+
+  const handleChangeEmail = (event) => {
+    if (mode === "quotation") {
+      setTypedEmailForQuotationFromChild(event.target.value);
+    }
+  };
+
+  const handleChangePhonenumber = (event) => {
+    if (mode === "quotation") {
+      setTypedMobileForQuotationFromChild(event.target.value);
     }
   };
 
@@ -450,6 +467,18 @@ const SalesTab = ({
             productsInQuotationState[0]?.project_name_from_details,
           );
         }
+
+        if (productsInQuotationState[0]?.customer_email_from_details) {
+          setTypedEmailForQuotationFromChild(
+            productsInQuotationState[0]?.customer_email_from_details,
+          );
+        }
+
+        if (productsInQuotationState[0]?.customer_phone_from_details) {
+          setTypedMobileForQuotationFromChild(
+            productsInQuotationState[0]?.customer_phone_from_details,
+          );
+        }
       }
     }
   }, [productsInQuotationState, mode]);
@@ -581,6 +610,7 @@ const SalesTab = ({
                         let customerObjectToPass = {
                           account: organization.ACCOUNT,
                           Custname: organization.DESCRIPTION,
+                          AutoId:0
                         };
 
                         selectCustomerOrganization(customerObjectToPass);
@@ -593,6 +623,7 @@ const SalesTab = ({
                           let customerObjectToPass = {
                             account: organization.ACCOUNT,
                             Custname: organization.DESCRIPTION,
+                            AutoId:0
                           };
                           selectCustomerOrganization(customerObjectToPass);
                           setShowDropdown(false);
@@ -854,6 +885,10 @@ const SalesTab = ({
               );
             })}
           </TextField>
+
+
+         
+
         </div>
       </div>
     </div>
@@ -1113,6 +1148,42 @@ const SalesTab = ({
         {mode === "quotation"
           ? renderQuotationFields()
           : renderSalesOrderFields()}
+
+
+<TextField
+            sx={{ width: "50%" }}
+            label="Email"
+            value={typedEmailForQuotationFromChild}
+            variant="standard"
+            onChange={(e) => {
+              handleChangeEmail(e);
+            }}
+            autoComplete="off"
+            // inputRef={projectInputRef}
+            // onKeyDown={(e) => {
+            //   if (e.key === "Enter") {
+            //     e.preventDefault();
+            //     setTimeout(() => coordinatorInputRef.current?.focus(), 0); // ✅ ADD
+            //   }
+            // }}
+          />
+          <TextField
+            sx={{ width: "50%" }}
+            label="Phone"
+            value={typedMobileForQuotationFromChild}
+            variant="standard"
+            onChange={(e) => {
+              handleChangePhonenumber(e);
+            }}
+            autoComplete="off"
+            // inputRef={projectInputRef}
+            // onKeyDown={(e) => {
+            //   if (e.key === "Enter") {
+            //     e.preventDefault();
+            //     setTimeout(() => coordinatorInputRef.current?.focus(), 0); // ✅ ADD
+            //   }
+            // }}
+          />
       </div>
 
       <div className=" lg:w-[40%] w-full">

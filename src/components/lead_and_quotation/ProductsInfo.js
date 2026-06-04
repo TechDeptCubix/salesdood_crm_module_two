@@ -580,9 +580,9 @@ const ProductsInfo = ({
                   <input
                     type="text"
                     value={row.Prod_Unit || row.itemUnit}
-                    // onChange={(e) =>
-                    //   handleInputChange(row.id, "itemUnit", e.target.value)
-                    // }
+                    onChange={(e) =>
+                      handleInputChange(row.id, "itemUnit", e.target.value)
+                    }
                     className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
                   />
                 </td>

@@ -162,6 +162,15 @@ const QuotationComponent = ({ productDetails, onClose }) => {
   const [typedProjectNameFromChild, setTypedProjectNameFromChild] =
     useState("");
 
+    const [typedEmailForQuotationFromChild, setTypedEmailForQuotationFromChild] =
+    useState("");
+
+
+    const [typedMobileForQuotationFromChild, setTypedMobileForQuotationFromChild] =
+    useState("");
+
+    
+
   const [typedAccountFromChild, setTypedAccountFromChild] = useState(null);
 
   const [typedCustomerNameFromChild, setTypedCustomerNameFromChild] =
@@ -393,6 +402,9 @@ Warranty Terms
                   selectedLeadFromUseEffect.lead_organization,
                 customer_account_from_details:
                   selectedLeadFromUseEffect.lead_account,
+
+                  customer_email_from_details: selectedLeadFromUseEffect.lead_email ?? "",
+                  customer_phone_from_details: selectedLeadFromUseEffect.lead_phone ?? "",
               };
             }
           );
@@ -432,6 +444,9 @@ Warranty Terms
         project_name_from_details: selectedLeadFromUseEffect.lead_CampaignId,
         customer_name_from_details: selectedLeadFromUseEffect.lead_organization,
         customer_account_from_details: selectedLeadFromUseEffect.lead_account,
+
+        customer_email_from_details: selectedLeadFromUseEffect.lead_email ?? "",
+                  customer_phone_from_details: selectedLeadFromUseEffect.lead_phone ?? "",
       };
 
       let newlyCreatedArrayWhenZeroItems = [newlyCreatedObjectWhenZeroItems];
@@ -488,8 +503,8 @@ Warranty Terms
                   so_doc: item.lead_campaignid,
                   payment: item.payment,
                   salespersonName: item.salespersonName,
-                  Lead_Phone: item.Lead_Phone,
-                  Lead_email: item.Lead_email,
+                  Lead_Phone: item.phone ?? "", // earlier item.Lead_Phone, now call phone ie from quotation details earlier Lead_Phone is from lead 
+                  Lead_email: item.email ?? "", // earlier item.Lead_email now email ie from quotation details earlier Lead_email is from lead 
                   lead_CoordinatorName: item.lead_CoordinatorName,
                   Coordinator: item.Coordinator,
                   customer_name_from_details: item.accdesc,
@@ -501,6 +516,10 @@ Warranty Terms
                   Address: item.Address,
                   Sales_Person: item.Sales_Person,
                   autoid: item.autoid,
+
+                  customer_email_from_details: item.email ?? "",
+                  customer_phone_from_details: item.phone ?? "",
+
                 };
               }
             );
@@ -1040,8 +1059,8 @@ Warranty Terms
       subject: customerSubject ? customerSubject : "",
       foot1: vatValue ? vatValue + "" : 0 + "",
       payment: paymentState,
-      delivery: "",
-      validity: "",
+      delivery: typedEmailForQuotationFromChild ? typedEmailForQuotationFromChild :"", // i am now passing email earlier was blank 
+      validity: typedMobileForQuotationFromChild ? typedMobileForQuotationFromChild :"", // phone number earlier was blank 
       deptno: currentSelectedDepartment,
       ESTI_NO: selectedLead.lead_id,
       quot_NO: Number(product.sample_quantity_requested), // pass here requested sample quantity
@@ -1347,8 +1366,8 @@ Warranty Terms
       subject: customerSubject ? customerSubject : "", // null can come problem
       foot1: vatValue ? vatValue + "" : 0 + "", // no problem
       payment: paymentState, // no prblem
-      delivery: "", // no prblem
-      validity: "", // no prblem
+      delivery: typedEmailForQuotationFromChild ? typedEmailForQuotationFromChild :"", // i am now passing email earlier was blank
+      validity: typedMobileForQuotationFromChild ? typedMobileForQuotationFromChild :"", // phone number earlier was blank
       deptno: currentSelectedDepartment, // no prblem
       ESTI_NO: "0", // no prblem
       quot_NO: isNaN(Number(product.sample_quantity_requested))
@@ -2626,6 +2645,11 @@ Warranty Terms
               fetchCashCustomerList={fetchCashCustomerList}
               setShowDropdown={setShowDropdown}
               showDropdown={showDropdown}
+              setTypedEmailForQuotationFromChild ={setTypedEmailForQuotationFromChild}
+              typedEmailForQuotationFromChild = {typedEmailForQuotationFromChild}
+              setTypedMobileForQuotationFromChild = {setTypedMobileForQuotationFromChild}
+              typedMobileForQuotationFromChild = {typedMobileForQuotationFromChild}
+
             />
           )}
           {selectedTab1 === 1 && (

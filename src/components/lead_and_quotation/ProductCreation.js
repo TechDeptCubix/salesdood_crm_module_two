@@ -372,10 +372,11 @@ function ProductCreationForm(props) {
               value="inventory"
               className="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300"
               checked={objectToSendToState.product_type === "inventory"}
+              disabled
             />
             <label
               htmlFor="product-type-inventory"
-              className="block ms-2 text-sm font-medium text-gray-900"
+              className="block ms-2 text-sm font-medium text-gray-400 cursor-not-allowed"
             >
               INVENTORY
             </label>

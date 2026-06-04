@@ -27,10 +27,7 @@ import { format } from "date-fns";
 const Drawer = lazy(() => import("./Drawer"));
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const company_code_from_local_storage = localStorage.getItem("companyCode") || "-";
-const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-  ? JSON.parse(localStorage.getItem("apiPaths"))
-  : "-";
+
 
 // ✅ PERF FIX 2: How many rows to show per page — change this to suit your UI
 const PAGE_SIZE = 50;
@@ -175,6 +172,13 @@ const Pagination = React.memo(({ currentPage, totalPages, onPageChange, totalRec
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 const QualifiedLeads = () => {
+
+
+  const company_code_from_local_storage = localStorage.getItem("companyCode") || "-";
+const apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+  
   const [isLoadingLeads, setIsLoadingLeads]                     = useState(false);
   const [freetext, setFreetext]                                 = useState("-");
   const [searchTerm, setSearchTerm]                             = useState("");
