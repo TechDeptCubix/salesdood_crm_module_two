@@ -886,9 +886,12 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       let name_number_combined =
         formData.organization?.trim() + formData.phone?.trim();
 
+        const cleaned = name_number_combined.replace(/\+/g, '');          // remove the +
+const encoded = encodeURIComponent(cleaned); 
+
       setShowDupCheckName(true);
 
-      let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/DupCheck/${company_code_from_local_storage}/AUTOIDPICK/${name_number_combined}`;
+      let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/DupCheck/${company_code_from_local_storage}/AUTOIDPICK/${encoded}`;
       console.log("url duplicate", url);
       const response = await axios.get(url);
 
@@ -901,6 +904,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         }
       }
     }
+
+    
 
     console.log("e", e.target.value);
     e.preventDefault();
