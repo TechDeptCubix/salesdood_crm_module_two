@@ -751,6 +751,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">{transferConfig.title}</h1>
+          <button className="ml-3 px-3 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600">Test</button>
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>

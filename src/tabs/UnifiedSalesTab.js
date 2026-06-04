@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { TextField, } from "@mui/material";
-import {  FormControlLabel } from "@mui/material";
+import { FormControlLabel } from "@mui/material";
 import {
   FormControl,
   FormLabel,
@@ -107,7 +107,7 @@ const SalesTab = ({
   }, [mode]);
 
   console.log(
-    `productsInQuotationState in ${mode} mode selectedLead`,
+    `productsInQuotationState in ${mode} mode selectedLeadxxxxxx test`,
     productsInQuotationState,
     selectedLead,
   );
@@ -262,7 +262,7 @@ const SalesTab = ({
       .then((res) => {
         setNextActionArray(res.data);
       })
-      .catch((err) => {});
+      .catch((err) => { });
   };
 
   const callApiToGetFullHistoryOfStatusChange = (
@@ -296,9 +296,9 @@ const SalesTab = ({
       mode === "quotation"
         ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
         : selectedLead?.deptno ||
-          productsInQuotationState?.[0]?.dept_from_so_details ||
-          userDepartment ||
-          "-";
+        productsInQuotationState?.[0]?.dept_from_so_details ||
+        userDepartment ||
+        "-";
     let task_id = productsInQuotationState
       ? productsInQuotationState[0]?.quotation_number + ""
       : "NEW";
@@ -350,9 +350,9 @@ const SalesTab = ({
           mode === "quotation"
             ? selectedLead?.deptno || userDepartment || "-" // Use fallback values
             : selectedLead?.deptno ||
-              productsInQuotationState?.[0]?.dept_from_so_details ||
-              userDepartment ||
-              "-",
+            productsInQuotationState?.[0]?.dept_from_so_details ||
+            userDepartment ||
+            "-",
         Status: nextActionSelectedByUser?.trim
           ? nextActionSelectedByUser?.trim()
           : nextActionSelectedByUser,
@@ -566,6 +566,7 @@ const SalesTab = ({
               }}
               autoComplete="off"
             />
+
             {organizationList &&
               customerType === "registered" &&
               showDropdown &&
@@ -804,7 +805,7 @@ const SalesTab = ({
                 boxShadow: "none !important",
               },
             }}
-           
+
           >
             <MenuItem value="">GENERAL</MenuItem>
             {coordinatorList

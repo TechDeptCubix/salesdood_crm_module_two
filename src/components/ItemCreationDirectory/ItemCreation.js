@@ -37,6 +37,7 @@ import checkIfUserHasAccess from "../common/UserCheckAccess";
 const ItemCreation = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
+
   const [makeInactive, setMakeInactive] = useState(false);
   const [onlineMarketplace, setOnlineMarketplace] = useState(false);
   const [blockFromOrder, setBlockFromOrder] = useState(false);
@@ -68,6 +69,7 @@ const ItemCreation = () => {
   const departmentLocation = localStorage.getItem("departmentLocation") || "A";
 
   const BOMRef = useRef();
+  // console.log("Received Item Code:", itemCode);
 
   const handleResetTest = () => {
     BOMRef.current.resetBOM();
@@ -785,11 +787,13 @@ const ItemCreation = () => {
         ? JSON.parse(localStorage.getItem("apiPaths"))
         : "-";
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-
+      const encodedItemCode = encodeURIComponent(product.Code);
+      const targetURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${encodedItemCode}/-`;
+      console.log("targetURL", targetURL);
       const res = await axios.get(
-        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${product.Code}/-`,
+        targetURL,
       );
-
+      console.log("Item Data retrived", res.data[0]);
       const item = res.data[0];
 
       const mappedData = {
@@ -878,9 +882,14 @@ const ItemCreation = () => {
 
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
 
-      const res = await axios.get(
-        `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${editItemCode}/-`,
-      );
+      const encodedItemCode = encodeURIComponent(editItemCode);
+      console.log("encodedItemCode", encodedItemCode)
+
+      const targetURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${encodedItemCode}/-`;
+
+      console.log("check", targetURL);
+
+      const res = await axios.get(targetURL);
 
       // Load the item details into form
       console.log("Item Data retrived", res.data[0]);
@@ -1534,11 +1543,10 @@ const ItemCreation = () => {
             <span>
               <button
                 className={`px-4 py-2 rounded text-white 
-    ${
-      !formData.code || isSaveDisabled
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }`}
+    ${!formData.code || isSaveDisabled
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700"
+                  }`}
                 onClick={save}
                 disabled={!formData.code || isSaveDisabled}
               >
