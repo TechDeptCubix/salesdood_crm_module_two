@@ -425,11 +425,9 @@ const Payment = () => {
   };
 
   const fetchAccountList = async (valueToAPI) => {
-    let apiUrl = `${
-      apiPaths_from_local_storage[0].API_CONFIG
-    }/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${
-      valueToAPI || "SUPPLIERS"
-    }/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG
+      }/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI || "SUPPLIERS"
+      }/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setAccounts(response.data);
@@ -560,8 +558,7 @@ const Payment = () => {
       setinputCreditValue(`${selectedCr || ""} | ${selectedCrDesc || ""}`);
     } else if (selectedCreditAccount) {
       setinputCreditValue(
-        `${selectedCreditAccount.ACCOUNT} | ${
-          selectedCreditAccount.DESCRIPTION || ""
+        `${selectedCreditAccount.ACCOUNT} | ${selectedCreditAccount.DESCRIPTION || ""
         }`,
       );
     } else {
@@ -757,7 +754,7 @@ const Payment = () => {
         appl_cramt: "0",
         appl_crop: "0",
         appl_dramt: "0",
-        pgroup: "",
+        pgroup: selectedCr || inputCreditValueAccount || "",
         upd: "",
         v_amt: "0",
         COSTCODE: cCenterInput || "",
@@ -889,38 +886,38 @@ const Payment = () => {
 
   const filteredSearchedCreditAccounts = searchCreditAccountTerm
     ? filteredCreditAccounts.filter(
-        (acc) =>
-          acc.ACCOUNT.toString()
-            .toLowerCase()
-            .includes(searchCreditAccountTerm.toLowerCase()) ||
-          acc.DESCRIPTION.toLowerCase().includes(
-            searchCreditAccountTerm.toLowerCase(),
-          ),
-      )
+      (acc) =>
+        acc.ACCOUNT.toString()
+          .toLowerCase()
+          .includes(searchCreditAccountTerm.toLowerCase()) ||
+        acc.DESCRIPTION.toLowerCase().includes(
+          searchCreditAccountTerm.toLowerCase(),
+        ),
+    )
     : filteredAccounts;
 
   const filteredSearchedAccounts = searchDebitAccountTerm
     ? filteredCreditAccounts.filter(
-        (acc) =>
-          acc.ACCOUNT.toString()
-            .toLowerCase()
-            .includes(searchDebitAccountTerm.toLowerCase()) ||
-          acc.DESCRIPTION.toLowerCase().includes(
-            searchDebitAccountTerm.toLowerCase(),
-          ),
-      )
+      (acc) =>
+        acc.ACCOUNT.toString()
+          .toLowerCase()
+          .includes(searchDebitAccountTerm.toLowerCase()) ||
+        acc.DESCRIPTION.toLowerCase().includes(
+          searchDebitAccountTerm.toLowerCase(),
+        ),
+    )
     : filteredAccounts;
 
   const filteredSearchedDifferenceAccounts = searchDifferenceAccountTerm
     ? filteredCreditAccounts.filter(
-        (acc) =>
-          acc.ACCOUNT.toString()
-            .toLowerCase()
-            .includes(searchDifferenceAccountTerm.toLowerCase()) ||
-          acc.DESCRIPTION.toLowerCase().includes(
-            searchDifferenceAccountTerm.toLowerCase(),
-          ),
-      )
+      (acc) =>
+        acc.ACCOUNT.toString()
+          .toLowerCase()
+          .includes(searchDifferenceAccountTerm.toLowerCase()) ||
+        acc.DESCRIPTION.toLowerCase().includes(
+          searchDifferenceAccountTerm.toLowerCase(),
+        ),
+    )
     : filteredAccounts;
 
   const navigate = useNavigate();
@@ -1117,14 +1114,14 @@ const Payment = () => {
               />
               {(selectedCreditAccount ||
                 (inputCreditValue && inputCreditValue !== "-")) && (
-                <button
-                  type="button"
-                  className="ml-2 text-gray-700 hover:text-gray-900"
-                  onClick={clearCreditAccounts}
-                >
-                  <ClearIcon fontSize="small" />
-                </button>
-              )}
+                  <button
+                    type="button"
+                    className="ml-2 text-gray-700 hover:text-gray-900"
+                    onClick={clearCreditAccounts}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </button>
+                )}
             </div>
             {creditDropdownOpen &&
               inputCreditValue?.length > 0 &&
@@ -1164,9 +1161,8 @@ const Payment = () => {
             <label className="text-sm font-medium">Dr</label>
             <div
               ref={drInputWrapperRef}
-              className={`flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2 focus:ring-blue-500 ${
-                drWrapperFocus ? "ring-2 ring-blue-500 border-blue-500" : ""
-              }`}
+              className={`flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2 focus:ring-blue-500 ${drWrapperFocus ? "ring-2 ring-blue-500 border-blue-500" : ""
+                }`}
             >
               <input
                 ref={drInputRef}
@@ -1192,14 +1188,14 @@ const Payment = () => {
               />
               {(selectedDebitAccount ||
                 (inputDebitValue && inputDebitValue !== "-")) && (
-                <button
-                  type="button"
-                  className="ml-2 text-gray-700 hover:text-gray-900"
-                  onClick={clearDebitAccounts}
-                >
-                  <ClearIcon fontSize="small" />
-                </button>
-              )}
+                  <button
+                    type="button"
+                    className="ml-2 text-gray-700 hover:text-gray-900"
+                    onClick={clearDebitAccounts}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </button>
+                )}
             </div>
             {debitDropdownOpen &&
               inputDebitValue?.length > 0 &&
@@ -1286,11 +1282,10 @@ const Payment = () => {
                     <input
                       value={chequeNO}
                       onChange={(e) => setChequeNO(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${
-                        !chequeNO && isChequeRequired
+                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeNO && isChequeRequired
                           ? "border-red-500"
                           : "border-gray-300"
-                      }`}
+                        }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1303,11 +1298,10 @@ const Payment = () => {
                       type="date"
                       value={chequeDate}
                       onChange={(e) => setChequeDate(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${
-                        !chequeDate && isChequeRequired
+                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeDate && isChequeRequired
                           ? "border-red-500"
                           : "border-gray-300"
-                      }`}
+                        }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1320,11 +1314,10 @@ const Payment = () => {
                       type="text"
                       value={chequeBank}
                       onChange={(e) => setChequeBank(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${
-                        !chequeBank && isChequeRequired
+                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeBank && isChequeRequired
                           ? "border-red-500"
                           : "border-gray-300"
-                      }`}
+                        }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1444,8 +1437,8 @@ const Payment = () => {
                     value={
                       transferAccountBlock
                         ? (
-                            sumOfAmounts + Number(differenceAmount || 0)
-                          )?.toFixed(2)
+                          sumOfAmounts + Number(differenceAmount || 0)
+                        )?.toFixed(2)
                         : sumOfAmounts?.toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
@@ -1477,19 +1470,19 @@ const Payment = () => {
                     value={
                       transferAccountBlock
                         ? (
-                            Number(sumOfAmounts || 0) +
-                            Number(differenceAmount || 0) -
-                            Number(amtPaid || 0)
-                          ).toFixed(2)
+                          Number(sumOfAmounts || 0) +
+                          Number(differenceAmount || 0) -
+                          Number(amtPaid || 0)
+                        ).toFixed(2)
                         : (amtPaid - sumOfAmounts < 0
-                            ? Math.abs(
-                                Number(amtPaid || 0) -
-                                  Number(sumOfAmounts || 0),
-                              )
-                            : -(
-                                Number(amtPaid || 0) - Number(sumOfAmounts || 0)
-                              )
-                          ).toFixed(2)
+                          ? Math.abs(
+                            Number(amtPaid || 0) -
+                            Number(sumOfAmounts || 0),
+                          )
+                          : -(
+                            Number(amtPaid || 0) - Number(sumOfAmounts || 0)
+                          )
+                        ).toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
                   />
@@ -1541,14 +1534,14 @@ const Payment = () => {
                   />
                   {(selectedDifferenceAccount ||
                     (inputDifferenceValue && inputDifferenceValue !== "-")) && (
-                    <button
-                      type="button"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                      onClick={clearDifferenceAccounts}
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
+                      <button
+                        type="button"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        onClick={clearDifferenceAccounts}
+                      >
+                        <ClearIcon fontSize="small" />
+                      </button>
+                    )}
                 </div>
                 {differenceDropdownOpen &&
                   filteredCreditAccounts?.length > 0 && (
@@ -1679,12 +1672,11 @@ const Payment = () => {
                   isChequeInvalid
                 }
                 className={`relative font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group
-    ${
-      (!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) ||
-      isChequeInvalid
-        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-        : "bg-blue-500 text-white hover:bg-blue-600"
-    }`}
+    ${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) ||
+                    isChequeInvalid
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-blue-500 text-white hover:bg-blue-600"
+                  }`}
               >
                 <span className="mr-10">
                   {isEditMode ? "Save Edit" : "Save"}
@@ -1693,13 +1685,12 @@ const Payment = () => {
                   className={`absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)] active:scale-95`}
                 >
                   <FaSave
-                    className={`${
-                      !isOnAc &&
-                      transferAccountBlock &&
-                      inputDifferenceValue?.length < 1
+                    className={`${!isOnAc &&
+                        transferAccountBlock &&
+                        inputDifferenceValue?.length < 1
                         ? "text-gray-300 cursor-not-allowed"
                         : "text-blue-500"
-                    }`}
+                      }`}
                   />
                 </div>
               </button>
@@ -2366,11 +2357,10 @@ const Payment = () => {
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
                       
-                      ${
-                        isSelected
-                          ? "bg-blue-100 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
+                      ${isSelected
+                            ? "bg-blue-100 text-blue-700 border border-blue-200"
+                            : "text-gray-700 hover:bg-gray-100"
+                          }`}
                       >
                         <div className="flex items-center">
                           <Icon className="w-4 h-4 mr-3" />
@@ -2506,13 +2496,12 @@ const Payment = () => {
                                 {acc.DESCRIPTION}
                               </td>
                               <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${
-                                  acc.BALANCE > 0
+                                className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
                                     ? "text-green-600"
                                     : acc.BALANCE < 0
                                       ? "text-red-600"
                                       : "text-gray-700"
-                                }`}
+                                  }`}
                               >
                                 {formatBalance(acc.BALANCE)}
                               </td>

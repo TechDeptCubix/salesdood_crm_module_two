@@ -14,6 +14,7 @@ import {
 
 function AccountRegFormPopup(props) {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
   const [departmentFilterList, setDepartmentFilterList] = useState(null);
   const [departmentSearchText, setDepartmentSearchText] = useState("");
 
@@ -31,7 +32,7 @@ function AccountRegFormPopup(props) {
     accToEditAccountForm,
     setAccToEditAccountForm,
   } = props;
-
+  console.log("Selected Group row from PROPS", selectAccGroupRow)
   const {
     data: datagetDetailOfAccountNumber,
     loading: loadinggetDetailOfAccountNumber,
@@ -76,6 +77,12 @@ function AccountRegFormPopup(props) {
     error: errorPostClone,
     post: postClone,
   } = useApi();
+  const {
+    data: datagetGLCategory,
+    loading: loadinggetGLCategory,
+    error: errorgetGLCategory,
+    get: getGLCategory,
+  } = useApi();
 
   const {
     data: datagetAcTypeNewNum,
@@ -90,6 +97,8 @@ function AccountRegFormPopup(props) {
 
   const [accGroupDescription, setAccGroupDescription] = useState("");
 
+  const [glCategoryList, setGlCategoryList] = useState(null);
+
   const initialObjectDetails = {
     account_description: "",
     open_bal: "0",
@@ -101,6 +110,9 @@ function AccountRegFormPopup(props) {
     expense_type: "exclude",
     cost_center_req: false,
     budget_control: "0",
+    dbt01: "",
+    crd01: "",
+    costc: "",
   };
   const [objectDetails, setObjectDetails] = useState(initialObjectDetails);
 
@@ -116,6 +128,12 @@ function AccountRegFormPopup(props) {
       setCurrencyListFiltered(datagetgetCurrencyList);
     }
   }, [datagetgetCurrencyList]);
+
+  useEffect(() => {
+    if (datagetGLCategory) {
+      setGlCategoryList(datagetGLCategory);
+    }
+  }, [datagetGLCategory]);
 
   const checkIfDuplicateAccNumber = (accNumberArrayPassed) => {
     let numberToCheck = accNumberArrayPassed.map((item) => item).join("");
@@ -199,6 +217,9 @@ function AccountRegFormPopup(props) {
           false,
         budget_control:
           datagetDetailOfAccountNumber[0].RetnStat?.toString() || "0",
+        dbt01: datagetDetailOfAccountNumber[0].dbt01?.trim() || "",
+        crd01: datagetDetailOfAccountNumber[0].crd01?.trim() || "",
+        costc: datagetDetailOfAccountNumber[0].costc?.trim() || "",
       };
       console.log("New object for autofilling", newObject);
       setObjectDetails(newObject);
@@ -226,6 +247,9 @@ function AccountRegFormPopup(props) {
     );
     getCurrencyList(
       `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/CURRENCY/-/-`
+    );
+    getGLCategory(
+      `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/GLCATEGORY/-/-/${DEPARTMENT}/-`
     );
   }, []);
 
@@ -263,8 +287,8 @@ function AccountRegFormPopup(props) {
               startbal: 0.0,
               debit: 0.0,
               credit: 0.0,
-              dbt01: "",
-              crd01: "",
+              dbt01: objectDetails.dbt01 || "",
+              crd01: objectDetails.crd01 || "",
               dbt02: "",
               crd02: "",
               dbt03: 0.0,
@@ -330,7 +354,7 @@ function AccountRegFormPopup(props) {
               nov: 0.0,
               dec: 0.0,
               duedays: 0,
-              costc: "",
+              costc: objectDetails.costc || "",
               commp: 0.0,
               alias: "",
               date: "2025-08-26T00:00:00",
@@ -394,8 +418,8 @@ function AccountRegFormPopup(props) {
               startbal: 0.0,
               debit: 0.0,
               credit: 0.0,
-              dbt01: "",
-              crd01: "",
+              dbt01: objectDetails.dbt01 || "",
+              crd01: objectDetails.crd01 || "",
               dbt02: "",
               crd02: "",
               dbt03: 0.0,
@@ -461,7 +485,7 @@ function AccountRegFormPopup(props) {
               nov: 0.0,
               dec: 0.0,
               duedays: 0,
-              costc: "",
+              costc: objectDetails.costc || "",
               commp: 0.0,
               alias: "",
               date: "2025-08-26T00:00:00",
@@ -512,7 +536,7 @@ function AccountRegFormPopup(props) {
           alert("Account Number already exists");
         }
       })
-      .catch((err) => {});
+      .catch((err) => { });
   };
 
   useEffect(() => {
@@ -546,6 +570,14 @@ function AccountRegFormPopup(props) {
     setObjectDetails(newArray);
   };
 
+  const intercompanyCategoryList = glCategoryList?.filter(
+    (item) => item.CATEGORY === "INTERCOMPANY"
+  ) || [];
+
+  const isIntercompany = intercompanyCategoryList?.some(
+    (item) => item.LIST?.trim() === selectAccGroupRow?.TYPE?.trim()
+  );
+
   return (
     <div className="bg-slate-50 rounded-lg shadow-sm overflow-hidden">
       <style>{`
@@ -569,33 +601,31 @@ function AccountRegFormPopup(props) {
             <div className="flex gap-1">
               {accToEditAccountForm
                 ? accToEditAccountForm.ACCOUNT?.trim()
-                    .split("")
-                    .map((item, index) => (
-                      <div
-                        key={index}
-                        className={`w-8 h-9 flex items-center justify-center border rounded font-mono font-semibold ${
-                          index === 0
-                            ? "bg-slate-800 text-white border-slate-800"
-                            : "bg-white text-slate-600 border-slate-200"
-                        }`}
-                      >
-                        {item}
-                      </div>
-                    ))
-                : accNumberArray?.map((item, index) => (
-                    <input
+                  .split("")
+                  .map((item, index) => (
+                    <div
                       key={index}
-                      type="number"
-                      disabled={index === 0}
-                      value={accNumberArray[index]}
-                      onChange={(e) => handleAccNumberChange(e, index)}
-                      className={`w-8 h-9 text-center border rounded font-mono font-semibold outline-none ${
-                        index === 0
-                          ? "bg-slate-800 text-white border-slate-800"
-                          : "bg-white border-slate-300 focus:border-[#009688]"
+                      className={`w-8 h-9 flex items-center justify-center border rounded font-mono font-semibold ${index === 0
+                        ? "bg-slate-800 text-white border-slate-800"
+                        : "bg-white text-slate-600 border-slate-200"
+                        }`}
+                    >
+                      {item}
+                    </div>
+                  ))
+                : accNumberArray?.map((item, index) => (
+                  <input
+                    key={index}
+                    type="number"
+                    disabled={index === 0}
+                    value={accNumberArray[index]}
+                    onChange={(e) => handleAccNumberChange(e, index)}
+                    className={`w-8 h-9 text-center border rounded font-mono font-semibold outline-none ${index === 0
+                      ? "bg-slate-800 text-white border-slate-800"
+                      : "bg-white border-slate-300 focus:border-[#009688]"
                       }`}
-                    />
-                  ))}
+                  />
+                ))}
             </div>
           </div>
           <div className="flex-1">
@@ -774,12 +804,11 @@ function AccountRegFormPopup(props) {
                     }
                   />
                   <div
-                    className={`text-center py-1 rounded text-[10px] font-semibold transition-all ${
-                      objectDetails.expense_type === type.toLowerCase() ||
+                    className={`text-center py-1 rounded text-[10px] font-semibold transition-all ${objectDetails.expense_type === type.toLowerCase() ||
                       (!objectDetails.expense_type && type === "Exclude")
-                        ? "bg-[#009688] text-white shadow-sm"
-                        : "text-gray-400"
-                    }`}
+                      ? "bg-[#009688] text-white shadow-sm"
+                      : "text-gray-400"
+                      }`}
                   >
                     {type}
                   </div>
@@ -796,16 +825,14 @@ function AccountRegFormPopup(props) {
                   cost_center_req: !objectDetails.cost_center_req,
                 })
               }
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                objectDetails.cost_center_req ? "bg-[#009688]" : "bg-slate-300"
-              }`}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${objectDetails.cost_center_req ? "bg-[#009688]" : "bg-slate-300"
+                }`}
             >
               <span
-                className={`${
-                  objectDetails.cost_center_req
-                    ? "translate-x-5"
-                    : "translate-x-1"
-                } inline-block h-3 w-3 transform rounded-full bg-white transition`}
+                className={`${objectDetails.cost_center_req
+                  ? "translate-x-5"
+                  : "translate-x-1"
+                  } inline-block h-3 w-3 transform rounded-full bg-white transition`}
               />
             </button>
             <span className="text-[11px] font-semibold text-slate-600">
@@ -850,6 +877,47 @@ function AccountRegFormPopup(props) {
             </FormControl>
           </div>{" "}
         </div>
+
+        {isIntercompany && (
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="text-[10px] font-semibold text-gray-400 block mb-1">
+                Debit
+              </label>
+              <input
+                name="dbt01"
+                value={objectDetails.dbt01}
+                onChange={handleInputChange}
+                className="w-full border border-slate-200 rounded px-3 h-9 text-sm focus:border-[#009688] outline-none bg-white"
+                placeholder="Enter debit account..."
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-semibold text-gray-400 block mb-1">
+                Credit
+              </label>
+              <input
+                name="crd01"
+                value={objectDetails.crd01}
+                onChange={handleInputChange}
+                className="w-full border border-slate-200 rounded px-3 h-9 text-sm focus:border-[#009688] outline-none bg-white"
+                placeholder="Enter credit account..."
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-semibold text-gray-400 block mb-1">
+                Intercompany Department
+              </label>
+              <input
+                name="costc"
+                value={objectDetails.costc}
+                onChange={handleInputChange}
+                className="w-full border border-slate-200 rounded px-3 h-9 text-sm focus:border-[#009688] outline-none bg-white"
+                placeholder="Enter intercompany dept..."
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Footer: Changed bg-slate-50 to bg-slate-100 for more depth */}

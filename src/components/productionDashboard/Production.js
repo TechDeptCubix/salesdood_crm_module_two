@@ -302,7 +302,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             remarks: r.Remarks || r.remark || "",
             dcp: "",
             isActive: "Yes",
-            Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
+            // Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
           };
         });
 
@@ -505,7 +505,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     department
   ) => {
     try {
-      const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PORD/${documentNumber}/${department}`;
+      const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PROD/${documentNumber}/${department}`;
       console.log("Calling refreshStockDocument URL:", url);
 
       const response = await fetch(url, {
