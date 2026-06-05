@@ -755,6 +755,7 @@ const ItemCreation = () => {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.defaultPrevented) return;
       // Check if not in a particular input field where F2 might mean something else, though F2 is usually free
       if (e.key === "F2" && !isModalOpen) {
         e.preventDefault();

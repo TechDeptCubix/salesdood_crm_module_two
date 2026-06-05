@@ -192,8 +192,7 @@ const GenericInvoiceTable = ({
 
         if (isEmpty) {
           alert(
-            `Please fill in the ${
-              fieldDisplayNames[field] || field
+            `Please fill in the ${fieldDisplayNames[field] || field
             } field for row ${i + 1} before adding a new row.`,
           );
 
@@ -1075,10 +1074,10 @@ const GenericInvoiceTable = ({
               ? 0
               : useCost
                 ? selectedItem.Cost ||
-                  selectedItem.unitCost ||
-                  selectedItem.UnitCost ||
-                  selectedItem.UNISTCOST ||
-                  0
+                selectedItem.unitCost ||
+                selectedItem.UnitCost ||
+                selectedItem.UNISTCOST ||
+                0
                 : selectedItem.SelPrice || selectedItem.SELPRICE || 0;
 
           return {
@@ -1336,7 +1335,7 @@ const GenericInvoiceTable = ({
 
   const validateStock = useCallback(
     (item, requestedQty, availableStock, isBlur = false) => {
-      if (!["SALESINVOICE", "SALESORDER"].includes(documentType)) return true;
+      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER"].includes(documentType)) return true;
 
       const currentLocation = locationOptions.find(
         (loc) => loc.value === item.location,
@@ -1354,6 +1353,10 @@ const GenericInvoiceTable = ({
           isBlocked = checkIfUserHasAccess("AM");
         } else if (documentType === "SALESORDER") {
           isBlocked = checkIfUserHasAccess("AP");
+        } else if (documentType === "DELIVERYORDER") {
+          isBlocked = checkIfUserHasAccess("FZ");
+        } else if (documentType === "PRODUCTION") {
+          isBlocked = checkIfUserHasAccess("SX");
         }
 
         if (isBlocked) {
@@ -1382,7 +1385,10 @@ const GenericInvoiceTable = ({
 
   useEffect(() => {
     if (focusedRowId === null || currentStockInhand === null) return;
-    if (!["SALESINVOICE", "SALESORDER"].includes(documentType)) return;
+    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER"].includes(documentType)) return;
+
+    // Prevent re-entry while an alert/confirm is already open
+    if (isShowingStockAlertRef.current) return;
 
     const focusedItem = items.find((it) => it.id === focusedRowId);
 
@@ -1398,14 +1404,47 @@ const GenericInvoiceTable = ({
     const stock = parseFloat(currentStockInhand) || 0;
 
     if (qty > stock) {
-      const isValid = validateStock(focusedItem, qty, stock, true);
-      if (!isValid) {
-        // Only reset to available stock if it's positive, otherwise keep existing qty
-        if (stock > 0) {
-          updateItemWithFlagReset(focusedRowId, "qty", stock);
-        } else {
-          updateItemWithFlagReset(focusedRowId, "qty", qty);
+      const currentLocation = locationOptions.find(
+        (loc) => loc.value === focusedItem.location,
+      );
+
+      let isBlocked = true;
+      if (currentLocation && currentLocation.locn === "MINUS") {
+        isBlocked = false;
+      } else if (documentType === "SALESINVOICE") {
+        isBlocked = checkIfUserHasAccess("AM");
+      } else if (documentType === "SALESORDER") {
+        isBlocked = checkIfUserHasAccess("AP");
+      } else if (documentType === "DELIVERYORDER") {
+        isBlocked = checkIfUserHasAccess("FZ");
+      } else if (documentType === "PRODUCTION") {
+        isBlocked = checkIfUserHasAccess("SX");
+      }
+
+      if (isBlocked) {
+        // Hard-block: adjust qty to available stock (or 0), update directly without re-triggering validation
+        isShowingStockAlertRef.current = true;
+        alert(`Qty exceeded available qty (Available: ${stock})`);
+        isShowingStockAlertRef.current = false;
+        const newQty = stock > 0 ? stock : 0;
+        onItemsChange(
+          items.map((it) =>
+            it.id === focusedRowId ? { ...it, qty: newQty } : it,
+          ),
+        );
+      } else {
+        // Non-blocked: show confirm dialog once
+        isShowingStockAlertRef.current = true;
+        const confirmed = window.confirm(
+          `Entered qty exceeds available qty (${stock}).\nDo you want to enter with minus qty?`,
+        );
+        isShowingStockAlertRef.current = false;
+        if (confirmed) {
+          // User accepted minus qty — mark as approved so re-focus doesn't re-trigger
+          minusQtyApprovedRowsRef.current.add(focusedRowId);
         }
+        // Whether confirmed or not, don't forcibly update qty here;
+        // the onBlur handler is responsible for final adjustment
       }
     }
 
@@ -1427,8 +1466,13 @@ const GenericInvoiceTable = ({
       ) {
         const requestedQty = parseFloat(value) || 0;
 
+        // Block negative quantities
+        if (requestedQty < 0) {
+          return;
+        }
+
         //  Skip validation if qty is 0 or empty
-        if (requestedQty <= 0) {
+        if (requestedQty === 0) {
           // fall through — allow clearing the field
         } else {
           const availableStock = parseFloat(currentStockInhand) || 0;
@@ -1568,6 +1612,7 @@ const GenericInvoiceTable = ({
             value={displayValue}
             disabled={isDisabled}
             inputProps={{
+              min: type === "number" ? 0 : undefined,
               title: String(displayValue),
               style: {
                 textAlign: !isCodeField ? "right" : "left",
@@ -1638,6 +1683,12 @@ const GenericInvoiceTable = ({
               if (field === "qty" && currentStockInhand !== null) {
                 const qtyValue = parseFloat(item.qty) || 0;
                 const stockValue = parseFloat(currentStockInhand) || 0;
+
+                // Block negative quantities
+                if (qtyValue < 0) {
+                  updateItemWithFlagReset(rowId, "qty", 0);
+                  return;
+                }
 
                 // Clear minus qty approval if qty changed (force re-validation)
                 minusQtyApprovedRowsRef.current.delete(rowId);
@@ -1878,9 +1929,9 @@ const GenericInvoiceTable = ({
                   backgroundColor: "#f3f4f6",
                 },
                 "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
-                  {
-                    outline: "none",
-                  },
+                {
+                  outline: "none",
+                },
                 "& .MuiDataGrid-row.Mui-selected": {
                   backgroundColor: "#dbeafe",
                   "&:hover": {
@@ -1969,13 +2020,11 @@ const GenericInvoiceTable = ({
               }
             }}
             disabled={!isVatApplied}
-            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-              effectiveVatStatus
-                ? "bg-blue-500 text-white"
-                : "bg-gray-300 text-gray-700"
-            } ${
-              !isVatApplied ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-            }`}
+            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${effectiveVatStatus
+              ? "bg-blue-500 text-white"
+              : "bg-gray-300 text-gray-700"
+              } ${!isVatApplied ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              }`}
             title={!isVatApplied ? "VAT must be applied at document level" : ""}
           >
             {effectiveVatStatus ? `${VATPERCENTAGE}%` : "0%"}{" "}
@@ -2180,10 +2229,10 @@ const GenericInvoiceTable = ({
                 backgroundColor: "#f3f4f6",
               },
               "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
-                {
-                  outline: "2px solid #3b82f6",
-                  outlineOffset: "-1px",
-                },
+              {
+                outline: "2px solid #3b82f6",
+                outlineOffset: "-1px",
+              },
               "& .MuiDataGrid-row.Mui-selected": {
                 backgroundColor: "inherit",
               },
@@ -2215,11 +2264,10 @@ const GenericInvoiceTable = ({
               <button
                 onClick={deleteSelectedItems}
                 disabled={selectedRowIds?.length === 0}
-                className={`inline-flex items-center px-2 py-2 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed ${
-                  selectedRowIds?.length > 0
-                    ? "bg-red-500 hover:bg-red-600"
-                    : "bg-red-300"
-                }`}
+                className={`inline-flex items-center px-2 py-2 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed ${selectedRowIds?.length > 0
+                  ? "bg-red-500 hover:bg-red-600"
+                  : "bg-red-300"
+                  }`}
               >
                 <Trash className="w-4 h-4 mr-2 lg:flex hidden" />
                 Delete

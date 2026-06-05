@@ -306,6 +306,8 @@ const BillOfMaterialsTable = forwardRef((props , ref) => {
                     <input
                       onKeyDown={(e) => {
                         if (e.key === "F2") {
+                          e.preventDefault();
+                          e.stopPropagation();
                           setActiveRowIndex(idx);
                           setCodeModalOpen(true);
                         }

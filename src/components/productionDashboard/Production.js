@@ -22,6 +22,8 @@ import Modal from "../common/CommonModal";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import ProductionGeneral from "./ProductionGeneral";
 import ProductionTable from "./ProductionTable";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
+import FloatingItemInformation from "../salesInvoice/FloatingItemInformation";
 
 const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const location = useLocation();
@@ -38,6 +40,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     : "-";
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const todayDate = getTodayDate();
+  const deptLocation = localStorage.getItem("departmentLocation") || "A";
 
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
@@ -51,10 +54,17 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
 
-  const [items, setItems] = useState(purchaseData);
+  const [items, setItems] = useState(() =>
+    purchaseData.map((item) => ({
+      ...item,
+      location: item.location || deptLocation,
+    })),
+  );
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [currentLocation, setCurrentLocation] = useState(
+    localStorage.getItem("departmentLocation") || "A",
+  );
   const [itemInfo, setItemInfo] = useState({
     qtyInhand: 0,
     costAvg: 0,
@@ -79,6 +89,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [showServiceDropdown, setShowServiceDropdown] = useState(false);
   const [serviceLoading, setServiceLoading] = useState(false);
   const isTemplateSelected = useRef(false);
+  const [focusedProductCode, setFocusedProductCode] = useState(null);
+  const [currentStockInhand, setCurrentStockInhand] = useState(null);
 
   // Document data
   const [documentData, setDocumentData] = useState({
@@ -244,7 +256,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       // const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/BOMITEMS/1001/-`;
 
       const resp = await request({ url, method: "GET" });
-
+      console.log("BOM Items:", resp);
       const qtyMultiplier =
         Number(documentData.productionQty) ||
         Number(location?.state?.workOrder?.pendingQty) ||
@@ -290,6 +302,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             remarks: r.Remarks || r.remark || "",
             dcp: "",
             isActive: "Yes",
+            Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
           };
         });
 
@@ -486,6 +499,37 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     return () => clearTimeout(delay);
   }, [serviceSearch]);
 
+  const refreshStockDocument = async (
+    companyCode,
+    documentNumber,
+    department
+  ) => {
+    try {
+      const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PORD/${documentNumber}/${department}`;
+      console.log("Calling refreshStockDocument URL:", url);
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const refreshResult = await response.json();
+      console.log("Stock refresh response:", refreshResult);
+
+      if (!response.ok) {
+        throw new Error(`Stock refresh failed with status: ${response.status}`);
+      }
+
+      return refreshResult;
+    } catch (error) {
+      console.error("Error in refreshStockDocument:", error);
+      // We don't necessarily want to throw here to prevent the whole save flow from being "failed"
+      // if the document was already saved successfully.
+      return { error: error.message };
+    }
+  };
   const handleSave = async () => {
     const productCode = documentData.productCode?.toString()?.trim();
     const productDesc = documentData.productDescription?.toString()?.trim();
@@ -506,6 +550,48 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       alert("Please add at least one item before saving.");
       return;
     }
+
+    // ── Save-time stock validation ───────────────────────────────────────────
+    const isBlocked = checkIfUserHasAccess("SX");
+    const activeItemsForValidation = items.filter(
+      (item) => item.code && item.code.toString().trim() !== "",
+    );
+    const overStockItems = activeItemsForValidation.filter((item) => {
+      const available = Number(item.Br_Stk ?? 0);
+      const requested = Number(item.qty ?? 0);
+      return requested > available;
+    });
+
+    if (overStockItems.length > 0) {
+      if (isBlocked) {
+        // Hard-block: adjust quantities down and stop
+        const adjusted = items.map((item) => {
+          const available = Number(item.Br_Stk ?? 0);
+          const requested = Number(item.qty ?? 0);
+          if (requested > available) {
+            return { ...item, qty: available > 0 ? available : 0 };
+          }
+          return item;
+        });
+        setItems(adjusted);
+        alert(
+          `Qty exceeded available stock for one or more items. They have been adjusted to available stock.`,
+        );
+        return;
+      } else {
+        const itemList = overStockItems
+          .map(
+            (it) =>
+              `• ${it.code} — requested: ${it.qty}, available: ${Number(it.Br_Stk ?? 0)}`,
+          )
+          .join("\n");
+        const confirmed = window.confirm(
+          `The following items exceed available stock:\n${itemList}\n\nDo you want to save anyway with minus quantity?`,
+        );
+        if (!confirmed) return;
+      }
+    }
+    // ────────────────────────────────────────────────────────────────────────
 
     setIsSaving(true);
 
@@ -616,8 +702,11 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       console.log("Save response:", result);
 
       if (response?.status === 200) {
-        const invoiceNumber = result?.invoiceNo;
-        // await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
+
+        const invoiceNumber = mode === "edit" || documentNoFromState
+          ? documentData.documentNo
+          : result?.invoiceNo;
+        await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
         // Store the saved invoice number
         setSavedInvoiceNumber(invoiceNumber);
 
@@ -859,20 +948,23 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
             hideAddButton={true}
+            setFocusedProductCode={setFocusedProductCode}
+            currentStockInhand={currentStockInhand}
+            documentType={documentType}
           />
 
-          {/* {isOtherCostEnabled && (
-            <div className="lg:w-[calc(100vw-7vw)] w-dvw overflow-x-auto lg:px-10 mt-2">
-              <OtherCostSection
-                otherCosts={otherCosts}
-                setOtherCosts={setOtherCosts}
-                purchaseItems={items}
-                BASE_URL={BASE_URL}
-                COMPANY_CODE={COMPANY_CODE}
-                invoiceNoFromState={documentNoFromState}
-              />
-            </div>
-          )} */}
+
+          {checkIfUserHasAccess("FT") && (
+            <FloatingItemInformation
+              showSidebar={showSidebar}
+              currentLocation={currentLocation}
+              companyCode={COMPANY_CODE}
+              API_BASE_URL={BASE_URL}
+              productCode={focusedProductCode}
+              department={DEPARTMENT}
+              onStockInhandUpdate={setCurrentStockInhand}
+            />
+          )}
         </main>
       </div>
       {/* Hide Net Amount if useraccess contains AC, SW, or ST */}
@@ -881,7 +973,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         try {
           const userObj = JSON.parse(localStorage.getItem("currentUser"));
           userAccess = userObj?.[0]?.useraccess || "";
-        } catch (e) {}
+        } catch (e) { }
         const shouldHideCost = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
         if (shouldHideCost) return null;
         return (

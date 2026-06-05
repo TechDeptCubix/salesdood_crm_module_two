@@ -20,6 +20,9 @@ const ProductionTable = ({
   COMPANY_CODE,
   DEPARTMENT_NO,
   hideAddButton = false,
+  documentType,
+  setFocusedProductCode,
+  currentStockInhand,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -95,6 +98,9 @@ const ProductionTable = ({
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
       hideAddButton={hideAddButton}
+      documentType={documentType}
+      setFocusedProductCode={setFocusedProductCode}
+      currentStockInhand={currentStockInhand}
     />
   );
 };

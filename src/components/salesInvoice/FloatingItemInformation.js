@@ -12,6 +12,7 @@ const FloatingItemInformation = ({
   department,
   onStockInhandUpdate,
 }) => {
+  console.log("Current Location in FLOATING INFO SIDEBAR", currentLocation)
   const [itemData, setItemData] = useState(null);
   const [branchData, setBranchData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -33,6 +34,7 @@ const FloatingItemInformation = ({
 
       try {
         const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${encodeURIComponent(productCode)}/${(currentLocation || "-").trim()}/-`;
+        console.log("URL FLOATING", url)
         const response = await request({
           url: url,
           method: "GET",
@@ -60,6 +62,7 @@ const FloatingItemInformation = ({
       // const encodedProductCode = encodeURIComponent(productCode);
       try {
         const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodeURIComponent(productCode)}/-/-`;
+        console.log("URL STOCK FLOATING", url)
         const response = await request({
           url: url,
           method: "GET",
@@ -96,9 +99,8 @@ const FloatingItemInformation = ({
   });
   return (
     <div
-      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${
-        showSidebar ? "translate-x-0" : "translate-x-full"
-      }`}
+      className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${showSidebar ? "translate-x-0" : "translate-x-full"
+        }`}
     >
       <div className="p-2 text-xs">
         <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
@@ -227,11 +229,10 @@ const FloatingItemInformation = ({
                 <div
                   key={`${branch.LOC}-${index}`}
                   className={`p-1.5 rounded border flex items-center justify-between text-[11px] leading-tight
-            ${
-              branch.Qty > 0
-                ? "border-green-200 bg-green-50"
-                : "border-red-200 bg-red-50"
-            }`}
+            ${branch.Qty > 0
+                      ? "border-green-200 bg-green-50"
+                      : "border-red-200 bg-red-50"
+                    }`}
                 >
                   <span
                     className="font-semibold text-blue-700 truncate w-12"
@@ -243,9 +244,8 @@ const FloatingItemInformation = ({
                   <div className="flex items-center gap-1 w-10 justify-end">
                     <span className="text-gray-500">Qty:</span>
                     <span
-                      className={`font-medium ${
-                        branch.Qty > 0 ? "text-green-700" : "text-red-600"
-                      }`}
+                      className={`font-medium ${branch.Qty > 0 ? "text-green-700" : "text-red-600"
+                        }`}
                     >
                       {branch.Qty}
                     </span>
