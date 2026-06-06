@@ -5,7 +5,7 @@ import { workOrderData } from "../salesInvoice/data";
 
 const LocationTransferGeneral = ({
   WorkOrderData,
-  setWorkOrderData,
+  setWorkOrderData, setCurrentLocation,
   drAccount,
   setDrAccount,
   drDesc,
@@ -45,14 +45,28 @@ const LocationTransferGeneral = ({
   };
 
   useEffect(() => {
-    
+
 
     fetchList(
       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`,
       setSalesmanList
-    );                 
+    );
 
-    
+
+  }, []);
+  console.log("salesmanList", salesmanList)
+  useEffect(() => {
+    const defaultLocation =
+      localStorage.getItem("departmentLocation") || "";
+
+    if (defaultLocation) {
+      setWorkOrderData(prev => ({
+        ...prev,
+        salespersonId: defaultLocation,
+      }));
+
+      setCurrentLocation(defaultLocation);
+    }
   }, []);
 
   return (
@@ -103,18 +117,25 @@ const LocationTransferGeneral = ({
             //   },
             // }}
             value={WorkOrderData?.salespersonId || ""}
-            onChange={(e) =>
+            onChange={(e) => {
+              const selectedLocation = e.target.value;
+
               setWorkOrderData({
                 ...WorkOrderData,
-                salespersonId: e.target.value,
-                from_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code === e.target.value)[0]?.DESC
-              })
-            }
+                salespersonId: selectedLocation,
+                from_location_name:
+                  salesmanList?.find(
+                    item => item.loc_code === selectedLocation
+                  )?.DESC || "",
+              });
+
+              setCurrentLocation(selectedLocation);
+            }}
           >
-            
+
             {salesmanList?.map((person) => (
               <MenuItem key={person.loc_code} value={person.loc_code}>
-                {person.DESC}
+                {person.loc_code} - {person.DESC}
               </MenuItem>
             ))}
           </TextField>
@@ -130,7 +151,7 @@ const LocationTransferGeneral = ({
               setWorkOrderData({
                 ...WorkOrderData,
                 cordinatorid: e.target.value,
-                to_location_name : salesmanList?.filter(itemForFilter => itemForFilter.loc_code === e.target.value)[0]?.DESC
+                to_location_name: salesmanList?.filter(itemForFilter => itemForFilter.loc_code === e.target.value)[0]?.DESC
               })
             }
           >
@@ -140,10 +161,6 @@ const LocationTransferGeneral = ({
               </MenuItem>
             ))}
           </TextField>
-
-       
-
-         
         </div>
       </div>
 

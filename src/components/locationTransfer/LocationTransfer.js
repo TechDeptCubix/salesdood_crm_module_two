@@ -27,6 +27,8 @@ import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
 import LocationTransferGeneral from "./LocationTransferGeneral";
 import LocationTransferTable from "./LocationTransferTable";
+import FloatingItemInformation from "../salesInvoice/FloatingItemInformation";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const LocationTransfer = ({
   documentType = DOCUMENT_TYPES.LOCATION_TRANSFER,
@@ -49,6 +51,9 @@ const LocationTransfer = ({
   const modeFromState = location?.state?.mode || "new";
   const transferredData = location?.state;
   // console.log("Transferred Data to Sample Issue:", transferredData);
+  const [focusedProductCode, setFocusedProductCode] = useState(null);
+  const [currentStockInhand, setCurrentStockInhand] = useState(null);
+
 
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
@@ -58,7 +63,9 @@ const LocationTransfer = ({
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(purchaseData);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [currentLocation, setCurrentLocation] = useState(
+    localStorage.getItem("departmentLocation") || "A",
+  );
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
@@ -107,6 +114,7 @@ const LocationTransfer = ({
     from_location_name: "",
     to_location_name: "",
   });
+
 
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
@@ -244,6 +252,19 @@ const LocationTransfer = ({
       fetchGLSettings();
     }
   }, [mode, fetchGLSettings]);
+
+  // Sync currentLocation and items' locations with from-location changes
+  useEffect(() => {
+    if (documentData.salespersonId) {
+      setCurrentLocation(documentData.salespersonId);
+      setItems(prevItems =>
+        prevItems.map(item => ({
+          ...item,
+          location: documentData.salespersonId,
+        })),
+      );
+    }
+  }, [documentData.salespersonId]);
 
   // useEffect(() => {
   //   if (documentData.salespersonAcc) {
@@ -407,7 +428,7 @@ const LocationTransfer = ({
       setIsSaving(false);
     }
   };
-  const handlePrint = () => {};
+  const handlePrint = () => { };
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
@@ -455,6 +476,7 @@ const LocationTransfer = ({
           location: row.locn || currentLocation || "MAIN SHOP",
           unit: row.unit || row.punit || "",
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
+          originalQty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,
           discount: row.discount || 0,
           fraction: row.fraction != null ? String(row.fraction) : "1",
@@ -587,6 +609,7 @@ const LocationTransfer = ({
                   <LocationTransferGeneral
                     WorkOrderData={documentData}
                     setWorkOrderData={setDocumentData}
+                    currentLocation={currentLocation}
                     drAccount={drAccount}
                     setDrAccount={setDrAccount}
                     drDesc={drDesc}
@@ -599,6 +622,7 @@ const LocationTransfer = ({
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
                     type="SAMPLEISSUE"
+                    setCurrentLocation={setCurrentLocation}
                   />
                 </TabPanel>
 
@@ -620,6 +644,7 @@ const LocationTransfer = ({
             items={items}
             onItemsChange={setItems}
             setShowSidebar={setShowSidebar}
+            currentLocation={currentLocation}
             setCurrentLocation={setCurrentLocation}
             extraFields={[]}
             purchaseData={documentData}
@@ -631,7 +656,22 @@ const LocationTransfer = ({
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
+            mode={mode}
+            documentType={documentType}
+            setFocusedProductCode={setFocusedProductCode}
+            currentStockInhand={currentStockInhand}
           />
+          {checkIfUserHasAccess("FT") && (
+            <FloatingItemInformation
+              showSidebar={showSidebar}
+              currentLocation={currentLocation}
+              companyCode={COMPANY_CODE}
+              API_BASE_URL={BASE_URL}
+              productCode={focusedProductCode}
+              department={DEPARTMENT}
+              onStockInhandUpdate={setCurrentStockInhand}
+            />
+          )}
         </main>
         <div className="w-full lg:px-10 p-1 mt-2">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">

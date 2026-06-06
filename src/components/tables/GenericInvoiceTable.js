@@ -43,6 +43,7 @@ const GenericInvoiceTable = ({
   readOnly = false,
   hideAddButton = true,
   currentStockInhand,
+  mode,
   documentType,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
@@ -750,45 +751,7 @@ const GenericInvoiceTable = ({
         console.log("Mapped Locations:", mappedLocations);
         setLocationOptions(mappedLocations);
 
-        // Second, fetch department list to get deptloc for current department
-        // const deptRes = await fetch(
-        //   `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/-/-`,
-        // );
-        // const departmentList = await deptRes.json();
-        // const currentDept = departmentList.find(
-        //   (dept) => dept.deptno.trim() === DEPARTMENT.trim(),
-        // );
-        // console.log("Current Department Data:", currentDept);
-        // if (currentDept && currentDept.deptloc) {
-        //   const deptLocationCode = currentDept.deptloc.trim();
 
-        //   const locationExists = mappedLocations.some(
-        //     (loc) => loc.value === deptLocationCode,
-        //   );
-
-        //   if (locationExists) {
-        //     // Store the department-specific default location
-        //     localStorage.setItem("departmentLocation", deptLocationCode);
-        //   } else {
-        //     // Fallback to first location if department location doesn't exist
-        //     console.warn(
-        //       `Department location "${deptLocationCode}" not found in location list. Using first available location.`,
-        //     );
-        //     localStorage.setItem(
-        //       "departmentLocation",
-        //       mappedLocations[0]?.value || "",
-        //     );
-        //   }
-        // } else {
-        //   // Fallback if department not found
-        //   console.warn(
-        //     `Department "${DEPARTMENT}" not found in department list. Using first available location.`,
-        //   );
-        //   localStorage.setItem(
-        //     "departmentLocation",
-        //     mappedLocations[0]?.value || "",
-        //   );
-        // }
       } catch (err) {
         console.error("Error fetching locations or departments:", err);
         setLocationOptions([]);
@@ -798,21 +761,7 @@ const GenericInvoiceTable = ({
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
 
-  // useEffect(() => {
-  //   if (departmentLocation) {
-  //     const updatedItems = items.map((item) => ({
-  //       ...item,
-  //       location: departmentLocation,
-  //     }));
 
-  //     if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
-  //       onItemsChange(updatedItems);
-  //       console.log(
-  //         `[GenericInvoiceTable] Updated all items location to: ${departmentLocation}`,
-  //       );
-  //     }
-  //   }
-  // }, [departmentLocation]);
 
   const insertRowAbove = () => {
     if (!validateCodeField()) {
@@ -919,12 +868,9 @@ const GenericInvoiceTable = ({
       // If the edited field is the location, notify parent so FloatingItemInformation refetches
       if (field === "location") {
         pendingStockCheckRef.current = id;
-        // find the updated row to get its code and new location
         const updatedRow = updatedItems.find((r) => r.id === id);
         const newLoc = (updatedRow?.location || "").toString().trim();
-        const productCode = (updatedRow?.code || "").toString().trim();
-        if (productCode && newLoc) {
-          // update the floating panel location
+        if (newLoc) {
           setCurrentLocation(newLoc);
         }
       }
@@ -969,7 +915,7 @@ const GenericInvoiceTable = ({
   const showSidebarWithItem = useCallback(
     (item) => {
       clearHoverTimeout();
-      const targetLoc = (item.location || departmentLocation).trim();
+      const targetLoc = (item.location || currentLocation).trim();
 
       if (targetLoc !== currentLocation) {
         setCurrentLocation(targetLoc);
@@ -980,7 +926,6 @@ const GenericInvoiceTable = ({
       setCurrentLocation,
       setShowSidebar,
       clearHoverTimeout,
-      departmentLocation,
       currentLocation,
     ],
   );
@@ -1335,7 +1280,7 @@ const GenericInvoiceTable = ({
 
   const validateStock = useCallback(
     (item, requestedQty, availableStock, isBlur = false) => {
-      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER"].includes(documentType)) return true;
+      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER"].includes(documentType)) return true;
 
       const currentLocation = locationOptions.find(
         (loc) => loc.value === item.location,
@@ -1345,6 +1290,13 @@ const GenericInvoiceTable = ({
       if (isShowingStockAlertRef.current) return false;
 
       if (requestedQty > availableStock) {
+        let effectiveStock = availableStock;
+        if (mode === "edit") {
+          const originalQty = parseFloat(item.originalQty) || 0;
+          effectiveStock = originalQty + availableStock;
+        }
+        if (requestedQty <= effectiveStock) return true;
+
         let isBlocked = true;
 
         if (currentLocation && currentLocation.locn === "MINUS") {
@@ -1357,17 +1309,19 @@ const GenericInvoiceTable = ({
           isBlocked = checkIfUserHasAccess("FZ");
         } else if (documentType === "PRODUCTION") {
           isBlocked = checkIfUserHasAccess("SX");
+        } else if (documentType === "LOCATIONTRANSFER") {
+          isBlocked = checkIfUserHasAccess("FH");
         }
 
         if (isBlocked) {
           isShowingStockAlertRef.current = true;
-          alert(`Qty exceeded available qty (Available: ${availableStock})`);
+          alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
           isShowingStockAlertRef.current = false;
           return false;
         } else if (isBlur) {
           isShowingStockAlertRef.current = true;
           const confirmed = window.confirm(
-            `Entered qty exceeds available qty (${availableStock}).\nDo you want to enter with minus qty?`,
+            `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
           );
           isShowingStockAlertRef.current = false;
           if (!confirmed) return false;
@@ -1380,12 +1334,12 @@ const GenericInvoiceTable = ({
 
       return true;
     },
-    [documentType, locationOptions],
+    [documentType, locationOptions, mode],
   );
 
   useEffect(() => {
     if (focusedRowId === null || currentStockInhand === null) return;
-    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER"].includes(documentType)) return;
+    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER"].includes(documentType)) return;
 
     // Prevent re-entry while an alert/confirm is already open
     if (isShowingStockAlertRef.current) return;
@@ -1403,7 +1357,13 @@ const GenericInvoiceTable = ({
 
     const stock = parseFloat(currentStockInhand) || 0;
 
-    if (qty > stock) {
+    let effectiveStock = stock;
+    if (mode === "edit") {
+      const originalQty = parseFloat(focusedItem.originalQty) || 0;
+      effectiveStock = originalQty + stock;
+    }
+
+    if (qty > effectiveStock) {
       const currentLocation = locationOptions.find(
         (loc) => loc.value === focusedItem.location,
       );
@@ -1419,14 +1379,16 @@ const GenericInvoiceTable = ({
         isBlocked = checkIfUserHasAccess("FZ");
       } else if (documentType === "PRODUCTION") {
         isBlocked = checkIfUserHasAccess("SX");
+      } else if (documentType === "LOCATIONTRANSFER") {
+        isBlocked = checkIfUserHasAccess("FH");
       }
 
       if (isBlocked) {
         // Hard-block: adjust qty to available stock (or 0), update directly without re-triggering validation
         isShowingStockAlertRef.current = true;
-        alert(`Qty exceeded available qty (Available: ${stock})`);
+        alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
         isShowingStockAlertRef.current = false;
-        const newQty = stock > 0 ? stock : 0;
+        const newQty = effectiveStock > 0 ? effectiveStock : 0;
         onItemsChange(
           items.map((it) =>
             it.id === focusedRowId ? { ...it, qty: newQty } : it,
@@ -1436,7 +1398,7 @@ const GenericInvoiceTable = ({
         // Non-blocked: show confirm dialog once
         isShowingStockAlertRef.current = true;
         const confirmed = window.confirm(
-          `Entered qty exceeds available qty (${stock}).\nDo you want to enter with minus qty?`,
+          `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
         );
         isShowingStockAlertRef.current = false;
         if (confirmed) {
@@ -1449,7 +1411,7 @@ const GenericInvoiceTable = ({
     }
 
     pendingStockCheckRef.current = null;
-  }, [currentStockInhand]);
+  }, [currentStockInhand, mode]);
 
   const updateItemWithFlagReset = useCallback(
     (id, field, value) => {

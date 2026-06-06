@@ -118,6 +118,7 @@ const Voucher = () => {
   const [savedVNO, setSavedVNO] = useState("");
   const [modifiedVNO, setModifiedVNO] = useState("");
   const [generatedEntriesState, setGeneratedEntriesState] = useState([]);
+  const [modifyUserid, setModifyUserid] = useState("");
 
   const [docDate, setDocDate] = useState(
     new Date().toISOString().split("T")[0],
@@ -1070,7 +1071,7 @@ const Voucher = () => {
         accountype: row.ty === "D" ? "1" : "2" || "0",
         depn_p: "0",
         status1: "",
-        status: "",
+        status: row.status || "",
         appl_amt1: "0",
         appl_amt: "0",
         bank: row.Bank || "",
@@ -1165,6 +1166,7 @@ const Voucher = () => {
       const user_from_local_storage = JSON.parse(
         localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
+      const useridToUse = modifyUserid || user_from_local_storage?.trim() || "";
       // console.log(user_from_local_storage); // "ADMIN"
       console.log("entries while modifying voucher:", entries);
       const mainEntry = mainEntryType
@@ -1189,7 +1191,7 @@ const Voucher = () => {
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
         DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
-        USERID: user_from_local_storage?.trim() || "",
+        USERID: useridToUse,
         job_code: row.job_code || "",
         sman_code: "",
         costc: row.COSTCODE || "",
@@ -1412,6 +1414,9 @@ const Voucher = () => {
       const response = await axios.get(apiURL);
       const apiData = response.data;
       console.log(" ~ fetchModifyVNoData ~ apiData:", apiData);
+      if (apiData?.length > 0 && apiData[0]?.userid) {
+        setModifyUserid(apiData[0].userid);
+      }
       // Map API fields to expected format
       const mappedData = apiData.map((row) => ({
         ...row,

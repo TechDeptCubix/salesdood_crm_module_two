@@ -526,6 +526,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           location: row.locn || "A",
           unit: row.unit,
           qty: row.tr_qty2 || row.do_qty || row.so_qty,
+          originalQty: row.tr_qty2 || row.do_qty || row.so_qty,
           unitPrice: row.funit_pric || row.do_fprice || row.so_fccost || 0,
           discount: row.discount,
           fraction: row.fraction != null ? String(row.fraction) : "1",
@@ -2105,6 +2106,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             initialRowUnitOptions={initialRowUnitOptions}
             setFocusedProductCode={setFocusedProductCode}
             currentStockInhand={currentStockInhand}
+            mode={mode}
             documentType={documentType}
           />
           {checkIfUserHasAccess("FT") && (

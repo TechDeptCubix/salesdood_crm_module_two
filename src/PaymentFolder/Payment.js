@@ -713,7 +713,7 @@ const Payment = () => {
         DESCRIPT: descriptionInput || "",
         DEPTNO: DEPARTMENT || "",
         COMMENTS: commentsInput || "",
-        USERID: user_from_local_storage?.trim() || "",
+        USERID: selectedCr || inputCreditValueAccount || "",
         job_code: jobCodeInput || "",
         sman_code: selectedSalesman?.EMP_ID || "",
         costc: cCenterInput || "",
@@ -726,7 +726,7 @@ const Payment = () => {
         account: "",
         jvnum: pvnoFromAPI || "",
         ref: "",
-        entry_ref: "",
+        entry_ref: commentsInput || "",
         type: "",
         curno: (selectedCurrency || currencies[0])?.curno || "",
         curamount:
@@ -754,7 +754,7 @@ const Payment = () => {
         appl_cramt: "0",
         appl_crop: "0",
         appl_dramt: "0",
-        pgroup: selectedCr || inputCreditValueAccount || "",
+        pgroup: "",
         upd: "",
         v_amt: "0",
         COSTCODE: cCenterInput || "",
@@ -1283,8 +1283,8 @@ const Payment = () => {
                       value={chequeNO}
                       onChange={(e) => setChequeNO(e.target.value)}
                       className={`w-full px-2 py-1 rounded mt-1 border ${!chequeNO && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
+                        ? "border-red-500"
+                        : "border-gray-300"
                         }`}
                       required={isChequeRequired}
                     />
@@ -1299,8 +1299,8 @@ const Payment = () => {
                       value={chequeDate}
                       onChange={(e) => setChequeDate(e.target.value)}
                       className={`w-full px-2 py-1 rounded mt-1 border ${!chequeDate && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
+                        ? "border-red-500"
+                        : "border-gray-300"
                         }`}
                       required={isChequeRequired}
                     />
@@ -1315,8 +1315,8 @@ const Payment = () => {
                       value={chequeBank}
                       onChange={(e) => setChequeBank(e.target.value)}
                       className={`w-full px-2 py-1 rounded mt-1 border ${!chequeBank && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
+                        ? "border-red-500"
+                        : "border-gray-300"
                         }`}
                       required={isChequeRequired}
                     />
@@ -1686,10 +1686,10 @@ const Payment = () => {
                 >
                   <FaSave
                     className={`${!isOnAc &&
-                        transferAccountBlock &&
-                        inputDifferenceValue?.length < 1
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-blue-500"
+                      transferAccountBlock &&
+                      inputDifferenceValue?.length < 1
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-blue-500"
                       }`}
                   />
                 </div>
@@ -2497,10 +2497,10 @@ const Payment = () => {
                               </td>
                               <td
                                 className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
-                                    ? "text-green-600"
-                                    : acc.BALANCE < 0
-                                      ? "text-red-600"
-                                      : "text-gray-700"
+                                  ? "text-green-600"
+                                  : acc.BALANCE < 0
+                                    ? "text-red-600"
+                                    : "text-gray-700"
                                   }`}
                               >
                                 {formatBalance(acc.BALANCE)}

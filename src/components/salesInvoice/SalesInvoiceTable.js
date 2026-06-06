@@ -14,6 +14,7 @@ const SalesInvoiceTable = ({
   setFocusedProductCode,
   currentLocation,
   currentStockInhand,
+  mode,
   documentType,
 }) => {
   return (
@@ -30,6 +31,7 @@ const SalesInvoiceTable = ({
       initialRowUnitOptions={initialRowUnitOptions}
       setFocusedProductCode={setFocusedProductCode}
       currentStockInhand={currentStockInhand}
+      mode={mode}
       documentType={documentType}
     />
   );

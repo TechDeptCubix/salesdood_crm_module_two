@@ -8,6 +8,7 @@ const LocationTransferTable = ({
   onItemsChange,
   setShowSidebar,
   // setItemInfo,
+  currentLocation,
   setCurrentLocation,
   extraFields = [],
   purchaseData,
@@ -19,10 +20,14 @@ const LocationTransferTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  mode,
+  documentType,
+  setFocusedProductCode,
+  currentStockInhand,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
-  
+
 
   return (
     <GenericInvoiceTable
@@ -30,6 +35,7 @@ const LocationTransferTable = ({
       onItemsChange={onItemsChange}
       setShowSidebar={setShowSidebar}
       // setItemInfo={setItemInfo}
+      currentLocation={currentLocation}
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}
       documentData={purchaseData}
@@ -41,6 +47,10 @@ const LocationTransferTable = ({
       otherCosts={otherCosts}
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
+      mode={mode}
+      documentType={documentType}
+      setFocusedProductCode={setFocusedProductCode}
+      currentStockInhand={currentStockInhand}
     />
   );
 };
