@@ -1133,95 +1133,145 @@ const LocationTransferTemplate = (
   REPORT_SEAL_IMAGE = null,
 ) => {
   if (!data || data.length === 0) return;
+
   const firstItem = data[0];
 
   const headerHeight = REPORT_HEADER_IMAGE
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
     : 0;
+
   let yPosition = headerHeight + 10;
 
-  // ==== Title ====
-  doc.setFontSize(20);
+  // =====================================
+  // TITLE
+  // =====================================
+  doc.setFontSize(18);
   doc.setFont(undefined, "bold");
-  doc.setTextColor(0, 0, 0);
-  doc.text("LOCATION TRANSFER", pageWidth / 2, yPosition, { align: "center" });
-  yPosition += 10;
 
-  // ==== Info Boxes Layout ====
+  doc.text(
+    "LOCATION TRANSFER",
+    pageWidth / 2,
+    yPosition,
+    { align: "center" }
+  );
+
+  yPosition += 12;
+
+  // =====================================
+  // DOCUMENT DETAILS
+  // =====================================
   const margin = 15;
-  const boxGap = 2;
-  const contentWidth = pageWidth - 2 * margin;
-  const leftBoxWidth = contentWidth * 0.62;
-  const rightBoxWidth = contentWidth * 0.38 - boxGap;
-  const boxHeight = 34;
 
-  // --- Left Box: Company Info ---
   doc.setDrawColor(0);
   doc.setLineWidth(0.3);
-  doc.rect(margin, yPosition, leftBoxWidth, boxHeight);
 
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.custref || firstItem.tr_desc || COMPANY_NAME || "", margin + 2, yPosition + 6);
+  const boxHeight = 25;
+  const boxWidth = pageWidth - margin * 2;
 
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  const remarks = firstItem.remarks || "";
-  doc.text(`Remarks: ${remarks}`, margin + 2, yPosition + 14);
-  doc.text(`Tel: ${firstItem.tel || "-"}`, margin + 2, yPosition + 20);
-  doc.text(`TRN: ${firstItem.governor || ""}`, margin + 2, yPosition + 26);
+  doc.rect(
+    margin,
+    yPosition,
+    boxWidth,
+    boxHeight
+  );
 
-  // --- Right Box: Document Details ---
-  const rightX = margin + leftBoxWidth + boxGap;
-  doc.rect(rightX, yPosition, rightBoxWidth, boxHeight);
-
-  const labelX = rightX + 2;
-  const colonX = rightX + 22;
-  const valueX = colonX + 3;
-  let detailY = yPosition + 6;
+  const leftX = margin + 3;
+  const rightX = pageWidth / 2 + 5;
 
   doc.setFontSize(8);
   doc.setFont(undefined, "bold");
 
-  doc.text("LOCTR NO", labelX, detailY);
-  doc.text(":", colonX, detailY);
-  doc.text(firstItem.LOCTR_NO?.toString() || firstItem.inv_no || "", valueX, detailY);
+  doc.text(
+    `Transfer No : ${firstItem.LOCTR_NO ||
+    firstItem.inv_no ||
+    ""
+    }`,
+    leftX,
+    yPosition + 7
+  );
 
-  detailY += 6;
-  doc.text("DATE", labelX, detailY);
-  doc.text(":", colonX, detailY);
-  const docDate = firstItem.date
-    ? new Date(firstItem.date).toLocaleDateString("en-GB")
-    : "";
-  doc.text(docDate, valueX, detailY);
+  doc.text(
+    `Date : ${firstItem.date
+      ? new Date(
+        firstItem.date
+      ).toLocaleDateString("en-GB")
+      : ""
+    }`,
+    rightX,
+    yPosition + 7
+  );
 
-  detailY += 6;
-  doc.text("FROM", labelX, detailY);
-  doc.text(":", colonX, detailY);
-  doc.text(firstItem.FROM || "-", valueX, detailY);
+  doc.text(
+    `From : ${firstItem.FROM || ""}`,
+    leftX,
+    yPosition + 15
+  );
 
-  detailY += 6;
-  doc.text("TO", labelX, detailY);
-  doc.text(":", colonX, detailY);
-  doc.text(firstItem.TO || "-", valueX, detailY);
+  doc.text(
+    `To : ${firstItem.TO || ""}`,
+    rightX,
+    yPosition + 15
+  );
 
-  yPosition += boxHeight + 10;
+  doc.text(
+    `Entered By : ${firstItem.enteredby || ""
+    }`,
+    leftX,
+    yPosition + 23
+  );
 
-  // ==== Table Section ====
+  doc.text(
+    `Description : ${firstItem.remarks ||
+    firstItem.tr_desc ||
+    ""
+    }`,
+    rightX,
+    yPosition + 23
+  );
+
+  yPosition += boxHeight + 8;
+
+  // =====================================
+  // ITEMS TABLE
+  // =====================================
   const leftMargin = 15;
   const rightMargin = 15;
-  const usableWidth = pageWidth - leftMargin - rightMargin;
+
+  const usableWidth =
+    pageWidth -
+    leftMargin -
+    rightMargin;
 
   const columns = [
-    { header: "SN", ratio: 0.05, align: "center" },
-    { header: "CODE", ratio: 0.15, align: "center" },
-    { header: "DESCRIPTION", ratio: 0.38, align: "left" },
-    { header: "QTY", ratio: 0.1, align: "center" },
-    // { header: "UNIT COST", ratio: 0.15, align: "right" },
-    // { header: "AMOUNT", ratio: 0.17, align: "right" },
+    {
+      header: "SN",
+      ratio: 0.08,
+      align: "center",
+    },
+    {
+      header: "ITEM CODE",
+      ratio: 0.18,
+      align: "center",
+    },
+    {
+      header: "DESCRIPTION",
+      ratio: 0.50,
+      align: "left",
+    },
+    {
+      header: "UNIT",
+      ratio: 0.10,
+      align: "center",
+    },
+    {
+      header: "QTY",
+      ratio: 0.14,
+      align: "right",
+    },
   ];
 
   const columnStyles = {};
+
   columns.forEach((col, index) => {
     columnStyles[index] = {
       cellWidth: usableWidth * col.ratio,
@@ -1229,76 +1279,74 @@ const LocationTransferTemplate = (
     };
   });
 
-  const tableHead = [columns.map((col) => col.header)];
+  const tableHead = [
+    columns.map((col) => col.header),
+  ];
 
-  const tableBody = data.map((item, index) => [
-    (index + 1).toString(),
-    (item.code || "").trim(),
-    (item.idesc || "").trim(),
-    Number(item.tr_qty || item.tr_qty2 || 0).toFixed(2),
-    // Number(item.unit_cost || item.funit_pric || 0).toFixed(2),
-    // Number(item.line_total || item.fline_tota || 0).toFixed(2),
-  ]);
-
-  const tableStartY = yPosition;
-  const footerHeight = 30;
-  const spaceForTable = pageHeight - footerHeight - 100;
-  const estimatedRowHeight = 10;
-  const currentTableHeight = tableBody.length * estimatedRowHeight;
-  const remainingRows = Math.floor(
-    (spaceForTable - currentTableHeight) / estimatedRowHeight,
+  const tableBody = data.map(
+    (item, index) => [
+      (index + 1).toString(),
+      (item.code || "").trim(),
+      (item.idesc || "").trim(),
+      (item.unit || "").trim(),
+      Number(
+        item.tr_qty ||
+        item.tr_qty2 ||
+        0
+      ).toFixed(2),
+    ]
   );
-  for (let i = 0; i < remainingRows; i++) {
-    tableBody.push(Array(columns.length).fill(""));
-  }
 
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: tableStartY,
-    theme: "plain",
+    startY: yPosition,
+    theme: "grid",
+
     styles: {
       fontSize: 8,
-      cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
+      cellPadding: 2,
       overflow: "linebreak",
       textColor: [0, 0, 0],
     },
+
     headStyles: {
+      fillColor: [3, 135, 189],
+      textColor: [255, 255, 255],
       fontStyle: "bold",
       halign: "center",
-      fillColor: [3, 135, 189],
-      textColor: [250, 250, 250],
     },
+
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin },
+
+    margin: {
+      left: leftMargin,
+      right: rightMargin,
+    },
+
     tableWidth: usableWidth,
   });
 
-  let currentY = doc.lastAutoTable.finalY + 10;
-
-  // ==== Footer Section (Signature area) ====
-  doc.setFont(undefined, "bold");
-
-  if (REPORT_SEAL_IMAGE) {
-    const sealSize = 25;
-    const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = currentY - sealSize + 2;
-    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
-  }
-
-  doc.text("ISSUED BY", margin, currentY);
-  doc.text(firstItem.sale_man || "", pageWidth / 2, currentY, {
-    align: "center",
-  });
-  doc.text("RECEIVED BY", pageWidth - margin, currentY, {
-    align: "right",
-  });
-
+  // =====================================
+  // FOOTER IMAGE
+  // =====================================
   if (REPORT_FOOTER_IMAGE) {
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
+    const pageCount =
+      doc.internal.getNumberOfPages();
+
+    for (
+      let i = 1;
+      i <= pageCount;
+      i++
+    ) {
       doc.setPage(i);
-      drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
+
+      drawFooter(
+        doc,
+        pageWidth,
+        pageHeight,
+        REPORT_FOOTER_IMAGE
+      );
     }
   }
 };
