@@ -860,6 +860,11 @@ const GenericInvoiceTable = ({
             delete updatedItem._manualTotalEdit;
           }
 
+          // Clear qty when reactivating an inactive item
+          if (field === "isActive" && value === "Yes" && item.isActive === "No") {
+            updatedItem.qty = "";
+          }
+
           return updatedItem;
         }
         return item;
@@ -1290,6 +1295,9 @@ const GenericInvoiceTable = ({
       // Skip validation for service items (dac === "1")
       if (item.dac === "1" || item.dac === true || item.DAC === true || itemPricing?.dac === true) return true;
 
+      // Skip validation for inactive items
+      if (String(item.isActive || "").toLowerCase() === "no") return true;
+
       const currentLocation = locationOptions.find(
         (loc) => loc.value === item.location,
       );
@@ -1356,6 +1364,9 @@ const GenericInvoiceTable = ({
 
     //  Skip if qty hasn't been entered yet
     if (!focusedItem || !focusedItem.code) return;
+
+    // Skip stock validation for inactive items
+    if (String(focusedItem.isActive || "").toLowerCase() === "no") return;
 
     const qty = parseFloat(focusedItem.qty) || 0;
     if (qty <= 0) return; //  Don't validate if qty not entered
@@ -1436,27 +1447,33 @@ const GenericInvoiceTable = ({
         id === focusedRowId &&
         currentStockInhand !== null
       ) {
-        const requestedQty = parseFloat(value) || 0;
-
-        // Block negative quantities
-        if (requestedQty < 0) {
-          return;
-        }
-
-        //  Skip validation if qty is 0 or empty
-        if (requestedQty === 0) {
-          // fall through — allow clearing the field
+        const currentItem = items.find((i) => i.id === id);
+        // Skip validation for inactive items
+        if (currentItem && String(currentItem.isActive || "").toLowerCase() === "no") {
+          // fall through to update
         } else {
-          const availableStock = parseFloat(currentStockInhand) || 0;
-          if (
-            !validateStock(
-              items.find((i) => i.id === id),
-              requestedQty,
-              availableStock,
-              false,
-            )
-          ) {
+          const requestedQty = parseFloat(value) || 0;
+
+          // Block negative quantities
+          if (requestedQty < 0) {
             return;
+          }
+
+          //  Skip validation if qty is 0 or empty
+          if (requestedQty === 0) {
+            // fall through — allow clearing the field
+          } else {
+            const availableStock = parseFloat(currentStockInhand) || 0;
+            if (
+              !validateStock(
+                items.find((i) => i.id === id),
+                requestedQty,
+                availableStock,
+                false,
+              )
+            ) {
+              return;
+            }
           }
         }
       }
@@ -1652,6 +1669,9 @@ const GenericInvoiceTable = ({
               e.stopPropagation();
               // Validate stock on blur for qty field
               if (field === "qty" && currentStockInhand !== null) {
+                // Skip validation for inactive items
+                if (String(item.isActive || "").toLowerCase() === "no") return;
+
                 const qtyValue = parseFloat(item.qty) || 0;
                 const stockValue = parseFloat(currentStockInhand) || 0;
 

@@ -561,6 +561,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     const overStockItems = activeItemsForValidation.filter((item) => {
       // Skip service items
       if (item.dac === "1" || item.dac === true || item.DAC === true) return false;
+      // Skip inactive items
+      if (String(item.isActive || "").toLowerCase() === "no") return false;
       const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
       const requested = Number(item.qty ?? 0);
       return available > 0 && requested > available;
@@ -569,6 +571,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     if (overStockItems.length > 0) {
       if (isBlocked) {
         const adjusted = items.map((item) => {
+          // Skip inactive items
+          if (String(item.isActive || "").toLowerCase() === "no") return item;
           const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
           const requested = Number(item.qty ?? 0);
           if (requested > available) {
