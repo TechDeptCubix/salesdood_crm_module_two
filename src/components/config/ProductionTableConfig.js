@@ -145,10 +145,7 @@ export const getBaseColumn = (
       headerName: "Active",
       width: widthMap?.[field] || 80,
       renderCell: (params) =>
-        renderers.renderSelectCell(params, "isActive", [
-          { value: "Yes", label: "Yes" },
-          { value: "No", label: "No" },
-        ]),
+        renderers.renderToggleCell(params, "isActive", "Yes", "No"),
     };
   }
 

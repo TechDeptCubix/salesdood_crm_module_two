@@ -58,7 +58,7 @@ const ProductionTable = ({
     userAccess = userObj?.[0]?.useraccess || "";
   } catch (e) {}
 
-  const shouldHideCost = ["AC", "SW", "ST"].some((code) =>
+  const shouldHideCost = ["-AC", "-SW", "-ST"].some((code) =>
     userAccess.includes(code),
   );
 

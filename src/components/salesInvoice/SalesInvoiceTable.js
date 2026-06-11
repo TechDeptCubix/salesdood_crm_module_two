@@ -16,6 +16,7 @@ const SalesInvoiceTable = ({
   currentStockInhand,
   mode,
   documentType,
+  itemPricing,
 }) => {
   return (
     <GenericInvoiceTable
@@ -33,6 +34,7 @@ const SalesInvoiceTable = ({
       currentStockInhand={currentStockInhand}
       mode={mode}
       documentType={documentType}
+      itemPricing={itemPricing}
     />
   );
 };

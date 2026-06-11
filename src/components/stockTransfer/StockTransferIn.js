@@ -17,7 +17,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
 import { stockTransferInData } from "../salesInvoice/data";
-import { calculateStockTransferInRow as calculateRowValues } from "../config/StockTransferInTableConfig";
+import { calculateStockTransferInRow as calculateRowValues, BRANCH_TRANSFER_MARGIN_PERCENT } from "../config/StockTransferInTableConfig";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import Modal from "../common/CommonModal";
@@ -471,10 +471,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         Bin: "",
         rcvd_mode1: "",
         rcvd_mode1_acc: "",
-        rcvd_mode1_amt: item.margin?.toFixed(2) || 0, //margin
+        rcvd_mode1_amt: ((Number(item.unitCost) * Number(item.margin || 0)) / 100)?.toFixed(2) || 0, //margin
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
-        rcvd_mode2_amt: documentData.marginPercent?.toFixed(2) || "",
+        rcvd_mode2_amt: item.margin?.toFixed(2) || "",
         commi_acc_Dr: "",
         commi_acc_Cr: "",
         commi_amt: 0,
@@ -690,6 +690,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           "vat%": row.bcdisc || 0,
           cntrl: row.soGuid || row.it_slno || "",
           amount: row.line_total || row.fline_tota || 0,
+          margin: Number(row.rcvd_mode2_amt) || Number(main.rcvd_mode2_amt) || BRANCH_TRANSFER_MARGIN_PERCENT,
           rcvd_qty: row.rcvd_qty,
           rcvd_amt: row.rcvd_mode1_amt,
           billed_amt: row.billed_amt,
@@ -751,7 +752,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">{transferConfig.title}</h1>
-          <button className="ml-3 px-3 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600">Test</button>
+         
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>

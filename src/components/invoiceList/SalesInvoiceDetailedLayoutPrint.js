@@ -110,7 +110,7 @@ const SalesInvoiceDetailedLayoutPrint = (
     `Invoice No: ${firstItem.inv_no || "-"}`,
     `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
     `LPO No: ${firstItem.lpo_no || "-"}`,
-    `DO No: ${firstItem.do_no || "-"}`,
+    `DO No: ${firstItem.do_data || "-"}`,
     `Salesman: ${firstItem.sale_man || "-"}`,
   ];
   const lineHeightRight = 5.5;

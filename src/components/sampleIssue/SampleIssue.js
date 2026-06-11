@@ -55,7 +55,9 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [items, setItems] = useState(purchaseData);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [currentLocation, setCurrentLocation] = useState(
+    localStorage.getItem("departmentLocation") || "A",
+  );
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
@@ -288,8 +290,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         "Disc%": Number(item.discountPercent) || 0,
         Ldisc_amt:
           Number(item.qty) *
-            Number(item.unitPrice) *
-            (Number(item.discountPercent) / 100) || 0,
+          Number(item.unitPrice) *
+          (Number(item.discountPercent) / 100) || 0,
         Amount: Number(item.amount) || 0,
         x: "",
         cntrl: item.cntrl || "",
@@ -460,7 +462,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     }
   };
 
-  const handlePrint = () => {};
+  const handlePrint = () => { };
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
@@ -711,7 +713,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
               try {
                 const userObj = JSON.parse(localStorage.getItem("currentUser"));
                 userAccess = userObj?.[0]?.useraccess || "";
-              } catch (e) {}
+              } catch (e) { }
               const shouldHideAmount = ["AC", "SW", "ST"].some((code) =>
                 userAccess.includes(code),
               );

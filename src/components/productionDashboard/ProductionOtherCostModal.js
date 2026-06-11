@@ -358,7 +358,7 @@ const ProductionOtherCostModal = ({
         </button>
         <button
           onClick={handleSave}
-          disabled={saving || !invNo}
+          disabled={saving}
           className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? (

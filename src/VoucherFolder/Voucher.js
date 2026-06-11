@@ -460,33 +460,35 @@ const Voucher = () => {
   };
 
   const handleAddRow = () => {
-    const lastRow = entries.length > 0 ? entries[entries.length - 1] : null;
-    setEntries([
-      ...entries,
-      {
-        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-        account: "",
-        description: "",
-        INV: "",
-        DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
-        ty: lastRow?.ty === "D" ? "C" : "D",
-        AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
-        CUR: (selectedCurrency || currencies[0])?.curno || "",
-        rate: (selectedCurrency || currencies[0])?.rate || 1,
-        FCBalAmt: 0,
-        chqNo: "",
-        chqDate: "",
-        docDate: "",
-        Bank: "",
-        pdcAcc: "",
-        x: "",
-        JOBCODE: "",
-        vatAmt: "",
-        total: "",
-        trn: "",
-      },
-    ]);
-    setTY((prev) => [...prev, lastRow?.ty === "D" ? "C" : "D"]);
+    setEntries((prev) => {
+      const lastRow = prev.length > 0 ? prev[prev.length - 1] : null;
+      setTY((tyPrev) => [...tyPrev, lastRow?.ty === "D" ? "C" : "D"]);
+      return [
+        ...prev,
+        {
+          companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+          account: "",
+          description: "",
+          INV: "",
+          DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
+          ty: lastRow?.ty === "D" ? "C" : "D",
+          AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
+          CUR: (selectedCurrency || currencies[0])?.curno || "",
+          rate: (selectedCurrency || currencies[0])?.rate || 1,
+          FCBalAmt: 0,
+          chqNo: "",
+          chqDate: "",
+          docDate: "",
+          Bank: "",
+          pdcAcc: "",
+          x: "",
+          JOBCODE: "",
+          vatAmt: "",
+          total: "",
+          trn: "",
+        },
+      ];
+    });
 
     setTimeout(() => {
       // wait until new row is rendered
@@ -1620,19 +1622,20 @@ const Voucher = () => {
     fetchVoucherTimeline(newNo);
   };
 
+  const handleAddRowRef = useRef();
+  handleAddRowRef.current = handleAddRow;
+
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Check if Alt + A is pressed
       if (e.altKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
         console.log(" Alt/Option + A pressed!");
-        handleAddRow();
+        handleAddRowRef.current?.();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
-    // Cleanup on unmount
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -3240,6 +3243,7 @@ const Voucher = () => {
                 {/* <div className="flex items-center justify-between gap-16 text-sm font-medium"> */}
                 <div className="flex justify-center items-center gap-2">
                   <button
+                    type="button"
                     onClick={handleAddRow}
                     // className="px-3 py-1 text-sm border rounded bg-gray-50 hover:bg-gray-100"
                     className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition flex justify-center items-center gap-2"
@@ -3254,6 +3258,9 @@ const Voucher = () => {
                       onClick={() => {
                         setEntries((prev) =>
                           prev.filter((row) => !row?.selected),
+                        );
+                        setTY((prev) =>
+                          prev.filter((_, i) => !entries[i]?.selected),
                         );
                       }}
                     >

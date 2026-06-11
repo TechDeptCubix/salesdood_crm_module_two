@@ -44,7 +44,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const [adwanceIsOn, setAdwanceIsOn] = useState(false);
   const [autoVatIsOn, setAutoVatIsOn] = useState(true);
-  const [recieptSection, setRecieptSection] = useState(false);
+  const [recieptSection, setRecieptSection] = useState(true);
   const [receiptToggleManual, setReceiptToggleManual] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
   const [mode, setMode] = useState(modeFromState);
@@ -71,6 +71,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const INVMETHOD = CURRENT_USER_OBJECT[0]?.invMethod;
   const [todayDate, setTodayDate] = useState(getTodayDate);
   const [currentStockInhand, setCurrentStockInhand] = useState(null);
+  const [itemPricing, setItemPricing] = useState({ blockPrice: 0, costAvg: 0 });
 
   const [documentData, setDocumentData] = useState({
     paymentType: config.defaultValues.paymentType,
@@ -838,6 +839,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           governor: main.governor,
           tr_refno: docType,
           project: main.insurance || "",
+          lpo_no: main.so_ref || main.lpo_no || ""
         }));
 
         setDiscountAmount(totalDiscount);
@@ -1113,7 +1115,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (autoVatIsOn) {
       vatCalc =
         documentData.vatStatus === "VAT Exempted" ||
-        documentData.vatStatus === "0% VAT"
+          documentData.vatStatus === "0% VAT"
           ? 0
           : round(taxableBeforeVat * vatRate);
     } else {
@@ -1389,7 +1391,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (missing.length > 0) {
         alert(
           "Please fill the following required fields for Sales Return:\n\n" +
-            missing.join("\n"),
+          missing.join("\n"),
         );
         return;
       }
@@ -1467,9 +1469,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (qItems.length > 0) {
         const shouldRequest = window.confirm(
           `Found ${qItems.length} item(s) ending with "-Q". These items require customer approval.\n\n` +
-            "Would you like to submit an item request?\n\n" +
-            "• Click OK to create a request\n" +
-            "• Click Cancel to remove these items and continue",
+          "Would you like to submit an item request?\n\n" +
+          "• Click OK to create a request\n" +
+          "• Click Cancel to remove these items and continue",
         );
 
         if (shouldRequest) {
@@ -1507,7 +1509,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         (sum, item) =>
           sum +
           Number(item.qty || 0) *
-            Number(item.itemCost || item.unitCost || item["Unit Cost"] || 0),
+          Number(item.itemCost || item.unitCost || item["Unit Cost"] || 0),
         0,
       )
       .toString();
@@ -1572,20 +1574,20 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           foot1: "",
           frdet:
             INVMETHOD === "COS" &&
-            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-              documentType === DOCUMENT_TYPES.SALES_RETURN)
+              (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+                documentType === DOCUMENT_TYPES.SALES_RETURN)
               ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
-                ""
+              ""
               : "",
           fruprice: "0",
           framt: "0",
           fob: "",
           repeat:
             INVMETHOD === "COS" &&
-            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-              documentType === DOCUMENT_TYPES.SALES_RETURN)
+              (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+                documentType === DOCUMENT_TYPES.SALES_RETURN)
               ? glSettings.find((g) => g.Scrn_code === "SI-COMCA-C")?.ACCOUNT ||
-                ""
+              ""
               : "",
           comm: "0",
           date_paid: `${todayDate}`,
@@ -1624,7 +1626,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           oth_charge: 0,
           s:
             documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-            documentType === DOCUMENT_TYPES.SALES_RETURN
+              documentType === DOCUMENT_TYPES.SALES_RETURN
               ? INVMETHOD
               : "",
           m: "0",
@@ -1662,7 +1664,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             ((Number(item.qty) || 0) *
               (Number(item.unitPrice) || 0) *
               (Number(item.discount) || 0)) /
-              100
+            100
           ).toString(),
           x: item.x || "",
           cntrl: item.cntrl || "",
@@ -1733,11 +1735,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           mode === "edit" || documentNoFromState
             ? documentData.documentNo
             : result?.[docNoField] ||
-              result?.invoiceNo ||
-              result?.soNo ||
-              result?.qoNo ||
-              result?.srno ||
-              result?.doNo;
+            result?.invoiceNo ||
+            result?.soNo ||
+            result?.qoNo ||
+            result?.srno ||
+            result?.doNo;
 
         alert(`${config.title} no: ${savedDocNo} saved successfully.`);
 
@@ -2108,6 +2110,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             currentStockInhand={currentStockInhand}
             mode={mode}
             documentType={documentType}
+            itemPricing={itemPricing}
           />
           {checkIfUserHasAccess("FT") && (
             <FloatingItemInformation
@@ -2118,6 +2121,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               productCode={focusedProductCode}
               department={DEPARTMENT}
               onStockInhandUpdate={setCurrentStockInhand}
+              onItemInfoUpdate={setItemPricing}
             />
           )}
         </div>

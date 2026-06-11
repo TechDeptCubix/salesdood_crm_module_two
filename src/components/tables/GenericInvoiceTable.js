@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import { Plus, Trash, Settings, Eye, EyeOff } from "lucide-react";
+import { Plus, Trash, Settings, Eye, EyeOff, Minus } from "lucide-react";
 import { FormControl, InputBase, MenuItem, Select } from "@mui/material";
 import { VscInsert } from "react-icons/vsc";
 import useApi from "../../hooks/useApi";
@@ -45,6 +45,7 @@ const GenericInvoiceTable = ({
   currentStockInhand,
   mode,
   documentType,
+  itemPricing,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -103,6 +104,7 @@ const GenericInvoiceTable = ({
   const [focusedCell, setFocusedCell] = useState({ rowId: null, field: null });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [stockRecheckTrigger, setStockRecheckTrigger] = useState(0);
   const [activeComponent, setActiveComponent] = useState(null);
   const [selectedProductForSidebar, setSelectedProductForSidebar] =
     useState(null);
@@ -748,7 +750,7 @@ const GenericInvoiceTable = ({
         );
         const locationData = await locationRes.json();
         const mappedLocations = mapLocationApiResponse(locationData);
-        console.log("Mapped Locations:", mappedLocations);
+        // console.log("Mapped Locations:", mappedLocations);
         setLocationOptions(mappedLocations);
 
 
@@ -915,7 +917,7 @@ const GenericInvoiceTable = ({
   const showSidebarWithItem = useCallback(
     (item) => {
       clearHoverTimeout();
-      const targetLoc = (item.location || currentLocation).trim();
+      const targetLoc = (item?.location || currentLocation)?.trim();
 
       if (targetLoc !== currentLocation) {
         setCurrentLocation(targetLoc);
@@ -963,6 +965,7 @@ const GenericInvoiceTable = ({
 
   const selectCodeSuggestion = useCallback(
     async (rowId, selectedItem) => {
+      // console.log("selectedItem", selectedItem)
       const existingItem = items.find(
         (item) =>
           item.id !== rowId &&
@@ -996,7 +999,7 @@ const GenericInvoiceTable = ({
         "PURCHASEINVOICE",
         "PURCHASE_ORDER",
         "SAMPLE_ISSUE",
-        "STOCKTRANSFERIN",
+        "STOCKTRANSFERIN", "PRODUCTION"
       ];
       const screenCode = config.screenCode
         ? config.screenCode.toUpperCase()
@@ -1031,6 +1034,7 @@ const GenericInvoiceTable = ({
             description: selectedItem.Description,
             unit: assignedUnit,
             itemCost: selectedItem.Cost || 0,
+            dac: selectedItem.dac ?? selectedItem.Dac ?? item.dac ?? item.DAC ?? "0",
             [priceField]: finalPrice,
           };
         }
@@ -1280,7 +1284,11 @@ const GenericInvoiceTable = ({
 
   const validateStock = useCallback(
     (item, requestedQty, availableStock, isBlur = false) => {
+      // console.log("item", item)
       if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER"].includes(documentType)) return true;
+
+      // Skip validation for service items (dac === "1")
+      if (item.dac === "1" || item.dac === true || item.DAC === true || itemPricing?.dac === true) return true;
 
       const currentLocation = locationOptions.find(
         (loc) => loc.value === item.location,
@@ -1334,7 +1342,7 @@ const GenericInvoiceTable = ({
 
       return true;
     },
-    [documentType, locationOptions, mode],
+    [documentType, locationOptions, mode, itemPricing],
   );
 
   useEffect(() => {
@@ -1411,13 +1419,15 @@ const GenericInvoiceTable = ({
     }
 
     pendingStockCheckRef.current = null;
-  }, [currentStockInhand, mode]);
+  }, [currentStockInhand, mode, stockRecheckTrigger]);
 
   const updateItemWithFlagReset = useCallback(
     (id, field, value) => {
       // Mark for stock re-validation if code or location changes
       if (field === "code" || field === "location") {
         pendingStockCheckRef.current = id;
+        minusQtyApprovedRowsRef.current.delete(id);
+        setStockRecheckTrigger((prev) => prev + 1);
       }
 
       // Stock Validation for Quantity field editing (Immediate check for BLOCKED users only)
@@ -1529,7 +1539,6 @@ const GenericInvoiceTable = ({
       onItemsChange,
       focusedRowId,
       currentStockInhand,
-      // documentType,
       validateStock,
       setCurrentLocation,
     ],
@@ -1673,6 +1682,29 @@ const GenericInvoiceTable = ({
                   }
                 }
               }
+
+              // Price validation for SALESINVOICE (Block_Price / Cost_Avg)
+              if (
+                documentType === "SALESINVOICE" &&
+                (field === "unitPrice" || field === "unitCost") &&
+                item.unit !== "FOC" &&
+                itemPricing
+              ) {
+                const enteredPrice = Number(e.target.value) || 0;
+                const blockPrice = Number(itemPricing.blockPrice) || 0;
+                const costAvg = Number(itemPricing.costAvg) || 0;
+                if (blockPrice > 0 || costAvg > 0) {
+                  const constraints = [];
+                  if (checkIfUserHasAccess("DN")) constraints.push(blockPrice);
+                  if (checkIfUserHasAccess("MN")) constraints.push(costAvg);
+                  const minPrice = constraints.length > 0 ? Math.max(...constraints) : 0;
+                  if (minPrice > 0 && enteredPrice > 0 && enteredPrice < minPrice) {
+                    alert(`Unit price must be at least ${minPrice.toFixed(3)}`);
+                    updateItemWithFlagReset(rowId, field, "0");
+                  }
+                }
+              }
+
               handleCellBlur();
               setTimeout(() => {
                 if (activeSuggestionRowId === rowId) {
@@ -1997,6 +2029,54 @@ const GenericInvoiceTable = ({
     [updateItem, navigateToNextCell, navigateWithArrowKeys, documentData],
   );
 
+  const renderToggleCell = useCallback(
+    (params, field, activeValue = "Yes", inactiveValue = "No") => {
+      const rowId = params.row.id;
+      const isActive = params.value === activeValue;
+
+      return (
+        <div
+          data-row-id={rowId}
+          data-field={field}
+          className="flex items-center justify-center h-full"
+        >
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              updateItem(params.row.id, field, isActive ? inactiveValue : activeValue);
+            }}
+            onFocus={(e) => {
+              e.stopPropagation();
+              setFocusedCell({ rowId, field });
+              setFocusedRowId(rowId);
+            }}
+            onKeyDown={(e) => {
+              if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                e.preventDefault();
+                e.stopPropagation();
+                const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+                navigateWithArrowKeys(rowId, field, direction);
+                return;
+              }
+              if (e.key === "Enter") {
+                e.preventDefault();
+                navigateToNextCell(rowId, field);
+              }
+            }}
+            className={`w-7 h-7 flex items-center justify-center rounded text-sm font-bold transition-colors cursor-pointer ${isActive
+              ? "bg-green-500 text-white hover:bg-green-600"
+              : "bg-red-500 text-white hover:bg-red-600"
+              }`}
+            title={isActive ? "Click to deactivate" : "Click to activate"}
+          >
+            {isActive ? <Plus size={12} /> : <Minus size={12} />}
+          </button>
+        </div>
+      );
+    },
+    [updateItem, navigateToNextCell, navigateWithArrowKeys],
+  );
+
   const columns = useMemo(() => {
     const isBranchTransfer = documentData?.documentType === "BRANCHTRANSFER";
     const filteredColumns = columnManagerColumns.filter((col) => {
@@ -2013,7 +2093,7 @@ const GenericInvoiceTable = ({
         return getBaseColumn(
           field,
           { [field]: column.width },
-          { renderEditableCell, renderSelectCell, renderVatToggle },
+          { renderEditableCell, renderSelectCell, renderVatToggle, renderToggleCell },
           locationOptions,
           undefined,
           documentData
@@ -2054,7 +2134,7 @@ const GenericInvoiceTable = ({
         return getBaseColumn(
           field,
           { [field]: column.width },
-          { renderEditableCell, renderSelectCell, renderVatToggle },
+          { renderEditableCell, renderSelectCell, renderVatToggle, renderToggleCell },
           undefined,
           undefined,
           documentData
@@ -2328,7 +2408,7 @@ const GenericInvoiceTable = ({
             <ProductListing
               modalSuggestions={modalSuggestions}
               handleProductSelect={(product) => {
-                console.log("Selected product in modal:", product);
+                // console.log("Selected product in modal:", product);
                 if (focusedRowId) {
                   selectCodeSuggestion(focusedRowId, product);
                   setIsModalOpen(false);

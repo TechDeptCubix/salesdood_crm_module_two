@@ -415,12 +415,7 @@ const PurchaseGeneral = ({
 
   // Auto-set VAT Status based on Purchase Type
   useEffect(() => {
-    if (purchaseInvoiceData.purchaseType === "Import") {
-      setPurchaseInvoiceData((prev) => ({
-        ...prev,
-        vatStatus: "0% VAT",
-      }));
-    } else if (purchaseInvoiceData.purchaseType === "Local") {
+    if (purchaseInvoiceData.purchaseType === "Local") {
       setPurchaseInvoiceData((prev) => ({
         ...prev,
         vatStatus: "VAT Applied",
