@@ -623,6 +623,7 @@ const ProductsInfo = ({
 
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
+                    onWheel={(e) => e.target.blur()}
                     onChange={(e) =>
                       handleInputChange(row.id, "itemQuantity", e.target.value)
                     }
@@ -645,6 +646,7 @@ const ProductsInfo = ({
                     type="number"
                     ref={(el) => (priceInputRefs.current[row.id] = el)}
                     value={row.Prod_Price || row.itemPrice}
+                    onWheel={(e) => e.target.blur()}
                     onChange={(e) =>
                       handleInputChange(row.id, "itemPrice", e.target.value)
                     }

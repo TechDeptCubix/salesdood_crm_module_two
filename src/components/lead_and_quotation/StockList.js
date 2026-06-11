@@ -41,7 +41,8 @@ const StockList = () => {
   const [subGroupList, setSubGroupList] = useState(null);
   const [categoryList, setCategoryList] = useState(null);
   const [subCategoryList, setSubCategoryList] = useState(null);
-
+  const [duplicateItemCodeArray, setDuplicateItemCodeArray] = useState(null)
+ 
   const getUnit = () => {
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/mastercount/${company_code_from_local_storage}/unit/-/-`;
 
@@ -702,6 +703,8 @@ const StockList = () => {
     let url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Items/${company_code_from_local_storage}/viewitem/${valueFromText}`;
 
     axios.get(url).then((res) => {
+
+      setDuplicateItemCodeArray(res.data)
       if (res.data.length === 0) {
         setItemCodeAlreadyPresentInDb(false);
       } else {
@@ -1281,6 +1284,7 @@ const StockList = () => {
                 subCategoryList={subCategoryList}
                 unitList={unitList}
                 itemCodeAlreadyPresentInDb={itemCodeAlreadyPresentInDb}
+                duplicateItemCodeArray = {duplicateItemCodeArray}
               />
             </div>
 

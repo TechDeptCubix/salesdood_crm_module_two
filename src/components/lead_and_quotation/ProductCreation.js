@@ -13,6 +13,7 @@ function ProductCreationForm(props) {
     subCategoryList,
     unitList,
     itemCodeAlreadyPresentInDb,
+    duplicateItemCodeArray,
   } = props;
 
   const isEditMode = mode === "edit";
@@ -71,6 +72,23 @@ function ProductCreationForm(props) {
               Item code already present, please type another one
             </span>
           )}
+
+          {/* Duplicate code list — add mode only, when code field has text */}
+          {!isEditMode && objectToSendToState.code && duplicateItemCodeArray?.length > 0 && (
+            <div className="mt-1">
+              <span style={{ color: "#f00", display: "block", fontSize: "0.875rem" }}>
+                Code already exists:
+              </span>
+              {duplicateItemCodeArray.map((item) => {
+                return (
+                  <div key={item.code} className="ml-2 text-xs text-gray-500">
+                    <span>{item.code}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          
         </div>
 
         <div className="relative z-0 m-2" style={{ flexGrow: 1 }}>
