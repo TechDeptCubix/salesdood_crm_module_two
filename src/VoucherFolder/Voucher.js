@@ -798,7 +798,7 @@ const Voucher = () => {
       description: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
       DESCR: item.DESCR || "",
-      ty: ty[entries.length - 1] || "D",
+      ty: "C",
       AMOUNT: item.AMOUNT || 0,
       CUR: item.CUR || "",
       rate: item.rate || 1,
@@ -813,13 +813,12 @@ const Voucher = () => {
       total: "",
       trn: "",
     }));
-    // setEntries((prevEntries) => [...prevEntries, ...newEntries]);
-    setEntries(newEntries);
+    setEntries((prev) => [...prev, ...newEntries]);
 
     setSelectedAccountsState((prev) => {
       const updated = [...prev];
       for (let i = 0; i < newEntries.length; i++) {
-        updated[i] = true;
+        updated.push(true);
       }
       return updated;
     });

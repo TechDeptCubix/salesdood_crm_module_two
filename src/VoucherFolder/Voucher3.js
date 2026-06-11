@@ -275,19 +275,16 @@ const Voucher3 = () => {
     const onDataToRecieve = (data) => {
     console.log("Received data in Voucher:", data);
 
-    // Map received data to entries, setting account and description
     const newEntries = data.map((item, index) => ({
-      account: selectedVoucherAccount?.ACCOUNT || "", // Use last selected account or empty
-      description: selectedVoucherAccount?.DESCRIPTION || "", // Use last selected description or empty
+      account: selectedVoucherAccount?.ACCOUNT || "",
+      description: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
       DESCR: item.DESCR || "",
-      // ty: item.ty || "C", // Default to Credit if not provided
-      ty: ty, // Default to Credit if not provided
+      ty: "C",
       AMOUNT: item.AMOUNT || 0,
       CUR: item.CUR || "",
       RATE: item.RATE || 0,
       FCBalAmt: item.BALAMT || 0,
-
       chqNo: "",
       chqDate: "",
       Bank: "",
@@ -299,8 +296,8 @@ const Voucher3 = () => {
       trn: "",
     }));
 
-    setEntries(newEntries);
-    setIsChecked(false); // Close the VoucherSetupBill modal
+    setEntries((prev) => [...prev, ...newEntries]);
+    setIsChecked(false);
   };
 
   return (
