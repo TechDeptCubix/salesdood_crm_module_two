@@ -527,7 +527,7 @@ export const documentConfigs = {
     apiEndpoints: {
       save: "/api/CRMLocationTransfer",
       detail: (companyCode, woNo, department) =>
-        `/api/DocumentEditDetails/${companyCode}/SAMPLEISSUE/${woNo}/${department}`,
+        `/api/DocumentEditDetails/${companyCode}/LOC/${woNo}/${department}`,
       invoiceDetail: (companyCode, orderNo, department) =>
         `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
       transfer: {

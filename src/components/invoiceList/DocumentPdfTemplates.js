@@ -1119,6 +1119,238 @@ const BranchTransferOutTemplate = (
   }
 };
 
+// ==================== LOCATION TRANSFER TEMPLATE ====================
+const LocationTransferTemplate = (
+  doc,
+  pageWidth,
+  pageHeight,
+  data,
+  COMPANY_NAME,
+  REPORT_HEADER_IMAGE = null,
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
+) => {
+  if (!data || data.length === 0) return;
+
+  const firstItem = data[0];
+
+  const headerHeight = REPORT_HEADER_IMAGE
+    ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+    : 0;
+
+  let yPosition = headerHeight + 10;
+
+  // =====================================
+  // TITLE
+  // =====================================
+  doc.setFontSize(18);
+  doc.setFont(undefined, "bold");
+
+  doc.text(
+    "LOCATION TRANSFER",
+    pageWidth / 2,
+    yPosition,
+    { align: "center" }
+  );
+
+  yPosition += 12;
+
+  // =====================================
+  // DOCUMENT DETAILS
+  // =====================================
+  const margin = 15;
+
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.3);
+
+  const boxHeight = 25;
+  const boxWidth = pageWidth - margin * 2;
+
+  doc.rect(
+    margin,
+    yPosition,
+    boxWidth,
+    boxHeight
+  );
+
+  const leftX = margin + 3;
+  const rightX = pageWidth / 2 + 5;
+
+  doc.setFontSize(8);
+  doc.setFont(undefined, "bold");
+
+  doc.text(
+    `Transfer No : ${firstItem.LOCTR_NO ||
+    firstItem.inv_no ||
+    ""
+    }`,
+    leftX,
+    yPosition + 7
+  );
+
+  doc.text(
+    `Date : ${firstItem.date
+      ? new Date(
+        firstItem.date
+      ).toLocaleDateString("en-GB")
+      : ""
+    }`,
+    rightX,
+    yPosition + 7
+  );
+
+  doc.text(
+    `From : ${firstItem.FROM || ""}`,
+    leftX,
+    yPosition + 15
+  );
+
+  doc.text(
+    `To : ${firstItem.TO || ""}`,
+    rightX,
+    yPosition + 15
+  );
+
+  doc.text(
+    `Entered By : ${firstItem.enteredby || ""
+    }`,
+    leftX,
+    yPosition + 23
+  );
+
+  doc.text(
+    `Description : ${firstItem.remarks ||
+    firstItem.tr_desc ||
+    ""
+    }`,
+    rightX,
+    yPosition + 23
+  );
+
+  yPosition += boxHeight + 8;
+
+  // =====================================
+  // ITEMS TABLE
+  // =====================================
+  const leftMargin = 15;
+  const rightMargin = 15;
+
+  const usableWidth =
+    pageWidth -
+    leftMargin -
+    rightMargin;
+
+  const columns = [
+    {
+      header: "SN",
+      ratio: 0.08,
+      align: "center",
+    },
+    {
+      header: "ITEM CODE",
+      ratio: 0.18,
+      align: "center",
+    },
+    {
+      header: "DESCRIPTION",
+      ratio: 0.50,
+      align: "left",
+    },
+    {
+      header: "UNIT",
+      ratio: 0.10,
+      align: "center",
+    },
+    {
+      header: "QTY",
+      ratio: 0.14,
+      align: "right",
+    },
+  ];
+
+  const columnStyles = {};
+
+  columns.forEach((col, index) => {
+    columnStyles[index] = {
+      cellWidth: usableWidth * col.ratio,
+      halign: col.align,
+    };
+  });
+
+  const tableHead = [
+    columns.map((col) => col.header),
+  ];
+
+  const tableBody = data.map(
+    (item, index) => [
+      (index + 1).toString(),
+      (item.code || "").trim(),
+      (item.idesc || "").trim(),
+      (item.unit || "").trim(),
+      Number(
+        item.tr_qty ||
+        item.tr_qty2 ||
+        0
+      ).toFixed(2),
+    ]
+  );
+
+  autoTable(doc, {
+    head: tableHead,
+    body: tableBody,
+    startY: yPosition,
+    theme: "grid",
+
+    styles: {
+      fontSize: 8,
+      cellPadding: 2,
+      overflow: "linebreak",
+      textColor: [0, 0, 0],
+    },
+
+    headStyles: {
+      fillColor: [3, 135, 189],
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      halign: "center",
+    },
+
+    columnStyles,
+
+    margin: {
+      left: leftMargin,
+      right: rightMargin,
+    },
+
+    tableWidth: usableWidth,
+  });
+
+  // =====================================
+  // FOOTER IMAGE
+  // =====================================
+  if (REPORT_FOOTER_IMAGE) {
+    const pageCount =
+      doc.internal.getNumberOfPages();
+
+    for (
+      let i = 1;
+      i <= pageCount;
+      i++
+    ) {
+      doc.setPage(i);
+
+      drawFooter(
+        doc,
+        pageWidth,
+        pageHeight,
+        REPORT_FOOTER_IMAGE
+      );
+    }
+  }
+};
+
 // ==================== PURCHASE INVOICE TEMPLATES ====================
 const PurchaseInvoiceStandard = (
   doc,
@@ -4723,6 +4955,21 @@ const generatePDF = (
     );
     return;
   }
+  if (docType === "location_transfer") {
+    LocationTransferTemplate(
+      doc,
+      pageWidth,
+      pageHeight,
+      data,
+      COMPANY_NAME,
+      REPORT_HEADER_IMAGE,
+      REPORT_FOOTER_IMAGE,
+      VATPERCENTAGE,
+      VATMODE,
+      REPORT_SEAL_IMAGE,
+    );
+    return;
+  }
 
   const prefixMap = {
     sales_order: "so",
@@ -4853,4 +5100,5 @@ export {
   GenericWithHeaderLayoutPrint,
   SalesReturnTemplate,
   GoodsInTransitTemplate,
+  LocationTransferTemplate,
 };

@@ -452,6 +452,7 @@ const InvoiceDataGrid = ({
                     selectedRowData.TRIN_NO ||
                     selectedRowData.CLAIM_NO ||
                     selectedRowData["GIT NO"] ||
+                    selectedRowData["TRFRNO"] ||
                     "N/A"}
                 </div>
                 <div
@@ -468,6 +469,7 @@ const InvoiceDataGrid = ({
                     selectedRowData.CLAIM_NO ||
                     selectedRowData.TROUT_NO ||
                     selectedRowData["GIT NO"] ||
+                    selectedRowData["TRFRNO"] ||
                     `${docLabel} Selected`
                   }
                 >
@@ -484,6 +486,7 @@ const InvoiceDataGrid = ({
                     selectedRowData.CLAIM_NO ||
                     selectedRowData.TROUT_NO ||
                     selectedRowData["GIT NO"] ||
+                    selectedRowData["TRFRNO"] ||
                     `${docLabel} Selected`}
                 </div>
               </div>

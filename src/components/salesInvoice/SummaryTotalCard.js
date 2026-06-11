@@ -94,9 +94,8 @@ const SummaryTotalCard = ({
                       setVatAmountManual(newVat);
                     }
                   }}
-                  className={`w-full px-3 py-2 text-sm border border-gray-300 text-right rounded-md  focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    !autoVatIsOn ? "" : "bg-gray-100"
-                  }`}
+                  className={`w-full px-3 py-2 text-sm border border-gray-300 text-right rounded-md  focus:outline-none focus:ring-2 focus:ring-blue-500 ${!autoVatIsOn ? "" : "bg-gray-100"
+                    }`}
                 />
               </div>
               <div className="flex items-center gap-2 w-full">
@@ -189,9 +188,8 @@ const SummaryTotalCard = ({
                     </span>
                     <div className="flex items-center justify-center gap-2 mt-1">
                       <span
-                        className={`text-sm font-medium ${
-                          adwanceIsOn ? "text-green-600" : "text-gray-500"
-                        }`}
+                        className={`text-sm font-medium ${adwanceIsOn ? "text-green-600" : "text-gray-500"
+                          }`}
                       >
                         {adwanceIsOn ? "ON" : "OFF"}
                       </span>

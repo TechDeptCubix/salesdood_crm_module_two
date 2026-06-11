@@ -11,8 +11,8 @@ const FloatingItemInformation = ({
   API_BASE_URL,
   department,
   onStockInhandUpdate,
+  onItemInfoUpdate,
 }) => {
-  console.log("Current Location in FLOATING INFO SIDEBAR", currentLocation)
   const [itemData, setItemData] = useState(null);
   const [branchData, setBranchData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,14 @@ const FloatingItemInformation = ({
     if (itemData && onStockInhandUpdate) {
       onStockInhandUpdate(itemData.Br_Qty);
     }
-  }, [itemData, onStockInhandUpdate]);
+    if (itemData && onItemInfoUpdate) {
+      onItemInfoUpdate({
+        blockPrice: itemData.Block_Price,
+        costAvg: itemData.Cost_Avg,
+        dac: itemData.DAC,
+      });
+    }
+  }, [itemData, onStockInhandUpdate, onItemInfoUpdate]);
 
   useEffect(() => {
     const fetchItemInfo = async () => {

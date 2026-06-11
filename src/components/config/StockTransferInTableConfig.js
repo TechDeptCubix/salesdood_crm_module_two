@@ -70,7 +70,7 @@ export const getStockTransferInBaseColumn = (
   };
 
   // Editable Numeric Fields
-  const numericEditableFields = ["qty", "unitCost", ""];
+  const numericEditableFields = ["qty", "unitCost", "margin", ""];
   if (numericEditableFields.includes(field)) {
     return {
       ...baseConfig,
@@ -85,7 +85,6 @@ export const getStockTransferInBaseColumn = (
     "avlQty",
     "amount",
     "billedPrice",
-    "margin",
     "billedAmount",
   ];
   if (numericReadOnlyFields.includes(field)) {
@@ -139,13 +138,13 @@ export const calculateStockTransferInRow = (item, documentData = {}) => {
   const isBranchTransfer = documentData?.documentType === "BRANCHTRANSFER";
 
   if (isBranchTransfer) {
-    const marginPercent =
-      documentData?.marginPercent !== undefined
+    const marginPercent = Number(item.margin) ||
+      (documentData?.marginPercent !== undefined
         ? Number(documentData.marginPercent)
-        : BRANCH_TRANSFER_MARGIN_PERCENT;
+        : BRANCH_TRANSFER_MARGIN_PERCENT);
 
-    const margin = (unitCost * marginPercent) / 100;
-    const billedPrice = unitCost + margin;
+    const marginAmount = (unitCost * marginPercent) / 100;
+    const billedPrice = unitCost + marginAmount;
     const billedAmount = qty * billedPrice;
 
     return {
@@ -153,7 +152,7 @@ export const calculateStockTransferInRow = (item, documentData = {}) => {
       qty,
       unitCost,
       amount,
-      margin,
+      margin: marginPercent,
       billedPrice,
       billedAmount,
       total: billedAmount,
@@ -192,7 +191,7 @@ export const newStockTransferInItem = (id, sino, defaultLocation) => ({
   qty: 0,
   unitCost: 0,
   amount: 0,
-  margin: 0,
+  margin: BRANCH_TRANSFER_MARGIN_PERCENT,
   billedPrice: 0,
   billedAmount: 0,
   fraction: 1,

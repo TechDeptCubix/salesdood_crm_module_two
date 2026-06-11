@@ -17,7 +17,7 @@ const ItemRequestModal = ({
     }))
   );
 
- 
+  console.log('requestitems', requestItems)
 
   const handleNotesChange = (index, value) => {
     const updated = [...requestItems];

@@ -5,7 +5,6 @@ export const sampleIssueDefaultColumnsOrder = [
     "Description",
     "Unit",
     "Qty",
-    "Remarks"
   ];
   
   // 2. Mapping: Header → Field Name
@@ -15,7 +14,6 @@ export const sampleIssueDefaultColumnsOrder = [
     Description: "description",
     Unit: "unit",
     Qty: "qty",
-    Remarks:"remarks"
   };
   
   // 3. Base Column Generator
@@ -48,7 +46,7 @@ export const sampleIssueDefaultColumnsOrder = [
     }
   
     // Text fields
-    if (["code", "description", "remarks"].includes(field)) {
+    if (["code", "description"].includes(field)) {
       return {
         ...baseConfig,
         renderCell: (params) => renderers.renderEditableCell(params, field),
@@ -93,7 +91,6 @@ export const sampleIssueDefaultColumnsOrder = [
     "location",
     "unit",
     "qty",
-    "remarks"
   ];
   
   // 6. New Item Template
@@ -106,7 +103,6 @@ export const sampleIssueDefaultColumnsOrder = [
     unit: "",
     qty: 0,
     isIncluded: true,
-    remarks:""
   });
   
   // 7. Column Width Percent Defaults
@@ -117,7 +113,6 @@ export const sampleIssueDefaultColumnsOrder = [
     location: 15,
     unit: 12,
     qty: 15,
-    remarks:15
   };
   
   const screenCode = "LCATION_TRANSFER";

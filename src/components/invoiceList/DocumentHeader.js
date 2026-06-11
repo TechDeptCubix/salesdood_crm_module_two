@@ -134,7 +134,9 @@ const DocumentHeader = ({
                                 ? "BTOUT"
                                 : documentType === "GOODSINTRANSIT"
                                   ? "GIT"
-                                  : "DORD";
+                                  : documentType === "LOCATIONTRANSFER"
+                                    ? "LOC"
+                                    : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -162,7 +164,9 @@ const DocumentHeader = ({
                                 ? "TROUT_NO"
                                 : documentType === "GOODSINTRANSIT"
                                   ? "GIT NO"
-                                  : "DO NO";
+                                  : documentType === "LOCATIONTRANSFER"
+                                    ? "TRFRNO"
+                                    : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -223,7 +227,9 @@ const DocumentHeader = ({
                             ? "branch_transfer_out"
                             : documentType === "GOODSINTRANSIT"
                               ? "goods_in_transit"
-                              : "delivery_order";
+                              : documentType === "LOCATIONTRANSFER"
+                                ? "location_transfer"
+                                : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
@@ -315,7 +321,9 @@ const DocumentHeader = ({
                           ? "CLAIM_NO"
                           : documentType === "GOODSINTRANSIT"
                             ? "GIT NO"
-                            : "do_no";
+                            : documentType === "LOCATIONTRANSFER"
+                              ? "TRFRNO"
+                              : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
           ? "SOPRINT"
@@ -337,7 +345,9 @@ const DocumentHeader = ({
                           ? "CLAIMPRINT"
                           : documentType === "GOODSINTRANSIT"
                             ? "GITPRINT"
-                            : "DELIVERYPRINT";
+                            : documentType === "LOCATIONTRANSFER"
+                              ? "TRFRPRINT"
+                              : "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,
@@ -537,6 +547,8 @@ const DocumentHeader = ({
                     </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
                     <option value="po_template1">Purchase Order</option>
+                  ) : documentType === "LOCATIONTRANSFER" ? (
+                    <option value="location_transfer_template1">Location Transfer</option>
                   ) : (
                     <>
                       <option value={`${prefix.toLowerCase()}_template1`}>

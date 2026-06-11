@@ -182,38 +182,45 @@ export const defaultColumnPercents = {
   actions: 5,
 };
 
-export const calculateRowValues = (item, purchaseData, context = {}) => {
+export const calculateRowValues = (
+  item,
+  purchaseData,
+  context = {},
+) => {
   const { items = [], otherCosts = [] } = context;
 
-  // Parse and normalize values
   const qty = Number(item.qty) || 0;
   const unitCost = Number(item.unitCost) || 0;
   const discountPercent = Number(item["Discount%"]) || 0;
 
-  // Get document-level VAT status (5% or 0%)
   const documentVatPercent =
-    purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
+    purchaseData?.vatStatus === "VAT Applied"
+      ? VATPERCENTAGE
+      : 0;
 
-  // Line-level VAT: Check if VAT is enabled for this specific line
   const lineVatEnabled = item.vatEnabled !== false;
   const vatPercent = lineVatEnabled ? documentVatPercent : 0;
 
-  // If user has manually edited the total field
-  if (item._manualTotalEdit && item.total !== undefined && item.total !== "") {
+  // Manual total edit
+  if (
+    item._manualTotalEdit &&
+    item.total !== undefined &&
+    item.total !== ""
+  ) {
     const manualTotal = Number(item.total);
 
-    // Reverse calculate: Total -> Amount (without other costs) -> Unit Cost
-    // Formula: Total = Amount + VAT
     const amount =
-      vatPercent > 0 ? manualTotal / (1 + vatPercent / 100) : manualTotal;
+      vatPercent > 0
+        ? manualTotal / (1 + vatPercent / 100)
+        : manualTotal;
+
     const vatAmount = manualTotal - amount;
 
-    // Calculate unit cost from amount (reverse)
-    const grossBeforeDiscount = amount + (amount * discountPercent) / 100;
-    const newUnitCost = qty > 0 ? grossBeforeDiscount / qty : 0;
+    const grossBeforeDiscount =
+      amount + (amount * discountPercent) / 100;
 
-    // Keep othCost as calculated (don't recalculate from manual total)
-    const distributedOtherCost = Number(item.othCost) || 0;
+    const newUnitCost =
+      qty > 0 ? grossBeforeDiscount / qty : 0;
 
     return {
       ...item,
@@ -221,74 +228,85 @@ export const calculateRowValues = (item, purchaseData, context = {}) => {
       vatAmount: vatAmount.toFixed(2),
       vatPercent,
       unitCost: newUnitCost,
-      othCost: distributedOtherCost,
       total: manualTotal.toFixed(2),
-      _manualTotalEdit: true, // IMPORTANT: Keep this flag!
+      _manualTotalEdit: true,
     };
   }
 
-  // Normal forward calculation
-  // Step 1: Calculate line discount (per unit)
-  const lineDiscountPerUnit = unitCost * (discountPercent * 0.01);
-  const unitCostAfterDiscount = unitCost - lineDiscountPerUnit;
+  // Discount
+  const lineDiscountPerUnit =
+    unitCost * (discountPercent / 100);
 
-  // Step 2: Calculate gross line amount (after discount)
-  const grossLineAmount = qty * unitCostAfterDiscount;
+  const unitCostAfterDiscount =
+    unitCost - lineDiscountPerUnit;
 
-  // Step 3: Calculate total "Other Costs" from Other Cost table
+  // Line Amount
+  const amount =
+    qty * unitCostAfterDiscount;
+
+  // Other Cost Distribution
   const totalOtherCosts = otherCosts
-    .filter((oc) => oc.drAcc?.trim() && oc.crAcc?.trim())
-    .reduce((sum, oc) => sum + (Number(oc.amount) || 0), 0);
+    .filter(
+      (oc) =>
+        oc.drAcc?.trim() &&
+        oc.crAcc?.trim(),
+    )
+    .reduce(
+      (sum, oc) =>
+        sum +
+        (Number(
+          oc.baseAmount || oc.amount,
+        ) || 0),
+      0,
+    );
 
-  // Step 4: Calculate total base for distributing other costs
-  const distributionBase = items
-    .filter((it) => it.code?.trim() && it.code?.trim() !== "NonStock")
-    .reduce((sum, it) => {
+  const distributionBase = items.reduce(
+    (sum, it) => {
       const q = Number(it.qty) || 0;
       const uc = Number(it.unitCost) || 0;
-      const disc = Number(it["Discount%"]) || 0;
-      const ucAfterDisc = uc - uc * (disc * 0.01);
-      return sum + q * ucAfterDisc;
-    }, 0);
+      const disc =
+        Number(it["Discount%"]) || 0;
 
-  // Step 5: Distribute other cost proportionally (by amount)
+      const amountAfterDisc =
+        q * (uc - (uc * disc) / 100);
+
+      return sum + amountAfterDisc;
+    },
+    0,
+  );
+
   let distributedOtherCost = 0;
+
   if (
-    item.code?.trim() &&
-    item.code?.trim() !== "NonStock" &&
     distributionBase > 0 &&
     totalOtherCosts > 0
   ) {
     distributedOtherCost =
-      (grossLineAmount / distributionBase) * totalOtherCosts;
+      (amount / distributionBase) *
+      totalOtherCosts;
   }
 
-  // Step 6: Convert distributed total other cost into per-unit value
-  const othCostPerUnit = qty > 0 ? distributedOtherCost / qty : 0;
+  const othCostPerUnit =
+    qty > 0
+      ? distributedOtherCost / qty
+      : 0;
 
-  // Step 7: Amount without other cost
-  const amount = grossLineAmount;
+  // VAT
+  const vatAmount =
+    (amount * vatPercent) / 100;
 
-  // Step 8: Calculate VAT based on line-level setting
-  const vatAmount = (amount * vatPercent) / 100;
+  // Total
+  const isImport = purchaseData?.purchaseType === "Import";
+  const total =
+    isImport ? amount : amount + vatAmount;
 
-  // Step 9: Calculate total
-  const calculatedTotal = amount + vatAmount;
-
-  // Keep manual total if editing, otherwise use calculated
-  const finalTotal = item._manualTotalEdit
-    ? item.total
-    : calculatedTotal.toFixed(2);
-
-  // Step 10: Return updated row
   return {
     ...item,
-    unitCost: item.unitCost, // Keep original input value to avoid formatting while typing
     amount: amount.toFixed(2),
     othCost: othCostPerUnit,
     vatPercent,
     vatAmount: vatAmount.toFixed(2),
-    total: finalTotal,
+    total: total.toFixed(2),
   };
 };
 

@@ -183,7 +183,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           fraction: r.fraction ?? 1,
           total: Number(r.line_total ?? r.fline_tota ?? 0),
           cntrl: r.soGuid,
-          isActive: r.Slno === "N" ? "No" : r.Slno === "Y" ? "Yes" : "Yes",
+          isActive: r.tr_type === "I" ? "No" : r.tr_type === "O" ? "Yes" : "Yes",
         }));
         setItems(mappedItems);
       }
@@ -302,7 +302,9 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             remarks: r.Remarks || r.remark || "",
             dcp: "",
             isActive: "Yes",
-            // Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
+            dac: r.DAC ?? r.dac ?? "0",
+            Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
+            Br_Qty: Number(r.Br_Qty ?? r.br_qty ?? r.BrQty ?? 0),
           };
         });
 
@@ -557,16 +559,17 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       (item) => item.code && item.code.toString().trim() !== "",
     );
     const overStockItems = activeItemsForValidation.filter((item) => {
-      const available = Number(item.Br_Stk ?? 0);
+      // Skip service items
+      if (item.dac === "1" || item.dac === true || item.DAC === true) return false;
+      const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
       const requested = Number(item.qty ?? 0);
-      return requested > available;
+      return available > 0 && requested > available;
     });
 
     if (overStockItems.length > 0) {
       if (isBlocked) {
-        // Hard-block: adjust quantities down and stop
         const adjusted = items.map((item) => {
-          const available = Number(item.Br_Stk ?? 0);
+          const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
           const requested = Number(item.qty ?? 0);
           if (requested > available) {
             return { ...item, qty: available > 0 ? available : 0 };
@@ -582,7 +585,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         const itemList = overStockItems
           .map(
             (it) =>
-              `• ${it.code} — requested: ${it.qty}, available: ${Number(it.Br_Stk ?? 0)}`,
+              `• ${it.code} — requested: ${it.qty}, available: ${Number(it.Br_Stk ?? it.Br_Qty ?? 0)}`,
           )
           .join("\n");
         const confirmed = window.confirm(
@@ -645,7 +648,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             othercost: documentData.otherCostsTotal || "0",
             jobCode: documentData.jobCode || "",
             discount: Number(discountAmount) || "0",
-            fdiscount: "0",
+            fdiscount: documentData.unitCost || '0',
             CCNO: documentData?.woNo || "",
             SERIALNO: "0",
             vatamt: totals.vatAmount || "0",
@@ -673,7 +676,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             "Oth.Cost": (Number(item.othCost) || 0).toFixed(2),
             x: item.x || "",
             cntrl: item.cntrl || "",
-            frac: item.fraction ?? 1,
+            frac: item.fraction || 1,
             "vat%": (item.vatPercent || 0).toString(),
             VatamtLine: vatAmtLine,
             Mastinfo: item.mastInfo || "",
@@ -974,7 +977,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           const userObj = JSON.parse(localStorage.getItem("currentUser"));
           userAccess = userObj?.[0]?.useraccess || "";
         } catch (e) { }
-        const shouldHideCost = ["AC", "SW", "ST"].some((code) => userAccess.includes(code));
+        const shouldHideCost = ["-AC", "-SW", "-ST"].some((code) => userAccess.includes(code));
         if (shouldHideCost) return null;
         return (
           <div className="w-full lg:px-10 p-1 mt-2 grid grid-cols-4">

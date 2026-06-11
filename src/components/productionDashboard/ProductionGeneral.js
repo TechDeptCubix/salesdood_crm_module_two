@@ -113,7 +113,9 @@ const ProductionGeneral = ({
               variant="outlined"
               size="small"
               value={productionData?.date}
-              // onChange={(e) => handleFieldChange("date", e.target.value)}
+              onChange={(e) =>
+                setPurchaseInvoiceData((prev) => ({ ...prev, date: e.target.value }))
+              }
               InputLabelProps={{ shrink: true }}
               fullWidth
             />

@@ -351,7 +351,7 @@ const LocationTransfer = ({
         Slno: "1",
         enteredby: CURRENT_USER,
         deptno: DEPARTMENT,
-        Remarks: "",
+        Remarks: documentData.remarks || "",
         LocQty: Number(lineItemsPayload[0].qty) || 0,
         Cntrl: "",
         DocType: "L",
@@ -379,7 +379,7 @@ const LocationTransfer = ({
           qty: 10.5,
           enteredby: CURRENT_USER,
           deptno: DEPARTMENT,
-          Remarks: "",
+          Remarks: documentData.remarks || "",
           LocQty: Number(lineItemsPayload[0].qty) || 0,
           Cntrl: "",
           DocType: "L",
@@ -446,35 +446,37 @@ const LocationTransfer = ({
         setDocumentData((prev) => ({
           ...prev,
           documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || "",
+            main.LOCTR_NO || main.inv_no || main[config.fieldMappings.documentNo] || "",
           ),
-          proposalNo: main.lpo_no || main.Expr3 || "",
-          customer: main.custref || "",
-          customerAcc: main.type_no || "",
-          salesperson: main.sale_man || "",
-          salespersonId: main.sale_man || "",
-          salespersonAcc: main.salesacc || "",
-          salespersonAccDesc: main.salesAccDesc || "",
-          date: main.inv_date ? main.inv_date.slice(0, 10) : todayDate,
-          vatStatus: main.deliv_site || prev.vatStatus,
-          cordinatorid: main.do_data || "",
-          cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+          date: (main.date || main.tr_date || "").slice(0, 10) || todayDate,
+          salesperson: main.FROM || "",
+          salespersonId: main.FROM || "",
+          cordinatorid: main.TO || "",
+          remarks: main.remarks || "",
         }));
 
-        setDrAccount(main.cust_acc || "");
-        setDrDesc(main.DrAccDesc || "");
-        setCrAccount(main.salesacc || "");
-        setCrDesc(main.salesAccDesc || "");
-        setDiscountAmount(main.disc_amt || 0);
-        setRoundOff(main.e || 0);
+        // Look up location names from the API
+        try {
+          const locUrl = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`;
+          const locRes = await request({ url: locUrl, method: "GET", timeout: 10000 });
+          if (locRes && locRes.length > 0) {
+            const fromLoc = locRes.find((l) => l.loc_code === main.FROM);
+            const toLoc = locRes.find((l) => l.loc_code === main.TO);
+            setDocumentData((prev) => ({
+              ...prev,
+              from_location_name: fromLoc?.DESC || "",
+              to_location_name: toLoc?.DESC || "",
+            }));
+          }
+        } catch (_) {}
 
         const mappedItems = response.map((row, idx) => ({
           id: idx + 1,
           sino: idx + 1,
-          code: row.code || row.do_icode || "",
-          description: row.idesc || "",
-          location: row.locn || currentLocation || "MAIN SHOP",
-          unit: row.unit || row.punit || "",
+          code: (row.code || row.do_icode || "").trim(),
+          description: (row.idesc || "").trim(),
+          location: (row.locn || "").trim() || currentLocation || "MAIN SHOP",
+          unit: (row.unit || row.punit || "").trim(),
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           originalQty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,

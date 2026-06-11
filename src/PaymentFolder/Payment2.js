@@ -136,8 +136,9 @@ const Payment2 = () => {
   }, [creditModalOpen]);
 
   useEffect(() => {
-    setDifferenceAmount(amtPaid - sumOfAmounts);
-  }, [amtPaid, sumOfAmounts]);
+    const rate = (selectedCurrency || currencies[0])?.rate ?? 1;
+    setDifferenceAmount((amtPaid * rate) - sumOfAmounts);
+  }, [amtPaid, sumOfAmounts, selectedCurrency, currencies]);
 
   useEffect(() => {
     console.log("valueToDebit:", valueToDebit);
@@ -590,7 +591,7 @@ const Payment2 = () => {
   }, [outstandingPV]);
 
   const onSavePayment = () => {
-    if (sumOfAmounts - amtPaid === 0) {
+    if (Math.abs(Number(differenceAmount || 0)) < 0.001) {
       // alert("Payment saved!");
       paymentSaveAPI();
     } else if (transferAccountBlock && inputDifferenceValue.length > 0) {
@@ -1463,12 +1464,11 @@ const Payment2 = () => {
 
                     value={
                       transferAccountBlock
-                        ? // (amtPaid - sumOfAmounts) - (amtPaid - sumOfAmounts )
-                          sumOfAmounts - differenceAmount
-                        : (amtPaid - sumOfAmounts < 0
-                            ? Math.abs(amtPaid - sumOfAmounts) // convert negative → positive
-                            : -(amtPaid - sumOfAmounts)
-                          ).toFixed(2) // flip positive → negative
+                        ? (sumOfAmounts - differenceAmount).toFixed(2)
+                        : (differenceAmount < 0
+                            ? Math.abs(differenceAmount)
+                            : -differenceAmount
+                          ).toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent  px-2 py-1 rounded  "
                   />

@@ -165,8 +165,8 @@ const PurchaseInvoice = ({
 
           purchaseType:
             header.local === "L" ||
-            header.local === "Local" ||
-            header.local === "l"
+              header.local === "Local" ||
+              header.local === "l"
               ? "Local"
               : "Import",
           shipRef: header.shipref,
@@ -431,60 +431,124 @@ const PurchaseInvoice = ({
     documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
-    const round = (val) => Math.round(Number(val) * 100) / 100;
+    const round = (val) =>
+      Math.round(Number(val) * 100) / 100;
 
-    const processedItems = items.map((item) =>
-      calculateRowValues(item, documentData, {
-        items,
-        otherCosts,
-      }),
+    const activeItems = items.filter(
+      (item) =>
+        item.code &&
+        String(item.isActive || "").toLowerCase() !==
+        "no",
     );
 
+    const processedItems = activeItems.map(
+      (item) =>
+        calculateRowValues(
+          item,
+          documentData,
+          {
+            items: activeItems,
+            otherCosts,
+          },
+        ),
+    );
+
+    // Taxable Amount
     const rowTaxableSum = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
-    );
-
-    const rowVatSum = round(
       processedItems.reduce(
-        (sum, item) => sum + (Number(item.vatAmount) || 0),
+        (sum, item) =>
+          sum +
+          (Number(item.amount) || 0),
         0,
       ),
     );
-    const grossAmount = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0),
+
+    // VAT Amount
+    const rowVatSum = round(
+      processedItems.reduce(
+        (sum, item) =>
+          sum +
+          (Number(item.vatAmount) || 0),
+        0,
+      ),
     );
 
-    const globalDiscount = Number(discountAmount) || 0;
-    const roundOffValue = Number(roundOff) || 0;
-
-    const taxableAmount = round(rowTaxableSum - globalDiscount - roundOffValue);
-
     const totalVat =
-      !autoVatIsOn && vatAmountManual !== null
+      !autoVatIsOn &&
+        vatAmountManual !== null
         ? round(vatAmountManual)
         : rowVatSum;
 
-    const totalAmount = round(taxableAmount + totalVat);
+    // Gross Amount
+    const isImport = documentData.purchaseType === "Import";
+    const grossAmount = round(
+      isImport ? rowTaxableSum : rowTaxableSum + totalVat,
+    );
 
-    const netAmount = round(totalAmount);
+    const globalDiscount =
+      Number(discountAmount) || 0;
 
-    const currencyRate = Number(documentData.currencyRate) || 1;
-    const bcAmt = round(netAmount * currencyRate);
+    const roundOffValue =
+      Number(roundOff) || 0;
 
-    const totalOtherCosts = otherCosts
-      .filter((oc) => oc.drAcc?.trim() && oc.crAcc?.trim())
-      .reduce((sum, oc) => sum + (Number(oc.baseAmount || oc.amount) || 0), 0);
+    // Extra Cost
+    const totalOtherCosts = (
+      otherCosts || []
+    )
+      .filter(
+        (oc) =>
+          oc.drAcc?.trim() &&
+          oc.crAcc?.trim(),
+      )
+      .reduce(
+        (sum, oc) =>
+          sum +
+          (Number(
+            oc.baseAmount || oc.amount,
+          ) || 0),
+        0,
+      );
+
+    // Net Amount
+    const netAmount = round(
+      grossAmount -
+      globalDiscount -
+      roundOffValue +
+      totalOtherCosts,
+    );
+
+    const currencyRate =
+      Number(documentData.currencyRate) ||
+      1;
+
+    const bcAmt = round(
+      netAmount * currencyRate,
+    );
 
     return {
-      grossAmount: grossAmount.toFixed(2),
-      taxableAmount: taxableAmount.toFixed(2),
-      vatAmount: totalVat.toFixed(2),
-      discountAmount: globalDiscount.toFixed(2),
-      roundOff: roundOffValue.toFixed(2),
-      netAmount: netAmount.toFixed(2),
-      // advanceAmount: advance.toFixed(2),
-      bcAmt: bcAmt.toFixed(2),
-      otherCharges: totalOtherCosts.toFixed(2),
+      taxableAmount:
+        rowTaxableSum.toFixed(2),
+
+      vatAmount:
+        totalVat.toFixed(2),
+
+      grossAmount:
+        grossAmount.toFixed(2),
+
+      discountAmount:
+        globalDiscount.toFixed(2),
+
+      roundOff:
+        roundOffValue.toFixed(2),
+
+      otherCharges:
+        totalOtherCosts.toFixed(2),
+
+      netAmount:
+        netAmount.toFixed(2),
+
+      bcAmt:
+        bcAmt.toFixed(2),
     };
   };
   const handleTransfer = async (docType, selectedRows) => {
@@ -610,12 +674,12 @@ const PurchaseInvoice = ({
         const unitCost =
           Number(
             r["unit cost"] ||
-              r.unitcost ||
-              r.cost ||
-              r["unit price"] ||
-              r.unitprice ||
-              r.price ||
-              0,
+            r.unitcost ||
+            r.cost ||
+            r["unit price"] ||
+            r.unitprice ||
+            r.price ||
+            0,
           ) || 0;
         const unit = (r.unit || "").toString().trim();
 
@@ -885,8 +949,8 @@ const PurchaseInvoice = ({
           inv_no: documentData.documentNo || "0000",
           ref: documentData.invNo || "",
           fc: documentData.currency || "AED",
-          amount: totals.netAmount || "0",
-          fcamount: totals.grossAmount || "0",
+          amount: totals.bcAmt || "0",
+          fcamount: totals.netAmount || "0",
           account: supplierAccount,
           accdesc: supplierDesc,
           status: "0",
@@ -983,10 +1047,10 @@ const PurchaseInvoice = ({
           mode === "edit" || documentNoFromState
             ? documentData.documentNo
             : result?.invoiceNo ||
-              result?.srno ||
-              result?.sr_no ||
-              documentData.documentNo ||
-              "";
+            result?.srno ||
+            result?.sr_no ||
+            documentData.documentNo ||
+            "";
 
         if (invoiceNumber) {
           console.log(`Triggering stock refresh for PINV: ${invoiceNumber}`);

@@ -55,7 +55,9 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   );
   const [parentTabValue, setParentTabValue] = useState("1");
   const [items, setItems] = useState(purchaseData);
-  const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
+  const [currentLocation, setCurrentLocation] = useState(
+    localStorage.getItem("departmentLocation") || "A",
+  );
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
@@ -235,8 +237,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         "Disc%": Number(item.discountPercent) || 0,
         Ldisc_amt:
           Number(item.qty) *
-            Number(item.unitPrice) *
-            (Number(item.discountPercent) / 100) || 0,
+          Number(item.unitPrice) *
+          (Number(item.discountPercent) / 100) || 0,
         Amount: Number(item.amount) || 0,
         x: "",
         cntrl: item.cntrl || "",
@@ -395,8 +397,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         navigate("/sample_return_list");
       } else {
         alert(
-          `Failed to save Sample Return: ${
-            response?.message || "Unknown error"
+          `Failed to save Sample Return: ${response?.message || "Unknown error"
           }`,
         );
       }
@@ -498,7 +499,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
       console.error("Error fetching transfer data:", err);
     }
   };
-  const handlePrint = () => {};
+  const handlePrint = () => { };
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(

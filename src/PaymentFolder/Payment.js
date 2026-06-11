@@ -62,6 +62,7 @@ const Payment = () => {
     useState(null);
   const [accounts, setAccounts] = useState(null);
   const [outstandingPV, setOutstandingPV] = useState(null);
+  const [outstandingSearchTerm, setOutstandingSearchTerm] = useState("");
   const [creditAccounts, setCreditAccounts] = useState(null);
   const [initialDrList, setInitialDrList] = useState(null);
   const [pvnoFromAPI, setPVnoFromAPI] = useState(null);
@@ -256,8 +257,9 @@ const Payment = () => {
   }, [creditModalOpen]);
 
   useEffect(() => {
-    setDifferenceAmount(amtPaid - sumOfAmounts);
-  }, [amtPaid, sumOfAmounts]);
+    const rate = (selectedCurrency || currencies[0])?.rate ?? 1;
+    setDifferenceAmount((amtPaid * rate) - sumOfAmounts);
+  }, [amtPaid, sumOfAmounts, selectedCurrency, currencies]);
 
   useEffect(() => {
     if (valueToDebit) {
@@ -667,7 +669,7 @@ const Payment = () => {
     }
 
     // 1. If balanced, save immediately
-    if (sumOfAmounts - amtPaid === 0) {
+    if (Math.abs(Number(differenceAmount || 0)) < 0.001) {
       paymentSaveAPI();
     }
     // 2. If there's a difference and user already confirmed the transfer account
@@ -815,7 +817,7 @@ const Payment = () => {
         differenceEntry = {
           ...commonFields,
           ACCDESC: inputDifferenceValueDescription || "",
-          AMOUNT: Math.abs(differenceAmount).toFixed(3) || "",
+          AMOUNT: Number(differenceAmount).toFixed(3) || "",
           pdc_acc: inputCreditValueAccount || "",
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
@@ -957,7 +959,15 @@ const Payment = () => {
     setSearchCreditAccountTerm("");
     setCreditModalOpen(false);
   };
-
+  const handleonAccountSelect = (data) => {
+    console.log("Cr data:", data.ACCOUNT);
+    setDifferenceModalOpen(false);
+    setinputDifferenceValue(`${data.ACCOUNT} | ${data.DESCRIPTION}`);
+    setinputDifferenceValueAccount(data.ACCOUNT);
+    setinputDifferenceValueDescription(data.DESCRIPTION);
+    setselectedDifferenceAccount(data);
+    setSearchDifferenceAccountTerm("");
+  }
   const isChequeRequired = paymentMethod === "cheque";
 
   const isChequeInvalid =
@@ -1469,19 +1479,10 @@ const Payment = () => {
                     readOnly
                     value={
                       transferAccountBlock
-                        ? (
-                          Number(sumOfAmounts || 0) +
-                          Number(differenceAmount || 0) -
-                          Number(amtPaid || 0)
-                        ).toFixed(2)
-                        : (amtPaid - sumOfAmounts < 0
-                          ? Math.abs(
-                            Number(amtPaid || 0) -
-                            Number(sumOfAmounts || 0),
-                          )
-                          : -(
-                            Number(amtPaid || 0) - Number(sumOfAmounts || 0)
-                          )
+                        ? (Number(sumOfAmounts || 0) + Number(differenceAmount || 0) - Number(amtPaid || 0)).toFixed(2)
+                        : (differenceAmount < 0
+                          ? Math.abs(Number(differenceAmount || 0))
+                          : -(Number(differenceAmount || 0))
                         ).toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
@@ -1591,137 +1592,146 @@ const Payment = () => {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-6 text-sm my-4 max-w-7xl mx-auto">
-        {isTableVisible && !isOnAc ? (
-          <div className="flex items-center gap-2 mt-2">
-            <label className="relative inline-block w-[3.5em] h-[2em]">
+      <div className="flex flex-wrap items-center justify-between gap-4 text-sm my-4 max-w-7xl mx-auto w-full bg-white p-2 rounded-lg">
+        {/* Left Section: Filter toggle and Search input */}
+        {isTableVisible && !isOnAc && (
+          <div className="flex items-center gap-6 flex-1 min-w-[300px]">
+            {/* Date Filter Toggle Switch */}
+            <div className="flex items-center gap-2 shrink-0">
+              <label className="relative inline-block w-[3.5em] h-[2em]">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={isFilterByDate}
+                  onChange={(e) => setIsFilterByDate(e.target.checked)}
+                />
+                <span
+                  className="
+            absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
+            after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
+            after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
+            after:transition-all after:duration-300 after:ease-in-out
+            after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
+            peer-checked:bg-blue-500
+            peer-checked:after:translate-x-[1.5em]
+            peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
+            peer-active:after:w-[3em]
+            peer-checked:peer-active:after:translate-x-[0.5em]
+          "
+                ></span>
+              </label>
+              <span className="text-sm font-medium whitespace-nowrap">Filter By Date</span>
+            </div>
+
+            {/* Search Input */}
+            <div className="flex items-center gap-2 border border-gray-300 rounded px-3 py-1.5 flex-1 max-w-md">
+              <Search className="h-4 w-4 text-gray-400 shrink-0" />
               <input
-                type="checkbox"
-                className="peer sr-only"
-                checked={isFilterByDate}
-                onChange={(e) => setIsFilterByDate(e.target.checked)}
+                type="text"
+                placeholder="Search outstanding bills..."
+                value={outstandingSearchTerm}
+                onChange={(e) => setOutstandingSearchTerm(e.target.value)}
+                className="w-full text-sm focus:outline-none bg-transparent"
               />
-              <span
-                className="
-                  absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
-                  after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
-                  after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
-                  after:transition-all after:duration-300 after:ease-in-out
-                  after:shadow-[10px_0_40px_rgba(0,0,0,0.1)]
-                  peer-checked:bg-blue-500
-                  peer-checked:after:translate-x-[1.5em]
-                  peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
-                  peer-active:after:w-[3em]
-                  peer-checked:peer-active:after:translate-x-[0.5em]
-                "
-              ></span>
-            </label>
-            <span className="text-sm font-medium">Filter By Date</span>
+            </div>
           </div>
-        ) : (
-          <div></div>
         )}
+
+        {/* Middle Section: Inline Date Pickers and Date Actions */}
         {isTableVisible && isFilterByDate && (
-          <div className="flex items-end justify-center gap-4">
-            <div className="flex flex-col">
-              <label className="text-sm font-medium">From Date</label>
+          <div className="flex items-center gap-3 bg-gray-50 p-1.5 rounded-md border border-gray-100">
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">From:</label>
               <input
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="w-full border border-gray-300 px-2 py-1 rounded mt-1 focus:ring-2 focus:ring-blue-400"
+                className="border border-gray-300 px-2 py-1 rounded text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
               />
             </div>
-            <div className="flex flex-col">
-              <label className="text-sm font-medium">To Date</label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">To:</label>
               <input
                 type="date"
                 value={toDate}
                 min={fromDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="w-full border border-gray-300 px-2 py-1 rounded mt-1 focus:ring-2 focus:ring-blue-400"
+                className="border border-gray-300 px-2 py-1 rounded text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
               />
             </div>
-            <div className="mb-1 flex justify-between gap-2">
+            <div className="flex items-center gap-1.5 ml-1">
               <button
                 type="button"
                 onClick={fetchOutstandingPV}
-                className="px-4 py-2 rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
+                className="px-3 py-1 text-xs rounded bg-blue-600 text-white shadow hover:bg-blue-700 transition"
               >
                 Apply
               </button>
               <button
                 type="button"
                 onClick={handleClear}
-                className="px-4 py-1 rounded bg-gray-500 text-white hover:bg-gray-700 transition"
+                className="px-3 py-1 text-xs rounded bg-gray-500 text-white hover:bg-gray-700 transition"
               >
                 Clear
               </button>
             </div>
           </div>
         )}
-        <div className="flex items-center justify-end gap-4 mt-4">
+
+        {/* Right Section: Core Utility Actions (Save & Extend) */}
+        <div className="flex items-center gap-3 ml-auto shrink-0">
           {isTableVisible && (
-            <div className="flex justify-between gap-4">
-              <button
-                onClick={onSavePayment}
-                disabled={
-                  (!isOnAc &&
-                    transferAccountBlock &&
-                    inputDifferenceValue?.length < 1) ||
-                  isChequeInvalid
-                }
-                className={`relative font-medium text-[17px] px-4 py-[0.35em] pl-5 h-[2.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group
-    ${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) ||
-                    isChequeInvalid
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-blue-500 text-white hover:bg-blue-600"
-                  }`}
+            <button
+              onClick={onSavePayment}
+              disabled={
+                (!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
+              }
+              className={`relative font-medium text-sm px-4 py-1.5 pl-5 h-[2.5em] rounded-[0.7em] flex items-center overflow-hidden cursor-pointer group transition
+          ${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
+                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  : "bg-blue-500 text-white hover:bg-blue-600"
+                }`}
+            >
+              <span className="mr-8 whitespace-nowrap">
+                {isEditMode ? "Save Edit" : "Save"}
+              </span>
+              <div
+                className="absolute right-[0.2em] bg-white h-[2.1em] w-[2.1em] rounded-[0.5em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.4em)] active:scale-95"
               >
-                <span className="mr-10">
-                  {isEditMode ? "Save Edit" : "Save"}
-                </span>
-                <div
-                  className={`absolute right-[0.3em] bg-white h-[2.2em] w-[2.2em] rounded-[0.7em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.6em)] active:scale-95`}
-                >
-                  <FaSave
-                    className={`${!isOnAc &&
-                      transferAccountBlock &&
-                      inputDifferenceValue?.length < 1
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-blue-500"
-                      }`}
-                  />
-                </div>
-              </button>
-            </div>
+                <FaSave
+                  className={`${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1)
+                    ? "text-gray-300 cursor-not-allowed"
+                    : "text-blue-500"
+                    }`}
+                />
+              </div>
+            </button>
           )}
+
           {isTableVisible && !isOnAc && (
-            <div>
-              <button
-                className="p-1 bg-white text-black rounded border border-gray-300"
-                onClick={() => setIsExtendTable(!isExtendTable)}
-              >
-                {isExtendTable ? (
-                  <TbLayoutSidebarRightExpand className="text-2xl" />
-                ) : (
-                  <TbLayoutSidebarLeftExpand className="text-2xl" />
-                )}
-              </button>
-            </div>
+            <button
+              className="p-1.5 bg-white text-black rounded border border-gray-300 hover:bg-gray-50 transition flex items-center justify-center"
+              onClick={() => setIsExtendTable(!isExtendTable)}
+            >
+              {isExtendTable ? (
+                <TbLayoutSidebarRightExpand className="text-xl" />
+              ) : (
+                <TbLayoutSidebarLeftExpand className="text-xl" />
+              )}
+            </button>
           )}
         </div>
       </div>
 
       {isTableVisible && !isOnAc && (
-        <div className="max-h-[800px] max-w-7xl overflow-y-auto border rounded mb-4 mx-auto bg-white">
-          <table className="relative w-full text-sm">
+        <div className="max-h-[800px] max-w-7xl overflow-y-auto border rounded mb-4 mx-auto bg-white relative isolate">
+          <table className="w-full text-sm">
             <thead>
               <tr>
                 <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
                   Amount
                 </th>
-                <th className="bg-gray-100 z-50 sticky top-0 border px-2 py-1  z-50  font-semibold">
+                <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
                   Select
                 </th>
                 <th className="bg-gray-100 sticky top-0 border px-2 py-1 font-semibold">
@@ -1761,8 +1771,22 @@ const Payment = () => {
               </tr>
             </thead>
             <tbody>
-              {outstandingPV?.length > 0 ? (
-                outstandingPV.map((outPV, index) => (
+              {(() => {
+                const filtered = (outstandingPV || []).reduce((acc, item, idx) => {
+                  if (!outstandingSearchTerm) { acc.push({ item, idx }); return acc; }
+                  const term = outstandingSearchTerm.toLowerCase();
+                  if (
+                    String(item.INV || "").toLowerCase().includes(term) ||
+                    String(item.DESCR || "").toLowerCase().includes(term) ||
+                    String(item.BalAmt || "").toLowerCase().includes(term) ||
+                    String(item.JOBCODE || "").toLowerCase().includes(term) ||
+                    String(item.CUR || "").toLowerCase().includes(term)
+                  ) {
+                    acc.push({ item, idx });
+                  }
+                  return acc;
+                }, []);
+                return filtered.length > 0 ? filtered.map(({ item: outPV, idx: index }) => (
                   <tr key={index}>
                     <td className="border w-24 bg-white ">
                       {/* <div className="flex justify-right items-center"> */}
@@ -1841,16 +1865,17 @@ const Payment = () => {
                     )}
                   </tr>
                 ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={isExtendTable ? 11 : 6}
-                    className="text-center py-4 text-gray-500"
-                  >
-                    No outstanding data available
-                  </td>
-                </tr>
-              )}
+                  : (
+                    <tr>
+                      <td
+                        colSpan={isExtendTable ? 11 : 6}
+                        className="text-center py-4 text-gray-500"
+                      >
+                        No outstanding data available
+                      </td>
+                    </tr>
+                  );
+              })()}
             </tbody>
           </table>
         </div>
@@ -2310,212 +2335,225 @@ const Payment = () => {
       )}
 
       {differenceModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
-            {/* Fixed Modal Header */}
-            <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
-              <h2 className="text-lg font-semibold">
-                Select Difference Account
-              </h2>
+        // <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+        //   <div className="bg-white rounded shadow-lg h-[68vh] flex flex-col max-w-4xl w-full mx-6 px-6">
+        //     {/* Fixed Modal Header */}
+        //     <div className="flex justify-between items-center py-4 border-b bg-white rounded-t sticky top-0 z-20">
+        //       <h2 className="text-lg font-semibold">
+        //         Select Difference Account
+        //       </h2>
 
-              <button
-                className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-                onClick={() => {
-                  setDifferenceModalOpen(false);
-                  setValueToDifference("EXPENSES");
-                  setSearchDifferenceAccountTerm("");
-                }}
-              >
-                <ClearIcon fontSize="small" />
-              </button>
-            </div>
+        //       <button
+        //         className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
+        //         onClick={() => {
+        //           setDifferenceModalOpen(false);
+        //           setValueToDifference("EXPENSES");
+        //           setSearchDifferenceAccountTerm("");
+        //         }}
+        //       >
+        //         <ClearIcon fontSize="small" />
+        //       </button>
+        //     </div>
 
-            {/* Scrollable Content Container */}
-            <div className="flex justify-left gap-8 overflow-y-auto mt-4">
-              <div className=" sticky top-0 z-20">
-                <nav className="space-y-1 mt-2 mr-4">
-                  {types.map(({ name, icon: Icon }) => {
-                    const isSelected = valueToDifference === name.toUpperCase();
-                    return (
-                      <button
-                        key={name}
-                        onClick={() => {
-                          // if (!disable) {
-                          // setValue(name);
-                          console.log(
-                            "set the difference value,",
-                            name.toUpperCase(),
-                          );
-                          setValueToDifference(name.toUpperCase());
-                          // fetchAccountList(name.toUpperCase())
+        //     {/* Scrollable Content Container */}
+        //     <div className="flex justify-left gap-8 overflow-y-auto mt-4">
+        //       <div className=" sticky top-0 z-20">
+        //         <nav className="space-y-1 mt-2 mr-4">
+        //           {types.map(({ name, icon: Icon }) => {
+        //             const isSelected = valueToDifference === name.toUpperCase();
+        //             return (
+        //               <button
+        //                 key={name}
+        //                 onClick={() => {
+        //                   // if (!disable) {
+        //                   // setValue(name);
+        //                   console.log(
+        //                     "set the difference value,",
+        //                     name.toUpperCase(),
+        //                   );
+        //                   setValueToDifference(name.toUpperCase());
+        //                   // fetchAccountList(name.toUpperCase())
 
-                          // setSearchTerm("");
-                          // if (window.innerWidth < 768) {
-                          //   setSidebarVisible(false);
-                          // }
-                          // }
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
-                      
-                      ${isSelected
-                            ? "bg-blue-100 text-blue-700 border border-blue-200"
-                            : "text-gray-700 hover:bg-gray-100"
-                          }`}
-                      >
-                        <div className="flex items-center">
-                          <Icon className="w-4 h-4 mr-3" />
-                          {name}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
+        //                   // setSearchTerm("");
+        //                   // if (window.innerWidth < 768) {
+        //                   //   setSidebarVisible(false);
+        //                   // }
+        //                   // }
+        //                 }}
+        //                 className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
 
-              {/* Table */}
+        //               ${isSelected
+        //                     ? "bg-blue-100 text-blue-700 border border-blue-200"
+        //                     : "text-gray-700 hover:bg-gray-100"
+        //                   }`}
+        //               >
+        //                 <div className="flex items-center">
+        //                   <Icon className="w-4 h-4 mr-3" />
+        //                   {name}
+        //                 </div>
+        //               </button>
+        //             );
+        //           })}
+        //         </nav>
+        //       </div>
 
-              <div className="mt-2">
-                <div className="relative flex-1 mr-2 mb-4">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <input
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
-                    // className="w-[50%] pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm"
-                    type="text"
-                    ref={differenceSearchInputRef}
-                    placeholder="Search Difference Account"
-                    value={searchDifferenceAccountTerm}
-                    onChange={(e) =>
-                      setSearchDifferenceAccountTerm(e.target.value)
-                    }
-                  />
-                  {searchDifferenceAccountTerm && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchDifferenceAccountTerm("")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
-                </div>
-                {loading ? (
-                  <p className="text-sm text-gray-600">Loading...</p>
-                ) : (
-                  <p className="text-sm text-gray-600">
-                    Showing {filteredSearchedDifferenceAccounts.length} accounts{" "}
-                    {value !== "All" && `in ${valueToDifference}`}
-                  </p>
-                )}
-                <div className="bg-white mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
-                  <div className="overflow-x-auto">
-                    <table className="w-full ">
-                      <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
-                        <tr>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Account
-                          </th>
-                          <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                            Description
-                          </th>{" "}
-                          <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                            Balance
-                          </th>
-                        </tr>
-                      </thead>
-                    </table>
-                  </div>
+        //       {/* Table */}
 
-                  <div className="  overflow-y-auto mb-8 ">
-                    <table className="w-full">
-                      <tbody className="divide-y divide-gray-200">
-                        {loading ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <div className="flex flex-col items-center justify-center">
-                                <svg
-                                  className="animate-spin h-8 w-8 text-blue-500 mb-3"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <circle
-                                    className="opacity-25"
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                  ></circle>
-                                  <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8v8z"
-                                  ></path>
-                                </svg>
-                                <p className="text-sm text-gray-500">
-                                  Loading accounts...
-                                </p>
-                              </div>
-                            </td>
-                          </tr>
-                        ) : filteredSearchedDifferenceAccounts?.length === 0 ? (
-                          <tr>
-                            <td colSpan="4" className="py-12 text-center">
-                              <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-                              <p className="text-lg font-medium text-gray-900 mb-1">
-                                No accounts found
-                              </p>
-                              <p className="text-sm text-gray-500">
-                                Try a different filter or search
-                              </p>
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredSearchedDifferenceAccounts?.map((acc, i) => (
-                            <tr
-                              key={i}
-                              onClick={() => {
-                                // setSelectedDr("");
-                                // setSelectedDrDesc("");
-                                setinputDifferenceValue(
-                                  `${acc.ACCOUNT} - ${acc.DESCRIPTION}`,
-                                );
-                                setinputDifferenceValueAccount(acc.ACCOUNT);
-                                setinputDifferenceValueDescription(
-                                  acc.DESCRIPTION,
-                                );
-                                setSearchDifferenceAccountTerm("");
-                                setDifferenceModalOpen(false);
-                              }}
-                              className="hover:bg-gray-50 cursor-pointer"
-                            >
-                              <td className="px-5 py-3 text-sm font-medium text-gray-900">
-                                {acc.ACCOUNT}
-                              </td>
-                              <td className="px-5 py-3 text-sm text-gray-700">
-                                {acc.DESCRIPTION}
-                              </td>
-                              <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
-                                  ? "text-green-600"
-                                  : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
-                                  }`}
-                              >
-                                {formatBalance(acc.BALANCE)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        //       <div className="mt-2">
+        //         <div className="relative flex-1 mr-2 mb-4">
+        //           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+        //           <input
+        //             className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white shadow-sm"
+        //             // className="w-[50%] pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white shadow-sm"
+        //             type="text"
+        //             ref={differenceSearchInputRef}
+        //             placeholder="Search Difference Account"
+        //             value={searchDifferenceAccountTerm}
+        //             onChange={(e) =>
+        //               setSearchDifferenceAccountTerm(e.target.value)
+        //             }
+        //           />
+        //           {searchDifferenceAccountTerm && (
+        //             <button
+        //               type="button"
+        //               onClick={() => setSearchDifferenceAccountTerm("")}
+        //               className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+        //             >
+        //               <ClearIcon fontSize="small" />
+        //             </button>
+        //           )}
+        //         </div>
+        //         {loading ? (
+        //           <p className="text-sm text-gray-600">Loading...</p>
+        //         ) : (
+        //           <p className="text-sm text-gray-600">
+        //             Showing {filteredSearchedDifferenceAccounts.length} accounts{" "}
+        //             {value !== "All" && `in ${valueToDifference}`}
+        //           </p>
+        //         )}
+        //         <div className="bg-white mt-2  rounded-lg shadow-sm border border-gray-200 max-h-[70%] pb-2 overflow-y-auto w-[100%]">
+        //           <div className="overflow-x-auto">
+        //             <table className="w-full ">
+        //               <thead className="bg-gray-200 border-b border-gray-200 sticky top-0 z-10">
+        //                 <tr>
+        //                   <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+        //                     Account
+        //                   </th>
+        //                   <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+        //                     Description
+        //                   </th>{" "}
+        //                   <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+        //                     Balance
+        //                   </th>
+        //                 </tr>
+        //               </thead>
+        //             </table>
+        //           </div>
+
+        //           <div className="  overflow-y-auto mb-8 ">
+        //             <table className="w-full">
+        //               <tbody className="divide-y divide-gray-200">
+        //                 {loading ? (
+        //                   <tr>
+        //                     <td colSpan="4" className="py-12 text-center">
+        //                       <div className="flex flex-col items-center justify-center">
+        //                         <svg
+        //                           className="animate-spin h-8 w-8 text-blue-500 mb-3"
+        //                           xmlns="http://www.w3.org/2000/svg"
+        //                           fill="none"
+        //                           viewBox="0 0 24 24"
+        //                         >
+        //                           <circle
+        //                             className="opacity-25"
+        //                             cx="12"
+        //                             cy="12"
+        //                             r="10"
+        //                             stroke="currentColor"
+        //                             strokeWidth="4"
+        //                           ></circle>
+        //                           <path
+        //                             className="opacity-75"
+        //                             fill="currentColor"
+        //                             d="M4 12a8 8 0 018-8v8z"
+        //                           ></path>
+        //                         </svg>
+        //                         <p className="text-sm text-gray-500">
+        //                           Loading accounts...
+        //                         </p>
+        //                       </div>
+        //                     </td>
+        //                   </tr>
+        //                 ) : filteredSearchedDifferenceAccounts?.length === 0 ? (
+        //                   <tr>
+        //                     <td colSpan="4" className="py-12 text-center">
+        //                       <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
+        //                       <p className="text-lg font-medium text-gray-900 mb-1">
+        //                         No accounts found
+        //                       </p>
+        //                       <p className="text-sm text-gray-500">
+        //                         Try a different filter or search
+        //                       </p>
+        //                     </td>
+        //                   </tr>
+        //                 ) : (
+        //                   filteredSearchedDifferenceAccounts?.map((acc, i) => (
+        //                     <tr
+        //                       key={i}
+        //                       onClick={() => {
+        //                         // setSelectedDr("");
+        //                         // setSelectedDrDesc("");
+        //                         setinputDifferenceValue(
+        //                           `${acc.ACCOUNT} - ${acc.DESCRIPTION}`,
+        //                         );
+        //                         setinputDifferenceValueAccount(acc.ACCOUNT);
+        //                         setinputDifferenceValueDescription(
+        //                           acc.DESCRIPTION,
+        //                         );
+        //                         setSearchDifferenceAccountTerm("");
+        //                         setDifferenceModalOpen(false);
+        //                       }}
+        //                       className="hover:bg-gray-50 cursor-pointer"
+        //                     >
+        //                       <td className="px-5 py-3 text-sm font-medium text-gray-900">
+        //                         {acc.ACCOUNT}
+        //                       </td>
+        //                       <td className="px-5 py-3 text-sm text-gray-700">
+        //                         {acc.DESCRIPTION}
+        //                       </td>
+        //                       <td
+        //                         className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
+        //                           ? "text-green-600"
+        //                           : acc.BALANCE < 0
+        //                             ? "text-red-600"
+        //                             : "text-gray-700"
+        //                           }`}
+        //                       >
+        //                         {formatBalance(acc.BALANCE)}
+        //                       </td>
+        //                     </tr>
+        //                   ))
+        //                 )}
+        //               </tbody>
+        //             </table>
+        //           </div>
+        //         </div>
+        //       </div>
+        //     </div>
+        //   </div>
+        // </div>
+        <Modal
+          isOpen={differenceModalOpen}
+          onClose={() => setDifferenceModalOpen(false)}
+          title={"Customer List"}
+          size="xxl"
+          header={true}
+
+        >
+          <CreditCustomerList
+            defaultType="All"
+            handleCustomerSelect={handleonAccountSelect}
+          />
+        </Modal>
       )}
 
       {paymentSavedPopup && (
