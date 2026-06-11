@@ -85,6 +85,9 @@ const FloatingItemInformation = ({
     fetchBranchData();
   }, [productCode, API_BASE_URL, showSidebar, currentLocation]);
 
+  const currentUserAccess = JSON.parse(localStorage.getItem("currentUser") || "[]")?.[0]?.useraccess || "";
+  const shouldHideCost = ["-AC", "-SW", "-ST"].some(code => currentUserAccess.includes(code));
+
   const sortedBranchData = [...branchData].sort((a, b) => {
     const getSortWeight = (qty) => {
       if (qty > 0) return 1; // Highest priority
@@ -160,7 +163,7 @@ const FloatingItemInformation = ({
                 {itemData.PO_PEND || "0"}
               </span>
             </div>
-            {checkIfUserHasAccess("AC") && (
+            {!shouldHideCost && (
               <div className="flex justify-between items-center py-1 border-b border-gray-100">
                 <span className="text-gray-600 text-xs">Cost Avg:</span>
                 <span className="font-semibold text-xs bg-yellow-100 px-1 py-0.5 rounded">

@@ -477,18 +477,23 @@ const BasicInformation = ({
                 placeholder="Opening Qty"
               />
             </div>
-            <div>
-              <label className="block text-xs text-gray-600 mb-1">
-                Opening Cost
-              </label>
-              <input
-                type="number"
-                value={formData.openingCost || ""}
-                onChange={(e) => handleChange("openingCost", e.target.value)}
-                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
-                placeholder="Opening Cost"
-              />
-            </div>
+            {(() => {
+              const ua = JSON.parse(localStorage.getItem("currentUser") || "[]")?.[0]?.useraccess || "";
+              return !["-AC", "-SW", "-ST"].some(code => ua.includes(code));
+            })() && (
+              <div>
+                <label className="block text-xs text-gray-600 mb-1">
+                  Opening Cost
+                </label>
+                <input
+                  type="number"
+                  value={formData.openingCost || ""}
+                  onChange={(e) => handleChange("openingCost", e.target.value)}
+                  className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                  placeholder="Opening Cost"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-xs text-gray-600 mb-1">
@@ -547,18 +552,22 @@ const BasicInformation = ({
                 // placeholder="LP Cost"
               />
             </div>
-            <div>
-              <label className="block text-xs text-gray-600 mb-1">
-                Cost Avg
-              </label>
-              <input
-                value={formData.costAvg || ""}
-                // onChange={(e) => handleChange("costAvg", e.target.value)}
-                readOnly
-                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-                // placeholder="LP Cost"
-              />
-            </div>
+            
+            {(() => {
+              const ua = JSON.parse(localStorage.getItem("currentUser") || "[]")?.[0]?.useraccess || "";
+              return !["-AC", "-SW", "-ST"].some(code => ua.includes(code));
+            })() && (
+              <div>
+                <label className="block text-xs text-gray-600 mb-1">
+                  Cost Avg
+                </label>
+                <input
+                  value={formData.costAvg || ""}
+                  readOnly
+                  className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
+                />
+              </div>
+            )}
             <div>
               <label className="block text-xs text-gray-600 mb-1">
                 LP Cost
