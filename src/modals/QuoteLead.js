@@ -2040,7 +2040,7 @@ Warranty Terms
         return {
           ...item,
           itemFoc: item.itemFoc === "FOC" ? "" : "FOC",
-          itemPrice: "",
+          itemPrice: 0,
         };
       }
       return item;

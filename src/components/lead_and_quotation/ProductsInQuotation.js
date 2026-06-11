@@ -316,6 +316,7 @@ const ProductsInQuotation = ({
               <th className="px-1 py-0.5 font-normal border">Amnt</th>
               {url != "/sales_order_details_user" && (
                 <>
+                {/* sample qty user can enter sample qty less than equal to qty confirmed with sir approving person can decide how much to give */}
                   <th className="px-1 py-0.5 font-normal border">Sample Qty</th>
                   <th className="px-1 py-0.5 font-normal border">Status</th>
                 </>
@@ -709,6 +710,7 @@ const ProductsInQuotation = ({
                     }}
                     type="number"
                     value={row.Prod_Qty || row.itemQuantity}
+                    onWheel={(e) => e.target.blur()}
                     onChange={(e) =>
                       handleInputChange(
                         row.Prod_code || row.id,
@@ -746,6 +748,7 @@ const ProductsInQuotation = ({
                       type="number"
                       ref={(el) => (priceInputRefs.current[row.id] = el)}
                       value={row.Prod_Price || row.itemPrice}
+                      onWheel={(e) => e.target.blur()}
                       onChange={(e) =>
                         handleInputChange(
                           row.Prod_code || row.id,
@@ -799,23 +802,37 @@ const ProductsInQuotation = ({
                 {url != "/sales_order_details_user" && (
                   <>
                     <td className=" border w-[70px] text-center">
-                      <input
-                        type="text"
-                        disabled={
-                          row.Have_Sample?.toUpperCase()?.trim() === "APPROVED"
-                            ? true
-                            : false
-                        }
-                        value={row.sample_quantity_requested}
-                        onChange={(e) =>
-                          handleInputChange(
-                            row.id,
-                            "sample_quantity_requested",
-                            e.target.value
-                          )
-                        }
-                        className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
-                      />
+                    <input
+    type="number" // Changed to number for cleaner validation
+    disabled={
+      row.Have_Sample?.toUpperCase()?.trim() === "APPROVED"
+        ? true
+        : false
+    }
+    value={row.sample_quantity_requested || ""}
+    onWheel={(e) => e.target.blur()}
+    onChange={(e) => {
+      // 1. Remove anything that isn't a digit (strips out hyphens, letters, etc.)
+      const cleanValue = e.target.value.replace(/\D/g, "");
+
+      // 2. Convert to integers for comparison (fallback to 0 if empty)
+      const enteredSampleQty = parseInt(cleanValue, 10) || 0;
+      const maxAllowedQty = parseInt(row.Prod_Qty || row.itemQuantity, 10) || 0;
+
+      // 3. Enforce boundaries
+      if (cleanValue === "") {
+        // Allow the user to backspace and leave it empty
+        handleInputChange(row.id, "sample_quantity_requested", "");
+      } else if (enteredSampleQty > maxAllowedQty) {
+        // Cap it to the maximum allowed quantity
+        handleInputChange(row.id, "sample_quantity_requested", maxAllowedQty.toString());
+      } else {
+        // Save the cleaned-up digit string
+        handleInputChange(row.id, "sample_quantity_requested", cleanValue);
+      }
+    }}
+    className="w-full p-1 border-none focus:outline-none focus:ring-0 text-center"
+  />
                     </td>
 
                     <td className=" border w-[70px] text-center">

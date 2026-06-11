@@ -504,6 +504,11 @@ const menu_list = [
     url_path: "/price_manager",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Price_Updater",
+    url_path: "/price_updater",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [
