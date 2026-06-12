@@ -177,13 +177,14 @@ export const calculateRowValues = (item, documentData, context = {}) => {
   const discountPercent = Number(item["Discount%"]) || 0;
 
   if (String(item.isActive || "").toUpperCase() === "NO") {
+    const negativeAmount = -(qty * unitCost);
     return {
       ...item,
-      amount: "0.00",
+      amount: negativeAmount.toFixed(2),
       othCost: "0.00",
       vatAmount: "0.00",
       vatPercent: 0,
-      total: "0.00",
+      total: negativeAmount.toFixed(2),
       unitCost: unitCost,
     };
   }

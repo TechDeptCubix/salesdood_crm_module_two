@@ -34,14 +34,14 @@ const styles = StyleSheet.create({
   },
   headerSpace: {
     width: "100%",
-    height: 80, // Slightly reduced to avoid taking too much space
+    height: 80,
     marginBottom: 20,
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
   },
   header_image: {
-    width: "95%", // Not fully filled to look cleaner
+    width: "95%",
     height: "100%",
     objectFit: "contain",
   },
@@ -69,9 +69,8 @@ const styles = StyleSheet.create({
     borderRightColor: "#000",
     padding: 6,
   },
-  // Fixed width for the right-side boxes to ensure perfect alignment
   rightBox: {
-    width: 120,
+    width: 140, // Increased slightly to comfortably accommodate FC strings
     padding: 6,
   },
   label: {
@@ -85,6 +84,12 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: "bold",
   },
+  fcValue: {
+    fontSize: 8,
+    fontWeight: "normal",
+    color: "#444",
+    marginTop: 2,
+  },
   fullWidthBox: {
     width: "100%",
     borderWidth: 1,
@@ -96,9 +101,8 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: "row",
     backgroundColor: "#f2f2f2",
-    borderWidth: 1, // Added full border
+    borderWidth: 1,
     borderColor: "#000",
-    // borderTopWidth is now included in the '1' above
   },
   tableRow: {
     flexDirection: "row",
@@ -147,11 +151,12 @@ const styles = StyleSheet.create({
 });
 
 const PaymentDocument = ({ paymentData }) => {
+  console.log("paymentData", paymentData);
+
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
   const headerImage = apiPaths[0]?.REP_HEADER;
+
   const data = paymentData?.[0] || {};
-  console.log("Data[0]:", data);
-  console.log("payment data", paymentData);
   const filteredPaymentData = (paymentData || []).filter(
     (inv) => inv?.pdc_acc === "Y",
   );
@@ -161,6 +166,11 @@ const PaymentDocument = ({ paymentData }) => {
 
   const formatCurrency = (amt) =>
     Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+  // Determine if Foreign Currency needs to be shown based on exchange rate
+  const showFC = data?.rate && Number(data.rate) !== 1;
+  const basicCurrency = paymentData.find((item) => item.rate === 1)?.curno;
+  console.log("basicCurrency", basicCurrency);
 
   return (
     <Document>
@@ -187,8 +197,8 @@ const PaymentDocument = ({ paymentData }) => {
               </Text>
             </View>
             <View style={styles.rightBox}>
-              <Text style={styles.label}>Currency</Text>
-              <Text style={styles.value}>{data?.curno || "AED"}</Text>
+              <Text style={styles.label}>Base Currency</Text>
+              <Text style={styles.value}>{basicCurrency}</Text>
             </View>
           </View>
 
@@ -200,12 +210,18 @@ const PaymentDocument = ({ paymentData }) => {
                 {data?.CUST_ACC} - {data?.ACCDESC}
               </Text>
             </View>
-            <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
-              <Text style={styles.label}>Total Amount</Text>
-              <Text style={[styles.value, { fontSize: 11 }]}>
-                {formatCurrency(data?.AMOUNT)}
-              </Text>
-            </View>
+              <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
+                <Text style={styles.label}>Total Amount</Text>
+                <Text style={[styles.value, { fontSize: 11 }]}>
+                  {formatCurrency(data?.AMOUNT)} {basicCurrency}
+                </Text>
+                {/* Conditionally displays Foreign Currency details right below */}
+                {showFC && (
+                  <Text style={styles.fcValue}>
+                    ({data?.curno} {formatCurrency(data?.FCAMT)} @ {data?.rate})
+                  </Text>
+                )}
+              </View>
           </View>
 
           {/* Bank/Cash Account Row (Credit) */}
@@ -241,7 +257,7 @@ const PaymentDocument = ({ paymentData }) => {
           <View style={styles.fullWidthBox}>
             <Text style={styles.label}>Remarks</Text>
             <Text style={styles.value}>
-              {data?.COMMENTS || data?.COMMENTS || "-"}
+              {data?.COMMENTS || "-"}
             </Text>
           </View>
 

@@ -846,10 +846,7 @@ const Reciept = () => {
         entry_ref: "entry_ref",
         type: "", // will be overridden
         curno: (selectedCurrency || currencies[0])?.curno || "",
-        curamount:
-          (
-            amtRecieved * ((selectedCurrency || currencies[0])?.rate ?? 1)
-          ).toFixed(3) || "",
+        curamount: Number(amtRecieved).toFixed(3) || "",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "", // will be overridden
         depn_p: "0",
@@ -877,11 +874,14 @@ const Reciept = () => {
         COSTCODE: cCenterInput || "",
       };
 
-      // Debit entry
+      const bcAmount =
+        amtRecieved * ((selectedCurrency || currencies[0])?.rate ?? 1);
+      // Debit entry (credit side equivalent in Payment)
       const debitEntry = {
         ...commonFields,
         ACCDESC: inputCreditValueDescription || "",
-        AMOUNT: Number(amtRecieved).toFixed(3) || "",
+        AMOUNT: Number(bcAmount).toFixed(3) || "",
+        curamount: Number(amtRecieved).toFixed(3) || "",
         pdc_acc: inputCreditValueAccount || "",
         account: selectedDr || inputDebitValueAccount || "",
         ref: isOnAc ? "ON A/C" : rvnoFromAPI + "" || "",
@@ -893,6 +893,8 @@ const Reciept = () => {
       // Credit entries
       let creditEntries = [];
 
+      const defaultCurrency =
+        currencies.find((c) => c.rate === 1) || currencies[0];
       if (isOnAc) {
         // When On A/C is checked, create a single credit entry with the full amount
         creditEntries = [
@@ -900,11 +902,13 @@ const Reciept = () => {
             ...commonFields,
             ACCDESC: inputCreditValueDescription || "",
             AMOUNT: Number(amtRecieved).toFixed(3) || "",
+            curamount: Number(amtRecieved).toFixed(3) || "",
             pdc_acc: selectedDr || inputDebitValueAccount || "",
             account: inputCreditValueAccount || "",
             ref: "ON A/C",
             type: "C",
-            curno: (selectedCurrency || currencies[0])?.curno || "",
+            rate: "1.000000",
+            curno: defaultCurrency?.curno || "",
             accountype: "2",
           },
         ];
@@ -914,15 +918,19 @@ const Reciept = () => {
           .map((outRV, index) => {
             const amount = Number(amounts[index]);
             if (!amount || amount === 0) return null;
+            const billRate =
+              currencies.find((c) => c.curno === outRV?.CUR)?.rate || 1;
 
             return {
               ...commonFields,
               ACCDESC: outRV?.DESCR || "",
               AMOUNT: Number(amount).toFixed(3) || "",
+              curamount: (amount / billRate).toFixed(3) || "",
               pdc_acc: selectedDr || inputDebitValueAccount || "",
               account: inputCreditValueAccount || "",
               ref: outRV?.INV + "" || "",
               type: "C",
+              rate: billRate.toFixed(6) || "",
               curno: outRV?.CUR || "",
               accountype: "2",
             };
@@ -933,15 +941,21 @@ const Reciept = () => {
       // Difference entry (only for non-OnAc receipts)
       let differenceEntry = null;
       if (!isOnAc && transferAccountBlock && inputDifferenceValue.length > 0) {
+        const diffType2 = differenceAmount < 0 ? "C" : "D";
+        const bcDiffAmt =
+          Math.abs(differenceAmount) *
+          ((selectedCurrency || currencies[0])?.rate ?? 1);
         differenceEntry = {
           ...commonFields,
           ACCDESC: inputDifferenceValueDescription || "",
           AMOUNT: Number(differenceAmount).toFixed(3) || "",
+          curamount: Number(bcDiffAmt).toFixed(3) || "",
           pdc_acc: inputDebitValueAccount || "",
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
-          type: differenceAmount < 0 ? "C" : "D",
-          curno: (selectedCurrency || currencies[0])?.curno || "",
+          type: diffType2,
+          rate: diffType2 === "D" ? ((selectedCurrency || currencies[0])?.rate?.toFixed(6) || "") : "1.000000",
+          curno: diffType2 === "D" ? ((selectedCurrency || currencies[0])?.curno || "") : (defaultCurrency?.curno || ""),
           accountype: "3",
         };
       }
