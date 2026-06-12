@@ -130,6 +130,24 @@ const styles = StyleSheet.create({
     borderRightColor: "#000000",
     borderBottomColor: "#000000",
   },
+  tableCellUnit: {
+    flex: 0.5,
+    padding: 5,
+    textAlign: "center",
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderRightColor: "#000000",
+    borderBottomColor: "#000000",
+  },
+  tableCellUnitPrice:{
+    flex: 1.6,
+    padding: 5,
+    textAlign: "center",
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderRightColor: "#000000",
+    borderBottomColor: "#000000",
+  },
   tableCell_SN: {
     flex: 0.5,
     padding: 5,
@@ -160,6 +178,24 @@ const styles = StyleSheet.create({
   },
   tableCellBody: {
     flex: 1,
+    padding: 5,
+    textAlign: "center",
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderRightColor: "#cfcfd1",
+    borderBottomColor: "#cfcfd1",
+  },
+  tableCellBodyUnit: {
+    flex: 0.5,
+    padding: 5,
+    textAlign: "center",
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderRightColor: "#cfcfd1",
+    borderBottomColor: "#cfcfd1",
+  },
+  tableCellBodyUnitPrice:{
+    flex: 1.6,
     padding: 5,
     textAlign: "center",
     borderRightWidth: 0.5,
@@ -695,13 +731,13 @@ const QuotationPDF_2_cubix = ({
                 </Text>
               )}
 
-              <Text style={[styles.tableCell, styles.descriptionText]}>
+              <Text style={[styles.tableCellUnit, styles.descriptionText]}>
                 Unit
               </Text>
               <Text style={[styles.tableCell, styles.descriptionText]}>
                 Qty
               </Text>
-              <Text style={[styles.tableCell, styles.descriptionText]}>
+              <Text style={[styles.tableCellUnitPrice, styles.descriptionText]}>
                 Unit Price
               </Text>
               <Text
@@ -773,18 +809,18 @@ const QuotationPDF_2_cubix = ({
                   </Text>
                 )}
 
-                <Text style={[styles.tableCellBody, styles.descriptionText]}>
+                <Text style={[styles.tableCellBodyUnit, styles.descriptionText]}>
                   {item.itemUnit || "--"}
                 </Text>
                 <Text style={[styles.tableCellBody, styles.descriptionText]}>
                   {item.itemQuantity || "--"}
                 </Text>
-                <Text style={[styles.tableCellBody, styles.descriptionText]}>
+                <Text style={[styles.tableCellBodyUnitPrice, styles.descriptionText]}>
                   {item.itemFoc === "FOC"
                     ? 0
                     : parseFloat(item.itemPrice).toFixed(2)}
                 </Text>
-                <Text style={[styles.tableCellBodyAmount]}>
+                <Text style={[styles.tableCellBodyAmount, styles.descriptionText]}>
                   {item.itemFoc === "FOC"
                     ? 0
                     : item.itemCustRef === "OPT" || item.itemCustRef === "OPTION"

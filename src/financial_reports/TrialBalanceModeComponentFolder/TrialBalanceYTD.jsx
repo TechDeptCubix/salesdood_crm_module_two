@@ -43,7 +43,7 @@ function TrialBalanceYTD(props) {
                 <th
                   key={i}
                   className={`px-4 py-2 font-medium text-gray-700 ${
-                    ["DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
+                    ["OPENDr","OPENCr", "DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
                       ? "text-right"
                       : "text-left"
                   }`}
@@ -59,11 +59,13 @@ function TrialBalanceYTD(props) {
             // ✅ Grand Total
             const grandTotal = datagetTrialBalanceReport.reduce(
               (acc, r) => ({
+                OPENDr: acc.OPENDr + (r.OPENDr || 0),
+                OPENCr: acc.OPENCr + (r.OPENCr || 0),
                 DEBIT: acc.DEBIT + (r.DEBIT || 0),
                 CREDIT: acc.CREDIT + (r.CREDIT || 0),
                 BALANCE: acc.BALANCE + (r.BALANCE || 0),
               }),
-              { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+              { OPENDr: 0, OPENCr: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
             );
 
             // ✅ Group data by NODE → GROUP CODE
@@ -81,11 +83,13 @@ function TrialBalanceYTD(props) {
                     .flat()
                     .reduce(
                       (acc, r) => ({
+                        OPENDr: acc.OPENDr + (r.OPENDr || 0),
+                        OPENCr: acc.OPENCr + (r.OPENCr || 0),
                         DEBIT: acc.DEBIT + (r.DEBIT || 0),
                         CREDIT: acc.CREDIT + (r.CREDIT || 0),
                         BALANCE: acc.BALANCE + (r.BALANCE || 0),
                       }),
-                      { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                      {OPENDr: 0, OPENCr: 0,  DEBIT: 0, CREDIT: 0, BALANCE: 0 }
                     );
 
                   return (
@@ -132,11 +136,13 @@ function TrialBalanceYTD(props) {
 
                           const groupSubtotal = rows.reduce(
                             (acc, r) => ({
+                              OPENDr: acc.OPENDr + (r.OPENDr || 0),
+                              OPENCr: acc.OPENCr + (r.OPENCr || 0),
                               DEBIT: acc.DEBIT + (r.DEBIT || 0),
                               CREDIT: acc.CREDIT + (r.CREDIT || 0),
                               BALANCE: acc.BALANCE + (r.BALANCE || 0),
                             }),
-                            { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                            {OPENDr: 0, OPENCr: 0,  DEBIT: 0, CREDIT: 0, BALANCE: 0 }
                           );
 
                           return (
@@ -202,7 +208,7 @@ function TrialBalanceYTD(props) {
                                         <td
                                           key={ci}
                                           className={`px-4 py-2 ${
-                                            ["DEBIT", "CREDIT", "BALANCE"].includes(
+                                            ["OPENDr","OPENCr", "DEBIT", "CREDIT", "BALANCE"].includes(
                                               col.column_key_from_api
                                             )
                                               ? "text-right"
@@ -218,9 +224,11 @@ function TrialBalanceYTD(props) {
                               {/* GROUP SUBTOTAL */}
                               {expandedGroups[groupKey] && (
                                 <tr className="bg-gray-100 font-medium">
-                                  <td colSpan="4" className="px-4 py-2 italic">
+                                  <td colSpan="2" className="px-4 py-2 italic">
                                     Subtotal:
                                   </td>
+                                  <td className="px-4 py-2 text-right text-blue-700">{groupSubtotal.OPENDr.toFixed(2)}</td>
+                                  <td className="px-4 py-2 text-right text-blue-700">{groupSubtotal.OPENCr.toFixed(2)}</td>
                                   <td className="px-4 py-2 text-right text-blue-700">
                                     {groupSubtotal.DEBIT.toFixed(2)}
                                   </td>
@@ -239,9 +247,11 @@ function TrialBalanceYTD(props) {
                       {/* NODE SUBTOTAL */}
                       {expandedNodes[node] && (
                         <tr className="bg-gray-200 font-semibold border-t">
-                          <td colSpan="4" className="px-4 py-2 italic">
+                          <td colSpan="2" className="px-4 py-2 italic">
                             Node Total:
                           </td>
+                          <td className="px-4 py-2 text-right text-indigo-700">{nodeSubtotal.OPENDr.toFixed(2)}</td>
+                          <td className="px-4 py-2 text-right text-indigo-700">{nodeSubtotal.OPENCr.toFixed(2)}</td>
                           <td className="px-4 py-2 text-right text-indigo-700">
                             {nodeSubtotal.DEBIT.toFixed(2)}
                           </td>
@@ -259,9 +269,11 @@ function TrialBalanceYTD(props) {
 
                 {/* GRAND TOTAL */}
                 <tr className="bg-gray-300 font-bold border-t-2">
-                  <td colSpan="4" className="px-4 py-2">
+                  <td colSpan="2" className="px-4 py-2">
                     Grand Total:
                   </td>
+                  <td className="px-4 py-2 text-right text-red-700">{grandTotal.OPENDr.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-right text-red-700">{grandTotal.OPENCr.toFixed(2)}</td>
                   <td className="px-4 py-2 text-right text-red-700">
                     {grandTotal.DEBIT.toFixed(2)}
                   </td>
