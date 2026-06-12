@@ -312,10 +312,10 @@ function TrialBalanceReport() {
           column_name: "NODE",
           column_key_from_api: "NODE",
         },
-        {
-          column_name: "GROUP CODE",
-          column_key_from_api: "GROUP CODE",
-        },
+        // {
+        //   column_name: "GROUP CODE",
+        //   column_key_from_api: "GROUP CODE",
+        // },
         {
           column_name: "ACCOUNT",
           column_key_from_api: "ACCOUNT",

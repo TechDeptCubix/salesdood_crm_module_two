@@ -237,7 +237,8 @@ function TrialBalanceOpening(props) {
                                             {/* NODE SUBTOTAL */}
                                             {expandedNodes[node] && (
                                                 <tr className="bg-gray-200 font-semibold border-t">
-                                                    <td colSpan="3" className="px-4 py-2 italic">
+                                                    {/* earlier was 3 changed becuase group column in header causing nothing coming under balance column */}
+                                                    <td colSpan="2" className="px-4 py-2 italic"> 
                                                         Node Total:
                                                     </td>
                                                     <td className="text-right text-indigo-700">
@@ -257,7 +258,7 @@ function TrialBalanceOpening(props) {
 
                                 {/* GRAND TOTAL */}
                                 <tr className="bg-gray-300 font-bold border-t-2">
-                                    <td colSpan="3" className="px-4 py-2">
+                                    <td colSpan="2" className="px-4 py-2">
                                         Grand Total:
                                     </td>
                                     <td className="px-4 py-2 text-right text-red-700">{grandTotal.DEBIT.toFixed(2)}</td>

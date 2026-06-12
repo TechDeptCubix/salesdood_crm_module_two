@@ -160,6 +160,15 @@ import DeviceDetails from "./customer_control/DeviceDetails.jsx";
 import BranchTransferList from "./components/stockTransfer/BranchTransferList.js";
 import BranchTransferInList from "./components/stockTransfer/BranchTransferInList.js";
 import PriceManager from "./priceManager/PriceManager.js";
+import UnitMaster from "./components/mastercreation/UnitMaster.js";
+import AreaCodeMaster from "./components/mastercreation/AreaCodeMaster.js";
+import CurrencyMaster from "./components/mastercreation/CurrencyMaster.js";
+import SalesmanMaster from "./components/mastercreation/SalesmanMaster.js";
+import SubgroupMaster from "./components/mastercreation/SubgroupMaster.js";
+import GroupMaster from "./components/mastercreation/GroupMaster.js";
+import CategoryMaster from "./components/mastercreation/CategoryMaster.js";
+import SubcategoryMaster from "./components/mastercreation/SubCategoryMaster.js";
+import LocationMaster from "./components/mastercreation/LocationMaster.js";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -588,6 +597,16 @@ function AppContent() {
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
                   <Route path="price_manager" element={<PriceManager />} />
+
+                  <Route path="unit_master" element={<UnitMaster />} />
+                  <Route path="area_code_master" element={<AreaCodeMaster />} />
+                  <Route path="category_master" element={<CategoryMaster />} />
+                  <Route path="subcategory_master" element={<SubcategoryMaster />} />
+                  <Route path="currency_master" element={<CurrencyMaster />} />
+                  <Route path="group_master" element={<GroupMaster />} />
+                  <Route path="subgroup_master" element={<SubgroupMaster />} />
+                  <Route path="salesman_master" element={<SalesmanMaster />} />
+                  <Route path="location_master" element={<LocationMaster />} />
 
                   {/* Test Line  */}
                 </Route>

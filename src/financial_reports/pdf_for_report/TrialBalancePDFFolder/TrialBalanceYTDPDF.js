@@ -93,6 +93,24 @@ const Footer = () => (
   </View>
 );
 
+// Normalized case helper function for formatting text alignment
+const isNumericColumn = (key) => {
+  if (!key) return false;
+  const targetKey = String(key).toUpperCase().trim();
+  return ["DEBIT", "CREDIT", "BALANCE", "OPENDR", "OPENCR"].includes(targetKey);
+};
+
+// Normalized safe data extractor helper function handling casing issues like OPENDr / OPENDR
+const getNumericValue = (row, key) => {
+  if (!row || !key) return 0;
+  const normalizedKey = String(key).toUpperCase().trim();
+  
+  if (normalizedKey === "OPENDR") return Number(row.OPENDR) || Number(row.OPENDr) || 0;
+  if (normalizedKey === "OPENCR") return Number(row.OPENCR) || Number(row.OPENCr) || 0;
+  
+  return Number(row[key]) || 0;
+};
+
 // =======================
 // TABLE CONTENT
 // =======================
@@ -107,7 +125,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             styles.tableCol,
             styles.tableColHeader,
             i === 0 && { borderLeftWidth: 1 },
-            { flex: colWidths[i] },
+            { flex: colWidths[i] || 1 },
           ]}
         >
           <Text>{col.column_name}</Text>
@@ -121,18 +139,20 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
         .flat()
         .reduce(
           (acc, r) => ({
-            DEBIT: acc.DEBIT + (r.DEBIT || 0),
-            CREDIT: acc.CREDIT + (r.CREDIT || 0),
-            BALANCE: acc.BALANCE + (r.BALANCE || 0),
+            OPENDR: acc.OPENDR + getNumericValue(r, "OPENDR"),
+            OPENCR: acc.OPENCR + getNumericValue(r, "OPENCR"),
+            DEBIT: acc.DEBIT + getNumericValue(r, "DEBIT"),
+            CREDIT: acc.CREDIT + getNumericValue(r, "CREDIT"),
+            BALANCE: acc.BALANCE + getNumericValue(r, "BALANCE"),
           }),
-          { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+          { OPENDR: 0, OPENCR: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
         );
 
       return (
         <React.Fragment key={nodeIndex}>
           {/* Node Header */}
           <View style={styles.tableRow} wrap={false}>
-            <View style={[styles.tableCol, styles.nodeRow, { flex: colWidths.reduce((a, b) => a + b) }]}>
+            <View style={[styles.tableCol, styles.nodeRow, { flex: colWidths.reduce((a, b) => a + b, 0) }]}>
               <Text>{node}</Text>
             </View>
           </View>
@@ -141,45 +161,55 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
           {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
             const groupSubtotal = rows.reduce(
               (acc, r) => ({
-                DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                OPENDR: acc.OPENDR + getNumericValue(r, "OPENDR"),
+                OPENCR: acc.OPENCR + getNumericValue(r, "OPENCR"),
+                DEBIT: acc.DEBIT + getNumericValue(r, "DEBIT"),
+                CREDIT: acc.CREDIT + getNumericValue(r, "CREDIT"),
+                BALANCE: acc.BALANCE + getNumericValue(r, "BALANCE"),
               }),
-              { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+              { OPENDR: 0, OPENCR: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
             );
 
             return (
               <React.Fragment key={groupIndex}>
                 {/* Group Header */}
                 <View style={styles.tableRow} wrap={false}>
-                  <View style={[styles.tableCol, styles.groupRow, { flex: colWidths.reduce((a, b) => a + b) }]}>
+                  <View style={[styles.tableCol, styles.groupRow, { flex: colWidths.reduce((a, b) => a + b, 0) }]}>
                     <Text>{groupCode}</Text>
                   </View>
                 </View>
 
-                {/* Rows */}
+                {/* Data Rows */}
                 {rows.map((row, i) => (
                   <View style={styles.tableRow} key={i} wrap={false}>
-                    {columns.map((col, ci) => (
-                      <View key={ci} style={[styles.tableCol, { flex: colWidths[ci] }]}>
-                        <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
-                          {row[col.column_key_from_api] ?? ""}
-                        </Text>
-                      </View>
-                    ))}
+                    {columns.map((col, ci) => {
+                      const key = col.column_key_from_api;
+                      const isNum = isNumericColumn(key);
+                      const displayVal = isNum ? getNumericValue(row, key) : (row[key] ?? "");
+                      return (
+                        <View key={ci} style={[styles.tableCol, { flex: colWidths[ci] || 1 }]}>
+                          <Text style={isNum ? styles.textRight : styles.textLeft}>
+                            {isNum && typeof displayVal === "number" ? displayVal.toFixed(2) : displayVal}
+                          </Text>
+                        </View>
+                      );
+                    })}
                   </View>
                 ))}
 
-                {/* Group Subtotal */}
+                {/* Group Subtotal Row */}
                 <View style={styles.tableRow} wrap={false}>
                   {columns.map((col, ci) => {
                     let value = "";
+                    const key = col.column_key_from_api;
                     if (ci === 0) value = "Subtotal";
-                    else if (["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api))
-                      value = groupSubtotal[col.column_key_from_api].toFixed(2);
+                    else if (isNumericColumn(key)) {
+                      const normalizedKey = String(key).toUpperCase().trim();
+                      value = (groupSubtotal[normalizedKey] || 0).toFixed(2);
+                    }
                     return (
-                      <View key={ci} style={[styles.tableCol, styles.subtotalRow, { flex: colWidths[ci] }]}>
-                        <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
+                      <View key={ci} style={[styles.tableCol, styles.subtotalRow, { flex: colWidths[ci] || 1 }]}>
+                        <Text style={isNumericColumn(key) ? styles.textRight : styles.textLeft}>
                           {value}
                         </Text>
                       </View>
@@ -190,29 +220,37 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             );
           })}
 
-          {/* Node Total */}
+          {/* Node Total Row */}
           <View style={styles.tableRow} wrap={false}>
-            {columns.map((col, ci) => (
-              <View key={ci} style={[styles.tableCol, styles.totalRow, { flex: colWidths[ci] }]}>
-                <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
-                  {ci === 0 ? "Node Total" : nodeSubtotal[col.column_key_from_api]?.toFixed(2) ?? ""}
-                </Text>
-              </View>
-            ))}
+            {columns.map((col, ci) => {
+              const key = col.column_key_from_api;
+              const normalizedKey = String(key).toUpperCase().trim();
+              return (
+                <View key={ci} style={[styles.tableCol, styles.totalRow, { flex: colWidths[ci] || 1 }]}>
+                  <Text style={isNumericColumn(key) ? styles.textRight : styles.textLeft}>
+                    {ci === 0 ? "Node Total" : isNumericColumn(key) ? (nodeSubtotal[normalizedKey] || 0).toFixed(2) : ""}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </React.Fragment>
       );
     })}
 
-    {/* Grand Total */}
+    {/* Grand Total Row */}
     <View style={styles.tableRow} wrap={false}>
-      {columns.map((col, ci) => (
-        <View key={ci} style={[styles.tableCol, styles.totalRow, { flex: colWidths[ci] }]}>
-          <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
-            {ci === 0 ? "Grand Total" : grandTotal[col.column_key_from_api]?.toFixed(2) ?? ""}
-          </Text>
-        </View>
-      ))}
+      {columns.map((col, ci) => {
+        const key = col.column_key_from_api;
+        const normalizedKey = String(key).toUpperCase().trim();
+        return (
+          <View key={ci} style={[styles.tableCol, styles.totalRow, { flex: colWidths[ci] || 1 }]}>
+            <Text style={isNumericColumn(key) ? styles.textRight : styles.textLeft}>
+              {ci === 0 ? "Grand Total" : isNumericColumn(key) ? (grandTotal[normalizedKey] || 0).toFixed(2) : ""}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   </View>
 );
@@ -230,7 +268,16 @@ const TrialBalanceYTDPDF = ({ data, parentDetails, selected_mode_table_structure
       (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
     );
 
-  const colWidths = columns.map((col) => (["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? 1 : 2));
+  // Layout sizing recalculations:
+  // Increased OPENDR/OPENCR from 0.55 to 0.95 for extra padding structure.
+  // Balanced down the BALANCE column width mapping from 3.8 to 2.3.
+  const colWidths = columns.map((col) => {
+    const key = String(col.column_key_from_api).toUpperCase().trim();
+    if (key === "OPENDR" || key === "OPENCR") return 1.4; 
+    if (key === "BALANCE") return 1.6;                  
+    if (key === "DEBIT" || key === "CREDIT") return 1.0;   
+    return 1.8;                                           
+  });
 
   const groupedData = reportData.reduce((acc, row) => {
     if (!row.NODE) return acc;
@@ -242,11 +289,13 @@ const TrialBalanceYTDPDF = ({ data, parentDetails, selected_mode_table_structure
 
   const grandTotal = reportData.reduce(
     (acc, r) => ({
-      DEBIT: acc.DEBIT + (r.DEBIT || 0),
-      CREDIT: acc.CREDIT + (r.CREDIT || 0),
-      BALANCE: acc.BALANCE + (r.BALANCE || 0),
+      OPENDR: acc.OPENDR + getNumericValue(r, "OPENDR"),
+      OPENCR: acc.OPENCR + getNumericValue(r, "OPENCR"),
+      DEBIT: acc.DEBIT + getNumericValue(r, "DEBIT"),
+      CREDIT: acc.CREDIT + getNumericValue(r, "CREDIT"),
+      BALANCE: acc.BALANCE + getNumericValue(r, "BALANCE"),
     }),
-    { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+    { OPENDR: 0, OPENCR: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
   );
 
   return (
