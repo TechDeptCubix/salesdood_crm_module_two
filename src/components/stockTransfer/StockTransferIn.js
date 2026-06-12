@@ -30,6 +30,8 @@ import BranchTransferDocListModal from "./BranchTransferDocListModal";
 import StockTransferInTable from "./StockTransferInTable";
 import JobCodeList from "../common/JobCodeList";
 import CreditCustomerList from "../common/CreditCustomerList";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
+import FloatingItemInformation from "../salesInvoice/FloatingItemInformation";
 
 const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const transferConfig = STOCK_TRANSFER_CONFIG[documentType];
@@ -96,6 +98,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     troutNo: "",   // saved as tr_refno
     originDept: "", // saved as origin
   });
+  const [focusedProductCode, setFocusedProductCode] = useState(null);
+  const [currentStockInhand, setCurrentStockInhand] = useState(null);
+  const [itemPricing, setItemPricing] = useState({ blockPrice: 0, costAvg: 0 });
+
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
@@ -752,7 +758,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">{transferConfig.title}</h1>
-         
+
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -860,6 +866,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
               items={items}
               onItemsChange={setItems}
               setShowSidebar={setShowSidebar}
+              setFocusedProductCode={setFocusedProductCode}
               setCurrentLocation={setCurrentLocation}
               extraFields={[]}
               purchaseData={documentData}
@@ -872,6 +879,18 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
               COMPANY_CODE={COMPANY_CODE}
               DEPARTMENT_NO={DEPARTMENT}
             />
+            {checkIfUserHasAccess("FT") && (
+              <FloatingItemInformation
+                showSidebar={showSidebar}
+                currentLocation={currentLocation}
+                companyCode={COMPANY_CODE}
+                API_BASE_URL={BASE_URL}
+                productCode={focusedProductCode}
+                department={DEPARTMENT}
+                onStockInhandUpdate={setCurrentStockInhand}
+                onItemInfoUpdate={setItemPricing}
+              />
+            )}
           </main>
         )}
         {/* Modal Data */}

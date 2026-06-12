@@ -52,6 +52,7 @@ const InvoiceDataGrid = ({
   showSchedule = false,
   showEdit = true,
   showUpdateButton = false,
+  showView = true,
 }) => {
   const apiRef = useGridApiRef();
   const [showActionBar, setShowActionBar] = useState(false);
@@ -526,14 +527,15 @@ const InvoiceDataGrid = ({
               )}
               {/* Update Status Modal */}
 
-              <button
-                onClick={() => onView?.(selectedRowData)}
-                className="px-2 sm:px-3 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
-                title="View Invoice"
-              >
-                <Eye size={14} />
-                <span className="hidden md:inline">View</span>
-              </button>
+              {showView && (
+                <button
+                  onClick={() => onView?.(selectedRowData)}
+                  className="px-2 sm:px-3 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg text-sm flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                  title="View Invoice"
+                >
+                  <Eye size={14} />
+                  <span className="hidden md:inline">View</span>
+                </button>)}
 
               {showEdit && (
                 <button

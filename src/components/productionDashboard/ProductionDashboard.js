@@ -21,10 +21,11 @@ import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 
 const ProductionDashboard = () => {
-  const [productionFilter, setProductionFilter] = useState("pending");
+  const [productionFilter, setProductionFilter] = useState("wo_pending");
   const [p1Value, setP1Value] = useState("ALL");
   const [modalType, setModalType] = useState(null);
   const [pendingCount, setPendingCount] = useState(0);
+  const [inProgressCount, setInProgressCount] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
 
   const navigate = useNavigate();
@@ -44,8 +45,8 @@ const ProductionDashboard = () => {
     );
   };
   const handleMakeProduction = () => {
-    if (productionFilter !== "pending") {
-      alert("Please switch to PENDING to make production.");
+    if (productionFilter !== "wo_pending") {
+      alert("Please switch to WO PENDING to make production.");
       return;
     }
 
@@ -113,10 +114,10 @@ const ProductionDashboard = () => {
     rows,
   } = useDocumentList({
     docType:
-      productionFilter === "pending" ? "PRODUCTIONPEND" : "PRODUCTIONCOMPLETED",
+      productionFilter === "wo_pending" ? "PRODUCTIONPEND" : productionFilter === "in_progress" ? "PRODUCTIONUNCOSTED" : "PRODUCTIONCOMPLETED",
     p1Value,
     p2Value: "-",
-    docNoField: productionFilter === "pending" ? "Wo_No" : "PROD_NO",
+    docNoField: productionFilter === "wo_pending" ? "Wo_No" : "PROD_NO",
     editRoute: "/production",
     screenCode: "",
     initialSearchType: "-",
@@ -126,15 +127,18 @@ const ProductionDashboard = () => {
     const fetchCounts = async () => {
       try {
         const pend = await request({
-          url: `${config.BASE_URL}/api/CpaysCount/${
-            config.COMPANY_CODE
-          }/PRODPENDCOUNT/${config.DEPARTMENT_NO || "MAIN"}/-`,
+          url: `${config.BASE_URL}/api/CpaysCount/${config.COMPANY_CODE
+            }/PRODPENDCOUNT/${config.DEPARTMENT_NO || "MAIN"}/-`,
+          method: "GET",
+        });
+        const prog = await request({
+          url: `${config.BASE_URL}/api/CpaysCount/${config.COMPANY_CODE
+            }/PRODUNCOSTEDCOUNT/${config.DEPARTMENT_NO || "MAIN"}/-`,
           method: "GET",
         });
         const comp = await request({
-          url: `${config.BASE_URL}/api/CpaysCount/${
-            config.COMPANY_CODE
-          }/PRODCOMPLCOUNT/${config.DEPARTMENT_NO || "MAIN"}/-`,
+          url: `${config.BASE_URL}/api/CpaysCount/${config.COMPANY_CODE
+            }/PRODCOMPLCOUNT/${config.DEPARTMENT_NO || "MAIN"}/-`,
           method: "GET",
         });
 
@@ -142,10 +146,12 @@ const ProductionDashboard = () => {
           Number(resp?.[0]?.CNT ?? resp?.[0]?.Column1 ?? resp ?? 0);
 
         setPendingCount(extract(pend));
+        setInProgressCount(extract(prog));
         setCompletedCount(extract(comp));
       } catch (err) {
         console.error("Failed to fetch production counts:", err);
         setPendingCount(0);
+        setInProgressCount(0);
         setCompletedCount(0);
       }
     };
@@ -158,13 +164,8 @@ const ProductionDashboard = () => {
   }, [productionFilter]);
 
   const handleExport = () => {
-    exportToCSV(
-      columns,
-      rows,
-      productionFilter === "pending"
-        ? "PendingProductionList"
-        : "CompletedProductionList",
-    );
+    const name = productionFilter === "wo_pending" ? "WOPendingProductionList" : productionFilter === "in_progress" ? "UncostedList" : "CompletedProductionList";
+    exportToCSV(columns, rows, name);
   };
 
   return (
@@ -181,32 +182,62 @@ const ProductionDashboard = () => {
 
               {/* Status Filters */}
               <div className="flex gap-2">
+                {/* WO Pending Tab */}
                 <button
-                  onClick={() => handleFilterChange("pending")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                    productionFilter === "pending"
-                      ? "bg-orange-500 text-white"
-                      : "bg-orange-50 text-orange-600 hover:bg-orange-100"
-                  }`}
+                  onClick={() => handleFilterChange("wo_pending")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${productionFilter === "wo_pending"
+                    ? "bg-orange-500 text-white shadow-sm"
+                    : "bg-orange-50 text-orange-600 hover:bg-orange-100"
+                    }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  Pending
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">
+                  <span>WO Pending</span>
+                  <span
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] transition-all ${productionFilter === "wo_pending"
+                      ? "bg-white/20 text-white"
+                      : "bg-orange-200/50 text-orange-700"
+                      }`}
+                  >
                     {pendingCount}
                   </span>
                 </button>
 
+                {/* Un Costed Tab */}
+                <button
+                  onClick={() => handleFilterChange("in_progress")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${productionFilter === "in_progress"
+                    ? "bg-blue-500 text-white shadow-sm"
+                    : "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                    }`}
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Un Costed</span>
+                  <span
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] transition-all ${productionFilter === "in_progress"
+                      ? "bg-white/20 text-white"
+                      : "bg-blue-200/60 text-blue-700"
+                      }`}
+                  >
+                    {inProgressCount}
+                  </span>
+                </button>
+
+                {/* Completed Tab */}
                 <button
                   onClick={() => handleFilterChange("completed")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                    productionFilter === "completed"
-                      ? "bg-green-500 text-white"
-                      : "bg-green-50 text-green-600 hover:bg-green-100"
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${productionFilter === "completed"
+                    ? "bg-green-500 text-white shadow-sm"
+                    : "bg-green-50 text-green-600 hover:bg-green-100"
+                    }`}
                 >
                   <CheckCircle className="w-3.5 h-3.5" />
-                  Completed
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">
+                  <span>Completed</span>
+                  <span
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] transition-all ${productionFilter === "completed"
+                      ? "bg-white/20 text-white"
+                      : "bg-green-200/60 text-green-700"
+                      }`}
+                  >
                     {completedCount}
                   </span>
                 </button>
@@ -227,7 +258,7 @@ const ProductionDashboard = () => {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                {productionFilter === "pending" && (
+                {productionFilter === "wo_pending" && (
                   <button
                     onClick={handleMakeProduction}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all"
@@ -260,9 +291,8 @@ const ProductionDashboard = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -282,7 +312,7 @@ const ProductionDashboard = () => {
               currentEnd={currentEnd}
               totalCount={totalCount}
               showSidebar={showSidebar}
-              docLabel={productionFilter === "pending" ? "Wo_No" : "PROD_NO"}
+              docLabel={productionFilter === "wo_pending" ? "Wo_No" : "PROD_NO"}
               enableF5Action={false}
               config={config}
               refreshDocumentList={refreshDocumentList}
@@ -291,7 +321,10 @@ const ProductionDashboard = () => {
               f5Mode={"POSETTLEMENT"}
               showApproveReject={false}
               reviewMode="PURCHASEORDER"
+              showEdit={productionFilter !== "wo_pending"}
               showUpdateButton={true}
+              showView={productionFilter !== "wo_pending"}
+
             />
           </div>
         </div>

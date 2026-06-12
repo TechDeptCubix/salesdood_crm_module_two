@@ -251,6 +251,26 @@ const ProductionGeneral = ({
             })()}
           </div>
           <div className="flex gap-4">
+            {/* <TextField
+              select
+              label="Status"
+              variant="outlined"
+              size="small"
+              value={productionData?.jobCode || ""}
+              onChange={(e) =>
+                setPurchaseInvoiceData((prev) => ({
+                  ...prev,
+                  jobCode: e.target.value,
+                }))
+              }
+              fullWidth
+            >
+              <MenuItem value="">
+                <em>None</em>
+              </MenuItem>
+              <MenuItem value="In Progress">In Progress</MenuItem>
+              <MenuItem value="Completed">Completed</MenuItem>
+            </TextField> */}
             <TextField
               select
               label="Production Location"

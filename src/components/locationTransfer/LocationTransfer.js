@@ -339,30 +339,8 @@ const LocationTransfer = ({
         qty: Number(item.qty) || 0,
       }));
 
-      const masterPayload = {
-        CmpCode: COMPANY_CODE,
-        mode: "SAVE",
-        loctrno: documentData.documentNo,
-        date: documentData.date || todayDate,
-        Frm: documentData.salespersonId,
-        To: documentData.cordinatorid,
-        Frm_name: documentData.from_location_name,
-        To_name: documentData.to_location_name,
-        Slno: "1",
-        enteredby: CURRENT_USER,
-        deptno: DEPARTMENT,
-        Remarks: documentData.remarks || "",
-        LocQty: Number(lineItemsPayload[0].qty) || 0,
-        Cntrl: "",
-        DocType: "L",
-        DocDept: DEPARTMENT,
-        DocNo: documentData.documentNo,
-        ...(lineItemsPayload.length > 0 ? lineItemsPayload[0] : {}),
-      };
-
-      const finalPayload = [masterPayload, ...lineItemsPayload.slice(1)];
-
       const finalPayloadLatest = filteredItems.map((item, index) => {
+        const lineItem = lineItemsPayload[index] || {};
         return {
           CmpCode: COMPANY_CODE,
           mode: "SAVE",
@@ -373,23 +351,22 @@ const LocationTransfer = ({
           Frm_name: documentData.from_location_name,
           To_name: documentData.to_location_name,
           Slno: index + 1,
-          code: "ITEM001",
-          description: "LED PANEL 600X600",
-          unit: "PCS",
-          qty: 10.5,
+          code: lineItem.code || "",
+          description: lineItem.description || "",
+          unit: lineItem.unit || "PCS",
+          qty: lineItem.qty || 0,
           enteredby: CURRENT_USER,
           deptno: DEPARTMENT,
           Remarks: documentData.remarks || "",
-          LocQty: Number(lineItemsPayload[0].qty) || 0,
+          LocQty: Number(lineItem.qty) || 0,
           Cntrl: "",
           DocType: "L",
           DocDept: DEPARTMENT,
           DocNo: documentData.documentNo,
-          ...(lineItemsPayload.length > 0 ? lineItemsPayload[0] : {}),
         };
       });
 
-      console.log("Location Transfer Payload to save:", finalPayload);
+      console.log("Location Transfer Payload to save:", finalPayloadLatest);
 
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
@@ -454,7 +431,8 @@ const LocationTransfer = ({
           cordinatorid: main.TO || "",
           remarks: main.remarks || "",
         }));
-
+        setCurrentLocation(main?.FROM || "");
+        console.log("Current location", main?.FROM);
         // Look up location names from the API
         try {
           const locUrl = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`;
@@ -468,14 +446,15 @@ const LocationTransfer = ({
               to_location_name: toLoc?.DESC || "",
             }));
           }
-        } catch (_) {}
+        } catch (_) { }
 
+        const fromLocation = main.FROM || currentLocation || "MAIN SHOP";
         const mappedItems = response.map((row, idx) => ({
           id: idx + 1,
           sino: idx + 1,
           code: (row.code || row.do_icode || "").trim(),
           description: (row.idesc || "").trim(),
-          location: (row.locn || "").trim() || currentLocation || "MAIN SHOP",
+          location: (row.locn || "").trim() || fromLocation,
           unit: (row.unit || row.punit || "").trim(),
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           originalQty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
@@ -609,6 +588,7 @@ const LocationTransfer = ({
                 </Box>
                 <TabPanel value="1" sx={{ p: 0, paddingX: 0 }}>
                   <LocationTransferGeneral
+                    mode={mode}
                     WorkOrderData={documentData}
                     setWorkOrderData={setDocumentData}
                     currentLocation={currentLocation}

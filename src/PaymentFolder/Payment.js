@@ -731,10 +731,7 @@ const Payment = () => {
         entry_ref: commentsInput || "",
         type: "",
         curno: (selectedCurrency || currencies[0])?.curno || "",
-        curamount:
-          (amtPaid * ((selectedCurrency || currencies[0])?.rate ?? 1)).toFixed(
-            3,
-          ) || "",
+        curamount: Number(amtPaid).toFixed(3) || "",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "",
         depn_p: "0",
@@ -762,10 +759,15 @@ const Payment = () => {
         COSTCODE: cCenterInput || "",
       };
 
+      const bcAmount =
+        amtPaid * ((selectedCurrency || currencies[0])?.rate ?? 1);
+      const defaultCurrency =
+        currencies.find((c) => c.rate === 1) || currencies[0];
       const creditEntry = {
         ...commonFields,
         ACCDESC: inputDebitValueDescription || "",
-        AMOUNT: Number(amtPaid).toFixed(3) || "",
+        AMOUNT: Number(bcAmount).toFixed(3) || "",
+        curamount: Number(bcAmount).toFixed(3) || "",
         pdc_acc: inputDebitValueAccount || "",
         account: selectedCr || inputCreditValueAccount || "",
         ref: pvnoFromAPI + "" || "",
@@ -779,12 +781,14 @@ const Payment = () => {
         const debitOnAc = {
           ...commonFields,
           ACCDESC: inputDebitValueDescription || "",
-          AMOUNT: Number(amtPaid).toFixed(3) || "",
+          AMOUNT: Number(bcAmount).toFixed(3) || "",
+          curamount: Number(bcAmount).toFixed(3) || "",
           pdc_acc: selectedCr || inputCreditValueAccount || "",
           account: inputDebitValueAccount || "",
           ref: "ON A/C",
           type: "D",
-          curno: (selectedCurrency || currencies[0])?.curno || "",
+          rate: "1.000000",
+          curno: defaultCurrency?.curno || "",
           accountype: "2",
         };
 
@@ -798,15 +802,19 @@ const Payment = () => {
         ?.map((outPV, index) => {
           const amount = Number(amounts[index]);
           if (!amount || amount === 0) return null;
+          const bcEntryAmount =
+            amount * ((selectedCurrency || currencies[0])?.rate ?? 1);
           return {
             ...commonFields,
             ACCDESC: outPV?.DESCR || "",
             AMOUNT: Number(amount).toFixed(3),
+            curamount: Number(bcEntryAmount).toFixed(3) || "",
             pdc_acc: selectedCr || inputCreditValueAccount || "",
             account: inputDebitValueAccount || "",
             ref: outPV?.INV + "" || "",
             type: "D",
-            curno: outPV?.CUR || "",
+            rate: "1.000000",
+            curno: defaultCurrency?.curno || "",
             accountype: "2",
           };
         })
@@ -814,15 +822,21 @@ const Payment = () => {
 
       let differenceEntry = null;
       if (transferAccountBlock && inputDifferenceValue.length > 0) {
+        const diffType = differenceAmount < 0 ? "D" : "C";
+        const bcDiffAmount =
+          Math.abs(differenceAmount) *
+          ((selectedCurrency || currencies[0])?.rate ?? 1);
         differenceEntry = {
           ...commonFields,
           ACCDESC: inputDifferenceValueDescription || "",
           AMOUNT: Number(differenceAmount).toFixed(3) || "",
+          curamount: Number(bcDiffAmount).toFixed(3) || "",
           pdc_acc: inputCreditValueAccount || "",
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
-          type: differenceAmount < 0 ? "D" : "C",
-          curno: (selectedCurrency || currencies[0])?.curno || "",
+          type: diffType,
+          rate: diffType === "D" ? "1.000000" : ((selectedCurrency || currencies[0])?.rate?.toFixed(6) || ""),
+          curno: diffType === "D" ? (defaultCurrency?.curno || "") : ((selectedCurrency || currencies[0])?.curno || ""),
           accountype: "3",
         };
       }
@@ -1381,7 +1395,7 @@ const Payment = () => {
               <label className="text-sm font-medium">BCur Amt.</label>
               <input
                 readOnly
-                value={amtPaid * selectedCurrency?.rate?.toFixed(6)}
+                value={amtPaid * selectedCurrency?.rate?.toFixed(2)}
                 className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
               />
             </div>

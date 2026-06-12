@@ -3808,9 +3808,24 @@ const SampleIssueTemplate = (
 
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
-  doc.text(`Tel: ${firstItem.tel || "-"}`, margin + 2, yPosition + 14);
-  doc.text(`TRN: ${firstItem.governor || ""}`, margin + 2, yPosition + 20);
 
+  doc.text(
+    `ACCOUNT : ${firstItem.cust_acc || "-"}`,
+    margin + 2,
+    yPosition + 15,
+  );
+
+  doc.text(
+    `NAME : ${firstItem.DrAccDesc || "-"}`,
+    margin + 2,
+    yPosition + 21,
+  );
+
+  doc.text(
+    `Tel : ${firstItem.tel || "-"}`,
+    margin + 2,
+    yPosition + 27,
+  );
   // --- Document Details Box (30%)
   const detailsX = margin + customerBoxWidth + boxGap;
   doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
@@ -3841,15 +3856,15 @@ const SampleIssueTemplate = (
   doc.text(issueDate, valueX, detailsY);
 
   detailsY += 6;
-  doc.text("LPO NO:", labelX, detailsY);
+  doc.text("REF NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.lpo_no?.toString() || "-", valueX, detailsY);
 
-  detailsY += 6;
-  doc.setFont(undefined, "normal");
-  doc.text("REF NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.tr_refno?.toString() || "-", valueX, detailsY);
+  // detailsY += 6;
+  // doc.setFont(undefined, "normal");
+  // doc.text("REF NO:", labelX, detailsY);
+  // doc.setFont(undefined, "bold");
+  // doc.text(firstItem.tr_refno?.toString() || "-", valueX, detailsY);
 
   yPosition += boxHeight + 10;
 
@@ -3931,16 +3946,16 @@ const SampleIssueTemplate = (
   let currentY = doc.lastAutoTable.finalY + 10;
 
   // ==== Remarks Section ====
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  doc.text(
-    firstItem.comments || "Sample items for evaluation",
-    15,
-    currentY + 5,
-  );
+  // doc.setFontSize(9);
+  // doc.setFont(undefined, "bold");
+  // doc.text("REMARKS:", 15, currentY);
+  // doc.setFont(undefined, "normal");
+  // doc.setFontSize(8);
+  // doc.text(
+  //   firstItem.comments || "Sample items for evaluation",
+  //   15,
+  //   currentY + 5,
+  // );
   currentY += 15;
 
   // ==== Footer Section (Signature area) ====
@@ -3953,10 +3968,18 @@ const SampleIssueTemplate = (
     doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
+  // Issued By
   doc.text("ISSUED BY", 15, currentY);
-  doc.text(firstItem.sale_man || "", pageWidth / 2, currentY, {
-    align: "center",
-  });
+
+  doc.setFont(undefined, "normal");
+  doc.text(
+    firstItem.sale_man || "",
+    15,
+    currentY + 6,
+  );
+
+  // Company Signature
+  doc.setFont(undefined, "bold");
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, {
     align: "right",
   });

@@ -3,6 +3,7 @@ import useApi from "../../hooks/useApi";
 import { Search } from "lucide-react"; // Or your preferred icon pack
 
 const LocationTransferGeneral = ({
+  mode,
   WorkOrderData,
   setWorkOrderData,
   setCurrentLocation,
@@ -50,6 +51,7 @@ const LocationTransferGeneral = ({
   }, []);
 
   useEffect(() => {
+    if (mode === "edit") return;
     const defaultLocation = localStorage.getItem("departmentLocation") || "";
     if (defaultLocation) {
       setWorkOrderData((prev) => ({

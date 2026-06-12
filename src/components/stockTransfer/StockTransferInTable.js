@@ -7,6 +7,7 @@ const StockTransferInTable = ({
   items,
   onItemsChange,
   setShowSidebar,
+  setFocusedProductCode,
   // setItemInfo,
   setCurrentLocation,
   extraFields = [],
@@ -52,6 +53,7 @@ const StockTransferInTable = ({
       items={items}
       onItemsChange={onItemsChange}
       setShowSidebar={setShowSidebar}
+      setFocusedProductCode={setFocusedProductCode}
       // setItemInfo={setItemInfo}
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}

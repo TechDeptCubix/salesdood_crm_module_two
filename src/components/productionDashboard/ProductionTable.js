@@ -62,21 +62,15 @@ const ProductionTable = ({
     userAccess.includes(code),
   );
 
-  // Filter columns if needed
+  // Filter columns if needed (keep columnFieldMap intact for data operations)
   let filteredConfig = productiontableConfig;
   if (shouldHideCost) {
-    const costFields = ["unitCost", "amount", "total"];
     const filteredOrder = productiontableConfig.defaultColumnsOrder.filter(
       (col) => !["Unit Cost", "Amount", "Total"].includes(col),
     );
-    const filteredFieldMap = { ...productiontableConfig.columnFieldMap };
-    ["Unit Cost", "Amount", "Total"].forEach((col) => {
-      delete filteredFieldMap[col];
-    });
     filteredConfig = {
       ...productiontableConfig,
       defaultColumnsOrder: filteredOrder,
-      columnFieldMap: filteredFieldMap,
     };
   }
 
