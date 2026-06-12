@@ -15,7 +15,7 @@ const VoucherAnalysis = () => {
     useState("Voucher");
   const [voucherTypeList, setVoucherTypeList] = useState([]);
 
-  const [deptCode, setDeptCode] = useState("");
+  const [deptCode, setDeptCode] = useState("-");
   const [deptDesc, setDeptDesc] = useState("");
   const [deptCodeList, setDeptCodeList] = useState([]);
   const [filteredRows, setFilteredRows] = useState([]);
