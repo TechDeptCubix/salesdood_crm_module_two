@@ -193,6 +193,18 @@ export const calculateRowValues = (
   const unitCost = Number(item.unitCost) || 0;
   const discountPercent = Number(item["Discount%"]) || 0;
 
+  if (String(item.isActive || "").toUpperCase() === "NO") {
+    const negativeAmount = -(qty * unitCost);
+    return {
+      ...item,
+      amount: negativeAmount.toFixed(2),
+      vatAmount: "0.00",
+      vatPercent: 0,
+      unitCost: unitCost,
+      total: negativeAmount.toFixed(2),
+    };
+  }
+
   const documentVatPercent =
     purchaseData?.vatStatus === "VAT Applied"
       ? VATPERCENTAGE

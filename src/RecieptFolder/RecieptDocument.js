@@ -92,6 +92,11 @@ const styles = StyleSheet.create({
     borderColor: "#000",
     padding: 6,
     marginBottom: 15,
+  }, fcValue: {
+    fontSize: 8,
+    fontWeight: "normal",
+    color: "#444",
+    marginTop: 2,
   },
   tableHeader: {
     flexDirection: "row",
@@ -157,6 +162,7 @@ const RecieptDocument = ({ accountData }) => {
   const reciept = Array.isArray(accountData) ? accountData : [];
   const data = reciept[0] || {};
 
+
   let headerImage = null;
   try {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -176,6 +182,10 @@ const RecieptDocument = ({ accountData }) => {
   );
   const formatCurrency = (amt) =>
     Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+  // Determine if Foreign Currency needs to be shown based on exchange rate
+  const showFC = data?.rate && Number(data.rate) !== 1;
+  const basicCurrency = accountData.find((item) => item.rate === 1)?.curno;
+  console.log("basicCurrency", basicCurrency);
 
   return (
     <Document>
@@ -210,7 +220,7 @@ const RecieptDocument = ({ accountData }) => {
           {/* Middle Row: Paid To (Debit) & Total Amount */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 2 }]}>
-              <Text style={styles.label}>Paid To / Account Name (Dr)</Text>
+              <Text style={styles.label}>Received From / Account Name (Dr)</Text>
               <Text style={styles.value}>
                 {data?.CUST_ACC} - {data?.ACCDESC}
               </Text>
@@ -218,15 +228,21 @@ const RecieptDocument = ({ accountData }) => {
             <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
               <Text style={styles.label}>Total Amount</Text>
               <Text style={[styles.value, { fontSize: 11 }]}>
-                {formatCurrency(data?.AMOUNT)}
+                {formatCurrency(data?.AMOUNT)} {basicCurrency}
               </Text>
+              {/* Conditionally displays Foreign Currency details right below */}
+              {showFC && (
+                <Text style={styles.fcValue}>
+                  ({data?.curno} {formatCurrency(data?.FCAMT)} @ {data?.rate})
+                </Text>
+              )}
             </View>
           </View>
 
           {/* Bank/Cash Account Row (Credit) */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 1 }]}>
-              <Text style={styles.label}>Paid From / Bank Account (Cr)</Text>
+              <Text style={styles.label}>Received Via (Bank/Cash) (Cr)</Text>
               <Text style={styles.value}>
                 {creditEntry
                   ? `${creditEntry.account} - ${creditEntry.jvnum}`

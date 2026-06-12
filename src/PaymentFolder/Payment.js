@@ -767,7 +767,7 @@ const Payment = () => {
         ...commonFields,
         ACCDESC: inputDebitValueDescription || "",
         AMOUNT: Number(bcAmount).toFixed(3) || "",
-        curamount: Number(bcAmount).toFixed(3) || "",
+        curamount: Number(amtPaid).toFixed(3) || "",
         pdc_acc: inputDebitValueAccount || "",
         account: selectedCr || inputCreditValueAccount || "",
         ref: pvnoFromAPI + "" || "",
@@ -781,8 +781,8 @@ const Payment = () => {
         const debitOnAc = {
           ...commonFields,
           ACCDESC: inputDebitValueDescription || "",
-          AMOUNT: Number(bcAmount).toFixed(3) || "",
-          curamount: Number(bcAmount).toFixed(3) || "",
+          AMOUNT: Number(amtPaid).toFixed(3) || "",
+          curamount: Number(amtPaid).toFixed(3) || "",
           pdc_acc: selectedCr || inputCreditValueAccount || "",
           account: inputDebitValueAccount || "",
           ref: "ON A/C",
@@ -802,19 +802,19 @@ const Payment = () => {
         ?.map((outPV, index) => {
           const amount = Number(amounts[index]);
           if (!amount || amount === 0) return null;
-          const bcEntryAmount =
-            amount * ((selectedCurrency || currencies[0])?.rate ?? 1);
+          const billRate =
+            currencies.find((c) => c.curno === outPV?.CUR)?.rate || 1;
           return {
             ...commonFields,
             ACCDESC: outPV?.DESCR || "",
             AMOUNT: Number(amount).toFixed(3),
-            curamount: Number(bcEntryAmount).toFixed(3) || "",
+            curamount: (amount / billRate).toFixed(3) || "",
             pdc_acc: selectedCr || inputCreditValueAccount || "",
             account: inputDebitValueAccount || "",
             ref: outPV?.INV + "" || "",
             type: "D",
-            rate: "1.000000",
-            curno: defaultCurrency?.curno || "",
+            rate: billRate.toFixed(6) || "",
+            curno: outPV?.CUR || "",
             accountype: "2",
           };
         })

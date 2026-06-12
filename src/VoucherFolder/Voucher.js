@@ -1045,7 +1045,7 @@ const Voucher = () => {
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
         DEPTNO: DEPARTMENT || "",
         COMMENTS: comment || "",
-        USERID: user_from_local_storage?.trim() || "",
+        USERID: row.account.trim() || "0",
         job_code: row.JOBCODE || "",
         sman_code: "",
         costc: row.costCode || "",
@@ -1167,7 +1167,7 @@ const Voucher = () => {
       const user_from_local_storage = JSON.parse(
         localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
-      const useridToUse = modifyUserid || user_from_local_storage?.trim() || "";
+      const useridToUse = modifyUserid || "";
       // console.log(user_from_local_storage); // "ADMIN"
       console.log("entries while modifying voucher:", entries);
       const mainEntry = mainEntryType

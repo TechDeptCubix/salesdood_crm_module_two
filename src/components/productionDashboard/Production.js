@@ -337,14 +337,9 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
 
-    // Filter out inactive items BEFORE processing
-    const activeItems = items.filter(
-      (item) => String(item.isActive || "").toLowerCase() !== "no",
-    );
-
-    const processedItems = activeItems.map((item) =>
+    const processedItems = items.map((item) =>
       calculateRowValues(item, documentData, {
-        items: activeItems, // Use filtered items
+        items,
         otherCosts,
       }),
     );
@@ -690,7 +685,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             group: item.group || "",
             "disc%": (Number(item["Discount%"]) || 0).toString(),
             git: item.git || "0",
-            Salesperson: item.salesperson || "SUN001",
+            Salesperson: item.salesperson || "",
             bin: item.bin || "",
             RemarksLine: item.remarks || "",
             DCP: item.dcp || "0",
