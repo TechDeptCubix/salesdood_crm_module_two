@@ -122,7 +122,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const [countries, setCountries] = useState([]);
 
   useEffect(() => {
-    fetch("https://restcountries.com/v3.1/all?fields=name,cca2")
+    fetch("https://cdn.jsdelivr.net/npm/world-countries/countries.json")
       .then((res) => res.json())
       .then((data) => {
         const formatted = data

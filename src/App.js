@@ -169,6 +169,7 @@ import GroupMaster from "./components/mastercreation/GroupMaster.js";
 import CategoryMaster from "./components/mastercreation/CategoryMaster.js";
 import SubcategoryMaster from "./components/mastercreation/SubCategoryMaster.js";
 import LocationMaster from "./components/mastercreation/LocationMaster.js";
+import CommonMasterCreation from "./components/mastercreation/CommonMasterCreation.js";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -607,6 +608,7 @@ function AppContent() {
                   <Route path="subgroup_master" element={<SubgroupMaster />} />
                   <Route path="salesman_master" element={<SalesmanMaster />} />
                   <Route path="location_master" element={<LocationMaster />} />
+                  <Route path="common_master_creation" element={<CommonMasterCreation />} />
 
                   {/* Test Line  */}
                 </Route>

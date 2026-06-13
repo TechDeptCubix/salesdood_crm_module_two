@@ -20,7 +20,7 @@ const EditCashCustomerList = ({
 }) => {
   const [countriesList, setCountriesList] = useState([]);
   useEffect(() => {
-    fetch("https://restcountries.com/v3.1/all?fields=name,flags,cca2,idd")
+    fetch("https://cdn.jsdelivr.net/npm/world-countries/countries.json")
       .then((res) => res.json())
       .then((data) => {
         const formatted = data
@@ -32,7 +32,7 @@ const EditCashCustomerList = ({
               code: country.cca2.toLowerCase(),
               label: country.name.common,
               value: country.name.common,
-              flag: country.flags.png,
+              flag: `https://flagcdn.com/w40/${country.cca2.toLowerCase()}.png`,
               phoneCode: root + suffix, // "+91"
             };
           })

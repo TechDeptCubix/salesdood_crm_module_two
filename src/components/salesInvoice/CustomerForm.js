@@ -20,6 +20,15 @@ const UnifiedCustomerForm = ({
   areaCodes = [],
   loading = false,
 }) => {
+
+  const DEPARTMENT_NO =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+
+  const [isDuplicate, setIsDuplicate] = useState(false);
   const [formData, setFormData] = useState({
     primaryPhone: "",
     primaryCountryCode: "+971",
@@ -95,6 +104,12 @@ const UnifiedCustomerForm = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (isDuplicate){
+      alert("Customer with same name exist")
+      return;
+    }  // blocked
+
     if (validateForm()) {
       const csDes =
         formData.title === "None"
@@ -172,7 +187,7 @@ const UnifiedCustomerForm = ({
     }));
   };
   useEffect(() => {
-    fetch("https://restcountries.com/v3.1/all?fields=name,flags,cca2,idd")
+    fetch("https://cdn.jsdelivr.net/npm/world-countries/countries.json")
       .then((res) => res.json())
       .then((data) => {
         const formatted = data
@@ -184,7 +199,7 @@ const UnifiedCustomerForm = ({
               code: country.cca2.toLowerCase(),
               label: country.name.common,
               value: country.name.common,
-              flag: country.flags.png,
+              flag: `https://flagcdn.com/w40/${country.cca2.toLowerCase()}.png`,
               phoneCode: root + suffix, // "+91"
             };
           })
@@ -194,6 +209,32 @@ const UnifiedCustomerForm = ({
         setCountriesList(formatted);
       });
   }, []);
+
+  useEffect(() => {
+    if (!formData.contactName.trim()) {
+      setIsDuplicate(false);
+      return;
+    }
+  
+    const timer = setTimeout(() => {
+      const csDes =
+        formData.title === "None" || !formData.title
+          ? formData.contactName.trim()
+          : `${formData.title} ${formData.contactName}`.trim();
+  
+      fetch(`${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/WALKINLIST/${DEPARTMENT_NO}/ALL/-/${formData.contactName}`)
+        .then((res) => res.json())
+        .then((customers) => {
+          const found = customers.some(
+            (c) => c.DESCRIPTION.trim().toLowerCase() === csDes.trim().toLowerCase()
+          );
+          setIsDuplicate(found);
+        })
+        .catch(() => setIsDuplicate(false));
+    }, 500); // waits 500ms after user stops typing
+  
+    return () => clearTimeout(timer);
+  }, [formData.contactName, formData.title]);
 
   const isRegisterMode = mode === "register";
   const headerTitle = isRegisterMode
@@ -289,6 +330,12 @@ const UnifiedCustomerForm = ({
               helperText={errors.contactName}
               required
             />
+
+{isDuplicate && (
+  <p className="text-xs text-red-500 mt-1">
+    A customer with this name already exists.
+  </p>
+)}
 
             <div className="grid grid-cols-2 items-center gap-4 w-full">
               <TextField
