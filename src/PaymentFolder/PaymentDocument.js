@@ -154,6 +154,8 @@ const PaymentDocument = ({ paymentData }) => {
   console.log("paymentData", paymentData);
 
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const CURRENTUSEROBJECT = JSON.parse(localStorage.getItem("currentUser") || "[]");
+
   const headerImage = apiPaths[0]?.REP_HEADER;
 
   const data = paymentData?.[0] || {};
@@ -169,7 +171,7 @@ const PaymentDocument = ({ paymentData }) => {
 
   // Determine if Foreign Currency needs to be shown based on exchange rate
   const showFC = data?.rate && Number(data.rate) !== 1;
-  const basicCurrency = paymentData.find((item) => item.rate === 1)?.curno;
+  const basicCurrency = paymentData?.find((item) => item?.rate === 1)?.curno || CURRENTUSEROBJECT[0]?.CURRENCY;
   console.log("basicCurrency", basicCurrency);
 
   return (
@@ -210,18 +212,18 @@ const PaymentDocument = ({ paymentData }) => {
                 {data?.CUST_ACC} - {data?.ACCDESC}
               </Text>
             </View>
-              <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
-                <Text style={styles.label}>Total Amount</Text>
-                <Text style={[styles.value, { fontSize: 11 }]}>
-                  {formatCurrency(data?.AMOUNT)} {basicCurrency}
+            <View style={[styles.rightBox, { backgroundColor: "#fafafa" }]}>
+              <Text style={styles.label}>Total Amount</Text>
+              <Text style={[styles.value, { fontSize: 11 }]}>
+                {formatCurrency(data?.AMOUNT)} {basicCurrency}
+              </Text>
+              {/* Conditionally displays Foreign Currency details right below */}
+              {showFC && (
+                <Text style={styles.fcValue}>
+                  ({data?.curno} {formatCurrency(data?.FCAMT)} @ {data?.rate})
                 </Text>
-                {/* Conditionally displays Foreign Currency details right below */}
-                {showFC && (
-                  <Text style={styles.fcValue}>
-                    ({data?.curno} {formatCurrency(data?.FCAMT)} @ {data?.rate})
-                  </Text>
-                )}
-              </View>
+              )}
+            </View>
           </View>
 
           {/* Bank/Cash Account Row (Credit) */}

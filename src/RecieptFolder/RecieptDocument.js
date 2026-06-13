@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
 const RecieptDocument = ({ accountData }) => {
   const reciept = Array.isArray(accountData) ? accountData : [];
   const data = reciept[0] || {};
+  const CURRENTUSEROBJECT = JSON.parse(localStorage.getItem("currentUser") || "[]");
 
 
   let headerImage = null;
@@ -184,7 +185,7 @@ const RecieptDocument = ({ accountData }) => {
     Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
   // Determine if Foreign Currency needs to be shown based on exchange rate
   const showFC = data?.rate && Number(data.rate) !== 1;
-  const basicCurrency = accountData.find((item) => item.rate === 1)?.curno;
+  const basicCurrency = accountData?.find((item) => item?.rate === 1)?.curno || CURRENTUSEROBJECT[0]?.CURRENCY;
   console.log("basicCurrency", basicCurrency);
 
   return (
@@ -212,8 +213,8 @@ const RecieptDocument = ({ accountData }) => {
               </Text>
             </View>
             <View style={styles.rightBox}>
-              <Text style={styles.label}>Currency</Text>
-              <Text style={styles.value}>{data?.curno || "AED"}</Text>
+              <Text style={styles.label}>Basic Currency</Text>
+              <Text style={styles.value}>{basicCurrency}</Text>
             </View>
           </View>
 

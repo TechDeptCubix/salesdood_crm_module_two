@@ -191,28 +191,28 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   // Fetch GL Settings for COS method (Sales Invoice & Sales Return only)
   useEffect(() => {
-    if (
-      INVMETHOD === "COS" &&
-      (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-        documentType === DOCUMENT_TYPES.SALES_RETURN)
-    ) {
-      const fetchGLSettings = async () => {
-        try {
-          const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/SI/-/${DEPARTMENT}/-`;
-          const response = await request({
-            url,
-            method: "GET",
-            timeout: 10000,
-          });
-          setGlSettings(response || []);
-        } catch (err) {
-          console.error("Failed to fetch GL settings for COS", err);
-          setGlSettings([]);
-        }
-      };
-      fetchGLSettings();
-    }
-  }, [INVMETHOD, documentType, BASE_URL, COMPANY_CODE, DEPARTMENT]);
+    // if (
+    //   INVMETHOD === "COS" &&
+    //   (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+    //     documentType === DOCUMENT_TYPES.SALES_RETURN)
+    // ) {
+    const fetchGLSettings = async () => {
+      try {
+        const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/SI/-/${DEPARTMENT}/-`;
+        const response = await request({
+          url,
+          method: "GET",
+          timeout: 10000,
+        });
+        setGlSettings(response || []);
+      } catch (err) {
+        console.error("Failed to fetch GL settings for COS", err);
+        setGlSettings([]);
+      }
+    };
+    fetchGLSettings();
+    // }
+  }, [documentType, BASE_URL, COMPANY_CODE, DEPARTMENT]);
 
   const transferredData = location?.state?.transferredData || null;
   // console.log("Transferred Data from Distribution Dashboard:", transferredData);
@@ -1523,11 +1523,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           cashcustomer: documentData.paymentType === "cash" ? "yes" : "no",
           [fieldMap.documentNo]: documentData.documentNo || "1001",
           [fieldMap.customerAcc]:
-            accountData?.ACCOUNT ||
-            accountData?.AutoId ||
-            accountData?.cracc ||
-            accountData?.account ||
-            "0",
+            documentData?.paymentType === "cash"
+              ? (
+                glSettings?.find((g) => g.Scrn_code === "SI-CA-D")?.ACCOUNT || ""
+              )
+              : (
+                accountData?.ACCOUNT ||
+                accountData?.AutoId ||
+                accountData?.cracc ||
+                accountData?.account ||
+                "0"
+              ),
           [fieldMap.documentTotal]: totals.totalAmount?.toString() || "0",
           [fieldMap.documentCost]: totalDocumentCost,
 
