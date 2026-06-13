@@ -1704,25 +1704,35 @@ const GenericInvoiceTable = ({
               }
 
               // Price validation for SALESINVOICE (Block_Price / Cost_Avg)
-              if (
-                documentType === "SALESINVOICE" &&
-                (field === "unitPrice" || field === "unitCost") &&
-                item.unit !== "FOC" &&
-                itemPricing
-              ) {
-                const enteredPrice = Number(e.target.value) || 0;
-                const blockPrice = Number(itemPricing.blockPrice) || 0;
-                const costAvg = Number(itemPricing.costAvg) || 0;
-                if (blockPrice > 0 || costAvg > 0) {
-                  const constraints = [];
-                  if (checkIfUserHasAccess("DN")) constraints.push(blockPrice);
-                  if (checkIfUserHasAccess("MN")) constraints.push(costAvg);
-                  const minPrice = constraints.length > 0 ? Math.max(...constraints) : 0;
-                  if (minPrice > 0 && enteredPrice > 0 && enteredPrice < minPrice) {
-                    alert(`Unit price must be at least ${minPrice.toFixed(3)}`);
-                    updateItemWithFlagReset(rowId, field, "0");
-                  }
-                }
+              const enteredPrice = Number(e.target.value) || 0;
+              const blockPrice = Number(itemPricing.blockPrice) || 0;
+              const costAvg = Number(itemPricing.costAvg) || 0;
+              console.log("TEST DEBUG ON GENERIC TABLE", {
+                enteredPrice,
+                blockPrice,
+                costAvg,
+                DN: checkIfUserHasAccess("DN"),
+                MN: checkIfUserHasAccess("MN"),
+              });
+              const constraints = [];
+
+              // User DOES NOT have DN => enforce Block Price
+              if (checkIfUserHasAccess("DN")) {
+                constraints.push(blockPrice);
+              }
+
+              // User DOES NOT have MN => enforce Cost Avg
+              if (checkIfUserHasAccess("MN")) {
+                constraints.push(costAvg);
+              }
+
+              const minPrice =
+                constraints.length > 0 ? Math.max(...constraints) : 0;
+
+              if (enteredPrice > 0 && enteredPrice < minPrice) {
+                alert(`Below Cost price`);
+                updateItemWithFlagReset(rowId, field, minPrice);
+                return;
               }
 
               handleCellBlur();

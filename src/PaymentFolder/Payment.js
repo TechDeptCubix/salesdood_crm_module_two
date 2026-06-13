@@ -781,14 +781,14 @@ const Payment = () => {
         const debitOnAc = {
           ...commonFields,
           ACCDESC: inputDebitValueDescription || "",
-          AMOUNT: Number(amtPaid).toFixed(3) || "",
+          AMOUNT: Number(bcAmount).toFixed(3) || "",
           curamount: Number(amtPaid).toFixed(3) || "",
           pdc_acc: selectedCr || inputCreditValueAccount || "",
           account: inputDebitValueAccount || "",
           ref: "ON A/C",
           type: "D",
-          rate: "1.000000",
-          curno: defaultCurrency?.curno || "",
+          rate: (selectedCurrency || currencies[0])?.rate?.toFixed(6) || "",
+          curno: (selectedCurrency || currencies[0])?.curno || "",
           accountype: "2",
         };
 

@@ -901,14 +901,14 @@ const Reciept = () => {
           {
             ...commonFields,
             ACCDESC: inputCreditValueDescription || "",
-            AMOUNT: Number(amtRecieved).toFixed(3) || "",
+            AMOUNT: Number(bcAmount).toFixed(3) || "",
             curamount: Number(amtRecieved).toFixed(3) || "",
             pdc_acc: selectedDr || inputDebitValueAccount || "",
             account: inputCreditValueAccount || "",
             ref: "ON A/C",
             type: "C",
-            rate: "1.000000",
-            curno: defaultCurrency?.curno || "",
+            rate: (selectedCurrency || currencies[0])?.rate?.toFixed(6) || "",
+            curno: (selectedCurrency || currencies[0])?.curno || "",
             accountype: "2",
           },
         ];
