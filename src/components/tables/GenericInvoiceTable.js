@@ -1665,19 +1665,25 @@ const GenericInvoiceTable = ({
                 debouncedFetchSuggestions(value, rowId);
               }
             }}
+
             onBlur={(e) => {
               e.stopPropagation();
-              // Validate stock on blur for qty field
+
+              // STOCK VALIDATION - Only for qty field
               if (field === "qty" && currentStockInhand !== null) {
                 // Skip validation for inactive items
-                if (String(item.isActive || "").toLowerCase() === "no") return;
+                if (String(item.isActive || "").toLowerCase() === "no") {
+                  handleCellBlur();
+                  return;
+                }
 
-                const qtyValue = parseFloat(item.qty) || 0;
+                const qtyValue = parseFloat(e.target.value) || 0;
                 const stockValue = parseFloat(currentStockInhand) || 0;
 
                 // Block negative quantities
                 if (qtyValue < 0) {
                   updateItemWithFlagReset(rowId, "qty", 0);
+                  handleCellBlur();
                   return;
                 }
 
@@ -1696,43 +1702,56 @@ const GenericInvoiceTable = ({
                     // Only reset to available stock if positive, otherwise keep qty
                     if (stockValue > 0) {
                       updateItemWithFlagReset(rowId, "qty", stockValue);
-                    } else {
-                      updateItemWithFlagReset(rowId, "qty", qtyValue);
                     }
+                    // Don't proceed with other validations if stock validation failed
+                    handleCellBlur();
+                    setTimeout(() => {
+                      if (activeSuggestionRowId === rowId) {
+                        setShowSuggestions(false);
+                        setActiveSuggestionRowId(null);
+                      }
+                    }, 150);
+                    return;
                   }
                 }
               }
 
-              // Price validation for SALESINVOICE (Block_Price / Cost_Avg)
-              const enteredPrice = Number(e.target.value) || 0;
-              const blockPrice = Number(itemPricing.blockPrice) || 0;
-              const costAvg = Number(itemPricing.costAvg) || 0;
-              console.log("TEST DEBUG ON GENERIC TABLE", {
-                enteredPrice,
-                blockPrice,
-                costAvg,
-                DN: checkIfUserHasAccess("DN"),
-                MN: checkIfUserHasAccess("MN"),
-              });
-              const constraints = [];
+              // PRICE VALIDATION - Only for price fields and SALESINVOICE
+              const priceField = Object.values(config.columnFieldMap).includes("unitCost")
+                ? "unitCost"
+                : "unitPrice";
 
-              // User DOES NOT have DN => enforce Block Price
-              if (checkIfUserHasAccess("DN")) {
-                constraints.push(blockPrice);
-              }
+              if (
+                (field === priceField || field === "unitPrice" || field === "unitCost") &&
+                (documentType === "SALESINVOICE" || documentType === "SALESORDER")) {
+                const enteredPrice = parseFloat(e.target.value);
 
-              // User DOES NOT have MN => enforce Cost Avg
-              if (checkIfUserHasAccess("MN")) {
-                constraints.push(costAvg);
-              }
+                // Only validate if price is actually entered (not empty, not zero)
+                if (enteredPrice && enteredPrice > 0) {
+                  const blockPrice = Number(itemPricing?.blockPrice) || 0;
+                  const costAvg = Number(itemPricing?.costAvg) || 0;
 
-              const minPrice =
-                constraints.length > 0 ? Math.max(...constraints) : 0;
+                  const constraints = [];
 
-              if (enteredPrice > 0 && enteredPrice < minPrice) {
-                alert(`Below Cost price`);
-                updateItemWithFlagReset(rowId, field, minPrice);
-                return;
+                  // User has NO DN access => enforce Block Price
+                  if (checkIfUserHasAccess("DN")) {
+                    constraints.push(blockPrice);
+                  }
+
+                  // User has NO MN access => enforce Cost Avg
+                  if (checkIfUserHasAccess("MN")) {
+                    constraints.push(costAvg);
+                  }
+
+                  const minPrice = constraints.length > 0 ? Math.max(...constraints) : 0;
+
+                  if (minPrice > 0 && enteredPrice < minPrice) {
+                    alert(`Price cannot be below minimum (${minPrice})`);
+                    updateItemWithFlagReset(rowId, field, minPrice);
+                    handleCellBlur();
+                    return;
+                  }
+                }
               }
 
               handleCellBlur();
@@ -1743,6 +1762,7 @@ const GenericInvoiceTable = ({
                 }
               }, 150);
             }}
+
             onKeyDown={(e) => {
               if (e.key === " " && type !== "number") {
                 e.stopPropagation();
