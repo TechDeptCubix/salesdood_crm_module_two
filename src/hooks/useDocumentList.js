@@ -36,6 +36,8 @@ const useDocumentList = (config) => {
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "-";
   const CURRENT_USER_ROLE = CURRENT_USER_OBJECT[0]?.accessgrp || "-";
+  const SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
+  const salesmanParam = checkIfUserHasAccess("MP") ? "-" : SALESMAN;
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
   const IMAGE_POST_PATH = API_PATHS[0]?.IMG_POST_PATH;
@@ -67,7 +69,7 @@ const useDocumentList = (config) => {
     query = "-",
   ) => {
     const safeQuery = encodeURIComponent(query || "-");
-    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/-/${DEPARTMENT_NO}/${pageNumber}/${pageSize}`;
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/${salesmanParam}/${DEPARTMENT_NO}/${pageNumber}/${pageSize}`;
 
     try {
       const response = await request({
@@ -84,8 +86,8 @@ const useDocumentList = (config) => {
   const fetchTotalCount = async (screenCode) => {
     if (!screenCode) return;
 
-    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/${screenCode}/${DEPARTMENT_NO}/-`;
-
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${screenCode}/-/-/-/-/${salesmanParam}/${DEPARTMENT_NO}/1/100`;
+    // https://cubixweberp.com:213/api/CRMDocListView/SUNRISEWEB/SAMPLEISSUECOUNT/-/-/-/-/SUN00001/MAIN/1/100
     try {
       const response = await request({ url, method: "GET" });
       const count =

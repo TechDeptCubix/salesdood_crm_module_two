@@ -3809,23 +3809,10 @@ const SampleIssueTemplate = (
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
 
-  doc.text(
-    `ACCOUNT : ${firstItem.cust_acc || "-"}`,
-    margin + 2,
-    yPosition + 15,
-  );
+  doc.text(`ACCOUNT : ${firstItem.cust_acc || "-"}`, margin + 2, yPosition + 15);
+  doc.text(`NAME : ${firstItem.DrAccDesc || "-"}`, margin + 2, yPosition + 21);
+  doc.text(`Tel : ${firstItem.tel || "-"}`, margin + 2, yPosition + 27);
 
-  doc.text(
-    `NAME : ${firstItem.DrAccDesc || "-"}`,
-    margin + 2,
-    yPosition + 21,
-  );
-
-  doc.text(
-    `Tel : ${firstItem.tel || "-"}`,
-    margin + 2,
-    yPosition + 27,
-  );
   // --- Document Details Box (30%)
   const detailsX = margin + customerBoxWidth + boxGap;
   doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
@@ -3849,9 +3836,7 @@ const SampleIssueTemplate = (
   doc.text("ISSUE DATE:", labelX, detailsY);
   const issueDate =
     firstItem.do_date || firstItem.inv_date
-      ? new Date(firstItem.do_date || firstItem.inv_date).toLocaleDateString(
-        "en-GB",
-      )
+      ? new Date(firstItem.do_date || firstItem.inv_date).toLocaleDateString("en-GB")
       : "";
   doc.text(issueDate, valueX, detailsY);
 
@@ -3859,12 +3844,6 @@ const SampleIssueTemplate = (
   doc.text("REF NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.lpo_no?.toString() || "-", valueX, detailsY);
-
-  // detailsY += 6;
-  // doc.setFont(undefined, "normal");
-  // doc.text("REF NO:", labelX, detailsY);
-  // doc.setFont(undefined, "bold");
-  // doc.text(firstItem.tr_refno?.toString() || "-", valueX, detailsY);
 
   yPosition += boxHeight + 10;
 
@@ -3893,10 +3872,8 @@ const SampleIssueTemplate = (
 
   const tableHead = [columns.map((col) => col.header)];
 
-  // Generate table rows
   const tableBody = data.map((item, index) => {
     const qty = Number(item.tr_qty || item.tr_qty2 || 0);
-
     return [
       (index + 1).toString(),
       item.code || "",
@@ -3908,23 +3885,15 @@ const SampleIssueTemplate = (
     ];
   });
 
-  const tableStartY = yPosition;
-  const footerHeight = 30;
-  const spaceForTable = pageHeight - footerHeight - 100;
-  const estimatedRowHeight = 10;
-  const currentTableHeight = tableBody.length * estimatedRowHeight;
-  const remainingRows = Math.floor(
-    (spaceForTable - currentTableHeight) / estimatedRowHeight,
-  );
-
-  for (let i = 0; i < remainingRows; i++) {
-    tableBody.push(Array(columns.length).fill(""));
-  }
+  // Reserve a structural margin at the bottom of pages so autotable leaves room for signatures
+  const signatureSectionHeight = 45;
+  const footerImageHeight = 30; // Customize based on your actual drawFooter height
+  const bottomMarginSpace = footerImageHeight + signatureSectionHeight;
 
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: tableStartY,
+    startY: yPosition,
     theme: "plain",
     styles: {
       fontSize: 8,
@@ -3939,52 +3908,47 @@ const SampleIssueTemplate = (
       textColor: [250, 250, 250],
     },
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin },
+    margin: { left: leftMargin, right: rightMargin, bottom: bottomMarginSpace },
     tableWidth: usableWidth,
   });
 
-  let currentY = doc.lastAutoTable.finalY + 10;
+  // ==== Force Signatures to the Bottom Margin ====
+  // Calculate the ultimate bottom anchor point (right above your footer graphic)
+  let signatureY = pageHeight - footerImageHeight - 20;
 
-  // ==== Remarks Section ====
-  // doc.setFontSize(9);
-  // doc.setFont(undefined, "bold");
-  // doc.text("REMARKS:", 15, currentY);
-  // doc.setFont(undefined, "normal");
-  // doc.setFontSize(8);
-  // doc.text(
-  //   firstItem.comments || "Sample items for evaluation",
-  //   15,
-  //   currentY + 5,
-  // );
-  currentY += 15;
+  // Collision Guard: If table content printed deeply down the page and overwrote that area...
+  if (doc.lastAutoTable.finalY >= signatureY - 10) {
+    doc.addPage(); // Create a new page
+    signatureY = pageHeight - footerImageHeight - 20; // Stick to the bottom of the clean page
+  }
 
-  // ==== Footer Section (Signature area) ====
+  // ==== Render Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
+  doc.setFontSize(9);
 
+  // Position Seal safely relative to signature baseline
   if (REPORT_SEAL_IMAGE) {
     const sealSize = 25;
     const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = currentY - sealSize + 2;
+    const sealY = signatureY - 15;
     doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
   // Issued By
-  doc.text("ISSUED BY", 15, currentY);
+  doc.text("ISSUED BY", 15, signatureY);
 
   doc.setFont(undefined, "normal");
-  doc.text(
-    firstItem.sale_man || "",
-    15,
-    currentY + 6,
-  );
+  doc.setFontSize(8);
+  doc.text(firstItem.sale_man || "", 15, signatureY + 6);
 
   // Company Signature
   doc.setFont(undefined, "bold");
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, {
+  doc.setFontSize(9);
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, signatureY, {
     align: "right",
   });
 
-  // Draw footer on all pages
+  // Draw footer background/image asset on all final page distributions
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {

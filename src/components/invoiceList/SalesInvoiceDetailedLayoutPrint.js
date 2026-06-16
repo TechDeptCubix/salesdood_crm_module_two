@@ -88,17 +88,19 @@ const SalesInvoiceDetailedLayoutPrint = (
   const contentWidth = pageWidth - 2 * margin;
   const leftBoxWidth = contentWidth * 0.65;
 
-  const fullAddress = [
-    firstItem.address1,
-    firstItem.address2,
-    firstItem.address3,
-  ]
+  // 1. Combine addresses safely
+  const rawAddress = [firstItem.address1, firstItem.address2]
     .filter((addr) => addr && addr.trim() !== "")
     .join(", ");
 
+  // 2. Split the address dynamically so it wraps perfectly within the left box width
+  // (Subtracting a small padding so it doesn't hug the border)
+  const wrappedAddressLines = doc.splitTextToSize(rawAddress, leftBoxWidth - 4);
+
+  // 3. Construct your left-side lines array dynamically
   const leftTextLines = [
     firstItem.custref || firstItem.tr_desc || "Client Name",
-    fullAddress,
+    ...wrappedAddressLines, // Spread the wrapped lines into the array
     `TEL: ${firstItem.tel || "-"}`,
     `TRN: ${firstItem.governor || "-"}`,
   ];
@@ -117,42 +119,52 @@ const SalesInvoiceDetailedLayoutPrint = (
   const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
   const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
 
-  // Draw Left Info
+  // 4. Draw Left Info safely (accounting for dynamic address lines)
   let leftY = yPosition + 4;
-  doc.setFont(undefined, "bold");
-  doc.text(leftTextLines[0], margin + 2, leftY);
-  doc.setFont(undefined, "normal");
-  for (let i = 1; i < leftTextLines.length; i++) {
-    leftY += lineHeightLeft;
+
+  // Index of address lines starts at 1, and its length is wrappedAddressLines.length
+  const addressStartIndex = 1;
+  const addressEndIndex = addressStartIndex + wrappedAddressLines.length;
+
+  for (let i = 0; i < leftTextLines.length; i++) {
+    // Bold only the Client Name (index 0)
+    if (i === 0) {
+      doc.setFont(undefined, "bold");
+    } else {
+      doc.setFont(undefined, "normal");
+    }
+
     doc.text(leftTextLines[i], margin + 2, leftY);
+    leftY += lineHeightLeft;
   }
 
   // Draw Right Info
   const rightBoxX = margin + leftBoxWidth + boxGap;
   let rightY = yPosition + 4;
+  doc.setFont(undefined, "normal"); // Ensure normal font for right block
   for (let i = 0; i < rightTextLines.length; i++) {
     doc.text(rightTextLines[i], rightBoxX + 2, rightY);
     rightY += lineHeightRight;
   }
 
+  // Reset yPosition accounting for the dynamic box height
   yPosition += boxHeight + 5;
-
   // === Items Table ===
   // ─── When VAT is not applied, exclude the "VAT AMT" column ───────────────
   // Header: always show VAT%, only show VAT AMT if VAT is applied
   const tableHead = isVatApplied
     ? [
-        [
-          "Code",
-          "Description",
-          "Unit",
-          "Qty",
-          "Unit Price",
-          "VAT%",
-          "VAT AMT",
-          "Amount",
-        ],
-      ]
+      [
+        "Code",
+        "Description",
+        "Unit",
+        "Qty",
+        "Unit Price",
+        "VAT%",
+        "VAT AMT",
+        "Amount",
+      ],
+    ]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
   const lineItems = invoiceData.map((item) => {
@@ -177,47 +189,47 @@ const SalesInvoiceDetailedLayoutPrint = (
   const tableBody = lineItems.map((item) =>
     isVatApplied
       ? [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.vatAmount,
-          item.amount,
-        ]
+        item.code,
+        item.desc,
+        item.uom,
+        item.qty,
+        item.price,
+        item.vatPercent,
+        item.vatAmount,
+        item.amount,
+      ]
       : [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.amount,
-        ],
+        item.code,
+        item.desc,
+        item.uom,
+        item.qty,
+        item.price,
+        item.vatPercent,
+        item.amount,
+      ],
   );
 
   // Column styles adjust based on whether VAT AMT column is present
   const columnStyles = isVatApplied
     ? {
-        0: { halign: "left", cellWidth: 25 }, // Code
-        1: { halign: "left", cellWidth: 50 }, // Description
-        2: { halign: "center", cellWidth: 15 }, // Unit
-        3: { halign: "center", cellWidth: 15 }, // Qty
-        4: { halign: "right", cellWidth: 20 }, // Unit Price
-        5: { halign: "center", cellWidth: 15 }, // VAT%
-        6: { halign: "right", cellWidth: 20 }, // VAT AMT
-        7: { halign: "right", cellWidth: 30 }, // Amount
-      }
+      0: { halign: "left", cellWidth: 25 }, // Code
+      1: { halign: "left", cellWidth: 50 }, // Description
+      2: { halign: "center", cellWidth: 15 }, // Unit
+      3: { halign: "center", cellWidth: 15 }, // Qty
+      4: { halign: "right", cellWidth: 20 }, // Unit Price
+      5: { halign: "center", cellWidth: 15 }, // VAT%
+      6: { halign: "right", cellWidth: 20 }, // VAT AMT
+      7: { halign: "right", cellWidth: 30 }, // Amount
+    }
     : {
-        0: { halign: "left", cellWidth: 25 }, // Code
-        1: { halign: "left", cellWidth: 60 }, // Description (wider — extra space from removed column)
-        2: { halign: "center", cellWidth: 15 }, // Unit
-        3: { halign: "center", cellWidth: 15 }, // Qty
-        4: { halign: "right", cellWidth: 20 }, // Unit Price
-        5: { halign: "center", cellWidth: 15 }, // VAT%
-        6: { halign: "right", cellWidth: 30 }, // Amount
-      };
+      0: { halign: "left", cellWidth: 25 }, // Code
+      1: { halign: "left", cellWidth: 60 }, // Description (wider — extra space from removed column)
+      2: { halign: "center", cellWidth: 15 }, // Unit
+      3: { halign: "center", cellWidth: 15 }, // Qty
+      4: { halign: "right", cellWidth: 20 }, // Unit Price
+      5: { halign: "center", cellWidth: 15 }, // VAT%
+      6: { halign: "right", cellWidth: 30 }, // Amount
+    };
 
   autoTable(doc, {
     head: tableHead,

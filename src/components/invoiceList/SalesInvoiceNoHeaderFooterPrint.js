@@ -31,13 +31,13 @@ const SalesInvoiceNoHeaderFooterPrint = (
     CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   const margin = 10;
-  const footerHeight = 40;
+  const footerHeight = 30;
   const sectionHeight = 25;
   const signatureHeight = 30;
   const bottomBlockHeight = sectionHeight + signatureHeight + 10;
 
   // Space for pre-printed header
-  let yPosition = 45;
+  let yPosition = 25;
 
   // === TAX / COMMERCIAL INVOICE Header ===
   doc.setFontSize(16);
@@ -88,7 +88,7 @@ const SalesInvoiceNoHeaderFooterPrint = (
     `Invoice No: ${firstItem.inv_no || "-"}`,
     `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
     `LPO No: ${firstItem.lpo_no || "-"}`,
-    `DO No: ${firstItem.do_no || "-"}`,
+    `DO No: ${firstItem.do_data || "-"}`,
     `Salesman: ${firstItem.sale_man || "-"}`,
   ];
   const lineHeightRight = 5.5;
@@ -119,17 +119,17 @@ const SalesInvoiceNoHeaderFooterPrint = (
   // VAT AMT column only shown when VAT is applied
   const tableHead = isVatApplied
     ? [
-        [
-          "Code",
-          "Description",
-          "Unit",
-          "Qty",
-          "Unit Price",
-          "VAT%",
-          "VAT AMT",
-          "Amount",
-        ],
-      ]
+      [
+        "Code",
+        "Description",
+        "Unit",
+        "Qty",
+        "Unit Price",
+        "VAT%",
+        "VAT AMT",
+        "Amount",
+      ],
+    ]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
   const lineItems = invoiceData.map((item) => {
@@ -153,46 +153,46 @@ const SalesInvoiceNoHeaderFooterPrint = (
   const tableBody = lineItems.map((item) =>
     isVatApplied
       ? [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.vatAmount,
-          item.amount,
-        ]
+        item.code,
+        item.desc,
+        item.uom,
+        item.qty,
+        item.price,
+        item.vatPercent,
+        item.vatAmount,
+        item.amount,
+      ]
       : [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.amount,
-        ],
+        item.code,
+        item.desc,
+        item.uom,
+        item.qty,
+        item.price,
+        item.vatPercent,
+        item.amount,
+      ],
   );
 
   const columnStyles = isVatApplied
     ? {
-        0: { halign: "left", cellWidth: 25 },
-        1: { halign: "left", cellWidth: 50 },
-        2: { halign: "center", cellWidth: 15 },
-        3: { halign: "center", cellWidth: 15 },
-        4: { halign: "right", cellWidth: 20 },
-        5: { halign: "center", cellWidth: 15 },
-        6: { halign: "right", cellWidth: 20 },
-        7: { halign: "right", cellWidth: 30 },
-      }
+      0: { halign: "left", cellWidth: 25 },
+      1: { halign: "left", cellWidth: 50 },
+      2: { halign: "center", cellWidth: 15 },
+      3: { halign: "center", cellWidth: 15 },
+      4: { halign: "right", cellWidth: 20 },
+      5: { halign: "center", cellWidth: 15 },
+      6: { halign: "right", cellWidth: 20 },
+      7: { halign: "right", cellWidth: 30 },
+    }
     : {
-        0: { halign: "left", cellWidth: 25 },
-        1: { halign: "left", cellWidth: 60 }, // wider — freed from VAT AMT
-        2: { halign: "center", cellWidth: 15 },
-        3: { halign: "center", cellWidth: 15 },
-        4: { halign: "right", cellWidth: 20 },
-        5: { halign: "center", cellWidth: 15 },
-        6: { halign: "right", cellWidth: 30 },
-      };
+      0: { halign: "left", cellWidth: 25 },
+      1: { halign: "left", cellWidth: 60 }, // wider — freed from VAT AMT
+      2: { halign: "center", cellWidth: 15 },
+      3: { halign: "center", cellWidth: 15 },
+      4: { halign: "right", cellWidth: 20 },
+      5: { halign: "center", cellWidth: 15 },
+      6: { halign: "right", cellWidth: 30 },
+    };
 
   // ─── FIX: only reserve footer on all pages, handle bottom block after table
   autoTable(doc, {

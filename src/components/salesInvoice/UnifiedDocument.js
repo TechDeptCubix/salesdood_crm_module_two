@@ -472,6 +472,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           job: main.job_code || "",
           tr_refno: main.tr_refno,
           project: main.insurance || "",
+
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -934,7 +935,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const account = response[0];
         setAccountData(account);
         console.log("Fetched Account Data:", account);
-
+        setDocumentData((prev) => ({
+          ...prev,
+          governor: account?.TRN || "",
+        }));
         // Only autofill TRN if NOT editing a document and NOT transferring
         const createMode = mode === "new";
         const isTransfer = Boolean(transferInvNo);
@@ -2151,6 +2155,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               fetchDocumentDetail={fetchDocumentDetail}
               onPickItems={onPickItems}
               onImportExcel={handleImportExcel}
+              glSettings={glSettings}
             />
 
             <SummaryTotalCard

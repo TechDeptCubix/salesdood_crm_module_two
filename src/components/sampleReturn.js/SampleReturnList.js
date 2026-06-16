@@ -40,7 +40,7 @@ const SampleReturnList = () => {
     p2Value: "-",
     docNoField: "DEMNO",
     editRoute: "/sample_return",
-    screenCode: "SRETURNCOUNT",
+    screenCode: "SAMPLERETURNCOUNT",
     initialSearchType: "-",
   });
   const handleExport = () => {
@@ -84,9 +84,8 @@ const SampleReturnList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}

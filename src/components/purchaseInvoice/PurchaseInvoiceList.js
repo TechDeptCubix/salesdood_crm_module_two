@@ -5,6 +5,7 @@ import DocumentHeader from "../invoiceList/DocumentHeader";
 import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
 import Modal from "../common/CommonModal";
 import BarcodePrintingModal from "./BarcodePrintingModal";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const PurchaseInvoiceList = () => {
   const [p1Value, setP1Value] = useState("FULL");
@@ -102,9 +103,8 @@ const PurchaseInvoiceList = () => {
             </div>
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } h-full transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } h-full transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -130,7 +130,8 @@ const PurchaseInvoiceList = () => {
               refreshDocumentList={refreshDocumentList}
               modalType={"manager"}
               setModalType={setModalType}
-            />
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("NY")} />
           </div>
         </div>
       </div>

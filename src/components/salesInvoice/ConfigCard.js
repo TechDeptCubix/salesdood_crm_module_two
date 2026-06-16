@@ -36,6 +36,7 @@ const ConfigCard = ({
   config,
   showCurrency = true,
   showVatAutoCalculation = true,
+  glSettings
 }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -164,14 +165,28 @@ const ConfigCard = ({
   const { request, loading: loadingModalData } = useApi();
   const fetchModalData = async () => {
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
-    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${accountData?.account || accountData?.ACCOUNT || "-"
-      }/${DEPARTMENT}/${query}/-`;
+
+    const customerAccount =
+      accountData?.account ||
+      accountData?.ACCOUNT ||
+      "-";
+
+    const finalAccount =
+      customerAccount === "-" || customerAccount === "00000000"
+        ? glSettings?.find((g) => g.Scrn_code === "SI-CA-D")?.ACCOUNT || ""
+        : customerAccount;
+
+    const url = `${BASE_URL}/api/CRMDocTransfer/${COMPANY_CODE}/LIST/${selectedDocType}/-/${finalAccount}/${DEPARTMENT}/${query}/-`;
+
+    console.log("MASTER URL for transfer master", url);
+
     try {
       const response = await request({
-        url: url,
+        url,
         method: "GET",
         timeout: 10000,
       });
+
       console.log("Response", response);
       setModalData(response || []);
     } catch (err) {

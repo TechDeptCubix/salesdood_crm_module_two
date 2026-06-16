@@ -336,8 +336,11 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         setCrDesc(stkAcc?.accdesc || "")
       }
       if (documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN) {
-        setCrAccount("")
-        setCrDesc("")
+        const brInAccount = settings.find(
+          (item) => item.Scrn_code === "BT-IN-C",
+        );
+        setCrAccount(brInAccount?.ACCOUNT || "")
+        setCrDesc(brInAccount?.accdesc || "")
         const stkAcc = settings.find(
           (item) => item.Scrn_code === "SI-STK-C",
         );

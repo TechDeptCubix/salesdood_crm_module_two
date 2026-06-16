@@ -1023,10 +1023,10 @@ export const STOCK_TRANSFER_CONFIG = {
   },
   BRANCHTRANSFERIN: {
     title: "Branch Transfer In",
-    apiPath: "SI",
+    apiPath: "BT",
     glSettingKeys: {
-      debit: "SI-STK-C",
-      credit: "SI-STK-C",
+      debit: "BT-IN-D",
+      credit: "BT-IN-C",
     },
     accountDirection: {
       drAccount: "salespersonAcc",

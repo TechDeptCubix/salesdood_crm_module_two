@@ -19,6 +19,7 @@ import useApi from "../../hooks/useApi";
 import UnifiedCustomerForm from "../salesInvoice/CustomerForm";
 import JobCodeList from "../common/JobCodeList";
 import CashCustomerList from "../salesInvoice/CashCustomerList";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 const PurchaseGeneral = ({
   purchaseInvoiceData,
   setPurchaseInvoiceData,
@@ -358,7 +359,7 @@ const PurchaseGeneral = ({
       );
       alert(
         "Failed to save supplier: " +
-          (error.response ? error.response.data : error.message),
+        (error.response ? error.response.data : error.message),
       );
     }
   };
@@ -435,28 +436,40 @@ const PurchaseGeneral = ({
               flexShrink: 0,
             }}
           >
-            <RadioGroup
-              row
-              name="purchaseType"
-              value={purchaseInvoiceData.purchaseType || "Local"}
-              onChange={(e) =>
-                setPurchaseInvoiceData({
-                  ...purchaseInvoiceData,
-                  purchaseType: e.target.value,
-                })
-              }
-            >
-              <FormControlLabel
-                value="Local"
-                control={<Radio size="small" />}
-                label="Local"
-              />
-              <FormControlLabel
-                value="Import"
-                control={<Radio size="small" />}
-                label="Import"
-              />
-            </RadioGroup>
+            {(() => {
+              const hasAG = checkIfUserHasAccess("AG");
+              const hasAH = checkIfUserHasAccess("AH");
+              const showLocal = !hasAH || hasAG;
+              const showImport = !hasAG || hasAH;
+              return (
+                <RadioGroup
+                  row
+                  name="purchaseType"
+                  value={purchaseInvoiceData.purchaseType || "Local"}
+                  onChange={(e) =>
+                    setPurchaseInvoiceData({
+                      ...purchaseInvoiceData,
+                      purchaseType: e.target.value,
+                    })
+                  }
+                >
+                  {showLocal && (
+                    <FormControlLabel
+                      value="Local"
+                      control={<Radio size="small" />}
+                      label="Local"
+                    />
+                  )}
+                  {showImport && (
+                    <FormControlLabel
+                      value="Import"
+                      control={<Radio size="small" />}
+                      label="Import"
+                    />
+                  )}
+                </RadioGroup>
+              );
+            })()}
           </FormControl>
 
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -702,7 +715,7 @@ const PurchaseGeneral = ({
           {/* Row 1: Internal Reference (Conditional) */}
           {(COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
             COMPANY_CODE?.toUpperCase() === "SUNRISEWEB") &&
-          purchaseInvoiceData.purchaseType === "Import" ? (
+            purchaseInvoiceData.purchaseType === "Import" ? (
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col justify-center px-3 py-2 bg-slate-50 border border-dashed border-slate-200 rounded-lg">
                 <div className="flex items-baseline gap-1 font-mono font-bold text-sm">
@@ -761,7 +774,7 @@ const PurchaseGeneral = ({
           {/* Row 3: Additional Details */}
           <div className="grid grid-cols-2 gap-4">
             {COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
-            COMPANY_CODE?.toUpperCase() === "SUNRISEWEB" ? (
+              COMPANY_CODE?.toUpperCase() === "SUNRISEWEB" ? (
               <TextField
                 select
                 label="Status"

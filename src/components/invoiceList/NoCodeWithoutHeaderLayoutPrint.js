@@ -31,13 +31,13 @@ const NoCodeWithoutHeaderLayoutPrint = (
     CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   const margin = 10;
-  const footerHeight = 40;
+  const footerHeight = 30;
   const sectionHeight = 25;
   const signatureHeight = 30;
   const bottomBlockHeight = sectionHeight + signatureHeight + 10;
 
   // Space for pre-printed header
-  let yPosition = 45;
+  let yPosition = 25;
 
   // === TAX / COMMERCIAL INVOICE Header ===
   doc.setFontSize(16);
@@ -88,7 +88,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
     `Invoice No: ${firstItem.inv_no || "-"}`,
     `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
     `LPO No: ${firstItem.lpo_no || "-"}`,
-    `DO No: ${firstItem.do_no || "-"}`,
+    `DO No: ${firstItem.do_data || "-"}`,
     `Salesman: ${firstItem.sale_man || "-"}`,
   ];
   const lineHeightRight = 5.5;

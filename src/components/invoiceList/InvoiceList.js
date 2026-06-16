@@ -6,6 +6,7 @@ import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import InvoicePrintPreview from "./InvoicePrintPreview";
 import useDocumentList from "../../hooks/useDocumentList";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const InvoiceList = () => {
   const {
@@ -98,9 +99,8 @@ const InvoiceList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               setColumnVisibilityModel={setColumnVisibilityModel}
@@ -116,6 +116,7 @@ const InvoiceList = () => {
               activeRowId={selectedRowData?.id}
               selectedRowData={selectedRowData}
               onEdit={handleEdit}
+             
               onView={handleView}
               pageNumber={pageNumber}
               setPageNumber={setPageNumber}
@@ -125,6 +126,8 @@ const InvoiceList = () => {
               showSidebar={showSidebar}
               docLabel={"INV"}
               enableF5Action={false}
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("YV")}
             />
           </div>
         </div>
