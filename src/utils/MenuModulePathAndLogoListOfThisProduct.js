@@ -509,6 +509,11 @@ const menu_list = [
     url_path: "/price_updater",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Quotation_Reports",
+    url_path: "/quotation_report",
+    image: view_sales_order_list,
+  },
 ];
 
 const module_list = [

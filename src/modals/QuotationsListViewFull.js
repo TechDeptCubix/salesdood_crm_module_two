@@ -114,6 +114,27 @@ const QuotationsListViewFull = () => {
     error: errorQuotationList,
   } = useApi();
 
+  const USER_ACCESS = currentUserObject[0]?.useraccess ?? "";
+
+let reportSalesPersonId = empIDFromUserObjectInLocalStorage;
+let reportCreatorId     = empIDFromUserObjectInLocalStorage;
+
+if (USER_ACCESS.indexOf("ZK") === -1) {
+  reportSalesPersonId =
+    initialFilterObject?.task_owner_id && initialFilterObject.task_owner_id !== "-"
+      ? initialFilterObject.task_owner_id
+      : "-";
+}
+
+if (USER_ACCESS.indexOf("ZM") === -1) {
+  reportCreatorId =
+    initialFilterObject?.task_creator_id && initialFilterObject.task_creator_id !== "-"
+      ? initialFilterObject.task_creator_id
+      : "-";
+}
+
+
+
   const fetchQuotationList = async (
     userAccessGroup,
     currentUserDepartment,
@@ -433,6 +454,15 @@ const QuotationsListViewFull = () => {
             >
               <PiFunnel size={20} className="text-gray-500" />
             </button>
+
+            {/* NEW – Download Report button */}
+{/* <button
+  onClick={downloadReport}
+  disabled={reportLoading}
+  className="flex items-center gap-2 text-sm px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+>
+  {reportLoading ? "Generating..." : "⬇ Download Report"}
+</button> */}
           </div>
 
           <div className="w-full flex justify-center lg:justify-end lg:mt-0 mt-3">

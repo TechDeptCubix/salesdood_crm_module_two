@@ -14,6 +14,7 @@ import { CiEdit } from "react-icons/ci";
 import ProductCreationEdit from "./ProductCreationEdit";
 import CircularProgress from "@mui/material/CircularProgress";
 import ProductCreationForm from "../../components/lead_and_quotation/ProductCreation";
+import { TiArrowUnsorted, TiArrowSortedUp, TiArrowSortedDown } from "react-icons/ti";
 
 const StockList = () => {
   let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -161,6 +162,7 @@ const StockList = () => {
   const [loading, setLoading] = useState(true);
   const [openItemCodeIndex, setOpenItemCodeIndex] = useState(null);
   const [image, setImage] = useState(null);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalOpenProductCreation, setIsModalOpenProductCreation] =
     useState(false);
@@ -772,6 +774,29 @@ const StockList = () => {
     }
   }, [currentItemToEdit]);
 
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
+    }));
+  };
+
+  const sortedTableData = React.useMemo(() => {
+    if (!tableData || !sortConfig.key) return tableData;
+    return [...tableData].sort((a, b) => {
+      const aVal = a[sortConfig.key] ?? "";
+      const bVal = b[sortConfig.key] ?? "";
+      // numeric sort for number-like values
+      if (!isNaN(aVal) && !isNaN(bVal)) {
+        return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
+      }
+      // string sort
+      return sortConfig.direction === "asc"
+        ? String(aVal).localeCompare(String(bVal))
+        : String(bVal).localeCompare(String(aVal));
+    });
+  }, [tableData, sortConfig]);
+
   return (
     <div className="py-4 px-1 rounded-lg mx-2">
       <div className="flex items-center gap-20">
@@ -871,60 +896,48 @@ const StockList = () => {
           <div className="flex items-center gap-2 ">
             <div className="max-h-[65vh] w-full ">
               <table className=" border border-gray-300 bg-white shadow-md  min-w-max">
-                <thead className="bg-gray-100 border-b sticky top-0 z-20">
-                  <tr>
-                    <th className="w-[120px] px-1 py-0.5 text-sm text-left font-normal bg-gray-100 sticky left-0 z-10">
-                      Code
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal ">
-                      Image
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal ">
-                      Description
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Stock
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Price
-                    </th>
-                    {/* <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Brand
-                    </th> */}
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      ORD_PEND
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      PO_PEND{" "}
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Category
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Sub Category
-                    </th>
-
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Group
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      S Group
-                    </th>
-                    <th className="px-1 py-0.5 text-sm text-left font-normal">
-                      Bin
-                    </th>
-
-                    {/* <th className="px-1 py-0.5 text-sm text-left font-normal">PO_PEND </th>
-                        <th className="px-1 py-0.5 text-sm text-left font-normal">PO_PEND </th>
-                        <th className="px-1 py-0.5 text-sm text-left font-normal">PO_PEND </th>
-                        <th className="px-1 py-0.5 text-sm text-left font-normal">PO_PEND </th>
-                        <th className="px-1 py-0.5 text-sm text-left font-normal">PO_PEND </th> */}
-                  </tr>
-                </thead>
+              <thead className="bg-gray-100 border-b sticky top-0 z-20">
+  <tr>
+    {[
+      { label: "Code",         key: "Code"        },
+      { label: "Image",        key: null           }, // not sortable
+      { label: "Description",  key: "Description"  },
+      { label: "Stock",        key: "Stock"        },
+      { label: "Price",        key: "SelPrice"     },
+      { label: "ORD_PEND",     key: "Ord_Pend"     },
+      { label: "PO_PEND",      key: "Po_Pend"      },
+      { label: "Category",     key: "Category"     },
+      { label: "Sub Category", key: "SubCatetory"  },
+      { label: "Group",        key: "Group"        },
+      { label: "S Group",      key: "Sgroup"       },
+      { label: "Bin",          key: "BIN"          },
+    ].map(({ label, key }) => (
+      <th
+        key={label}
+        onClick={() => key && handleSort(key)}
+        className={`px-1 py-0.5 text-sm text-left font-normal select-none
+          ${key ? "cursor-pointer hover:bg-gray-200" : ""}
+          ${label === "Code" ? "w-[120px] bg-gray-100 sticky left-0 z-10" : ""}
+        `}
+      >
+        {label}
+        {key && (
+  <span className="ml-1 inline-flex text-gray-400">
+    {sortConfig.key === key
+      ? sortConfig.direction === "asc"
+        ? <TiArrowSortedUp className="text-blue-500" />
+        : <TiArrowSortedDown className="text-blue-500" />
+      : <TiArrowUnsorted />}
+  </span>
+)}
+      </th>
+    ))}
+  </tr>
+</thead>
                 <tbody>
                   {/* {stockListData?.map((stock, index) => ( */}
                   {/* {searchResultData?.map((stock, index) => ( */}
-                  {tableData?.map((stock, index) => (
+                  {sortedTableData?.map((stock, index) => (
                     <tr key={index} className="border-b hover:bg-gray-50 ">
                       <div className="">
                         <td className="w-[220px] px-1 py-2 text-base bg-white sticky left-0 z-10 cursor-pointer flex items-center justify-between hover:bg-gray-50">
@@ -953,10 +966,11 @@ const StockList = () => {
                             </button>
                           </span>
                         </td>
+                        
                         {openItemCodeIndex === index && (
                           <td colSpan="120" className="p-2 bg-gray-50">
                             <div className="grid grid-cols-1 gap-2">
-                              <div>Stock: {stock.Stick || 0}</div>
+                              <div>Stock: {stock.Stock || 0}</div>
                               <div>Price: {stock.SelPrice || 0}</div>
                               <div>ORD_PEND: {stock.Ord_Pend || "N/A"}</div>
                               <div>PO_PEND: {stock.Po_Pend || "N/A"}</div>
@@ -1060,7 +1074,7 @@ const StockList = () => {
                         </td>
                       </Tooltip>
                       <td className="px-1 py-0.5 text-sm ">
-                        {stock.Stick || 0}
+                        {stock.Stock || 0}
                       </td>
                       <td className="px-1 py-0.5 text-sm ">
                         {stock.SelPrice || 0}
@@ -1068,11 +1082,18 @@ const StockList = () => {
                       {/* <td className="px-1 py-0.5 text-sm">
                         {stock.BRAND || "N/A"}
                       </td> */}
+                        <td className="px-1 py-0.5 text-sm">
+                        {stock.Ord_Pend || "N/A"}
+                      </td>
+                      <td className="px-1 py-0.5 text-sm">
+                        {stock.Po_Pend || "N/A"}
+                      </td>
+
                       <td className="px-1 py-0.5 text-sm">
                         {stock.Category || "N/A"}
                       </td>
                       <td className="px-1 py-0.5 text-sm">
-                        {stock.SubCatetory || "N/A"}
+                        {stock.SubCategory || "N/A"}
                       </td>
 
                       <td className="px-1 py-0.5 text-sm">
@@ -1084,12 +1105,7 @@ const StockList = () => {
                       <td className="px-1 py-0.5 text-sm">
                         {stock.BIN || "N/A"}
                       </td>
-                      <td className="px-1 py-0.5 text-sm">
-                        {stock.Ord_Pend || "N/A"}
-                      </td>
-                      <td className="px-1 py-0.5 text-sm">
-                        {stock.Po_Pend || "N/A"}
-                      </td>
+                    
                       {/* <td className="px-1 py-0.5 text-sm">{stock.PO_PEND  || "N/A"}</td>
             <td className="px-1 py-0.5 text-sm">{stock.PO_PEND  || "N/A"}</td>
             <td className="px-1 py-0.5 text-sm">{stock.PO_PEND  || "N/A"}</td>

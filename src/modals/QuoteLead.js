@@ -44,6 +44,7 @@ import ProductsModal from "../components/salesInvoice/ProductsModal";
 import useApi from "../hooks/useApi";
 
 import canUserSeeThis from "../components/common/CheckCanUserSeeThis";
+import { downloadQuotationExcel } from "./downloadQuotationExcel"; 
 
 const QuotationComponent = ({ productDetails, onClose }) => {
 
@@ -2584,6 +2585,26 @@ Warranty Terms
                 View PDF
               </button>
             )}
+
+            {/* NEW – Excel button */}
+{quotationNumberOfThisLead && (
+  <button
+    onClick={() =>
+      downloadQuotationExcel({
+        selectedLead,
+        formattedDate: `${String(new Date().getDate()).padStart(2,"0")}-${String(new Date().getMonth()+1).padStart(2,"0")}-${new Date().getFullYear()}`,
+        productsInQuotationFromAPI: productsInQuotationAsFromApiForPDF,
+        vatValue,
+        discountValue,
+        alreadySentQuotationNumber,
+        salesOrderYesOrNo : null,
+      })
+    }
+    className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+  >
+    ⬇ Excel
+  </button>
+)}
 
             <button
               onClick={handleRedirect}
