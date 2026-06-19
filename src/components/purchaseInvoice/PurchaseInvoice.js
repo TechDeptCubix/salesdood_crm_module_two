@@ -513,8 +513,7 @@ const PurchaseInvoice = ({
     const netAmount = round(
       grossAmount -
       globalDiscount -
-      roundOffValue +
-      totalOtherCosts,
+      roundOffValue,
     );
 
     const currencyRate =
@@ -522,7 +521,7 @@ const PurchaseInvoice = ({
       1;
 
     const bcAmt = round(
-      netAmount * currencyRate,
+      rowTaxableSum * currencyRate,
     );
 
     return {

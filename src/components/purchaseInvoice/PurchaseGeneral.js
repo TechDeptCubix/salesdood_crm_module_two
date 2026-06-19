@@ -437,8 +437,8 @@ const PurchaseGeneral = ({
             }}
           >
             {(() => {
-              const hasAG = checkIfUserHasAccess("AG");
-              const hasAH = checkIfUserHasAccess("AH");
+              const hasAG = checkIfUserHasAccess("-*AG");
+              const hasAH = checkIfUserHasAccess("-*AH");
               const showLocal = !hasAH || hasAG;
               const showImport = !hasAG || hasAH;
               return (
