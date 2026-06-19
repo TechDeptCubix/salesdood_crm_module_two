@@ -396,11 +396,11 @@ const ProductListing = ({
   const handleNavigateEdit = (selectedProduct) => {
     console.log("selectedProduct EDIT:", selectedProduct);
     if (selectedProduct?.Code) {
-      if (canUserSeeThis("JM")) {
-        navigate("/itemCreation", { state: selectedProduct?.Code });
-      } else {
-        console.log("no access to view");
-      }
+      // if (canUserSeeThis("JM")) {
+      navigate("/itemCreation", { state: selectedProduct?.Code });
+      // } else {
+      //   console.log("no access to view");
+      // }
     }
   };
   const showSnackbar = (message, severity = "success") => {
@@ -499,16 +499,14 @@ const ProductListing = ({
                   onClick={handleStockRefresh}
                   disabled={refreshingStock}
                   className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${
-      refreshingStock
-        ? "bg-gray-400 cursor-not-allowed text-white"
-        : "bg-red-600 hover:bg-red-700 text-white"
-    }`}
+    ${refreshingStock
+                      ? "bg-gray-400 cursor-not-allowed text-white"
+                      : "bg-red-600 hover:bg-red-700 text-white"
+                    }`}
                 >
                   <RefreshCcw
-                    className={`w-4 h-4 ${
-                      refreshingStock ? "animate-spin" : ""
-                    }`}
+                    className={`w-4 h-4 ${refreshingStock ? "animate-spin" : ""
+                      }`}
                   />
                   {refreshingStock ? "Refreshing..." : "Refresh"}
                 </button>
@@ -518,11 +516,10 @@ const ProductListing = ({
                     disabled={!selectedProduct?.Code}
                     onClick={() => handleNavigateEdit(selectedProduct)}
                     className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${
-      selectedProduct?.Code
-        ? "bg-blue-600 hover:bg-blue-700 text-white"
-        : "bg-gray-300 cursor-not-allowed text-gray-500"
-    }`}
+    ${selectedProduct?.Code
+                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        : "bg-gray-300 cursor-not-allowed text-gray-500"
+                      }`}
                   >
                     <PencilLine className="w-4 h-4" />
                     <span>{canUserSeeThis("AE") ? "Edit" : "View"} </span>

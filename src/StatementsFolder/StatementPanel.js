@@ -5,7 +5,7 @@ import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import dayjs from "dayjs";
-import { TextField, Button, Box } from "@mui/material";
+import { TextField, Button, Box, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Users, Wallet, Clock } from "lucide-react";
@@ -121,6 +121,7 @@ export default function StatementPanel({
   const [ageingShowDisabled, setAgeingShowDisabled] = useState(false);
   const [departmentList, setDepartmentList] = useState([]);
   const [salesPersonList, setSalesPersonList] = useState([]);
+
 
   // Common checkboxes except "Group Summary"
   const commonCheckboxes = [
@@ -608,7 +609,7 @@ export default function StatementPanel({
       .then((res) => {
         setSalesPersonList(res.data);
       })
-      .catch((err) => {});
+      .catch((err) => { });
   };
 
   const fetchDepartments = async () => {
@@ -1301,7 +1302,7 @@ export default function StatementPanel({
                 onSelectedAccountNameParent={selectedAccountNameFromChild}
                 onSelectedAccountPhoneParent={selectedAccountPhoneFromChild}
                 initialAccountData={initialAccountData}
-                // setSelectedAccountToAPI={setSelectedAccountToAPI}
+              // setSelectedAccountToAPI={setSelectedAccountToAPI}
               />
             </div>
           )}
@@ -1319,9 +1320,8 @@ export default function StatementPanel({
 
             {/* Collapsible Content */}
             <div
-              className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
-              }`}
+              className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
+                }`}
             >
               <div className="flex flex-wrap items-center gap-4 px-4 py-3">
                 {/* Search Bar */}
@@ -1555,7 +1555,7 @@ export default function StatementPanel({
             <RadioGroup
               row
               defaultValue="all"
-              //  onChange={handleAccountsModChange}
+            //  onChange={handleAccountsModChange}
             >
               <FormControlLabel
                 value="all"
@@ -1591,75 +1591,71 @@ export default function StatementPanel({
           </div>
 
           <div >
-         
-          <div className="flex justify-between gap-2 items-center ">
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={onShowStatement}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }`}
-            >
-              <FileText className="w-4 h-4" />
-              Show
-            </button>
 
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={onPrintAccountStatement}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-green-600 hover:bg-green-700"
-    }`}
-            >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
+            <div className="flex justify-between gap-2 items-center ">
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={onShowStatement}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700"
+                  }`}
+              >
+                <FileText className="w-4 h-4" />
+                Show
+              </button>
+
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={onPrintAccountStatement}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-green-600 hover:bg-green-700"
+                  }`}
+              >
+                <Printer className="w-4 h-4" />
+                Print
+              </button>
             </div>
 
             <div className="flex justify-between gap-2 items-center ">
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={downloadPDF}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-yellow-600 hover:bg-yellow-700"
-    }`}
-            >
-              {isCallingDownloadPDFAPI && (
-                <span>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </span>
-              )}
-              <Download className="w-4 h-4" />
-              Download
-            </button>
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={downloadPDF}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-yellow-600 hover:bg-yellow-700"
+                  }`}
+              >
+                {isCallingDownloadPDFAPI && (
+                  <span>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  </span>
+                )}
+                <Download className="w-4 h-4" />
+                Download
+              </button>
 
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={viewPDFFile}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-yellow-800 hover:bg-yellow-900"
-    }`}
-            >
-              {isCallingViewPDFAPI && (
-                <span>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </span>
-              )}
-              <Eye className="w-4 h-4" />
-              View
-            </button>
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={viewPDFFile}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-yellow-800 hover:bg-yellow-900"
+                  }`}
+              >
+                {isCallingViewPDFAPI && (
+                  <span>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  </span>
+                )}
+                <Eye className="w-4 h-4" />
+                View
+              </button>
             </div>
 
             {/* <div>
@@ -1816,77 +1812,73 @@ export default function StatementPanel({
 
           <div >
 
-          <div className="flex justify-between gap-2 items-center ">
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={onShowOutstandingStatement}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }`}
-            >
-              <FileText className="w-4 h-4" />
-              Show
-            </button>
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={onPrintOutstandingStatement}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-green-600 hover:bg-green-700"
-    }`}
-            >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
+            <div className="flex justify-between gap-2 items-center ">
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={onShowOutstandingStatement}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700"
+                  }`}
+              >
+                <FileText className="w-4 h-4" />
+                Show
+              </button>
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={onPrintOutstandingStatement}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-green-600 hover:bg-green-700"
+                  }`}
+              >
+                <Printer className="w-4 h-4" />
+                Print
+              </button>
             </div>
 
             <div className="flex justify-between gap-2 items-center ">
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={downloadPDFOutstanding}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-yellow-600 hover:bg-yellow-700"
-    }`}
-            >
-              {isCallingDownloadPDFAPIOutstanding && (
-                <span>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </span>
-              )}
-              <Download className="w-4 h-4" />
-              Download
-            </button>
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={downloadPDFOutstanding}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-yellow-600 hover:bg-yellow-700"
+                  }`}
+              >
+                {isCallingDownloadPDFAPIOutstanding && (
+                  <span>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  </span>
+                )}
+                <Download className="w-4 h-4" />
+                Download
+              </button>
 
-            <button
-              disabled={!selectedAccountToAPI}
-              onClick={viewPDFFileOutstanding}
-              className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-yellow-800 hover:bg-yellow-900"
-    }`}
-            >
-              {isCallingViewPDFAPIOutstanding && (
-                <span>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </span>
-              )}
-              <Eye className="w-4 h-4" />
-              View
-            </button>
+              <button
+                disabled={!selectedAccountToAPI}
+                onClick={viewPDFFileOutstanding}
+                className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
+    ${!selectedAccountToAPI
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-yellow-800 hover:bg-yellow-900"
+                  }`}
+              >
+                {isCallingViewPDFAPIOutstanding && (
+                  <span>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  </span>
+                )}
+                <Eye className="w-4 h-4" />
+                View
+              </button>
             </div>
-            
+
           </div>
-          
+
         </AccordionDetails>
       </Accordion>
 
@@ -1972,8 +1964,8 @@ export default function StatementPanel({
                     index === 0
                       ? "Starting value"
                       : isInvalid
-                      ? `Must be greater than ${intervals[index - 1]}`
-                      : "Valid"
+                        ? `Must be greater than ${intervals[index - 1]}`
+                        : "Valid"
                   }
                   sx={{
                     "& .MuiInputLabel-root": {
@@ -2031,33 +2023,63 @@ export default function StatementPanel({
           </Box> */}
 
           {/* Radio Buttons */}
-          <Box>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "nowrap",
+            }}
+          >
             <RadioGroup
               row
               defaultValue="summary"
               onChange={handleAgeingModChange}
+              sx={{ mr: 1 }}
             >
               <FormControlLabel
                 value="summary"
-                control={<Radio />}
+                control={<Radio size="small" />}
                 label="Summary"
                 sx={{
+                  mr: 1,
                   "& .MuiFormControlLabel-label": {
-                    fontSize: "16px",
+                    fontSize: "14px",
                   },
                 }}
               />
+
               <FormControlLabel
                 value="details"
-                control={<Radio />}
+                control={<Radio size="small" />}
                 label="Details"
                 sx={{
+                  mr: 0,
                   "& .MuiFormControlLabel-label": {
-                    fontSize: "16px",
+                    fontSize: "14px",
                   },
                 }}
               />
             </RadioGroup>
+
+            {/* <FormControl size="small" sx={{ minWidth: 140 }}>
+              <InputLabel size="small">Salesman</InputLabel>
+              <Select
+                label="Salesman"
+                size="small"
+                sx={{
+                  height: 32,
+                  fontSize: "14px",
+                }}
+              >
+                <MenuItem value="-">All Salesmen</MenuItem>
+                {salesPersonList?.length > 0 && salesPersonList.map((salesman) => (
+                  <MenuItem key={salesman.EMP_ID} value={salesman.EMP_ID}>
+                    {salesman.NAME}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl> */}
           </Box>
 
           <div className="flex justify-between gap-2 items-center ">
@@ -2065,11 +2087,10 @@ export default function StatementPanel({
               disabled={!selectedAccountToAPI || ageingShowDisabled}
               onClick={onShowAgeingStatement}
               className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI || ageingShowDisabled
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }`}
+    ${!selectedAccountToAPI || ageingShowDisabled
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-blue-600 hover:bg-blue-700"
+                }`}
             >
               <FileText className="w-4 h-4" />
               Show
@@ -2078,11 +2099,10 @@ export default function StatementPanel({
               onClick={onPrintAgeingStatement}
               disabled={!selectedAccountToAPI || ageingShowDisabled}
               className={`mt-2 w-40 text-white rounded-lg px-2 py-1 flex justify-center items-center gap-2
-    ${
-      !selectedAccountToAPI || ageingShowDisabled
-        ? "bg-gray-400 cursor-not-allowed"
-        : "bg-green-600 hover:bg-green-700"
-    }`}
+    ${!selectedAccountToAPI || ageingShowDisabled
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-green-600 hover:bg-green-700"
+                }`}
             >
               <Printer className="w-4 h-4" />
               Print

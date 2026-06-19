@@ -288,16 +288,17 @@ const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
     const unitCost =
       item.unit?.toUpperCase() === "FOC"
         ? 0
-        : (item.unit_cost ?? item.unit_ppric ?? item.rate ?? 0);
-    const amount = qty * unitCost;
+        : config.title === "TAX CREDIT NOTE"
+          ? (item.unit_price ?? item.unit_cost ?? item.unit_ppric ?? item.rate ?? 0)
+          : (item.unit_cost ?? item.unit_ppric ?? item.rate ?? item.unit_price ?? 0); const amount = qty * unitCost;
 
     row.push(unitCost.toFixed(2));
     row.push(amount.toFixed(2));
 
     // UPDATED: Only add VAT columns if showVAT is true AND deliv_site is "VAT Applied"
     if (config.showVAT && item.deliv_site === "VAT Applied") {
-      const vatPercent = Number(VATPERCENTAGE) || 0; // e.g. 5 or 10
-      const vatRate = vatPercent / 100; // 0.05 or 0.10
+      const vatPercent = Number(VATPERCENTAGE) || 0;
+      const vatRate = vatPercent / 100;
       const vatAmount = Math.round(Number(amount || 0) * vatRate * 100) / 100;
       const totalAmount = amount + vatAmount;
       row.push(vatAmount.toFixed(2));
@@ -642,23 +643,22 @@ const PurchaseOrderTemplate = (
   const sigLineY = pageHeight - footerImgHeight - 8;
   const isApproved = data[0]?.status1 === "Y";
 
+  const sigW = 30;
+  const sigH = 15;
+  const sigX = pageWidth - margin - sigW;
+  const sigY = sigLineY - sigH - 6;
+
   // 1. Draw Signature (if exists)
   if (REPORT_SIGNATURE) {
-    const sigW = 30;
-    const sigH = 15;
-    const sigX = pageWidth - margin - sigW;
-    const sigY = sigLineY - sigH - 6;
     doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigW, sigH);
   }
 
   // 2. Draw Company Seal (Original Seal)
   if (REPORT_SEAL_IMAGE) {
-    const sealW = 40;
-    const sealH = 25;
-    // Positioned slightly to the left of the "Approved By" area
-    const sealX = pageWidth - margin - 85;
-    const sealY = sigLineY - 30;
-    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealW, sealH);
+    const sealSize = 20;
+    const sealX = (pageWidth - 15) - 35;
+    const sealY = sigY - sealSize - 2;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
   // 3. Draw Status Stamp (Draft or Approved) in the SAME PLACE
@@ -2308,18 +2308,15 @@ const GenericWithoutHeaderLayoutPrint = (
     const discount = firstItem.discount || firstItem.disc_amt || 0;
     const taxableAmount = grossAmount - discount;
     const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
-    const vatAmount = taxableAmount * (vatRate / 100);
-    const grandTotal = taxableAmount + vatAmount;
-
     const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
-    let advanceCalc = null;
-    if (isAdvancePayment) {
-      advanceCalc = calculateAdvanceAmount(grandTotal, firstItem);
-    }
+    const advanceAmount = isAdvancePayment ? Number(firstItem.inv_qty || 0) : 0;
+    const balanceClaiming = isAdvancePayment && advanceAmount > 0 ? taxableAmount - advanceAmount : taxableAmount;
+    const vatAmount = balanceClaiming * (vatRate / 100);
+    const grandTotal = balanceClaiming + vatAmount;
 
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    const boxHeight = isAdvancePayment ? 42 : 35;
+    const boxHeight = isAdvancePayment && advanceAmount > 0 ? 48 : 35;
     const boxStartY = currentY;
 
     doc.setDrawColor(180);
@@ -2337,10 +2334,8 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.setFont(undefined, "normal");
     doc.setFontSize(8);
 
-    const amountForWords =
-      isAdvancePayment && advanceCalc ? advanceCalc.balanceAmount : grandTotal;
     const amountInWords = convertAmountToWords(
-      amountForWords,
+      grandTotal,
       firstItem.fc || "AED",
     );
     const amountLines = doc.splitTextToSize(amountInWords, leftMaxWidth);
@@ -2400,11 +2395,25 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    doc.text("Taxable Amount:", rightLabelX, rightY);
+    doc.text("Sub Total:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
+
+    if (isAdvancePayment && advanceAmount > 0) {
+      doc.text("Advance Amount:", rightLabelX, rightY);
+      doc.text(advanceAmount.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+
+      doc.text("Balance Claiming:", rightLabelX, rightY);
+      doc.text(balanceClaiming.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+    }
 
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
@@ -2415,31 +2424,6 @@ const GenericWithoutHeaderLayoutPrint = (
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
-
-    if (isAdvancePayment && advanceCalc) {
-      rightY += 4;
-      doc.setLineWidth(0.3);
-      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-      rightY += 4;
-
-      doc.setFontSize(9);
-      doc.setFont(undefined, "bold");
-      doc.setTextColor(0, 0, 0);
-
-      doc.text("Advance Amount:", rightLabelX, rightY);
-      doc.text(advanceCalc.advanceAmount.toFixed(2), rightValueX, rightY, {
-        align: "right",
-      });
-
-      rightY += 4;
-
-      doc.setFontSize(10);
-      doc.setFont(undefined, "bold");
-      doc.text("Balance Due:", rightLabelX, rightY);
-      doc.text(advanceCalc.balanceAmount.toFixed(2), rightValueX, rightY, {
-        align: "right",
-      });
-    }
 
     currentY = boxStartY + boxHeight + 5;
   } else {
@@ -2509,12 +2493,9 @@ const GenericWithoutHeaderLayoutPrint = (
 
     // Seal centered
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-
-      const sealX = pageWidth / 2 - sealSize / 2;
-
-      const sealY = startY - sealSize + 2;
-
+      const sealSize = 20;
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -2553,9 +2534,11 @@ const GenericWithoutHeaderLayoutPrint = (
   } else {
     // Non-delivery order: seal centered above the signature line
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-      const sealX = pageWidth / 2 - sealSize / 2;
-      const sealY = sigY - sealSize + 2;
+      const sealSize = 20; // Reduced size from 25 to 20
+      // Right block text is right-aligned at (pageWidth - 15). 
+      // Subtracting 35 centers a 20px image comfortably above that alignment space.
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -2784,15 +2767,15 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     const discount = firstItem.discount || firstItem.disc_amt || 0;
     const taxableAmount = grossAmount - discount;
     const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
-    const vatAmount = taxableAmount * (vatRate / 100);
-    const grandTotal = taxableAmount + vatAmount;
-
     const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
     const advanceAmount = isAdvancePayment ? Number(firstItem.inv_qty || 0) : 0;
+    const balanceClaiming = isAdvancePayment && advanceAmount > 0 ? taxableAmount - advanceAmount : taxableAmount;
+    const vatAmount = balanceClaiming * (vatRate / 100);
+    const grandTotal = balanceClaiming + vatAmount;
 
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    const boxHeight = isAdvancePayment && advanceAmount > 0 ? 39 : 35;
+    const boxHeight = isAdvancePayment && advanceAmount > 0 ? 48 : 35;
     const boxStartY = currentY;
 
     doc.setDrawColor(0);
@@ -2850,11 +2833,25 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    doc.text("Taxable Amount:", rightLabelX, rightY);
+    doc.text("Sub Total:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
+
+    if (isAdvancePayment && advanceAmount > 0) {
+      doc.text("Advance Amount:", rightLabelX, rightY);
+      doc.text(advanceAmount.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+
+      doc.text("Balance Claiming:", rightLabelX, rightY);
+      doc.text(balanceClaiming.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+    }
 
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
@@ -2865,22 +2862,6 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.setFontSize(10);
     doc.text("Net Total:", rightLabelX, rightY);
     doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
-
-    if (isAdvancePayment && advanceAmount > 0) {
-      rightY += 4;
-      doc.setLineWidth(0.3);
-      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-      rightY += 4;
-
-      doc.setFontSize(9);
-      doc.setFont(undefined, "bold");
-      doc.setTextColor(0, 0, 0);
-
-      doc.text("Advance Amount:", rightLabelX, rightY);
-      doc.text(advanceAmount.toFixed(2), rightValueX, rightY, {
-        align: "right",
-      });
-    }
 
     currentY = boxStartY + boxHeight + 5;
   } else {
@@ -2934,9 +2915,11 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
 
     // Seal - centered on page
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-      const sealX = pageWidth / 2 - sealSize / 2;
-      const sealY = startY - sealSize + 2;
+      const sealSize = 20; // Reduced size from 25 to 20
+      // Right block text is right-aligned at (pageWidth - 15). 
+      // Subtracting 35 centers a 20px image comfortably above that alignment space.
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -2970,9 +2953,11 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
   } else {
     // Non-delivery order: seal centered above the signature line
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-      const sealX = pageWidth / 2 - sealSize / 2;
-      const sealY = sigY - sealSize + 2;
+      const sealSize = 20; // Reduced size from 25 to 20
+      // Right block text is right-aligned at (pageWidth - 15). 
+      // Subtracting 35 centers a 20px image comfortably above that alignment space.
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -3176,12 +3161,15 @@ const GenericWithHeaderLayoutPrint = (
     const discount = firstItem.discount || firstItem.disc_amt || 0;
     const taxableAmount = grossAmount - discount;
     const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
-    const vatAmount = taxableAmount * (vatRate / 100);
-    const grandTotal = taxableAmount + vatAmount;
+    const isAdvancePayment = firstItem.awb?.trim().toUpperCase() === "ADVANCE";
+    const advanceAmount = isAdvancePayment ? Number(firstItem.inv_qty || 0) : 0;
+    const balanceClaiming = isAdvancePayment && advanceAmount > 0 ? taxableAmount - advanceAmount : taxableAmount;
+    const vatAmount = balanceClaiming * (vatRate / 100);
+    const grandTotal = balanceClaiming + vatAmount;
 
     const boxMargin = 15;
     const boxWidth = pageWidth - 2 * boxMargin;
-    const boxHeight = 35;
+    const boxHeight = isAdvancePayment && advanceAmount > 0 ? 48 : 35;
     const boxStartY = currentY;
 
     doc.setDrawColor(0);
@@ -3238,11 +3226,25 @@ const GenericWithHeaderLayoutPrint = (
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
 
-    doc.text("Taxable Amount:", rightLabelX, rightY);
+    doc.text("Sub Total:", rightLabelX, rightY);
     doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
     rightY += 0.5;
     doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
     rightY += 3.5;
+
+    if (isAdvancePayment && advanceAmount > 0) {
+      doc.text("Advance Amount:", rightLabelX, rightY);
+      doc.text(advanceAmount.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+
+      doc.text("Balance Claiming:", rightLabelX, rightY);
+      doc.text(balanceClaiming.toFixed(2), rightValueX, rightY, { align: "right" });
+      rightY += 0.5;
+      doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
+      rightY += 3.5;
+    }
 
     doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
     doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
@@ -3306,9 +3308,11 @@ const GenericWithHeaderLayoutPrint = (
 
     // Seal - centered on page
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-      const sealX = pageWidth / 2 - sealSize / 2;
-      const sealY = startY - sealSize + 2;
+      const sealSize = 20; // Reduced size from 25 to 20
+      // Right block text is right-aligned at (pageWidth - 15). 
+      // Subtracting 35 centers a 20px image comfortably above that alignment space.
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -3342,9 +3346,9 @@ const GenericWithHeaderLayoutPrint = (
   } else {
     // Non-delivery order: seal centered above the signature line
     if (REPORT_SEAL_IMAGE) {
-      const sealSize = 25;
-      const sealX = pageWidth / 2 - sealSize / 2;
-      const sealY = sigY - sealSize + 2;
+      const sealSize = 20;
+      const sealX = (pageWidth - 15) - 35;
+      const sealY = sigY - sealSize - 2;
       doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
     }
 
@@ -3496,7 +3500,6 @@ const SalesReturnTemplate = (
     doc.setTextColor(200, 30, 30); // deep red
     doc.text("RETURN REASON:", margin, sectionY + 6);
 
-    // 🩶 Reason text (gray, normal)
     const returnInfo = `${(
       firstItem.Reason_of_Return || ""
     ).toUpperCase()} - ${(firstItem.Condition_of_Part || "").toUpperCase()}`;
@@ -3524,7 +3527,7 @@ const SalesReturnTemplate = (
   });
 
   const tableHead = [columns.map((col) => col.header)];
-  const tableBody = generateTableRows(data, config, includeCode);
+  const tableBody = generateTableRows(data, config, includeCode, VATPERCENTAGE);
 
   const tableStartY = yPosition;
   const usableHeight =
@@ -3913,7 +3916,6 @@ const SampleIssueTemplate = (
   });
 
   // ==== Force Signatures to the Bottom Margin ====
-  // Calculate the ultimate bottom anchor point (right above your footer graphic)
   let signatureY = pageHeight - footerImageHeight - 20;
 
   // Collision Guard: If table content printed deeply down the page and overwrote that area...
@@ -3926,11 +3928,12 @@ const SampleIssueTemplate = (
   doc.setFont(undefined, "bold");
   doc.setFontSize(9);
 
-  // Position Seal safely relative to signature baseline
+  // Position Seal safely relative to signature baseline and right margin alignment
   if (REPORT_SEAL_IMAGE) {
-    const sealSize = 25;
-    const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = signatureY - 15;
+    const sealSize = 20;
+    // Matches the right alignment anchor (pageWidth - 15) minus an offset to place it above the text field
+    const sealX = (pageWidth - 15) - 35;
+    const sealY = signatureY - sealSize - 2;
     doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
@@ -4148,10 +4151,11 @@ const SampleReturnTemplate = (
   // ==== Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
 
+  // Fix: Cleaned up SampleReturnTemplate to use currentY dynamically, matching SampleIssueTemplate's right alignment behavior
   if (REPORT_SEAL_IMAGE) {
-    const sealSize = 25;
-    const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = currentY - sealSize + 2;
+    const sealSize = 20;
+    const sealX = (pageWidth - 15) - 35;
+    const sealY = currentY - sealSize - 2;
     doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
@@ -4937,6 +4941,7 @@ const generatePDF = (
       config,
       REPORT_HEADER_IMAGE,
       REPORT_FOOTER_IMAGE,
+      false,
       VATPERCENTAGE,
       VATMODE,
     );

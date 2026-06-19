@@ -53,7 +53,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const INVMETHOD = CURRENT_USER_OBJECT[0]?.invMethod;
-  const defaultLocation = localStorage.getItem("defaultLocation") || "A";
+  const defaultLocation = localStorage.getItem("departmentLocation") || "A";
 
 
   const todayDate = getTodayDate();
@@ -73,6 +73,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [currentLocation, setCurrentLocation] = useState(defaultLocation);
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
+  const [locationList, setLocationList] = useState([]);
   const [glSettings, setGlSettings] = useState([]);
 
   const [discountAmount, setDiscountAmount] = useState("");
@@ -164,10 +165,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       sino: idx + 1,
       code: item.code || "",
       description: item.idesc || "",
-      location: item.locn || "A",
+      location: currentLocation,
       unit: item.unit || "PCS",
       qty: Number(item.tr_qty) || 0,
-      unitCost: Number(item.unit_cost) || 0,
+      unitCost: Number(item.unit_price) || 0,
       unitPrice: Number(item.unit_price) || 0,
       discountPercent: Number(item.discount) || 0,
       amount: Number(item.line_total) || 0,
@@ -230,6 +231,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
+    const simpleTotal = round(
+      processedItems.reduce((sum, item) => sum + (Number(item.unitPrice) * Number(item.qty) || 0), 0),
+    );
+
     return {
       grossAmount: grossAmount.toFixed(2),
       taxableAmount: taxableAmount.toFixed(2),
@@ -239,6 +244,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       netAmount: netAmount.toFixed(2),
       bcAmt: bcAmt.toFixed(2),
       costAmountTotal: costAmountTotal.toFixed(2),
+      simpleTotal: simpleTotal.toFixed(2),
     };
   };
 
@@ -342,7 +348,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         setCrAccount(brInAccount?.ACCOUNT || "")
         setCrDesc(brInAccount?.accdesc || "")
         const stkAcc = settings.find(
-          (item) => item.Scrn_code === "SI-STK-C",
+          (item) => item.Scrn_code === "BT-IN-D",
         );
         setDrAccount(stkAcc?.ACCOUNT || "")
         setDrDesc(stkAcc?.accdesc || "")
@@ -369,6 +375,17 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       fetchGLSettings();
     }
   }, [mode, fetchGLSettings]);
+
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`;
+        const res = await request({ url, method: "GET", timeout: 10000 });
+        setLocationList(res || []);
+      } catch (_) { }
+    };
+    fetchLocations();
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
 
   const fetchMarginPercent = useCallback(async () => {
     const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLIST/${DEPARTMENT}/-`;
@@ -468,7 +485,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         cntrl: item.cntrl || "",
         Fraction: Number(item.fraction) || 1,
         "vat%": Number(item.vatPercent) || 0,
-        "Unit Cost": Number(item.unitCost?.toFixed(3)) || 0,
+        "Unit Cost": documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (Number(Number(item.unitPrice).toFixed(3)) || 0) : (Number(Number(item.unitCost).toFixed(3)) || 0),
         dono: "0",
         sono: "0",
         quotno: "0",
@@ -499,7 +516,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         inv_no: documentData.documentNo || "",
         cust_acc: drAccount || "",
         inv_total: totals.netAmount || "0.00",
-        inv_cost: totals.costAmountTotal,
+        inv_cost: documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (totals.netAmount || "0.00") : totals.costAmountTotal,
         jv_num: "0",
         comments: documentData.remarks || "",
         disc_amt: discountAmount || "0",
@@ -694,6 +711,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           unit: row.unit || row.punit || "",
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           unitCost: row.unit_cost?.toFixed(3) || "",
+          unitPrice: row.unit_price?.toFixed(3) || "",
           discount: row.discount || 0,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc || 0,
@@ -795,7 +813,15 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                   <div className="lg:flex hidden items-center gap-3">
                     <button
                       onClick={() => {
-                        navigate("/sample_issue_list");
+                        navigate(
+                          documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+                            ? "/sample_issue_list"
+                            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+                              ? "/branch_transfer_list"
+                              : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                                ? "/branch_transfer_in_list"
+                                : "/stock_transfer_in_list",
+                        );
                       }}
                       className="flex items-center gap-2 px-5 py-2.5 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-lg shadow hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -924,7 +950,24 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                         <td className="border px-2 py-1">{item.code}</td>
                         <td className="border px-2 py-1">{item.description}</td>
                         <td className="border px-2 py-1 text-right">{item.unitPrice ?? item["unitPrice"] ?? item["Unit Price"] ?? 0}</td>
-                        <td className="border px-2 py-1">{item.location}</td>
+                        <td className="border px-2 py-1">
+                          <select
+                            value={item.location || currentLocation}
+                            onChange={(e) => {
+                              const updated = items.map((it) =>
+                                it.id === item.id ? { ...it, location: e.target.value } : it,
+                              );
+                              setItems(updated);
+                            }}
+                            className="border border-gray-300 rounded px-1 py-0.5 text-sm w-full"
+                          >
+                            {locationList.map((loc) => (
+                              <option key={loc.loc_code} value={loc.loc_code}>
+                                {loc.loc_code} - {loc.DESC}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
                         <td className="border px-2 py-1">{item.unit}</td>
                         <td className="border px-2 py-1 text-right">{item.qty}</td>
                       </tr>
@@ -945,13 +988,13 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                 <div className="text-lg font-semibold text-gray-700">
                   Total Amount:{" "}
                   <span className="text-2xl font-bold text-blue-600">
-                    {totals.netAmount}
+                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? totals.simpleTotal : totals.netAmount}
                   </span>
                 </div>
                 <div className="text-lg font-semibold text-gray-700">
                   Total Cost:{" "}
                   <span className="text-2xl font-bold text-green-600">
-                    {totals.costAmountTotal}
+                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? totals.simpleTotal : totals.costAmountTotal}
                   </span>
                 </div>
               </div>

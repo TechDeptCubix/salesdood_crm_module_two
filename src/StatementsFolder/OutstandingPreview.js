@@ -10,6 +10,7 @@ const OutstandingPreview = ({
   statementDataFromAPI,
   handleCloseStatement,
 }) => {
+  console.log("statementDataFromAPI", statementDataFromAPI)
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -126,17 +127,17 @@ const OutstandingPreview = ({
           <PDFDownloadLink
             document={
               <OutstandingDocument
-               statementDataFromAPI={statementDataFromAPI}
-              accountData={statementDataFromAPI}
-              outstandingData={statementData}
-              outstandingDataRecordsFromAPI={statementDataRecordsFromAPI}
-              systemFromDate={statementData}
-              systemToDate={statementData}
-              totals={totals}
-              outstandingDataAccount={outstandingDataAccount}
-              outstandingDataAccountName={outstandingDataAccountName}
-              outstandingDataAccountTRN={outstandingDataAccountTRN}
-              agingData={agingData}
+                statementDataFromAPI={statementDataFromAPI}
+                accountData={statementDataFromAPI}
+                outstandingData={statementData}
+                outstandingDataRecordsFromAPI={statementDataRecordsFromAPI}
+                systemFromDate={statementData}
+                systemToDate={statementData}
+                totals={totals}
+                outstandingDataAccount={outstandingDataAccount}
+                outstandingDataAccountName={outstandingDataAccountName}
+                outstandingDataAccountTRN={outstandingDataAccountTRN}
+                agingData={agingData}
               />
             }
             fileName="outstanding-statement.pdf"

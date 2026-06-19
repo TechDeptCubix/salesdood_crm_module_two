@@ -116,6 +116,26 @@ export function generateColumnsFromData(data) {
         : true,
     )
     .map((key) => {
+      // const baseColumn = {
+      //   field: key,
+      //   headerName: key
+      //     .replace(/_/g, " ")
+      //     .replace(/\b\w/g, (c) => c.toUpperCase()),
+      //   minWidth: columnWidths[key] || 100,
+      //   flex: columnWidths[key] ? undefined : 1,
+      //   resizable: true,
+      //   type: typeof data[0][key] === "number" ? "number" : "string",
+      // };
+      const isDocumentNumberField =
+        key.toLowerCase() === "inv" ||
+        key.toLowerCase().includes("invno") ||
+        key.toLowerCase().includes("invoice") ||
+        key.toLowerCase().includes("do no") ||
+        key.toLowerCase().includes("doc no") ||
+        key.toLowerCase().includes("voucher no") ||
+        key.toLowerCase().includes("slno") ||
+        key.toLowerCase().includes("serial");
+
       const baseColumn = {
         field: key,
         headerName: key
@@ -124,8 +144,50 @@ export function generateColumnsFromData(data) {
         minWidth: columnWidths[key] || 100,
         flex: columnWidths[key] ? undefined : 1,
         resizable: true,
-        type: typeof data[0][key] === "number" ? "number" : "string",
+
+        // Force document numbers as strings
+        type: isDocumentNumberField
+          ? "string"
+          : typeof data[0][key] === "number"
+            ? "number"
+            : "string",
       };
+
+      // Prevent comma formatting on document numbers
+      if (isDocumentNumberField) {
+        return {
+          ...baseColumn,
+          valueFormatter: (params) => {
+            if (params.value == null) return "";
+            return String(params.value).replace(/\.0$/, "");
+          },
+          renderCell: (params) => {
+            const cleanValue = String(params.value ?? "").replace(/\.0$/, "");
+
+            // 2. Specific color injection if this exact field is INVNO
+            if (key.toUpperCase() === "INVNO") {
+              const cashcred = String(params.row?.cashcred || params.row?.CASHCRED || "").trim().toUpperCase();
+              const color = cashcred === "C" ? "#16a34a" : "#dc2626"; // Green for C, Red otherwise
+
+              return (
+                <div style={{
+                  color: color,
+                  fontWeight: 600,
+                  fontSize: "0.85rem",
+                  display: "flex",
+                  alignItems: "center",
+                  height: "100%"
+                }}>
+                  {cleanValue}
+                </div>
+              );
+            }
+
+            // Default string rendering for other generic document number fields
+            return <span>{cleanValue}</span>;
+          },
+        };
+      }
 
       if (isDateKey(key)) {
         return {
@@ -134,6 +196,20 @@ export function generateColumnsFromData(data) {
         };
       }
 
+      // if (key.toUpperCase() === "INVNO") {
+      //   return {
+      //     ...baseColumn,
+      //     renderCell: (params) => {
+      //       const cashcred = String(params.row.cashcred || params.row.CASHCRED || "").trim().toUpperCase();
+      //       const color = cashcred === "C" ? "#16a34a" : "#dc2626";
+      //       return (
+      //         <span style={{ color, fontWeight: 600, fontSize: "0.85rem" }}>
+      //           {params.value}
+      //         </span>
+      //       );
+      //     },
+      //   };
+      // }
       if (key === "STATUS") {
         return {
           ...baseColumn,

@@ -843,7 +843,7 @@ const Reciept = () => {
         account: "", // will be overridden
         jvnum: rvnoFromAPI || "",
         ref: "",
-        entry_ref: "entry_ref",
+        entry_ref: descriptionInput,
         type: "", // will be overridden
         curno: (selectedCurrency || currencies[0])?.curno || "",
         curamount: Number(amtRecieved).toFixed(3) || "",

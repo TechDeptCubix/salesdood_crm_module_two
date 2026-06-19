@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     position: "absolute",
-    bottom: 64, 
+    bottom: 64,
     left: 20,
     right: 20,
     flexDirection: "row",
@@ -175,6 +175,7 @@ const OutstandingDocument = ({
   outstandingDataAccountTRN,
   agingData,
 }) => {
+  console.log("outstandingDataRecordsFromAPI", outstandingDataRecordsFromAPI)
   const apiPaths = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -291,7 +292,7 @@ const OutstandingDocument = ({
 
             {/* ✅ LPO wrapped in View so text wraps to next line */}
             <View style={{ flex: COL.lpo }}>
-              <Text style={styles.cell}>{r.LPO || "-"}</Text>
+              <Text style={styles.cell}>{r.DESCRIPTION || "-"}</Text>
             </View>
 
             <View style={{ flex: COL.debit }}>

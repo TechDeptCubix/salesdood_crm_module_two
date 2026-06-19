@@ -145,7 +145,7 @@ export const workOrderData = [
     soUid: "",
   },
 ];
-const defaultLocation = localStorage.getItem("defaultLocation") || "A";
+const defaultLocation = localStorage.getItem("departmentLocation") || "A";
 
 export const stockTransferInData = [
   {

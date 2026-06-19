@@ -114,7 +114,7 @@ const BranchTransferInList = () => {
                             f5Mode={"POSETTLEMENT"}
                             showApproveReject={false}
                             reviewMode="PURCHASEORDER"
-                            showEdit={false}
+                            showEdit={true}
 
                         />
                     </div>
