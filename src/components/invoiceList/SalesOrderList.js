@@ -89,9 +89,8 @@ const SalesOrderList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -129,7 +128,8 @@ const SalesOrderList = () => {
               }
               reviewMode="SALESORDER"
               isSalesOrderEditable={isSalesOrderEditable}
-            />
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("AA")} />
           </div>
         </div>
       </div>

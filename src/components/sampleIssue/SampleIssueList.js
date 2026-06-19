@@ -40,7 +40,7 @@ const SampleIssueList = () => {
     p2Value: "-",
     docNoField: "DEMNO",
     editRoute: "/sample_issue",
-    screenCode: "SISSUECOUNT",
+    screenCode: "SAMPLEISSUECOUNT",
     initialSearchType: "-",
   });
   const handleExport = () => {
@@ -84,9 +84,8 @@ const SampleIssueList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}

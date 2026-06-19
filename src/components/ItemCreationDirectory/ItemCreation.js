@@ -1324,15 +1324,17 @@ const ItemCreation = () => {
               />
             </div> */}
 
-            <div className="col-span-2  my-2">
-              <label className=" text-xs text-gray-600  my-2  ">
+            <div className="col-span-2 my-2">
+              <label className="text-xs text-gray-600 my-2">
                 Description
               </label>
-              <input
+
+              <textarea
                 value={formData.description || ""}
                 onChange={(e) => handleChange("description", e.target.value)}
-                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200 resize-none"
                 placeholder="Description"
+                rows={2}
               />
             </div>
 

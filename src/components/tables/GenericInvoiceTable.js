@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import { Plus, Trash, Settings, Eye, EyeOff, Minus } from "lucide-react";
-import { FormControl, InputBase, MenuItem, Select } from "@mui/material";
+import { Autocomplete, FormControl, InputBase, MenuItem, Select, TextField } from "@mui/material";
 import { VscInsert } from "react-icons/vsc";
 import useApi from "../../hooks/useApi";
 import useColumnManager from "../../hooks/useColumnManager";
@@ -1853,7 +1853,7 @@ const GenericInvoiceTable = ({
     ],
   );
 
-  // MODIFIED: renderSelectCell now handles lazy loading for unit field
+  // MODIFIED: renderSelectCell now handles lazy loading for unit field and caps lock input fixes
   const renderSelectCell = useCallback(
     (params, field, options) => {
       const item = items.find((item) => item.id === params.row.id);
@@ -1875,6 +1875,77 @@ const GenericInvoiceTable = ({
 
       const safeValue = params.value || "";
 
+      if (isUnitField) {
+        const autocompleteOptions = validOptions.map((opt) => opt.value);
+        return (
+          <div data-row-id={rowId} data-field={field}>
+            <Autocomplete
+              freeSolo
+              size="small"
+              options={autocompleteOptions}
+              value={safeValue}
+              openOnFocus={false}
+              autoCapitalize="characters"
+              onOpen={async () => {
+                if (item?.code && !unitsFetchedForRows.has(rowId)) {
+                  await fetchUnitOptions(item.code, rowId, params.value);
+                }
+              }}
+              // FIXED: Using standard change interception with safety fallback parameters
+              onChange={(e, newValue) => {
+                updateItem(rowId, field, (newValue || "")?.toUpperCase());
+              }}
+              // FIXED: Added checking conditions for 'input' mutation reasons to support clean Shift/Caps updates
+              onInputChange={(e, newValue, reason) => {
+                if (reason === "input" || reason === "clear") {
+                  updateItem(rowId, field, (newValue || "")?.toUpperCase());
+                }
+              }}
+              onBlur={() => {
+                handleCellBlur();
+              }}
+              renderInput={(inputParams) => (
+                <TextField
+                  {...inputParams}
+                  variant="standard"
+                  onFocus={(e) => {
+                    e.stopPropagation();
+                    handleCellFocus(item);
+                    setFocusedCell({ rowId, field });
+                  }}
+                  onKeyDown={(e) => {
+                    // FIXED: Prevent native execution rules from dropping programmatic tracking modifiers
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      navigateToNextCell(rowId, field);
+                    }
+                  }}
+                  sx={{
+                    "& .MuiInputBase-root": {
+                      fontSize: "0.875rem",
+                      padding: "0 4px",
+                    },
+                    "& .MuiInputBase-input": {
+                      padding: "2px 4px",
+                    },
+                    "& input": {
+                      textTransform: "uppercase",
+                    },
+                  }}
+                />
+              )}
+              sx={{
+                "& .MuiAutocomplete-inputRoot": {
+                  padding: "0 4px",
+                  flexWrap: "nowrap",
+                },
+              }}
+            />
+          </div>
+        );
+      }
+
       return (
         <div data-row-id={rowId} data-field={field}>
           <FormControl size="small" fullWidth variant="standard">
@@ -1892,16 +1963,6 @@ const GenericInvoiceTable = ({
               onBlur={(e) => {
                 e.stopPropagation();
                 handleCellBlur();
-              }}
-              onOpen={async (e) => {
-                // MODIFIED: Fetch units when dropdown opens
-                if (
-                  isUnitField &&
-                  item.code &&
-                  !unitsFetchedForRows.has(rowId)
-                ) {
-                  await fetchUnitOptions(item.code, rowId, params.value);
-                }
               }}
               onKeyDown={(e) => {
                 if (
@@ -1940,12 +2001,11 @@ const GenericInvoiceTable = ({
                 fontFamily: "inherit",
                 position: "relative",
                 fontSize: "0.875rem",
+                // ... Your DataGrid cell/header styles remain exactly the same
                 "& .MuiDataGrid-cell": {
                   borderColor: "#e5e7eb",
                   padding: 0,
-                  "&:focus, &:focus-within": {
-                    outline: "none",
-                  },
+                  "&:focus, &:focus-within": { outline: "none" },
                   "&:focus-within": {
                     outline: "2px solid #3b82f6",
                     outlineOffset: "-1px",
@@ -1961,30 +2021,21 @@ const GenericInvoiceTable = ({
                   color: "#374151",
                   backgroundColor: "#e5e7eb",
                   borderRight: "1px solid #e5e7eb",
-                  "&:last-of-type": {
-                    borderRight: "none",
-                  },
+                  "&:last-of-type": { borderRight: "none" },
                 },
                 "& .MuiDataGrid-columnSeparator": {
                   color: "#d1d5db",
                   visibility: "visible",
                 },
-                "& .MuiDataGrid-row:hover": {
-                  backgroundColor: "#f3f4f6",
-                },
-                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
-                {
+                "& .MuiDataGrid-row:hover": { backgroundColor: "#f3f4f6" },
+                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within": {
                   outline: "none",
                 },
                 "& .MuiDataGrid-row.Mui-selected": {
                   backgroundColor: "#dbeafe",
-                  "&:hover": {
-                    backgroundColor: "#bfdbfe",
-                  },
+                  "&:hover": { backgroundColor: "#bfdbfe" },
                 },
-                "& .MuiDataGrid-row:nth-of-type(even)": {
-                  backgroundColor: "#fafafa",
-                },
+                "& .MuiDataGrid-row:nth-of-type(even)": { backgroundColor: "#fafafa" },
               }}
             >
               {validOptions.map((option) => (

@@ -87,9 +87,8 @@ const PurchaseOrderList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -122,6 +121,11 @@ const PurchaseOrderList = () => {
                   : canUserSeeThis("HN") || canUserSeeThis("MG")
               }
               reviewMode="PURCHASEORDER"
+              showEdit={
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
+                  ? true
+                  : canUserSeeThis("AF")
+              }
             />
           </div>
         </div>

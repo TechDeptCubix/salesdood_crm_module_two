@@ -468,10 +468,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           nextAction: main.NextAction || "",
           voucherType: main.cap || "",
           deliveryType: main.delivType || "",
-          jv_num: main.jv_num || "0",
+          jv_num: main.jv_num || main.sr_inv_no || "0",
           job: main.job_code || "",
           tr_refno: main.tr_refno,
           project: main.insurance || "",
+
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -524,7 +525,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           sino: idx + 1,
           code: row.code || row.do_icode || row.so_icode,
           description: row.idesc,
-          location: row.locn || "A",
+          location: row.locn || row.do_locn || "A",
           unit: row.unit,
           qty: row.tr_qty2 || row.do_qty || row.so_qty,
           originalQty: row.tr_qty2 || row.do_qty || row.so_qty,
@@ -598,6 +599,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           remarks: main.comments || "",
           governor: main.governor,
           project: main.insurance || "",
+          jv_num: main.jv_num
         }));
         handleAccountSelect(
           main.cashcred?.trim() === "C"
@@ -680,6 +682,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
       // set the transfer input to show chosen inv
       setTransferInvNo(inv);
+      setDocumentData((prev) => {
+        return { ...prev, jv_num: inv }
+      });
 
       // close the transfer modal
       setIsTransferModalOpen(false);
@@ -881,7 +886,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             sino: idx + 1,
             code: row.so_icode || row.do_icode || row.prod_code,
             description: row.idesc || row.prod_Description,
-            location: row.locn || "A",
+            location: row.locn || row.do_locn || "A",
             unit: row.unit?.trim() || row.prod_Unit,
             qty: row.so_qty || row.Do_qty || row.prod_Qty,
             unitPrice: row.so_cost || row.do_fprice || row.prod_Price || 0,
@@ -934,7 +939,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const account = response[0];
         setAccountData(account);
         console.log("Fetched Account Data:", account);
-
+        setDocumentData((prev) => ({
+          ...prev,
+          governor: account?.TRN || "",
+        }));
         // Only autofill TRN if NOT editing a document and NOT transferring
         const createMode = mode === "new";
         const isTransfer = Boolean(transferInvNo);
@@ -1714,6 +1722,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       });
 
     console.log(`${config.title} Rows:`, documentRows);
+    // return
 
     try {
       const response = await fetch(`${BASE_URL}${config.apiEndpoints.save}`, {
@@ -2151,6 +2160,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               fetchDocumentDetail={fetchDocumentDetail}
               onPickItems={onPickItems}
               onImportExcel={handleImportExcel}
+              glSettings={glSettings}
             />
 
             <SummaryTotalCard

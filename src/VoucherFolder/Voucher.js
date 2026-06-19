@@ -194,6 +194,7 @@ const Voucher = () => {
   const isDebitZero = Number(sumOfDebit) === 0;
   const isDifferenceZero = Number(difference) === 0;
   const isAnyAccountEmpty = entries.some((entry) => !entry?.account?.trim());
+  const isAnyAmountZero = entries.some((entry) => Number(entry.AMOUNT) === 0 && !entry?.hideshow);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
   const location = useLocation();
@@ -245,7 +246,8 @@ const Voucher = () => {
     !isDifferenceZero ||
     isAnyAccountEmpty ||
     isAnyAccountLength ||
-    isSelectedAccount;
+    isSelectedAccount ||
+    isAnyAmountZero;
 
   // const isRecurringDisabled =
   //   isAnyAccountEmpty || !isDifferenceZero || isDebitZero || isCreditZero;
@@ -2807,6 +2809,7 @@ const Voucher = () => {
                                 chqNoRefs.current[index]?.focus(); // move focus to INV input
                               }
                             }}
+                            type="number"
                             className="w-full text-right px-2 py-1 text-sm border-none rounded"
                           />
                         </td>
@@ -3388,9 +3391,9 @@ const Voucher = () => {
                                 ? "Account length must be equal to 8"
                                 : isSelectedAccount
                                   ? "Select Account from list"
-                                  : // : isCorrectLength
-                                  // ? "Account length is not 8"
-                                  ""
+                                  : isAnyAmountZero
+                                    ? "Amount must not be zero"
+                                    : ""
                   }
                   arrow
                 >
@@ -3436,7 +3439,9 @@ const Voucher = () => {
                                 ? "Account length must be equal to 8"
                                 : isSelectedAccount
                                   ? "Select Account from list"
-                                  : ""
+                                  : isAnyAmountZero
+                                    ? "Amount must not be zero"
+                                    : ""
                   }
                   arrow
                 >

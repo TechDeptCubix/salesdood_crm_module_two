@@ -25,9 +25,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
   const vatRate = vatPercent / 100;
 
-  let yPosition = 0;
-
-  const headerMargin = 10;
+  const headerMargin = 12;
   const headerHeight = 30;
   const margin = 10;
 
@@ -44,115 +42,105 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   const sectionHeight = 25;
   const signatureHeight = 30;
-  const bottomBlockHeight = sectionHeight + signatureHeight + 10;
+  const bottomBlockHeight = sectionHeight + signatureHeight + 25;
 
   const companyTRN =
     CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
-  // === Header Image ===
-  if (REPORT_HEADER_IMAGE) {
-    doc.addImage(
-      REPORT_HEADER_IMAGE,
-      "PNG",
-      headerMargin,
-      yPosition,
-      pageWidth - 2 * headerMargin,
-      headerHeight,
+  const drawHeaderSection = (pdfDoc) => {
+    let currentY = 0;
+
+    // === Header Image ===
+    if (REPORT_HEADER_IMAGE) {
+      pdfDoc.addImage(
+        REPORT_HEADER_IMAGE,
+        "PNG",
+        headerMargin,
+        currentY,
+        pageWidth - 2 * headerMargin,
+        headerHeight,
+      );
+    }
+
+    currentY += headerHeight + 5;
+
+    // === TAX / COMMERCIAL INVOICE Header ===
+    pdfDoc.setFontSize(16);
+    pdfDoc.setFont(undefined, "bold");
+    pdfDoc.text(
+      isVatApplied ? "TAX INVOICE" : "COMMERCIAL INVOICE",
+      pageWidth / 2,
+      currentY,
+      { align: "center" },
     );
-  }
+    currentY += 6;
 
-  yPosition += headerHeight + 5;
+    if (isVatApplied) {
+      pdfDoc.setFontSize(10);
+      pdfDoc.setFont(undefined, "normal");
+      pdfDoc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, currentY, {
+        align: "center",
+      });
+    }
+    currentY += 5;
+    pdfDoc.setFontSize(10);
 
-  // === TAX / COMMERCIAL INVOICE Header ===
-  doc.setFontSize(16);
-  doc.setFont(undefined, "bold");
-  doc.text(
-    isVatApplied ? "TAX INVOICE" : "COMMERCIAL INVOICE",
-    pageWidth / 2,
-    yPosition,
-    { align: "center" },
-  );
-  yPosition += 6;
+    const boxGap = 2;
+    const contentWidth = pageWidth - 2 * margin;
+    const leftBoxWidth = contentWidth * 0.65;
 
-  if (isVatApplied) {
-    doc.setFontSize(10);
-    doc.setFont(undefined, "normal");
-    doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, {
-      align: "center",
-    });
-  }
-  yPosition += 5;
-  doc.setFontSize(10);
+    const rawAddress = [firstItem.address1, firstItem.address2]
+      .filter((addr) => addr && addr.trim() !== "")
+      .join(", ");
 
-  const boxGap = 2;
-  const contentWidth = pageWidth - 2 * margin;
-  const leftBoxWidth = contentWidth * 0.65;
+    const wrappedAddressLines = pdfDoc.splitTextToSize(rawAddress, leftBoxWidth - 4);
 
-  const fullAddress = [
-    firstItem.address1,
-    firstItem.address2,
-    firstItem.address3,
-  ]
-    .filter((addr) => addr && addr.trim() !== "")
-    .join(", ");
+    const leftTextLines = [
+      firstItem.custref || firstItem.tr_desc || "Client Name",
+      ...wrappedAddressLines,
+      `TEL: ${firstItem.tel || "-"}`,
+      `TRN: ${firstItem.governor || "-"}`,
+    ];
 
-  const leftTextLines = [
-    firstItem.custref || firstItem.tr_desc || "Client Name",
-    fullAddress,
-    `TEL: ${firstItem.tel || "-"}`,
-    `TRN: ${firstItem.governor || "-"}`,
-  ];
+    const lineHeightLeft = 5.5;
+    const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
 
-  const lineHeightLeft = 5.5;
-  const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
+    const rightTextLines = [
+      `Invoice No: ${firstItem.inv_no || "-"}`,
+      `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
+      `LPO No: ${firstItem.lpo_no || "-"}`,
+      `DO No: ${firstItem.do_data || "-"}`,
+      `Salesman: ${firstItem.sale_man || "-"}`,
+    ];
+    const lineHeightRight = 5.5;
+    const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
+    const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
 
-  const rightTextLines = [
-    `Invoice No: ${firstItem.inv_no || "-"}`,
-    `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
-    `LPO No: ${firstItem.lpo_no || "-"}`,
-    `DO No: ${firstItem.do_data || "-"}`,
-    `Salesman: ${firstItem.sale_man || "-"}`,
-  ];
-  const lineHeightRight = 5.5;
-  const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
-  const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
+    let leftY = currentY + 4;
+    for (let i = 0; i < leftTextLines.length; i++) {
+      pdfDoc.setFont(undefined, i === 0 ? "bold" : "normal");
+      pdfDoc.text(leftTextLines[i], margin + 2, leftY);
+      leftY += lineHeightLeft;
+    }
 
-  // Draw Left Info
-  let leftY = yPosition + 4;
-  doc.setFont(undefined, "bold");
-  doc.text(leftTextLines[0], margin + 2, leftY);
-  doc.setFont(undefined, "normal");
-  for (let i = 1; i < leftTextLines.length; i++) {
-    leftY += lineHeightLeft;
-    doc.text(leftTextLines[i], margin + 2, leftY);
-  }
+    const rightBoxX = margin + leftBoxWidth + boxGap;
+    let rightY = currentY + 4;
+    pdfDoc.setFont(undefined, "normal");
+    for (let i = 0; i < rightTextLines.length; i++) {
+      pdfDoc.text(rightTextLines[i], rightBoxX + 2, rightY);
+      rightY += lineHeightRight;
+    }
 
-  // Draw Right Info
-  const rightBoxX = margin + leftBoxWidth + boxGap;
-  let rightY = yPosition + 4;
-  for (let i = 0; i < rightTextLines.length; i++) {
-    doc.text(rightTextLines[i], rightBoxX + 2, rightY);
-    rightY += lineHeightRight;
-  }
+    // Return the final Y height of the header section so the table knows where to start
+    return currentY + boxHeight + 5;
+  };
 
-  yPosition += boxHeight + 5;
+  // Run once initially to discover the starting Y position for page 1 table
+  const startTableY = drawHeaderSection(doc);
 
-  // === Items Table ===
-  // ─── When VAT is not applied, exclude the "VAT AMT" column ───────────────
-  // Header: always show VAT%, only show VAT AMT if VAT is applied
+  // === Items Table Configuration ===
   const tableHead = isVatApplied
-    ? [
-        [
-          "Code",
-          "Description",
-          "Unit",
-          "Qty",
-          "Unit Price",
-          "VAT%",
-          "VAT AMT",
-          "Amount",
-        ],
-      ]
+    ? [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "VAT AMT", "Amount"]]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
   const lineItems = invoiceData.map((item) => {
@@ -173,56 +161,37 @@ const SalesInvoiceDetailedLayoutPrint = (
     };
   });
 
-  // Body rows: include vatAmount column only when VAT is applied
   const tableBody = lineItems.map((item) =>
     isVatApplied
-      ? [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.vatAmount,
-          item.amount,
-        ]
-      : [
-          item.code,
-          item.desc,
-          item.uom,
-          item.qty,
-          item.price,
-          item.vatPercent,
-          item.amount,
-        ],
+      ? [item.code, item.desc, item.uom, item.qty, item.price, item.vatPercent, item.vatAmount, item.amount]
+      : [item.code, item.desc, item.uom, item.qty, item.price, item.vatPercent, item.amount],
   );
 
-  // Column styles adjust based on whether VAT AMT column is present
   const columnStyles = isVatApplied
     ? {
-        0: { halign: "left", cellWidth: 25 }, // Code
-        1: { halign: "left", cellWidth: 50 }, // Description
-        2: { halign: "center", cellWidth: 15 }, // Unit
-        3: { halign: "center", cellWidth: 15 }, // Qty
-        4: { halign: "right", cellWidth: 20 }, // Unit Price
-        5: { halign: "center", cellWidth: 15 }, // VAT%
-        6: { halign: "right", cellWidth: 20 }, // VAT AMT
-        7: { halign: "right", cellWidth: 30 }, // Amount
-      }
+      0: { halign: "left", cellWidth: 25 },
+      1: { halign: "left", cellWidth: 50 },
+      2: { halign: "center", cellWidth: 15 },
+      3: { halign: "center", cellWidth: 15 },
+      4: { halign: "right", cellWidth: 20 },
+      5: { halign: "center", cellWidth: 15 },
+      6: { halign: "right", cellWidth: 20 },
+      7: { halign: "right", cellWidth: 30 },
+    }
     : {
-        0: { halign: "left", cellWidth: 25 }, // Code
-        1: { halign: "left", cellWidth: 60 }, // Description (wider — extra space from removed column)
-        2: { halign: "center", cellWidth: 15 }, // Unit
-        3: { halign: "center", cellWidth: 15 }, // Qty
-        4: { halign: "right", cellWidth: 20 }, // Unit Price
-        5: { halign: "center", cellWidth: 15 }, // VAT%
-        6: { halign: "right", cellWidth: 30 }, // Amount
-      };
+      0: { halign: "left", cellWidth: 25 },
+      1: { halign: "left", cellWidth: 60 },
+      2: { halign: "center", cellWidth: 15 },
+      3: { halign: "center", cellWidth: 15 },
+      4: { halign: "right", cellWidth: 20 },
+      5: { halign: "center", cellWidth: 15 },
+      6: { halign: "right", cellWidth: 30 },
+    };
 
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: yPosition,
+    startY: startTableY,
     theme: "plain",
     tableWidth: "auto",
     margin: {
@@ -238,91 +207,113 @@ const SalesInvoiceDetailedLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
+    // Hook to redraw header on every new autoTable auto-generated page
+    didDrawPage: function (data) {
+      // Avoid redrawing on page 1 since it ran manually at start
+      if (data.pageNumber > 1) {
+        drawHeaderSection(doc);
+      }
+    },
     didDrawCell: function (data) {
       const cell = data.cell;
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
       doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
-      doc.line(
-        cell.x + cell.width,
-        cell.y,
-        cell.x + cell.width,
-        cell.y + cell.height,
-      );
+      doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height);
 
       if (data.row.section === "head") {
         doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
-        doc.line(
-          cell.x,
-          cell.y + cell.height,
-          cell.x + cell.width,
-          cell.y + cell.height,
-        );
+        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
       } else if (data.row.index === data.table.body.length - 1) {
-        doc.line(
-          cell.x,
-          cell.y + cell.height,
-          cell.x + cell.width,
-          cell.y + cell.height,
-        );
+        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
       }
     },
   });
 
   // ─── After table: check if bottom block fits on current page ──────────────
-  const tableEndY = doc.lastAutoTable.finalY || yPosition;
+  const tableEndY = doc.lastAutoTable.finalY || startTableY;
+  const contentWidth = pageWidth - 2 * margin;
   const spaceLeft = pageHeight - footerHeight - 5 - tableEndY;
 
   if (spaceLeft < bottomBlockHeight) {
     doc.addPage();
-    // Footer image is rendered in the final page iteration loop
+    // Manually trigger the header on this newly forced empty summary page
+    drawHeaderSection(doc);
   }
 
   // === Calculate Totals ===
-  const subtotal = invoiceData.reduce(
+  const totalExclVat = invoiceData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
   );
-  const discount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
-  const taxableAmount = subtotal - discount;
-  const vatAmount = taxableAmount * vatRate;
-  const grandTotal = taxableAmount + vatAmount;
+
+  const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
+  const subTotal = totalExclVat - specialDiscount;
+
+  const advancePercent = firstItem.paid_amt;
+  const advanceReceived = subTotal * (advancePercent / 100);
+  const balanceClaimingAmount = subTotal - advanceReceived;
+
+  const vatAmount = isVatApplied ? (balanceClaimingAmount * vatRate) : 0;
+  const grandTotal = balanceClaimingAmount + vatAmount;
+
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
-  // ─── Pin totals block to bottom of last page ──────────────────────────────
-  const sectionTopY =
-    pageHeight - footerHeight - signatureHeight - sectionHeight - 5;
+  let totalRows = 2;
+  if (Number(specialDiscount) > 0) totalRows += 2;
+  if (Number(advanceReceived) > 0) totalRows += 2;
+  if (isVatApplied) totalRows += 1;
 
-  doc.rect(margin, sectionTopY, contentWidth, sectionHeight);
+  const displaySectionHeight = Math.max(20, totalRows * 4.5 + 10);
+  const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - 5;
+
+  // Draw container outline block
+  doc.rect(margin, sectionTopY, contentWidth, displaySectionHeight);
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
   doc.text("Remarks :", margin + 4, textY);
   textY += 6;
-  doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.6 });
+  doc.setFont(undefined, "bolditalic");
+  doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
 
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 
   const printRightLine = (label, value, bold = false) => {
     doc.setFont(undefined, bold ? "bold" : "normal");
-    doc.text(label, rightX - 45, totalsY);
-    doc.text(value.toFixed(2), rightX, totalsY, { align: "right" });
-    totalsY += 4;
+    doc.text(label, rightX - 58, totalsY);
+    doc.text(
+      Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      rightX,
+      totalsY,
+      { align: "right" }
+    );
+    totalsY += 4.5;
   };
 
-  printRightLine("Gross amount", subtotal);
-  printRightLine("Discount", discount);
-  printRightLine("Taxable amount", taxableAmount);
-  if (isVatApplied) {
-    printRightLine(`Vat (${vatPercent}%)`, vatAmount);
+  printRightLine("Total (Excl vat)", totalExclVat);
+
+  if (Number(specialDiscount) > 0) {
+    printRightLine("Special Discount", specialDiscount);
+    printRightLine("Sub Total", subTotal);
   }
-  printRightLine("Grand total", grandTotal, true);
+
+  if (Number(advanceReceived) > 0) {
+    printRightLine(`Advance Received ${advancePercent}%`, advanceReceived);
+    printRightLine("Balance Claiming Amount", balanceClaimingAmount);
+  }
+
+  if (isVatApplied) {
+    printRightLine(`VAT@${vatPercent}%`, vatAmount);
+  }
+
+  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal, true);
 
   // === Signature Section ===
-  const sigY = sectionTopY + sectionHeight + signatureHeight - 10;
+  const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
 
   doc.line(15, sigY, 80, sigY);
   doc.setFontSize(9);
@@ -330,18 +321,17 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.text("Receiver's Signature", 45, sigY + 5, { align: "center" });
 
   if (reportSealImage) {
-    const sealSize = 25;
-    const sealX = pageWidth / 2 - sealSize / 2;
-    const sealY = sigY - sealSize + 2;
+    const sealSize = 20;
+    const rightSignatureCenterX = pageWidth - 45;
+    const sealX = rightSignatureCenterX - (sealSize / 2);
+    const sealY = sigY - sealSize;
     doc.addImage(reportSealImage, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
   doc.line(pageWidth - 80, sigY, pageWidth - 15, sigY);
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, {
-    align: "center",
-  });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, { align: "center" });
 
-  // === Stamp correct "Page X of Y" on all pages ===
+  // === Stamp correct "Page X of Y" and Footer Images on all pages ===
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);

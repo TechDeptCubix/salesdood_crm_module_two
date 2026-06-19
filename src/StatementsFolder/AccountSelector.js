@@ -197,6 +197,7 @@ const AccountSelector = ({
             placeholder="Select or type Account"
             onChange={(e) => setInputValue(e.target.value)}
             onFocus={() => setDropdownOpen(true)}
+            autoFocus
             onBlur={() => setTimeout(() => setDropdownOpen(false), 200)}
             className="outline-none focus:outline-none focus:ring-0 border-none w-full bg-white"
           />
@@ -210,7 +211,7 @@ const AccountSelector = ({
       </div>
 
       {/* Dropdown */}
-      {isDropdownOpen && filteredAccounts?.length > 0 && (
+      {/* {isDropdownOpen && filteredAccounts?.length > 0 && (
         <ul
           className="absolute bg-white border border-gray-300 w-full mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
           onMouseDown={(e) => e.preventDefault()}
@@ -250,7 +251,7 @@ const AccountSelector = ({
             </li>
           ))}
         </ul>
-      )}
+      )} */}
 
       {isModalOpen && (
         <Modal
