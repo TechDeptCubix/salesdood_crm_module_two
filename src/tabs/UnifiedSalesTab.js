@@ -65,6 +65,10 @@ const SalesTab = ({
   setTypedMobileForQuotationFromChild,
   typedMobileForQuotationFromChild,
 }) => {
+  
+  const [currentSelectedPrevRevisionNumber, setCurrentSelectedPrevRevisionNumber] = useState("-")
+  const [previousRevNumberList, setPreviousRevNumberList] = useState(null)
+  const [clickedOnPreviousRevisionList, setClickedOnPreviousRevisionList] = useState(false)
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -429,6 +433,8 @@ const SalesTab = ({
 
         callApiToGetNextActionList(productsInQuotationState);
         callApiToGetFullHistoryOfStatusChange(productsInQuotationState);
+
+        callAPIToGetPreviousRev()
       }
 
       if (mode === "quotation") {
@@ -994,6 +1000,30 @@ const SalesTab = ({
                 : "0"}
             </span>
           </p>
+
+          {/* <p style={{ display: "flex", flexDirection: "column", position: "relative" }}>
+            {" "}
+            <span style={{ color: "#000000", backgroundColor: "#d7d7d7", paddingLeft: "10px", paddingRight: "10px", paddingTop: "2px", paddingBottom: "2px" }} onClick={() => setClickedOnPreviousRevisionList(prev => !prev)}>View Previous Rev{" "}</span>
+            <span style={{ position: "absolute", zIndex: 3,overflowY: "scroll",
+    maxHeight: "200px", backgroundColor: "#f7f7f7", borderWidth: "1px", top: "30px", padding: "2px", width: "100%" }}>
+              {(previousRevNumberList && clickedOnPreviousRevisionList)
+                ?  previousRevNumberList.length > 0 ?  previousRevNumberList.map((item) => {
+                  return (
+
+                    <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
+                      <button onClick={() =>  clickedOnPrevRevision(item.Rev_No) } style={{ backgroundColor: "#d7d7d7", padding: "2px", marginTop: "2px" }}>{item.Rev_No}</button>
+                      {item.Rev_No == currentSelectedPrevRevisionNumber &&
+                        <button onClick={() => { callApiToGetPreviousRevisionDetails(item.Rev_No); setClickedOnPreviousRevisionList(false) }} style={{ backgroundColor: "#000000",color:"#ffffff", padding: "2px", marginBottom: "10px" }}>Confirm and transfer details</button>
+                      }
+                    </div>
+                  )
+                }) : <p>No previous revision</p>
+                :
+                currentSelectedPrevRevisionNumber
+              }
+            </span>
+          </p> */}
+          
         </div>
       );
     } else {
@@ -1105,6 +1135,49 @@ const SalesTab = ({
       );
     }
   };
+
+  const callAPIToGetPreviousRev = () => {
+
+    axios.get(`${API_PATHS[0].API_CONFIG}/api/Search_Itemsnew/${COMPANY_CODE}/QuoteRevList/${productsInQuotationState[0]?.quotation_number}/${CURRENT_SELECTED_DEPARTMENT}`).then((res) => {
+
+      if (res.data) {
+        setPreviousRevNumberList(res.data)
+      }
+    }).catch((err) => {
+      console.log("err", err)
+    })
+  }
+
+  const clickedOnPrevRevision = (rev_number) => {
+
+    setCurrentSelectedPrevRevisionNumber(rev_number)
+
+  }
+
+  const callApiToGetPreviousRevisionDetails = (rev_number) => {
+
+    let url = `${API_PATHS[0].API_CONFIG}/api/CRMTaskMainListFilter/${COMPANY_CODE}/QuoteDetailsRev/-/-/${rev_number}/${productsInQuotationState[0]?.quotation_number}/${CURRENT_SELECTED_DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`
+
+    console.log("revision details  url", url)
+
+    axios.get(url).then((res) => {
+
+      if (res.data) {
+        console.log("revision details ", res.data)
+
+        if(res.data.length > 0){
+
+          console.log("revision details in SalesTab", res.data)
+
+         
+        }
+      }
+
+    }).catch((err) => {
+      console.log("err", err)
+    })
+
+  }
 
   return (
     <div className=" flex lg:flex-row flex-col justify-end">
