@@ -34,6 +34,8 @@ import PDCOpenPopup from "./PDCOpenPopup";
 import axios from "axios";
 import PDCF2Popup from "./PDCF2Popup";
 import PDCIssuedPrint from "./PDCIssuedPrint";
+import Modal from "../common/CommonModal";
+import CreditCustomerList from "../common/CreditCustomerList";
 
 const PDCIssued = ({ issueStoreAccounts }) => {
 
@@ -64,7 +66,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
   const [snackbarType, setSnackbarType] = useState("success");
   const [accountsF2, setAccountsF2] = useState("success");
   const [loading, setLoading] = useState(false);
-   const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
+  const [isPDCIssuedPrint, setIsPDCIssuedPrint] = useState(false);
 
   useEffect(() => {
     if (issueStoreAccounts.length > 0) {
@@ -99,12 +101,10 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-    
-    let url = `${
-      apiPaths[0]?.API_CONFIG
-    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
-      bankName ? bankName : "-"
-    }/${drAcc}/-/-/-`;
+
+    let url = `${apiPaths[0]?.API_CONFIG
+      }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${bankName ? bankName : "-"
+      }/${drAcc}/-/-/-`;
     try {
       const response = await axios.get(url);
       const data = response.data;
@@ -159,24 +159,24 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     }
   };
 
-    const fetchBanks = async () => {
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
-  
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
-      let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
-  
-      try {
-        const res = await axios.get(apiUrl);
-        setBanks(res.data || []);
-      } catch (error) {
-        console.error("Error fetching bank list:", error);
-      }
-    };
+  const fetchBanks = async () => {
+    let company_code_from_local_storage = localStorage.getItem("companyCode")
+      ? localStorage.getItem("companyCode")
+      : "-";
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+      ? JSON.parse(localStorage.getItem("apiPaths"))
+      : "-";
+    // let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${company_code_from_local_storage}/BANK/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/BANK/-/-`;
+
+    try {
+      const res = await axios.get(apiUrl);
+      setBanks(res.data || []);
+    } catch (error) {
+      console.error("Error fetching bank list:", error);
+    }
+  };
 
   const handleSelectToggle = (index, checked) => {
     console.log("index:", index);
@@ -322,7 +322,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     }
   };
 
-    const fetchAccountList = async (valueToAPI) => {
+  const fetchAccountList = async (valueToAPI) => {
     setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let companyCode = localStorage.getItem("companyCode") || "-";
@@ -333,10 +333,10 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     try {
       const response = await axios.get(apiUrl);
       setAccountsF2(response.data || []);
-      console.log('response.data:',response.data)
+      console.log('response.data:', response.data)
     } catch (err) {
       console.error("Error while fetching voucher accounts", err);
-    } 
+    }
     finally {
       setLoading(false);
     }
@@ -365,40 +365,40 @@ const PDCIssued = ({ issueStoreAccounts }) => {
 
 
   const exportToCSV = (columns, exportData, exportFileName = "export") => {
-      if (!columns || !exportData || exportData.length === 0) return;
-  
-      // Create header row
-      const headerRow = columns.map((col) => col.headerName);
-  
-      // Create data rows
-      const dataRows = exportData?.map((row) =>
-        columns.map((col) => {
-          let value = row[col.field] ?? "";
-  
-          // Special formatting for date
-          if (col.field === "CHQDATE" && value) {
-            value = dayjs(value).format("DD/MM/YYYY");
-          }
-  
-          return `"${String(value).replace(/"/g, '""')}"`;
-        })
-      );
-  
-      // Combine header + data
-      const csvContent = [headerRow, ...dataRows]
-        .map((row) => row.join(","))
-        .join("\n");
-  
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${exportFileName}.csv`);
-      link.style.visibility = "hidden";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    };
+    if (!columns || !exportData || exportData.length === 0) return;
+
+    // Create header row
+    const headerRow = columns.map((col) => col.headerName);
+
+    // Create data rows
+    const dataRows = exportData?.map((row) =>
+      columns.map((col) => {
+        let value = row[col.field] ?? "";
+
+        // Special formatting for date
+        if (col.field === "CHQDATE" && value) {
+          value = dayjs(value).format("DD/MM/YYYY");
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
+      })
+    );
+
+    // Combine header + data
+    const csvContent = [headerRow, ...dataRows]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${exportFileName}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="flex justify-center items-start">
@@ -414,18 +414,19 @@ const PDCIssued = ({ issueStoreAccounts }) => {
               <input
                 value={drAccount}
                 onChange={(e) => setDrAccount(e.target.value)}
+                readOnly
                 placeholder="Enter Dr A/C..."
                 className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200 bg-gray-100"
-                onKeyDown={(e) => {
-                  if (e.key === "F2") {
-                    fetchAccountList("ALL");
-                    // setSelectedRowIndex(index);
-                    setPdcDrModalOpen(true);
-                    // setDropdownOpenIndex(null);
-                  }
-                }}
+              // onKeyDown={(e) => {
+              //   if (e.key === "F2") {
+              //     fetchAccountList("ALL");
+              //     // setSelectedRowIndex(index);
+              //     setPdcDrModalOpen(true);
+              //     // setDropdownOpenIndex(null);
+              //   }
+              // }}
               />
             </div>
             {/* PDC Account */}
@@ -441,6 +442,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
                   className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
+
                 />
               </div>
             </Tooltip>
@@ -460,6 +462,14 @@ const PDCIssued = ({ issueStoreAccounts }) => {
                 className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
+                onKeyDown={(e) => {
+                  if (e.key === "F2") {
+                    // fetchAccountList("ALL");
+                    // setSelectedRowIndex(index);
+                    setPdcDrModalOpen(true);
+                    // setDropdownOpenIndex(null);
+                  }
+                }}
               />
             </div>
 
@@ -533,7 +543,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
           {/* Action Buttons: Print & Export */}
           <div className="flex gap-3 py-2">
             <button
-            onClick={() => setIsPDCIssuedPrint(true)}
+              onClick={() => setIsPDCIssuedPrint(true)}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-teal-500 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -545,7 +555,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
             </button>
 
             <button
-             onClick={handleExport}
+              onClick={handleExport}
               className="flex-1 flex items-center justify-center gap-2 
                          bg-cyan-600 text-white 
                          font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -563,19 +573,19 @@ const PDCIssued = ({ issueStoreAccounts }) => {
                 Bank
               </label>
               <select
-                  value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
-                  className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100 border-none rounded-lg 
                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                    placeholder-gray-400 transition-all duration-200"
-                >
-                  <option value="">Select Bank...</option>
-                  {banks.map((bank) => (
-                    <option key={bank.Bank_ID} value={bank.Bank_ID}>
-                      {bank.Bank_Name}
-                    </option>
-                  ))}
-                </select>
+              >
+                <option value="">Select Bank...</option>
+                {banks.map((bank) => (
+                  <option key={bank.Bank_ID} value={bank.Bank_ID}>
+                    {bank.Bank_Name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="hidden flex items-center gap-3 mt-6 ml-4">
               <label className="text-xs font-semibold ">Apply Filter</label>
@@ -678,7 +688,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
 
           <div className="flex gap-3 py-2">
             <button
-            onClick={()=>fetchIssuedPendingList(drAccount)}
+              onClick={() => fetchIssuedPendingList(drAccount)}
               className="flex-1 flex items-center justify-center gap-2 
                bg-indigo-500 text-white 
                font-medium px-4 py-2.5 rounded-lg shadow hover:shadow-md 
@@ -703,11 +713,10 @@ const PDCIssued = ({ issueStoreAccounts }) => {
                 disabled={selectedEntries.length === 0}
                 className={`flex-1 flex items-center justify-center gap-2 
         font-medium px-4 py-2.5 rounded-lg shadow transition-all duration-200 text-sm
-        ${
-          selectedEntries.length === 0
-            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-            : "bg-emerald-700 text-white hover:shadow-md transform hover:scale-[1.02] active:scale-100"
-        }`}
+        ${selectedEntries.length === 0
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-emerald-700 text-white hover:shadow-md transform hover:scale-[1.02] active:scale-100"
+                  }`}
               >
                 <ArrowRightLeft className="w-4 h-4" />
                 Transfer
@@ -884,8 +893,26 @@ const PDCIssued = ({ issueStoreAccounts }) => {
         </div>
       </div>
       {openPDC && <PDCOpenPopup setOpenPDC={setOpenPDC} data={"12040036"} />}
-      {pdcDrModalOpen && <PDCF2Popup setPdcDrModalOpen={setPdcDrModalOpen}  accounts={accountsF2}/>}
-     
+      {/* {pdcDrModalOpen && <PDCF2Popup setPdcDrModalOpen={setPdcDrModalOpen} accounts={accountsF2} />} */}
+
+      <Modal
+        size="xxl"
+        isOpen={pdcDrModalOpen}
+        onClose={() => setPdcDrModalOpen(false)}
+        title="PDC Account Details"
+      >
+        <CreditCustomerList
+          onClose={() => setPdcDrModalOpen(false)}
+          // selectedAccount={drAccount}
+          handleCustomerSelect={(account) => {
+            console.log("Account", account)
+            setCrAccount(account.ACCOUNT);
+            setCrAccountDesc(account.DESCRIPTION)
+            setPdcDrModalOpen(false);
+          }} />
+
+      </Modal>
+
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={4000}

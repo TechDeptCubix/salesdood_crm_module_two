@@ -1166,6 +1166,9 @@ export const fetchDocumentNumber = async (
       case DOCUMENT_TYPES.BRANCH_TRANSFER_IN:
         voucherType = "BI";
         break;
+      case DOCUMENT_TYPES.PURCHASE_RETURN:
+        voucherType = "PR";
+        break;
 
       default:
         voucherType = null;

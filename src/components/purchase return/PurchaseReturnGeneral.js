@@ -141,7 +141,7 @@ const PurchaseReturnGeneral = ({
           </FormControl>
 
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-sm text-gray-600">PO No:</span>
+            <span className="text-sm text-gray-600">PR No:</span>
             <span className="text-red-500 font-semibold">
               {purchaseOrderData?.documentNo}
             </span>
@@ -268,13 +268,12 @@ const PurchaseReturnGeneral = ({
           <div>
             <span className="text-sm text-gray-600">Balance: </span>
             <span
-              className={`font-bold ${
-                supplierData?.BALANCE > 0
+              className={`font-bold ${supplierData?.BALANCE > 0
                   ? "text-green-600"
                   : supplierData?.BALANCE < 0
-                  ? "text-red-500"
-                  : "text-gray-600"
-              }`}
+                    ? "text-red-500"
+                    : "text-gray-600"
+                }`}
             >
               {supplierData?.BALANCE ?? "0"}
             </span>
@@ -389,10 +388,10 @@ const PurchaseReturnGeneral = ({
           modalState.type === "add"
             ? "Add New Supplier"
             : modalState.type === "cr-list"
-            ? "Select Supplier"
-            : modalState.type === "job-list"
-            ? "Select Job Code"
-            : "Supplier"
+              ? "Select Supplier"
+              : modalState.type === "job-list"
+                ? "Select Job Code"
+                : "Supplier"
         }
         size={modalState.type === "add" ? "xxl" : "xxl"}
         header={modalState.type === "add" ? false : true}
