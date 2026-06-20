@@ -59,6 +59,7 @@ const GenericInvoiceTable = ({
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+  const masterCompanyCode = localStorage.getItem("masterCompanyCode") || "-";
 
   // Destructure config with defaults
   const {
@@ -1298,6 +1299,20 @@ const GenericInvoiceTable = ({
       // Skip validation for inactive items
       if (String(item.isActive || "").toLowerCase() === "no") return true;
 
+      // DORD transfer + SUNRISEGROUP: only block if stock is negative, skip user access checks
+      if (
+        documentData?.jv_num === "DORD" &&
+        masterCompanyCode?.toUpperCase() === "SUNRISEGROUP"
+      ) {
+        if (requestedQty > availableStock && availableStock < 0) {
+          isShowingStockAlertRef.current = true;
+          alert(`Qty exceeded available qty (Available: ${availableStock})`);
+          isShowingStockAlertRef.current = false;
+          return false;
+        }
+        return true;
+      }
+
       const currentLocation = locationOptions.find(
         (loc) => loc.value === item.location,
       );
@@ -1367,6 +1382,27 @@ const GenericInvoiceTable = ({
 
     // Skip stock validation for inactive items
     if (String(focusedItem.isActive || "").toLowerCase() === "no") return;
+
+    // DORD transfer + SUNRISEGROUP: only block if stock is negative, skip user access checks
+    if (
+      documentData?.jv_num === "DORD" &&
+      masterCompanyCode?.toUpperCase() === "SUNRISEGROUP"
+    ) {
+      const stock = parseFloat(currentStockInhand) || 0;
+      const qty = parseFloat(focusedItem.qty) || 0;
+      if (qty > stock && stock < 0) {
+        isShowingStockAlertRef.current = true;
+        alert(`Qty exceeded available qty (Available: ${stock})`);
+        isShowingStockAlertRef.current = false;
+        const newQty = stock > 0 ? stock : 0;
+        onItemsChange(
+          items.map((it) =>
+            it.id === focusedRowId ? { ...it, qty: newQty } : it,
+          ),
+        );
+      }
+      return;
+    }
 
     const qty = parseFloat(focusedItem.qty) || 0;
     if (qty <= 0) return; //  Don't validate if qty not entered

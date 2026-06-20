@@ -1407,6 +1407,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     let itemsToSave = [...items];
 
     // --- QTY VALIDATION: Prevent saving with empty or zero qty ---
+    const isDordTransfer = documentData?.jv_num === "DORD";
     const itemsWithEmptyQty = itemsToSave.filter((item) => {
       const code = (item?.code || "").toString().trim();
       if (code === "") return false; // skip empty rows
@@ -1414,7 +1415,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       return isNaN(qty) || qty === 0 || item.qty === "" || item.qty === null || item.qty === undefined;
     });
 
-    if (itemsWithEmptyQty.length > 0) {
+    if (itemsWithEmptyQty.length > 0 && !isDordTransfer) {
       const rowNumbers = itemsWithEmptyQty
         .map((item) => item.sino || itemsToSave.indexOf(item) + 1)
         .join(", ");
