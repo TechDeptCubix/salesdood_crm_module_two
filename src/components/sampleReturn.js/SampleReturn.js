@@ -61,6 +61,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
+  const [cashAccount, setCashAccount] = useState("");
+  const [cashAccountDesc, setCashAccountDesc] = useState("");
 
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
@@ -161,17 +163,27 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
 
   const fetchGLSettings = useCallback(async () => {
     const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/${DEPARTMENT}/-`;
+    const siUrl = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/si/-/${DEPARTMENT}/-`;
 
     try {
       const response = await request({ url, method: "GET", timeout: 10000 });
+      const response2 = await request({ url: siUrl, method: "GET", timeout: 10000 });
 
       const settings = response || [];
+      const siSettings = response2 || [];
+
       setGlSettings(settings);
 
       const credit = settings?.find((item) => item.Scrn_code === "DM-STK-C");
       if (credit) {
         setCrAccount(credit.ACCOUNT || "");
         setCrDesc(credit.accdesc || "");
+      }
+
+      const siCashAcc = siSettings?.find((item) => item.Scrn_code === "SI-CA-D");
+      if (siCashAcc) {
+        setCashAccount(siCashAcc.ACCOUNT || "");
+        setCashAccountDesc(siCashAcc.accdesc || "");
       }
     } catch (error) {
       console.error("Failed to fetch GL settings", error);
@@ -255,7 +267,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         oem: item.oem || "",
         Bin: "",
         rcvd_mode1: "",
-        rcvd_mode1_acc: documentData.customerAcc || "",
+        rcvd_mode1_acc: drAccount || "",
         rcvd_mode1_amt: 0,
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
@@ -272,7 +284,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         modeop: mode === "edit" ? "EDIT" : "SAVE",
         cashcustomer: "",
         inv_no: documentData.documentNo || "",
-        cust_acc: drAccount || "",
+        cust_acc: crAccount || "",
         inv_total: totals.netAmount || "0",
         inv_cost: "0",
         jv_num: "0",
@@ -301,7 +313,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         invcurr: "",
         supl_code: "",
         status: "",
-        tr_refno: documentData.sampleIssueNo || "",
+        tr_refno: documentData.proposalNo || "",
         payment: documentData.paymentTerms || "cash",
         manuf: "",
         origin: documentData.origin || "",
@@ -354,7 +366,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         m: "0",
         d: "0",
         e: "0",
-        w: "0.05",
+        w: "0",
         wa: "0",
         pgroup: "",
         upd: "",
@@ -365,8 +377,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         deliv_site: "",
         head1: "",
         cap: "DM-R",
-        salesacc: crAccount || "",
-        salesAccDesc: crDesc || "",
+        salesacc: drAccount || "",
+        salesAccDesc: drDesc || "",
       };
 
       const finalPayload = lineItemsPayload.map((item) => ({
@@ -457,7 +469,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
-          sampleIssueNo: main.inv_no || "",
+          proposalNo: main.inv_no || "",
         }));
 
         setDrAccount(main.cust_acc || "");
@@ -516,9 +528,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
 
         setDocumentData((prev) => ({
           ...prev,
-          documentNo: String(
-            main[config.fieldMappings.documentNo] || main.inv_no || "",
-          ),
+          documentNo: main.inv_no || "",
           proposalNo: main.lpo_no || main.Expr3 || "",
           customer: main.custref || "",
           customerAcc: main.type_no || "",
@@ -530,13 +540,14 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
-          sampleIssueNo: main.tr_refno || "",
+          sampleIssueNo: main.tr_refno || main.lpo_no || "",
+
         }));
 
-        setDrAccount(main.cust_acc || "");
-        setDrDesc(main.DrAccDesc || "");
-        setCrAccount(main.salesacc || "");
-        setCrDesc(main.salesAccDesc || main.ccno || "");
+        setCrAccount(main.cust_acc || "");
+        setCrDesc(main.DrAccDesc || "");
+        setDrAccount(main.salesacc || "");
+        setDrDesc(main.salesAccDesc || main.ccno || "");
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
 
@@ -692,6 +703,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
                     COMPANY_CODE={COMPANY_CODE}
                     DEPARTMENT_NO={DEPARTMENT}
                     type="SAMPLERETURN"
+                    cashAccount={cashAccount}
+                    cashAccountDesc={cashAccountDesc}
                   />
                 </TabPanel>
 
