@@ -187,18 +187,22 @@ const SalesInvoiceDetailedLayoutPrint = (
       5: { halign: "center", cellWidth: 15 },
       6: { halign: "right", cellWidth: 30 },
     };
-
+  const tableStartY = drawHeaderSection(doc);
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: startTableY,
+    startY: tableStartY, // Keeping your original startY variable name
     theme: "plain",
     tableWidth: "auto",
+
     margin: {
+      top: tableStartY,      // Kept from snippet 1 to handle multi-page layout
       left: margin,
       right: margin,
       bottom: footerHeight + 5,
     },
+
+    // Styling properties from snippet 2
     styles: { fontSize: 8, cellPadding: 2, overflow: "linebreak" },
     headStyles: {
       fontStyle: "bold",
@@ -207,21 +211,25 @@ const SalesInvoiceDetailedLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-    // Hook to redraw header on every new autoTable auto-generated page
-    didDrawPage: function (data) {
-      // Avoid redrawing on page 1 since it ran manually at start
+
+    // Hook from snippet 1 that handles header drawing logic safely
+    willDrawPage: function (data) {
       if (data.pageNumber > 1) {
         drawHeaderSection(doc);
       }
     },
+
+    // Custom border drawing logic from snippet 2
     didDrawCell: function (data) {
       const cell = data.cell;
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
+      // Draw vertical cell borders
       doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
       doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height);
 
+      // Draw horizontal borders for header and the final row
       if (data.row.section === "head") {
         doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
         doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);

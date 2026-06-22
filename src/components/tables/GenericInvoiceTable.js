@@ -1334,6 +1334,8 @@ const GenericInvoiceTable = ({
           isBlocked = false; // Bypass the user restriction for these locations
         } else if (documentType === "SALESINVOICE") {
           isBlocked = checkIfUserHasAccess("AM");
+        } else if (documentType === "BRANCHTRANSFER") {
+          isBlocked = checkIfUserHasAccess("AM");
         } else if (documentType === "SALESORDER") {
           isBlocked = checkIfUserHasAccess("AP");
         } else if (documentType === "DELIVERYORDER") {
@@ -1782,8 +1784,8 @@ const GenericInvoiceTable = ({
                   const minPrice = constraints.length > 0 ? Math.max(...constraints) : 0;
 
                   if (minPrice > 0 && enteredPrice < minPrice) {
-                    alert(`Price cannot be below minimum (${minPrice})`);
-                    updateItemWithFlagReset(rowId, field, minPrice);
+                    alert(`Below cost`);
+                    updateItemWithFlagReset(rowId, field);
                     handleCellBlur();
                     return;
                   }

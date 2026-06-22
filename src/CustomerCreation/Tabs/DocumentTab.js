@@ -12,15 +12,13 @@ import DocumentTabList from "./DocumentTabList";
 import { useNavigate } from "react-router-dom";
 import DocumentTabNew from "./DocumentTabNew";
 
-
-// const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
-  console.log("accountNo in doc details:", accountNo);
-  console.log("accountNoEdit in doc details:", accountNoEdit);
+  let API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const SERVER_PATH = API_PATHS[0]?.SERVER_PATH || "";
   const docNewRef = useRef();
-
-
+  const docListRef = useRef();
 
   const initialDocRow = {
     docID: "",
@@ -35,15 +33,6 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docDataList, setDocDataList] = useState(false);
 
-  // useEffect(() => {
-  //   fetchDocTableData();
-  // }, [accountNo]);
-
-  // useEffect(() => {
-  //   if (!accountNo) return;
-  //   fetchDocTableData();
-  // }, [accountNo]);
-
   useEffect(() => {
     if (!accountNoEdit) return;
     fetchDocTableData();
@@ -54,60 +43,35 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
     fetchDocTableData();
   }, [accountNoEdit]);
 
-
-
-
-  // useImperativeHandle(ref, () => ({
-  //   saveDocuments: (autoId) => {
-  //     if (docNewRef.current) {
-  //       docNewRef.current.saveDocDetails(autoId); // ✅ call child method
-  //     }
-  //   },
-  // }));
   useImperativeHandle(ref, () => ({
-  saveDocuments(autoId) {
-    if (accountNoEdit) return; // 🚫 do nothing
-    docNewRef.current?.saveDocDetails(autoId);
-  },
-}));
-
-  // useEffect(() => {
-  //   if (accountNoEdit) {
-  //     fetchDocTableDataEdit();
-  //   } else {
-  //     fetchDocTableData();
-  //   }
-  // }, []);
+    saveDocuments(autoId) {
+      if (accountNoEdit) return;
+      docNewRef.current?.saveDocDetails(autoId);
+    },
+  }));
 
   const fetchDocTableData = async () => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNoEdit}/-`;
+    const DOC_TYPE = "ACCOUNTDOCUMENT";
+    const apiURL = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${accountNoEdit}/${DOC_TYPE}`;
 
     try {
       const response = await axios.get(apiURL);
       const data = response.data;
       console.log("🚀 ~ fetchDocTableData ~ data:", data);
       setDocDataList(data || []);
-      // docEditList
     } catch (err) {
-      console.error("Error while fetchEditDocTableData", err);
+      console.error("Error while fetchDocTableData", err);
     }
   };
 
   return (
-    // <div className="">
-    //   {docDataList?.length > 0 ? (
-    //     // <DocumentTabList accountNo={accountNo} accountNoEdit={accountNoEdit} />
-    //     <DocumentTabList accountNo={accountNo} />
-    //   ) : (
-    //     <DocumentTabNew accountNo={accountNo} />
-    //   )}
-    // </div>
-
     <div>
       {accountNoEdit ? (
-        <DocumentTabList  accountNo={accountNo} />
+        <DocumentTabList
+          ref={docListRef}
+          accountNo={accountNo}
+          accountNoEdit={accountNoEdit}
+        />
       ) : (
         <DocumentTabNew ref={docNewRef} accountNo={accountNo} />
       )}

@@ -798,7 +798,7 @@ const Voucher3 = () => {
                 <ClearIcon fontSize="small" />
               </button>
             </div>
-            <VoucherSetupBill onDataToSend={onDataToRecieve} />
+            <VoucherSetupBill onDataToSend={onDataToRecieve} jvType={selectedVoucherType} />
           </div>
         </div>
       )}

@@ -17,8 +17,13 @@ const StatementTable = ({ tableData }) => {
       setFilteredTableData(tableData || []);
       return;
     }
+    const term = searchAccountTerm.toLowerCase();
     const searchedTableData = tableData?.filter((row) =>
-      row.DESCRIPTION?.toLowerCase().includes(searchAccountTerm.toLowerCase()),
+      Object.values(row).some(
+        (val) =>
+          val != null &&
+          String(val).toLowerCase().includes(term),
+      ),
     );
     setFilteredTableData(searchedTableData);
   }, [searchAccountTerm, tableData]);

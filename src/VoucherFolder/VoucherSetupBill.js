@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
-const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
+const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode, jvType }) => {
   const COMPANY_CODE = companyCode || localStorage.getItem("companyCode") || "-";
   const today = new Date().toISOString().split("T")[0];
   const [fromDate, setFromDate] = useState(today);
@@ -45,7 +45,14 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/RECEIPTS/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
+    let billType = "RECEIPTS";
+    if (jvType?.startsWith("PV")) {
+      billType = "PAYMENTS";
+    } else if (jvType?.startsWith("RV")) {
+      billType = "RECEIPTS";
+    }
+
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstandingRVPV/${COMPANY_CODE}/${billType}/${fromDate}/${toDate}/${selectedAccount}/-/-/-`;
     console.log("Setup Bill URL", apiUrl)
     try {
       const response = await axios.get(apiUrl);
@@ -89,7 +96,7 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
     setAmounts((prev) => {
       const updated = [...prev];
       updated[index] = checked
-        ? Number(accounts[index]?.BALAMT * accounts[index]?.RATE)
+        ? Number(accounts[index]?.BalAmt || accounts[index]?.BALAMT * accounts[index]?.RATE)
         : "";
       return updated;
     });
@@ -99,7 +106,7 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
         ...accounts[index],
         AMOUNT:
           amounts[index] ||
-          Number(accounts[index]?.BALAMT * accounts[index]?.RATE) ||
+          Number(accounts[index]?.BalAmt || accounts[index]?.BALAMT * accounts[index]?.RATE) ||
           0,
       };
       setAccountsToTransfer((prev) => [...prev, selectedAcc]);
@@ -176,7 +183,7 @@ const VoucherSetupBill = ({ selectedAccount, onDataToSend, companyCode }) => {
                     </label>
                   </td>
                   <td className="border bg-white px-2 py-1 text-right">
-                    {acc?.BALAMT ?? "-"}
+                    {acc?.BalAmt || acc?.BALAMT}
                   </td>
                   <td className="border bg-white px-2 py-1 text-center">
                     {acc?.INV ?? "-"}

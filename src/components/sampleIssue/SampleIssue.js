@@ -61,6 +61,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [glSettings, setGlSettings] = useState([]);
+  const [cashAccount, setCashAccount] = useState("");
+  const [cashAccountDesc, setCashAccountDesc] = useState("");
 
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
@@ -87,6 +89,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     salespersonId: "",
     salespersonAcc: "",
     salespersonAccDesc: "",
+    paymentType: "cash",
     customer: "",
     customerAcc: "",
     remarks: "",
@@ -213,28 +216,43 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   }, [transferredData, todayDate]);
 
   const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/${DEPARTMENT}/-`;
+    const dmUrl = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/DM/-/${DEPARTMENT}/-`;
+    const siUrl = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/Scrn_code/si/-/${DEPARTMENT}/-`;
 
     try {
-      const response = await request({ url, method: "GET", timeout: 10000 });
+      const [dmRes, siRes] = await Promise.all([
+        request({ url: dmUrl, method: "GET", timeout: 10000 }),
+        request({ url: siUrl, method: "GET", timeout: 10000 }),
+      ]);
 
-      const settings = response || [];
-      setGlSettings(settings);
+      const dmSettings = dmRes || [];
+      const siSettings = siRes || [];
+      setGlSettings(dmSettings);
 
-      const credit = settings?.find((item) => item.Scrn_code === "DM-STK-C");
+      const credit = dmSettings?.find((item) => item.Scrn_code === "DM-STK-C");
       if (credit) {
         setCrAccount(credit.ACCOUNT || "");
         setCrDesc(credit.accdesc || "");
       }
+
+      const cashAcc = dmSettings?.find((item) => item.Scrn_code === "DM-CA-D");
+      if (cashAcc) {
+        setDrAccount(cashAcc.ACCOUNT || "");
+        setDrDesc(cashAcc.accdesc || "");
+      }
+
+      const siCashAcc = siSettings?.find((item) => item.Scrn_code === "SI-CA-D");
+      if (siCashAcc) {
+        setCashAccount(siCashAcc.ACCOUNT || "");
+        setCashAccountDesc(siCashAcc.accdesc || "");
+      }
     } catch (error) {
       console.error("Failed to fetch GL settings", error);
       setGlSettings([]);
-
-      // Reset if fetch fails
       setCrAccount("");
       setCrDesc("");
     }
-  }, [BASE_URL, COMPANY_CODE]);
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
 
   useEffect(() => {
     if (mode === "new") {
@@ -658,6 +676,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
                     type="SAMPLEISSUE"
                     isDirectEntry={isDirectEntry}
                     mode={mode}
+                    cashAccount={cashAccount}
+                    cashAccountDesc={cashAccountDesc}
                   />
                 </TabPanel>
 

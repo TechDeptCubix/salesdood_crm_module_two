@@ -152,6 +152,7 @@ const InvoiceDoLayoutPrint = (
         theme: "plain",
         tableWidth: "auto",
         margin: {
+            top: startTableY, // Safe vertical push point for page 2 onwards
             left: margin,
             right: margin,
             bottom: footerHeight + 5,
@@ -165,8 +166,9 @@ const InvoiceDoLayoutPrint = (
             cellPadding: 1,
         },
         columnStyles,
-        // Automatically redraw headers on multi-page overflows
-        didDrawPage: function (data) {
+
+        // Re-runs the document layout logic smoothly when page breaks occur
+        willDrawPage: function (data) {
             if (data.pageNumber > 1) {
                 drawHeaderSection(doc);
             }

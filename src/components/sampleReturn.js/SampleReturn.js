@@ -739,7 +739,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
               accountData={{
-                account: documentData.customerAcc || drAccount,
+                account: drAccount,
               }}
               onTransfer={handleTransfer}
             />

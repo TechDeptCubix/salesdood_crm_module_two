@@ -1,8 +1,18 @@
 import axios from "axios";
 import React, { useState, forwardRef, useImperativeHandle } from "react";
-import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
+import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash, FaEye } from "react-icons/fa";
 
 const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
+  let API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const BASE_URL = API_PATHS[0]?.IMG_POST_PATH || "https://cubixweberp.com:213";
+  const API_BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const DOC_GET_URL = API_PATHS[0]?.DOC_GET_URL || "";
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const SERVER_PATH = API_PATHS[0]?.IMG_SERVERPATH || "";
+  const CURRENT_USER = localStorage.getItem("currentUserName") || "admin";
+  const DOC_TYPE = "PURCHASEINVOICEDOCUMENT";
+  const IMAGE_PATH = `${SERVER_PATH}DOCUMENT_UPLOAD`;
+
   const onAddRow = () => {
     setData([...data, { ...initialDocRow }]);
   };
@@ -17,6 +27,7 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
   };
 
   const [data, setData] = useState([{ ...initialDocRow }]);
+  const [uploading, setUploading] = useState(false);
 
   const handleChange = (index, field, value) => {
     const updated = [...data];
@@ -24,12 +35,40 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
     setData(updated);
   };
 
-  const handleFileUpload = (index, e) => {
+  const handleFileUpload = async (index, e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const updated = [...data];
-    updated[index].imagepath = file.name;
-    setData(updated);
+
+    const row = data[index];
+    if (!row) return;
+
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("DOC_CODE", accountNo);
+      formData.append("DOC_TYPE", DOC_TYPE);
+      formData.append("file", file);
+      formData.append("cmpcode", COMPANY_CODE);
+      formData.append("IMGBASE64", "XX");
+      formData.append("IMAGEPATH", IMAGE_PATH);
+      formData.append("DESCRIPTION", row.docname || file.name);
+
+      await axios.post(
+        `${BASE_URL}/api/Image/upload`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+
+      const updated = [...data];
+      updated[index].imagepath = file.name;
+      setData(updated);
+    } catch (err) {
+      console.error("Upload failed:", err);
+      alert("Failed to upload file");
+    } finally {
+      setUploading(false);
+    }
   };
 
   useImperativeHandle(ref, () => ({
@@ -38,34 +77,42 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
 
   const saveDocDetails = async (autoId) => {
     console.log("saveDocDetails clicked! with autoId:", autoId);
-     let company_code_from_local_storage = localStorage.getItem("companyCode")
-      ? localStorage.getItem("companyCode")
-      : "-";
-    const docPayload = data.map((row) => ({
-      CMPCODE: company_code_from_local_storage,
-      MODE: "ENTRY",
-      // account: accountNo,
-      account: autoId,
-      docID: row.docID || "",
-      doctype: row.doctype || "",
-      docname: row.docname || "",
-      exp_date: row.exp_date || null,
-      imagepath: row.imagepath
-        ? `D:/ERP/Docs/TradeLicense/${row.imagepath}`
-        : "",
-    }));
+    const docPayload = data
+      .filter((row) => row.docname || row.doctype)
+      .map((row) => ({
+        CMPCODE: COMPANY_CODE,
+        MODE: "ENTRY",
+        account: autoId,
+        docID: row.docID || "",
+        doctype: row.doctype || "",
+        docname: row.docname || "",
+        exp_date: row.exp_date || null,
+        imagepath: row.imagepath || "",
+      }));
 
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountDocsReg`;
+    if (docPayload.length === 0) return;
+
+    let apiURL = `${API_BASE_URL}/api/CRMAccountDocsReg`;
 
     try {
-      const response = await axios.post(apiURL, docPayload, {
+      await axios.post(apiURL, docPayload, {
         headers: { "Content-Type": "application/json" },
       });
       console.log("New Documents saved successfully!");
     } catch (error) {
-      console.error("🚀 ~ saveDocDetails ~ error:", error);
+      console.error("Error saving document details:", error);
     }
+  };
+
+  const handleViewDoc = (imagepath) => {
+    const fileName = imagepath?.split("\\").pop();
+    if (!fileName) return;
+    window.open(`${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}`, "_blank");
+  };
+
+  const handleDeleteRow = (index) => {
+    const updated = data.filter((_, i) => i !== index);
+    setData(updated.length ? updated : [{ ...initialDocRow }]);
   };
 
   return (
@@ -86,9 +133,6 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
               <th className="px-3 py-1  border font-semibold text-gray-700 text-left">
                 Expiry Date
               </th>
-              {/* <th className="px-3 py-1  border font-semibold text-gray-700 text-center">
-                    File
-                  </th> */}
               <th className="px-3 py-1  border font-semibold text-gray-700 text-center">
                 Action
               </th>
@@ -99,9 +143,8 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
             {data.map((row, i) => (
               <tr
                 key={i}
-                className={`border-b transition ${
-                  i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                }`}
+                className={`border-b transition ${i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  }`}
               >
                 <td className="px-3 py-1  border">
                   {row.isEditing ? (
@@ -169,37 +212,42 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
                 </td>
 
                 <td className="px-3 py-1  border text-center">
-                  <label className="cursor-pointer flex items-center justify-center text-blue-600 hover:text-blue-800">
-                    <FaUpload className="mr-1" />
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => handleFileUpload(i, e)}
-                    />
-                    <span className="text-xs">
-                      {row.imagepath ? "Change File" : "Upload File"}
-                    </span>
-                  </label>
+                  <div className="flex items-center justify-center gap-2">
+                    <label className="cursor-pointer flex items-center text-blue-600 hover:text-blue-800">
+                      <FaUpload className="mr-1" />
+                      <input
+                        type="file"
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => handleFileUpload(i, e)}
+                      />
+                      <span className="text-xs">
+                        {uploading ? "Uploading..." : row.imagepath ? "Change File" : "Upload File"}
+                      </span>
+                    </label>
+                    {row.imagepath && (
+                      <button
+                        onClick={() => handleViewDoc(row.imagepath)}
+                        className="text-green-600 hover:text-green-800"
+                        title="View Document"
+                      >
+                        <FaEye />
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleDeleteRow(i)}
+                      className="text-red-600 hover:text-red-800"
+                      title="Delete Row"
+                    >
+                      <FaTrash />
+                    </button>
+                  </div>
                   {row.imagepath && (
                     <div className="text-xs text-gray-500 mt-1 truncate max-w-[120px] mx-auto">
                       {row.imagepath}
                     </div>
                   )}
                 </td>
-
-                {/* <td className="px-3 py-1  border text-center">
-                      <button
-                        onClick={() => handleEditToggle(i)}
-                        className={`flex items-center justify-center gap-1 text-xs px-2 py-1 rounded transition ${
-                          row.isEditing
-                            ? "bg-green-100 text-green-700 hover:bg-green-200"
-                            : "bg-blue-100 text-blue-700 hover:bg-blue-200"
-                        }`}
-                      >
-                        <FaEdit />
-                        {row.isEditing ? "Save" : "Edit"}
-                      </button>
-                    </td> */}
               </tr>
             ))}
           </tbody>
@@ -213,13 +261,6 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
         >
           <FaPlus /> Add Row
         </button>
-
-        {/* <button
-          onClick={saveDocDetails}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md text-sm shadow hover:bg-green-700 transition"
-        >
-          <FaSave /> Save (New)
-        </button> */}
       </div>
     </>
   );

@@ -63,6 +63,12 @@ const SectionTab1 = ({
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
   const BASE_URL = API_PATHS[0].API_CONFIG || "https://cubixweberp.com:213";
+  const CURRENT_USER_OBJECT =
+    localStorage.getItem("currentUser")
+      ? JSON.parse(localStorage.getItem("currentUser"))
+      : null;
+  const DEFAULT_SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
+  console.log("DEFAULT_SALESMAN", DEFAULT_SALESMAN);
 
   const { request: requestCreditCustomers, loading: loadingCreditCustomers } =
     useApi();
@@ -131,12 +137,13 @@ const SectionTab1 = ({
   useEffect(() => {
     if (
       salesmanList.length > 0 &&
-      !invoiceNoFromState && // <-- Only if creating a new invoice
+      !invoiceNoFromState &&
       !invoiceData.salesman
     ) {
+      const matched = salesmanList.find((s) => s.EMP_ID === DEFAULT_SALESMAN);
       setInvoiceData((prev) => ({
         ...prev,
-        salesman: salesmanList[0].EMP_ID,
+        salesman: matched ? matched.EMP_ID : salesmanList[0].EMP_ID,
       }));
     }
   }, [salesmanList, invoiceNoFromState]);

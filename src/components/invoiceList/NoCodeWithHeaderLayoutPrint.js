@@ -204,6 +204,7 @@ const NoCodeWithHeaderLayoutPrint = (
     theme: "plain",
     tableWidth: "auto",
     margin: {
+      top: startTableY, // Safely handles page 2+ vertical table spacing
       left: margin,
       right: margin,
       bottom: footerHeight + 5,
@@ -216,8 +217,9 @@ const NoCodeWithHeaderLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-    // Automatically redraw headers on multi-page overflows
-    didDrawPage: function (data) {
+
+    // Using willDrawPage strategy to run header layouts smoothly on page wraps
+    willDrawPage: function (data) {
       if (data.pageNumber > 1) {
         drawHeaderSection(doc);
       }

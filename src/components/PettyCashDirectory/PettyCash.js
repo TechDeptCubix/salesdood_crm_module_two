@@ -3691,6 +3691,7 @@ const PettyCash = () => {
               <VoucherSetupBill
                 selectedAccount={setupBillAccount}
                 onDataToSend={onDataToRecieve}
+                jvType={selectedVoucherType}
               />
             </div>
           </div>

@@ -1,9 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import axios from "axios";
-import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash } from "react-icons/fa";
+import { FaEdit, FaUpload, FaPlus, FaSave, FaTrash, FaEye } from "react-icons/fa";
 
-const DocumentTabList = ({ accountNo, accountNoEdit }) => {
+const DocumentTabList = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
+  let API_PATHS = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const BASE_URL = API_PATHS[0]?.IMG_POST_PATH || "https://cubixweberp.com:213";
+  const API_BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const DOC_GET_URL = API_PATHS[0]?.DOC_GET_URL || "";
+  const SERVER_PATH = API_PATHS[0]?.IMG_SERVERPATH || "";
+  const CURRENT_USER = localStorage.getItem("currentUserName") || "admin";
+  const DOC_TYPE = "ACCOUNTDOCUMENT";
+  const IMAGE_PATH = `${SERVER_PATH}DOCUMENT_UPLOAD`;
+
   const initialDocRow = {
     docID: "",
     doctype: "",
@@ -12,10 +21,10 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
     imagepath: "",
     isEditing: true,
   };
-  // const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
   const [data, setData] = useState([{ ...initialDocRow }]);
   const [docEditList, setDocEditList] = useState([]);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (accountNoEdit) {
@@ -26,24 +35,44 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
   }, []);
 
   const fetchDocTableData = async () => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNo}/-`;
+    const docNo = accountNo || accountNoEdit;
+    if (!docNo) return;
+    const apiURL = `${API_BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${docNo}/${DOC_TYPE}`;
 
     try {
       const response = await axios.get(apiURL);
-      setDocEditList(response.data || []);
+      const data = response.data || [];
+      const mapped = data.map((item, idx) => ({
+        slno: item.slno,
+        docID: item.docid || "",
+        doctype: item.doctype || "",
+        docname: item.description || "",
+        exp_date: item.exp_date || "",
+        imagepath: item.Imagepath || "",
+        isEditing: false,
+      }));
+      setDocEditList(mapped);
     } catch (err) {
       console.error("Error while fetchDocTableData", err);
     }
   };
 
   const fetchDocTableDataEdit = async (accountNoEdit) => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNoEdit}/-`;
+    const apiURL = `${API_BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${accountNoEdit}/${DOC_TYPE}`;
 
     try {
       const response = await axios.get(apiURL);
-      setDocEditList(response.data || []);
+      const data = response.data || [];
+      const mapped = data.map((item, idx) => ({
+        slno: item.slno,
+        docID: item.docid || "",
+        doctype: item.doctype || "",
+        docname: item.description || "",
+        exp_date: item.exp_date || "",
+        imagepath: item.Imagepath || "",
+        isEditing: false,
+      }));
+      setDocEditList(mapped);
     } catch (err) {
       console.error("Error while fetchDocTableDataEdit", err);
     }
@@ -58,80 +87,130 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
     });
   };
 
-  const handleFileUpload = (index, e) => {
+  const handleFileUpload = async (index, e) => {
     const file = e.target.files[0];
     if (!file) return;
-    setDocEditList((prev) => {
-      const updated = [...prev];
-      updated[index].imagepath = file.name;
-      return updated;
-    });
+
+    const docNo = accountNo || accountNoEdit;
+    if (!docNo) {
+      alert("Account number is required to upload documents.");
+      return;
+    }
+
+    const row = docEditList[index];
+    if (!row) return;
+
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("DOC_CODE", docNo);
+      formData.append("DOC_TYPE", DOC_TYPE);
+      formData.append("file", file);
+      formData.append("cmpcode", COMPANY_CODE);
+      formData.append("IMGBASE64", "XX");
+      formData.append("IMAGEPATH", IMAGE_PATH);
+      formData.append("DESCRIPTION", row.docname || file.name);
+
+      await axios.post(
+        `${BASE_URL}/api/Image/upload`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+
+      setDocEditList((prev) => {
+        const updated = [...prev];
+        updated[index] = { ...updated[index], imagepath: file.name };
+        return updated;
+      });
+
+      await saveDocDetails(file.name, index);
+      await fetchDocTableData();
+    } catch (err) {
+      console.error("Upload failed:", err);
+      alert("Failed to upload file");
+    } finally {
+      setUploading(false);
+    }
   };
 
   const onAddRow = () => {
     setDocEditList((prev) => [...prev, { ...initialDocRow }]);
   };
 
-  // ✅ EDIT API CALL
-  const editDocDetails = async () => {
-    let companyCode = localStorage.getItem("companyCode") || "-";
-    const docPayload = docEditList.map((row) => ({
-      CMPCODE: companyCode,
-      MODE: "EDIT",
-      account: accountNo,
+  const handleViewDoc = (imagepath) => {
+    const fileName = imagepath?.split("\\").pop();
+    if (!fileName) return;
+    window.open(`${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}`, "_blank");
+  };
+
+  const saveDocDetails = async (uploadedFilename, uploadedIndex) => {
+    const docNo = accountNo || accountNoEdit;
+    let rowsToSave = docEditList.filter((row) => row.docname || row.doctype || row.docID);
+
+    if (uploadedFilename !== undefined && uploadedIndex !== undefined) {
+      rowsToSave = rowsToSave.map((row, i) =>
+        i === uploadedIndex ? { ...row, imagepath: uploadedFilename } : row
+      );
+    }
+
+    if (rowsToSave.length === 0) return;
+
+    const payload = rowsToSave.map((row) => ({
+      CMPCODE: COMPANY_CODE,
+      MODE: "ENTRY",
+      account: docNo,
       docID: row.docID || "",
       doctype: row.doctype || "",
       docname: row.docname || "",
       exp_date: row.exp_date || null,
-      imagepath: row.imagepath
-        ? `D:/ERP/Docs/TradeLicense/${row.imagepath}`
-        : "",
+      imagepath: row.imagepath || "",
     }));
 
     try {
-      let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountDocsReg`;
-      await axios.post(apiURL, docPayload, {
+      await axios.post(`${API_BASE_URL}/api/CRMAccountDocsReg`, payload, {
         headers: { "Content-Type": "application/json" },
       });
-      alert("Documents updated successfully!");
-      fetchDocTableData();
     } catch (error) {
-      console.error("🚀 ~ editDocDetails ~ error:", error);
+      console.error("Error saving document details:", error);
     }
   };
 
+  const editDocDetails = async () => {
+    await saveDocDetails();
+    alert("Document details saved.");
+  };
+
   const deleteDocDetails = async (row) => {
-    let companyCode = localStorage.getItem("companyCode") || "-";
+    if (!row.slno) {
+      if (!window.confirm(`Delete document "${row.docname}"?`)) return;
+      setDocEditList((prev) => prev.filter((item) => item.slno !== row.slno && item.docID !== row.docID));
+      return;
+    }
+
     if (!window.confirm(`Delete document "${row.docname}"?`)) return;
 
-    const deletePayload = [
-      {
-        CMPCODE: companyCode,
-        MODE: "DELETE",
-        account: accountNo,
-        docID: row.docid,
-        doctype: row.doctype,
-        docname: row.docname,
-        exp_date: row.exp_date,
-        imagepath: row.imagepath ? `${row.imagepath}` : "",
-      },
-    ];
-
     try {
-      let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountDocsReg`;
+      const payload = [
+        {
+          CmpCode: COMPANY_CODE,
+          mode: "DELETE",
+          docuId: row.slno,
+          comments: "-",
+          user: CURRENT_USER,
+        },
+      ];
 
-      await axios.post(apiURL, deletePayload, {
-        headers: { "Content-Type": "application/json" },
-      });
+      await axios.post(
+        `${API_BASE_URL}/api/CRMImageDelete`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
 
-      alert("Document deleted successfully!");
-      // remove locally too
-      setDocEditList((prev) => prev.filter((item) => item.docID !== row.docID));
-      fetchDocTableData();
+      await fetchDocTableData();
     } catch (error) {
-      console.error("🚀 ~ deleteDocDetails ~ error:", error);
+      console.error("Error deleting document:", error);
+      alert("Failed to delete document");
     }
   };
 
@@ -141,26 +220,6 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
         <table className="min-w-full text-sm bg-white border border-gray-200">
           <thead className="bg-gray-100 sticky top-0 z-10 shadow-sm">
             <tr>
-              {/* <th className="border px-2 py-1 font-normal text-sm text-center min-w-[40px]">
-                <input
-                  type="checkbox"
-                  className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                  checked={
-                    docEditList.length > 0 &&
-                    docEditList.every((e) => e?.selected)
-                  }
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setDocEditList((prev) =>
-                      prev.map((entry) => ({
-                        ...entry,
-                        selected: checked,
-                      }))
-                    );
-                  }}
-                />
-              </th> */}
               <th className="px-3 py-1 border font-semibold text-gray-700 text-left">
                 Document ID
               </th>
@@ -184,30 +243,13 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
               docEditList.map((row, i) => (
                 <tr
                   key={i}
-                  className={`border-b transition ${
-                    i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  }`}
+                  className={`border-b transition ${i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    }`}
                 >
-                  {/* <td className="border px-2 py-1 text-center">
-                    <input
-                      type="checkbox"
-                      checked={row?.selected || false}
-                      className={` w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-        focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setDocEditList((prev) => {
-                          const updated = [...prev];
-                          updated[i].selected = checked;
-                          return updated;
-                        });
-                      }}
-                    />
-                  </td> */}
                   <td className="px-3 py-1 border">
                     <input
                       type="text"
-                      value={row.docid || ""}
+                      value={row.docID || ""}
                       onChange={(e) => handleChange(i, "docID", e.target.value)}
                       placeholder="Enter ID"
                       className="w-full text-sm border-none bg-transparent rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
@@ -249,41 +291,42 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
                     />
                   </td>
 
-                  <td className="p-2 my-1 border-none text-center flex justify-center items-center gap-2">
+                  <td className="p-2 my-1 border-none text-center">
+                    <div className="flex justify-center items-center gap-2">
                     <label className="cursor-pointer flex items-center text-blue-600 hover:text-blue-800">
                       <FaUpload className="mr-1" />
                       <input
                         type="file"
                         className="hidden"
+                        disabled={uploading}
                         onChange={(e) => handleFileUpload(i, e)}
                       />
                       <span className="text-xs">
-                        {row.imagepath ? "Change File" : "Upload"}
+                        {uploading ? "Uploading..." : row.imagepath ? "Change File" : "Upload"}
                       </span>
                     </label>
+                    {row.imagepath && (
+                      <button
+                        onClick={() => handleViewDoc(row.imagepath)}
+                        className="text-green-600 hover:text-green-800"
+                        title="View Document"
+                      >
+                        <FaEye />
+                      </button>
+                    )}
                     <button
                       onClick={() => deleteDocDetails(row)}
                       className="text-red-600 hover:text-red-800"
                       title="Delete Document"
                     >
-                      {/* Delete */}
                       <FaTrash />
                     </button>
-
-                    {/* {entries.some((entry) => entry?.selected) && (
-                    <button
-                      type="button"
-                      className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
-                      onClick={() => {
-                        setEntries((prev) =>
-                          prev.filter((row) => !row?.selected)
-                        );
-                      }}
-                    >
-                      <Trash2 className="w-3 h-4" />
-                      <span className="font-semibold text-sm">Delete</span>
-                    </button>
-                  )} */}
+                    </div>
+                    {row.imagepath && (
+                      <div className="text-xs text-gray-500 mt-1 truncate max-w-[120px] mx-auto">
+                        {row.imagepath?.split("\\").pop()}
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))
@@ -318,6 +361,6 @@ const DocumentTabList = ({ accountNo, accountNoEdit }) => {
       </div>
     </div>
   );
-};
+});
 
 export default DocumentTabList;

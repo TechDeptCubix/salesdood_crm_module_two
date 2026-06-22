@@ -182,6 +182,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
     theme: "plain",
     tableWidth: "auto",
     margin: {
+      top: startTableY, // Safely handles page 2+ table offsets over headers
       left: margin,
       right: margin,
       bottom: footerHeight + 5,
@@ -194,8 +195,9 @@ const NoCodeWithoutHeaderLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-    // Automatically redraw headers on multi-page overflows
-    didDrawPage: function (data) {
+    
+    // Safely running multi-page execution headers
+    willDrawPage: function (data) {
       if (data.pageNumber > 1) {
         drawHeaderSection(doc);
       }

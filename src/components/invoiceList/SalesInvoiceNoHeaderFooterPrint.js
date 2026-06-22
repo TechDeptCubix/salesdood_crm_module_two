@@ -175,6 +175,7 @@ const SalesInvoiceNoHeaderFooterPrint = (
       6: { halign: "right", cellWidth: 30 },
     };
 
+  // Modern Styled implementation safely integrated
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
@@ -182,6 +183,7 @@ const SalesInvoiceNoHeaderFooterPrint = (
     theme: "plain",
     tableWidth: "auto",
     margin: {
+      top: startTableY, // Safe vertical push point for page 2 onwards
       left: margin,
       right: margin,
       bottom: footerHeight + 5,
@@ -194,12 +196,15 @@ const SalesInvoiceNoHeaderFooterPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-    // Automatically redraw headers on multi-page overflows
-    didDrawPage: function (data) {
+
+    // Original Hook execution strategy preserved to safely print headers on multi-page overflows
+    willDrawPage: function (data) {
       if (data.pageNumber > 1) {
         drawHeaderSection(doc);
       }
     },
+
+    // Custom plain border logic
     didDrawCell: function (data) {
       const cell = data.cell;
       doc.setDrawColor(0);

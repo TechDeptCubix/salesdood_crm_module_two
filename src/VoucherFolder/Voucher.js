@@ -3523,6 +3523,7 @@ const Voucher = () => {
                 companyCode={COMPANY_CODE}
                 selectedAccount={setupBillAccount}
                 onDataToSend={onDataToRecieve}
+                jvType={selectedVoucherType}
               />
             </div>
           </div>
