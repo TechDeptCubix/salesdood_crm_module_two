@@ -56,7 +56,7 @@ const CreditLimitCard = ({ totals, accountData, documentData }) => {
               </span>
             </div>
             <span className="text-xl font-bold text-white">
-              {documentData?.currency || ""} {totals.totalAmount}
+              {documentData?.currency || ""} {totals.netAmount}
             </span>
           </div>
         </div>
@@ -89,13 +89,12 @@ const CreditLimitCard = ({ totals, accountData, documentData }) => {
 
             <div className="w-full bg-gray-300 rounded-full h-3 overflow-hidden shadow-inner">
               <div
-                className={`h-full rounded-full transition-all duration-500 ease-out ${
-                  usagePercentage > 80
+                className={`h-full rounded-full transition-all duration-500 ease-out ${usagePercentage > 80
                     ? "bg-gradient-to-r from-red-500 to-red-600"
                     : usagePercentage > 60
                       ? "bg-gradient-to-r from-yellow-400 to-yellow-500"
                       : "bg-gradient-to-r from-green-400 to-green-500"
-                }`}
+                  }`}
                 style={{ width: `${usagePercentage}%` }}
               ></div>
             </div>

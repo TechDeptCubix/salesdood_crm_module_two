@@ -10,7 +10,7 @@ const DocumentTabNew = forwardRef(({ accountNo }, ref) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const SERVER_PATH = API_PATHS[0]?.IMG_SERVERPATH || "";
   const CURRENT_USER = localStorage.getItem("currentUserName") || "admin";
-  const DOC_TYPE = "PURCHASEINVOICEDOCUMENT";
+  const DOC_TYPE = "ACCOUNTDOCUMENT";
   const IMAGE_PATH = `${SERVER_PATH}DOCUMENT_UPLOAD`;
 
   const onAddRow = () => {

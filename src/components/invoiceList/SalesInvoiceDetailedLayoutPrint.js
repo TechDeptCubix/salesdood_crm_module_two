@@ -143,7 +143,10 @@ const SalesInvoiceDetailedLayoutPrint = (
     ? [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "VAT AMT", "Amount"]]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
-  const lineItems = invoiceData.map((item) => {
+  const filteredData = invoiceData.filter(
+    (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC"
+  );
+  const lineItems = filteredData.map((item) => {
     const qty = item.tr_qty || 0;
     const unitPrice = item.funit_pric || 0;
     const lineTotal = qty * unitPrice;
@@ -251,7 +254,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   }
 
   // === Calculate Totals ===
-  const totalExclVat = invoiceData.reduce(
+  const totalExclVat = filteredData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
   );
@@ -259,15 +262,32 @@ const SalesInvoiceDetailedLayoutPrint = (
   const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const subTotal = totalExclVat - specialDiscount;
 
-  const advancePercent = firstItem.paid_amt;
-  const advanceReceived = subTotal * (advancePercent / 100);
-  const balanceClaimingAmount = subTotal - advanceReceived;
+  const advancePercent = Number(firstItem.paid_amt || 0);
 
-  const vatAmount = isVatApplied ? (balanceClaimingAmount * vatRate) : 0;
-  const grandTotal = balanceClaimingAmount + vatAmount;
+  let vatAmount = 0;
+  let grandTotal = 0;
+  let advanceReceived = 0;
 
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  if (advancePercent > 0) {
+    advanceReceived = subTotal * (advancePercent / 100);
 
+    vatAmount = isVatApplied
+      ? advanceReceived * vatRate
+      : 0;
+
+    grandTotal = advanceReceived + vatAmount;
+  } else {
+    // Normal invoice calculation
+    vatAmount = isVatApplied
+      ? subTotal * vatRate
+      : 0;
+
+    grandTotal = subTotal + vatAmount;
+  }
+  const amountInWords = convertAmountToWords(
+    grandTotal,
+    firstItem.fc || "AED",
+  );
   let totalRows = 2;
   if (Number(specialDiscount) > 0) totalRows += 2;
   if (Number(advanceReceived) > 0) totalRows += 2;
@@ -302,7 +322,7 @@ const SalesInvoiceDetailedLayoutPrint = (
     totalsY += 4.5;
   };
 
-  printRightLine("Total (Excl vat)", totalExclVat);
+  printRightLine("Total (Excl VAT)", totalExclVat);
 
   if (Number(specialDiscount) > 0) {
     printRightLine("Special Discount", specialDiscount);
@@ -310,16 +330,21 @@ const SalesInvoiceDetailedLayoutPrint = (
   }
 
   if (Number(advanceReceived) > 0) {
-    printRightLine(`Advance Received ${advancePercent}%`, advanceReceived);
-    printRightLine("Balance Claiming Amount", balanceClaimingAmount);
+    printRightLine(
+      `Advance Amount ${advancePercent}%`,
+      advanceReceived
+    );
   }
 
   if (isVatApplied) {
     printRightLine(`VAT@${vatPercent}%`, vatAmount);
   }
 
-  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal, true);
-
+  printRightLine(
+    "GRAND TOTAL (Incl.VAT)",
+    grandTotal,
+    true
+  );
   // === Signature Section ===
   const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
 

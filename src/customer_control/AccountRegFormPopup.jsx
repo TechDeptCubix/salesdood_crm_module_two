@@ -235,6 +235,7 @@ function AccountRegFormPopup(props) {
     //here pass 1 as dynamic ie Assset 2 liability 2 etc
 
     let numberToPass = selectAccGroupRow.TYPE;
+    
     getAcTypeNewNum(
       `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${numberToPass}/-/-/-`
     );

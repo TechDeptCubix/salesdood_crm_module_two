@@ -188,20 +188,22 @@ const Reciept = () => {
     setValue("ALL");
     setValueToCredit("CUSTOMERS");
     setValueToDifference("EXPENSES");
-    setRvType("RV-C");
+    // setRvType("RV-C");
     setCreditDropdownOpen(false);
     setDebitDropdownOpen(false);
     setDifferenceDropdownOpen(false);
-    setPaymentMethod("cash");
     setAmounts([]);
     setSumOfAmounts(null);
     setCrInputWrapperFocus(true);
     // setFromDate(today);
     // setToDate(today);
-    setFromDate(null);
-    setToDate(null);
+    // setFromDate(null);
+    // setToDate(null);
     setSelectedToggle([]);
-    setFcType("AED");
+    setFcType(currencies[0] || null);
+    setChequeNO(null);
+    setChequeDate(null);
+    setChequeBank(null);
     setAmtRecieved("");
     // amtRecieved
     setIsTableVisible(false);

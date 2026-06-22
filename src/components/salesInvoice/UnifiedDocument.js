@@ -1138,17 +1138,31 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     let net = 0;
 
     if (isSalesOrder) {
-      // --- SALES ORDER LOGIC: NO EFFECT ON TOTALS ---
       advance = round(Number(advanceAmount) || 0);
-      finalVat = vatCalc; // Keep full VAT
-      net = totalBeforeAdvance; // <--- IMPORTANT: Do NOT subtract advance
+      finalVat = vatCalc;
+      net = totalBeforeAdvance;
     } else {
-      // --- SALES INVOICE LOGIC: DEDUCT FROM TOTALS ---
       const advPerc = Number(advancePercentage) || 0;
-      advance = round((totalBeforeAdvance * advPerc) / 100);
-      const advVat = autoVatIsOn ? round((vatCalc * advPerc) / 100) : 0;
-      finalVat = advance !== 0 ? advVat : vatCalc;
-      net = round(totalBeforeAdvance - advance); // Subtract for Invoice
+
+      if (advPerc > 0) {
+        // Advance invoice
+        advance = round((taxableBeforeVat * advPerc) / 100);
+
+        const advVat =
+          autoVatIsOn &&
+            documentData.vatStatus !== "VAT Exempted" &&
+            documentData.vatStatus !== "0% VAT"
+            ? round(advance * vatRate)
+            : 0;
+
+        finalVat = advVat;
+        net = round(advance + advVat);
+      } else {
+        // Normal invoice
+        advance = 0;
+        finalVat = vatCalc;
+        net = totalBeforeAdvance;
+      }
     }
 
     const currencyRate = Number(documentData.currencyRate) || 1;
@@ -1165,29 +1179,31 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     };
   };
   const totals = calculateTotals();
-
   // Update advance amount
   useEffect(() => {
     if (!config.features.showAdvance) return;
 
-    // DISABLE auto-calculation for Sales Orders
     if (config.documentType === DOCUMENT_TYPES.SALES_ORDER) {
       return;
     }
 
-    // Only auto-calculate percentage for Sales Invoices
-    if (advancePercentage !== "" && !isNaN(advancePercentage)) {
-      const totalAmt = Number(totals.totalAmount) || 0;
-      if (totalAmt > 0) {
-        const advAmt = ((totalAmt * Number(advancePercentage)) / 100).toFixed(
-          2,
-        );
-        setAdvanceAmount(advAmt);
-      }
+    const advPerc = Number(advancePercentage) || 0;
+
+    if (advPerc > 0) {
+      const taxableAmt = Number(totals.taxableAmount) || 0;
+
+      const advAmt = (
+        (taxableAmt * advPerc) /
+        100
+      ).toFixed(2);
+
+      setAdvanceAmount(advAmt);
+    } else {
+      setAdvanceAmount("0.00");
     }
   }, [
     advancePercentage,
-    totals.totalAmount,
+    totals.taxableAmount,
     config.features.showAdvance,
     config.documentType,
   ]);
@@ -1336,7 +1352,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       return;
     }
 
-    const totalAmount = Number(totals?.totalAmount) || 0;
+    const totalAmount = Number(totals?.netAmount) || 0;
     const isCreditCustomer = documentData?.paymentType === "credit";
 
     // Credit validation for credit customers
@@ -1543,7 +1559,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                 accountData?.account ||
                 "0"
               ),
-          [fieldMap.documentTotal]: totals.totalAmount?.toString() || "0",
+          [fieldMap.documentTotal]: totals.netAmount?.toString() || "0",
           [fieldMap.documentCost]: totalDocumentCost,
 
           // Common fields

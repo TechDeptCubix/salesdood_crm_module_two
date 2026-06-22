@@ -290,8 +290,9 @@ const CustomerCreation = () => {
       "🚀 ~ handleAccountListSelect ~ selectedAccountNo:",
       selectedAccountNo,
     );
-
-    fetchAccountCutomerNewNum(selectedAccountNo);
+    if (!sendAccountNoEdit) {
+      fetchAccountCutomerNewNum(selectedAccountNo);
+    }
   };
 
   const onCustomerSaveAll = async () => {
@@ -327,9 +328,9 @@ const CustomerCreation = () => {
         adr3: detailsData.city || "",
         adr4: detailsData.buildingNumber || "", // building number
         adr5: detailsData.buildingName || "", // building name
-        tel: detailsData.alternatePhone || "",
+        tel: detailsData.primaryTel || "",
         fax: detailsData.plotId || "", //plot Id
-        mobile: detailsData.primaryTel || "",
+        mobile: detailsData.alternatePhone || "",
         salesman: detailsData.salesman?.EMP_ID || "",
         areacode: detailsData.area || "",
         email: detailsData.email || "",
@@ -430,9 +431,9 @@ const CustomerCreation = () => {
         adr3: detailsData.city || "",
         adr4: detailsData.buildingNumber || "", // building number earlier passing empty
         adr5: detailsData.buildingName || "", // building name earlier passing empty
-        tel: detailsData.alternatePhone || "",
+        tel: detailsData.primaryTel || "",
         fax: detailsData.plotId || "", //plot Id earlier passing empty
-        mobile: detailsData.primaryTel || "",
+        mobile: detailsData.alternatePhone || "",
         salesman: detailsData.salesman?.EMP_ID || "",
         areacode: detailsData.area || "",
         email: detailsData.email || "",

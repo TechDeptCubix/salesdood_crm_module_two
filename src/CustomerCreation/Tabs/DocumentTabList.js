@@ -37,41 +37,60 @@ const DocumentTabList = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   const fetchDocTableData = async () => {
     const docNo = accountNo || accountNoEdit;
     if (!docNo) return;
-    const apiURL = `${API_BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${docNo}/${DOC_TYPE}`;
+    const apiURL = `${API_BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNo}/-`;
 
     try {
       const response = await axios.get(apiURL);
       const data = response.data || [];
-      const mapped = data.map((item, idx) => ({
-        slno: item.slno,
-        docID: item.docid || "",
-        doctype: item.doctype || "",
-        docname: item.description || "",
-        exp_date: item.exp_date || "",
-        imagepath: item.Imagepath || "",
-        isEditing: false,
-      }));
+      console.log("fetchDocTableData", data);
+      const BASE_DOC_URL = `${DOC_GET_URL}/DOCUMENT_UPLOAD/`;
+      const mapped = data.map((item) => {
+        const fileName = item?.Imagepath?.split("\\").pop();
+        return {
+          slno: item.slno,
+          docID: item.docid || "",
+          doctype: item.doctype || "",
+          docname: item.description || "",
+          exp_date: item.exp_date || "",
+          imagepath: item.Imagepath || "",
+          url: fileName ? `${BASE_DOC_URL}${fileName}` : "",
+          fileType: fileName ? fileName.split(".").pop().toLowerCase() : "",
+          dateposted: item.dateposted || "",
+          isEditing: false,
+        };
+      });
       setDocEditList(mapped);
+      console.log("mapped", mapped);
     } catch (err) {
       console.error("Error while fetchDocTableData", err);
     }
   };
 
   const fetchDocTableDataEdit = async (accountNoEdit) => {
-    const apiURL = `${API_BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${accountNoEdit}/${DOC_TYPE}`;
+    const apiURL = `${API_BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ACCDOCLIST/${accountNo}/-`;
 
     try {
       const response = await axios.get(apiURL);
       const data = response.data || [];
-      const mapped = data.map((item, idx) => ({
-        slno: item.slno,
-        docID: item.docid || "",
-        doctype: item.doctype || "",
-        docname: item.description || "",
-        exp_date: item.exp_date || "",
-        imagepath: item.Imagepath || "",
-        isEditing: false,
-      }));
+      console.log("fetchDocTableDataEdit", data);
+      const BASE_DOC_URL = `${DOC_GET_URL}/DOCUMENT_UPLOAD/`;
+      const mapped = data.map((item) => {
+        const fileName = item?.Imagepath?.split("\\").pop();
+        return {
+          slno: item.slno,
+          docID: item.docid || "",
+          doctype: item.doctype || "",
+          docname: item.description || "",
+          exp_date: item.exp_date || "",
+          imagepath: item.Imagepath || "",
+          url: fileName ? `${BASE_DOC_URL}${fileName}` : "",
+          fileType: fileName ? fileName.split(".").pop().toLowerCase() : "",
+          dateposted: item.dateposted || "",
+          isEditing: false,
+        };
+      });
+      console.log("mapped EDIT", mapped);
+
       setDocEditList(mapped);
     } catch (err) {
       console.error("Error while fetchDocTableDataEdit", err);
@@ -138,10 +157,13 @@ const DocumentTabList = forwardRef(({ accountNo, accountNoEdit }, ref) => {
     setDocEditList((prev) => [...prev, { ...initialDocRow }]);
   };
 
-  const handleViewDoc = (imagepath) => {
-    const fileName = imagepath?.split("\\").pop();
-    if (!fileName) return;
-    window.open(`${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}`, "_blank");
+  const handleViewDoc = (row) => {
+    console.log("handleViewDoc", row);
+    const url = row?.url || (() => {
+      const fileName = row?.imagepath?.split("\\").pop();
+      return fileName ? `${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}` : "";
+    })();
+    if (url) window.open(url, "_blank");
   };
 
   const saveDocDetails = async (uploadedFilename, uploadedIndex) => {
@@ -293,34 +315,34 @@ const DocumentTabList = forwardRef(({ accountNo, accountNoEdit }, ref) => {
 
                   <td className="p-2 my-1 border-none text-center">
                     <div className="flex justify-center items-center gap-2">
-                    <label className="cursor-pointer flex items-center text-blue-600 hover:text-blue-800">
-                      <FaUpload className="mr-1" />
-                      <input
-                        type="file"
-                        className="hidden"
-                        disabled={uploading}
-                        onChange={(e) => handleFileUpload(i, e)}
-                      />
-                      <span className="text-xs">
-                        {uploading ? "Uploading..." : row.imagepath ? "Change File" : "Upload"}
-                      </span>
-                    </label>
-                    {row.imagepath && (
+                      <label className="cursor-pointer flex items-center text-blue-600 hover:text-blue-800">
+                        <FaUpload className="mr-1" />
+                        <input
+                          type="file"
+                          className="hidden"
+                          disabled={uploading}
+                          onChange={(e) => handleFileUpload(i, e)}
+                        />
+                        <span className="text-xs">
+                          {uploading ? "Uploading..." : row.imagepath ? "Change File" : "Upload"}
+                        </span>
+                      </label>
+                      {/* {row.imagepath && ( */}
                       <button
-                        onClick={() => handleViewDoc(row.imagepath)}
+                        onClick={() => handleViewDoc(row)}
                         className="text-green-600 hover:text-green-800"
                         title="View Document"
                       >
                         <FaEye />
                       </button>
-                    )}
-                    <button
-                      onClick={() => deleteDocDetails(row)}
-                      className="text-red-600 hover:text-red-800"
-                      title="Delete Document"
-                    >
-                      <FaTrash />
-                    </button>
+                      {/* )} */}
+                      <button
+                        onClick={() => deleteDocDetails(row)}
+                        className="text-red-600 hover:text-red-800"
+                        title="Delete Document"
+                      >
+                        <FaTrash />
+                      </button>
                     </div>
                     {row.imagepath && (
                       <div className="text-xs text-gray-500 mt-1 truncate max-w-[120px] mx-auto">

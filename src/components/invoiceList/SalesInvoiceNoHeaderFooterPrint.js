@@ -130,7 +130,10 @@ const SalesInvoiceNoHeaderFooterPrint = (
     ? [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "VAT AMT", "Amount"]]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
 
-  const lineItems = invoiceData.map((item) => {
+  const filteredData = invoiceData.filter(
+    (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC"
+  );
+  const lineItems = filteredData.map((item) => {
     const unitPrice = item.funit_pric || 0;
     const qty = item.tr_qty || 0;
     const lineTotal = unitPrice * qty;
@@ -234,7 +237,7 @@ const SalesInvoiceNoHeaderFooterPrint = (
   }
 
   // === Calculate Totals ===
-  const totalExclVat = invoiceData.reduce(
+  const totalExclVat = filteredData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
   );
@@ -242,12 +245,11 @@ const SalesInvoiceNoHeaderFooterPrint = (
   const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const subTotal = totalExclVat - specialDiscount;
 
-  const advancePercent = firstItem.paid_amt;
+  const advancePercent = Number(firstItem.paid_amt || 0);
   const advanceReceived = subTotal * (advancePercent / 100);
-  const balanceClaimingAmount = subTotal - advanceReceived;
 
-  const vatAmount = isVatApplied ? (balanceClaimingAmount * vatRate) : 0;
-  const grandTotal = balanceClaimingAmount + vatAmount;
+  const vatAmount = isVatApplied ? (advanceReceived * vatRate) : 0;
+  const grandTotal = advanceReceived + vatAmount;
 
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
@@ -293,8 +295,7 @@ const SalesInvoiceNoHeaderFooterPrint = (
   }
 
   if (Number(advanceReceived) > 0) {
-    printRightLine(`Advance Received ${advancePercent}%`, advanceReceived);
-    printRightLine("Balance Claiming Amount", balanceClaimingAmount);
+    printRightLine(`Advance Amount ${advancePercent}%`, advanceReceived);
   }
 
   if (isVatApplied) {

@@ -112,13 +112,16 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   };
 
   useEffect(() => {
-  if (detailsData?.sale_man && salesmanList.length > 0) {
-    const matchedSalesman = salesmanList.find(
-      (s) => s.EMP_ID === detailsData.sale_man
-    );
-    setSelectedSalesman(matchedSalesman || null);
-  }
-}, [detailsData, salesmanList]);
+    if (detailsData?.sale_man && salesmanList.length > 0) {
+      const matchedSalesman = salesmanList.find(
+        (s) => s.EMP_ID === detailsData.sale_man
+      );
+      setSelectedSalesman(matchedSalesman || null);
+      if (matchedSalesman) {
+        setForm((prev) => ({ ...prev, salesman: matchedSalesman }));
+      }
+    }
+  }, [detailsData, salesmanList]);
 
   const fetchDetailsDataList = async (selectedAccountNo) => {
     const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -139,13 +142,13 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
         // Directly set the form data here
         setForm((prev) => ({
           ...prev,
-          primaryTel: fetched.msg || "",
-          alternatePhone: fetched.phone || "",
+          primaryTel: fetched.phone || "",
+          alternatePhone: fetched.msg || "",
           email: fetched.email || "",
           whatsapp: fetched.PriWhatsapp || "",
           useTrnForAll: fetched.InvStat || "",
           deliveryCollection: fetched.QtnStat || "",
-          transactions: fetched.RetnStat  || "",
+          transactions: fetched.RetnStat || "",
           streetAddress: fetched.address3 || "",
           address2: fetched.address2 || "",
           whatsappLocation: fetched.GPSCorditate || "",
@@ -154,9 +157,10 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
           country: fetched.country || "",
           city: fetched.hide || "",
           note: fetched.dumpfield || "",
-          selectedSalesman: fetched.sale_man || "",
+          // selectedSalesman: fetched.sale_man || "",
           creditMethod: fetched.CREDITMETHOD || "",
         }));
+        setSelectedSalesman(fetched.sale_man || "");
       }
     } catch (err) {
       console.error("Error fetching details data", err);
