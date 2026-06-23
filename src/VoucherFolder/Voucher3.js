@@ -273,6 +273,7 @@ const Voucher3 = () => {
 
 
     const onDataToRecieve = (data) => {
+    const transferType = selectedVoucherType?.startsWith("PV") ? "D" : "C";
     console.log("Received data in Voucher:", data);
 
     const newEntries = data.map((item, index) => ({
@@ -280,7 +281,7 @@ const Voucher3 = () => {
       description: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
       DESCR: item.DESCR || "",
-      ty: "C",
+      ty: transferType,
       AMOUNT: item.AMOUNT || 0,
       CUR: item.CUR || "",
       RATE: item.RATE || 0,

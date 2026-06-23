@@ -69,22 +69,24 @@ const NoCodeWithoutHeaderLayoutPrint = (
     const contentWidth = pageWidth - 2 * margin;
     const leftBoxWidth = contentWidth * 0.65;
 
-    // Build full address & wrap to fit the left box
-    const rawAddress = [
-      firstItem.address1,
-      firstItem.address2,
-      firstItem.address3,
-    ]
+    // === Wrap Client Name ===
+    const rawClientName = firstItem.custref || firstItem.tr_desc || "Client Name";
+    const wrappedClientLines = pdfDoc.splitTextToSize(rawClientName, leftBoxWidth - 4);
+
+    // === Wrap Address ===
+    const rawAddress = [firstItem.address1, firstItem.address2]
       .filter((addr) => addr && addr.trim() !== "")
       .join(", ");
     const wrappedAddressLines = pdfDoc.splitTextToSize(rawAddress, leftBoxWidth - 4);
 
+    // Combine lines into a single structure
     const leftTextLines = [
-      firstItem.custref || firstItem.tr_desc || "Client Name",
+      ...wrappedClientLines,
       ...wrappedAddressLines,
       `TEL: ${firstItem.tel || "-"}`,
       `TRN: ${firstItem.governor || "-"}`,
     ];
+
 
     const lineHeightLeft = 5.5;
     const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
@@ -198,7 +200,7 @@ const NoCodeWithoutHeaderLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-    
+
     // Safely running multi-page execution headers
     willDrawPage: function (data) {
       if (data.pageNumber > 1) {
@@ -243,11 +245,27 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const subTotal = totalExclVat - specialDiscount;
 
   const advancePercent = Number(firstItem.paid_amt || 0);
-  const advanceReceived = subTotal * (advancePercent / 100);
 
-  const vatAmount = isVatApplied ? (advanceReceived * vatRate) : 0;
-  const grandTotal = advanceReceived + vatAmount;
+  let vatAmount = 0;
+  let grandTotal = 0;
+  let advanceReceived = 0;
 
+  if (advancePercent > 0) {
+    advanceReceived = subTotal * (advancePercent / 100);
+
+    vatAmount = isVatApplied
+      ? advanceReceived * vatRate
+      : 0;
+
+    grandTotal = advanceReceived + vatAmount;
+  } else {
+    // Normal invoice calculation
+    vatAmount = isVatApplied
+      ? subTotal * vatRate
+      : 0;
+
+    grandTotal = subTotal + vatAmount;
+  }
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
   let totalRows = 2;

@@ -106,6 +106,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
     cordinatorid: "",
     cordinatorName: "",
     sampleIssueNo: "",
+    projectId: "",
   });
 
   const calculateTotals = () => {
@@ -322,7 +323,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         packing: "",
         netwt: "",
         grosswt: "",
-        insurance: "",
+        insurance: documentData.projectId || "",
         custom: "",
         validity: "",
         foot1: documentData.delivery || "",
@@ -470,6 +471,8 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
           proposalNo: main.inv_no || "",
+          projectId: main.insurance || "",
+
         }));
 
         setDrAccount(main.cust_acc || "");
@@ -541,6 +544,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
           sampleIssueNo: main.tr_refno || main.lpo_no || "",
+          projectId: main.insurance || "",
 
         }));
 
@@ -756,23 +760,35 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
               }}
               onTransfer={handleTransfer}
             />
-
-            <SummaryTotalCard
-              totals={totals}
-              setInvoiceData={setDocumentData}
-              invoiceData={documentData}
-              handlePrint={handlePrint}
-              handleSave={handleSave}
-              roundOff={roundOff}
-              setRoundOff={setRoundOff}
-              discountAmount={discountAmount}
-              setDiscountAmount={setDiscountAmount}
-              mode={mode}
-              autoVatIsOn={autoVatIsOn}
-              setVatAmountManual={setVatAmountManual}
-              config={config}
-              setIsModificationModalOpen={setIsModificationModalOpen}
-            />
+            {(() => {
+              let userAccess = "";
+              try {
+                const userObj = JSON.parse(localStorage.getItem("currentUser"));
+                userAccess = userObj?.[0]?.useraccess || "";
+              } catch (e) { }
+              const shouldHideAmount = ["AC", "SW", "ST"].some((code) =>
+                userAccess.includes(code),
+              );
+              if (shouldHideAmount) return null;
+              return (
+                <SummaryTotalCard
+                  totals={totals}
+                  setInvoiceData={setDocumentData}
+                  invoiceData={documentData}
+                  handlePrint={handlePrint}
+                  handleSave={handleSave}
+                  roundOff={roundOff}
+                  setRoundOff={setRoundOff}
+                  discountAmount={discountAmount}
+                  setDiscountAmount={setDiscountAmount}
+                  mode={mode}
+                  autoVatIsOn={autoVatIsOn}
+                  setVatAmountManual={setVatAmountManual}
+                  config={config}
+                  setIsModificationModalOpen={setIsModificationModalOpen}
+                />
+              )
+            })}
           </div>
         </div>
       </div>

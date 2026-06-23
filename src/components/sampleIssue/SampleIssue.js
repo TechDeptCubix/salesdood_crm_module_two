@@ -106,6 +106,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     currentStatus: "Normal",
     cordinatorid: "",
     cordinatorName: "",
+    projectId: ""
   });
 
   const calculateTotals = () => {
@@ -381,7 +382,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         packing: "",
         netwt: "",
         grosswt: "",
-        insurance: "",
+        insurance: documentData.projectId || "",
         custom: "",
         validity: "",
         foot1: documentData.delivery || "",
@@ -511,6 +512,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
           vatStatus: main.deliv_site || prev.vatStatus,
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
+          projectId: main.insurance || "",
         }));
 
         setDrAccount(main.cust_acc || "");

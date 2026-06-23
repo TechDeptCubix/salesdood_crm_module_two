@@ -266,14 +266,14 @@ const PettyCash = () => {
     setFilteredAccounts(
       searchVoucherAccountTerm
         ? accounts.filter(
-            (acc) =>
-              acc.ACCOUNT.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase(),
-              ) ||
-              acc.DESCRIPTION.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase(),
-              ),
-          )
+          (acc) =>
+            acc.ACCOUNT.toLowerCase().includes(
+              searchVoucherAccountTerm.toLowerCase(),
+            ) ||
+            acc.DESCRIPTION.toLowerCase().includes(
+              searchVoucherAccountTerm.toLowerCase(),
+            ),
+        )
         : accounts,
     );
   }, [accounts, searchVoucherAccountTerm]);
@@ -282,14 +282,14 @@ const PettyCash = () => {
     setFilteredPDCAccounts(
       pdcSearchTerm
         ? accounts?.filter(
-            (acc) =>
-              acc.ACCOUNT?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase(),
-              ) ||
-              acc.DESCRIPTION?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase(),
-              ),
-          )
+          (acc) =>
+            acc.ACCOUNT?.toLowerCase().includes(
+              pdcSearchTerm.toLowerCase(),
+            ) ||
+            acc.DESCRIPTION?.toLowerCase().includes(
+              pdcSearchTerm.toLowerCase(),
+            ),
+        )
         : accounts,
     );
   }, [pdcSearchTerm, accounts]);
@@ -780,12 +780,13 @@ const PettyCash = () => {
   };
 
   const onDataToRecieve = (data) => {
+    const transferType = selectedVoucherType?.startsWith("PV") ? "D" : "C";
     const newEntries = data.map((item) => ({
       account: selectedVoucherAccount?.ACCOUNT || "",
       description: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
       DESCR: item.DESCR || "",
-      ty: "C",
+      ty: transferType,
       AMOUNT: item.AMOUNT || 0,
       CUR: item.CUR || "",
       rate: item.rate || 1,
@@ -1100,7 +1101,7 @@ const PettyCash = () => {
         account: selectedAccount || "0",
         jvnum: pvnoFromAPI || "0",
         ref: "",
-        entry_ref: "",
+        entry_ref: comment,
         type: "C",
         curno: "AED",
         curamount: "0",
@@ -1363,22 +1364,22 @@ const PettyCash = () => {
         const rawDate =
           selectedPlan === "daily"
             ? new Date(
-                new Date(jvRecurringDate).setDate(
-                  new Date(jvRecurringDate).getDate() + i,
-                ),
-              )
+              new Date(jvRecurringDate).setDate(
+                new Date(jvRecurringDate).getDate() + i,
+              ),
+            )
             : selectedPlan === "monthly"
               ? new Date(
-                  new Date(jvRecurringDate).setMonth(
-                    new Date(jvRecurringDate).getMonth() + i,
-                  ),
-                )
+                new Date(jvRecurringDate).setMonth(
+                  new Date(jvRecurringDate).getMonth() + i,
+                ),
+              )
               : selectedPlan === "yearly"
                 ? new Date(
-                    new Date(jvRecurringDate).setFullYear(
-                      new Date(jvRecurringDate).getFullYear() + i,
-                    ),
-                  )
+                  new Date(jvRecurringDate).setFullYear(
+                    new Date(jvRecurringDate).getFullYear() + i,
+                  ),
+                )
                 : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
@@ -1913,9 +1914,8 @@ const PettyCash = () => {
                           value={selectedAccount}
                           // readOnly
                           placeholder="Select Account"
-                          className={`w-full px-3 text-sm border border-gray-300 rounded bg-gray-100 text-left ${
-                            selectedAccount.length > 0 ? "py-2" : "py-1.5"
-                          }`}
+                          className={`w-full px-3 text-sm border border-gray-300 rounded bg-gray-100 text-left ${selectedAccount.length > 0 ? "py-2" : "py-1.5"
+                            }`}
                         />
                       </div>
                     </Tooltip>
@@ -1928,11 +1928,10 @@ const PettyCash = () => {
 
                         {selectedAccountBal && (
                           <span
-                            className={`ml-2 text-xs px-2 py-1 rounded-full shadow-sm bg-white font-medium ${
-                              selectedAccountBal < 0
-                                ? "text-red-600"
-                                : "text-green-600"
-                            } `}
+                            className={`ml-2 text-xs px-2 py-1 rounded-full shadow-sm bg-white font-medium ${selectedAccountBal < 0
+                              ? "text-red-600"
+                              : "text-green-600"
+                              } `}
                           >
                             {selectedAccountBal}
                           </span>
@@ -2030,83 +2029,7 @@ const PettyCash = () => {
                 )}
               </div>
               <div className="flex justify-between items-end my-4  gap-4">
-                {/* <div className="">
-                  <label className="block text-sm font-medium mb-1">
-                    Amount
-                  </label>
-                  <div className="flex items-right gap-2 justify-center">
-                    {/* Previous Button */}
-                {/* <button
-                    type="button"
-                    onClick={() => handleVoucherChange("prev")}
-                    className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md transition"
-                  >
-                    <ChevronLeft className="w-4 h-4 text-gray-700" />
-                  </button> */}
 
-                {/* Voucher Display 
-                    <input
-                      type="number"
-                      // value={pcAmount.toFixed(2)}
-                      value={sumOfAmount.toFixed(2)}
-                      onChange={(e) =>
-                        setPCAmount(parseFloat(e.target.value) || 0)
-                      }
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 text-right"
-                    />
-                  </div>
-                </div> */}
-                {/* <div className="w-[100px]">
-                  <div className="">
-                    <label className="block text-sm mb-1 flex items-center">
-                      Job Code
-                    </label>
-                    <select
-                      value={jobCode}
-                      onChange={(e) => {
-                        const selectedDept = jobCodeList.find(
-                          (dept) => dept.deptno === e.target.value
-                        );
-                        setJobCode(e.target.value);
-                        // setDeptDesc(
-                        //   selectedDept ? selectedDept.deptnodesc : ""
-                        // );
-                      }}
-                      className="w-full px-4 py-2 text-sm rounded bg-gray-100 border border-gray-200"
-                    >
-                      <option value="all">ALL</option>
-                      {jobCodeList.map((job, index) => (
-                        <option key={index} value={job.JobCode}>
-                          {job.JobCode}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div> */}
-                {/* <div className="w-38">
-                  <label className="block text-sm font-medium mb-1">
-                    Balance
-                  </label>
-                  <div className="flex items-center gap-2 justify-center">
-                    {/* Previous Button */}
-                {/* <button
-                    type="button"
-                    onClick={() => handleVoucherChange("prev")}
-                    className="p-2 bg-gray-200 hover:bg-gray-300 rounded-md transition"
-                  >
-                    <ChevronLeft className="w-4 h-4 text-gray-700" />
-                  </button> 
-
-                    
-                    <input
-                      // type="text"
-                      placeholder="Selected Account Balance"
-                      value={selectedAccountBal}
-                      readOnly
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 text-right"
-                    />
-                  </div>
-                </div> */}
               </div>
             </div>
           </div>
@@ -2184,37 +2107,7 @@ const PettyCash = () => {
                         X
                       </th>
 
-                      {/* <th className="border px-2 py-1 font-normal text-sm text-center min-w-[240px]">
-                        Cur
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[140px]">
-                        Rate
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
-                        FC Amount
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
-                        Chq No
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
-                        Chq Date
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
-                        Bank
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
-                        PDC acc
-                      </th> */}
 
-                      {/* <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
-                        Job Code
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
-                        C Center
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
-                        Cost Code
-                      </th> */}
                     </tr>
                   </thead>
                   <tbody>
@@ -2245,75 +2138,7 @@ const PettyCash = () => {
                           {index + 1}
                         </td>
 
-                        {/* {(recurringJournal || isRecurringInModifyData) && (
-                          <td className="border px-2 py-1 text-sm font-normal text-right">
-                            <input
-                              ref={(el) =>
-                                (reccurringDateRefs.current[index] = el)
-                              }
-                              type="date"
-                              // value={row.docDate}
-                              // value={dayjs(
-                              //     row.docDate
-                              //   ).format("YYYY-MM-DD")}
-                              value={
-                                recurringJournal
-                                  ? generatedEntriesState?.length > 0
-                                    ? dayjs(row.docDate).format("YYYY-MM-DD")
-                                    : dayjs(jvRecurringDate).format(
-                                        "YYYY-MM-DD"
-                                      )
-                                  : isRecurringInModifyData
-                                  ? dayjs(row.docDate).format("YYYY-MM-DD")
-                                  : ""
-                              }
-                              onChange={(e) => {
-                                const formatted = dayjs(e.target.value).format(
-                                  "YYYY-MM-DD"
-                                );
-                                handleChange(index, "docDate", formatted);
-                              }}
-                              onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  e.preventDefault();
-                                  accountRefs.current[index]?.focus();
-                                }
-                              }}
-                              className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-                            />
-                          </td>
 
-                          // <td className="border px-2 py-1 text-sm font-normal text-right">
-                          //   <input
-                          //     ref={(el) =>
-                          //       (reccurringDateRefs.current[index] = el)
-                          //     }
-                          //     type="date"
-                          //     value={
-                          //       row.docDate
-                          //         ? dayjs(row.docDate, "DD/MM/YYYY").format(
-                          //             "YYYY-MM-DD"
-                          //           ) // ✅ convert format
-                          //         : ""
-                          //     }
-                          //     onChange={(e) => {
-                          //       const formatted = dayjs(e.target.value).format(
-                          //         "DD/MM/YYYY"
-                          //       ); // ✅ store back in same format
-                          //       handleChange(index, "docDate", formatted);
-                          //     }}
-                          //     onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
-                          //     onKeyDown={(e) => {
-                          //       if (e.key === "Enter") {
-                          //         e.preventDefault();
-                          //         accountRefs.current[index]?.focus();
-                          //       }
-                          //     }}
-                          //     className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-                          //   />
-                          // </td>
-                        )} */}
 
                         <td className="border text-sm font-normal relative">
                           <div ref={accountContainerRef} className="relative">
@@ -2405,11 +2230,10 @@ const PettyCash = () => {
                                 }
                               }}
                               className={`w-full px-2 py-1 m-0 text-sm border-none rounded focus:ring-1 focus:ring-blue-400
-  ${
-    row?.account && !selectedAccountsState[index]
-      ? "bg-red-400"
-      : "bg-transparent"
-  }`}
+  ${row?.account && !selectedAccountsState[index]
+                                  ? "bg-red-400"
+                                  : "bg-transparent"
+                                }`}
                             />
 
                             {dropdownOpenIndex === index && (
@@ -2426,11 +2250,10 @@ const PettyCash = () => {
                                       onClick={() => {
                                         handleDropdownSelectAccount(index, acc);
                                       }}
-                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${
-                                        i === highlightedIndex
-                                          ? "bg-blue-100 hover:bg-blue-200"
-                                          : "hover:bg-gray-100"
-                                      }`}
+                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${i === highlightedIndex
+                                        ? "bg-blue-100 hover:bg-blue-200"
+                                        : "hover:bg-gray-100"
+                                        }`}
                                     >
                                       <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
                                         {acc.ACCOUNT}
@@ -2588,373 +2411,6 @@ const PettyCash = () => {
                           />
                         </td>
 
-                        {/* <td className="border  text-sm font-normal text-right"> */}
-                        {/* <input
-                      ref={(el) => (curRefs.current[index] = el)}
-                      value={row.CUR}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChange(index, "CUR", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          rateRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    /> */}
-
-                        {/* <select
-                            ref={(el) => (curRefs.current[index] = el)}
-                            value={row?.curno || ""} // use row-specific value
-                            onChange={(e) => {
-                              handleCurrencyChange(index, e.target.value);
-                              const handler = !modifyButton
-                                ? handleChangeAmountEntry
-                                : handleChangeAmountModify;
-                              handler(index, "AMOUNT", e.target.value);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                rateRefs.current[index]?.focus();
-                              }
-                            }}
-                            className="w-full px-3 py-2 text-sm bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            {currencies.map((currency) => (
-                              <option
-                                key={currency.curno}
-                                value={currency.curno}
-                              >
-                                {currency.curno} - {currency.cur.trim()}
-                              </option>
-                            ))}
-                          </select>
-                        </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (rateRefs.current[index] = el)}
-                            // value={selectedCurrency?.rate?.toFixed(6)}
-                            value={row?.rate || "1"}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={
-                              (e) =>
-                                // handleChange(index, "rate", e.target.value)
-                                handleChangeRate(index, e.target.value)
-                              // setSelectedCurrencyRate(e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                fcBalRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (fcBalRefs.current[index] = el)}
-                            value={row?.curamount || row?.FCBalAmt}
-                            // value={(row.AMOUNT * selectedCurrencyRate).toFixed(2)}
-                            // value={row.AMOUNT}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChangeFCBalAmt(index, e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                chqNoRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            value={row?.chqNo}
-                            ref={(el) => (chqNoRefs.current[index] = el)}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChange(index, "chqNo", e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                chqDateRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td>
-                        <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (chqDateRefs.current[index] = el)}
-                            type="date"
-                            value={
-                              row?.chqdate || row?.chqDate
-                                ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
-                                    "YYYY-MM-DD"
-                                  ) // HTML expects this format
-                                : ""
-                            }
-                            onChange={(e) => {
-                              const formatted = dayjs(e.target.value).format(
-                                "YYYY-MM-DD"
-                              ); // ✅ store in backend format
-                              handleChange(index, "chqDate", formatted);
-                            }}
-                            onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                bankRefs.current[index]?.focus();
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-                          />
-                        </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (bankRefs.current[index] = el)}
-                            value={row?.bank || row?.Bank}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChange(index, "Bank", e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                pdcAccRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                    <input
-                      ref={(el) => (pdcAccRefs.current[index] = el)}
-                      value={row.pdcAcc}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChange(index, "pdcAcc", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          jobCodeRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    />
-                  </td> */}
-                        {/* <td className="border px-2 py-1 text-sm font-normal relative">
-                          <div className="relative">
-                            <input
-                              ref={(el) => (pdcAccRefs.current[index] = el)}
-                              value={row?.pdc_acc || row?.pdcAcc}
-                              onFocus={(e) => {
-                                e.target.select();
-                                setPdcDropdownOpenIndex(index);
-                                setPdcSearchTerm(row.pdcAcc);
-                              }}
-                              onChange={(e) => {
-                                handleChangePdcAcc(
-                                  index,
-                                  "pdcAcc",
-                                  e.target.value
-                                );
-                                setPdcDropdownOpenIndex(index);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "F2") {
-                                  fetchAccountList("ALL");
-                                  setPdcModalOpen(true);
-                                  setPdcDropdownOpenIndex(null);
-                                }
-
-                                // ⬇ open dropdown and highlight first item
-                                if (e.key === "ArrowDown") {
-                                  e.preventDefault();
-                                  setPdcDropdownOpenIndex(index);
-                                  setPdcHighlightedIndex(0);
-                                }
-
-                                // Enter key (if dropdown not open)
-                                if (
-                                  e.key === "Enter" &&
-                                  pdcDropdownOpenIndex !== index
-                                ) {
-                                  e.preventDefault();
-                                  jobCodeRefs.current[index]?.focus();
-                                }
-
-                                // Navigate dropdown
-                                if (
-                                  pdcDropdownOpenIndex === index &&
-                                  filteredPDCAccounts?.length > 0
-                                ) {
-                                  if (e.key === "ArrowUp") {
-                                    e.preventDefault();
-                                    setPdcHighlightedIndex((prev) =>
-                                      prev > 0
-                                        ? prev - 1
-                                        : filteredPDCAccounts.length - 1
-                                    );
-                                  } else if (e.key === "ArrowDown") {
-                                    e.preventDefault();
-                                    setPdcHighlightedIndex((prev) =>
-                                      prev < filteredPDCAccounts.length - 1
-                                        ? prev + 1
-                                        : 0
-                                    );
-                                  } else if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    const selectedAcc =
-                                      filteredPDCAccounts[pdcHighlightedIndex];
-                                    if (selectedAcc)
-                                      handleDropdownSelectPdcAccount(
-                                        index,
-                                        selectedAcc
-                                      );
-                                  } else if (e.key === "Escape") {
-                                    setPdcDropdownOpenIndex(null);
-                                    setPdcHighlightedIndex(-1);
-                                  }
-                                }
-                              }}
-                              className="w-full px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
-                            />
-
-                            {pdcDropdownOpenIndex === index && (
-                              <div
-                                ref={(el) =>
-                                  (pdcDropdownRefs.current[index] = el)
-                                }
-                                className="absolute left-0 top-7 bg-white border border-gray-300 w-[300px] mt-1 max-h-40 shadow-lg overflow-y-auto rounded-md z-[9999]"
-                              >
-                                {filteredPDCAccounts?.length > 0 ? (
-                                  filteredPDCAccounts?.map((acc, i) => (
-                                    <div
-                                      key={i}
-                                      onClick={() =>
-                                        handleDropdownSelectPdcAccount(
-                                          index,
-                                          acc
-                                        )
-                                      }
-                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${
-                                        i === pdcHighlightedIndex
-                                          ? "bg-blue-100 hover:bg-blue-200"
-                                          : "hover:bg-gray-100"
-                                      }`}
-                                    >
-                                      <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
-                                        {acc.ACCOUNT}
-                                      </div>
-                                      <div className="font-thin text-gray-900 text-xs truncate max-w-[250px]">
-                                        {acc.DESCRIPTION}
-                                      </div>
-                                    </div>
-                                  ))
-                                ) : (
-                                  <div className="w-[310px] p-3 flex flex-row items-center justify-start bg-[#F7C752] rounded-lg shadow-[0_0_5px_-3px_#111] font-sans">
-                                    <div className="w-5 h-5 -translate-y-0.5 mr-2">
-                                      <svg
-                                        fill="none"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        width="24"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="m13 14h-2v-5h2zm0 4h-2v-2h2zm-12 3h22l-11-19z"
-                                          fill="#393A37"
-                                        ></path>
-                                      </svg>
-                                    </div>
-                                    <div className="text-sm font-semi-bold text-[#393A37] italic">
-                                      Account not available in list
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </td> */}
-
-                        {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (jobCodeRefs.current[index] = el)}
-                            value={row?.job_code || row?.JOBCODE}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChange(index, "JOBCODE", e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                costCodeRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td>
-                        <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (costCodeRefs.current[index] = el)}
-                            value={row?.COSTCODE || row?.costCode}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChange(index, "costCode", e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                cCenterRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td>
-                        <td className="border px-2 py-1 text-sm font-normal text-right">
-                          <input
-                            ref={(el) => (cCenterRefs.current[index] = el)}
-                            value={row?.ccno || row?.CCENTER}
-                            onFocus={(e) => {
-                              e.target.select();
-                            }}
-                            onChange={(e) =>
-                              handleChange(index, "CCENTER", e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault(); // prevent form submission or newline
-                                vatAmtRefs.current[index]?.focus(); // move focus to INV input
-                              }
-                            }}
-                            className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                          />
-                        </td> */}
                         <td className="border px-2 py-1 text-sm text-right">
                           <div className="flex justify-between items-center">
                             <label className="text-md font-semibold mr-2">
@@ -3009,9 +2465,9 @@ const PettyCash = () => {
                             value={
                               row?.v_amt || row.vatOn
                                 ? (
-                                    (Number(row.amount) * USER.vatp) /
-                                    100
-                                  ).toFixed(3)
+                                  (Number(row.amount) * USER.vatp) /
+                                  100
+                                ).toFixed(3)
                                 : ""
                             }
                             onChange={(e) =>
@@ -3036,7 +2492,7 @@ const PettyCash = () => {
                             value={
                               row?.vatOn
                                 ? Number(row?.amount ?? row?.AMOUNT) +
-                                  Number(row?.amount ?? row?.AMOUNT) * 0.05
+                                Number(row?.amount ?? row?.AMOUNT) * 0.05
                                 : Number(row?.amount ?? row?.AMOUNT)
                             }
                             onChange={(e) =>
@@ -3146,11 +2602,10 @@ const PettyCash = () => {
                       </span> */}
                   <span className="font-medium">Difference:</span>{" "}
                   <span
-                    className={`font-semibold ${
-                      Number(difference) === 0
-                        ? "text-green-600"
-                        : "text-red-600"
-                    }`}
+                    className={`font-semibold ${Number(difference) === 0
+                      ? "text-green-600"
+                      : "text-red-600"
+                      }`}
                   >
                     {difference}
                   </span>
@@ -3237,10 +2692,10 @@ const PettyCash = () => {
                     isCommentEmpty
                       ? "Please enter description"
                       : // : isCreditZero
-                        // ? "Credit must not be zero"
-                        // : isDebitZero
-                        // ? "Debit must not be zero"
-                        !isDifferenceZero
+                      // ? "Credit must not be zero"
+                      // : isDebitZero
+                      // ? "Debit must not be zero"
+                      !isDifferenceZero
                         ? "Credit and Debit must be equal"
                         : isAnyAccountEmpty
                           ? "Account must not be empty"
@@ -3249,8 +2704,8 @@ const PettyCash = () => {
                             : isSelectedAccount
                               ? "Select Account from list"
                               : // : isCorrectLength
-                                // ? "Account length is not 8"
-                                ""
+                              // ? "Account length is not 8"
+                              ""
                   }
                   arrow
                 >
@@ -3261,11 +2716,10 @@ const PettyCash = () => {
                       onClick={onModifyVoucher}
                       disabled={isDisabled}
                       className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition
-                       ${
-                         isDisabled
-                           ? "bg-gray-400 cursor-not-allowed"
-                           : "bg-gray-700 hover:bg-black"
-                       }`}
+                       ${isDisabled
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : "bg-gray-700 hover:bg-black"
+                        }`}
                     >
                       Modify
                     </button>
@@ -3307,11 +2761,10 @@ const PettyCash = () => {
                     <button
                       onClick={onSaveVoucher}
                       disabled={isDisabled}
-                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${
-                        isDisabled
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-gray-700 hover:bg-black"
-                      }`}
+                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${isDisabled
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-gray-700 hover:bg-black"
+                        }`}
                     >
                       Save
                     </button>
@@ -3379,11 +2832,10 @@ const PettyCash = () => {
                       <button
                         key={name}
                         onClick={() => setValue(name.toUpperCase())}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                          value === name.toUpperCase()
-                            ? "bg-blue-100 text-blue-700 border border-blue-200"
-                            : "text-gray-700 hover:bg-gray-100"
-                        }`}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${value === name.toUpperCase()
+                          ? "bg-blue-100 text-blue-700 border border-blue-200"
+                          : "text-gray-700 hover:bg-gray-100"
+                          }`}
                       >
                         <div className="flex items-center">
                           <Icon className="w-4 h-4 mr-3" />
@@ -3500,13 +2952,12 @@ const PettyCash = () => {
                                   {acc.DESCRIPTION}
                                 </td>
                                 <td
-                                  className={`px-5 py-3 text-sm text-right font-medium ${
-                                    acc.BALANCE > 0
-                                      ? "text-green-600"
-                                      : acc.BALANCE < 0
-                                        ? "text-red-600"
-                                        : "text-gray-700"
-                                  }`}
+                                  className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
+                                    ? "text-green-600"
+                                    : acc.BALANCE < 0
+                                      ? "text-red-600"
+                                      : "text-gray-700"
+                                    }`}
                                 >
                                   {formatBalance(acc.BALANCE)}
                                 </td>
@@ -3649,13 +3100,12 @@ const PettyCash = () => {
                                 {acc.DESCRIPTION}
                               </td>
                               <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${
-                                  acc.BALANCE > 0
-                                    ? "text-green-600"
-                                    : acc.BALANCE < 0
-                                      ? "text-red-600"
-                                      : "text-gray-700"
-                                }`}
+                                className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
+                                  ? "text-green-600"
+                                  : acc.BALANCE < 0
+                                    ? "text-red-600"
+                                    : "text-gray-700"
+                                  }`}
                               >
                                 {formatBalance(acc.BALANCE)}
                               </td>

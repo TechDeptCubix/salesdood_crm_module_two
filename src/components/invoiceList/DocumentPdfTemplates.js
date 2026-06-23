@@ -3395,6 +3395,18 @@ const SalesReturnTemplate = (
   doc.setTextColor(30, 30, 30);
   doc.text(config.title, pageWidth / 2, yPosition, { align: "center" });
 
+  yPosition += 7;
+
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(80, 80, 80);
+  doc.text(`TRN NO : ${companyTRN}`, pageWidth / 2, yPosition, { align: "center" });
+
   yPosition += 6;
 
   // ==== Clean Info Cards Layout ====
@@ -3794,7 +3806,21 @@ const SampleIssueTemplate = (
   const contentWidth = pageWidth - 2 * margin;
   const customerBoxWidth = contentWidth * 0.7;
   const docBoxWidth = contentWidth * 0.3 - boxGap;
-  const boxHeight = 28;
+
+  // --- Calculate dynamic height for Document Details Box based on Project string length
+  const labelX = margin + customerBoxWidth + boxGap + 2;
+  const valueX = margin + customerBoxWidth + boxGap + 22;
+  const maxProjectTextWidth = docBoxWidth - 24; // Width available for project value string
+
+  let wrappedProjectLines = [];
+  if (firstItem?.insurance) {
+    doc.setFontSize(9);
+    wrappedProjectLines = doc.splitTextToSize(firstItem.insurance.toString(), maxProjectTextWidth);
+  }
+
+  // Standard lines take ~18 units. Each extra wrapped line adds roughly 5-6 units.
+  const dynamicDocBoxHeight = 18 + (wrappedProjectLines.length > 0 ? 6 * wrappedProjectLines.length : 0);
+  const boxHeight = Math.max(28, dynamicDocBoxHeight);
 
   // --- Customer Info Box (70%)
   doc.setDrawColor(0);
@@ -3820,8 +3846,6 @@ const SampleIssueTemplate = (
   const detailsX = margin + customerBoxWidth + boxGap;
   doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
 
-  const labelX = detailsX + 2;
-  const valueX = detailsX + 22;
   let detailsY = yPosition + 6;
 
   doc.setFontSize(9);
@@ -3829,7 +3853,7 @@ const SampleIssueTemplate = (
   doc.text("ISSUE NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(
-    firstItem.do_no?.toString() || firstItem.inv_no || "",
+    firstItem.inv_no || "",
     valueX,
     detailsY,
   );
@@ -3847,6 +3871,19 @@ const SampleIssueTemplate = (
   doc.text("REF NO:", labelX, detailsY);
   doc.setFont(undefined, "bold");
   doc.text(firstItem.lpo_no?.toString() || "-", valueX, detailsY);
+
+  if (wrappedProjectLines.length > 0) {
+    detailsY += 6;
+    doc.setFont(undefined, "normal");
+    doc.text("PROJECT:", labelX, detailsY);
+    doc.setFont(undefined, "bold");
+
+    // Print wrapped lines down sequentially
+    for (let i = 0; i < wrappedProjectLines.length; i++) {
+      doc.text(wrappedProjectLines[i], valueX, detailsY);
+      if (i < wrappedProjectLines.length - 1) detailsY += 5;
+    }
+  }
 
   yPosition += boxHeight + 10;
 
@@ -3888,9 +3925,8 @@ const SampleIssueTemplate = (
     ];
   });
 
-  // Reserve a structural margin at the bottom of pages so autotable leaves room for signatures
   const signatureSectionHeight = 45;
-  const footerImageHeight = 30; // Customize based on your actual drawFooter height
+  const footerImageHeight = 30;
   const bottomMarginSpace = footerImageHeight + signatureSectionHeight;
 
   autoTable(doc, {
@@ -3915,43 +3951,35 @@ const SampleIssueTemplate = (
     tableWidth: usableWidth,
   });
 
-  // ==== Force Signatures to the Bottom Margin ====
   let signatureY = pageHeight - footerImageHeight - 20;
 
-  // Collision Guard: If table content printed deeply down the page and overwrote that area...
   if (doc.lastAutoTable.finalY >= signatureY - 10) {
-    doc.addPage(); // Create a new page
-    signatureY = pageHeight - footerImageHeight - 20; // Stick to the bottom of the clean page
+    doc.addPage();
+    signatureY = pageHeight - footerImageHeight - 20;
   }
 
-  // ==== Render Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
   doc.setFontSize(9);
 
-  // Position Seal safely relative to signature baseline and right margin alignment
   if (REPORT_SEAL_IMAGE) {
     const sealSize = 20;
-    // Matches the right alignment anchor (pageWidth - 15) minus an offset to place it above the text field
     const sealX = (pageWidth - 15) - 35;
     const sealY = signatureY - sealSize - 2;
     doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
   }
 
-  // Issued By
   doc.text("ISSUED BY", 15, signatureY);
 
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
   doc.text(firstItem.sale_man || "", 15, signatureY + 6);
 
-  // Company Signature
   doc.setFont(undefined, "bold");
   doc.setFontSize(9);
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, signatureY, {
     align: "right",
   });
 
-  // Draw footer background/image asset on all final page distributions
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
@@ -3996,7 +4024,20 @@ const SampleReturnTemplate = (
   const contentWidth = pageWidth - 2 * margin;
   const customerBoxWidth = contentWidth * 0.7;
   const docBoxWidth = contentWidth * 0.3 - boxGap;
-  const boxHeight = 28;
+
+  // --- Calculate dynamic height for Document Details Box based on Project string length
+  const labelX = margin + customerBoxWidth + boxGap + 2;
+  const valueX = margin + customerBoxWidth + boxGap + 22;
+  const maxProjectTextWidth = docBoxWidth - 24;
+
+  let wrappedProjectLines = [];
+  if (firstItem?.insurance) {
+    doc.setFontSize(9);
+    wrappedProjectLines = doc.splitTextToSize(firstItem.insurance.toString(), maxProjectTextWidth);
+  }
+
+  const dynamicDocBoxHeight = 18 + (wrappedProjectLines.length > 0 ? 6 * wrappedProjectLines.length : 0);
+  const boxHeight = Math.max(28, dynamicDocBoxHeight);
 
   // --- Customer Info Box (70%)
   doc.setDrawColor(0);
@@ -4020,8 +4061,6 @@ const SampleReturnTemplate = (
   const detailsX = margin + customerBoxWidth + boxGap;
   doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
 
-  const labelX = detailsX + 2;
-  const valueX = detailsX + 22;
   let detailsY = yPosition + 6;
 
   doc.setFontSize(9);
@@ -4036,12 +4075,10 @@ const SampleReturnTemplate = (
 
   detailsY += 6;
   doc.setFont(undefined, "normal");
-  doc.text("RETURN DATE:", labelX, detailsY);
+  doc.text("RET DATE:", labelX, detailsY);
   const returnDate =
     firstItem.do_date || firstItem.inv_date
-      ? new Date(firstItem.do_date || firstItem.inv_date).toLocaleDateString(
-        "en-GB",
-      )
+      ? new Date(firstItem.do_date || firstItem.inv_date).toLocaleDateString("en-GB")
       : "";
   doc.text(returnDate, valueX, detailsY);
 
@@ -4050,11 +4087,18 @@ const SampleReturnTemplate = (
   doc.setFont(undefined, "bold");
   doc.text(firstItem.lpo_no?.toString() || "-", valueX, detailsY);
 
-  detailsY += 6;
-  doc.setFont(undefined, "normal");
-  doc.text("REF NO:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.tr_refno?.toString() || "-", valueX, detailsY);
+  if (wrappedProjectLines.length > 0) {
+    detailsY += 6;
+    doc.setFont(undefined, "normal");
+    doc.text("PROJECT:", labelX, detailsY);
+    doc.setFont(undefined, "bold");
+
+    // Print wrapped lines down sequentially
+    for (let i = 0; i < wrappedProjectLines.length; i++) {
+      doc.text(wrappedProjectLines[i], valueX, detailsY);
+      if (i < wrappedProjectLines.length - 1) detailsY += 5;
+    }
+  }
 
   yPosition += boxHeight + 10;
 
@@ -4083,7 +4127,6 @@ const SampleReturnTemplate = (
 
   const tableHead = [columns.map((col) => col.header)];
 
-  // Generate table rows
   const tableBody = data.map((item, index) => {
     const qty = Number(item.tr_qty || item.tr_qty2 || 0);
 
@@ -4151,7 +4194,6 @@ const SampleReturnTemplate = (
   // ==== Footer Section (Signature area) ====
   doc.setFont(undefined, "bold");
 
-  // Fix: Cleaned up SampleReturnTemplate to use currentY dynamically, matching SampleIssueTemplate's right alignment behavior
   if (REPORT_SEAL_IMAGE) {
     const sealSize = 20;
     const sealX = (pageWidth - 15) - 35;
@@ -4167,7 +4209,6 @@ const SampleReturnTemplate = (
     align: "right",
   });
 
-  // Draw footer on all pages
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {

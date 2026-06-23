@@ -206,39 +206,31 @@ const SampleIssueGeneral = ({
   };
 
   const { request: requestSaveCustomer } = useApi();
+
+
   const handleSaveCustomer = async (customerData) => {
+    console.log("OnSave", customerData);
     try {
       const url = `${BASE_URL}/api/CRMAcmastCRM`;
       const response = await requestSaveCustomer({
-        url,
-        method: "GET",
-        params: {
-          cmpcode: COMPANY_CODE,
-          mode: "ENTRY",
-          CusType: "WALKIN",
-          CusName: customerData.contactName || customerData.name,
-          Primary: customerData.primaryPhone || "",
-          AltPh: customerData.alternatePhone || "",
-          Email: customerData.email || "",
-          Area: customerData.areaCode || "",
-          Remarks: customerData.comment || "",
-          creditExpiry: customerData.creditExpiry || "",
-          creditLimit: customerData.creditLimit || "",
-          TRN: customerData.trn || "",
-          Address: customerData.streetAddress || "",
-          City: customerData.city || "",
-          Country: customerData.country || "",
-          Territory: customerData.territory || "",
-          Location: customerData.location || "",
-          title: customerData.title || "",
-          patronType: customerData.patronType || "Patron",
+        url: url,
+        method: "POST",
+        data: customerData,
+        config: {
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-        timeout: 10000,
+        timeout: 5000,
       });
-      console.log("Customer Saved Successfully", response);
+
+      console.log("Customer Saved Sucessfully", response);
       closeModal();
     } catch (error) {
-      console.error("Save Error:", error.response ? error.response.data : error.message);
+      console.error(
+        "Upload Error:",
+        error.response ? error.response.data : error.message,
+      );
     }
   };
 
@@ -433,6 +425,16 @@ const SampleIssueGeneral = ({
               setWorkOrderData({ ...WorkOrderData, proposalNo: e.target.value })
             }
             slotProps={{ input: { readOnly: !isDirectEntry || mode === "view" } }}
+          />
+          <TextField
+            label={"Project"}
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={WorkOrderData?.projectId || ""}
+            onChange={(e) =>
+              setWorkOrderData({ ...WorkOrderData, projectId: e.target.value })
+            }
           />
         </div>
       </div>

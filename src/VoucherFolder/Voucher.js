@@ -794,13 +794,14 @@ const Voucher = () => {
   };
 
   const onDataToRecieve = (data) => {
+    const transferType = selectedVoucherType?.startsWith("PV") ? "D" : "C";
     console.log("Recieved Data From Setup bill:", data);
     const newEntries = data.map((item) => ({
       account: selectedVoucherAccount?.ACCOUNT || "",
       description: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
       DESCR: item.DESCR || "",
-      ty: "C",
+      ty: transferType,
       AMOUNT: item.AMOUNT || 0,
       CUR: item.CUR || "",
       rate: item.rate || 1,

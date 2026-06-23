@@ -1650,7 +1650,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           enginetype: documentData.enginetype || "CASH",
           date_prom: documentData.promDt || todayDate,
           date_delvd: documentData.date || todayDate,
-          [fieldMap.documentQty]: advanceAmount || 0, //advance amount
+          [fieldMap.documentQty]: String(advanceAmount || 0), //advance amount
           rcvd_amt: "0",
           time: "",
           lab_charge: "0",
@@ -1663,7 +1663,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           m: "0",
           d: "0",
           e: roundOff?.toString() || "0",
-          w: totals?.vatAmount || 0,
+          w: String(totals?.vatAmount || 0),
           wa: autoVatIsOn ? "0" : "1",
           pgroup: "",
           upd: "",

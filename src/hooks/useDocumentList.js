@@ -69,7 +69,10 @@ const useDocumentList = (config) => {
     query = "-",
   ) => {
     const safeQuery = encodeURIComponent(query || "-");
-    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/${salesmanParam}/${DEPARTMENT_NO}/${pageNumber}/${pageSize}`;
+    const hasSearch = query !== "-";
+    const effectivePage = hasSearch ? 1 : pageNumber;
+    const effectiveSize = hasSearch ? 999999 : pageSize;
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/${salesmanParam}/${DEPARTMENT_NO}/${effectivePage}/${effectiveSize}`;
 
     try {
       const response = await request({

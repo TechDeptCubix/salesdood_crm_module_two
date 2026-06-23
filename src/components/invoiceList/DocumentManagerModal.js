@@ -152,7 +152,7 @@ const DocumentManagerModal = ({ selectedRowData, config }) => {
       console.error("Error deleting document:", error);
       alert("An error occurred while deleting the document.");
     }
-  };
+  };  
 
   const handleView = (doc) => {
     if (doc.url) window.open(doc.url, "_blank");

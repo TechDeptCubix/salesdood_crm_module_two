@@ -17,13 +17,8 @@ const StatementTable = ({ tableData }) => {
       setFilteredTableData(tableData || []);
       return;
     }
-    const term = searchAccountTerm.toLowerCase();
     const searchedTableData = tableData?.filter((row) =>
-      Object.values(row).some(
-        (val) =>
-          val != null &&
-          String(val).toLowerCase().includes(term),
-      ),
+      row.DESCRIPTION?.toLowerCase().includes(searchAccountTerm.toLowerCase()),
     );
     setFilteredTableData(searchedTableData);
   }, [searchAccountTerm, tableData]);
@@ -164,13 +159,13 @@ const StatementTable = ({ tableData }) => {
                     {row.DESCRIPTION}
                   </td>
                   <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.DEBIT).toFixed(2)}
+                    {Number(row.DEBIT).toFixed(3)}
                   </td>
                   <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.CREDIT).toFixed(2)}
+                    {Number(row.CREDIT).toFixed(3)}
                   </td>
                   <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.BALANCE).toFixed(2)}
+                    {Number(row.BALANCE).toFixed(3)}
                     {/* {Number(row.DEBIT - row.CREDIT).toFixed(2)} */}
                   </td>
 

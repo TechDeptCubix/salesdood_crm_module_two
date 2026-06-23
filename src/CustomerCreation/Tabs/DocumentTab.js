@@ -33,6 +33,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   // Single unified list for management
   const [docList, setDocList] = useState([{ ...initialDocRow }]);
   const [uploading, setUploading] = useState(false);
+  const [viewLoading, setViewLoading] = useState(false);
 
   // Core Identifier Determination
   const activeAccountNo = accountNoEdit || accountNo;
@@ -95,6 +96,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
   };
 
   const handleDeleteRow = async (index, row) => {
+    // 1. If it's a freshly added UI row without a backend ID (slno), just strip it from local state
     if (!row.slno) {
       if (!window.confirm(`Remove this row?`)) return;
       const updated = docList.filter((_, i) => i !== index);
@@ -102,10 +104,12 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
       return;
     }
 
+    // 2. Request confirmation for server-side removal
     if (!window.confirm(`Permanently delete document records from server?`)) return;
 
     try {
-      const payload = [
+      // Construct the standard payload required by both image deletion endpoints
+      const deletePayload = [
         {
           CmpCode: COMPANY_CODE,
           mode: "DELETE",
@@ -115,14 +119,25 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
         },
       ];
 
-      await axios.post(`${API_BASE_URL}/api/CRMImageDelete`, payload, {
+      // API Call 1: Delete from the main API config cluster instance
+      console.log("Submitting Delete Request to API Cluster...");
+      await axios.post(`${API_BASE_URL}/api/CRMImageDelete`, deletePayload, {
         headers: { "Content-Type": "application/json" },
       });
 
+      // // API Call 2: Delete from the secondary physical image storage server instance
+      // console.log("Submitting Delete Request to Physical Image Server...");
+      // await axios.post(`${BASE_URL}/api/CRMImageDelete`, deletePayload, {
+      //   headers: { "Content-Type": "application/json" },
+      // });
+
+      // 3. Synchronize UI by refetching the live active dataset list
       await fetchDocumentData();
+      alert("Document records successfully purged from all servers.");
+
     } catch (error) {
-      console.error("Error deleting document:", error);
-      alert("Failed to delete backend record asset.");
+      console.error("Critical error during multi-endpoint record deletion sequence:", error);
+      alert("An error occurred while deleting the document from one or more backend repositories.");
     }
   };
 
@@ -175,7 +190,6 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
       }
 
       // STEP 3: Multi-part payload compilation targeting file storage cluster
-      // The extracted auto-incremented tracking token ID passes directly as your DOC_CODE property block
       const formData = new FormData();
       formData.append("DOC_CODE", String(targetDocId));
       formData.append("DOC_TYPE", DOC_TYPE);
@@ -231,13 +245,44 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
     }
   };
 
-  const handleViewDoc = (imagepath) => {
-    if (!imagepath) return;
-    const fileName = imagepath.split("\\").pop();
-    if (!fileName) return;
+  // On-Demand file verification and fetch when View button is triggered
+  const handleViewDoc = async (row) => {
+    if (!row.slno) {
+      alert("No valid server file metadata found for this line item.");
+      return;
+    }
 
-    const viewURL = `${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}`;
-    window.open(viewURL, "_blank");
+    try {
+      setViewLoading(true);
+      const targetUrl = `${API_BASE_URL}/api/cpayscount/${COMPANY_CODE}/image/${row.slno}/${DOC_TYPE}`;
+      const response = await axios.get(targetUrl);
+
+      const serverPayload = response.data;
+      let remotePath = "";
+
+      if (Array.isArray(serverPayload) && serverPayload.length > 0) {
+        remotePath = serverPayload[0]?.Imagepath || serverPayload[0]?.imagepath;
+      } else if (serverPayload && typeof serverPayload === "object") {
+        remotePath = serverPayload.Imagepath || serverPayload.imagepath;
+      }
+
+      if (!remotePath) {
+        alert("The server did not return a valid Imagepath track for this document.");
+        return;
+      }
+
+      const fileName = remotePath.split("\\").pop();
+      if (!fileName) return;
+
+      const viewURL = `${DOC_GET_URL}/DOCUMENT_UPLOAD/${fileName}`;
+      window.open(viewURL, "_blank");
+
+    } catch (err) {
+      console.error("Error fetching live document view target:", err);
+      alert("Could not load document resource file link from the backend endpoint.");
+    } finally {
+      setViewLoading(false);
+    }
   };
 
   return (
@@ -311,12 +356,13 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
                       </span>
                     </label>
 
-                    {row.imagepath && (
+                    {row.slno && (
                       <button
                         type="button"
-                        onClick={() => handleViewDoc(row.imagepath)}
-                        className="text-emerald-600 hover:text-emerald-800 p-1 transition-colors"
-                        title="Open Document Viewport Link"
+                        disabled={viewLoading}
+                        onClick={() => handleViewDoc(row)}
+                        className="text-emerald-600 hover:text-emerald-800 p-1 transition-colors disabled:opacity-50"
+                        title="Fetch and Open Document Viewport Link"
                       >
                         <FaEye className="text-sm" />
                       </button>

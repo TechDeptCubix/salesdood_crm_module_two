@@ -242,7 +242,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       JVDATE: transferDate || "",
       CUST_ACC: drAccount || "",
       ACCDESC: drAccountDesc || "",
-      AMOUNT: item.AMOUNT || "",
+      AMOUNT: String(item.AMOUNT || ""),
       DESCRIPT: item.CNAME || "",
       DEPTNO: currentSelectedDepartment || "",
       COMMENTS: "",
@@ -653,7 +653,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
               <Banknote className="w-4 h-4 mr-2 text-gray-700" />
               <span className="text-xs">PDC to TRFR:</span>
               <span className="ml-2 text-md font-bold text-green-600">
-                {sumOfAmounts.toFixed(2)}
+                {sumOfAmounts}
               </span>
             </label>
             {/* < className="w-4 h-4 mr-2 text-gray-600" /> */}
