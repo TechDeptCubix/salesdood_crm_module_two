@@ -247,10 +247,20 @@ const ProductsInQuotation = ({
           <button
             type="button"
             className="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors mt-2"
-            onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}
+            // onClick={(e) => handleAddRow(e, selectedRows ? selectedRows : null)}
+            onClick={(e) => handleAddRow(e)}
           >
             <span>Add +</span>
           </button>
+          {selectedRows?.length === 1 && (
+    <button
+      type="button"
+      className="px-3 py-1 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors mt-2"
+      onClick={(e) => handleAddRow(e, selectedRows)}  // inserts above
+    >
+      <span>Insert Above ↑</span>
+    </button>
+  )}
           {/* <button
             className={`p-2 ${selectedRows?.length === 0 ? "invisible" : ""}`}
             onClick={(e)=>handleDeleteSelected(e)}
@@ -327,7 +337,7 @@ const ProductsInQuotation = ({
           <tbody>
           {console.log('productEntries In Quotation Table--',productsInQuotationState)}
             {productsInQuotationState?.map((row, index) => (
-              <tr key={index} className="text-sm">
+              <tr key={row.id} className="text-sm">
                 
                 <td className=" border w-[20px]  text-center">
                   <input

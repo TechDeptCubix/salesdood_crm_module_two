@@ -64,6 +64,7 @@ import SalesTableGroupMonthMonthly from "./SalesTableGroupMonthMonthly";
 import SalesTableCustomerGroupwiseAggregated from "./SalesTableCustomerGroupwiseAggregated";
 import SalesTableFlatCASHReturnPDF from "./SalesTableFlatCASHReturnPDF";
 import SalesTableSalespersonGroupAggregatedPDF from "./SalesTableSalespersonGroupAggregatedPDF";
+import ReportExcelButton from "./ReportExcelButton";
 
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
@@ -74,7 +75,7 @@ const formatNumber = (val) =>
   });
 const isNumericHeader = (header) =>
   ["AMT", "COMMISSION", "SALES", "RETURN", "VAT", "TOTAL", "%"].some((s) =>
-    header.toUpperCase().includes(s),
+    header.toUpperCase().includes(s)
   );
 
 // --- Helper Functions (Stubs for the original dynamic logic) ---
@@ -90,7 +91,7 @@ const getDescriptiveColumnKey = (mode, data) => {
     Object.keys(data[0]).find(
       (key) =>
         !isNumericHeader(key) &&
-        !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key),
+        !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key)
     ) || "CODE"
   );
 };
@@ -126,7 +127,7 @@ const usePagination = (data) => {
   // Slice the data for the current page
   const paginatedRows = data.slice(
     page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+    page * rowsPerPage + rowsPerPage
   );
 
   return {
@@ -146,7 +147,7 @@ const useScrollLoading = (data) => {
   // Function to load the next set of data
   const loadNextPage = () => {
     setRowsToDisplay((prev) =>
-      Math.min(prev + defaultRowsPerPage, data.length),
+      Math.min(prev + defaultRowsPerPage, data.length)
     );
   };
 
@@ -276,7 +277,7 @@ const SalesAnalysisReport = () => {
     setUserDepartment(currentUser || null);
 
     setCurrentSelectedDepartment(
-      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-",
+      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-"
     );
 
     const today = new Date().toLocaleDateString("en-CA");
@@ -284,19 +285,19 @@ const SalesAnalysisReport = () => {
     setDateTo(today);
 
     getCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`
     );
     getSubCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`
     );
     getgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`
     );
     getSubgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`
     );
     getJobList(
-      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`
     );
 
     handleChipClick({ label: "Sales Analysis", value: "SALESLIST" });
@@ -328,7 +329,7 @@ const SalesAnalysisReport = () => {
   };
 
   const filteredChips = salesModes.filter((chip) =>
-    chip.label.toLowerCase().includes(chipSearch.toLowerCase()),
+    chip.label.toLowerCase().includes(chipSearch.toLowerCase())
   );
 
   useEffect(() => {
@@ -364,7 +365,7 @@ const SalesAnalysisReport = () => {
 
   useEffect(() => {
     getFinancialDateApi(
-      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`
     );
   }, []);
 
@@ -379,7 +380,7 @@ const SalesAnalysisReport = () => {
   const fetchProductData = async (
     query = "-",
     searchByValue = searchBy,
-    location = "A",
+    location = "A"
   ) => {
     const formattedQuery = query.replace(/\//g, "%2F");
     try {
@@ -419,7 +420,7 @@ const SalesAnalysisReport = () => {
     // Exclude internal/helper keys used during grouping/aggregation
     const descriptiveColumnKey = getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      data,
+      data
     );
 
     const excludedKeys = [
@@ -462,8 +463,8 @@ const SalesAnalysisReport = () => {
       const search = searchTextTable.toLowerCase();
       finalData = reportData.filter((row) =>
         Object.values(row).some((value) =>
-          String(value).toLowerCase().includes(search),
-        ),
+          String(value).toLowerCase().includes(search)
+        )
       );
     }
 
@@ -478,7 +479,7 @@ const SalesAnalysisReport = () => {
   const descriptiveColumnKey = useMemo(() => {
     return getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      reportData,
+      reportData
     );
   }, [currentSelectedModeObject, reportData]);
 
@@ -555,7 +556,7 @@ const SalesAnalysisReport = () => {
       SALES_DEPT_TRANS: SalesTableDefault, // Placeholder - use this if data structure is not grouped/aggregated
       DAILY_MOVEMENT: SalesTableDefault, // Placeholder
     }),
-    [],
+    []
   );
 
   const clickedOnPrint = async () => {
@@ -651,7 +652,7 @@ const SalesAnalysisReport = () => {
     // Check if running on the client (browser) before attempting DOM operations
     if (typeof document === "undefined") {
       console.warn(
-        "PDF Export called in a non-browser environment (SSR). Skipping download.",
+        "PDF Export called in a non-browser environment (SSR). Skipping download."
       );
       return;
     }
@@ -698,7 +699,9 @@ const SalesAnalysisReport = () => {
       const link = document.createElement("a");
 
       // Define the file name
-      link.download = `SalesReport_${currentSelectedMode}_${new Date().toISOString().split("T")[0]}.pdf`;
+      link.download = `SalesReport_${currentSelectedMode}_${
+        new Date().toISOString().split("T")[0]
+      }.pdf`;
       link.href = url;
 
       // 4. Append to body, click, and clean up
@@ -759,22 +762,32 @@ const SalesAnalysisReport = () => {
                             Export
                         </button> */}
             {currentSelectedModeObject && filteredRows && (
-              <ReportDownloadButton
-                ReportPDF={SalesTableGroupedPDF}
-                currentSelectedModeObject={currentSelectedModeObject}
-                filteredRows={filteredRows}
-                descriptiveColumnKey={descriptiveColumnKey}
-                grandColumnTotals={grandColumnTotals}
-                clientDetails={{
-                  name: "test",
-                  address: "test address",
-                  phone: "1234567890",
-                  email: "test@email",
-                  footerText: "test footer",
-                }}
-              >
-                Download
-              </ReportDownloadButton>
+              <>
+                <ReportDownloadButton
+                  ReportPDF={SalesTableGroupedPDF}
+                  currentSelectedModeObject={currentSelectedModeObject}
+                  filteredRows={filteredRows}
+                  descriptiveColumnKey={descriptiveColumnKey}
+                  grandColumnTotals={grandColumnTotals}
+                  clientDetails={{
+                    name: "test",
+                    address: "test address",
+                    phone: "1234567890",
+                    email: "test@email",
+                    footerText: "test footer",
+                  }}
+                >
+                  Download
+                </ReportDownloadButton>
+
+                <ReportExcelButton
+                  filteredRows={filteredRows}
+                  reportTitle={`SalesReport_${
+                    currentSelectedModeObject.value
+                  }_${new Date().toISOString().split("T")[0]}`}
+                  grandColumnTotals={grandColumnTotals}
+                />
+              </>
             )}
           </div>
         </div>
@@ -833,7 +846,7 @@ const SalesAnalysisReport = () => {
                   clickable
                   color={
                     selectedFilters.filter(
-                      (item) => item.value === chip.value,
+                      (item) => item.value === chip.value
                     )[0]?.value
                       ? "primary"
                       : "default"
@@ -1019,12 +1032,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetgroup}
                         value={
                           datagetgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedGroup,
+                            (g) => g["GRP CODE"] === currentSelectedGroup
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedGroup(
-                            newValue ? newValue["GRP CODE"] : "-",
+                            newValue ? newValue["GRP CODE"] : "-"
                           )
                         }
                         renderInput={(params) => (
@@ -1068,12 +1081,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetSubgroup}
                         value={
                           datagetSubgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubGroup,
+                            (g) => g["GRP CODE"] === currentSelectedSubGroup
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubGroup(
-                            newValue ? newValue["GRP CODE"] : "-",
+                            newValue ? newValue["GRP CODE"] : "-"
                           )
                         }
                         renderInput={(params) => (
@@ -1117,12 +1130,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetCategory}
                         value={
                           datagetCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedCategory,
+                            (g) => g["GRP CODE"] === currentSelectedCategory
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedCategory(
-                            newValue ? newValue["GRP CODE"] : "-",
+                            newValue ? newValue["GRP CODE"] : "-"
                           )
                         }
                         renderInput={(params) => (
@@ -1166,12 +1179,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetSubCategory}
                         value={
                           datagetSubCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubCategory,
+                            (g) => g["GRP CODE"] === currentSelectedSubCategory
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubCategory(
-                            newValue ? newValue["GRP CODE"] : "-",
+                            newValue ? newValue["GRP CODE"] : "-"
                           )
                         }
                         renderInput={(params) => (

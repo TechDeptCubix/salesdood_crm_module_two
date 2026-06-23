@@ -5,6 +5,7 @@ const ReportDownloadButton = ({ ReportPDF, filteredRows, reportTitle , grandColu
   const [loading, setLoading] = useState(false);
 
   const downloadPDF = async () => {
+    console.log("filteredRows ", filteredRows)
     try {
       setLoading(true);
 
