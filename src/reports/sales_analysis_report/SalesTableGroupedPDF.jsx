@@ -177,7 +177,7 @@ const SalesTableGroupedPDFContent = ({ rows, grandColumnTotals }) => {
                     <Text style={[styles.detailCell, styles.colInvNo]}>{row.INVNO}</Text>
                     <Text style={[styles.detailCell, styles.colInvDate]}>{row.INV_DATE}</Text>
                     <Text style={[styles.detailCell, styles.colCustomer]}>{row.CUSTOMER}</Text>
-                    <Text style={[styles.detailCell, styles.colSalesMan]}>{row.SALESPERSON}</Text>
+                    <Text style={[styles.detailCell, styles.colSalesMan]}>{row['SALES MAN']}</Text>
                     <Text style={[styles.detailCell, styles.colAccount]}>{row.ACCOUNT}</Text>
                     <Text style={[styles.detailCell, styles.colCashCredit]}>{row.CASHCRED}</Text>
                     <Text style={[styles.detailCell, styles.colAmountExclVAT]}>{formatNumber(row.AMOUNT_EXCLVAT)}</Text>

@@ -64,6 +64,7 @@ const SalesTab = ({
   typedEmailForQuotationFromChild,
   setTypedMobileForQuotationFromChild,
   typedMobileForQuotationFromChild,
+  settingDataGotFromQuotationDetailsApiToScreen
 }) => {
   
   const [currentSelectedPrevRevisionNumber, setCurrentSelectedPrevRevisionNumber] = useState("-")
@@ -1168,7 +1169,7 @@ const SalesTab = ({
         if(res.data.length > 0){
 
           console.log("revision details in SalesTab", res.data)
-
+          settingDataGotFromQuotationDetailsApiToScreen(res)
          
         }
       }

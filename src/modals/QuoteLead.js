@@ -461,6 +461,146 @@ Warranty Terms
     }
   };
 
+  const settingDataGotFromQuotationDetailsApiToScreen = (res)=>{
+
+    console.log(
+      "result of quotation details ",
+      res.data,
+      new Date().getTime()
+    );
+
+    let productListFromAlreadySendQuotation = res.data.map(
+      (item, index) => {
+        return {
+          id: new Date().getTime() + index,
+          isSelectedItemCodeCorrect: true,
+          itemCode: item.so_icode,
+          itemDescription: item.idesc,
+          itemUnit: item.unit,
+          itemQuantity: item.tr_qty2,
+          itemPrice: item.so_fccost,
+          itemAmount: item.tr_qty2 * item.so_fccost,
+          itemCurrentStock: "",
+          itemImage: item.Imagepath,
+          itemImageBase64: item.Imagebase64,
+          itemWebLink: item.WebLink,
+          area_code: item.area_code,
+          quotation_number: item.so_no,
+          revision_number: item.jv_num,
+          foot1: item.foot1,
+          itemCustRef: item.Cust_Ref ? item.Cust_Ref : item.size,
+          Have_Sample: item.Have_Sample,
+          head1: item.head1,
+          sample_quantity_requested: item.Sample_Qty,
+          itemFoc: item.so_fccost === 0 ? "FOC" : "",
+          so_disc: item.so_disc,
+          so_doc: item.lead_campaignid,
+          payment: item.payment,
+          salespersonName: item.salespersonName,
+          Lead_Phone: item.phone ?? "", // earlier item.Lead_Phone, now call phone ie from quotation details earlier Lead_Phone is from lead 
+          Lead_email: item.email ?? "", // earlier item.Lead_email now email ie from quotation details earlier Lead_email is from lead 
+          lead_CoordinatorName: item.lead_CoordinatorName,
+          Coordinator: item.Coordinator,
+          customer_name_from_details: item.accdesc,
+          customer_account_from_details: item.cust_acc,
+          project_name_from_details: item.so_doc,
+          soUid1: item.soUid1,
+          fc: item.fc,
+          dynamicVatFromAPI: dynamicVatFromAPI,
+          Address: item.Address,
+          Sales_Person: item.Sales_Person,
+          autoid: item.autoid,
+
+          customer_email_from_details: item.email ?? "",
+          customer_phone_from_details: item.phone ?? "",
+
+        };
+      }
+    );
+
+    if (productListFromAlreadySendQuotation) {
+      if (productListFromAlreadySendQuotation.length > 0) {
+        if (productListFromAlreadySendQuotation[0]?.autoid) {
+          //confrim why passed account: "00000000" ? is it because if autoid > 0 it is surely walkin customer
+          if (
+            Number(productListFromAlreadySendQuotation[0]?.autoid) > 0
+          ) {
+            let customerObjectToPass = {
+              account: "00000000",
+              Custname: productListFromAlreadySendQuotation[0].accdesc,
+              AutoId: Number(
+                productListFromAlreadySendQuotation[0]?.autoid
+              ),
+            };
+            setSelectedCustomerObject(customerObjectToPass);
+          }
+        }
+
+        setAttentionInQuotation(
+          productListFromAlreadySendQuotation[0].head1
+            ? productListFromAlreadySendQuotation[0].head1
+            : ""
+        );
+        setCustomerAddress(
+          productListFromAlreadySendQuotation[0].Address
+            ? productListFromAlreadySendQuotation[0].Address
+            : ""
+        );
+
+        setTypedSalesPersonId(
+          productListFromAlreadySendQuotation[0].Sales_Person
+        );
+        console.log(
+          "parseFloat( productListFromAlreadySendQuotation[0].foot1 ) ",
+          productListFromAlreadySendQuotation[0],
+          parseFloat(productListFromAlreadySendQuotation[0].foot1)
+        );
+
+        setTypedCoordinatorId(
+          productListFromAlreadySendQuotation[0].Coordinator
+        );
+
+        if (
+          parseFloat(productListFromAlreadySendQuotation[0].foot1) > 0
+        ) {
+          setVat("vatApplied");
+        } else {
+          console.log("inside vatExempted");
+          setVat("vatExempted");
+        }
+
+        if (productListFromAlreadySendQuotation[0].so_disc) {
+          console.log(
+            "productListFromAlreadySendQuotation[0].so_disc ",
+            productListFromAlreadySendQuotation[0].so_disc
+          );
+          setDiscountValue(
+            productListFromAlreadySendQuotation[0].so_disc
+          );
+        }
+
+        if (productListFromAlreadySendQuotation[0].payment) {
+          if (
+            productListFromAlreadySendQuotation[0].payment?.length === 0
+          ) {
+            loadDefaultTemplate();
+          } else {
+            setPaymentState(
+              productListFromAlreadySendQuotation[0].payment
+            );
+          }
+        }
+      }
+    }
+
+    setProductsInQuotation(productListFromAlreadySendQuotation);
+
+    setProductsInQuotationAsFromApiForPDF(
+      productListFromAlreadySendQuotation
+    );
+
+  }
+
   const getAlreadySendQuotation = async (quotationNumber) => {
     return new Promise((resolve, reject) => {
       let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/Proposal/${company_code_from_local_storage}/QUOTEDETAILS/${quotationNumber}/${currentSelectedDepartment}`;
@@ -470,141 +610,10 @@ Warranty Terms
         .get(apiUrl)
         .then((res) => {
           if (res.data) {
-            console.log(
-              "result of quotation details ",
-              res.data,
-              new Date().getTime()
-            );
 
-            let productListFromAlreadySendQuotation = res.data.map(
-              (item, index) => {
-                return {
-                  id: new Date().getTime() + index,
-                  isSelectedItemCodeCorrect: true,
-                  itemCode: item.so_icode,
-                  itemDescription: item.idesc,
-                  itemUnit: item.unit,
-                  itemQuantity: item.tr_qty2,
-                  itemPrice: item.so_fccost,
-                  itemAmount: item.tr_qty2 * item.so_fccost,
-                  itemCurrentStock: "",
-                  itemImage: item.Imagepath,
-                  itemImageBase64: item.Imagebase64,
-                  itemWebLink: item.WebLink,
-                  area_code: item.area_code,
-                  quotation_number: item.so_no,
-                  revision_number: item.jv_num,
-                  foot1: item.foot1,
-                  itemCustRef: item.Cust_Ref ? item.Cust_Ref : item.size,
-                  Have_Sample: item.Have_Sample,
-                  head1: item.head1,
-                  sample_quantity_requested: item.Sample_Qty,
-                  itemFoc: item.so_fccost === 0 ? "FOC" : "",
-                  so_disc: item.so_disc,
-                  so_doc: item.lead_campaignid,
-                  payment: item.payment,
-                  salespersonName: item.salespersonName,
-                  Lead_Phone: item.phone ?? "", // earlier item.Lead_Phone, now call phone ie from quotation details earlier Lead_Phone is from lead 
-                  Lead_email: item.email ?? "", // earlier item.Lead_email now email ie from quotation details earlier Lead_email is from lead 
-                  lead_CoordinatorName: item.lead_CoordinatorName,
-                  Coordinator: item.Coordinator,
-                  customer_name_from_details: item.accdesc,
-                  customer_account_from_details: item.cust_acc,
-                  project_name_from_details: item.so_doc,
-                  soUid1: item.soUid1,
-                  fc: item.fc,
-                  dynamicVatFromAPI: dynamicVatFromAPI,
-                  Address: item.Address,
-                  Sales_Person: item.Sales_Person,
-                  autoid: item.autoid,
+            settingDataGotFromQuotationDetailsApiToScreen(res)
 
-                  customer_email_from_details: item.email ?? "",
-                  customer_phone_from_details: item.phone ?? "",
-
-                };
-              }
-            );
-
-            if (productListFromAlreadySendQuotation) {
-              if (productListFromAlreadySendQuotation.length > 0) {
-                if (productListFromAlreadySendQuotation[0]?.autoid) {
-                  //confrim why passed account: "00000000" ? is it because if autoid > 0 it is surely walkin customer
-                  if (
-                    Number(productListFromAlreadySendQuotation[0]?.autoid) > 0
-                  ) {
-                    let customerObjectToPass = {
-                      account: "00000000",
-                      Custname: productListFromAlreadySendQuotation[0].accdesc,
-                      AutoId: Number(
-                        productListFromAlreadySendQuotation[0]?.autoid
-                      ),
-                    };
-                    setSelectedCustomerObject(customerObjectToPass);
-                  }
-                }
-
-                setAttentionInQuotation(
-                  productListFromAlreadySendQuotation[0].head1
-                    ? productListFromAlreadySendQuotation[0].head1
-                    : ""
-                );
-                setCustomerAddress(
-                  productListFromAlreadySendQuotation[0].Address
-                    ? productListFromAlreadySendQuotation[0].Address
-                    : ""
-                );
-
-                setTypedSalesPersonId(
-                  productListFromAlreadySendQuotation[0].Sales_Person
-                );
-                console.log(
-                  "parseFloat( productListFromAlreadySendQuotation[0].foot1 ) ",
-                  productListFromAlreadySendQuotation[0],
-                  parseFloat(productListFromAlreadySendQuotation[0].foot1)
-                );
-
-                setTypedCoordinatorId(
-                  productListFromAlreadySendQuotation[0].Coordinator
-                );
-
-                if (
-                  parseFloat(productListFromAlreadySendQuotation[0].foot1) > 0
-                ) {
-                  setVat("vatApplied");
-                } else {
-                  console.log("inside vatExempted");
-                  setVat("vatExempted");
-                }
-
-                if (productListFromAlreadySendQuotation[0].so_disc) {
-                  console.log(
-                    "productListFromAlreadySendQuotation[0].so_disc ",
-                    productListFromAlreadySendQuotation[0].so_disc
-                  );
-                  setDiscountValue(
-                    productListFromAlreadySendQuotation[0].so_disc
-                  );
-                }
-
-                if (productListFromAlreadySendQuotation[0].payment) {
-                  if (
-                    productListFromAlreadySendQuotation[0].payment?.length === 0
-                  ) {
-                    loadDefaultTemplate();
-                  } else {
-                    setPaymentState(
-                      productListFromAlreadySendQuotation[0].payment
-                    );
-                  }
-                }
-              }
-            }
-
-            setProductsInQuotation(productListFromAlreadySendQuotation);
-
-            setProductsInQuotationAsFromApiForPDF(
-              productListFromAlreadySendQuotation
-            );
+           
           }
         })
         .catch((err) => {
@@ -1572,7 +1581,7 @@ Warranty Terms
         if (selectedRows?.length > 0) {
           console.log("selected rows > 0", selectedRows);
           // Insert new row after the first selected row
-          const insertIndex = selectedRows[0] + 1;
+          const insertIndex = selectedRows[0];
           const newArrayToSplice = [
             ...productsInQuotationState.slice(0, insertIndex),
             newRow,
@@ -2670,6 +2679,7 @@ Warranty Terms
               typedEmailForQuotationFromChild = {typedEmailForQuotationFromChild}
               setTypedMobileForQuotationFromChild = {setTypedMobileForQuotationFromChild}
               typedMobileForQuotationFromChild = {typedMobileForQuotationFromChild}
+              settingDataGotFromQuotationDetailsApiToScreen = {settingDataGotFromQuotationDetailsApiToScreen}
 
             />
           )}
