@@ -50,7 +50,6 @@ const SalesInvoiceDetailedLayoutPrint = (
   const drawHeaderSection = (pdfDoc) => {
     let currentY = 0;
 
-    // === Header Image ===
     if (REPORT_HEADER_IMAGE) {
       pdfDoc.addImage(
         REPORT_HEADER_IMAGE,
@@ -64,15 +63,19 @@ const SalesInvoiceDetailedLayoutPrint = (
 
     currentY += headerHeight + 5;
 
-    // === TAX / COMMERCIAL INVOICE Header ===
     pdfDoc.setFontSize(16);
     pdfDoc.setFont(undefined, "bold");
-    pdfDoc.text(
-      isVatApplied ? "TAX INVOICE" : "COMMERCIAL INVOICE",
-      pageWidth / 2,
-      currentY,
-      { align: "center" },
-    );
+
+    if (isVatApplied) {
+      pdfDoc.text(
+        Number(firstItem.paid_amt || 0) > 0 ? "ADVANCE TAX INVOICE" : "TAX INVOICE",
+        pageWidth / 2,
+        currentY,
+        { align: "center" },
+      );
+    } else {
+      pdfDoc.text("COMMERCIAL INVOICE", pageWidth / 2, currentY, { align: "center" });
+    }
     currentY += 6;
 
     if (isVatApplied) {
@@ -88,17 +91,14 @@ const SalesInvoiceDetailedLayoutPrint = (
     const boxGap = 2;
     const contentWidth = pageWidth - 2 * margin;
     const leftBoxWidth = contentWidth * 0.65;
-    // === Wrap Client Name ===
     const rawClientName = firstItem.custref || firstItem.tr_desc || "Client Name";
     const wrappedClientLines = pdfDoc.splitTextToSize(rawClientName, leftBoxWidth - 4);
 
-    // === Wrap Address ===
     const rawAddress = [firstItem.address1, firstItem.address2]
       .filter((addr) => addr && addr.trim() !== "")
       .join(", ");
     const wrappedAddressLines = pdfDoc.splitTextToSize(rawAddress, leftBoxWidth - 4);
 
-    // Combine lines into a single structure
     const leftTextLines = [
       ...wrappedClientLines,
       ...wrappedAddressLines,
@@ -135,14 +135,11 @@ const SalesInvoiceDetailedLayoutPrint = (
       rightY += lineHeightRight;
     }
 
-    // Return the final Y height of the header section so the table knows where to start
     return currentY + boxHeight + 5;
   };
 
-  // Run once initially to discover the starting Y position for page 1 table
   const startTableY = drawHeaderSection(doc);
 
-  // === Items Table Configuration ===
   const tableHead = isVatApplied
     ? [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "VAT AMT", "Amount"]]
     : [["Code", "Description", "Unit", "Qty", "Unit Price", "VAT%", "Amount"]];
@@ -194,22 +191,20 @@ const SalesInvoiceDetailedLayoutPrint = (
       5: { halign: "center", cellWidth: 15 },
       6: { halign: "right", cellWidth: 30 },
     };
+
   const tableStartY = drawHeaderSection(doc);
   autoTable(doc, {
     head: tableHead,
     body: tableBody,
-    startY: tableStartY, // Keeping your original startY variable name
+    startY: tableStartY,
     theme: "plain",
     tableWidth: "auto",
-
     margin: {
-      top: tableStartY,      // Kept from snippet 1 to handle multi-page layout
+      top: tableStartY,
       left: margin,
       right: margin,
       bottom: footerHeight + 5,
     },
-
-    // Styling properties from snippet 2
     styles: { fontSize: 8, cellPadding: 2, overflow: "linebreak" },
     headStyles: {
       fontStyle: "bold",
@@ -218,25 +213,19 @@ const SalesInvoiceDetailedLayoutPrint = (
       textColor: [0, 0, 0],
     },
     columnStyles,
-
-    // Hook from snippet 1 that handles header drawing logic safely
     willDrawPage: function (data) {
       if (data.pageNumber > 1) {
         drawHeaderSection(doc);
       }
     },
-
-    // Custom border drawing logic from snippet 2
     didDrawCell: function (data) {
       const cell = data.cell;
       doc.setDrawColor(0);
       doc.setLineWidth(0.1);
 
-      // Draw vertical cell borders
       doc.line(cell.x, cell.y, cell.x, cell.y + cell.height);
       doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height);
 
-      // Draw horizontal borders for header and the final row
       if (data.row.section === "head") {
         doc.line(cell.x, cell.y, cell.x + cell.width, cell.y);
         doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height);
@@ -246,14 +235,12 @@ const SalesInvoiceDetailedLayoutPrint = (
     },
   });
 
-  // ─── After table: check if bottom block fits on current page ──────────────
   const tableEndY = doc.lastAutoTable.finalY || startTableY;
   const contentWidth = pageWidth - 2 * margin;
   const spaceLeft = pageHeight - footerHeight - 5 - tableEndY;
 
   if (spaceLeft < bottomBlockHeight) {
     doc.addPage();
-    // Manually trigger the header on this newly forced empty summary page
     drawHeaderSection(doc);
   }
 
@@ -266,41 +253,43 @@ const SalesInvoiceDetailedLayoutPrint = (
   const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const subTotal = totalExclVat - specialDiscount;
 
+  const fullVatAmount = isVatApplied ? subTotal * vatRate : 0;
+  const totalInvoiceValueInclVat = subTotal + fullVatAmount;
+
   const advancePercent = Number(firstItem.paid_amt || 0);
 
-  let vatAmount = 0;
-  let grandTotal = 0;
-  let advanceReceived = 0;
+  let finalPayableTotal = totalInvoiceValueInclVat;
+  let advanceSubTotal = subTotal;
+  let vatOnAdvanceAmount = fullVatAmount;
+  let balanceAmount = 0;
 
   if (advancePercent > 0) {
-    advanceReceived = subTotal * (advancePercent / 100);
+    // 1. Advance Subtotal Excl. VAT
+    advanceSubTotal = subTotal * (advancePercent / 100);
 
-    vatAmount = isVatApplied
-      ? advanceReceived * vatRate
-      : 0;
+    // 2. 5% VAT explicitly on that advance portion
+    vatOnAdvanceAmount = isVatApplied ? advanceSubTotal * vatRate : 0;
 
-    grandTotal = advanceReceived + vatAmount;
-  } else {
-    // Normal invoice calculation
-    vatAmount = isVatApplied
-      ? subTotal * vatRate
-      : 0;
+    // 3. Exact Total due for this invoice
+    finalPayableTotal = advanceSubTotal + vatOnAdvanceAmount;
 
-    grandTotal = subTotal + vatAmount;
+    // 4. Contract balance remaining (Inclusive of VAT)
+    balanceAmount = totalInvoiceValueInclVat - finalPayableTotal;
   }
+
   const amountInWords = convertAmountToWords(
-    grandTotal,
+    finalPayableTotal,
     firstItem.fc || "AED",
   );
-  let totalRows = 2;
+
+  // Added +1 row allocation to cleanly draw the balance text line
+  let totalRows = 3;
   if (Number(specialDiscount) > 0) totalRows += 2;
-  if (Number(advanceReceived) > 0) totalRows += 2;
-  if (isVatApplied) totalRows += 1;
+  if (advancePercent > 0) totalRows += 4;
 
   const displaySectionHeight = Math.max(20, totalRows * 4.5 + 10);
   const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - 5;
 
-  // Draw container outline block
   doc.rect(margin, sectionTopY, contentWidth, displaySectionHeight);
 
   let textY = sectionTopY + 6;
@@ -309,14 +298,14 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.text("Remarks :", margin + 4, textY);
   textY += 6;
   doc.setFont(undefined, "bolditalic");
-  doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
+  doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.48 });
 
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 
   const printRightLine = (label, value, bold = false) => {
     doc.setFont(undefined, bold ? "bold" : "normal");
-    doc.text(label, rightX - 58, totalsY);
+    doc.text(label, rightX - 63, totalsY);
     doc.text(
       Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       rightX,
@@ -333,22 +322,32 @@ const SalesInvoiceDetailedLayoutPrint = (
     printRightLine("Sub Total", subTotal);
   }
 
-  if (Number(advanceReceived) > 0) {
-    printRightLine(
-      `Advance Amount ${advancePercent}%`,
-      advanceReceived
-    );
-  }
-
-  if (isVatApplied) {
-    printRightLine(`VAT@${vatPercent}%`, vatAmount);
+  if (advancePercent > 0) {
+    if (isVatApplied) {
+      printRightLine(`VAT @ ${vatPercent}%`, fullVatAmount);
+    }
+    printRightLine("Principal Invoice (Incl. VAT)", totalInvoiceValueInclVat);
+    printRightLine(`Advance Value Excl. VAT (${advancePercent}%)`, advanceSubTotal);
+    if (isVatApplied) {
+      printRightLine(`VAT on Advance Amount`, vatOnAdvanceAmount);
+    }
+  } else {
+    if (isVatApplied) {
+      printRightLine(`VAT @ ${vatPercent}%`, fullVatAmount);
+    }
   }
 
   printRightLine(
-    "GRAND TOTAL (Incl.VAT)",
-    grandTotal,
+    advancePercent > 0 ? "Advance Invoice Amount" : "GRAND TOTAL (Incl.VAT)",
+    finalPayableTotal,
     true
   );
+
+  // Prints the remaining balance row at the footer block
+  if (advancePercent > 0) {
+    printRightLine("Balance Contract Value", balanceAmount);
+  }
+
   // === Signature Section ===
   const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
 
@@ -368,7 +367,6 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.line(pageWidth - 80, sigY, pageWidth - 15, sigY);
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, { align: "center" });
 
-  // === Stamp correct "Page X of Y" and Footer Images on all pages ===
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);

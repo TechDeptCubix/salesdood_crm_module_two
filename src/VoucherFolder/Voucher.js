@@ -3117,7 +3117,7 @@ const Voucher = () => {
                                 ? Number(
                                   (row?.amount ?? row?.AMOUNT) *
                                   (vatPercentage / 100),
-                                ).toFixed(3)
+                                ).toFixed(2)
                                 : ""
                             }
                             onChange={(e) => {

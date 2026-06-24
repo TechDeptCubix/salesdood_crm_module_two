@@ -49,11 +49,19 @@ const PettyCashView = () => {
     const term = e.target.value.toLowerCase();
     setSearchTerm(term);
 
-    const filtered = pettyCashList.filter(
-      (item) =>
+    const filtered = pettyCashList.filter((item) => {
+      const formattedDate = dayjs(item.V_DATE).format("DD/MM/YYYY");
+      const formattedAmount = item.AMOUNT?.toFixed(2) ?? "";
+
+      return (
         item.DESRIPTION?.toLowerCase().includes(term) ||
-        item.V_NO?.toLowerCase().includes(term),
-    );
+        item.V_NO?.toLowerCase().includes(term) ||
+        item.USER?.toLowerCase().includes(term) ||
+        item.JVTYPE?.toLowerCase().includes(term) ||
+        formattedDate.includes(term) ||
+        formattedAmount.includes(term)
+      );
+    });
 
     setFilteredList(filtered);
   };
@@ -123,7 +131,7 @@ const PettyCashView = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Search by Description or Voucher No"
+            placeholder="Search by any field..."
             value={searchTerm}
             onChange={handleSearch}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"

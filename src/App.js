@@ -37,7 +37,7 @@ import "./css/App.css";
 import NotFound from "./components/lead_and_quotation/NotFound.js";
 
 import InvoiceList from "./components/invoiceList/InvoiceList.js";
-import LandingPage from "./components/landingPage/LandingPage.js";
+// import LandingPage from "./components/landingPage/LandingPage.js";
 
 import UnifiedSalesInvoice from "./components/salesInvoice/UnifiedSalesInvoice.js";
 import DoList from "./components/invoiceList/DoList.js";
@@ -171,6 +171,8 @@ import SubcategoryMaster from "./components/mastercreation/SubCategoryMaster.js"
 import LocationMaster from "./components/mastercreation/LocationMaster.js";
 import CommonMasterCreation from "./components/mastercreation/CommonMasterCreation.js";
 import QuotationReport from "./reports/quotation_report/QuotationReport.js";
+import ItemCreationAutoParts from "./components/ItemCreationDirectory/ItemCreationAutoParts.js";
+// import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -507,6 +509,7 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
+                  <Route path="itemCreationAutoParts" element={<ItemCreationAutoParts />} />
                   <Route
                     path="salespersonCreation"
                     element={<SalespersonCreation />}
@@ -620,7 +623,7 @@ function AppContent() {
                 path="machine_registration"
                 element={<MachineRegistration />}
               />
-              <Route path="landing_page" element={<LandingPage />} />
+              {/* <Route path="landing_page" element={<LandingPage />} /> */}
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

@@ -537,15 +537,13 @@ const ProductListing = ({
                   <Settings className="w-4 h-4" />
                   <span className="">Columns</span>
                 </button>
-                {selectedProduct && (
-                  <div className="lg:hidden flex">
-                    <button
-                      onClick={() => handleProductSelect(selectedProduct)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs rounded-lg"
-                    >
-                      Select Product
-                    </button>
-                  </div>
+                {selectedProduct && handleProductSelect && (
+                  <button
+                    onClick={() => handleProductSelect(selectedProduct)}
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+                  >
+                    Select
+                  </button>
                 )}
               </div>
             </div>
@@ -575,6 +573,11 @@ const ProductListing = ({
                 columns={finalColumns}
                 loading={loading}
                 onRowClick={handleRowClick}
+                onRowDoubleClick={(params) => {
+                  if (handleProductSelect) {
+                    handleProductSelect(params.row);
+                  }
+                }}
                 columnVisibilityModel={columnVisibilityModel}
                 onColumnVisibilityModelChange={handleVisibilityChange}
                 onColumnResize={handleColumnResize}

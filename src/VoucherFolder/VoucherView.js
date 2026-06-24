@@ -61,7 +61,21 @@ const VoucherView = () => {
       ? receipts.filter((receipt) => {
           const description = (receipt.DESRIPTION || "").toLowerCase();
           const vNo = (receipt.V_NO || receipt.JVNO || "").toLowerCase();
-          return description.includes(term) || vNo.includes(term);
+          const jvType = (receipt.JVTYPE || "").toLowerCase();
+          const user = (receipt.USER || "").toLowerCase();
+          const mode = (receipt.MODE === "R" ? "Recurring" : "Non recurring").toLowerCase();
+          const formattedDate = dayjs(receipt.V_DATE).format("DD/MM/YYYY");
+          const formattedAmount = receipt.AMOUNT?.toFixed(2) ?? "";
+
+          return (
+            description.includes(term) ||
+            vNo.includes(term) ||
+            jvType.includes(term) ||
+            user.includes(term) ||
+            mode.includes(term) ||
+            formattedDate.includes(term) ||
+            formattedAmount.includes(term)
+          );
         })
       : [];
 
@@ -147,7 +161,7 @@ const VoucherView = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Search by Supplier or Remarks"
+            placeholder="Search by any field..."
             value={searchTerm}
             onChange={handleSearch}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"

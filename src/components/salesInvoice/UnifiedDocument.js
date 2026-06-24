@@ -1112,7 +1112,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     const globalDiscount = Number(discountAmount) || 0;
     const roundOffValue = Number(roundOff) || 0;
 
-    // BEFORE VAT
+    // BEFORE VAT (Matches print 'subTotal')
     const taxableBeforeVat = round(
       rowSubTotal - globalDiscount - roundOffValue,
     );
@@ -1136,6 +1136,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     let advance = 0;
     let finalVat = vatCalc;
     let net = 0;
+    let balanceContractValue = 0; // New tracking property
 
     if (isSalesOrder) {
       advance = round(Number(advanceAmount) || 0);
@@ -1145,9 +1146,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const advPerc = Number(advancePercentage) || 0;
 
       if (advPerc > 0) {
-        // Advance invoice
+        // 1. Advance Subtotal Excl. VAT
         advance = round((taxableBeforeVat * advPerc) / 100);
 
+        // 2. 5% VAT applied specifically to that advance portion
         const advVat =
           autoVatIsOn &&
             documentData.vatStatus !== "VAT Exempted" &&
@@ -1156,12 +1158,18 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             : 0;
 
         finalVat = advVat;
+
+        // 3. Exact total due right now for this invoice
         net = round(advance + advVat);
+
+        // 4. Contract balance remaining (Inclusive of VAT)
+        balanceContractValue = round(totalBeforeAdvance - net);
       } else {
         // Normal invoice
         advance = 0;
         finalVat = vatCalc;
         net = totalBeforeAdvance;
+        balanceContractValue = 0;
       }
     }
 
@@ -1172,14 +1180,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       taxableAmount: taxableBeforeVat.toFixed(2),
       vatAmount: finalVat.toFixed(2),
       grossAmount: grossRow.toFixed(2),
-      totalAmount: totalBeforeAdvance.toFixed(2),
-      netAmount: net.toFixed(2), // For SO, this will equal totalBeforeAdvance
-      advanceAmount: advance.toFixed(2), // Still returned for saving/display
+      totalAmount: totalBeforeAdvance.toFixed(2), // Principal Invoice (Incl. VAT)
+      netAmount: net.toFixed(2),                   // Advance Invoice Amount
+      advanceAmount: advance.toFixed(2),           // Advance Value Excl. VAT
+      balanceAmount: balanceContractValue.toFixed(2), // Balance Contract Value
       bcAmt: bcNet.toFixed(2),
     };
   };
+
   const totals = calculateTotals();
-  // Update advance amount
+
+  // Update advance amount hook
   useEffect(() => {
     if (!config.features.showAdvance) return;
 
@@ -1192,11 +1203,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (advPerc > 0) {
       const taxableAmt = Number(totals.taxableAmount) || 0;
 
-      const advAmt = (
-        (taxableAmt * advPerc) /
-        100
-      ).toFixed(2);
-
+      // Keep this state synchronized with your 'advance' math (Excl. VAT portion)
+      const advAmt = ((taxableAmt * advPerc) / 100).toFixed(2);
       setAdvanceAmount(advAmt);
     } else {
       setAdvanceAmount("0.00");
@@ -1568,8 +1576,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           disc_amt: Number(discountAmount) || "0",
           sale_man: documentData.salesman || "",
           [fieldMap.documentLpoNo || "lpo_no"]: documentData.lpo_no || "0",
-          [fieldMap.documentInvno]:
-            documentData.inv_no || documentData.documentNo,
+          [fieldMap.documentInvno]: documentData.inv_no || '0',
           due_date: documentData.duedate || todayDate,
           area_code: documentData.areacode || "",
           type: documentData.deliveryType || "",

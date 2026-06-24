@@ -831,7 +831,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
                   </td> */}
 
                     <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.AMOUNT ?? "-"}
+                      {acc?.AMOUNT != null ? Number(acc.AMOUNT).toFixed(2) : "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-right">
                       {acc?.CHQNO ?? "-"}

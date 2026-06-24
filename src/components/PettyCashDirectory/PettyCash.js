@@ -835,10 +835,11 @@ const PettyCash = () => {
       sum + (row?.ty === "C" ? Number(row.amount ?? row.AMOUNT) || 0 : 0),
     0,
   );
-  const totalAmount = entries.reduce(
-    (sum, row) => sum + Number(row?.AMOUNT || 0),
-    0,
-  );
+  const totalAmount = entries.reduce((sum, row) => {
+    const baseAmt = Number(row?.AMOUNT || 0);
+    const vatAmt = row?.vatOn ? (baseAmt * (USER?.vatp || 0)) / 100 : 0;
+    return sum + baseAmt + vatAmt;
+  }, 0);
 
   //   const totalCredit = entries.reduce(
   //   (sum, row) => sum + (row.ty === "C" ? Number(row.amount ?? row.AMOUNT || 0) : 0),
@@ -847,6 +848,7 @@ const PettyCash = () => {
 
   useEffect(() => {
     setSumOfAmount(Number(totalAmount.toFixed(2)));
+    setPCAmount(Number(totalAmount.toFixed(2)));
     setSumOfDebit(Number(totalDebit.toFixed(2)));
     setSumOfCredit(Number(totalCredit.toFixed(2)));
     console.log("Entries:", entries);
@@ -1019,7 +1021,7 @@ const PettyCash = () => {
         JVDATE: jvDate || null,
         CUST_ACC: row.account.trim() || "0",
         ACCDESC: row.description.trim() || "",
-        AMOUNT: row.AMOUNT + "" || "0",
+        AMOUNT: String(row.AMOUNT?.toFixed(2)) || "0",
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage || "",
         DEPTNO: DEPARTMENT,
@@ -1038,7 +1040,7 @@ const PettyCash = () => {
         reason: "",
         account: row.account.trim() || "0",
         jvnum: pvnoFromAPI || "0",
-        ref: row.INV || "1",
+        ref: row.INV || "0",
         entry_ref: row.DESCR || "",
         type: "D",
         curno: row.curno || "AED",
@@ -1047,7 +1049,7 @@ const PettyCash = () => {
         accountype: row.ty || "",
         depn_p: "0",
         status1: "",
-        status: row.vatOn ? "V" : "",
+        status: "",
         appl_amt1: "0",
         appl_amt: "0",
         bank: row.Bank || "",
@@ -1071,7 +1073,7 @@ const PettyCash = () => {
         appl_dramt: "0",
         pgroup: recurringJournal ? "R" : "",
         upd: "",
-        v_amt: row.vatOn ? Number(row.AMOUNT * 0.05).toFixed(3) : "0",
+        v_amt: row.vatOn ? Number(row.AMOUNT * 0.05).toFixed(2) : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
 
@@ -1083,7 +1085,7 @@ const PettyCash = () => {
         JVDATE: jvDate || null,
         CUST_ACC: selectedAccount || "0",
         ACCDESC: selectedAccountDesc.trim() || "",
-        AMOUNT: Number(pcAmount || 0).toFixed(2),
+        AMOUNT: String(pcAmount.toFixed(2)) || "0",
         DESCRIPT: comment || "",
         DEPTNO: DEPARTMENT,
         COMMENTS: comment || "",
@@ -1138,6 +1140,8 @@ const PettyCash = () => {
     };
 
     const finalJVload = buildJVPayload();
+    console.log("finalJVload", finalJVload);
+    // return;
 
     const config = {
       headers: {
@@ -1260,7 +1264,7 @@ const PettyCash = () => {
         pgroup: "",
         upd: "",
         v_amt: row.vatOn
-          ? ((Number(row.amount) * USER.vatp) / 100).toFixed(3)
+          ? ((Number(row.amount) * USER.vatp) / 100).toFixed(2)
           : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
@@ -2465,9 +2469,9 @@ const PettyCash = () => {
                             value={
                               row?.v_amt || row.vatOn
                                 ? (
-                                  (Number(row.amount) * USER.vatp) /
+                                  (Number(row?.amount ?? row?.AMOUNT) * (USER.vatp || 0)) /
                                   100
-                                ).toFixed(3)
+                                ).toFixed(2)
                                 : ""
                             }
                             onChange={(e) =>
@@ -2492,7 +2496,7 @@ const PettyCash = () => {
                             value={
                               row?.vatOn
                                 ? Number(row?.amount ?? row?.AMOUNT) +
-                                Number(row?.amount ?? row?.AMOUNT) * 0.05
+                                Number(row?.amount ?? row?.AMOUNT) * (USER?.vatp || 0) / 100
                                 : Number(row?.amount ?? row?.AMOUNT)
                             }
                             onChange={(e) =>

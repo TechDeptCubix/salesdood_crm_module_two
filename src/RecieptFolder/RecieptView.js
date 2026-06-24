@@ -54,12 +54,21 @@ const RecieptView = () => {
     const term = e.target.value.toLowerCase();
     setSearchTerm(term);
     setCurrentPage(1);
-    const filtered = receipts?.filter(
-      (receipt) =>
-        receipt.SUPPLIER?.toLowerCase().includes(term) ||
+    const filtered = receipts?.filter((receipt) => {
+      const formattedDate = dayjs(receipt.RV_DATE).format("DD/MM/YYYY");
+      const formattedAmount = receipt.AMOUNT?.toFixed(2) ?? "";
+
+      return (
         receipt.RV_NO?.toLowerCase().includes(term) ||
-        receipt.REMARKS?.toLowerCase().includes(term),
-    );
+        receipt.CUSTOMER?.toLowerCase().includes(term) ||
+        receipt.REMARKS?.toLowerCase().includes(term) ||
+        receipt.COMMENTS?.toLowerCase().includes(term) ||
+        receipt.DOCS?.toLowerCase().includes(term) ||
+        receipt.JVTYPE?.toLowerCase().includes(term) ||
+        formattedDate.includes(term) ||
+        formattedAmount.includes(term)
+      );
+    });
     setFilteredReceipts(filtered);
   };
 
@@ -108,7 +117,7 @@ const RecieptView = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Search by Supplier or Remarks"
+            placeholder="Search by any field..."
             value={searchTerm}
             onChange={handleSearch}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"

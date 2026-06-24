@@ -50,12 +50,22 @@ const PaymentView = () => {
     const term = e.target.value.toLowerCase();
     setSearchTerm(term);
     setCurrentPage(1);
-    const filtered = payments?.filter(
-      (payment) =>
-        payment.SUPPLIER?.toLowerCase().includes(term) ||
+    const filtered = payments?.filter((payment) => {
+      const formattedDate = dayjs(payment.RV_DATE).format("DD/MM/YYYY");
+      const formattedAmount = payment.AMOUNT?.toFixed(2) ?? "";
+
+      return (
         payment.PV_NO?.toLowerCase().includes(term) ||
-        payment.REMARKS?.toLowerCase().includes(term),
-    );
+        payment.SUPPLIER?.toLowerCase().includes(term) ||
+        payment.CUSTOMER?.toLowerCase().includes(term) ||
+        payment.COMMENTS?.toLowerCase().includes(term) ||
+        payment.TYPE?.toLowerCase().includes(term) ||
+        payment.DOCS?.toLowerCase().includes(term) ||
+        payment.JVTYPE?.toLowerCase().includes(term) ||
+        formattedDate.includes(term) ||
+        formattedAmount.includes(term)
+      );
+    });
     setFilteredPayments(filtered);
   };
 
@@ -106,7 +116,7 @@ const PaymentView = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Search by Supplier or Remarks"
+            placeholder="Search by any field..."
             value={searchTerm}
             onChange={handleSearch}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
