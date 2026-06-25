@@ -95,6 +95,7 @@ const ProductionOtherCostModal = ({
             value: e.EmpId?.trim(),
             name: e.Name?.trim(),
             label: `${e.EmpId?.trim()} - ${e.Name?.trim()}`,
+            hourlyWage: Number(e.HourlyWage || 0),
           }))
         );
       } catch {
@@ -155,7 +156,7 @@ const ProductionOtherCostModal = ({
     updateRows((rows) =>
       rows.map((r) =>
         r.id === id
-          ? recalcRow({ ...r, empCode: emp.value, empName: emp.name })
+          ? recalcRow({ ...r, empCode: emp.value, empName: emp.name, nrRate: emp.hourlyWage })
           : r
       )
     );

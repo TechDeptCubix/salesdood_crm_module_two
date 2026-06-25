@@ -772,6 +772,10 @@ const Reciept = () => {
       alert("Please fill Cheque No, Date and Bank");
       return;
     }
+    if (!amtRecieved || Number(amtRecieved) === 0) {
+      alert("Amount received cannot be zero.");
+      return;
+    }
     if (isOnAc) {
       receiptSaveAPI();
       return;

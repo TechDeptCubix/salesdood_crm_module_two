@@ -87,7 +87,7 @@ const PartTable = ({ mode, title, mainCode, isEdit, onEntriesChange }) => {
     ]);
   };
 
- 
+
 
   const deleteSelected = () => {
     setEntries(entries.filter((r) => !r.selected));

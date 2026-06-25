@@ -395,12 +395,14 @@ const ProductListing = ({
   const navigate = useNavigate();
   const handleNavigateEdit = (selectedProduct) => {
     console.log("selectedProduct EDIT:", selectedProduct);
+
     if (selectedProduct?.Code) {
-      // if (canUserSeeThis("JM")) {
-      navigate("/itemCreation", { state: selectedProduct?.Code });
-      // } else {
-      //   console.log("no access to view");
-      // }
+      const route =
+        COMPANY_CODE?.toUpperCase() === "SUNRISEWEB"
+          ? "/itemCreationAutoparts"
+          : "/itemCreation";
+
+      navigate(route, { state: selectedProduct.Code });
     }
   };
   const showSnackbar = (message, severity = "success") => {
@@ -537,14 +539,14 @@ const ProductListing = ({
                   <Settings className="w-4 h-4" />
                   <span className="">Columns</span>
                 </button>
-                {selectedProduct && handleProductSelect && (
+                {/* {selectedProduct && handleProductSelect && (
                   <button
                     onClick={() => handleProductSelect(selectedProduct)}
                     className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
                   >
                     Select
                   </button>
-                )}
+                )} */}
               </div>
             </div>
           </div>
