@@ -8,40 +8,36 @@ import dayjs from "dayjs";
 const RecieptView = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [receipts, setReceipts] = useState([]);
-  const [filteredReceipts, setFilteredReceipts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [freesearch, setFreesearch] = useState("-");
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const receiptsPerPage = 10;
+  const receiptsPerPage = 50;
   const [selectedRV, setSelectedRV] = useState(null);
 
+  // Consolidated to run whenever page index or query condition mutates
   useEffect(() => {
-    fetchReceipts();
-  }, []);
+    fetchReceipts(currentPage, freesearch);
+  }, [currentPage, freesearch]);
 
-  useEffect(() => {
-    fetchReceipts(currentPage);
-  }, [currentPage]);
-
-  const fetchReceipts = async (page = 1) => {
+  const fetchReceipts = async (page = 1, search = "-") => {
     setIsLoading(true);
     setError(null);
     try {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
       const currentDepartment =
         localStorage.getItem("currentSelectedDepartment") || "MAIN";
-      const companyCode = localStorage.getItem("companyCode") || "-";
 
-      // const limit = receiptsPerPage;
-      const limit = 50; // same as your page size
+      // Dynamically alternate limits based on whether there is an active search term
+      const isSearching = search !== "-" && search.trim() !== "";
+      const limit = isSearching ? 1000 : 100;
 
-      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/-/-/${currentDepartment}/${page}/${limit}`;
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/${encodeURIComponent(search)}/-/${currentDepartment}/${page}/${limit}`;
 
       const response = await axios.get(apiUrl);
-      setReceipts(response.data);
-      setFilteredReceipts(response.data);
-      console.log(`Fetched receipts for page ${page}:`, response.data);
+      setReceipts(response.data || []);
+      console.log(`Fetched receipts for page ${page} with limit ${limit}:`, response.data);
     } catch (err) {
       console.error("Error while fetching receipts:", err);
       setError("Failed to fetch receipts. Please try again.");
@@ -51,31 +47,22 @@ const RecieptView = () => {
   };
 
   const handleSearch = (e) => {
-    const term = e.target.value.toLowerCase();
+    const term = e.target.value;
     setSearchTerm(term);
-    setCurrentPage(1);
-    const filtered = receipts?.filter((receipt) => {
-      const formattedDate = dayjs(receipt.RV_DATE).format("DD/MM/YYYY");
-      const formattedAmount = receipt.AMOUNT?.toFixed(2) ?? "";
 
-      return (
-        receipt.RV_NO?.toLowerCase().includes(term) ||
-        receipt.CUSTOMER?.toLowerCase().includes(term) ||
-        receipt.REMARKS?.toLowerCase().includes(term) ||
-        receipt.COMMENTS?.toLowerCase().includes(term) ||
-        receipt.DOCS?.toLowerCase().includes(term) ||
-        receipt.JVTYPE?.toLowerCase().includes(term) ||
-        formattedDate.includes(term) ||
-        formattedAmount.includes(term)
-      );
-    });
-    setFilteredReceipts(filtered);
+    // Default back to standard API flag '-' if string gets completely cleared out
+    if (term.trim() === "") {
+      setFreesearch("-");
+    } else {
+      setFreesearch(term);
+    }
+    setCurrentPage(1);
   };
 
-  const totalPages = Math.ceil(filteredReceipts.length / receiptsPerPage);
+  const totalPages = Math.max(1, Math.ceil(receipts.length / receiptsPerPage));
 
   const paginate = (pageNumber) => {
-    if (pageNumber >= 1) {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
       setCurrentPage(pageNumber);
     }
   };
@@ -84,10 +71,7 @@ const RecieptView = () => {
   const onBack = () => {
     navigate("/reciept");
   };
-  // const onEdit = (data) => {
-  //   console.log("Edit RV :", data);
-  //   navigate(`/reciept`, { state: { rvEditData: data } });
-  // };
+
   const onEdit = (rec) => {
     console.log("🚀 ~ onEdit ~ rec:", rec);
 
@@ -102,6 +86,7 @@ const RecieptView = () => {
 
     navigate("/voucher", { state: { modifyVoucherData } });
   };
+
   const onPrint = (data) => {
     console.log("Print RV :", data);
     setSelectedRV(data);
@@ -111,7 +96,7 @@ const RecieptView = () => {
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       <div className="flex justify-between items-center gap-6">
-        <h2 className="text-xl  text-gray-800 mb-4">Receipt View</h2>
+        <h2 className="text-xl text-gray-800 mb-4">Receipt View</h2>
 
         <div className="relative mb-4 w-[40%]">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -125,7 +110,7 @@ const RecieptView = () => {
           />
         </div>
         <button
-          onClick={onBack} // replace with your back handler (e.g., navigate(-1))
+          onClick={onBack}
           className="mb-3 relative bg-gray-600 text-white font-medium text-[17px] px-2 py-[0.25em] pl-3 h-[1.8em] rounded-[0.9em] flex items-center overflow-hidden cursor-pointer group"
         >
           <span className="mr-10">Back</span>
@@ -148,84 +133,45 @@ const RecieptView = () => {
       ) : (
         <>
           <div className="overflow-x-auto bg-white rounded-lg shadow overflow-y-auto max-h-[70vh]">
-            <table className="min-w-full table-auto border-collapse ">
+            <table className="min-w-full table-auto border-collapse">
               <thead className="bg-gray-100 sticky top-0">
                 <tr>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    RV NO
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    RV DATE
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    CUSTOMER
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    REMARKS
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    AMOUNT
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    COMMENTS
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    DOCS
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    JVTYPE
-                  </th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">
-                    Action
-                  </th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">RV NO</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">RV DATE</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">CUSTOMER</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">REMARKS</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">AMOUNT</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">COMMENTS</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">DOCS</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">JVTYPE</th>
+                  <th className="px-4 py-3 text-sm text-center font-medium text-gray-700 border-b">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredReceipts.length > 0 ? (
-                  filteredReceipts.map((rec, index) => (
-                    <tr
-                      key={index}
-                      className="hover:bg-blue-50 transition-colors"
-                    >
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.RV_NO.trim()}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {dayjs(rec.RV_DATE).format("DD/MM/YYYY")}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.CUSTOMER}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.REMARKS}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.AMOUNT.toFixed(2)}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.COMMENTS || "-"}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.DOCS}
-                      </td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600">
-                        {rec.JVTYPE}
-                      </td>
+                {receipts.length > 0 ? (
+                  receipts.map((rec, index) => (
+                    <tr key={index} className="hover:bg-blue-50 transition-colors">
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.RV_NO}>{rec.RV_NO?.trim()}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.RV_DATE}>{dayjs(rec.RV_DATE).format("DD/MM/YYYY")}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.CUSTOMER}>{rec.CUSTOMER}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.REMARKS}>{rec.REMARKS}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.AMOUNT}>{Number(rec.AMOUNT || 0).toFixed(2)}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.COMMENTS}>{rec.COMMENTS || "-"}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.DOCS}>{rec.DOCS}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.JVTYPE}>{rec.JVTYPE}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600">
                         <div className="flex justify-center items-center gap-2">
                           <button
                             onClick={() => onEdit(rec)}
                             className="px-2 py-1 rounded text-white bg-blue-600 flex items-center gap-1 text-sm"
                           >
-                            <FaEdit className="text-white" size={12} />
-                            Edit
+                            <FaEdit className="text-white" size={12} /> Edit
                           </button>
                           <button
                             onClick={() => onPrint(rec)}
                             className="px-2 py-1 rounded text-white bg-yellow-600 flex items-center gap-1 text-sm"
                           >
-                            <FaPrint className="text-white" size={12} />
-                            Print
+                            <FaPrint className="text-white" size={12} /> Print
                           </button>
                         </div>
                       </td>
@@ -233,9 +179,7 @@ const RecieptView = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" className="text-center py-4 text-gray-500">
-                      No Receipts found
-                    </td>
+                    <td colSpan="9" className="text-center py-4 text-gray-500">No Receipts found</td>
                   </tr>
                 )}
               </tbody>
@@ -244,18 +188,13 @@ const RecieptView = () => {
 
           <div className="flex justify-between items-center mt-4">
             <div className="text-sm text-gray-600">
-              Showing page {currentPage} ({filteredReceipts.length} receipts
-              loaded)
+              Showing page {currentPage} ({receipts.length} receipts loaded)
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => paginate(currentPage - 1)}
                 disabled={currentPage === 1}
-                className={`px-3 py-1 rounded-lg ${
-                  currentPage === 1
-                    ? "bg-gray-200 cursor-not-allowed"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
-                }`}
+                className={`px-3 py-1 rounded-lg ${currentPage === 1 ? "bg-gray-200 cursor-not-allowed" : "bg-blue-600 text-white hover:bg-blue-700"}`}
               >
                 Previous
               </button>
@@ -265,11 +204,7 @@ const RecieptView = () => {
               <button
                 onClick={() => paginate(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className={`px-3 py-1 rounded-lg ${
-                  currentPage === totalPages
-                    ? "bg-gray-200 cursor-not-allowed"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
-                }`}
+                className={`px-3 py-1 rounded-lg ${currentPage === totalPages ? "bg-gray-200 cursor-not-allowed" : "bg-blue-600 text-white hover:bg-blue-700"}`}
               >
                 Next
               </button>

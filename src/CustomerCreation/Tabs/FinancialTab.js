@@ -269,12 +269,11 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
           <div className="w-1/2">
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaHashtag className="mr-2 text-gray-600" />{" "}
-              {saudiPhase ? <p>VAT Reg No</p> : "TRN"}
+              {saudiPhase ? <p>VAT Reg No</p> : "CRN"}
             </label>
             <input
-              placeholder={`Enter ${
-                saudiPhase ? "VAT Reg No " : "TRN "
-              }Here...`}
+              placeholder={`Enter ${saudiPhase ? "VAT Reg No " : "CRN "
+                }Here...`}
               value={form.trn}
               onChange={(e) => updateField("trn", e.target.value)}
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  border-gray-200
@@ -293,20 +292,19 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
                 value={form.crn}
                 onChange={(e) => updateField("crn", e.target.value)}
                 className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
-                ${
-                  form.crn?.length < 10
+                ${form.crn?.length < 10
                     ? "border-red-500 outline-red-500"
                     : "border-gray-200"
-                }`}
+                  }`}
               />
             </div>
           ) : (
             <div className="w-1/2">
               <label className="block text-sm font-medium mb-1 flex items-center">
-                <FaHashtag className="mr-2 text-gray-600" /> CRN
+                <FaHashtag className="mr-2 text-gray-600" /> TRN
               </label>
               <input
-                placeholder={`Enter CRN Here...`}
+                placeholder={`Enter TRN Here...`}
                 value={form.crn}
                 onChange={(e) => updateField("crn", e.target.value)}
                 className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
@@ -373,19 +371,17 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
                 <button
                   disabled={isOBViewDisabled}
                   onClick={() => setOBPopup(true)}
-                  className={`py-1 px-2 rounded  mb-2 shadow-sm border border-gray-200 ${
-                    isOBViewDisabled
+                  className={`py-1 px-2 rounded  mb-2 shadow-sm border border-gray-200 ${isOBViewDisabled
                       ? "bg-gray-200 cursor-not-allowed"
                       : "bg-gray-300 hover:bg-gray-400"
-                  } `}
+                    } `}
                 >
                   {" "}
                   <FaEye
-                    className={`${
-                      isOBViewDisabled
+                    className={`${isOBViewDisabled
                         ? "text-gray-500 cursor-not-allowed"
                         : "text-gray-700 hover:text-gray-900  "
-                    } `}
+                      } `}
                   />
                 </button>
               </Tooltip>

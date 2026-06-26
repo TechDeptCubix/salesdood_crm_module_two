@@ -114,7 +114,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
           CmpCode: COMPANY_CODE,
           mode: "DELETE",
           docuId: row.slno,
-          comments: "-",
+          comments: "ACCDOCLIST",
           user: CURRENT_USER,
         },
       ];
@@ -291,8 +291,8 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
         <table className="min-w-full text-sm bg-white">
           <thead className="bg-gray-50 sticky top-0 z-10 border-b border-gray-200">
             <tr>
-              <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Document ID</th>
-              <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Doc Type</th>
+              {/* <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Document ID</th>
+              <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Doc Type</th> */}
               <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Description</th>
               <th className="px-4 py-2.5 font-semibold text-gray-600 text-left">Expiry Date</th>
               <th className="px-4 py-2.5 font-semibold text-gray-600 text-center">Actions</th>
@@ -302,7 +302,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
           <tbody className="divide-y divide-gray-100">
             {docList.map((row, i) => (
               <tr key={i} className="hover:bg-gray-50/70 transition-colors">
-                <td className="px-4 py-2">
+                {/* <td className="px-4 py-2">
                   <input
                     type="text"
                     value={row.docID}
@@ -310,9 +310,9 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
                     placeholder="Auto-Assigned ID"
                     className="w-full text-sm border-none bg-gray-50 text-gray-400 cursor-not-allowed rounded p-1 focus:outline-none"
                   />
-                </td>
+                </td> */}
 
-                <td className="px-4 py-2">
+                {/* <td className="px-4 py-2">
                   <input
                     type="text"
                     value={row.doctype}
@@ -320,7 +320,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
                     placeholder="Enter Type"
                     className="w-full text-sm border-none bg-transparent rounded p-1 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                   />
-                </td>
+                </td> */}
 
                 <td className="px-4 py-2">
                   <input
@@ -399,13 +399,13 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
           <FaPlus className="text-[10px]" /> Add Matrix Entry Row
         </button>
 
-        <button
+        {/* <button
           type="button"
           onClick={() => saveDocDetails(activeAccountNo)}
           className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg text-xs shadow-sm hover:bg-emerald-700 transition"
         >
           <FaSave className="text-[10px]" /> Apply Altered Records
-        </button>
+        </button> */}
       </div>
     </div>
   );

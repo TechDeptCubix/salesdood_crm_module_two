@@ -154,6 +154,33 @@ const VoucherDocument = ({
   //   0
   // );
 
+  const [voucherTypes, setVoucherTypes] = useState([]);
+
+  useEffect(() => {
+    const fetchVoucherTypes = async () => {
+      try {
+        const COMPANY_CODE = localStorage.getItem("companyCode");
+        const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
+        let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+          ? JSON.parse(localStorage.getItem("apiPaths"))
+          : "-";
+        const url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMVoucherSettings/${COMPANY_CODE}/VOUCHERNUMBERS/${DEPARTMENT}/VOUCHER/-/-`;
+        const res = await axios.get(url);
+        setVoucherTypes(res.data || []);
+      } catch {
+        setVoucherTypes([]);
+      }
+    };
+    fetchVoucherTypes();
+  }, []);
+
+  const getVoucherTitle = (type) => {
+    const match = voucherTypes.find((v) =>
+      type?.toUpperCase().startsWith(v.VTYPE),
+    );
+    return match?.VDESCRIPTION || `${type?.toUpperCase() || ""} VOUCHER`;
+  };
+
   const debitTotal = voucherAccountData
     ?.filter((t) => t.accountype === "D" || t.type === "D")
     ?.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
@@ -176,7 +203,7 @@ const VoucherDocument = ({
         </View>
 
         {/* Header (below letterhead space) */}
-        <Text style={styles.mainTitle}>JOURNAL VOUCHER</Text>
+        <Text style={styles.mainTitle}>{getVoucherTitle(voucherTypeFromAPI)}</Text>
         <View style={styles.headerRow}>
           <Text style={styles.sectionTitle}>
             Voucher Type: {voucherTypeFromAPI}

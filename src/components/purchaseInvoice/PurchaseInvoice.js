@@ -619,7 +619,7 @@ const PurchaseInvoice = ({
         const items = detailData.map((row, idx) => ({
           id: idx + 1,
           sino: idx + 1,
-          code: row.code || row.po_icode || row.so_icode || row.idesc,
+          code: row.po_icode || row.code || row.so_icode || row.idesc,
           description: row.idesc,
           location:
             row.po_locn ||
@@ -629,8 +629,8 @@ const PurchaseInvoice = ({
             "A",
           unit: row.unit?.trim(),
           qty: row.po_qty || row.so_qty,
-          unitCost: row.cost_unit || row.so_fccost || row.po_cost,
-          UnitCost: String(Number(row.cost_unit) || 0),
+          unitCost: row.po_cost || row.cost_unit || row.so_fccost,
+          UnitCost: String(Number(row.po_cost || row.cost_unit || row.so_fccost) || 0),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
         }));
@@ -948,7 +948,7 @@ const PurchaseInvoice = ({
           inv_no: documentData.documentNo || "0000",
           ref: documentData.invNo || "",
           fc: documentData.currency || "AED",
-          amount: totals.bcAmt || "0",
+          amount: totals.netAmount || "0",
           fcamount: totals.netAmount || "0",
           account: supplierAccount,
           accdesc: supplierDesc,
@@ -1030,6 +1030,7 @@ const PurchaseInvoice = ({
       vataccImp: documentData.vatAccImp,
       creditAcc: documentData.creditAcc,
     });
+    // return;
 
     try {
       // First API: Save main document

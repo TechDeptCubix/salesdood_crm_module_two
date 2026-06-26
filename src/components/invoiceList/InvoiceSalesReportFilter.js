@@ -185,11 +185,11 @@ const InvoiceSalesReportFilter = ({
       doc.setPage(i);
 
       // Watermark
-      doc.setGState(new doc.GState({ opacity: 0.3 }));
-      const watermarkWidth = 100;
-      const watermarkHeight = 20;
-      const x = (pageWidth - watermarkWidth) / 2;
-      const y = (pageHeight - watermarkHeight) / 2;
+      // doc.setGState(new doc.GState({ opacity: 0.3 }));
+      // const watermarkWidth = 100;
+      // const watermarkHeight = 20;
+      // const x = (pageWidth - watermarkWidth) / 2;
+      // const y = (pageHeight - watermarkHeight) / 2;
       // doc.addImage(logo, "PNG", x, y, watermarkWidth, watermarkHeight);
       // doc.setGState(new doc.GState({ opacity: 1 }));
 
