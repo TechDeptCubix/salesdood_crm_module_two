@@ -233,6 +233,27 @@ const useDocumentList = (config) => {
     });
   };
 
+  // Export all data matching current search filters
+  const exportDocumentList = async () => {
+    const p1 = p1Value;
+    const p2 = p2Value;
+    const p3 = searchType?.trim() === "" ? "-" : searchType;
+    const query = searchTerm?.trim() === "" ? "-" : searchTerm.trim();
+    const safeQuery = encodeURIComponent(query);
+
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/${salesmanParam}/${DEPARTMENT_NO}/1/999999`;
+
+    try {
+      const response = await request({ url, method: "GET" });
+      const allData = response || [];
+      const exportColumns = generateColumnsFromData(allData);
+      const exportRows = generateRowsWithIds(allData);
+      exportToCSV(exportColumns, exportRows, `${docLabel}List`);
+    } catch (err) {
+      console.error(`Failed to export ${docLabel}:`, err);
+    }
+  };
+
   // Handle view navigation
   const handleView = () => {
     if (selectedRowData && selectedRowData[docNoField]) {
@@ -305,6 +326,7 @@ const useDocumentList = (config) => {
     handleView,
     fetchDocumentList,
     refreshDocumentList, // New function to manually refresh
+    exportDocumentList,
     totalCount,
     currentStart,
     currentEnd,

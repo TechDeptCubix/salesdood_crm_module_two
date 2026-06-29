@@ -691,6 +691,358 @@ const PurchaseOrderTemplate = (
   }
 };
 export { PurchaseOrderTemplate };
+const PurchaseEnquiryTemplate = (
+  doc,
+  pageWidth,
+  pageHeight,
+  data,
+  COMPANY_NAME,
+  REPORT_HEADER_IMAGE = null,
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
+  REPORT_SIGNATURE = null,
+  statusStamp,
+) => {
+  if (!data || data.length === 0) return;
+  const firstItem = data[0];
+
+  const headerHeight = REPORT_HEADER_IMAGE
+    ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+    : 0;
+  let yPosition = headerHeight + 10;
+
+  // Title
+  doc.setFontSize(14);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(0, 0, 0);
+  doc.text("PURCHASE ENQUIRY", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 7;
+
+  // TRN
+  const trnValue =
+    firstItem.trnno ||
+    firstItem.vat_no ||
+    firstItem.trn ||
+    firstItem.comp_trn ||
+    firstItem.CCNO ||
+    "-";
+  doc.setFontSize(11);
+  doc.setFont(undefined, "bold");
+  doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 8;
+
+  const margin = 15;
+  const boxGap = 2;
+  const contentWidth = pageWidth - 2 * margin;
+  const leftBoxWidth = contentWidth * 0.62;
+  const rightBoxWidth = contentWidth * 0.38 - boxGap;
+  const boxHeight = 35;
+
+  // Page 1 of 1
+  doc.setFontSize(7);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100, 100, 100);
+  doc.text("Page 1 of 1", pageWidth - margin, yPosition - 2, {
+    align: "right",
+  });
+  doc.setTextColor(0, 0, 0);
+
+  // Left Box
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1);
+  doc.rect(margin, yPosition, leftBoxWidth, boxHeight);
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 7);
+  const attnLineY = yPosition + boxHeight - 10;
+  doc.line(margin, attnLineY, margin + leftBoxWidth, attnLineY);
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.text(`Attn    ${firstItem.consignee || ""}`, margin + 2, attnLineY + 6);
+
+  // Right Box
+  const rightX = margin + leftBoxWidth + boxGap;
+  doc.rect(rightX, yPosition, rightBoxWidth, boxHeight);
+  const labelX = rightX + 2;
+  const valueX = rightX + 22;
+  let detailY = yPosition + 10;
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.text("ENQ NO", labelX, detailY);
+  doc.text(firstItem.po_no?.toString() || "", valueX, detailY);
+  detailY += 8;
+  doc.text("ENQ DATE", labelX, detailY);
+  const poDate = firstItem.po_date
+    ? new Date(firstItem.po_date)
+      .toLocaleDateString("en-GB")
+      .replace(/\//g, "-")
+    : "";
+  doc.text(poDate, valueX, detailY);
+
+  yPosition += boxHeight + 4;
+
+  // ===== FIXED HEIGHTS (used only for margin.bottom calculation) =====
+  const footerImgHeight = REPORT_FOOTER_IMAGE ? 20 : 0;
+  const sigSectionHeight = 20;
+  const termsHeight = 20;
+  const totalsRowH = 6;
+  const totalsRows =
+    4 + (Number(firstItem.rdoff || firstItem.round_off || 0) !== 0 ? 1 : 0);
+  const calcTotalsBoxHeight = totalsRows * totalsRowH + 8;
+
+  // margin.bottom reserves space so autoTable stops before the bottom sections
+  const totalReserved =
+    footerImgHeight + sigSectionHeight + termsHeight + calcTotalsBoxHeight + 8;
+
+  const leftMargin = 15;
+  const rightMargin = 15;
+  const usableWidth = pageWidth - leftMargin - rightMargin;
+
+  const columns = [
+    { header: "Slno", ratio: 0.07, align: "center" },
+    { header: "Code", ratio: 0.15, align: "center" },
+    { header: "Description", ratio: 0.36, align: "left" },
+    { header: "Unit", ratio: 0.1, align: "center" },
+    { header: "Qty", ratio: 0.08, align: "center" },
+    { header: "Unit Price", ratio: 0.12, align: "right" },
+    { header: "Amount", ratio: 0.12, align: "right" },
+  ];
+
+  const columnStyles = {};
+  columns.forEach((col, index) => {
+    columnStyles[index] = {
+      cellWidth: usableWidth * col.ratio,
+      halign: col.align,
+    };
+  });
+
+  // Build data rows
+  const tableBody = data.map((item, index) => {
+    const qty = Number(item.po_qty2 || item.tr_qty2 || item.po_qty || 0);
+    const unitPrice = Number(item.po_cost || item.po_fccost || 0);
+    const lineAmount = Number(
+      item.fline_tota || item.line_total || qty * unitPrice,
+    );
+    return [
+      (index + 1).toString(),
+      item.po_icode || item.icode || "",
+      item.idesc || "",
+      item.unit || item.po_unit || "",
+      qty.toFixed(2),
+      unitPrice.toFixed(2),
+      lineAmount.toFixed(2),
+    ];
+  });
+
+  // Pad with empty rows to visually fill space down to reserved area
+  const tableStartY = yPosition;
+  const targetTableEndY =
+    pageHeight -
+    footerImgHeight -
+    sigSectionHeight -
+    termsHeight -
+    calcTotalsBoxHeight -
+    8;
+  const estimatedRowHeight = 10;
+  const headerRowHeight = 10;
+  const usedHeight = headerRowHeight + tableBody.length * estimatedRowHeight;
+  const availableHeight = targetTableEndY - tableStartY;
+  const emptyRowsCount = Math.max(
+    0,
+    Math.floor((availableHeight - usedHeight) / estimatedRowHeight),
+  );
+  for (let i = 0; i < emptyRowsCount; i++) {
+    tableBody.push(Array(columns.length).fill(""));
+  }
+
+  autoTable(doc, {
+    head: [columns.map((col) => col.header)],
+    body: tableBody,
+    startY: tableStartY,
+    theme: "plain",
+    styles: {
+      fontSize: 8,
+      cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
+      overflow: "linebreak",
+      textColor: [0, 0, 0],
+      lineWidth: 0,
+    },
+    headStyles: {
+      fontStyle: "bold",
+      halign: "center",
+      fillColor: [255, 255, 255],
+      textColor: [0, 0, 0],
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
+    },
+    bodyStyles: { lineWidth: 0 },
+    columnStyles,
+    margin: { left: leftMargin, right: rightMargin, bottom: totalReserved },
+    tableWidth: usableWidth,
+    didDrawCell: (hookData) => {
+      doc.setDrawColor(0);
+      doc.setLineWidth(0.1);
+      doc.line(
+        hookData.cell.x,
+        hookData.cell.y,
+        hookData.cell.x,
+        hookData.cell.y + hookData.cell.height,
+      );
+      if (hookData.column.index === hookData.table.columns.length - 1) {
+        doc.line(
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y,
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y + hookData.cell.height,
+        );
+      }
+      if (hookData.row.index === hookData.table.body.length - 1) {
+        doc.line(
+          hookData.cell.x,
+          hookData.cell.y + hookData.cell.height,
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y + hookData.cell.height,
+        );
+      }
+    },
+  });
+
+  // ===== KEY FIX: use actual rendered table bottom, not pre-calculated =====
+  const totalsStartY = doc.lastAutoTable.finalY; // ← touches table directly
+
+  // ===== TOTALS BOX =====
+  const grossAmount = data.reduce((sum, item) => {
+    if (
+      item.unit?.toUpperCase() === "FOC" ||
+      item.po_unit?.toUpperCase() === "FOC"
+    )
+      return sum;
+    return sum + Number(item.fline_tota || item.line_total || 0);
+  }, 0);
+  const discount = Number(firstItem.po_disc || firstItem.po_fdisc || 0);
+  const taxableAmount = grossAmount - discount;
+  const vatRate = firstItem.po_doc === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatAmount = taxableAmount * (vatRate / 100);
+  const roundOff = Number(firstItem.rdoff || firstItem.round_off || 0);
+  const grandTotal = taxableAmount + vatAmount + roundOff;
+
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1);
+  doc.rect(margin, totalsStartY, contentWidth, calcTotalsBoxHeight);
+
+  // Amount in words (left)
+  const dividerX = pageWidth / 2 + 10;
+  doc.setFontSize(8);
+  doc.setFont(undefined, "normal");
+  const amountWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const wrappedWords = doc.splitTextToSize(amountWords, dividerX - margin - 4);
+  doc.text(wrappedWords, margin + 2, totalsStartY + 7);
+
+  // Totals (right)
+  const rightLabelX = dividerX + 3;
+  const rightValueX = pageWidth - margin - 2;
+  let rightY = totalsStartY + totalsRowH;
+
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "normal");
+
+  doc.text("Taxable Amount", rightLabelX, rightY);
+  doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
+  rightY += totalsRowH;
+
+  doc.text("Discount :", rightLabelX, rightY);
+  if (discount !== 0)
+    doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
+  rightY += totalsRowH;
+
+  doc.text("Vat Amount", rightLabelX, rightY);
+  doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
+  rightY += totalsRowH;
+
+  if (roundOff !== 0) {
+    doc.text("Round Off", rightLabelX, rightY);
+    doc.text(roundOff.toFixed(2), rightValueX, rightY, { align: "right" });
+    rightY += totalsRowH;
+  }
+
+  doc.setFont(undefined, "bold");
+  doc.setFontSize(9);
+  doc.text("Net Amount", rightLabelX, rightY);
+  doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
+
+  // ===== TERMS / DELIVERY — chains from totals bottom =====
+  const termsStartY = totalsStartY + calcTotalsBoxHeight;
+
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(0, 0, 0);
+  doc.text("Terms", margin, termsStartY + 6);
+  doc.setFont(undefined, "normal");
+  doc.setLineWidth(0.1);
+  doc.setDrawColor(0);
+  doc.line(margin + 18, termsStartY + 6, margin + 80, termsStartY + 6);
+  doc.text(firstItem.payment || "", margin + 20, termsStartY + 5);
+
+  doc.setFont(undefined, "bold");
+  doc.text("Delivery", margin, termsStartY + 14);
+  doc.setFont(undefined, "normal");
+  doc.line(margin + 20, termsStartY + 14, margin + 80, termsStartY + 14);
+  doc.text(firstItem.foot1 || "", margin + 22, termsStartY + 13);
+
+  // ===== PREPARED BY / APPROVED BY — pinned fixed above footer =====
+  const sigLineY = pageHeight - footerImgHeight - 8;
+  const isApproved = data[0]?.status1 === "Y";
+
+  const sigW = 30;
+  const sigH = 15;
+  const sigX = pageWidth - margin - sigW;
+  const sigY = sigLineY - sigH - 6;
+
+  // 1. Draw Signature (if exists)
+  if (REPORT_SIGNATURE) {
+    doc.addImage(REPORT_SIGNATURE, "PNG", sigX, sigY, sigW, sigH);
+  }
+
+  // 2. Draw Company Seal (Original Seal)
+  if (REPORT_SEAL_IMAGE) {
+    const sealSize = 20;
+    const sealX = (pageWidth - 15) - 35;
+    const sealY = sigY - sealSize - 2;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
+  // 3. Draw Status Stamp (Draft or Approved) in the SAME PLACE
+  if (statusStamp) {
+    const stampW = 35;
+    const stampH = 20;
+    // Align with the right margin, placed right above the "Approved By" text
+    const stampX = pageWidth - margin - stampW;
+    const stampY = sigLineY - 28; // Just above the text line
+
+    // Note: We use the same coordinates for both Draft and Approved now
+    doc.addImage(statusStamp, "PNG", stampX, stampY, stampW, stampH);
+  }
+
+  // 4. Text Labels
+  doc.setFontSize(8);
+  doc.setFont(undefined, "bold");
+  doc.text(firstItem.tranship || "ACCOUNTS4", margin, sigLineY - 6);
+
+  doc.setFont(undefined, "normal");
+  doc.text("Prepared By", margin, sigLineY);
+  doc.text("Approved By", pageWidth - margin, sigLineY, { align: "right" });
+  // Footer on all pages
+  if (REPORT_FOOTER_IMAGE) {
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
+    }
+  }
+};
+export { PurchaseEnquiryTemplate };
 
 const GoodsInTransitTemplate = (
   doc,
@@ -4772,6 +5124,42 @@ const generatePDF = (
         return;
       default:
         PurchaseOrderTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
+          statusStamp,
+        );
+        return;
+    }
+  }
+  if (docType === "purchase_enquiry") {
+    switch (templateId) {
+      case "enq_template1":
+        PurchaseEnquiryTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
+          statusStamp,
+        );
+        return;
+      default:
+        PurchaseEnquiryTemplate(
           doc,
           pageWidth,
           pageHeight,

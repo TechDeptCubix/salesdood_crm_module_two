@@ -6,13 +6,13 @@ const DeptHeaderFooterUpdater = () => {
   const [deptList, setDeptList] = useState([]);
   const [selectedDept, setSelectedDept] = useState("");
   const [selectedDeptObject, setSelectedDeptObject] = useState(null);
-  const [uploadType, setUploadType] = useState("rh"); // rh, rf, or seal
+  const [uploadType, setUploadType] = useState("rh"); // rh, rf, seal, or watermark
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewData, setPreviewData] = useState(null);
   const [isFetchingInfo, setIsFetchingInfo] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingBranchMargin, setIsUploadingBranchMargin] = useState(false);
-  
+
   const [isFetchingDepts, setIsFetchingDepts] = useState(false);
 
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
@@ -53,7 +53,7 @@ const DeptHeaderFooterUpdater = () => {
       if (response.data && response.data.length > 0) {
         setPreviewData(response.data[0]);
       } else {
-        setPreviewData({ deptno: selectedDept, rh: "", rf: "", SEAL: "" });
+        setPreviewData({ deptno: selectedDept, rh: "", rf: "", SEAL: "", watermark: "" });
       }
     } catch (error) {
       console.error("Error fetching department info:", error);
@@ -124,20 +124,20 @@ const DeptHeaderFooterUpdater = () => {
       return;
     }
 
- // Clean and validate
- const trimmedValue = String(selectedDeptObject.pinvapr || "").trim();
+    // Clean and validate
+    const trimmedValue = String(selectedDeptObject.pinvapr || "").trim();
 
- if (!trimmedValue) {
-   alert("Please enter branch margin %");
-   return;
- }
+    if (!trimmedValue) {
+      alert("Please enter branch margin %");
+      return;
+    }
 
- // Validate it's a number
- const numValue = parseFloat(trimmedValue);
- if (isNaN(numValue)) {
-   alert("Please enter a valid number");
-   return;
- }
+    // Validate it's a number
+    const numValue = parseFloat(trimmedValue);
+    if (isNaN(numValue)) {
+      alert("Please enter a valid number");
+      return;
+    }
 
     setIsUploadingBranchMargin(true);
     try {
@@ -149,7 +149,7 @@ const DeptHeaderFooterUpdater = () => {
       const baseUrl =
         apiPaths[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
-        console.log("apiPaths", apiPaths)
+      console.log("apiPaths", apiPaths)
 
       const arrayToPass = [
         {
@@ -171,9 +171,9 @@ const DeptHeaderFooterUpdater = () => {
       let arraytoPassStringified = JSON.stringify(arrayToPass)
 
 
-      console.log("arraytoPassStringified",arraytoPassStringified)
+      console.log("arraytoPassStringified", arraytoPassStringified)
 
-      
+
 
       const response = await axios.post(
         `${baseUrl}/api/CRMDeptReg`,
@@ -271,6 +271,19 @@ const DeptHeaderFooterUpdater = () => {
                 Seal
               </span>
             </label>
+            <label className="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="uploadType"
+                value="watermark"
+                checked={uploadType === "watermark"}
+                onChange={(e) => setUploadType(e.target.value)}
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+              />
+              <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors">
+                Watermark
+              </span>
+            </label>
           </div>
 
           <div className="space-y-2">
@@ -279,13 +292,14 @@ const DeptHeaderFooterUpdater = () => {
               {uploadType === "rh"
                 ? "Header"
                 : uploadType === "rf"
-                ? "Footer"
-                : "Seal"}
+                  ? "Footer"
+                  : uploadType === "seal"
+                    ? "Seal"
+                    : "Watermark"}
             </label>
             <div
-              className={`border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-blue-400 transition-all cursor-pointer bg-gray-50 ${
-                selectedFile ? "bg-blue-50 border-blue-200" : ""
-              }`}
+              className={`border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-blue-400 transition-all cursor-pointer bg-gray-50 ${selectedFile ? "bg-blue-50 border-blue-200" : ""
+                }`}
               onClick={() =>
                 document.getElementById("dept-image-input").click()
               }
@@ -343,7 +357,7 @@ const DeptHeaderFooterUpdater = () => {
           {/* branch margin % start */}
           <div className="space-y-2 pt-4 border-t border-gray-200">
             <label className="block text-sm font-medium text-gray-700">
-              Branch Margin % 
+              Branch Margin %
             </label>
             <div className="flex gap-2">
               <input
@@ -422,22 +436,42 @@ const DeptHeaderFooterUpdater = () => {
                 )}
               </div>
             </div>
-            <div>
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                Seal
-              </span>
-              <div className="mt-2 h-24 bg-gray-100 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
-                {previewData?.SEAL ? (
-                  <img
-                    src={previewData.SEAL}
-                    alt="Seal"
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <span className="text-xs text-gray-400 italic">
-                    No seal set
-                  </span>
-                )}
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  Seal
+                </span>
+                <div className="mt-2 h-24 bg-gray-100 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                  {previewData?.SEAL ? (
+                    <img
+                      src={previewData.SEAL}
+                      alt="Seal"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-400 italic">
+                      No seal set
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  Watermark
+                </span>
+                <div className="mt-2 h-24 bg-gray-100 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                  {previewData?.watermark ? (
+                    <img
+                      src={previewData.watermark}
+                      alt="Watermark"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-400 italic">
+                      No watermark set
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

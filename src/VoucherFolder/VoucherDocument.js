@@ -395,6 +395,35 @@ const VoucherDocument = ({
           </View>
         </View>
 
+        {/* Signature Section */}
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            marginTop: 40,
+            paddingHorizontal: 20,
+          }}
+        >
+          <View style={{ width: "40%" }}>
+            <Text style={{ fontSize: 10, fontWeight: "bold", marginBottom: 4 }}>
+              Prepared By
+            </Text>
+            <Text style={{ fontSize: 10, marginBottom: 30 }}>
+              _________________________
+            </Text>
+            {/* <Text style={{ fontSize: 9, color: "grey" }}>Date: ________</Text> */}
+          </View>
+          <View style={{ width: "40%" }}>
+            <Text style={{ fontSize: 10, fontWeight: "bold", marginBottom: 4 }}>
+              Received By
+            </Text>
+            <Text style={{ fontSize: 10, marginBottom: 30 }}>
+              _________________________
+            </Text>
+            {/* <Text style={{ fontSize: 9, color: "grey" }}>Date: ________</Text> */}
+          </View>
+        </View>
+
         {/* Footer */}
         <View style={styles.footerRow}>
           {/* <Text style={styles.footer}>Copyright © MTBS.co 2025</Text> */}

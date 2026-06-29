@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import DocumentHeader from "./DocumentHeader";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
@@ -29,6 +29,7 @@ const SalesOrderList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -49,7 +50,7 @@ const SalesOrderList = () => {
   });
 
   const handleExport = () => {
-    exportToCSV(columns, rows, "SalesOrders");
+    exportDocumentList();
   };
 
   return (

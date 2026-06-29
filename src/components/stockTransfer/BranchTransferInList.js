@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
@@ -7,7 +7,7 @@ import DocumentHeader from "../invoiceList/DocumentHeader";
 
 const BranchTransferInList = () => {
     const handleExport = () => {
-        exportToCSV(columns, rows, "BranchTransferInList");
+        exportDocumentList();
     };
     const [p1Value, setP1Value] = useState("ALL");
     const [modalType, setModalType] = useState(null);
@@ -31,6 +31,7 @@ const BranchTransferInList = () => {
         setSelectedRowData,
         loading,
         handleEdit,
+        exportDocumentList,
         handleView,
         pageNumber,
         setPageNumber,

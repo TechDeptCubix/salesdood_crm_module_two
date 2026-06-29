@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import Modal from "../common/CommonModal";
 import BarcodePrintingModal from "./BarcodePrintingModal";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
@@ -32,6 +32,7 @@ const PurchaseInvoiceList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -49,7 +50,7 @@ const PurchaseInvoiceList = () => {
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "PurchaseInvoiceList");
+    exportDocumentList();
   };
   const handleBarcodeClick = () => {
     setBarcodeModalOpen(true);

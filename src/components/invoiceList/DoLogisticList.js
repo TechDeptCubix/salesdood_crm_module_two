@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import DocumentHeader from "./DocumentHeader";
@@ -30,6 +30,7 @@ const DoLogisticList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -49,7 +50,7 @@ const DoLogisticList = () => {
   });
 
   const handleExport = () => {
-    exportToCSV(columns, rows, "DeliveryLogistics");
+    exportDocumentList();
   };
 
   return (

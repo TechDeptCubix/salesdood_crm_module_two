@@ -32,6 +32,7 @@ const InvoicePrintPreview = ({
   const [invoiceData, setInvoiceData] = useState(null);
   const [qrCodeData, setQrCodeData] = useState(null);
   const [reportSealImage, setReportSealImage] = useState(null);
+  const [reportWatermarkImage, setReportWatermarkImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -106,6 +107,7 @@ const InvoicePrintPreview = ({
         const data = await response.json();
         if (data && data.length > 0 && data[0].SEAL) {
           setReportSealImage(data[0].SEAL);
+          setReportWatermarkImage(data[0].watermark);
         }
       }
     } catch (err) {
@@ -195,6 +197,7 @@ const InvoicePrintPreview = ({
         selectedPrintTemplate,
         qrCodeImage,
         reportSealImage,
+        reportWatermarkImage
       );
     } else if (selectedTemplate === "Saudi") {
       generateSaudiTemplates(
@@ -357,6 +360,7 @@ const InvoicePrintPreview = ({
     templateId,
     qrCodeImage,
     reportSealImage,
+    reportWatermarkImage,
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
@@ -373,6 +377,7 @@ const InvoicePrintPreview = ({
           VAT_PERCENTAGE,
           qrCodeImage,
           reportSealImage,
+          reportWatermarkImage,
         );
         break;
       case "template2":
@@ -402,6 +407,7 @@ const InvoicePrintPreview = ({
           VAT_PERCENTAGE,
           qrCodeImage,
           reportSealImage,
+          reportWatermarkImage,
         );
     }
   };

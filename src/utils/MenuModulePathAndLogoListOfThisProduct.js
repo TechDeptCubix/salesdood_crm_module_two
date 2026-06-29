@@ -189,6 +189,15 @@ const menu_list = [
     menu_id: "View_Purchase_Order_List",
     url_path: "/purchase_order_list",
     image: view_sales_order_list,
+  }, {
+    menu_id: "Create_Purchase_Enquiry",
+    url_path: "/purchase_enquiry",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Purchase_Enquiry_List",
+    url_path: "/purchase_enquiry_list",
+    image: view_sales_order_list,
   },
   {
     menu_id: "Production_Dashboard",

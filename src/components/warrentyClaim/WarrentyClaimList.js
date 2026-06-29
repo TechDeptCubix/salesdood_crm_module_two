@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
@@ -27,6 +27,7 @@ const WarrantyClaimList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -44,7 +45,7 @@ const WarrantyClaimList = () => {
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "warranty_claim_list");
+    exportDocumentList();
   };
   return (
     <div className=" bg-gray-50">

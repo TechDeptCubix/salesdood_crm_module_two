@@ -136,7 +136,9 @@ const DocumentHeader = ({
                                   ? "GIT"
                                   : documentType === "LOCATIONTRANSFER"
                                     ? "LOC"
-                                    : "DORD";
+                                    : documentType === "PURCHASE_ENQUIRY"
+                                      ? "PENQ"
+                                      : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -166,7 +168,9 @@ const DocumentHeader = ({
                                   ? "GIT NO"
                                   : documentType === "LOCATIONTRANSFER"
                                     ? "TRFRNO"
-                                    : "DO NO";
+                                    : documentType === "PURCHASE_ENQUIRY"
+                                      ? "PO NO"
+                                      : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -215,21 +219,23 @@ const DocumentHeader = ({
                 ? "purchase_invoice"
                 : documentType === "PURCHASE_ORDER"
                   ? "purchase_order"
-                  : documentType === "SAMPLE_ISSUE"
-                    ? "sample_issue"
-                    : documentType === "SAMPLE_RETURN"
-                      ? "sample_return"
-                      : documentType === "WORKORDER"
-                        ? "work_order"
-                        : documentType === "WARRANTYCLAIM"
-                          ? "warranty_claim"
-                          : documentType === "BRANCHTRANSFER"
-                            ? "branch_transfer_out"
-                            : documentType === "GOODSINTRANSIT"
-                              ? "goods_in_transit"
-                              : documentType === "LOCATIONTRANSFER"
-                                ? "location_transfer"
-                                : "delivery_order";
+                  : documentType === "PURCHASE_ENQUIRY"
+                    ? "purchase_enquiry"
+                    : documentType === "SAMPLE_ISSUE"
+                      ? "sample_issue"
+                      : documentType === "SAMPLE_RETURN"
+                        ? "sample_return"
+                        : documentType === "WORKORDER"
+                          ? "work_order"
+                          : documentType === "WARRANTYCLAIM"
+                            ? "warranty_claim"
+                            : documentType === "BRANCHTRANSFER"
+                              ? "branch_transfer_out"
+                              : documentType === "GOODSINTRANSIT"
+                                ? "goods_in_transit"
+                                : documentType === "LOCATIONTRANSFER"
+                                  ? "location_transfer"
+                                  : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
@@ -546,31 +552,33 @@ const DocumentHeader = ({
                       Branch Transfer
                     </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
-                    <option value="po_template1">Purchase Order</option>
-                  ) : documentType === "LOCATIONTRANSFER" ? (
-                    <option value="location_transfer_template1">Location Transfer</option>
-                  ) : (
-                    <>
-                      <option value={`${prefix.toLowerCase()}_template1`}>
-                        {prefix} - Without Header (Plain)
-                      </option>
-                      <option value={`${prefix.toLowerCase()}_template2`}>
-                        {prefix} - With Header (Pre-printed)
-                      </option>
-                      <option value={`${prefix.toLowerCase()}_template3`}>
-                        {prefix} - Without Header + Code
-                      </option>
-                      <option value={`${prefix.toLowerCase()}_template4`}>
-                        {prefix} - With Header + Code
-                      </option>
-
-                      {documentType === "SALES_ORDER" && (
-                        <option value={`${prefix.toLowerCase()}_template5`}>
-                          {prefix} - No Balance
+                    <option value="po_template1">Purchase Order</option>)
+                    : documentType === "PURCHASE_ENQUIRY" ? (
+                      <option value="enq_template1">Purchase Enquiry</option>
+                    ) : documentType === "LOCATIONTRANSFER" ? (
+                      <option value="location_transfer_template1">Location Transfer</option>
+                    ) : (
+                      <>
+                        <option value={`${prefix.toLowerCase()}_template1`}>
+                          {prefix} - Without Header (Plain)
                         </option>
-                      )}
-                    </>
-                  )}
+                        <option value={`${prefix.toLowerCase()}_template2`}>
+                          {prefix} - With Header (Pre-printed)
+                        </option>
+                        <option value={`${prefix.toLowerCase()}_template3`}>
+                          {prefix} - Without Header + Code
+                        </option>
+                        <option value={`${prefix.toLowerCase()}_template4`}>
+                          {prefix} - With Header + Code
+                        </option>
+
+                        {documentType === "SALES_ORDER" && (
+                          <option value={`${prefix.toLowerCase()}_template5`}>
+                            {prefix} - No Balance
+                          </option>
+                        )}
+                      </>
+                    )}
                 </select>
               </div>
             )}

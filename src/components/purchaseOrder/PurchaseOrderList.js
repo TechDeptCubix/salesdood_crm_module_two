@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import Modal from "../common/CommonModal";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
@@ -30,6 +30,7 @@ const PurchaseOrderList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -47,7 +48,7 @@ const PurchaseOrderList = () => {
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "PurchaseOrderList");
+    exportDocumentList();
   };
 
   return (

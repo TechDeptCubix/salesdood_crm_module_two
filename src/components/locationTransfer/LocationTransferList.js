@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
@@ -28,6 +28,7 @@ const LocationTransferList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -46,7 +47,7 @@ const LocationTransferList = () => {
     initialSearchType: "-",
   });
   const handleExport = () => {
-    exportToCSV(columns, rows, "LocationTransferList");
+    exportDocumentList();
   };
   return (
     <div className=" bg-gray-50">

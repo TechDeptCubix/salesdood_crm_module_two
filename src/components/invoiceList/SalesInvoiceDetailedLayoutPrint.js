@@ -12,6 +12,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   VAT_PERCENTAGE,
   qrCodeImage,
   reportSealImage,
+  reportWatermarkImage,
 ) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -19,7 +20,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   if (!invoiceData || invoiceData.length === 0) return;
-
+  console.log("reportWatermarkImage", reportWatermarkImage)
   const firstItem = invoiceData[0];
   const isVatApplied = firstItem.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
@@ -368,10 +369,37 @@ const SalesInvoiceDetailedLayoutPrint = (
   doc.line(pageWidth - 80, sigY, pageWidth - 15, sigY);
   doc.text(`For ${COMPANY_NAME}`, pageWidth - 45, sigY + 5, { align: "center" });
 
-  // === Stamp correct "Page X of Y" and Footer Images on all pages ===
+  // === Stamp correct "Page X of Y", Watermark, and Footer Images on all pages ===
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
+
+    // === Watermark Addition ===
+    if (reportWatermarkImage && reportWatermarkImage.trim() !== "") {
+      try {
+        // Sanitize base64 data string from line breaks or extra wrapping spaces
+        const cleanBase64 = reportWatermarkImage.replace(/\s/g, "");
+
+        // Safe check for opacity handling
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 0.20 }));
+        }
+
+        const watermarkWidth = 120; // Slightly widened for centralized emphasis
+        const watermarkHeight = 120;
+        const x = (pageWidth - watermarkWidth) / 2;
+        const y = (pageHeight - watermarkHeight) / 2;
+
+        // jsPDF processes standard Base64 URIs natively
+        doc.addImage(cleanBase64, "PNG", x, y, watermarkWidth, watermarkHeight);
+
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 1 })); // Reset opacity configuration
+        }
+      } catch (e) {
+        console.warn("Could not render base64 watermark image properly:", e);
+      }
+    }
 
     if (REPORT_FOOTER_IMAGE) {
       doc.addImage(

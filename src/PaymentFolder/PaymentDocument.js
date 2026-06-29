@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   signatureSection: {
     position: "absolute",
-    bottom: 40,
+    bottom: 70,
     left: 30,
     right: 30,
     flexDirection: "row",

@@ -396,16 +396,16 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
           onClick={onAddRow}
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white font-medium rounded-lg text-xs shadow-sm hover:bg-blue-700 transition"
         >
-          <FaPlus className="text-[10px]" /> Add Matrix Entry Row
+          <FaPlus className="text-[10px]" /> Add Entry Row
         </button>
 
-        {/* <button
+        <button
           type="button"
           onClick={() => saveDocDetails(activeAccountNo)}
           className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg text-xs shadow-sm hover:bg-emerald-700 transition"
         >
           <FaSave className="text-[10px]" /> Apply Altered Records
-        </button> */}
+        </button>
       </div>
     </div>
   );

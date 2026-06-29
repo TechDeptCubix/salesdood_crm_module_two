@@ -18,7 +18,7 @@ import useApi from "../../hooks/useApi";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 
 const ProductionDashboard = () => {
   const [productionFilter, setProductionFilter] = useState("wo_pending");
@@ -103,6 +103,7 @@ const ProductionDashboard = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -164,8 +165,7 @@ const ProductionDashboard = () => {
   }, [productionFilter]);
 
   const handleExport = () => {
-    const name = productionFilter === "wo_pending" ? "WOPendingProductionList" : productionFilter === "in_progress" ? "UncostedList" : "CompletedProductionList";
-    exportToCSV(columns, rows, name);
+    exportDocumentList();
   };
 
   return (

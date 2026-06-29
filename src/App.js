@@ -172,6 +172,9 @@ import LocationMaster from "./components/mastercreation/LocationMaster.js";
 import CommonMasterCreation from "./components/mastercreation/CommonMasterCreation.js";
 import QuotationReport from "./reports/quotation_report/QuotationReport.js";
 import ItemCreationAutoParts from "./components/ItemCreationDirectory/ItemCreationAutoParts.js";
+import PurchaseEnquiry from "./components/purchaseEnquiry/PurchaseEnquiry.js";
+import PurchaseEnquiryList from "./components/purchaseEnquiry/PurchaseEnquiryList.js";
+import BillAllocationMultiple from "./components/BillAllocationDirectory_Multiple/BillAllocationMultiple.js";
 // import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
 
 // Admin-only route guard
@@ -276,6 +279,9 @@ function AppContent() {
                   />
                   <Route path="/purchase_order" element={<PurchaseOrder />} />{" "}
                   <Route path="/purchase_return" element={<PurchaseReturn />} />
+                  <Route path="/purchase_enquiry" element={<PurchaseEnquiry />} />{" "}
+                  <Route path="/purchase_enquiry_list" element={<PurchaseEnquiryList />} />{" "}
+
                   <Route path="/work_order" element={<WorkOrder />} />{" "}
                   <Route path="/work_order_list" element={<WorkOrderList />} />
                   <Route path="/job_form" element={<JobForm />} />
@@ -560,6 +566,7 @@ function AppContent() {
                     element={<FinanceMainDashboard />}
                   />
                   <Route path="billAllocation" element={<BillAllocation />} />
+                  <Route path="billAllocationMultiple" element={<BillAllocationMultiple />} />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />
                   <Route

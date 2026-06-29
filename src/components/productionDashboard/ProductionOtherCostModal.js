@@ -95,7 +95,6 @@ const ProductionOtherCostModal = ({
             value: e.EmpId?.trim(),
             name: e.Name?.trim(),
             label: `${e.EmpId?.trim()} - ${e.Name?.trim()}`,
-            hourlyWage: Number(e.HourlyWage || 0),
           }))
         );
       } catch {
@@ -107,6 +106,17 @@ const ProductionOtherCostModal = ({
 
     loadEmployees();
   }, [open]);
+
+  // FETCH HOURLY WAGE FOR SINGLE EMPLOYEE
+  const fetchHourlyWage = async (empId) => {
+    try {
+      const url = `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/SINGLE/YES/${empId}/ALL/ALL/ALL`;
+      const res = await request({ url, method: "GET", timeout: 10000 });
+      return Number(res?.[0]?.HourlyWage || 0);
+    } catch {
+      return 0;
+    }
+  };
 
   // LOAD WAGES
   const loadWages = async (docNo) => {
@@ -150,13 +160,15 @@ const ProductionOtherCostModal = ({
     );
   };
 
-  const handleEmpSelect = (id, emp) => {
+  const handleEmpSelect = async (id, emp) => {
     if (!emp) return;
+
+    const hourlyWage = await fetchHourlyWage(emp.value);
 
     updateRows((rows) =>
       rows.map((r) =>
         r.id === id
-          ? recalcRow({ ...r, empCode: emp.value, empName: emp.name, nrRate: emp.hourlyWage })
+          ? recalcRow({ ...r, empCode: emp.value, empName: emp.name, nrRate: hourlyWage })
           : r
       )
     );

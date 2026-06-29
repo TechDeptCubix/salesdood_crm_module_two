@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import DocumentHeader from "./DocumentHeader";
-import useDocumentList, { exportToCSV } from "../../hooks/useDocumentList";
+import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 
@@ -30,6 +30,7 @@ const QuotationList = () => {
     setSelectedRowData,
     loading,
     handleEdit,
+    exportDocumentList,
     handleView,
     pageNumber,
     setPageNumber,
@@ -49,7 +50,7 @@ const QuotationList = () => {
   });
 
   const handleExport = () => {
-    exportToCSV(columns, rows, "Quotations");
+    exportDocumentList();
   };
 
   const fetchedRef = useRef(false);
