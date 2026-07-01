@@ -1360,6 +1360,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       return;
     }
 
+    if (!documentData.salesman || !documentData.salesman.trim()) {
+      alert("Salesman is mandatory. Please select a salesman before saving.");
+      return;
+    }
+
     const totalAmount = Number(totals?.netAmount) || 0;
     const isCreditCustomer = documentData?.paymentType === "credit";
 

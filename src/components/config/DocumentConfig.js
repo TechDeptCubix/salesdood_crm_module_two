@@ -425,7 +425,7 @@ export const documentConfigs = {
     apiEndpoints: {
       save: "/api/PurchaseReturnCRM",
       detail: (companyCode, orderNo, department) =>
-        `/api/DocumentEditDetails/${companyCode}/PORD/${orderNo}/${department}`,
+        `/api/DocumentEditDetails/${companyCode}/PRET/${orderNo}/${department}`,
       invoiceDetail: (companyCode, orderNo, department) =>
         `/api/SalesInvoiceDetail/${companyCode}/${orderNo}/${department}`,
       transfer: {

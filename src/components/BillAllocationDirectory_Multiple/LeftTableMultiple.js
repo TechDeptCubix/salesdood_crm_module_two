@@ -12,28 +12,26 @@ const LeftTable = ({
   const [settledAmounts, setSettledAmounts] = useState([]);
 
   const handleSelectToggle = (index, checked) => {
-    const rowAmount = Number(tableLeftList?.[index]?.BalAmt || 0);
-
-    const nextTotal = checked
-      ? selectedAmount + rowAmount
-      : selectedAmount - (settledAmounts[index] || 0);
-
-    if (checked && nextTotal > limitAmount) {
-      alert("Amount must not exceed limit!");
-      return;
-    }
-
     setSelectedToggle((prev) => {
       const updated = [...prev];
       updated[index] = checked;
       return updated;
     });
 
-    setSettledAmounts((prev) => {
-      const updated = [...prev];
-      updated[index] = checked ? rowAmount : 0;
-      return updated;
-    });
+    if (checked) {
+      const balAmt = Number(tableLeftList?.[index]?.BalAmt || 0);
+      setSettledAmounts((prev) => {
+        const updated = [...prev];
+        updated[index] = balAmt;
+        return updated;
+      });
+    } else {
+      setSettledAmounts((prev) => {
+        const updated = [...prev];
+        updated[index] = 0;
+        return updated;
+      });
+    }
   };
 
   const handleSettledChange = (index, value) => {

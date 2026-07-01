@@ -29,9 +29,14 @@ const ItemListDrawerSalesReturn = ({
   hasAnyChecked,
   checkedCount,
   handleCheckboxToggle,
+  docNoField = "INVNO",
+  customerField = "CUSTOMER",
+  isPurchaseReturn = false,
 }) => {
-  const details = invoiceDetails[selectedRowData?.INVNO] || [];
-  const isLoadingDetails = loadingDetails[selectedRowData?.INVNO];
+  const itemQtyField = isPurchaseReturn ? "tr_qty2" : "tr_qty";
+  const itemLineTotalField = isPurchaseReturn ? "fline_tota" : "line_total";
+  const details = invoiceDetails[selectedRowData?.[docNoField]] || [];
+  const isLoadingDetails = loadingDetails[selectedRowData?.[docNoField]];
   const filteredDetails = filterItems(details);
   return (
     <>
@@ -52,7 +57,7 @@ const ItemListDrawerSalesReturn = ({
                   Invoice Items
                 </h3>
                 <p className="text-sm text-blue-100 mt-0.5">
-                  {selectedRowData?.INVNO} • {selectedRowData?.CUSTOMER}
+                  {selectedRowData?.[docNoField]} • {selectedRowData?.[customerField]}
                 </p>
               </div>
               <IconButton
@@ -138,12 +143,12 @@ const ItemListDrawerSalesReturn = ({
                 {filteredDetails.map((item, index) => {
                   const originalIndex = details.indexOf(item);
                   const uniqueItemId = getUniqueItemId(
-                    selectedRowData.INVNO,
+                    selectedRowData[docNoField],
                     item,
                     originalIndex
                   );
                   const currentQty = itemQuantities[uniqueItemId] || 0;
-                  const originalQty = item.tr_qty || 0;
+                  const originalQty = item[itemQtyField] || 0;
                   const qtyDifference = currentQty - originalQty;
                   const newLineTotal = calculateLineTotal(
                     item.unit_price,
@@ -256,7 +261,7 @@ const ItemListDrawerSalesReturn = ({
                             {currentQty !== originalQty && originalQty > 0 && (
                               <p className="text-xs text-gray-500 line-through">
                                 Original:{" "}
-                                {item.line_total?.toFixed(2) || "0.00"}
+                                {item[itemLineTotalField]?.toFixed(2) || "0.00"}
                               </p>
                             )}
                           </div>

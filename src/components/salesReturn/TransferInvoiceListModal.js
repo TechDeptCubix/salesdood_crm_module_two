@@ -10,7 +10,13 @@ const TransferInvoiceListModal = ({
   setIsModalOpen,
   setInvoiceData,
   setTransferInvNo,
+  documentType,
 }) => {
+  const isPurchaseReturn = documentType === "PURCHASERETURN";
+  const docNoField = isPurchaseReturn ? "SRVNO" : "INVNO";
+  const dateField = isPurchaseReturn ? "PINV_DATE" : "INV_DATE";
+  const customerField = isPurchaseReturn ? "SUPPLIER" : "CUSTOMER";
+
   const {
     searchTerm,
     setSearchTerm,
@@ -23,10 +29,11 @@ const TransferInvoiceListModal = ({
     totalCount,
     config,
   } = useDocumentList({
-    docType: "INV",
+    docType: isPurchaseReturn ? "PINV" : "INV",
     docLabel: "Invoice",
-    p2Value: "a",
-    docNoField: "INVNO",
+    p1Value: "TOP",
+    p2Value: "-",
+    docNoField,
     screenCode: "INVCOUNT",
   });
   const containerRef = useRef(null);
@@ -42,6 +49,8 @@ const TransferInvoiceListModal = ({
     const lineId = item.it_slno || index;
     return `${invNo}-${lineId}`;
   };
+  // https://cubixweberp.com:213/api/CRMDocListView/SUNRISEWEB/PINV/FULL/-/-/-/-/MAIN/1/100
+
 
   // Fetch invoice details
   const fetchInvoiceDetails = async (invNo) => {
@@ -50,9 +59,11 @@ const TransferInvoiceListModal = ({
     setLoadingDetails((prev) => ({ ...prev, [invNo]: true }));
 
     try {
-      const response = await fetch(
-        `${config.BASE_URL}/api/SalesInvoiceDetail/${config.COMPANY_CODE}/${invNo}/${config.DEPARTMENT_NO}`,
-      );
+      const detailUrl = isPurchaseReturn
+        ? `${config.BASE_URL}/api/DocumentEditDetails/${config.COMPANY_CODE}/PINV/${invNo}/${config.DEPARTMENT_NO}`
+        : `${config.BASE_URL}/api/SalesInvoiceDetail/${config.COMPANY_CODE}/${invNo}/${config.DEPARTMENT_NO}`;
+
+      const response = await fetch(detailUrl);
       const data = await response.json();
       await new Promise((resolve) => setTimeout(resolve, 500));
 
@@ -61,12 +72,14 @@ const TransferInvoiceListModal = ({
         [invNo]: data,
       }));
 
+      const itemQtyField = isPurchaseReturn ? "tr_qty2" : "tr_qty";
+
       // Initialize quantities for items
       const initialQtys = {};
       const initialChecked = {};
       data.forEach((item, idx) => {
         const uniqueId = getUniqueItemId(invNo, item, idx);
-        initialQtys[uniqueId] = item.tr_qty || 0;
+        initialQtys[uniqueId] = item[itemQtyField] || 0;
         initialChecked[uniqueId] = false;
       });
       setItemQuantities((prev) => ({ ...prev, ...initialQtys }));
@@ -80,7 +93,7 @@ const TransferInvoiceListModal = ({
   };
 
   const handleInvoiceClick = (invoice) => {
-    const invNo = invoice.INVNO;
+    const invNo = invoice[docNoField];
 
     setSelectedRowData(invoice);
 
@@ -111,7 +124,7 @@ const TransferInvoiceListModal = ({
     filteredDetails.forEach((item, index) => {
       const originalIndex = details.indexOf(item);
       const uniqueId = getUniqueItemId(
-        selectedRowData.INVNO,
+        selectedRowData[docNoField],
         item,
         originalIndex,
       );
@@ -126,7 +139,7 @@ const TransferInvoiceListModal = ({
     return filteredDetails.every((item, index) => {
       const originalIndex = details.indexOf(item);
       const uniqueId = getUniqueItemId(
-        selectedRowData.INVNO,
+        selectedRowData[docNoField],
         item,
         originalIndex,
       );
@@ -140,7 +153,7 @@ const TransferInvoiceListModal = ({
     const selectedCount = filteredDetails.filter((item, index) => {
       const originalIndex = details.indexOf(item);
       const uniqueId = getUniqueItemId(
-        selectedRowData.INVNO,
+        selectedRowData[docNoField],
         item,
         originalIndex,
       );
@@ -175,12 +188,14 @@ const TransferInvoiceListModal = ({
     });
   };
   const getCheckedItemsToTransfer = () => {
-    if (!selectedRowData?.INVNO) return { itemsToTransfer: [], errors: [] };
-    const invNo = selectedRowData.INVNO;
+    if (!selectedRowData?.[docNoField]) return { itemsToTransfer: [], errors: [] };
+    const invNo = selectedRowData[docNoField];
     const details = invoiceDetails[invNo] || [];
 
     const itemsToTransfer = [];
     const errors = [];
+
+    const itemQtyField = isPurchaseReturn ? "tr_qty2" : "tr_qty";
 
     details.forEach((item, index) => {
       const uniqueId = getUniqueItemId(invNo, item, index);
@@ -188,7 +203,7 @@ const TransferInvoiceListModal = ({
       if (!isChecked) return;
 
       const newQty = Number(itemQuantities[uniqueId] ?? 0);
-      const originalQty = Number(item.tr_qty ?? 0);
+      const originalQty = Number(item[itemQtyField] ?? 0);
 
       if (isNaN(newQty) || newQty <= 0) {
         errors.push(
@@ -199,8 +214,7 @@ const TransferInvoiceListModal = ({
 
       if (newQty > originalQty) {
         errors.push(
-          `${
-            item.code || "(unknown)"
+          `${item.code || "(unknown)"
           }: return qty (${newQty}) exceeds invoice qty (${originalQty})`,
         );
         return;
@@ -217,8 +231,8 @@ const TransferInvoiceListModal = ({
   };
 
   const hasAnyChecked = (() => {
-    if (!selectedRowData?.INVNO) return false;
-    const invNo = selectedRowData.INVNO;
+    if (!selectedRowData?.[docNoField]) return false;
+    const invNo = selectedRowData[docNoField];
     const details = invoiceDetails[invNo] || [];
     return details.some(
       (item, idx) => !!checkedItems[getUniqueItemId(invNo, item, idx)],
@@ -227,7 +241,7 @@ const TransferInvoiceListModal = ({
 
   // Handle transfer with selected quantities
   const handleTransfer = () => {
-    if (!selectedRowData?.INVNO) {
+    if (!selectedRowData?.[docNoField]) {
       alert("Please select an invoice to transfer.");
       return;
     }
@@ -250,7 +264,8 @@ const TransferInvoiceListModal = ({
 
     // If all validations pass, call parent handler
     if (onPickItems) {
-      onPickItems(selectedRowData.INVNO, itemsToTransfer);
+      onPickItems(selectedRowData[docNoField], itemsToTransfer);
+      console.log("itemsToTransfer",itemsToTransfer)
     }
 
     // Close drawer and reset selection
@@ -269,7 +284,7 @@ const TransferInvoiceListModal = ({
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === "Enter" && drawerOpen && selectedRowData?.INVNO) {
+      if (e.key === "Enter" && drawerOpen && selectedRowData?.[docNoField]) {
         e.preventDefault();
         handleTransfer();
       } else if (e.key === "Escape" && drawerOpen) {
@@ -291,20 +306,20 @@ const TransferInvoiceListModal = ({
     setSearchTerm(q);
     setPageNumber(1);
 
-    const invoiceFromRows = rows.find((r) => String(r.INVNO) === q);
+    const invoiceFromRows = rows.find((r) => String(r[docNoField]) === q);
     if (invoiceFromRows) {
       handleInvoiceClick(invoiceFromRows);
     }
   }, [initialSearchQuery]);
 
-  const details = invoiceDetails[selectedRowData?.INVNO] || [];
-  const isLoadingDetails = loadingDetails[selectedRowData?.INVNO];
+  const details = invoiceDetails[selectedRowData?.[docNoField]] || [];
+  const isLoadingDetails = loadingDetails[selectedRowData?.[docNoField]];
   const filteredDetails = filterItems(details);
 
   // Count of checked items for the currently selected invoice
   const checkedCount = (() => {
-    if (!selectedRowData?.INVNO) return 0;
-    const invNo = selectedRowData.INVNO;
+    if (!selectedRowData?.[docNoField]) return 0;
+    const invNo = selectedRowData[docNoField];
     return Object.keys(checkedItems).filter(
       (k) => k.startsWith(`${invNo}-`) && checkedItems[k],
     ).length;
@@ -338,11 +353,11 @@ const TransferInvoiceListModal = ({
                   <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />
                   <div className="flex items-center gap-2 text-sm min-w-0">
                     <span className="font-semibold text-blue-700 truncate">
-                      {selectedRowData?.INVNO}
+                      {selectedRowData?.[docNoField]}
                     </span>
                     <span className="text-gray-400">•</span>
                     <span className="text-gray-600 truncate">
-                      {selectedRowData?.CUSTOMER || "No customer"}
+                      {selectedRowData?.[customerField] || "No customer"}
                     </span>
                   </div>
                 </div>
@@ -401,42 +416,40 @@ const TransferInvoiceListModal = ({
           ) : rows && rows.length > 0 ? (
             <div className="divide-y divide-gray-200">
               {rows.map((invoice) => {
-                const isSelected = selectedRowData?.INVNO === invoice.INVNO;
+                const isSelected = selectedRowData?.[docNoField] === invoice[docNoField];
 
                 return (
                   <div
-                    key={invoice.INVNO}
-                    className={`transition-colors cursor-pointer ${
-                      isSelected ? "bg-blue-50/50" : "hover:bg-gray-50"
-                    }`}
+                    key={invoice[docNoField]}
+                    className={`transition-colors cursor-pointer ${isSelected ? "bg-blue-50/50" : "hover:bg-gray-50"
+                      }`}
                     onClick={() => handleInvoiceClick(invoice)}
                   >
                     <div
-                      className={`flex items-center px-4 py-3 ${
-                        isSelected ? "border-l-4 border-blue-600" : ""
-                      }`}
+                      className={`flex items-center px-4 py-3 ${isSelected ? "border-l-4 border-blue-600" : ""
+                        }`}
                     >
                       <div className="flex-1 flex items-center gap-4 text-sm">
                         <div className="w-32">
                           <span className="font-semibold text-gray-900">
-                            {invoice.INVNO}
+                            {invoice[docNoField]}
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <span className="text-gray-700 truncate block">
-                            {invoice.CUSTOMER || "-"}
+                            {invoice[customerField] || "-"}
                           </span>
                         </div>
                         <div className="w-24 text-gray-600">
-                          {invoice.INV_DATE
-                            ? new Date(invoice.INV_DATE).toLocaleDateString(
-                                "en-GB",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "2-digit",
-                                },
-                              )
+                          {invoice[dateField]
+                            ? new Date(invoice[dateField]).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "2-digit",
+                              },
+                            )
                             : "-"}
                         </div>
                         <div className="w-24 text-right font-medium text-gray-900">
@@ -483,6 +496,9 @@ const TransferInvoiceListModal = ({
         hasAnyChecked={hasAnyChecked}
         checkedCount={checkedCount}
         handleCheckboxToggle={handleCheckboxToggle}
+        docNoField={docNoField}
+        customerField={customerField}
+        isPurchaseReturn={isPurchaseReturn}
       />
     </>
   );

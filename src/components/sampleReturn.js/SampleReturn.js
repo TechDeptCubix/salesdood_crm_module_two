@@ -257,7 +257,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         cntrl: item.cntrl || "",
         Fraction: item.fraction || "1",
         "vat%": Number(item.vatPercent) || 0,
-        "Unit Cost": "0",
+        "Unit Cost": Number(item.unitCost) || 0,
         dono: "0",
         sono: "0",
         quotno: "0",
@@ -387,7 +387,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
         ...item,
       }));
       console.log("Sample Issue Payload to save:", finalPayload);
-
+      // return
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
       const response = await request({
@@ -496,8 +496,10 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           location: row.po_locn || row.locn,
           unit: row.unit?.trim(),
           qty: row.tr_qty2 || row.so_qty || 0,
-          unitCost: row.cost_unit || row.so_fccost,
-          UnitCost: String(Number(row.cost_unit) || 0),
+          unitPrice: row.unit_price || row.so_fccost || 0,
+          unitCost: row.unit_price || row.so_fccost,
+          UnitCost: String(Number(row.unit_price) || row.so_fccost || 0),
+          unitprice: String(Number(row.unit_price) || row.so_fccost || 0),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
         }));
@@ -564,6 +566,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           unit: row.unit || row.punit || "",
           qty: row.tr_qty2 || row.tr_qty || row.so_qty || 0,
           unitPrice: row.funit_pric || row.unit_price || row.unit_cost || 0,
+          unitCost: row.funit_pric || row.unit_price || row.unit_cost || 0,
           discount: row.discount || 0,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc || 0,

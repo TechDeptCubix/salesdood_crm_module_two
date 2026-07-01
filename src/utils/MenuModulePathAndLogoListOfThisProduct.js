@@ -171,6 +171,16 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Create_Purchase_Return",
+    url_path: "/purchase_return",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "View_Purchase_Return_List",
+    url_path: "/purchase_return_list",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Stock_List",
     url_path: "/stock-list",
     image: view_sales_order_list,
@@ -453,7 +463,7 @@ const menu_list = [
     menu_id: "Branch_Transfer_In_List",
     url_path: "/branch_transfer_in_list",
     image: view_sales_order_list,
-  },{
+  }, {
     menu_id: "Branch_Transfer_In",
     url_path: "/branch_transfer_in",
     image: view_sales_order_list,
@@ -476,6 +486,11 @@ const menu_list = [
   {
     menu_id: "Bill_Allocation",
     url_path: "/billAllocation",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Bill_Allocation_Multiple",
+    url_path: "/billAllocationMultiple",
     image: view_sales_order_list,
   },
   {
@@ -507,7 +522,7 @@ const menu_list = [
     menu_id: "Projects_Dashboard",
     url_path: "/projectsDashboard",
     image: view_sales_order_list,
-  }, 
+  },
   {
     menu_id: "Price_Manager",
     url_path: "/price_manager",

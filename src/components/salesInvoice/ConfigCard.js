@@ -197,7 +197,7 @@ const ConfigCard = ({
 
   const handleOpenModal = async () => {
     if (
-      documentType !== "SALESRETURN" &&
+      (documentType === "SALESRETURN" || documentType === "PURCHASERETURN") &&
       invoiceData.paymentType === "credit" &&
       !accountData?.account
     ) {
@@ -485,11 +485,11 @@ const ConfigCard = ({
                   <div className="flex-1">
                     <div className=" flex justify-between items-center">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        {documentType === "SALESRETURN"
+                        {documentType === "SALESRETURN" || documentType === "PURCHASERETURN"
                           ? "Transfer Invoice"
                           : "TRF Document Type"}
                       </label>
-                      {documentType === "SALESRETURN" ? (
+                      {documentType === "SALESRETURN" || documentType === "PURCHASERETURN" ? (
                         <div
                           onClick={() => setIsModalOpen(true)}
                           className="lg:hidden flex text-xs underline text-gray-500"
@@ -499,7 +499,7 @@ const ConfigCard = ({
                       ) : null}
                     </div>
 
-                    {documentType === "SALESRETURN" ? (
+                    {documentType === "SALESRETURN" || documentType === "PURCHASERETURN" ? (
                       <div className="flex flex-col gap-3">
                         {/* Invoice Input + Transfer Button */}
                         <div className="flex items-center gap-2">
@@ -731,18 +731,19 @@ const ConfigCard = ({
         size="xxl"
         header={true}
         title={
-          documentType === "SALESRETURN"
+          documentType === "SALESRETURN" || documentType === "PURCHASERETURN"
             ? "Transfer Invoice"
             : "Transfer Document List"
         }
       >
-        {documentType === "SALESRETURN" ? (
+        {documentType === "SALESRETURN" || documentType === "PURCHASERETURN" ? (
           <TransferInvoiceListModal
             setTransferInvNo={setTransferInvNo}
             onPickItems={onPickItems}
             initialSearchQuery={transferInvNo}
             setIsModalOpen={setIsModalOpen}
             setInvoiceData={setInvoiceData}
+            documentType={documentType}
           />
         ) : (
           <>

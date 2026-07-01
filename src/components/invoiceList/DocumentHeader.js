@@ -138,7 +138,9 @@ const DocumentHeader = ({
                                     ? "LOC"
                                     : documentType === "PURCHASE_ENQUIRY"
                                       ? "PENQ"
-                                      : "DORD";
+                                      : documentType === "PURCHASERETURN"
+                                        ? "PRET"
+                                        : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -170,7 +172,9 @@ const DocumentHeader = ({
                                     ? "TRFRNO"
                                     : documentType === "PURCHASE_ENQUIRY"
                                       ? "PO NO"
-                                      : "DO NO";
+                                      : documentType === "PURCHASERETURN"
+                                        ? "PR NO"
+                                        : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -219,23 +223,11 @@ const DocumentHeader = ({
                 ? "purchase_invoice"
                 : documentType === "PURCHASE_ORDER"
                   ? "purchase_order"
-                  : documentType === "PURCHASE_ENQUIRY"
-                    ? "purchase_enquiry"
-                    : documentType === "SAMPLE_ISSUE"
-                      ? "sample_issue"
-                      : documentType === "SAMPLE_RETURN"
-                        ? "sample_return"
-                        : documentType === "WORKORDER"
-                          ? "work_order"
-                          : documentType === "WARRANTYCLAIM"
-                            ? "warranty_claim"
-                            : documentType === "BRANCHTRANSFER"
-                              ? "branch_transfer_out"
-                              : documentType === "GOODSINTRANSIT"
-                                ? "goods_in_transit"
-                                : documentType === "LOCATIONTRANSFER"
-                                  ? "location_transfer"
-                                  : "delivery_order";
+                      : documentType === "PURCHASE_ENQUIRY"
+                        ? "purchase_enquiry"
+                        : documentType === "PURCHASERETURN"
+                          ? "purchase_return"
+                          : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
@@ -555,6 +547,8 @@ const DocumentHeader = ({
                     <option value="po_template1">Purchase Order</option>)
                     : documentType === "PURCHASE_ENQUIRY" ? (
                       <option value="enq_template1">Purchase Enquiry</option>
+                    ) : documentType === "PURCHASERETURN" ? (
+                      <option value="pr_template1">Purchase Return</option>
                     ) : documentType === "LOCATIONTRANSFER" ? (
                       <option value="location_transfer_template1">Location Transfer</option>
                     ) : (

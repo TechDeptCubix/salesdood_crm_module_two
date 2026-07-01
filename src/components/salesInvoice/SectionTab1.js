@@ -134,19 +134,39 @@ const SectionTab1 = ({
     fetchSalesmanList();
   }, []);
 
+  // useEffect(() => {
+  //   if (
+  //     salesmanList.length > 0 &&
+  //     !invoiceNoFromState &&
+  //     !invoiceData.salesman
+  //   ) {
+  //     const matched = salesmanList.find((s) => s.EMP_ID === DEFAULT_SALESMAN);
+  //     setInvoiceData((prev) => ({
+  //       ...prev,
+  //       salesman: matched ? matched.EMP_ID : salesmanList[0].EMP_ID,
+  //     }));
+  //   }
+  // }, [salesmanList, invoiceNoFromState]);
   useEffect(() => {
     if (
       salesmanList.length > 0 &&
       !invoiceNoFromState &&
       !invoiceData.salesman
     ) {
-      const matched = salesmanList.find((s) => s.EMP_ID === DEFAULT_SALESMAN);
-      setInvoiceData((prev) => ({
-        ...prev,
-        salesman: matched ? matched.EMP_ID : salesmanList[0].EMP_ID,
-      }));
+      // Only auto-select if a valid default salesman is provided
+      if (DEFAULT_SALESMAN && DEFAULT_SALESMAN !== "-") {
+        const matched = salesmanList.find((s) => s.EMP_ID === DEFAULT_SALESMAN);
+        if (matched) {
+          setInvoiceData((prev) => ({
+            ...prev,
+            salesman: matched.EMP_ID,
+          }));
+        }
+      }
+      // If DEFAULT_SALESMAN is "-" or missing, it will bypass this 
+      // and remain blank (""), displaying "Select Salesman..."
     }
-  }, [salesmanList, invoiceNoFromState]);
+  }, [salesmanList, invoiceNoFromState, DEFAULT_SALESMAN, invoiceData.salesman, setInvoiceData]);
 
   const fetchSuggestions = useCallback(async () => {
     const freetext = searchQuery.trim() || "-";
@@ -616,17 +636,21 @@ const SectionTab1 = ({
                 label="Salesman"
                 variant="filled"
                 size="small"
-                value={invoiceData.salesman}
+                value={invoiceData.salesman || ""} // Ensure it defaults safely to an empty string if null/undefined
                 onChange={(e) =>
                   setInvoiceData({ ...invoiceData, salesman: e.target.value })
                 }
               >
-                {/* Render all salesmen from list */}
+                <MenuItem value="">
+                  <em>Select Salesman...</em>
+                </MenuItem>
+
                 {salesmanList?.map((salesman) => (
                   <MenuItem key={salesman.EMP_ID} value={salesman.EMP_ID}>
                     {salesman.NAME}
                   </MenuItem>
                 ))}
+
                 {/* If current salesman code is not in the list, show it as disabled */}
                 {invoiceData.salesman &&
                   !salesmanList.some(

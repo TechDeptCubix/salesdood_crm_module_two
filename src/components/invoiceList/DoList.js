@@ -89,9 +89,8 @@ const DoList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -122,6 +121,8 @@ const DoList = () => {
               f5Mode={"DOSETTLEMENT"}
               modalType="close"
               setModalType={setModalType}
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("-*AI")}
             />
           </div>
         </div>

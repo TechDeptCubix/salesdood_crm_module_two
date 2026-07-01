@@ -3,6 +3,7 @@ import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const SalesReturnList = () => {
   const [p1Value, setP1Value] = useState("ALL");
@@ -86,9 +87,8 @@ const SalesReturnList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -114,6 +114,8 @@ const SalesReturnList = () => {
               refreshDocumentList={refreshDocumentList}
               modalType="close"
               setModalType={setModalType}
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("-AY")}
             />
           </div>
         </div>

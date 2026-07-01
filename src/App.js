@@ -175,6 +175,7 @@ import ItemCreationAutoParts from "./components/ItemCreationDirectory/ItemCreati
 import PurchaseEnquiry from "./components/purchaseEnquiry/PurchaseEnquiry.js";
 import PurchaseEnquiryList from "./components/purchaseEnquiry/PurchaseEnquiryList.js";
 import BillAllocationMultiple from "./components/BillAllocationDirectory_Multiple/BillAllocationMultiple.js";
+import PurchaseReturnList from "./components/purchase return/PurchaseReturnList.js";
 // import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
 
 // Admin-only route guard
@@ -279,6 +280,7 @@ function AppContent() {
                   />
                   <Route path="/purchase_order" element={<PurchaseOrder />} />{" "}
                   <Route path="/purchase_return" element={<PurchaseReturn />} />
+                  <Route path="/purchase_return_list" element={<PurchaseReturnList />} />
                   <Route path="/purchase_enquiry" element={<PurchaseEnquiry />} />{" "}
                   <Route path="/purchase_enquiry_list" element={<PurchaseEnquiryList />} />{" "}
 

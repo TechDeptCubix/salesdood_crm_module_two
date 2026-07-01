@@ -138,8 +138,8 @@ const BillAllocationMultiple = () => {
         mode: "ENTRY",
         onAccountTrSlNo: selectedRefNoRight,
         userId: currentUser,
-        AMOUNT: selectedAmountRight,
-        BALAMOUNT: row?.SETTLED_AMOUNT,
+        AMOUNT: row?.SETTLED_AMOUNT,
+        BALAMOUNT: row?.BalAmt,
         REFNO: row?.INV,
         it_slno: 0,
       }));
@@ -157,6 +157,15 @@ const BillAllocationMultiple = () => {
         message: "On-account settlement saved successfully",
         severity: "success",
       });
+
+      setSelectedAccount("");
+      setSelectedAccountDesc("");
+      setTableLeftList([]);
+      setTableRightList([]);
+      setLeftTableRows([]);
+      setSelectedAmountLeft(0);
+      setSelectedAmountRight(0);
+      setSelectedRefNoRight(null);
     } catch (error) {
       console.error("Save failed:", error);
 
@@ -231,6 +240,20 @@ const BillAllocationMultiple = () => {
                 </div>
               </div>
             </div>
+            {tableLeftList?.length > 0 && (
+              <div className="flex justify-center pt-1">
+                <button
+                  onClick={saveBillAllocation}
+                  disabled={saving}
+                  className={`px-4 py-2 rounded text-white text-xs ${saving
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-black hover:bg-gray-800"
+                    }`}
+                >
+                  {saving ? "Saving..." : "Save"}
+                </button>
+              </div>
+            )}
 
             {/* <div className="flex items-center justify-center gap-4">
               <label className="text-xs font-medium ml-4 my-2">
@@ -300,23 +323,6 @@ const BillAllocationMultiple = () => {
           {/* <ProductListing/> */}
         </Modal>
       )}
-      <div className="flex  justify-center my-4">
-        {tableLeftList?.length > 0 ? (
-          <button
-            onClick={saveBillAllocation}
-            disabled={saving}
-            className={`px-4 py-2  rounded text-white ${saving
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-black hover:bg-gray-800"
-              }`}
-          >
-            {saving ? "Saving..." : "Save"}
-          </button>
-        ) : (
-          ""
-        )}
-      </div>
-
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}

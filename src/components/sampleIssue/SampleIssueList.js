@@ -3,6 +3,7 @@ import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";
 import InvoiceActivityLogs from "../invoiceList/InvoiceActivityLogs";
 import DocumentHeader from "../invoiceList/DocumentHeader";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const SampleIssueList = () => {
   const [p1Value, setP1Value] = useState("-");
@@ -115,6 +116,8 @@ const SampleIssueList = () => {
               f5Mode={"POSETTLEMENT"}
               showApproveReject={false}
               reviewMode="PURCHASEORDER"
+              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("-*AJ")}
             />
           </div>
         </div>
