@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   useNavigate,
+  useLocation,
 } from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
@@ -187,40 +188,27 @@ const AdminRoute = () => {
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
-  // Hook into the React component lifecycle safely
+  const location = useLocation(); // 2. Track the active page URL context
+
   useEffect(() => {
-    // 1. Grab the exact version of THIS specific build straight from the package.json file
+    // Grab version from your package or environment setup
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
 
-    async function runVersionCheckPipeline() {
+    async function checkForUpdates() {
       try {
-        // 2. Set up the background comparison logic hitting the server
-        const checkForUpdates = () => {
-          // The timestamp (?t=) forces IIS to bypass its cache and look at the real folder
-          fetch(`/version.json?t=${new Date().getTime()}`, {
-            headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-          })
-            .then(res => res.json())
-            .then(serverData => {
-              console.log(`Checking... Server Live: ${serverData.version} | This Browser Is Running: ${CURRENT_RUNNING_VERSION}`);
+        // Append unique timestamp to bypass IIS caching completely
+        const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
+        const serverData = await res.json();
 
-              // If the server has a newer version than this built code, show the banner
-              if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
-                triggerForceUpdateBanner();
-              }
-            })
-            .catch(err => console.error("Error checking server version:", err));
-        };
+        console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
 
-        // Run the check instantly when the app loads
-        checkForUpdates();
-
-        // Check again every 10 minutes
-        const intervalId = setInterval(checkForUpdates, 10 * 60 * 1000);
-        return () => clearInterval(intervalId);
-
-      } catch (error) {
-        console.error("Could not initialize version checking system:", error);
+        if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
+          triggerForceUpdateBanner();
+        }
+      } catch (err) {
+        console.error("Error checking server version on route change:", err);
       }
     }
 
@@ -239,7 +227,7 @@ function AppContent() {
 
       banner.innerHTML = `
           <span style="font-size: 14px; font-weight: 500;">A new ERP system update is available.</span>
-          <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+          <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
               Update Now
           </button>
       `;
@@ -252,13 +240,14 @@ function AppContent() {
             for (let name of names) caches.delete(name);
           });
         }
-        window.location.reload(true); // Hard refresh pulls down the new build layout
+        window.location.reload(true);
       });
     }
 
-    runVersionCheckPipeline();
+    // 3. Trigger the check execution immediately
+    checkForUpdates();
 
-  }, []); // Runs once on mount
+  }, [location.pathname]);
   return (
     <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
       <div className="flex-1 flex flex-col lg:h-screen ">
