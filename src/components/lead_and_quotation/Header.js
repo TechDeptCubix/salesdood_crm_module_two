@@ -512,7 +512,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
                 }
               }
             }}
-            placeholder="Search menu..."
+            placeholder="Search menussss..."
             className="w-full py-2 pl-10 pr-4 rounded-lg bg-white text-black placeholder-gray-400 border border-gray-200 shadow-sm max-sm:border-gray-300"
           />
           <div className="absolute left-3 top-1/2 transform -translate-y-1/2">

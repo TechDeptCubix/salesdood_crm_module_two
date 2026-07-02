@@ -223,11 +223,13 @@ const DocumentHeader = ({
                 ? "purchase_invoice"
                 : documentType === "PURCHASE_ORDER"
                   ? "purchase_order"
-                      : documentType === "PURCHASE_ENQUIRY"
-                        ? "purchase_enquiry"
-                        : documentType === "PURCHASERETURN"
-                          ? "purchase_return"
-                          : "delivery_order";
+                  : documentType === "PURCHASE_ENQUIRY"
+                    ? "purchase_enquiry"
+                    : documentType === "PURCHASERETURN"
+                      ? "purchase_return"
+                      : documentType === "BRANCHTRANSFER"
+                        ? "branch_transfer_out"
+                        : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
@@ -321,7 +323,9 @@ const DocumentHeader = ({
                             ? "GIT NO"
                             : documentType === "LOCATIONTRANSFER"
                               ? "TRFRNO"
-                              : "do_no";
+                              : documentType === "BRANCHTRANSFER"
+                                ? "inv_no"
+                                : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
           ? "SOPRINT"
@@ -345,7 +349,9 @@ const DocumentHeader = ({
                             ? "GITPRINT"
                             : documentType === "LOCATIONTRANSFER"
                               ? "TRFRPRINT"
-                              : "DELIVERYPRINT";
+                              : documentType === "BRANCHTRANSFER"
+                                ? "BTPRINT"
+                                : "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,
@@ -541,7 +547,7 @@ const DocumentHeader = ({
                     </option>
                   ) : documentType === "BRANCHTRANSFER" ? (
                     <option value="branch_transfer_out_template1">
-                      Branch Transfer
+                      Branch Transfer 1
                     </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
                     <option value="po_template1">Purchase Order</option>)

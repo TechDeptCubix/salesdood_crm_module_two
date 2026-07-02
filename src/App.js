@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -189,23 +189,23 @@ function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
   // Hook into the React component lifecycle safely
   useEffect(() => {
+    // 1. Grab the exact version of THIS specific build straight from the package.json file
+    const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
+
     async function runVersionCheckPipeline() {
       try {
-        // 1. Fetch the version file locally (what the user is currently running)
-        const localResponse = await fetch('/version.json');
-        const localData = await localResponse.json();
-        const CURRENT_RUNNING_VERSION = localData.version;
-
-        // 2. Set up the background comparison logic
+        // 2. Set up the background comparison logic hitting the server
         const checkForUpdates = () => {
+          // The timestamp (?t=) forces IIS to bypass its cache and look at the real folder
           fetch(`/version.json?t=${new Date().getTime()}`, {
             headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
           })
             .then(res => res.json())
             .then(serverData => {
-              // The banner ONLY triggers if these strings do not match
+              console.log(`Checking... Server Live: ${serverData.version} | This Browser Is Running: ${CURRENT_RUNNING_VERSION}`);
+
+              // If the server has a newer version than this built code, show the banner
               if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
-                console.log(`New version found: ${serverData.version} (Local: ${CURRENT_RUNNING_VERSION})`);
                 triggerForceUpdateBanner();
               }
             })
@@ -217,8 +217,6 @@ function AppContent() {
 
         // Check again every 10 minutes
         const intervalId = setInterval(checkForUpdates, 10 * 60 * 1000);
-
-        // Cleanup the interval loop if the component unmounts
         return () => clearInterval(intervalId);
 
       } catch (error) {
@@ -254,14 +252,13 @@ function AppContent() {
             for (let name of names) caches.delete(name);
           });
         }
-        window.location.reload(true);
+        window.location.reload(true); // Hard refresh pulls down the new build layout
       });
     }
 
-    // Call the check function inside the useEffect block
     runVersionCheckPipeline();
 
-  }, []);
+  }, []); // Runs once on mount
   return (
     <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
       <div className="flex-1 flex flex-col lg:h-screen ">
