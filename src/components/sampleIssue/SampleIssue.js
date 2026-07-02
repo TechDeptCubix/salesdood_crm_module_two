@@ -288,14 +288,18 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         return;
       }
 
-      // if (!documentData.proposalNo) {
-      //   alert("Proposal number is required");
-      //   setIsSaving(false);
-      //   return;
-      // }
-
-      // Calculate totals before saving
-      const round = (val) => Math.round(Number(val) * 100) / 100;
+      const qCodeItems = filteredItems.filter((it) => {
+        const code = (it.code || "").toString().trim().toUpperCase();
+        return code.endsWith("-Q");
+      });
+      if (qCodeItems.length > 0) {
+        alert(
+          "The following item code(s) end with '-Q' or '-q' and cannot be saved in Sample Issue:\n\n" +
+          qCodeItems.map((it) => it.code).join("\n"),
+        );
+        setIsSaving(false);
+        return;
+      }
 
       // Map line items to payload format
       const lineItemsPayload = filteredItems.map((item, index) => ({

@@ -1540,6 +1540,24 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
       }
     }
+
+    // Block save for all documents except SALES_ORDER when items contain -Q codes
+    if (
+      documentType !== DOCUMENT_TYPES.SALES_ORDER &&
+      masterCompanyCode?.toUpperCase() === "SUNRISEGROUP"
+    ) {
+      const qItems = itemsToSave.filter((it) => {
+        const code = (it?.code || "").toString().trim().toUpperCase();
+        return code.endsWith("-Q");
+      });
+      if (qItems.length > 0) {
+        alert(
+          "The following item code(s) end with '-Q' or '-q' and cannot be saved:\n\n" +
+          qItems.map((it) => it.code).join("\n"),
+        );
+        return;
+      }
+    }
     const fieldMap = config.fieldMappings;
     const totalDocumentCost = itemsToSave
       .filter((item) => item.code && item.code.trim() !== "")

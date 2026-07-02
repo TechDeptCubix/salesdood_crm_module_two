@@ -130,6 +130,15 @@ const BillAllocationMultiple = () => {
       return;
     }
 
+    if (selectedAmountLeft > selectedAmountRight) {
+      setSnackbar({
+        open: true,
+        message: `Settled amount (${selectedAmountLeft}) exceeds on-account amount (${selectedAmountRight})`,
+        severity: "warning",
+      });
+      return;
+    }
+
     try {
       setSaving(true);
 
@@ -138,10 +147,10 @@ const BillAllocationMultiple = () => {
         mode: "ENTRY",
         onAccountTrSlNo: selectedRefNoRight,
         userId: currentUser,
-        AMOUNT: row?.SETTLED_AMOUNT,
-        BALAMOUNT: row?.BalAmt,
+        AMOUNT: String(row?.SETTLED_AMOUNT),
+        BALAMOUNT: String(row?.BalAmt),
         REFNO: row?.INV,
-        it_slno: 0,
+        it_slno: "0",
       }));
 
       const response = await axios.post(apiURL, payload, {
@@ -236,6 +245,18 @@ const BillAllocationMultiple = () => {
                   {/* <span className="text-green-500 font-semibold">0</span> */}
                   <span className="text-red-500 font-semibold">
                     {selectedAmountRight}
+                  </span>
+                </div>
+              </div>
+
+              {/* Difference Row */}
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-gray-700 mr-4">
+                  Difference:
+                </span>
+                <div className="flex gap-3">
+                  <span className={`font-semibold ${(Number(selectedAmountRight) - Number(selectedAmountLeft)) >= 0 ? "text-green-500" : "text-red-500"}`}>
+                    {Number(selectedAmountRight) - Number(selectedAmountLeft)}
                   </span>
                 </div>
               </div>

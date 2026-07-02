@@ -5,9 +5,9 @@ const RightTable = ({ tableRightList, loading, onAmountChange, onRefNoChange }) 
   const [selectedRow, setSelectedRow] = useState(null);
 
   useEffect(() => {
-    const selectedAmount = selectedRow?.AMOUNT;
+    const selectedAmount = selectedRow ? Number(selectedRow.AMOUNT) : 0;
     onAmountChange?.(selectedAmount);
-    const selectedRefNo = selectedRow?.TR_SLNO;
+    const selectedRefNo = selectedRow?.TR_SLNO || null;
     onRefNoChange?.(selectedRefNo);
   }, [selectedRow]);
 

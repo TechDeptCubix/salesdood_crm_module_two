@@ -187,7 +187,83 @@ const AdminRoute = () => {
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
+  // Put this logic inside a useEffect() if using React, or run globally on page load
+  async function runVersionCheckPipeline() {
+    try {
+      // 1. Fetch the version file locally (This tells us what version the user is currently running)
+      // We look directly at the local file first
+      const localResponse = await fetch('/version.json');
+      const localData = await localResponse.json();
+      const CURRENT_RUNNING_VERSION = localData.version;
 
+      // 2. Set up a background check function
+      const checkForUpdates = () => {
+        // We append a timestamp (?t=) to force IIS to give us the raw, true file on the server
+        fetch(`/version.json?t=${new Date().getTime()}`, {
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        })
+          .then(res => res.json())
+          .then(serverData => {
+            if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
+              console.log(`New version found: ${serverData.version}`);
+              triggerForceUpdateBanner();
+            }
+          })
+          .catch(err => console.error("Error checking server version:", err));
+      };
+
+      // Run the check instantly on startup
+      checkForUpdates();
+
+      // Check again every 10 minutes while they leave the tab open
+      setInterval(checkForUpdates, 10 * 60 * 1000);
+
+    } catch (error) {
+      console.error("Could not initialize version checking system:", error);
+    }
+  }
+
+  function triggerForceUpdateBanner() {
+    // Prevent creating duplicate banners if one is already visible
+    if (document.getElementById('erp-update-banner')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'erp-update-banner';
+    banner.style.cssText = `
+        position: fixed; bottom: 24px; right: 24px; 
+        background: #1e293b; color: #f8fafc; padding: 16px 20px; 
+        border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        z-index: 99999; display: flex; align-items: center; gap: 16px;
+        font-family: system-ui, sans-serif; border: 1px solid #334155;
+    `;
+
+    banner.innerHTML = `
+        <span style="font-size: 14px; font-weight: 500;">A new ERP system update is available.</span>
+        <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+            Update Now
+        </button>
+    `;
+
+    document.body.appendChild(banner);
+
+    document.getElementById('update-btn').addEventListener('click', () => {
+      // Clear all browser caches programmatically
+      if (caches && caches.keys) {
+        caches.keys().then(names => {
+          for (let name of names) caches.delete(name);
+        });
+      }
+      // Force reload bypasses local cache and grabs fresh assets from IIS
+      window.location.reload(true);
+    });
+  }
+
+  // Initialize the system
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runVersionCheckPipeline);
+  } else {
+    runVersionCheckPipeline();
+  }
   return (
     <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
       <div className="flex-1 flex flex-col lg:h-screen ">
