@@ -34,10 +34,14 @@ const FloatingItemInformation = ({
 
   useEffect(() => {
     const fetchItemInfo = async () => {
-      if (!productCode || !companyCode || !API_BASE_URL || !showSidebar) return;
+      if (!productCode || !companyCode || !API_BASE_URL || !showSidebar) {
+        setItemData(null);
+        return;
+      }
 
       setLoading(true);
       setError(null);
+      setItemData(null);
 
       try {
         const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${encodeURIComponent(productCode)}/${(currentLocation || "-").trim()}/-`;
@@ -50,6 +54,8 @@ const FloatingItemInformation = ({
 
         if (response && response.length > 0) {
           setItemData(response[0]);
+        } else {
+          setItemData(null);
         }
       } catch (err) {
         console.error("Error fetching item info:", err);
@@ -65,7 +71,11 @@ const FloatingItemInformation = ({
 
   useEffect(() => {
     const fetchBranchData = async () => {
-      if (!productCode || !API_BASE_URL || !showSidebar) return;
+      if (!productCode || !API_BASE_URL || !showSidebar) {
+        setBranchData([]);
+        return;
+      }
+      setBranchData([]);
       // const encodedProductCode = encodeURIComponent(productCode);
       try {
         const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodeURIComponent(productCode)}/-/-`;
