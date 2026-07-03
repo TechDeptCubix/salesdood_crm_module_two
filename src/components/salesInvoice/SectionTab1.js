@@ -68,7 +68,7 @@ const SectionTab1 = ({
       ? JSON.parse(localStorage.getItem("currentUser"))
       : null;
   const DEFAULT_SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
-  console.log("DEFAULT_SALESMAN", DEFAULT_SALESMAN);
+  // console.log("DEFAULT_SALESMAN", DEFAULT_SALESMAN);
 
   const { request: requestCreditCustomers, loading: loadingCreditCustomers } =
     useApi();
