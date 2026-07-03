@@ -229,7 +229,29 @@ const DocumentHeader = ({
                       ? "purchase_return"
                       : documentType === "BRANCHTRANSFER"
                         ? "branch_transfer_out"
-                        : "delivery_order";
+                        : (documentType === "SAMPLEISSUE" || documentType === "SAMPLE_ISSUE")
+                          ? "sample_issue"
+                          : (documentType === "SAMPLERETURN" || documentType === "SAMPLE_RETURN")
+                            ? "sample_return"
+                            : documentType === "WORKORDER"
+                              ? "work_order"
+                              : documentType === "WARRANTYCLAIM"
+                                ? "warranty_claim"
+                                : documentType === "STOCKTRANSFEROUT"
+                                  ? "stock_transfer_out"
+                                  : documentType === "STOCKTRANSFERIN"
+                                    ? "stock_transfer_in"
+                                    : documentType === "BRANCHTRANSFER"
+                                      ? "branch_transfer_out"
+                                      : documentType === "GOODSINTRANSIT"
+                                        ? "goodsin_transit"
+                                        : documentType === "LOCATIONTRANSFER"
+                                          ? "location_transfer"
+                                          : documentType === "PURCHASE_ENQUIRY"
+                                            ? "purchase_enquiry"
+                                            : documentType === "PURCHASERETURN"
+                                              ? "purchase_return"
+                                              : "delivery_order";
 
       let reportSealImage = null;
       let reportTranshipSignature = null;
