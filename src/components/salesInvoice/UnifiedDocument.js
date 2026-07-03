@@ -1585,7 +1585,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               )
               : (
                 accountData?.ACCOUNT ||
-                accountData?.AutoId ||
+                // accountData?.AutoId ||
                 // accountData?.cracc ||
                 accountData?.account ||
                 "0"
