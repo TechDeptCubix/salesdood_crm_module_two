@@ -514,7 +514,7 @@ const PurchaseInvoice = ({
     // Net Amount
     const netAmount = round(
       grossAmount -
-      globalDiscount -
+      globalDiscount +
       roundOffValue,
     );
 
