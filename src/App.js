@@ -105,6 +105,7 @@ import SampleIssue from "./components/sampleIssue/SampleIssue.js";
 import SalespersonCreation from "./components/SalespersonCreationDirectory/SalespersonCreation.js";
 import CoordinatorCreation from "./components/CoordinatorCreationDirectory/CoordinatorCreation.js";
 import FinanceDashboard from "./components/FinanceDashboardDirectory/FinanceDashboard.js";
+
 import SampleIssueList from "./components/sampleIssue/SampleIssueList.js";
 import SampleReturnList from "./components/sampleReturn.js/SampleReturnList.js";
 import SampleReturn from "./components/sampleReturn.js/SampleReturn.js";
@@ -132,6 +133,8 @@ import DoLogisticList from "./components/invoiceList/DoLogisticList.js";
 import LogisticManagementDashboard from "./components/LogisticManagement/LogisticManagementDashboard.js";
 import SalesDashboard from "./components/SalesDirectory/SalesDashboard.js";
 import FinanceMainDashboard from "./components/FinanceMainDashboardDirectory/FinanceMainDashboard.js";
+import HomeNew from "./components/FinanceMainDashboardDirectory/NewFinanceDashboardDirectory/HomeNew.jsx";
+
 import AssetRegisterList from "./components/asset/AssetRegisterList.js";
 import RegisterAsset from "./components/asset/RegisterAsset.js";
 import StockUpload from "./components/stock/StockUpload.js";
@@ -177,6 +180,17 @@ import PurchaseEnquiryList from "./components/purchaseEnquiry/PurchaseEnquiryLis
 import BillAllocationMultiple from "./components/BillAllocationDirectory_Multiple/BillAllocationMultiple.js";
 import PurchaseReturnList from "./components/purchase return/PurchaseReturnList.js";
 // import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
+// RealEstate
+import BuildingRegister from "./RealEstateDirectory/Pages/BuildingRegister.jsx";
+import TenancyContractRegister from "./RealEstateDirectory/Pages/TenancyContractRegister.jsx";
+import RentalUnitDashboard from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
+import TenantRegister from "./RealEstateDirectory/Pages/TenantRegister.jsx";
+import ContractAnalysis from "./RealEstateDirectory/Pages/ContractAnalysis.jsx";
+import RSInspection from "./RealEstateDirectory/Pages/RSInspection.jsx";
+import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
+import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
+import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+// RealEstate
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -563,9 +577,13 @@ function AppContent() {
                     element={<LogisticManagementDashboard />}
                   />
                   <Route path="salesDashboard" element={<SalesDashboard />} />
-                  <Route
+                  {/* <Route
                     path="financeMainDashboard"
                     element={<FinanceMainDashboard />}
+                  /> */}
+                  <Route
+                    path="financeMainDashboard"
+                    element={<HomeNew />}
                   />
                   <Route path="billAllocation" element={<BillAllocation />} />
                   <Route path="billAllocationMultiple" element={<BillAllocationMultiple />} />
@@ -623,6 +641,18 @@ function AppContent() {
                   <Route path="location_master" element={<LocationMaster />} />
                   <Route path="common_master_creation" element={<CommonMasterCreation />} />
                   <Route path="quotation_report" element={<QuotationReport />} />
+                  {/* Real Estate Module Start*/}
+                  <Route path="buildingRegister" element={<BuildingRegister />} />
+                  <Route path="tenancyContractRegister" element={<TenancyContractRegister />} />
+                  <Route path="rentalUnitDashboard" element={<RentalUnitDashboard />} />
+                  <Route path="tenantRegister" element={<TenantRegister />} />
+                  <Route path="tenantCreation" element={<TenantCreation />} />
+                  <Route path="contractAnalysis" element={<ContractAnalysis />} />
+                  <Route path="rsInspection" element={<RSInspection />} />
+                  <Route path="rsDashboard" element={<RSDashboard />} />
+                  <Route path="rsrv" element={<RSRV />} />
+
+                  {/* Real Estate Module End*/}
 
                   {/* Test Line  */}
                 </Route>
