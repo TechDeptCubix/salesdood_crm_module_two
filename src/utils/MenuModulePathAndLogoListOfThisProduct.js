@@ -191,6 +191,16 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Physical_Stock_View",
+    url_path: "/physical_stock_view",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Create_Physical_Stock",
+    url_path: "/physical_stock_entry",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Create_Purchase_Order",
     url_path: "/purchase_order",
     image: view_sales_order_list,

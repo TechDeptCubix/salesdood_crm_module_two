@@ -283,7 +283,7 @@ const PurchaseInvoice = ({
           const vat5Enabled = vatAmt > 0;
 
           // VAT percent = 5 if enabled, otherwise 0
-          const vatPercent = vat5Enabled ? 5 : 0;
+          const vatPercent = vat5Enabled ? VATPERCENTAGE : 0;
 
           return {
             id: Date.now() + idx,
@@ -1442,6 +1442,8 @@ const PurchaseInvoice = ({
                 BASE_URL={BASE_URL}
                 COMPANY_CODE={COMPANY_CODE}
                 invoiceNoFromState={documentNoFromState}
+                currency={documentData.currency}
+                currencyRate={documentData.currencyRate}
               />
             </div>
           )}

@@ -2277,7 +2277,7 @@ const GenericInvoiceTable = ({
           oc.drAcc.toString().trim() !== "" &&
           oc.crAcc.toString().trim() !== "",
       )
-      .reduce((s, oc) => s + (Number(oc.amount) || 0), 0);
+      .reduce((s, oc) => s + (Number(oc.total) || Number(oc.amount) || 0), 0);
 
     return Number.isInteger(total) ? String(total) : total.toFixed(2);
   }, [otherCosts]);

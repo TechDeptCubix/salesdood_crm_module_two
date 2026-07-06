@@ -14,6 +14,8 @@ const ProductionOtherCostModal = ({
   DEPARTMENT,
   invNo,
   jobNo,
+  currency,
+  currencyRate,
 }) => {
   // STATE & REFS
   const [rows, setRows] = useState([]);
@@ -56,6 +58,8 @@ const ProductionOtherCostModal = ({
     nrRate: Number(r.nrRate) || 0,
     total: Number(r.total) || 0,
     pdate: r.pdate,
+    currency: currency || "AED",
+    currencyRate: Number(currencyRate) || 1,
   });
 
   // INITIAL LOAD
@@ -354,7 +358,7 @@ const ProductionOtherCostModal = ({
                 </span>
 
                 <span className="text-2xl font-bold text-blue-700">
-                  {totalAmount.toFixed(2)}
+                  {currency || "AED"} {totalAmount.toFixed(2)}
                 </span>
               </div>
             </div>

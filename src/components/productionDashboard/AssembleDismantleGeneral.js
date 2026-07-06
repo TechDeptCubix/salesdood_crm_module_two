@@ -28,6 +28,8 @@ const AssembleDismantleGeneral = ({
   isStockManagementOpen,
   setIsStockManagementOpen,
   netamount,
+  currency,
+  currencyRate,
 }) => {
   const { request, loading } = useApi();
 
@@ -370,6 +372,8 @@ const AssembleDismantleGeneral = ({
           invNo={productionData?.documentNo}
           pdate={productionData?.date}
           jobNo={productionData?.jobCode}
+          currency={currency}
+          currencyRate={currencyRate}
         />
         <Modal
           isOpen={isStockManagementOpen}

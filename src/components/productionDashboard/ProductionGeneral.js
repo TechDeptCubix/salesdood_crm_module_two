@@ -23,6 +23,8 @@ const ProductionGeneral = ({
   mode,
   isOtherCostModalOpen,
   setIsOtherCostModalOpen,
+  currency,
+  currencyRate,
 }) => {
   const { request, loading } = useApi();
   const [glSettings, setGlSettings] = useState([]);
@@ -320,6 +322,8 @@ const ProductionGeneral = ({
           invNo={productionData?.documentNo}
           pdate={productionData?.date}
           jobNo={productionData?.jobCode}
+          currency={currency}
+          currencyRate={currencyRate}
         />
       </div>
     </>
