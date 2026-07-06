@@ -32,6 +32,7 @@ const PurchaseGeneral = ({
   supplierData,
   mode,
 }) => {
+  // console.log("selected Supplier", selectedSupplier)
   const [modalState, setModalState] = useState({
     isOpen: false,
     type: "", // 'add', 'cr-list'
@@ -102,8 +103,9 @@ const PurchaseGeneral = ({
   }, [COMPANY_CODE, mode, purchaseInvoiceData.jobCode, setPurchaseInvoiceData]);
 
   const fetchCreditSuppliers = async (query = "-") => {
+    console.log("fetchCreditSuppliers Query", query);
     const safeQuery = encodeURIComponent(query);
-    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/Suppliers/-/${safeQuery}`;
+    const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/all/-/${safeQuery}`;
     try {
       const response = await request({
         url: url,
@@ -332,6 +334,41 @@ const PurchaseGeneral = ({
     selectedSupplier,
     setPurchaseInvoiceData,
   ]);
+
+  useEffect(() => {
+    if (mode !== "edit" || !selectedSupplier?.ACCOUNT) return;
+
+    const fetchFullSupplierDetails = async () => {
+      try {
+        const query = encodeURIComponent(selectedSupplier.ACCOUNT);
+        const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT_NO}/all/-/${query}`;
+        const response = await request({ url, method: "GET", timeout: 5000 });
+        if (response?.length > 0) {
+          const match = response.find(
+            (s) => s.ACCOUNT === selectedSupplier.ACCOUNT,
+          );
+          if (match) {
+            setSelectedSupplier(match);
+            setSupplierData(match);
+            setInputValue(`${match.ACCOUNT} ${match.DESCRIPTION || ""}`);
+            setPurchaseInvoiceData((prev) => ({
+              ...prev,
+              supplier: match,
+              trn: match?.TRN || "",
+              creditAcc:
+                prev.paymentMode === "cash"
+                  ? ""
+                  : match?.ACCOUNT || "",
+            }));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch full supplier details", err);
+      }
+    };
+
+    fetchFullSupplierDetails();
+  }, [mode, selectedSupplier?.ACCOUNT]);
 
   const handleSaveSupplier = async (supplierData) => {
     console.log("OnSave", supplierData);

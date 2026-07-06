@@ -264,6 +264,7 @@ const NoCodeWithHeaderLayoutPrint = (
 
   const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
   const subTotal = totalExclVat - specialDiscount;
+  const roundOffValue = Number(firstItem.e) || 0;
 
   const advancePercent = Number(firstItem.paid_amt || 0);
 
@@ -278,14 +279,14 @@ const NoCodeWithHeaderLayoutPrint = (
       ? advanceReceived * vatRate
       : 0;
 
-    grandTotal = advanceReceived + vatAmount;
+    grandTotal = advanceReceived + vatAmount + roundOffValue;
   } else {
     // Normal invoice calculation
     vatAmount = isVatApplied
       ? subTotal * vatRate
       : 0;
 
-    grandTotal = subTotal + vatAmount;
+    grandTotal = subTotal + vatAmount + roundOffValue;
   }
   const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
 
@@ -294,6 +295,7 @@ const NoCodeWithHeaderLayoutPrint = (
   if (Number(specialDiscount) > 0) totalRows += 2;
   if (Number(advanceReceived) > 0) totalRows += 2;
   if (isVatApplied) totalRows += 1;
+  if (roundOffValue !== 0) totalRows += 1;
 
   const displaySectionHeight = Math.max(20, totalRows * 4.5 + 10);
   const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - 5;
@@ -337,6 +339,10 @@ const NoCodeWithHeaderLayoutPrint = (
 
   if (isVatApplied) {
     printRightLine(`VAT@${vatPercent}%`, vatAmount);
+  }
+
+  if (roundOffValue !== 0) {
+    printRightLine("Round Off", roundOffValue);
   }
 
   printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal, true);

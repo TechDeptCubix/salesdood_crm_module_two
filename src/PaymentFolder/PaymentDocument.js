@@ -265,6 +265,9 @@ const PaymentDocument = ({ paymentData }) => {
 
           {/* Table Header */}
           <View style={styles.tableHeader}>
+            <Text style={[styles.cell, { fontWeight: "bold", flex: 0.6 }]}>
+              Account
+            </Text>
             <Text style={[styles.cell, { fontWeight: "bold", flex: 0.8 }]}>
               Reference
             </Text>
@@ -283,6 +286,9 @@ const PaymentDocument = ({ paymentData }) => {
           {/* Table Data */}
           {filteredPaymentData.map((inv, idx) => (
             <View style={styles.tableRow} key={idx}>
+              <Text style={[styles.cell, { flex: 0.6 }]}>
+                {inv.account}
+              </Text>
               <Text style={[styles.cell, { flex: 0.8 }]}>
                 {inv.ref?.trim() || "-"}
               </Text>

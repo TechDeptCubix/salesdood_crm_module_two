@@ -73,7 +73,7 @@ const PurchaseOrderList = () => {
         config={config}
         selectedRowData={selectedRowData}
         doctype="PONO"
-        showFilter={false}
+        showFilter={true}
       />
       <div className="max-w-full mx-auto py-0 space-y-1">
         <div className="grid grid-cols-12 gap-4">
@@ -116,6 +116,7 @@ const PurchaseOrderList = () => {
               modalType={"close"}
               setModalType={setModalType}
               f5Mode={"POSETTLEMENT"}
+
               showApproveReject={
                 config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN"
                   ? true

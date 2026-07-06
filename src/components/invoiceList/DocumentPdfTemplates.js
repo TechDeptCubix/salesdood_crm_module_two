@@ -1761,87 +1761,103 @@ const PurchaseInvoiceStandard = (
     : 0;
   let yPosition = headerHeight + 10;
 
-  doc.setFontSize(20);
+  // Title
+  doc.setFontSize(14);
   doc.setFont(undefined, "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text("PURCHASE INVOICE", pageWidth / 2, yPosition, { align: "center" });
-  yPosition += 10;
+  doc.text(firstItem?.local === 'L' ? "LOCAL PURCHASE INVOICE" : "IMPORT PURCHASE INVOICE", pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 7;
+
+  // TRN
+  // const trnValue = firstItem.trn || firstItem.trnno || firstItem.vat_no || "-";
+  // doc.setFontSize(11);
+  // doc.setFont(undefined, "bold");
+  // doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
+  // yPosition += 8;
 
   const margin = 15;
   const boxGap = 2;
   const contentWidth = pageWidth - 2 * margin;
-  const supplierBoxWidth = contentWidth * 0.7;
-  const docBoxWidth = contentWidth * 0.3 - boxGap;
-  const boxHeight = 25;
+  const leftBoxWidth = contentWidth * 0.62;
+  const rightBoxWidth = contentWidth * 0.38 - boxGap;
+  const boxHeight = 35;
 
+  // Page tracking info
+  doc.setFontSize(7);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100, 100, 100);
+  doc.text("Page 1 of 1", pageWidth - margin, yPosition - 2, { align: "right" });
+  doc.setTextColor(0, 0, 0);
+
+  // Left Supplier Box
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1);
+  doc.rect(margin, yPosition, leftBoxWidth, boxHeight);
   doc.setFontSize(10);
   doc.setFont(undefined, "bold");
-  doc.rect(margin, yPosition, supplierBoxWidth, boxHeight);
-  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 8);
+  doc.text(firstItem.accdesc || "", margin + 2, yPosition + 7);
 
-  doc.setFont(undefined, "normal");
-  doc.text(`Account: ${firstItem.account || "-"}`, margin + 2, yPosition + 14);
-  doc.setFont(undefined, "bold");
-  doc.text(`TRN: ${firstItem.trn || ""}`, margin + 2, yPosition + 21);
-
-  const detailsX = margin + supplierBoxWidth + boxGap;
-  doc.rect(detailsX, yPosition, docBoxWidth, boxHeight);
-
-  const labelX = detailsX + 2;
-  const valueX = detailsX + 20;
-  let detailsY = yPosition + 5;
-
+  const attnLineY = yPosition + boxHeight - 10;
+  doc.line(margin, attnLineY, margin + leftBoxWidth, attnLineY);
   doc.setFontSize(9);
   doc.setFont(undefined, "normal");
+  doc.text(`Account: ${firstItem.account?.trim() || "-"}`, margin + 2, attnLineY + 6);
 
-  doc.text("INV NO:", labelX, detailsY);
+  // Right Details Box
+  const rightX = margin + leftBoxWidth + boxGap;
+  doc.rect(rightX, yPosition, rightBoxWidth, boxHeight);
+  const labelX = rightX + 2;
+  const valueX = rightX + 22;
+  let detailY = yPosition + 8;
+
+  doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  doc.text(firstItem.inv_no?.toString() || "", valueX, detailsY);
-
-  detailsY += 5;
-
-  doc.setFont(undefined, "normal");
-  doc.text("DATE:", labelX, detailsY);
-
+  doc.text("INV NO", labelX, detailY);
+  doc.text(firstItem.inv_no?.toString() || "", valueX, detailY);
+  detailY += 6;
+  doc.text("DATE", labelX, detailY);
   const docDate = firstItem.date
-    ? new Date(firstItem.date).toLocaleDateString("en-GB")
+    ? new Date(firstItem.date).toLocaleDateString("en-GB").replace(/\//g, "-")
     : "";
+  doc.text(docDate, valueX, detailY);
 
-  doc.text(docDate, valueX, detailsY);
-
-  detailsY += 5;
-
-  doc.setFont(undefined, "normal");
-  doc.text("Supp. Inv:", labelX, detailsY);
-  doc.setFont(undefined, "bold");
-  doc.text(firstItem.ref?.toString() || "-", valueX, detailsY);
-
-  detailsY += 5;
-
-  if (firstItem.docref && firstItem.docref.trim() !== "") {
-    doc.setFont(undefined, "normal");
-    doc.text("DOC REF:", labelX, detailsY);
-
-    doc.setFont(undefined, "bold");
-    doc.text(firstItem.docref.toString(), valueX, detailsY);
-
-    detailsY += 5;
+  if (firstItem.local !== 'L') {
+    detailY += 6;
+    doc.text("DOC REF", labelX, detailY);
+    doc.text(firstItem.docref?.toString() || "-", valueX, detailY);
   }
 
-  yPosition += boxHeight + 10;
+  detailY += 6;
+  doc.text("Supp. Inv", labelX, detailY);
+  doc.text(firstItem.inv?.toString() || "-", valueX, detailY);
+
+  detailY += 6;
+  doc.text("PO NO", labelX, detailY);
+  doc.text(firstItem.ref?.toString() || "-", valueX, detailY);
+
+  yPosition += boxHeight + 4;
+  // ===== FIXED HEIGHTS FOR SPACE RESERVATION =====
+  const footerImgHeight = REPORT_FOOTER_IMAGE ? 20 : 0;
+  const sigSectionHeight = 20;
+  const remarksHeight = 15;
+  const totalsRowH = 6;
+  const totalsRows = 4 + (Number(firstItem.rdoff || 0) !== 0 ? 1 : 0);
+  const calcTotalsBoxHeight = totalsRows * totalsRowH + 8;
+
+  const totalReserved = footerImgHeight + sigSectionHeight + remarksHeight + calcTotalsBoxHeight + 8;
 
   const leftMargin = 15;
   const rightMargin = 15;
   const usableWidth = pageWidth - leftMargin - rightMargin;
 
   const columns = [
-    { header: "SN", ratio: 0.05, align: "center" },
-    { header: "CODE", ratio: 0.12, align: "center" },
-    { header: "DESCRIPTION", ratio: 0.35, align: "left" },
-    { header: "UNIT", ratio: 0.1, align: "center" },
-    { header: "QTY", ratio: 0.1, align: "center" },
-    { header: "UNIT PRICE", ratio: 0.12, align: "right" },
-    { header: "AMOUNT", ratio: 0.16, align: "right" },
+    { header: "Slno", ratio: 0.07, align: "center" },
+    { header: "Code", ratio: 0.15, align: "center" },
+    { header: "Description", ratio: 0.36, align: "left" },
+    { header: "Unit", ratio: 0.1, align: "center" },
+    { header: "Qty", ratio: 0.08, align: "center" },
+    { header: "Unit Price", ratio: 0.12, align: "right" },
+    { header: "Amount", ratio: 0.12, align: "right" },
   ];
 
   const columnStyles = {};
@@ -1851,26 +1867,40 @@ const PurchaseInvoiceStandard = (
       halign: col.align,
     };
   });
-  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
 
-  const tableHead = [columns.map((col) => col.header)];
-  const tableBody = generatePurchaseTableRows(data, false);
+  // Dynamic Item Row Parsing & Math Corrections
+  const tableBody = data.map((item, index) => {
+    const qty = Number(item.tr_qty2 || item.qty || 0);
+    const unitPrice = Number(item.unit_price || item.funit_pric || 0);
+    // Explicit multiplication overrides misleading fline_tota parent allocations
+    const lineAmount = qty * unitPrice;
 
+    return [
+      (index + 1).toString(),
+      item.code || item.po_icode || "",
+      item.idesc || "",
+      item.unit || "",
+      qty.toFixed(2),
+      unitPrice.toFixed(2),
+      lineAmount.toFixed(2),
+    ];
+  });
+
+  // Dynamic Blank Row Padding Execution
   const tableStartY = yPosition;
-  const footerHeight = 30;
-  const spaceForTable = pageHeight - footerHeight - 160;
+  const targetTableEndY = pageHeight - totalReserved;
   const estimatedRowHeight = 10;
-  const currentTableHeight = tableBody.length * estimatedRowHeight;
-  const remainingRows = Math.floor(
-    (spaceForTable - currentTableHeight) / estimatedRowHeight,
-  );
+  const headerRowHeight = 10;
+  const usedHeight = headerRowHeight + tableBody.length * estimatedRowHeight;
+  const availableHeight = targetTableEndY - tableStartY;
+  const emptyRowsCount = Math.max(0, Math.floor((availableHeight - usedHeight) / estimatedRowHeight));
 
-  for (let i = 0; i < remainingRows; i++) {
+  for (let i = 0; i < emptyRowsCount; i++) {
     tableBody.push(Array(columns.length).fill(""));
   }
 
   autoTable(doc, {
-    head: tableHead,
+    head: [columns.map((col) => col.header)],
     body: tableBody,
     startY: tableStartY,
     theme: "plain",
@@ -1879,120 +1909,115 @@ const PurchaseInvoiceStandard = (
       cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
       overflow: "linebreak",
       textColor: [0, 0, 0],
+      lineWidth: 0,
     },
     headStyles: {
       fontStyle: "bold",
       halign: "center",
-      fillColor: [3, 135, 189],
-      textColor: [250, 250, 250],
+      fillColor: [255, 255, 255],
+      textColor: [0, 0, 0],
+      lineWidth: 0.1,
+      lineColor: [0, 0, 0],
     },
+    bodyStyles: { lineWidth: 0 },
     columnStyles,
-    margin: { left: leftMargin, right: rightMargin },
+    margin: { left: leftMargin, right: rightMargin, bottom: totalReserved },
     tableWidth: usableWidth,
+    didDrawCell: (hookData) => {
+      doc.setDrawColor(0);
+      doc.setLineWidth(0.1);
+      doc.line(hookData.cell.x, hookData.cell.y, hookData.cell.x, hookData.cell.y + hookData.cell.height);
+      if (hookData.column.index === hookData.table.columns.length - 1) {
+        doc.line(hookData.cell.x + hookData.cell.width, hookData.cell.y, hookData.cell.x + hookData.cell.width, hookData.cell.y + hookData.cell.height);
+      }
+      if (hookData.row.index === hookData.table.body.length - 1) {
+        doc.line(hookData.cell.x, hookData.cell.y + hookData.cell.height, hookData.cell.x + hookData.cell.width, hookData.cell.y + hookData.cell.height);
+      }
+    },
   });
 
-  let currentY = doc.lastAutoTable.finalY + 5;
+  const totalsStartY = doc.lastAutoTable.finalY;
 
+  // ===== CALCULATION BLOCKS =====
   const grossAmount = data.reduce((sum, item) => {
     if (item.unit?.toUpperCase() === "FOC") return sum;
-    const amount = Number(item.AmountLine || item.amount || 0);
-    return sum + amount;
+    const qty = Number(item.tr_qty2 || item.qty || 0);
+    const unitPrice = Number(item.unit_price || item.funit_pric || 0);
+    return sum + (qty * unitPrice);
   }, 0);
 
   const discount = Number(firstItem.discount || firstItem.disc_amt || 0);
   const taxableAmount = grossAmount - discount;
-  const vatAmount = vatRate > 0 ? taxableAmount * (vatRate / 100) : 0;
+  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatAmount = taxableAmount * (vatRate / 100);
   const roundOff = Number(firstItem.rdoff || 0);
   const grandTotal = taxableAmount + vatAmount + roundOff;
 
-  const boxMargin = 15;
-  const boxWidth = pageWidth - 2 * boxMargin;
-  // const boxHeight = 35;
-  const boxStartY = currentY;
-
-  doc.setDrawColor(180);
+  // Render Totals Boundary Container
+  doc.setDrawColor(0);
   doc.setLineWidth(0.1);
-  doc.rect(boxMargin, boxStartY, boxWidth, boxHeight);
+  doc.rect(margin, totalsStartY, contentWidth, calcTotalsBoxHeight);
 
-  const leftX = boxMargin + 3;
-  const leftMaxWidth = pageWidth / 2 - boxMargin - 10;
-  let leftY = boxStartY + 6;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("Amount in Words:", leftX, leftY);
-  leftY += 5;
-  doc.setFont(undefined, "normal");
+  // Word Strings (Left Allocation)
+  const dividerX = pageWidth / 2 + 10;
   doc.setFontSize(8);
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
-  const amountLines = doc.splitTextToSize(amountInWords, leftMaxWidth);
-  doc.text(amountLines, leftX, leftY);
-  leftY += amountLines.length * 4;
-
-  leftY += 3;
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-  doc.text("Currency:", leftX, leftY);
   doc.setFont(undefined, "normal");
-  doc.text(firstItem.fc || "AED", leftX + 20, leftY);
+  const amountWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const wrappedWords = doc.splitTextToSize(amountWords, dividerX - margin - 4);
+  doc.text(wrappedWords, margin + 2, totalsStartY + 7);
 
-  leftY += 5;
-  doc.setFont(undefined, "bold");
-  // doc.text("Rate:", leftX, leftY);
-  // doc.setFont(undefined, "normal");
-  // doc.text((firstItem.rate || "1").toString(), leftX + 20, leftY);
+  // Totals Breakdown Structured Output (Right Allocation)
+  const rightLabelX = dividerX + 3;
+  const rightValueX = pageWidth - margin - 2;
+  let rightY = totalsStartY + totalsRowH;
 
-  const rightLabelX = pageWidth / 2 + 10;
-  const rightValueX = pageWidth - boxMargin - 3;
-  let rightY = boxStartY + 6;
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, "bold");
-
-  doc.text("Gross Amount:", rightLabelX, rightY);
-  doc.text(grossAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
-
-  doc.text("Discount:", rightLabelX, rightY);
-  doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
-
-  doc.text("Taxable Amount:", rightLabelX, rightY);
+  doc.setFontSize(8.5);
+  doc.text("Taxable Amount", rightLabelX, rightY);
   doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
+  rightY += totalsRowH;
 
-  // Update the label
-  doc.text(`VAT (${vatRate}%):`, rightLabelX, rightY);
+  // doc.text("Discount :", rightLabelX, rightY);
+  // if (discount !== 0) doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
+  // rightY += totalsRowH;
+
+  doc.text(`Vat Amount (${vatRate}%)`, rightLabelX, rightY);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });
-  rightY += 0.5;
-  doc.line(rightLabelX + 50, rightY, rightValueX, rightY);
-  rightY += 3.5;
+  rightY += totalsRowH;
 
-  doc.setFontSize(10);
-  doc.text("Net Total:", rightLabelX, rightY);
+  if (roundOff !== 0) {
+    doc.text("Round Off", rightLabelX, rightY);
+    doc.text(roundOff.toFixed(2), rightValueX, rightY, { align: "right" });
+    rightY += totalsRowH;
+  }
+
+  doc.setFont(undefined, "bold");
+  doc.setFontSize(9);
+  doc.text("Net Amount", rightLabelX, rightY);
   doc.text(grandTotal.toFixed(2), rightValueX, rightY, { align: "right" });
 
-  currentY = boxStartY + boxHeight + 5;
+  // ===== REMARKS / SIGNATURE SEGMENTS =====
+  const remarksStartY = totalsStartY + calcTotalsBoxHeight;
 
   doc.setFontSize(9);
   doc.setFont(undefined, "bold");
-  doc.text("REMARKS:", 15, currentY);
+  doc.text("REMARKS:", margin, remarksStartY + 6);
   doc.setFont(undefined, "normal");
   doc.setFontSize(8);
-  doc.text(firstItem.remarks || "", 15, currentY + 4);
-  currentY += 10;
+  doc.text(firstItem.remarks || "", margin + 20, remarksStartY + 6);
 
+  const sigLineY = pageHeight - footerImgHeight - 8;
+  doc.setFontSize(8);
   doc.setFont(undefined, "bold");
-  doc.text("RECEIVED BY", 15, currentY);
-  doc.text("PREPARED BY", pageWidth / 2, currentY, { align: "center" });
-  doc.text(`For ${COMPANY_NAME}`, pageWidth - 15, currentY, { align: "right" });
+  doc.text("RECEIVED BY", margin, sigLineY - 6);
+  doc.text("PREPARED BY", pageWidth / 2, sigLineY - 6, { align: "center" });
+  doc.text(`For ${COMPANY_NAME}`, pageWidth - margin, sigLineY - 6, { align: "right" });
 
+  doc.setFont(undefined, "normal");
+  doc.text("Sign & Date", margin, sigLineY);
+  doc.text("Staff Signature", pageWidth / 2, sigLineY, { align: "center" });
+  doc.text("Authorized Signatory", pageWidth - margin, sigLineY, { align: "right" });
+
+  // Footer Placement Check
   if (REPORT_FOOTER_IMAGE) {
     const pageCount = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
@@ -2045,7 +2070,7 @@ const PurchaseInvoiceWithOtherCosts = (
 
   const headerInfo = [
     { label: "PINV NO", value: firstItem.inv_no || "" },
-    { label: "P.ORD NO", value: firstItem.pord_no || "0" },
+    { label: "P.ORD NO", value: firstItem.ref || "0" },
     {
       label: "DATE",
       value: firstItem.date
@@ -2405,7 +2430,7 @@ const PurchaseInvoiceWithOtherCosts = (
 
   const totalCostSum = tableBody.reduce((sum, row) => sum + Number(row[8]), 0);
   const discount = Number(firstItem.discount || 0);
-  const vatAmount = Number(firstItem.vat_amount || 0);
+  const vatAmount = Number(firstItem.vat_amount || firstItem.vatamt || 0);
   const netTotal = totalCostSum - discount + vatAmount;
 
   // Words box

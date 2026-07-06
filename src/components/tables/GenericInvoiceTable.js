@@ -1479,43 +1479,6 @@ const GenericInvoiceTable = ({
         setStockRecheckTrigger((prev) => prev + 1);
       }
 
-      // Stock Validation for Quantity field editing (Immediate check for BLOCKED users only)
-      if (
-        field === "qty" &&
-        id === focusedRowId &&
-        currentStockInhand !== null
-      ) {
-        const currentItem = items.find((i) => i.id === id);
-        // Skip validation for inactive items
-        if (currentItem && String(currentItem.isActive || "").toLowerCase() === "no") {
-          // fall through to update
-        } else {
-          const requestedQty = parseFloat(value) || 0;
-
-          // Block negative quantities
-          if (requestedQty < 0) {
-            return;
-          }
-
-          //  Skip validation if qty is 0 or empty
-          if (requestedQty === 0) {
-            // fall through — allow clearing the field
-          } else {
-            const availableStock = parseFloat(currentStockInhand) || 0;
-            if (
-              !validateStock(
-                items.find((i) => i.id === id),
-                requestedQty,
-                availableStock,
-                false,
-              )
-            ) {
-              return;
-            }
-          }
-        }
-      }
-
       // Find the current item *before* updating
       const currentItem = items.find((item) => item.id === id);
       // Check if the code is actually changing
@@ -2314,7 +2277,7 @@ const GenericInvoiceTable = ({
           oc.drAcc.toString().trim() !== "" &&
           oc.crAcc.toString().trim() !== "",
       )
-      .reduce((s, oc) => s + (Number(oc.amount) || 0), 0);
+      .reduce((s, oc) => s + (Number(oc.total) || Number(oc.amount) || 0), 0);
 
     return Number.isInteger(total) ? String(total) : total.toFixed(2);
   }, [otherCosts]);

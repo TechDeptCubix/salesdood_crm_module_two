@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   useNavigate,
+  useLocation,
 } from "react-router-dom";
 import Leads from "./components/lead_and_quotation/Leads";
 import QualifiedLeads from "./components/lead_and_quotation/QualifiedLeads";
@@ -201,7 +202,66 @@ const AdminRoute = () => {
 
 function AppContent() {
   const [rowsPerPage, setRowsPerPage] = useState("5");
+  const location = useLocation(); // 2. Track the active page URL context
 
+  useEffect(() => {
+    // Grab version from your package or environment setup
+    const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
+
+    async function checkForUpdates() {
+      try {
+        // Append unique timestamp to bypass IIS caching completely
+        const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
+        const serverData = await res.json();
+
+        console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
+
+        if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
+          triggerForceUpdateBanner();
+        }
+      } catch (err) {
+        console.error("Error checking server version on route change:", err);
+      }
+    }
+
+    function triggerForceUpdateBanner() {
+      if (document.getElementById('erp-update-banner')) return;
+
+      const banner = document.createElement('div');
+      banner.id = 'erp-update-banner';
+      banner.style.cssText = `
+          position: fixed; bottom: 24px; right: 24px; 
+          background: #1e293b; color: #f8fafc; padding: 16px 20px; 
+          border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+          z-index: 99999; display: flex; align-items: center; gap: 16px;
+          font-family: system-ui, sans-serif; border: 1px solid #334155;
+      `;
+
+      banner.innerHTML = `
+          <span style="font-size: 14px; font-weight: 500;">A new ERP system update is available.</span>
+          <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+              Update Now
+          </button>
+      `;
+
+      document.body.appendChild(banner);
+
+      document.getElementById('update-btn').addEventListener('click', () => {
+        if (caches && caches.keys) {
+          caches.keys().then(names => {
+            for (let name of names) caches.delete(name);
+          });
+        }
+        window.location.reload(true);
+      });
+    }
+
+    // 3. Trigger the check execution immediately
+    checkForUpdates();
+
+  }, [location.pathname]);
   return (
     <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
       <div className="flex-1 flex flex-col lg:h-screen ">

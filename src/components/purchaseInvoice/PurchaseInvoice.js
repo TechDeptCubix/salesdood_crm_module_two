@@ -88,8 +88,8 @@ const PurchaseInvoice = ({
     lSalesprice: 0,
     lpCost: 0,
     lCSalesprice: 0,
-    pSoQty: 36,
-    pPoQty: "RRD",
+    pSoQty: "",
+    pPoQty: "",
   });
 
   const [otherCosts, setOtherCosts] = useState([]);
@@ -179,6 +179,7 @@ const PurchaseInvoice = ({
 
           voucherType: header.vouchertype || prev.voucherType || "",
           docRef: header.docref || prev.docRef || "",
+          CCNO: header.CCNO || prev.CCNO || "",
         }));
         const supplierObj = {
           ACCOUNT: (header.account || "").toString().trim(),
@@ -248,6 +249,7 @@ const PurchaseInvoice = ({
             bin: r.BATCH || r.bin || "",
             remarks: r.RemarksLine || r.remarks || "",
             dcp: r.DCP || "",
+            pono: r.PO_NO || 0,
           };
         });
 
@@ -281,7 +283,7 @@ const PurchaseInvoice = ({
           const vat5Enabled = vatAmt > 0;
 
           // VAT percent = 5 if enabled, otherwise 0
-          const vatPercent = vat5Enabled ? 5 : 0;
+          const vatPercent = vat5Enabled ? VATPERCENTAGE : 0;
 
           return {
             id: Date.now() + idx,
@@ -512,7 +514,7 @@ const PurchaseInvoice = ({
     // Net Amount
     const netAmount = round(
       grossAmount -
-      globalDiscount -
+      globalDiscount +
       roundOffValue,
     );
 
@@ -606,6 +608,7 @@ const PurchaseInvoice = ({
           remarks: main.comments || "",
           trn: main.CCNO,
           jobCode: main.job_code,
+          CCNO: docType === "PORD" ? 'PO' : ''
         }));
 
         setDiscountAmount(totalDiscount);
@@ -633,6 +636,9 @@ const PurchaseInvoice = ({
           UnitCost: String(Number(row.po_cost || row.cost_unit || row.so_fccost) || 0),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
+          cntrl: row.souid || row.soGuid || row.soUid || row.doguid || row.uid || row.soguid || "",
+          soUid: row.souid || row.soGuid || row.soUid || row.doguid || row.uid || row.soguid || "",
+          pono: row.ORDNO || row.po_no || 0
         }));
         setDocumentData((prev) => ({
           ...prev,
@@ -973,7 +979,7 @@ const PurchaseInvoice = ({
           jobCode: documentData.jobCode || "",
           discount: Number(discountAmount) || "0",
           fdiscount: "0",
-          CCNO: "",
+          CCNO: documentData.CCNO || "",
           SERIALNO: "0",
           vatamt: totals.vatAmount || "0",
           rdoff: roundOff?.toString() || "0",
@@ -1436,6 +1442,8 @@ const PurchaseInvoice = ({
                 BASE_URL={BASE_URL}
                 COMPANY_CODE={COMPANY_CODE}
                 invoiceNoFromState={documentNoFromState}
+                currency={documentData.currency}
+                currencyRate={documentData.currencyRate}
               />
             </div>
           )}

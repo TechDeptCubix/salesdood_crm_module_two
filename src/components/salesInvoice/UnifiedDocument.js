@@ -1112,9 +1112,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     const globalDiscount = Number(discountAmount) || 0;
     const roundOffValue = Number(roundOff) || 0;
 
-    // BEFORE VAT (Matches print 'subTotal')
+    // BEFORE VAT (Matches print 'subTotal') - roundOff should NOT affect taxable amount
     const taxableBeforeVat = round(
-      rowSubTotal - globalDiscount - roundOffValue,
+      rowSubTotal - globalDiscount,
     );
 
     let vatCalc;
@@ -1130,7 +1130,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       vatCalc = round(rowVatSum);
     }
 
-    const totalBeforeAdvance = round(taxableBeforeVat + vatCalc);
+    const totalBeforeAdvance = round(taxableBeforeVat + vatCalc + roundOffValue);
     const isSalesOrder = documentType === DOCUMENT_TYPES.SALES_ORDER;
 
     let advance = 0;
@@ -1540,6 +1540,24 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         }
       }
     }
+
+    // Block save for all documents except SALES_ORDER when items contain -Q codes
+    if (
+      documentType !== DOCUMENT_TYPES.SALES_ORDER &&
+      masterCompanyCode?.toUpperCase() === "SUNRISEGROUP"
+    ) {
+      const qItems = itemsToSave.filter((it) => {
+        const code = (it?.code || "").toString().trim().toUpperCase();
+        return code.endsWith("-Q");
+      });
+      if (qItems.length > 0) {
+        alert(
+          "The following item code(s) end with '-Q' or '-q' and cannot be saved:\n\n" +
+          qItems.map((it) => it.code).join("\n"),
+        );
+        return;
+      }
+    }
     const fieldMap = config.fieldMappings;
     const totalDocumentCost = itemsToSave
       .filter((item) => item.code && item.code.trim() !== "")
@@ -1567,8 +1585,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               )
               : (
                 accountData?.ACCOUNT ||
-                accountData?.AutoId ||
-                accountData?.cracc ||
+                // accountData?.AutoId ||
+                // accountData?.cracc ||
                 accountData?.account ||
                 "0"
               ),

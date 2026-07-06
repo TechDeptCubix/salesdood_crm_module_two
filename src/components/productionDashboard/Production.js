@@ -912,6 +912,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                     mode={mode}
                     setIsOtherCostModalOpen={setIsOtherCostModalOpen}
                     isOtherCostModalOpen={isOtherCostModalOpen}
+                    currency={documentData.currency}
+                    currencyRate={documentData.currencyRate}
                   />
                 </TabPanel>
                 <TabPanel value="3" sx={{ p: 1 }}>

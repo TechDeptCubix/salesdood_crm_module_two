@@ -775,6 +775,8 @@ const AssembleDisamble = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
                     setIsStockManagementOpen={setIsStockManagementOpen}
                     isStockManagementOpen={isStockManagementOpen}
                     netamount={totals.netAmount}
+                    currency={documentData.currency}
+                    currencyRate={documentData.currencyRate}
                   />
                 </TabPanel>
                 <TabPanel value="3" sx={{ p: 1 }}>
