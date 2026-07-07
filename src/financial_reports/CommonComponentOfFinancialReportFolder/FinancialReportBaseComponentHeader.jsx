@@ -16,7 +16,7 @@ export default function FinancialReportBaseComponentHeader(props) {
     datagetgetFinancialDateApi,
   } = props;
 
-  console.log("PDFComponent-->", PDFComponent);
+  console.log("PDFComponent--> parentDetails--", parentDetails);
 
   const canRenderPDF = PDFComponent && typeof PDFComponent === "function"; // ✅ check if it's a valid component
 
@@ -221,7 +221,7 @@ export default function FinancialReportBaseComponentHeader(props) {
           <input
             type="date"
             value={parentDetails.from_date}
-            min={parentDetails.from_date} // cannot go below from_date
+            // min={parentDetails.from_date} // cannot go below from_date
             onChange={(e) => {
               let newFromDate = e.target.value;
 
@@ -268,6 +268,8 @@ export default function FinancialReportBaseComponentHeader(props) {
             value={parentDetails.to_date}
             onChange={(e) => {
               let newToDate = e.target.value;
+
+              console.log("datagetgetFinancialDateApi ", datagetgetFinancialDateApi)
 
               const fyEndDate = new Date(
                 datagetgetFinancialDateApi[0]?.ftend?.split("T")[0],
@@ -320,7 +322,7 @@ export default function FinancialReportBaseComponentHeader(props) {
             >
               {isGenerating ? (
                 <>
-                  <Loader className=" animate-spin" size="sm" /> Generating
+                  <Loader className=" animate-spin" size={16} /> Generating
                   PDF...
                 </>
               ) : (

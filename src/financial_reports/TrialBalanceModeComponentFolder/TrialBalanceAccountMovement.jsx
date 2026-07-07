@@ -29,275 +29,293 @@ function TrialBalanceAccountMovement(props) {
   };
 
   return (
-    <div className="bg-white shadow rounded-lg p-6 mt-6 overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            {selected_mode_table_structure
-              .filter(
-                (item) =>
-                  item.mode_table_name ===
-                  parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
-              )[0]
-              .mode_table_columns
-              .filter(
-                (col) =>
-                  col.column_key_from_api !== "NODE" &&
-                  col.column_key_from_api !== "GROUP CODE" // ✅ hide group code column
-              )
-              .map((item, i) => (
-                <th
-                  key={i}
-                  className={`px-4 py-2 font-medium text-gray-700 ${
-                    ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
-                      ? "text-right"
-                      : "text-left"
-                  }`}
-                >
-                  {item.column_name}
-                </th>
-              ))}
-          </tr>
-        </thead>
+    <div className="min-h-screen bg-gray-200 py-10 px-4">
+      <div className=" mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-16 py-12 overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200 text-sm">
+          <thead className="border-b-2 border-gray-900">
+            <tr>
+              {selected_mode_table_structure
+                .filter(
+                  (item) =>
+                    item.mode_table_name ===
+                    parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
+                )[0]
+                .mode_table_columns
+                .filter(
+                  (col) =>
+                    col.column_key_from_api !== "NODE" &&
+                    col.column_key_from_api !== "GROUP CODE" // ✅ hide group code column
+                )
+                .map((item, i) => (
+                  <th
+                    key={i}
+                    className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${
+                      ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
+                        ? "text-right"
+                        : "text-left"
+                    }`}
+                  >
+                    {item.column_name}
+                  </th>
+                ))}
+            </tr>
+          </thead>
 
-        <tbody className="divide-y divide-gray-100">
-          {(() => {
-            // ✅ Filter out null/zero rows before grouping
-            const filteredData = datagetTrialBalanceReport.filter((r) => !isRowEmpty(r));
+          <tbody className="divide-y divide-gray-100">
+            {(() => {
+              // ✅ Filter out null/zero rows before grouping
+              const filteredData = datagetTrialBalanceReport.filter((r) => !isRowEmpty(r));
 
-            // ✅ Grand Total
-            const grandTotal = filteredData.reduce(
-              (acc, r) => ({
-                OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
-                DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                BALANCE: acc.BALANCE + (r.BALANCE || 0),
-              }),
-              { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-            );
+              // ✅ Grand Total
+              const grandTotal = filteredData.reduce(
+                (acc, r) => ({
+                  OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
+                  DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                  CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                  BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                }),
+                { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+              );
 
-            // ✅ Group by NODE → GROUP CODE
-            const groupedData = filteredData.reduce((acc, row) => {
-              if (!acc[row.NODE]) acc[row.NODE] = {};
-              if (!acc[row.NODE][row["GROUP CODE"]])
-                acc[row.NODE][row["GROUP CODE"]] = [];
-              acc[row.NODE][row["GROUP CODE"]].push(row);
-              return acc;
-            }, {});
+              // ✅ Group by NODE → GROUP CODE
+              const groupedData = filteredData.reduce((acc, row) => {
+                if (!acc[row.NODE]) acc[row.NODE] = {};
+                if (!acc[row.NODE][row["GROUP CODE"]])
+                  acc[row.NODE][row["GROUP CODE"]] = [];
+                acc[row.NODE][row["GROUP CODE"]].push(row);
+                return acc;
+              }, {});
 
-            return (
-              <>
-                {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
-                  const nodeSubtotal = Object.values(groups)
-                    .flat()
-                    .reduce(
-                      (acc, r) => ({
-                        OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
-                        DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                        CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                        BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                      }),
-                      { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-                    );
+              // Find layout columns to safely dynamic calculation of colSpans
+              const visibleColumnsCount = selected_mode_table_structure
+                .find(
+                  (item) =>
+                    item.mode_table_name ===
+                    parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
+                )
+                ?.mode_table_columns.filter(
+                  (col) =>
+                    col.column_key_from_api !== "NODE" &&
+                    col.column_key_from_api !== "GROUP CODE"
+                ).length || 2;
 
-                  return (
-                    <React.Fragment key={nodeIndex}>
-                      {/* NODE HEADER */}
-                      <tr
-                        className="bg-blue-200 cursor-pointer hover:bg-blue-300"
-                        onClick={() =>
-                          setExpandedNodes((prev) => ({ ...prev, [node]: !prev[node] }))
-                        }
-                      >
-                        <td
-                          colSpan={
-                            selected_mode_table_structure
-                              .find(
-                                (item) =>
-                                  item.mode_table_name ===
-                                  parentDetails.mode_list_array.find((m) => m.is_selected)
-                                    ?.mode_name
-                              )
-                              ?.mode_table_columns.filter(
-                                (col) =>
-                                  col.column_key_from_api !== "NODE" &&
-                                  col.column_key_from_api !== "GROUP CODE"
-                              ).length
+              // Safe colSpan for labels before the 4 numeric tracks (OPENBAL, DEBIT, CREDIT, BALANCE)
+              const labelColSpan = visibleColumnsCount - 4 > 0 ? visibleColumnsCount - 4 : 1;
+
+              return (
+                <>
+                  {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
+                    const nodeSubtotal = Object.values(groups)
+                      .flat()
+                      .reduce(
+                        (acc, r) => ({
+                          OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
+                          DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                          CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                          BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                        }),
+                        { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                      );
+
+                    return (
+                      <React.Fragment key={nodeIndex}>
+                        {/* NODE HEADER */}
+                        <tr
+                          className="border-t border-gray-200 cursor-pointer hover:bg-gray-50"
+                          onClick={() =>
+                            setExpandedNodes((prev) => ({ ...prev, [node]: !prev[node] }))
                           }
-                          className="px-4 py-2 font-bold text-gray-900 flex items-center gap-2"
                         >
-                          <span
-                            className={`transition-transform ${
-                              expandedNodes[node] ? "rotate-90" : ""
-                            }`}
+                          <td
+                            colSpan={visibleColumnsCount}
+                            className="px-4 py-2 font-bold text-gray-900 text-sm flex items-center gap-2 uppercase tracking-wide"
                           >
-                            ▶
-                          </span>
-                          {node}
-                        </td>
-                      </tr>
-
-                      {/* GROUPS UNDER NODE */}
-                      {expandedNodes[node] &&
-                        Object.entries(groups).map(([groupCode, rows], groupIndex) => {
-                          const groupKey = `${node}_${groupCode}`;
-                          const groupSubtotal = rows.reduce(
-                            (acc, r) => ({
-                              OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
-                              DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                              CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                              BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                            }),
-                            { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-                          );
-
-                          return (
-                            <React.Fragment key={groupIndex}>
-                              {/* GROUP HEADER */}
-                              <tr
-                                className="bg-blue-100 cursor-pointer hover:bg-blue-200"
-                                onClick={() =>
-                                  setExpandedGroups((prev) => ({
-                                    ...prev,
-                                    [groupKey]: !prev[groupKey],
-                                  }))
-                                }
-                              >
-                                <td
-                                  colSpan={
-                                    selected_mode_table_structure
-                                      .find(
-                                        (item) =>
-                                          item.mode_table_name ===
-                                          parentDetails.mode_list_array.find(
-                                            (m) => m.is_selected
-                                          )?.mode_name
-                                      )
-                                      ?.mode_table_columns.filter(
-                                        (col) =>
-                                          col.column_key_from_api !== "NODE" &&
-                                          col.column_key_from_api !== "GROUP CODE"
-                                      ).length
-                                  }
-                                  className="px-6 py-2 font-semibold text-gray-800 flex items-center gap-2"
-                                >
-                                  <span
-                                    className={`transition-transform ${
-                                      expandedGroups[groupKey] ? "rotate-90" : ""
-                                    }`}
-                                  >
-                                    ▶
-                                  </span>
-                                  {groupCode}
-                                </td>
-                              </tr>
-
-                              {/* ACCOUNTS UNDER GROUP */}
-                              {expandedGroups[groupKey] &&
-                                rows.map((row, i) => (
-                                  <tr key={i} className="hover:bg-gray-50">
-                                    {selected_mode_table_structure
-                                      .find(
-                                        (item) =>
-                                          item.mode_table_name ===
-                                          parentDetails.mode_list_array.find(
-                                            (m) => m.is_selected
-                                          )?.mode_name
-                                      )
-                                      ?.mode_table_columns
-                                      .filter(
-                                        (col) =>
-                                          col.column_key_from_api !== "NODE" &&
-                                          col.column_key_from_api !== "GROUP CODE"
-                                      )
-                                      .map((col, ci) => (
-                                        <td
-                                          key={ci}
-                                          className={`px-8 py-2 ${
-                                            ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"].includes(
-                                              col.column_key_from_api
-                                            )
-                                              ? "text-right"
-                                              : "text-left"
-                                          }`}
-                                        >
-                                          {row[col.column_key_from_api]}
-                                        </td>
-                                      ))}
-                                  </tr>
-                                ))}
-
-                              {/* GROUP SUBTOTAL */}
-                              {expandedGroups[groupKey] && (
-                                <tr className="bg-gray-100 font-medium">
-                                  <td colSpan="2" className="px-6 py-2 italic">
-                                    Subtotal:
-                                  </td>
-                                  <td className="text-right text-blue-700">
-                                    {groupSubtotal.OPENBAL.toFixed(2)}
-                                  </td>
-                                  <td className="text-right text-blue-700">
-                                    {groupSubtotal.DEBIT.toFixed(2)}
-                                  </td>
-                                  <td className="text-right text-blue-700">
-                                    {groupSubtotal.CREDIT.toFixed(2)}
-                                  </td>
-                                  <td className="text-right text-blue-700">
-                                    {groupSubtotal.BALANCE.toFixed(2)}
-                                  </td>
-                                </tr>
-                              )}
-                            </React.Fragment>
-                          );
-                        })}
-
-                      {/* NODE SUBTOTAL */}
-                      {expandedNodes[node] && (
-                        <tr className="bg-gray-200 font-semibold border-t">
-                          <td colSpan="2" className="px-4 py-2 italic">
-                            Node Total:
-                          </td>
-                          <td className="text-right text-indigo-700">
-                            {nodeSubtotal.OPENBAL.toFixed(2)}
-                          </td>
-                          <td className="text-right text-indigo-700">
-                            {nodeSubtotal.DEBIT.toFixed(2)}
-                          </td>
-                          <td className="text-right text-indigo-700">
-                            {nodeSubtotal.CREDIT.toFixed(2)}
-                          </td>
-                          <td className="text-right text-indigo-700">
-                            {nodeSubtotal.BALANCE.toFixed(2)}
+                            <span
+                              className={`transition-transform ${
+                                expandedNodes[node] ? "rotate-90" : ""
+                              }`}
+                            >
+                              ▶
+                            </span>
+                            {node}
                           </td>
                         </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
 
-                {/* GRAND TOTAL */}
-                <tr className="bg-gray-300 font-bold border-t-2">
-                  <td colSpan="2" className="px-4 py-2">
-                    Grand Total:
-                  </td>
-                  <td className="text-right text-red-700">
-                    {grandTotal.OPENBAL.toFixed(2)}
-                  </td>
-                  <td className="text-right text-red-700">
-                    {grandTotal.DEBIT.toFixed(2)}
-                  </td>
-                  <td className="text-right text-red-700">
-                    {grandTotal.CREDIT.toFixed(2)}
-                  </td>
-                  <td className="text-right text-red-700">
-                    {grandTotal.BALANCE.toFixed(2)}
-                  </td>
-                </tr>
-              </>
-            );
-          })()}
-        </tbody>
-      </table>
+                        {/* GROUPS UNDER NODE */}
+                        {expandedNodes[node] &&
+                          Object.entries(groups).map(([groupCode, rows], groupIndex) => {
+                            const groupKey = `${node}_${groupCode}`;
+                            const groupSubtotal = rows.reduce(
+                              (acc, r) => ({
+                                OPENBAL: acc.OPENBAL + (r.OPENBAL || 0),
+                                DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                                BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                              }),
+                              { OPENBAL: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                            );
+
+                            return (
+                              <React.Fragment key={groupIndex}>
+                                {/* GROUP HEADER */}
+                                <tr
+                                  className="border-t border-gray-100 cursor-pointer hover:bg-gray-50"
+                                  onClick={() =>
+                                    setExpandedGroups((prev) => ({
+                                      ...prev,
+                                      [groupKey]: !prev[groupKey],
+                                    }))
+                                  }
+                                >
+                                  <td
+                                    colSpan={visibleColumnsCount}
+                                    className="px-6 py-2 font-semibold text-gray-800 text-sm flex items-center gap-2 tracking-wide pl-8"
+                                  >
+                                    <span
+                                      className={`transition-transform ${
+                                        expandedGroups[groupKey] ? "rotate-90" : ""
+                                      }`}
+                                    >
+                                      ▶
+                                    </span>
+                                    {groupCode}
+                                  </td>
+                                </tr>
+
+                                {/* ACCOUNTS UNDER GROUP */}
+                                {expandedGroups[groupKey] &&
+                                  rows.map((row, i) => (
+                                    <tr key={i} className="hover:bg-gray-50">
+                                      {selected_mode_table_structure
+                                        .find(
+                                          (item) =>
+                                            item.mode_table_name ===
+                                            parentDetails.mode_list_array.find(
+                                              (m) => m.is_selected
+                                            )?.mode_name
+                                        )
+                                        ?.mode_table_columns
+                                        .filter(
+                                          (col) =>
+                                            col.column_key_from_api !== "NODE" &&
+                                            col.column_key_from_api !== "GROUP CODE"
+                                        )
+                                        .map((col, ci) => {
+                                          const key = col.column_key_from_api;
+                                          const isNumeric = ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"].includes(key);
+                                          const displayValue = row[key];
+
+                                          return (
+                                            <td
+                                              key={ci}
+                                              className={`px-4 py-2 text-sm ${
+                                                isNumeric
+                                                  ? "text-right tabular-nums font-mono"
+                                                  : "text-left text-gray-700 pl-12"
+                                              } ${
+                                                key === "DEBIT"
+                                                  ? "text-blue-700"
+                                                  : key === "CREDIT"
+                                                  ? "text-emerald-700"
+                                                  : key === "OPENBAL"
+                                                  ? "text-gray-600"
+                                                  : key === "BALANCE"
+                                                  ? "text-gray-900 font-bold"
+                                                  : ""
+                                              }`}
+                                            >
+                                              {isNumeric && typeof displayValue === "number" 
+                                                ? displayValue.toFixed(2) 
+                                                : displayValue}
+                                            </td>
+                                          );
+                                        })}
+                                    </tr>
+                                  ))}
+
+                                {/* GROUP SUBTOTAL */}
+                                {expandedGroups[groupKey] && (
+                                  <tr className="border-t border-dashed border-gray-300 font-medium text-sm">
+                                    <td colSpan={labelColSpan} className="px-4 py-1.5 italic text-gray-500 text-xs pl-8">
+                                      Subtotal — {groupCode}
+                                    </td>
+                                    <td className="px-4 py-1.5 text-right tabular-nums font-mono text-gray-600 text-xs">
+                                      {groupSubtotal.OPENBAL.toFixed(2)}
+                                    </td>
+                                    <td className="px-4 py-1.5 text-right tabular-nums font-mono text-blue-700 text-xs">
+                                      {groupSubtotal.DEBIT.toFixed(2)}
+                                    </td>
+                                    <td className="px-4 py-1.5 text-right tabular-nums font-mono text-emerald-700 text-xs">
+                                      {groupSubtotal.CREDIT.toFixed(2)}
+                                    </td>
+                                    <td className="px-4 py-1.5 text-right tabular-nums font-mono text-gray-900 text-xs font-bold">
+                                      {groupSubtotal.BALANCE.toFixed(2)}
+                                    </td>
+                                  </tr>
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+
+                        {/* NODE SUBTOTAL */}
+                        {expandedNodes[node] && (
+                          <tr className="border-t border-gray-300 font-semibold text-sm bg-gray-50">
+                            <td colSpan={labelColSpan} className="px-4 py-2 italic text-gray-700 text-xs uppercase tracking-wide">
+                              Node Total — {node}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums font-mono text-gray-700 text-xs">
+                              {nodeSubtotal.OPENBAL.toFixed(2)}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums font-mono text-blue-800 text-xs">
+                              {nodeSubtotal.DEBIT.toFixed(2)}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums font-mono text-emerald-800 text-xs">
+                              {nodeSubtotal.CREDIT.toFixed(2)}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums font-mono text-gray-900 text-xs font-bold">
+                              {nodeSubtotal.BALANCE.toFixed(2)}
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+
+                  {/* GRAND TOTAL */}
+                  <tr className="font-bold text-sm" style={{ borderTop: "3px double #111827" }}>
+                    <td colSpan={labelColSpan} className="px-4 py-3 text-gray-900 uppercase tracking-wide text-xs">
+                      Grand Total
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums font-mono text-gray-800">
+                      {grandTotal.OPENBAL.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums font-mono text-blue-900">
+                      {grandTotal.DEBIT.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums font-mono text-emerald-900">
+                      {grandTotal.CREDIT.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums font-mono text-gray-950">
+                      {grandTotal.BALANCE.toFixed(2)}
+                    </td>
+                  </tr>
+                </>
+              );
+            })()}
+          </tbody>
+        </table>
+
+        {/* Report Footer */}
+        <div className="mt-8">
+          <div className="border-t-2 border-gray-900" />
+          <div className="mt-0.5 border-t border-gray-300" />
+          <div className="mt-4 flex justify-between items-center">
+            <p className="text-xs text-gray-400">
+              Generated: {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

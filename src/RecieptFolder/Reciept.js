@@ -1673,7 +1673,7 @@ const Reciept = () => {
                 >
                   {currencies.map((currency) => (
                     <option key={currency.curno} value={currency.curno}>
-                      {currency.curno} - {currency.cur.trim()}
+                      {currency.curno} - {currency.cur?.trim()}
                     </option>
                   ))}
                 </select>

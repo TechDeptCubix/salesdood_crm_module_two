@@ -73,7 +73,7 @@ const Header = ({ parentDetails }) => (
   <View style={{ width: "100%" }} fixed>
     <View style={{ padding: 10 }}>
       <View style={{ width: "100%", flexDirection: "column" }}>
-        {apiPaths_from_local_storage[0].REP_HEADER?.includes("data:image/") && (
+        {apiPaths_from_local_storage[0]?.REP_HEADER?.includes("data:image/") && (
           <Image
             src={apiPaths_from_local_storage[0].REP_HEADER}
             style={styles.headerImage}
@@ -153,14 +153,18 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 
           {/* Each Group Code */}
           {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
-            // Group subtotal
+            // Group subtotal calculated based on calculated Row Debits and Credits
             const groupSubtotal = rows.reduce(
-              (acc, r) => ({
-                DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                BALANCE: acc.BALANCE + (r.BALANCE || 0),
-              }),
-              { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+              (acc, r) => {
+                const bal = r.BALANCE || 0;
+                const rowDebit = bal > 0 ? bal : 0;
+                const rowCredit = bal < 0 ? Math.abs(bal) : 0;
+                return {
+                  DEBIT: acc.DEBIT + rowDebit,
+                  CREDIT: acc.CREDIT + rowCredit,
+                };
+              },
+              { DEBIT: 0, CREDIT: 0 }
             );
 
             return (
@@ -180,33 +184,44 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                 </View>
 
                 {/* Group Rows */}
-                {rows.map((row, i) => (
-                  <View style={styles.tableRow} key={i} wrap={false}>
-                    {columns.map((col, ci) => {
-                      const isAccountCol = col.column_key_from_api === "ACCOUNT";
-                      return (
-                        <View
-                          key={ci}
-                          style={[
-                            styles.tableCol,
-                            ci === 0 && styles.firstCol,
-                            isAccountCol ? { width: 70, borderLeftWidth: 1 } : { flex: colWidths[ci] },
-                          ]}
-                        >
-                          <Text
-                            style={
-                              ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api)
-                                ? styles.textRight
-                                : styles.textLeft
-                            }
+                {rows.map((row, i) => {
+                  const bal = row.BALANCE || 0;
+                  const displayDebit = bal > 0 ? bal.toFixed(2) : "0.00";
+                  const displayCredit = bal < 0 ? Math.abs(bal).toFixed(2) : "0.00";
+
+                  return (
+                    <View style={styles.tableRow} key={i} wrap={false}>
+                      {columns.map((col, ci) => {
+                        const isAccountCol = col.column_key_from_api === "ACCOUNT";
+                        
+                        let cellValue = row[col.column_key_from_api] ?? "";
+                        if (col.column_key_from_api === "DEBIT") cellValue = displayDebit;
+                        if (col.column_key_from_api === "CREDIT") cellValue = displayCredit;
+
+                        return (
+                          <View
+                            key={ci}
+                            style={[
+                              styles.tableCol,
+                              ci === 0 && styles.firstCol,
+                              isAccountCol ? { width: 70, borderLeftWidth: 1 } : { flex: colWidths[ci] },
+                            ]}
                           >
-                            {row[col.column_key_from_api] ?? ""}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                ))}
+                            <Text
+                              style={
+                                ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
+                                  ? styles.textRight
+                                  : styles.textLeft
+                              }
+                            >
+                              {cellValue}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  );
+                })}
 
                 {/* Group Subtotal */}
                 <View style={styles.tableRow} wrap={false}>
@@ -214,7 +229,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                     const isAccountCol = col.column_key_from_api === "ACCOUNT";
                     let value = "";
                     if (ci === 0) value = "Subtotal";
-                    else if (["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api))
+                    else if (["DEBIT", "CREDIT"].includes(col.column_key_from_api))
                       value = groupSubtotal[col.column_key_from_api].toFixed(2);
 
                     return (
@@ -229,7 +244,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                       >
                         <Text
                           style={
-                            ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api)
+                            ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
                               ? styles.textRight
                               : styles.textLeft
                           }
@@ -247,28 +262,31 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
           {/* Node Total */}
           <View style={styles.tableRow} wrap={false}>
             {(() => {
-              // Calculate Node Total
+              // Calculate Node Total based on group totals
               const nodeTotal = Object.values(groups).reduce((nodeAcc, rows) => {
                 const groupTotal = rows.reduce(
-                  (acc, r) => ({
-                    DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                    CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                    BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                  }),
-                  { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                  (acc, r) => {
+                    const bal = r.BALANCE || 0;
+                    const rowDebit = bal > 0 ? bal : 0;
+                    const rowCredit = bal < 0 ? Math.abs(bal) : 0;
+                    return {
+                      DEBIT: acc.DEBIT + rowDebit,
+                      CREDIT: acc.CREDIT + rowCredit,
+                    };
+                  },
+                  { DEBIT: 0, CREDIT: 0 }
                 );
                 return {
                   DEBIT: nodeAcc.DEBIT + groupTotal.DEBIT,
                   CREDIT: nodeAcc.CREDIT + groupTotal.CREDIT,
-                  BALANCE: nodeAcc.BALANCE + groupTotal.BALANCE,
                 };
-              }, { DEBIT: 0, CREDIT: 0, BALANCE: 0 });
+              }, { DEBIT: 0, CREDIT: 0 });
 
               return columns.map((col, ci) => {
                 const isAccountCol = col.column_key_from_api === "ACCOUNT";
                 let value = "";
                 if (ci === 0) value = "Node Total";
-                else if (["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api))
+                else if (["DEBIT", "CREDIT"].includes(col.column_key_from_api))
                   value = nodeTotal[col.column_key_from_api].toFixed(2);
 
                 return (
@@ -283,7 +301,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                   >
                     <Text
                       style={
-                        ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api)
+                        ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
                           ? styles.textRight
                           : styles.textLeft
                       }
@@ -304,7 +322,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
           const isAccountCol = col.column_key_from_api === "ACCOUNT";
           let value = "";
           if (ci === 0) value = "Grand Total";
-          else if (["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api))
+          else if (["DEBIT", "CREDIT"].includes(col.column_key_from_api))
             value = grandTotal[col.column_key_from_api]?.toFixed(2) || "0.00";
 
           return (
@@ -319,7 +337,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             >
               <Text
                 style={
-                  ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api)
+                  ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
                     ? styles.textRight
                     : styles.textLeft
                 }
@@ -337,7 +355,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 // =======================
 // MAIN COMPONENT
 // =======================
-const TrialBalanceAccountMovementPDF = ({
+const TrialBalanceOpeningPDF = ({
   data,
   parentDetails,
   selected_mode_table_structure,
@@ -345,18 +363,19 @@ const TrialBalanceAccountMovementPDF = ({
   const reportData = data || [];
 
   const selectedMode = parentDetails.mode_list_array.find((m) => m.is_selected);
+  
+  // Filter out NODE, GROUP CODE, and explicitly BALANCE column
   const columns = selected_mode_table_structure
     .find((item) => item.mode_table_name === selectedMode?.mode_name)
     ?.mode_table_columns.filter(
       (col) =>
         col.column_key_from_api !== "NODE" &&
-        col.column_key_from_api !== "GROUP CODE"
-    );
+        col.column_key_from_api !== "GROUP CODE" &&
+        col.column_key_from_api !== "BALANCE"
+    ) || [];
 
   const colWidths = columns.map((col) =>
-    ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api)
-      ? 1
-      : 2
+    ["DEBIT", "CREDIT"].includes(col.column_key_from_api) ? 1 : 2
   );
 
   const groupedData = reportData.reduce((acc, row) => {
@@ -364,18 +383,25 @@ const TrialBalanceAccountMovementPDF = ({
     if (!acc[row.NODE]) acc[row.NODE] = {};
     if (!acc[row.NODE][row["GROUP CODE"]])
       acc[row.NODE][row["GROUP CODE"]] = [];
+    
+    // Check if there is any numerical data present
     const hasData = ["DEBIT", "CREDIT", "BALANCE"].some((k) => row[k]);
     if (hasData) acc[row.NODE][row["GROUP CODE"]].push(row);
     return acc;
   }, {});
 
+  // Grand total calculation adhering to the custom logic
   const grandTotal = reportData.reduce(
-    (acc, r) => ({
-      DEBIT: acc.DEBIT + (r.DEBIT || 0),
-      CREDIT: acc.CREDIT + (r.CREDIT || 0),
-      BALANCE: acc.BALANCE + (r.BALANCE || 0),
-    }),
-    { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+    (acc, r) => {
+      const bal = r.BALANCE || 0;
+      const rowDebit = bal > 0 ? bal : 0;
+      const rowCredit = bal < 0 ? Math.abs(bal) : 0;
+      return {
+        DEBIT: acc.DEBIT + rowDebit,
+        CREDIT: acc.CREDIT + rowCredit,
+      };
+    },
+    { DEBIT: 0, CREDIT: 0 }
   );
 
   return (
@@ -394,4 +420,4 @@ const TrialBalanceAccountMovementPDF = ({
   );
 };
 
-export default TrialBalanceAccountMovementPDF;
+export default TrialBalanceOpeningPDF;
