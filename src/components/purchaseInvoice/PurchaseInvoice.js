@@ -274,9 +274,9 @@ const PurchaseInvoice = ({
 
       if (otherCostResponse && otherCostResponse.length > 0) {
         const mappedOtherCosts = otherCostResponse.map((cost, idx) => {
-          const amount = Number(cost.amount) || 0;
           const vatAmt = Number(cost.v_Amt) || 0;
-          const fcAmount = Number(cost.curamount) || 0;
+          const amount = Number(cost.amount - vatAmt) || 0;
+          const fcAmount = Number(cost.curamount - vatAmt) || 0;
           const rate = Number(cost.rate) || 1;
 
           // VAT enabled only if vatAmt > 0
@@ -506,7 +506,7 @@ const PurchaseInvoice = ({
         (sum, oc) =>
           sum +
           (Number(
-            oc.baseAmount || oc.amount,
+            oc.total || oc.amount,
           ) || 0),
         0,
       );
@@ -1090,9 +1090,9 @@ const PurchaseInvoice = ({
                 ref: cost.ref || "",
                 entry_ref: documentData.purchaseType || "Local",
                 type: "D",
-                amount: cost.amount || "0.00",
+                amount: cost.total || "0.00",
                 curno: cost.cur || "AED",
-                curamount: cost.fcAmount || cost.amount || "0.000",
+                curamount: cost.total || cost.amount || "0.000",
                 user_id: CURRENT_USER,
                 type_no: invoiceNumber || "",
                 accountype: "1",
@@ -1140,9 +1140,9 @@ const PurchaseInvoice = ({
                 ref: cost.ref || "",
                 entry_ref: documentData.purchaseType || "Local",
                 type: "C",
-                amount: cost.amount || "0.00",
+                amount: cost.total || "0.00",
                 curno: cost.cur || "AED",
-                curamount: cost.fcAmount || cost.amount || "0.000",
+                curamount: cost.total || cost.amount || "0.000",
                 user_id: CURRENT_USER,
                 type_no: invoiceNumber || "",
                 accountype: "1",
@@ -1176,7 +1176,7 @@ const PurchaseInvoice = ({
                 appl_dramt: "0",
                 pgroup: "",
                 upd: "0",
-                v_amt: "0.00",
+                v_amt: cost.vatAmt || "0.00",
                 COSTCODE: "OC",
               },
             ]);

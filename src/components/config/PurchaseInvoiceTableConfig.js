@@ -267,7 +267,7 @@ export const calculateRowValues = (
       (sum, oc) =>
         sum +
         (Number(
-          oc.baseAmount || oc.amount,
+          oc.total || oc.amount,
         ) || 0),
       0,
     );

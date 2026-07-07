@@ -58,6 +58,8 @@ const ProductListing = ({
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
+  const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+  const CURRENT_USER_ROLE = currentUserObject[0].accessgrp;
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const { request } = useApi();
   const IMAGE_PATH = API_PATHS[0].IMG_API_PATH;
@@ -532,13 +534,15 @@ const ProductListing = ({
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}
                 />
-                <button
-                  onClick={() => setShowColumnManager(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg  font-medium transition-colors flex items-center gap-2"
-                >
-                  <Settings className="w-4 h-4" />
-                  <span className="">Columns</span>
-                </button>
+                {CURRENT_USER_ROLE?.toLowerCase() === 'admin' &&
+                  <button
+                    onClick={() => setShowColumnManager(true)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg  font-medium transition-colors flex items-center gap-2"
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span className="">Columns</span>
+                  </button>
+                }
                 {/* {selectedProduct && handleProductSelect && (
                   <button
                     onClick={() => handleProductSelect(selectedProduct)}

@@ -452,16 +452,16 @@ const ConfigCard = ({
                             />
                             <div>
                               <div className="font-medium">
-                                {currency.curno}
+                                {currency?.curno}
                               </div>
                               <div className="text-xs text-gray-500">
-                                {currency.cur.trim()}
+                                {currency?.cur?.trim()}
                               </div>
                             </div>
                           </div>
                           <span className="text-sm font-medium text-gray-700">
-                            {currency.rate.toFixed(3)}
-                          </span>
+                            {currency?.rate?.toFixed(3)}
+                          </span> 
                         </div>
                       </MenuItem>
                     ))}
