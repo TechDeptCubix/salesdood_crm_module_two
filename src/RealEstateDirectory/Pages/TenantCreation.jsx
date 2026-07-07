@@ -180,6 +180,8 @@ const TenantCreation = () => {
     adr1: formData.address2 || "",
     adr2: formData.address1 || "",
     adr3: formData.country || "",
+    adr4: "",
+    adr5: "",
     tel: formData.telephone || "",
     fax: formData.fax || "",
     mobile: formData.mobile || "",
@@ -189,19 +191,36 @@ const TenantCreation = () => {
     remarks: "",
     country: formData.country || "",
     state: "",
+    crlimit: 0,
+    curcrlimit: 0,
+    currency: "AED",
     duedays: 0,
     terms: formData.terms || "",
+    crmethod: "",
     cntrlcode: "TENANT",
     avtive: "Y",
     colourcode: "",
+    price_cat: "",
     grade: formData.postalCode || "",
+    vattype: "",
     vatregno: formData.trn || "",
+    shippingadr: "",
     create_user: "",
+    discount: 0,
+    margin: 0,
+    GPSCorditate: "",
+    PriWhatsapp: "",
+    OtWhatsapp: "",
+    QtnStat: "",
+    InvStat: "",
+    RetnStat: "",
     UserTrn: formData.trn || "",
+    UseForDel: "",
     custtype: "LOCAL",
     autoid: "1",
     patron: formData.contact || "",
     patrontype: "",
+    officenumber: "",
     regno: "",
     dumpfield: "",
   });
@@ -248,9 +267,7 @@ const TenantCreation = () => {
       setSnackbarMsg("Tenant edited successfully");
       setSnackbarType("success");
       setSnackbarOpen(true);
-      setTimeout(() => {
-        navigate("/businessPartners");
-      }, 1000);
+
     } catch (err) {
       console.error("Error while editing tenant", err);
       setSnackbarMsg(err?.response?.data?.message || "Failed to edit tenant");
@@ -269,7 +286,7 @@ const TenantCreation = () => {
     <div className="p-6">
       {/* Header Section */}
       <div className="flex flex-wrap items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
           {sendAccountNoEdit ? "Tenant Edit" : "Tenant Creation"}
         </h2>
 
