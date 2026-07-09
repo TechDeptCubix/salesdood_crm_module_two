@@ -116,9 +116,11 @@ const InvoiceList = () => {
               activeRowId={selectedRowData?.id}
               selectedRowData={selectedRowData}
               onEdit={handleEdit}
-             
+              reviewMode="INVOICE"
               onView={handleView}
               pageNumber={pageNumber}
+              showApproveReject={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("ZT")}
               setPageNumber={setPageNumber}
               currentEnd={currentEnd}
               totalCount={totalCount}
@@ -128,6 +130,8 @@ const InvoiceList = () => {
               enableF5Action={false}
               showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
                 canUserSeeThis("YV")}
+              config={config}
+
             />
           </div>
         </div>

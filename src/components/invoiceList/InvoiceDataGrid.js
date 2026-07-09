@@ -354,21 +354,34 @@ const InvoiceDataGrid = ({
   };
 
   const handleApprovalSubmit = async () => {
-    if (approvalStatus === "reject" && !rejectionReason.trim()) {
+    if (reviewMode !== "INVOICE" && approvalStatus === "reject" && !rejectionReason.trim()) {
       alert("Please provide a reason for rejection");
       return;
     }
 
     setApprovalLoading(true);
     try {
+      const isInvoice = reviewMode === "INVOICE";
+      const docNo = isInvoice
+        ? selectedRowData?.INVNO || selectedRowData?.invNo
+        : selectedRowData["SO NO"] || selectedRowData["PO NO"];
+
+      const status = isInvoice
+        ? approvalStatus
+        : approvalStatus === "approve" ? "Approved" : "Rejected";
+
+      const comments = isInvoice
+        ? approvalStatus
+        : approvalStatus === "reject" ? rejectionReason : "Approved";
+
       const payload = [
         {
           CmpCode: config.COMPANY_CODE,
           mode: reviewMode,
-          DocNo: selectedRowData["SO NO"] || selectedRowData["PO NO"],
+          DocNo: docNo,
           DeptNO: config.DEPARTMENT_NO,
-          Status: approvalStatus === "approve" ? "Approved" : "Rejected",
-          Comments: approvalStatus === "reject" ? rejectionReason : "Approved",
+          Status: status,
+          Comments: comments,
           UserID: config?.CURRENT_USER,
           created_on: dayjs().format("YYYY-MM-DD"),
         },
@@ -387,8 +400,9 @@ const InvoiceDataGrid = ({
       const result = await response.json();
       console.log("Approval Result:", result);
       alert(
-        `${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order ${approvalStatus === "approve" ? "Approved" : "Rejected"
-        } successfully!`,
+        isInvoice
+          ? `Invoice status updated to "${status}" successfully!`
+          : `${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order ${approvalStatus === "approve" ? "Approved" : "Rejected"} successfully!`,
       );
       setIsApproveRejectModalOpen(false);
       setRejectionReason("");
@@ -779,42 +793,77 @@ const InvoiceDataGrid = ({
       <Modal
         isOpen={isApproveRejectModalOpen}
         onClose={() => setIsApproveRejectModalOpen(false)}
-        title={`${approvalStatus === "approve" ? "Approve" : "Reject"} ${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"
-          } Order`}
+        title={reviewMode === "INVOICE"
+          ? "Update Invoice Status"
+          : `${approvalStatus === "approve" ? "Approve" : "Reject"} ${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order`
+        }
       >
         <div className="space-y-4 p-2 px-4">
           <div className="bg-gray-50 p-4 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">{`${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"
-              } Order Number:`}</p>
+            <p className="text-sm text-gray-600 mb-1">
+              {reviewMode === "INVOICE"
+                ? "Invoice Number:"
+                : `${reviewMode === "PURCHASEORDER" ? "Purchase" : "Sales"} Order Number:`}
+            </p>
             <p className="font-semibold text-gray-900">
-              {selectedRowData?.["SO NO"] || selectedRowData["PO NO"] || "N/A"}
+              {reviewMode === "INVOICE"
+                ? selectedRowData?.INVNO || selectedRowData?.invNo || "N/A"
+                : selectedRowData?.["SO NO"] || selectedRowData["PO NO"] || "N/A"}
             </p>
           </div>
 
           <div className="flex gap-2">
-            <button
-              onClick={() => setApprovalStatus("approve")}
-              className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "approve"
-                ? "border-green-500 bg-green-50 text-green-700"
-                : "border-gray-300 bg-white text-gray-700 hover:border-green-300"
-                }`}
-            >
-              <CheckCircle className="inline-block mr-2" size={18} />
-              Approve
-            </button>
-            <button
-              onClick={() => setApprovalStatus("reject")}
-              className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "reject"
-                ? "border-red-500 bg-red-50 text-red-700"
-                : "border-gray-300 bg-white text-gray-700 hover:border-red-300"
-                }`}
-            >
-              <XCircle className="inline-block mr-2" size={18} />
-              Reject
-            </button>
+            {reviewMode === "INVOICE" ? (
+              <>
+                <button
+                  onClick={() => setApprovalStatus("Pending")}
+                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "Pending"
+                    ? "border-yellow-500 bg-yellow-50 text-yellow-700"
+                    : "border-gray-300 bg-white text-gray-700 hover:border-yellow-300"
+                    }`}
+                >
+                  <CalendarClock className="inline-block mr-2" size={18} />
+                  Pending
+                </button>
+                <button
+                  onClick={() => setApprovalStatus("Submitted")}
+                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "Submitted"
+                    ? "border-green-500 bg-green-50 text-green-700"
+                    : "border-gray-300 bg-white text-gray-700 hover:border-green-300"
+                    }`}
+                >
+                  <CheckCircle className="inline-block mr-2" size={18} />
+                  Submitted
+                </button>
+
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => setApprovalStatus("approve")}
+                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "approve"
+                    ? "border-green-500 bg-green-50 text-green-700"
+                    : "border-gray-300 bg-white text-gray-700 hover:border-green-300"
+                    }`}
+                >
+                  <CheckCircle className="inline-block mr-2" size={18} />
+                  Approve
+                </button>
+                <button
+                  onClick={() => setApprovalStatus("reject")}
+                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${approvalStatus === "reject"
+                    ? "border-red-500 bg-red-50 text-red-700"
+                    : "border-gray-300 bg-white text-gray-700 hover:border-red-300"
+                    }`}
+                >
+                  <XCircle className="inline-block mr-2" size={18} />
+                  Reject
+                </button>
+              </>
+            )}
           </div>
 
-          {approvalStatus === "reject" && (
+          {reviewMode !== "INVOICE" && approvalStatus === "reject" && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Reason for Rejection <span className="text-red-500">*</span>
@@ -840,15 +889,18 @@ const InvoiceDataGrid = ({
             <button
               onClick={handleApprovalSubmit}
               disabled={approvalLoading || !approvalStatus}
-              className={`px-4 py-2 rounded-lg text-white transition-colors ${approvalStatus === "approve"
-                ? "bg-green-600 hover:bg-green-700"
-                : "bg-red-600 hover:bg-red-700"
+              className={`px-4 py-2 rounded-lg text-white transition-colors ${reviewMode === "INVOICE"
+                ? "bg-blue-600 hover:bg-blue-700"
+                : approvalStatus === "approve"
+                  ? "bg-green-600 hover:bg-green-700"
+                  : "bg-red-600 hover:bg-red-700"
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {approvalLoading
                 ? "Processing..."
-                : `${approvalStatus === "approve" ? "Approve" : "Reject"
-                } Order`}
+                : reviewMode === "INVOICE"
+                  ? "Update Status"
+                  : `${approvalStatus === "approve" ? "Approve" : "Reject"} Order`}
             </button>
           </div>
         </div>
