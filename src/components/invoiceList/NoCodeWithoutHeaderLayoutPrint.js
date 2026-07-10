@@ -90,17 +90,29 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
     const lineHeightLeft = 5.5;
     const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
+    const rightBoxWidth = contentWidth * 0.35;
+
+    // Available width after the "DO No: " label
+    const doNoLines = pdfDoc.splitTextToSize(
+      firstItem.do_data || "-",
+      rightBoxWidth - 22 // adjust if needed
+    );
 
     const rightTextLines = [
       `Invoice No: ${firstItem.inv_no || "-"}`,
-      `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
+      `Date: ${firstItem.inv_date
+        ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
+        : "-"
+      }`,
       `LPO No: ${firstItem.lpo_no || "-"}`,
-      `DO No: ${firstItem.do_data || "-"}`,
+      ...doNoLines.map((line, index) =>
+        index === 0 ? `DO No: ${line}` : `        ${line}`
+      ),
       `Salesman: ${firstItem.sale_man || "-"}`,
     ];
+
     const lineHeightRight = 5.5;
-    const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
-    const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
+    const rightBoxHeight = rightTextLines.length * lineHeightRight + 2; const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
 
     // Draw Left Info
     let leftY = currentY + 4;

@@ -199,12 +199,12 @@ export const calculateRowValues = (item, invoiceData) => {
 
     return {
       ...item,
-      amount: amount.toFixed(3),
-      vatAmount: vatAmount.toFixed(3),
+      amount: amount.toFixed(2),
+      vatAmount: vatAmount.toFixed(2),
       vatPercent, // Update line VAT percent
-      unitPrice: newUnitPrice.toFixed(3),
-      uPriceVInc: (newUnitPrice * (1 + vatPercent / 100)).toFixed(3),
-      total: manualTotal.toFixed(3), // Keep the manual total
+      unitPrice: newUnitPrice.toFixed(2),
+      uPriceVInc: (newUnitPrice * (1 + vatPercent / 100)).toFixed(2),
+      total: manualTotal.toFixed(2), // Keep the manual total
       _manualTotalEdit: true, // IMPORTANT: Keep this flag!
     };
   }
@@ -222,13 +222,13 @@ export const calculateRowValues = (item, invoiceData) => {
 
   return {
     ...item,
-    amount: amount.toFixed(3),
-    vatAmount: vatAmount.toFixed(3),
+    amount: amount.toFixed(2),
+    vatAmount: vatAmount.toFixed(2),
     vatPercent, // Update line VAT percent based on document + line settings
-    total: total.toFixed(3),
-    uPriceVInc: uPriceVInc.toFixed(3),
-    DiscountAmount: discountAmount.toFixed(3),
-    "Discount%": discountPercent.toFixed(3),
+    total: total.toFixed(2),
+    uPriceVInc: uPriceVInc.toFixed(2),
+    DiscountAmount: discountAmount.toFixed(2),
+    "Discount%": discountPercent.toFixed(2),
   };
 };
 

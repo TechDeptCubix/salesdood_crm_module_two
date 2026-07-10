@@ -86,6 +86,7 @@ const FloatingItemInformation = ({
           timeout: 5000,
         });
         setBranchData(response || []);
+        console.log("Location stock LOC", response)
       } catch (err) {
         console.error("Error fetching branch data:", err);
         setBranchData([]);
@@ -99,6 +100,7 @@ const FloatingItemInformation = ({
   const shouldHideCost = ["-AC", "-SW", "-ST"].some(code => currentUserAccess.includes(code));
 
   const sortedBranchData = [...branchData].sort((a, b) => {
+    // console.log("Sort brnahc data", sortedBranchData)
     const getSortWeight = (qty) => {
       if (qty > 0) return 1; // Highest priority
       if (qty < 0) return 2; // Middle priority
@@ -124,7 +126,7 @@ const FloatingItemInformation = ({
     >
       <div className="p-2 text-xs">
         <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
-          Stock Info
+          Stock Info - {currentLocation}
         </h3>
 
         {loading && (
@@ -243,39 +245,43 @@ const FloatingItemInformation = ({
 
           <div className="space-y-1">
             {sortedBranchData?.map((branch, index) => {
-              const [locCode] = branch?.LOC.split("-");
+              const [locCode] = branch?.LOC;
 
               return (
                 <div
                   key={`${branch.LOC}-${index}`}
-                  className={`p-1.5 rounded border flex items-center justify-between text-[11px] leading-tight
-            ${branch.Qty > 0
+                  className={`p-2 rounded border text-[11px] leading-tight
+    ${branch.Qty > 0
                       ? "border-green-200 bg-green-50"
                       : "border-red-200 bg-red-50"
                     }`}
                 >
-                  <span
-                    className="font-semibold text-blue-700 truncate w-12"
+                  {/* Location */}
+                  <div
+                    className="font-semibold text-blue-700 truncate"
                     title={branch.LOC}
                   >
-                    {locCode}
-                  </span>
-
-                  <div className="flex items-center gap-1 w-10 justify-end">
-                    <span className="text-gray-500">Qty:</span>
-                    <span
-                      className={`font-medium ${branch.Qty > 0 ? "text-green-700" : "text-red-600"
-                        }`}
-                    >
-                      {branch.Qty}
-                    </span>
+                    {branch.LOC}
                   </div>
 
-                  <div className="flex items-center gap-1 w-20 justify-end">
-                    <span className="text-gray-500">Bin:</span>
-                    <span className="font-medium truncate">
-                      {branch.BIN || "-"}
-                    </span>
+                  {/* Qty & Bin */}
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-gray-500">Qty:</span>
+                      <span
+                        className={`font-medium ${branch.Qty > 0 ? "text-green-700" : "text-red-600"
+                          }`}
+                      >
+                        {branch.Qty}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span className="text-gray-500">Bin:</span>
+                      <span className="font-medium truncate max-w-12">
+                        {branch.BIN || "-"}
+                      </span>
+                    </div>
                   </div>
                 </div>
               );

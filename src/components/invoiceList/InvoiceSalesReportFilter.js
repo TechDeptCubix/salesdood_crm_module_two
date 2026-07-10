@@ -28,7 +28,7 @@ const InvoiceSalesReportFilter = ({
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : "-";
-  console.log("CURRENT_USER_OBJECT", CURRENT_USER_OBJECT)
+  // console.log("CURRENT_USER_OBJECT", CURRENT_USER_OBJECT)
   const SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
   const salesmanParam = checkIfUserHasAccess("MP") ? selectedSalesman || "-" : SALESMAN;
 
