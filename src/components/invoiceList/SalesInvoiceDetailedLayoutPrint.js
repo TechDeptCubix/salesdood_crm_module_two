@@ -299,8 +299,8 @@ const SalesInvoiceDetailedLayoutPrint = (
     vatAmount = isVatApplied
       ? subTotal * vatRate
       : 0;
-
-    grandTotal = subTotal + vatAmount + roundOffValue;
+    console.log("grandTotal", grandTotal, subTotal?.toFixed(2), vatAmount?.toFixed(2), roundOffValue?.toFixed(2))
+    grandTotal = Number(subTotal?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   }
   const amountInWords = convertAmountToWords(
     grandTotal,
@@ -341,31 +341,31 @@ const SalesInvoiceDetailedLayoutPrint = (
     totalsY += 4.5;
   };
 
-  printRightLine("Total (Excl VAT)", totalExclVat);
+  printRightLine("Total (Excl VAT)", totalExclVat?.toFixed(2));
 
   if (Number(specialDiscount) > 0) {
-    printRightLine("Special Discount", specialDiscount);
-    printRightLine("Sub Total", subTotal);
+    printRightLine("Special Discount", specialDiscount?.toFixed(2));
+    printRightLine("Sub Total", subTotal?.toFixed(2));
   }
 
   if (Number(advanceReceived) > 0) {
     printRightLine(
       `Advance Amount ${advancePercent}%`,
-      advanceReceived
+      advanceReceived?.toFixed(2)
     );
   }
 
   if (isVatApplied) {
-    printRightLine(`VAT@${vatPercent}%`, vatAmount);
+    printRightLine(`VAT@${vatPercent}%`, vatAmount?.toFixed(2));
   }
 
   if (roundOffValue !== 0) {
-    printRightLine("Round Off", roundOffValue);
+    printRightLine("Round Off", roundOffValue?.toFixed(2));
   }
 
   printRightLine(
     "GRAND TOTAL (Incl.VAT)",
-    grandTotal,
+    grandTotal?.toFixed(2),
     true
   );
   // === Signature Section ===

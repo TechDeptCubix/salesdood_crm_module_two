@@ -530,12 +530,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           qty: row.tr_qty2 || row.do_qty || row.so_qty,
           originalQty: row.tr_qty2 || row.do_qty || row.so_qty,
           unitPrice: row.funit_pric || row.do_fprice || row.so_fccost || 0,
-          discount: row.discount,
+          discount: row.disc_amt1,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
           itemCost: row.unit_cost || row.unitCost || 0,
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
+          // "Disc%": row.fdisc_amt1,
+          'Discount%':row.disc_amt1
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(

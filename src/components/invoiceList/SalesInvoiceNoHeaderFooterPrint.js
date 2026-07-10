@@ -284,16 +284,16 @@ const SalesInvoiceNoHeaderFooterPrint = (
       ? advanceReceived * vatRate
       : 0;
 
-    grandTotal = advanceReceived + vatAmount + roundOffValue;
+    grandTotal = Number(advanceReceived?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   } else {
     // Normal invoice calculation
     vatAmount = isVatApplied
       ? subTotal * vatRate
       : 0;
 
-    grandTotal = subTotal + vatAmount + roundOffValue;
+    grandTotal = Number(subTotal?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   }
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const amountInWords = convertAmountToWords(grandTotal?.toFixed(2), firstItem.fc || "AED");
 
   let totalRows = 2;
   if (Number(specialDiscount) > 0) totalRows += 2;
@@ -330,26 +330,26 @@ const SalesInvoiceNoHeaderFooterPrint = (
     totalsY += 4.5;
   };
 
-  printRightLine("Total (Excl vat)", totalExclVat);
+  printRightLine("Total (Excl vat)", totalExclVat?.toFixed(2));
 
   if (Number(specialDiscount) > 0) {
-    printRightLine("Special Discount", specialDiscount);
-    printRightLine("Sub Total", subTotal);
+    printRightLine("Special Discount", specialDiscount?.toFixed(2));
+    printRightLine("Sub Total", subTotal?.toFixed(2));
   }
 
   if (Number(advanceReceived) > 0) {
-    printRightLine(`Advance Amount ${advancePercent}%`, advanceReceived);
+    printRightLine(`Advance Amount ${advancePercent}%`, advanceReceived?.toFixed(2));
   }
 
   if (isVatApplied) {
-    printRightLine(`VAT@${vatPercent}%`, vatAmount);
+    printRightLine(`VAT@${vatPercent}%`, vatAmount?.toFixed(2));
   }
 
   if (roundOffValue !== 0) {
-    printRightLine("Round Off", roundOffValue);
+    printRightLine("Round Off", roundOffValue?.toFixed(2));
   }
 
-  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal, true);
+  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal?.toFixed(2), true);
 
   // === Signature Section ===
   const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
