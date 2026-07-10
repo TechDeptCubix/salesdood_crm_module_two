@@ -25,9 +25,10 @@ const useColumnManager = ({
   const [dragOverIndex, setDragOverIndex] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Refs
+  // Refs to prevent premature API overwrites
   const tableRef = useRef();
   const timeoutRef = useRef(null);
+  const isConfigLoaded = useRef(false); // <-- CRITICAL: Tracks if API load finished
 
   const dataKeysString = useMemo(() => {
     if (!data || data.length === 0) return "";
@@ -45,6 +46,14 @@ const useColumnManager = ({
     () => baseColumns.map((col) => col.field),
     [baseColumns]
   );
+
+  // Synchronize columnsOrder with fieldNames once data loads (if no API config exists yet)
+  useEffect(() => {
+    if (fieldNames.length > 0 && columnsOrder.length === 0) {
+      const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+      setColumnsOrder(defaultOrder);
+    }
+  }, [fieldNames, defaultColumnsOrder]);
 
   // Calculate column widths based on percentages
   const calculateColumnWidths = useCallback(
@@ -127,16 +136,13 @@ const useColumnManager = ({
       const recalculated = calculateColumnWidths(updated, base);
       setColumnWidths(recalculated);
     },
-    [userResizedWidths, calculateColumnWidths, screenCode]
+    [userResizedWidths, calculateColumnWidths]
   );
 
   // Handle visibility change
-  const handleVisibilityChange = useCallback(
-    (model) => {
-      setColumnVisibilityModel(model);
-    },
-    [screenCode]
-  );
+  const handleVisibilityChange = useCallback((model) => {
+    setColumnVisibilityModel(model);
+  }, []);
 
   // Drag and drop handlers
   const handleDragStart = (e, field) => {
@@ -226,8 +232,8 @@ const useColumnManager = ({
         const visible = columnVisibilityModel[field] !== false;
         const percent = visible
           ? userResizedWidths[field] ??
-            defaultColumnPercents[field] ??
-            DEFAULT_PERCENT
+          defaultColumnPercents[field] ??
+          DEFAULT_PERCENT
           : 0;
         return `${field}:${percent}`;
       })
@@ -235,31 +241,33 @@ const useColumnManager = ({
   };
 
   const buildColumnOrderString = () => {
-    // Use columnsOrder if it has values, otherwise use defaultColumnsOrder or fieldNames
     const orderToUse =
       columnsOrder.length > 0
         ? columnsOrder
         : defaultColumnsOrder.length > 0
-        ? defaultColumnsOrder
-        : fieldNames;
+          ? defaultColumnsOrder
+          : fieldNames;
     return orderToUse.join(";");
   };
 
   // Send column config to API
   const sendColumnConfigToApi = async () => {
+    // SECURITY GUARD: If config hasn't loaded yet, do not overwrite database!
+    if (!isConfigLoaded.current) return;
+
     const CmpCode = companyCode;
-    const C_style = buildColumnStyleString(); // Only widths
-    const C_style2 = buildColumnOrderString(); // Only order
-    const C_style3 = ""; // extra (not used)
+    const C_style = buildColumnStyleString();
+    const C_style2 = buildColumnOrderString();
+    const C_style3 = "";
     const C_scrncode = screenCode;
     const c_user = "-";
 
     const payload = [
       {
         CmpCode,
-        C_style, // "code:14.65;sino:2;description:20"
-        C_style2, // Column order
-        C_style3, // extra (not used)
+        C_style,
+        C_style2,
+        C_style3,
         C_scrncode,
         c_user,
       },
@@ -278,9 +286,13 @@ const useColumnManager = ({
 
   // Load column config from API
   const loadColumnConfigFromApi = async () => {
-    if (!baseUrl || !companyCode || !request) return;
+    if (!baseUrl || !companyCode || !request) {
+      isConfigLoaded.current = true; // No credentials, allow local adjustments
+      return;
+    }
 
     try {
+      isConfigLoaded.current = false; // Reset lock on structural changes
       const url = `${baseUrl}/api/CpaysCount/${companyCode}/SCREENSTYLE/-/${screenCode}`;
       const response = await request({
         url: url,
@@ -306,7 +318,6 @@ const useColumnManager = ({
           });
 
           setUserResizedWidths(parsedWidths);
-          // Merge with initial visibility to include new fields
           setColumnVisibilityModel((prev) => ({ ...prev, ...parsedVisibility }));
         }
 
@@ -314,21 +325,24 @@ const useColumnManager = ({
           const orderArray = config.C_style2.split(";").map((field) =>
             field.trim()
           );
-          // Add any new fields that aren't in the saved order
-          setColumnsOrder((prev) => {
-            const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
-            const newFields = defaultOrder.filter((f) => !orderArray.includes(f));
-            return [...orderArray, ...newFields];
-          });
+
+          const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+          const newFields = defaultOrder.filter((f) => !orderArray.includes(f));
+          setColumnsOrder([...orderArray, ...newFields]);
         }
       }
     } catch (err) {
       console.error("Failed to load column config from API", err);
+    } finally {
+      // Mark configuration loaded so future local state changes trigger auto-save safely
+      isConfigLoaded.current = true;
     }
   };
 
   // Debounced API save
   useEffect(() => {
+    if (!isConfigLoaded.current) return; // Prevent fire on mount/reset loops
+
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
@@ -343,7 +357,7 @@ const useColumnManager = ({
     };
   }, [columnWidths, columnVisibilityModel, columnsOrder]);
 
-  // Load config on mount
+  // Load config on mount/credential change
   useEffect(() => {
     loadColumnConfigFromApi();
   }, [baseUrl, companyCode, screenCode]);
@@ -360,7 +374,7 @@ const useColumnManager = ({
         return {
           ...baseColumn,
           width: columnWidths[field] || baseColumn.minWidth || 100,
-          flex: 0, // Disable flex to use fixed widths
+          flex: 0,
         };
       })
       .filter(Boolean);
@@ -373,10 +387,7 @@ const useColumnManager = ({
   ]);
 
   return {
-    // Refs
     tableRef,
-
-    // State
     columnVisibilityModel,
     columnsOrder,
     showColumnManager,
@@ -385,8 +396,6 @@ const useColumnManager = ({
     dragOverIndex,
     isDragging,
     finalColumns,
-
-    // Handlers
     handleColumnResize,
     handleVisibilityChange,
     handleDragStart,
@@ -398,8 +407,6 @@ const useColumnManager = ({
     resetColumnOrder,
     toggleColumnVisibility,
     getColumnDisplayName,
-
-    // Utilities
     buildColumnStyleString,
     buildColumnOrderString,
   };

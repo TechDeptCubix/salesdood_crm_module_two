@@ -36,6 +36,7 @@ const InvoiceList = () => {
     currentEnd,
     currentStart,
     totalCount,
+    refreshDocumentList
   } = useDocumentList({
     docType: "INV",
     docLabel: "Invoice",
@@ -131,6 +132,7 @@ const InvoiceList = () => {
               showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
                 canUserSeeThis("YV")}
               config={config}
+              refreshDocumentList={refreshDocumentList}
 
             />
           </div>

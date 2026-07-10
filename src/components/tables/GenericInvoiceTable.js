@@ -45,7 +45,7 @@ const GenericInvoiceTable = ({
   currentStockInhand,
   mode,
   documentType,
-  itemPricing,
+  itemPricing, disabledFields = []
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -1952,6 +1952,8 @@ const GenericInvoiceTable = ({
           <FormControl size="small" fullWidth variant="standard">
             <Select
               value={safeValue}
+              disabled={disabledFields.includes(field)}
+
               onChange={(e) => {
                 e.stopPropagation();
                 updateItem(params.row.id, field, e.target.value);
@@ -2002,7 +2004,14 @@ const GenericInvoiceTable = ({
                 fontFamily: "inherit",
                 position: "relative",
                 fontSize: "0.875rem",
-                // ... Your DataGrid cell/header styles remain exactly the same
+                opacity: disabledFields.includes(field) ? 1 : 1,
+                backgroundColor: disabledFields.includes(field) ? "#f3f4f6" : "transparent",
+                cursor: disabledFields.includes(field) ? "not-allowed" : "inherit",
+                "& .MuiSelect-select": {
+                  cursor: disabledFields.includes(field) ? "not-allowed" : "inherit",
+                  color: disabledFields.includes(field) ? "#9ca3af" : "inherit",
+                },
+
                 "& .MuiDataGrid-cell": {
                   borderColor: "#e5e7eb",
                   padding: 0,
@@ -2017,6 +2026,7 @@ const GenericInvoiceTable = ({
                   backgroundColor: "#f9fafb",
                   borderBottom: "1px solid #d1d5db",
                 },
+
                 "& .MuiDataGrid-columnHeader": {
                   fontWeight: 600,
                   color: "#374151",
@@ -2254,7 +2264,7 @@ const GenericInvoiceTable = ({
     rowUnitOptions,
     getBaseColumn,
     salesmanOptions,
-    documentData,
+    documentData,disabledFields
   ]);
 
   useEffect(() => {

@@ -57,13 +57,13 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [items, setItems] = useState(() =>
     purchaseData.map((item) => ({
       ...item,
-      location: item.location || deptLocation,
+      location: 'I' || deptLocation,
     })),
   );
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
   const [currentLocation, setCurrentLocation] = useState(
-    localStorage.getItem("departmentLocation") || "A",
+    "I",
   );
   const [itemInfo, setItemInfo] = useState({
     qtyInhand: 0,
@@ -123,7 +123,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     productCode: "",
     productDescription: "",
     unitCost: "0",
-    location: "",
+    location: 'K',
   });
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -163,6 +163,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           shipRef: main.shipref || prev.shipRef,
           woNo: main.CCNO || prev.woNo,
           otherCostsTotal: main.othercost || "0",
+          location: main.lcno || ""
         }));
         setDiscountAmount(main.discount ?? main.discount ?? 0);
         setRoundOff(main.rdoff ?? 0);
@@ -174,7 +175,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           sino: idx + 1,
           code: r.code || "",
           description: r.idesc || r.Description || "",
-          location: r.locn || "A",
+          location: r.locn || "",
           unit: r.unit || "PCS",
           qty: Number(r.tr_qty2 ?? r.tr_qty ?? r.tr_qty2) || 0,
           unitCost: Number(r.unit_cost ?? r.unit_price ?? r.funit_cost ?? 0),
@@ -275,8 +276,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             description: r.DESCRIPTION || "",
             location:
               r.locn ||
-              localStorage.getItem("departmentdepartmentLocation") ||
-              "A",
+              // localStorage.getItem("departmentdepartmentLocation") ||
+              "I",
             unit: r.unit || "PCS",
             qty: r.QTY || 0,
             unitCost: r.Cost || 0,
