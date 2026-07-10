@@ -400,9 +400,7 @@ const ProductListing = ({
 
     if (selectedProduct?.Code) {
       const route =
-        COMPANY_CODE?.toUpperCase() === "SUNRISEWEB"
-          ? "/itemCreationAutoparts"
-          : "/itemCreation";
+        "/itemCreation";
 
       navigate(route, { state: selectedProduct.Code });
     }
@@ -515,7 +513,7 @@ const ProductListing = ({
                   {refreshingStock ? "Refreshing..." : "Refresh"}
                 </button>
 
-                {(canUserSeeThis("AE") || canUserSeeThis("JM")) && (
+                {(canUserSeeThis("AE")) && (
                   <button
                     disabled={!selectedProduct?.Code}
                     onClick={() => handleNavigateEdit(selectedProduct)}

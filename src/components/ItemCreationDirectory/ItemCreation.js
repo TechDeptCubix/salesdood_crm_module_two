@@ -655,7 +655,7 @@ const ItemCreation = () => {
 
       const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
       const response = await axios.get(
-        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${value}`,
+        `${apiBaseURL}/api/DupCheck/${company_code_from_local_storage}/CODE/${encodeURIComponent(value)}`,
       );
       const data = response.data[0];
       if (data.COUNT != 0) {
@@ -669,9 +669,32 @@ const ItemCreation = () => {
     }
   };
 
-  const handleCreateNewItem = () => {
-    // Keep the code so the user can modify it (e.g. append a suffix)
+  const handleCreateNewItem = async () => {
     setShowCodeModal(false);
+    try {
+      let company_code = localStorage.getItem("companyCode") || "-";
+      let apiPaths = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+      const apiBaseURL = apiPaths[0]?.API_CONFIG;
+      const encodedItemCode = encodeURIComponent(duplicateCode);
+      const targetURL = `${apiBaseURL}/api/CpaysCount/${company_code}/ITEMDETAIL/${encodedItemCode}/-`;
+      const res = await axios.get(targetURL);
+      const item = res.data[0];
+
+      setFormData({
+        ...initialFormData,
+        code: item.code || "",
+        description: item.desc || "",
+      });
+      setSelectedItemType(item.dac === true ? "service" : "inventory");
+      setIsEdit(false);
+      setMakeInactive(false);
+      setOnlineMarketplace(false);
+      setBlockFromOrder(false);
+    } catch (error) {
+      console.error("Error fetching item details:", error);
+    }
   };
 
   const fetchModalTotalCount = async (
@@ -777,98 +800,11 @@ const ItemCreation = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModalOpen, searchBy, modalPageSize, modalPageNumber]);
 
-  const handleProductSelectFromModal = async (product) => {
-    console.log("Product selected for replication:", product);
+  const handleProductSelectFromModal = (product) => {
+    console.log("Product selected from modal:", product);
     setIsModalOpen(false);
-    try {
-      let company_code_from_local_storage = localStorage.getItem("companyCode")
-        ? localStorage.getItem("companyCode")
-        : "-";
-      let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      const apiBaseURL = apiPaths_from_local_storage[0]?.API_CONFIG;
-      const encodedItemCode = encodeURIComponent(product.Code);
-      const targetURL = `${apiBaseURL}/api/CpaysCount/${company_code_from_local_storage}/ITEMDETAIL/${encodedItemCode}/-`;
-      console.log("targetURL", targetURL);
-      const res = await axios.get(
-        targetURL,
-      );
-      console.log("Item Data retrived", res.data[0]);
-      const item = res.data[0];
-
-      const mappedData = {
-        ...initialFormData,
-        code: item.code || "",
-        oem: item.batch || "",
-        description: item.desc || "",
-        modelNo: item.modelno1 || "",
-
-        makeInactive: item.active === "A",
-        onlineMarketplace: item.VOLACTIVE === "A",
-        blockFromOrder: item.SPRICETYPE === "A",
-        group: item.group || "",
-        subGroup: item.sgroup || "",
-        category: item.categ || "",
-        subCategory: item.scateg || "",
-        openingQty: item.qty_open || "",
-        openingCost: item.cost_open || "",
-        baseUnit: item.unit || "",
-        baseBin: item.location || "",
-        minQty: item.qty_rorder || "",
-
-        classType: item.modelno3 || "",
-
-        volume: item.gweight || "0",
-        weight: item.weight || "0",
-        hsCode: item.class || "0",
-        origin: item.store_no || "",
-        flashCommentType: item.desc2 || "",
-
-        retailPrice: item.price_unit || "0",
-        resellerPrice: item.price2 || "0",
-        exportPrice: item.priced || "0",
-        blockPrice: item.cost_fifo > 0 ? item.cost_fifo : item.price3 || "0",
-
-        dcp: item.cost_fifo || "0",
-        lpCost: item.LPCOST || "0",
-        costAvg: item.cost_avg || "0",
-        balanceQty: Number(item.rcvd_ytd - item.issd_ytd) || "0",
-
-        ocGrossWeight: item.GrossWeight_OC || "0",
-        ocNetWeight: item.NetWeight_OC || "0",
-        ocCartonSize: item.CartonSize_OC || "0",
-        ocPcsBox: item.PcsBox_OC || "0",
-        ocLength: item.Length_OC || "0",
-        ocBreadth: item.Breadth_OC || "0",
-        ocHeight: item.Height_OC || "0",
-        ocCbm: item.CBM_Master_OC || "0",
-
-        icWeight: item.Weight_IC || "0",
-        icCartonSize: item.CartonSize_IC || "0",
-        icQtyBox: item.Qty_InnerBox_IC || "0",
-        icLength: item.Length_IC || "0",
-        icBreadth: item.Breadth_IC || "0",
-        icHeight: item.Height_IC || "0",
-        icCbm: item.CBM_InnerBox_IC || "0",
-
-        desc1: item.desc1 || "",
-      };
-
-      setMakeInactive(mappedData.makeInactive);
-      setOnlineMarketplace(mappedData.onlineMarketplace);
-      setBlockFromOrder(mappedData.blockFromOrder);
-      setFormData(mappedData);
-      setSelectedItemType("inventory");
-      setIsEdit(false);
-      setFetchImageAllow(true);
-
-      if (item.code) {
-        codeDupCheck(item.code);
-      }
-    } catch (error) {
-      console.error("Error loading item details for replication");
-    }
+    setDuplicateCode(product.Code || "");
+    setShowCodeModal(true);
   };
 
   const handleEditExistingItem = async (editItemCode) => {
@@ -1531,51 +1467,51 @@ const ItemCreation = () => {
       </div>
 
       {/* Buttons */}
-      {canUserSeeThis("AE") ? (
-        <div className="flex justify-center space-x-3 pt-4">
-          <Tooltip
-            title={
-              !formData.code
-                ? "Please enter code"
-                : isSaveDisabled
-                  ? "check for any missing Qty in BOM"
-                  : ""
-            }
-            arrow
-          >
-            <span>
-              <button
-                className={`px-4 py-2 rounded text-white 
+      {/* {canUserSeeThis("AE") ? ( */}
+      <div className="flex justify-center space-x-3 pt-4">
+        <Tooltip
+          title={
+            !formData.code
+              ? "Please enter code"
+              : isSaveDisabled
+                ? "check for any missing Qty in BOM"
+                : ""
+          }
+          arrow
+        >
+          <span>
+            <button
+              className={`px-4 py-2 rounded text-white 
     ${!formData.code || isSaveDisabled
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-600 hover:bg-blue-700"
-                  }`}
-                onClick={save}
-                disabled={!formData.code || isSaveDisabled}
-              >
-                {isEdit ? "Update Item" : "Save Item"}
-              </button>
-            </span>
-          </Tooltip>
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-blue-600 hover:bg-blue-700"
+                }`}
+              onClick={save}
+              disabled={!formData.code || isSaveDisabled}
+            >
+              {isEdit ? "Update Item" : "Save Item"}
+            </button>
+          </span>
+        </Tooltip>
 
-          <button
-            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-            onClick={() => {
-              setFormData(initialFormData);
-              setIsEdit(false);
-              BOMRef.current.resetBOM();
-            }}
-          >
-            Clear
-          </button>
-        </div>
-      ) : (
+        <button
+          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+          onClick={() => {
+            setFormData(initialFormData);
+            setIsEdit(false);
+            BOMRef.current.resetBOM();
+          }}
+        >
+          Clear
+        </button>
+      </div>
+      {/* ) : (
         <div className="flex justify-center space-x-3 pt-4">
           <span className="text-red-500 font-semibold">
             You do not have access to create or edit items.
           </span>
         </div>
-      )}
+      )} */}
 
       {showCodeModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
@@ -1592,17 +1528,19 @@ const ItemCreation = () => {
             <div className="flex justify-between gap-3">
               <button
                 onClick={handleCreateNewItem}
-                className="w-1/2 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-700"
+                className={`${canUserSeeThis("AE") ? "w-1/2" : "w-full"} py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-700`}
               >
                 Create New Item
               </button>
 
-              <button
-                onClick={() => handleEditExistingItem(duplicateCode)}
-                className="w-1/2 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                Edit Item
-              </button>
+              {canUserSeeThis("AE") && (
+                <button
+                  onClick={() => handleEditExistingItem(duplicateCode)}
+                  className="w-1/2 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  Edit Item
+                </button>
+              )}
             </div>
           </div>
         </div>
