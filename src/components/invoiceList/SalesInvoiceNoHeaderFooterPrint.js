@@ -309,12 +309,34 @@ const SalesInvoiceNoHeaderFooterPrint = (
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("Remarks :", margin + 4, textY);
-  textY += 6;
+
+  // 1. Amount in Words Section (Rendered First)
   doc.setFont(undefined, "bolditalic");
   doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
 
+  // Calculate the height of the Amount in Words block to push Remarks down correctly
+  const splitAmount = doc.splitTextToSize(amountInWords, contentWidth * 0.52);
+  textY += (splitAmount.length * 4.5) + 1.5; // Moves cursor down past the amount block
+
+  // 2. Remarks Section (Rendered Under Amount in Words)
+  doc.setFont(undefined, "normal");
+  const label = "Remarks : ";
+  doc.text(label, margin + 4, textY);
+
+  if (firstItem.terms) {
+    // Calculate how much space the "Remarks : " label takes
+    const labelWidth = doc.getTextWidth(label);
+
+    // Print the terms right next to the label, constrained to the remaining available width
+    const remainingWidth = (contentWidth * 0.52) - labelWidth;
+    doc.text(firstItem.terms, margin + 4 + labelWidth, textY, { maxWidth: remainingWidth });
+
+    // Adjust textY if you need to track vertical space for anything below this section
+    const splitTerms = doc.splitTextToSize(firstItem.terms, remainingWidth);
+    textY += (splitTerms.length - 1) * 4.5;
+  }
+
+  // Totals Column (Right Side)
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 

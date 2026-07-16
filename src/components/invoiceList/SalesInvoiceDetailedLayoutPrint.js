@@ -20,7 +20,7 @@ const SalesInvoiceDetailedLayoutPrint = (
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
   if (!invoiceData || invoiceData.length === 0) return;
-  console.log("reportWatermarkImage", reportWatermarkImage)
+  // console.log("reportWatermarkImage", reportWatermarkImage)
   const firstItem = invoiceData[0];
   const isVatApplied = firstItem.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
@@ -123,10 +123,14 @@ const SalesInvoiceDetailedLayoutPrint = (
         ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
         : "-"
       }`,
-      `LPO No: ${firstItem.lpo_no || "-"}`,
-      ...doNoLines.map((line, index) =>
-        index === 0 ? `DO No: ${line}` : `        ${line}`
-      ),
+      ...(firstItem.lpo_no && firstItem.lpo_no !== "0" && firstItem.lpo_no !== 0
+        ? [`LPO No: ${firstItem.lpo_no}`]
+        : []),
+      ...(firstItem.do_data && firstItem.do_data.trim() !== ""
+        ? doNoLines.map((line, index) =>
+          index === 0 ? `DO No: ${line}` : `        ${line}`
+        )
+        : []),
       `Salesman: ${firstItem.sale_man || "-"}`,
     ];
 
@@ -320,12 +324,34 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("Remarks :", margin + 4, textY);
-  textY += 6;
+
+  // 1. Amount in Words Section (Rendered First)
   doc.setFont(undefined, "bolditalic");
   doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
 
+  // Calculate the height of the Amount in Words block to push Remarks down correctly
+  const splitAmount = doc.splitTextToSize(amountInWords, contentWidth * 0.52);
+  textY += (splitAmount.length * 4.5) + 1.5; // Moves cursor down past the amount block
+
+  // 2. Remarks Section (Rendered Under Amount in Words)
+  doc.setFont(undefined, "normal");
+  const label = "Remarks : ";
+  doc.text(label, margin + 4, textY);
+
+  if (firstItem.terms) {
+    // Calculate how much space the "Remarks : " label takes
+    const labelWidth = doc.getTextWidth(label);
+
+    // Print the terms right next to the label, constrained to the remaining available width
+    const remainingWidth = (contentWidth * 0.52) - labelWidth;
+    doc.text(firstItem.terms, margin + 4 + labelWidth, textY, { maxWidth: remainingWidth });
+
+    // Adjust textY if you need to track vertical space for anything below this section
+    const splitTerms = doc.splitTextToSize(firstItem.terms, remainingWidth);
+    textY += (splitTerms.length - 1) * 4.5;
+  }
+
+  // Totals Column (Right Side)
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 
@@ -342,7 +368,6 @@ const SalesInvoiceDetailedLayoutPrint = (
   };
 
   printRightLine("Total (Excl VAT)", totalExclVat?.toFixed(2));
-
   if (Number(specialDiscount) > 0) {
     printRightLine("Special Discount", specialDiscount?.toFixed(2));
     printRightLine("Sub Total", subTotal?.toFixed(2));
@@ -400,11 +425,11 @@ const SalesInvoiceDetailedLayoutPrint = (
 
         // Safe check for opacity handling
         if (typeof doc.GState === "function") {
-          doc.setGState(new doc.GState({ opacity: 0.20 }));
+          doc.setGState(new doc.GState({ opacity: 0.03 }));
         }
 
-        const watermarkWidth = 120; // Slightly widened for centralized emphasis
-        const watermarkHeight = 120;
+        const watermarkWidth = 100; // Slightly widened for centralized emphasis
+        const watermarkHeight = 100;
         const x = (pageWidth - watermarkWidth) / 2;
         const y = (pageHeight - watermarkHeight) / 2;
 

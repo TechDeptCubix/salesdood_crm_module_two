@@ -12,6 +12,7 @@ const NoCodeWithHeaderLayoutPrint = (
   VAT_PERCENTAGE,
   qrCodeImage,
   reportSealImage,
+  reportWatermarkImage,
 ) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -127,10 +128,14 @@ const NoCodeWithHeaderLayoutPrint = (
         ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
         : "-"
       }`,
-      `LPO No: ${firstItem.lpo_no || "-"}`,
-      ...doNoLines.map((line, index) =>
-        index === 0 ? `DO No: ${line}` : `        ${line}`
-      ),
+      ...(firstItem.lpo_no && firstItem.lpo_no !== "0" && firstItem.lpo_no !== 0
+        ? [`LPO No: ${firstItem.lpo_no}`]
+        : []),
+      ...(firstItem.do_data && firstItem.do_data.trim() !== ""
+        ? doNoLines.map((line, index) =>
+          index === 0 ? `DO No: ${line}` : `        ${line}`
+        )
+        : []),
       `Salesman: ${firstItem.sale_man || "-"}`,
     ];
 
@@ -318,12 +323,34 @@ const NoCodeWithHeaderLayoutPrint = (
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("Remarks :", margin + 4, textY);
-  textY += 6;
+
+  // 1. Amount in Words Section (Rendered First)
   doc.setFont(undefined, "bolditalic");
   doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
 
+  // Calculate the height of the Amount in Words block to push Remarks down correctly
+  const splitAmount = doc.splitTextToSize(amountInWords, contentWidth * 0.52);
+  textY += (splitAmount.length * 4.5) + 1.5; // Moves cursor down past the amount block
+
+  // 2. Remarks Section (Rendered Under Amount in Words)
+  doc.setFont(undefined, "normal");
+  const label = "Remarks : ";
+  doc.text(label, margin + 4, textY);
+
+  if (firstItem.terms) {
+    // Calculate how much space the "Remarks : " label takes
+    const labelWidth = doc.getTextWidth(label);
+
+    // Print the terms right next to the label, constrained to the remaining available width
+    const remainingWidth = (contentWidth * 0.52) - labelWidth;
+    doc.text(firstItem.terms, margin + 4 + labelWidth, textY, { maxWidth: remainingWidth });
+
+    // Adjust textY if you need to track vertical space for anything below this section
+    const splitTerms = doc.splitTextToSize(firstItem.terms, remainingWidth);
+    textY += (splitTerms.length - 1) * 4.5;
+  }
+
+  // Totals Column (Right Side)
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 
@@ -384,6 +411,26 @@ const NoCodeWithHeaderLayoutPrint = (
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
+
+    // === Watermark Addition ===
+    if (reportWatermarkImage && reportWatermarkImage.trim() !== "") {
+      try {
+        const cleanBase64 = reportWatermarkImage.replace(/\s/g, "");
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 0.03 }));
+        }
+        const watermarkWidth = 120;
+        const watermarkHeight = 120;
+        const x = (pageWidth - watermarkWidth) / 2;
+        const y = (pageHeight - watermarkHeight) / 2;
+        doc.addImage(cleanBase64, "PNG", x, y, watermarkWidth, watermarkHeight);
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 1 }));
+        }
+      } catch (e) {
+        console.warn("Could not render base64 watermark image properly:", e);
+      }
+    }
 
     if (REPORT_FOOTER_IMAGE) {
       doc.addImage(

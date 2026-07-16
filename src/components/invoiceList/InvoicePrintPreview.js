@@ -25,15 +25,16 @@ const InvoicePrintPreview = ({
   COMPANY_NAME,
   VAT_PERCENTAGE,
   ZATCASTATUS,
+  reportSealImage,
+  reportWatermarkImage,
 }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("Sales Invoice");
   const [selectedPrintTemplate, setSelectedPrintTemplate] =
     useState("template1");
   const [invoiceData, setInvoiceData] = useState(null);
   const [qrCodeData, setQrCodeData] = useState(null);
-  const [reportSealImage, setReportSealImage] = useState(null);
-  const [reportWatermarkImage, setReportWatermarkImage] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [error, setError] = useState(null);
 
   const salesTemplates = [
@@ -99,22 +100,6 @@ const InvoicePrintPreview = ({
     }
   }, [BASE_URL, COMPANY_CODE, invoiceNo, DEPARTMENT]);
 
-  const fetchSealData = useCallback(async () => {
-    try {
-      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${DEPARTMENT}/-`;
-      const response = await fetch(url);
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.length > 0 && data[0].SEAL) {
-          setReportSealImage(data[0].SEAL);
-          setReportWatermarkImage(data[0].watermark);
-        }
-      }
-    } catch (err) {
-      console.warn("Error fetching seal data:", err);
-    }
-  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
-
   useEffect(() => {
     if (invoiceNo) {
       fetchInvoiceData();
@@ -122,14 +107,11 @@ const InvoicePrintPreview = ({
       if (COMPANY_CODE === "SAURISE") {
         fetchQRCodeData();
       }
-
-      fetchSealData();
     }
   }, [
     invoiceNo,
     fetchInvoiceData,
     fetchQRCodeData,
-    fetchSealData,
     COMPANY_CODE,
   ]);
   const generateQRCodeImage = async (qrData) => {
@@ -152,78 +134,82 @@ const InvoicePrintPreview = ({
   };
 
   const handlePrint = async () => {
+    console.log("handlePrint called");
     if (!invoiceData || invoiceData.length === 0) {
       alert("No invoice data available to print");
       return;
     }
 
-    // Generate QR code image if data exists
-    const qrCodeImage = await generateQRCodeImage(qrCodeData);
-
-    let docType = "";
-    switch (selectedTemplate) {
-      case "Sales Invoice":
-        docType = "INVOICEPRINT";
-        break;
-      case "Delivery Note":
-        docType = "DELIVERYPRINT";
-        break;
-      default:
-        docType = "INVOICEPRINT";
-    }
-
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-
-    if (
-      selectedTemplate === "No Code" ||
-      selectedTemplate === "Tax Invoice" ||
-      selectedTemplate === "Delivery Note"
-    ) {
-      generateNoCodePDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    } else if (selectedTemplate === "Sales Invoice") {
-      generateSalesInvoicePDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-        reportWatermarkImage
-      );
-    } else if (selectedTemplate === "Saudi") {
-      generateSaudiTemplates(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    }
-    else if (selectedTemplate === "Invoice DO") {
-      generateInvoiceDoPDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    }
-
-    const pdfBlob = doc.output("bloburl");
-    window.open(pdfBlob);
+    setPrinting(true);
 
     try {
+      // Generate QR code image if data exists
+      const qrCodeImage = await generateQRCodeImage(qrCodeData);
+
+      let docType = "";
+      switch (selectedTemplate) {
+        case "Sales Invoice":
+          docType = "INVOICEPRINT";
+          break;
+        case "Delivery Note":
+          docType = "DELIVERYPRINT";
+          break;
+        default:
+          docType = "INVOICEPRINT";
+      }
+
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      if (
+        selectedTemplate === "No Code" ||
+        selectedTemplate === "Tax Invoice" ||
+        selectedTemplate === "Delivery Note"
+      ) {
+        generateNoCodePDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      } else if (selectedTemplate === "Sales Invoice") {
+        generateSalesInvoicePDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+          reportWatermarkImage
+        );
+      } else if (selectedTemplate === "Saudi") {
+        generateSaudiTemplates(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      }
+      else if (selectedTemplate === "Invoice DO") {
+        generateInvoiceDoPDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      }
+
+      const pdfBlob = doc.output("bloburl");
+      window.open(pdfBlob);
+
+      // Fire-and-forget: log print event without blocking UI
       const logPayload = [
         {
           cmpcode: COMPANY_CODE,
@@ -236,15 +222,15 @@ const InvoicePrintPreview = ({
         },
       ];
 
-      console.log("Logging print action:", logPayload);
-
-      await fetch(`${BASE_URL}/api/CRMDocLogReg`, {
+      fetch(`${BASE_URL}/api/CRMDocLogReg`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(logPayload),
-      });
+      }).catch((err) => console.error("Failed to log print event:", err));
     } catch (err) {
-      console.error("Failed to log print event:", err);
+      console.error("Error during print:", err);
+    } finally {
+      setPrinting(false);
     }
   };
 
@@ -271,6 +257,7 @@ const InvoicePrintPreview = ({
           VAT_PERCENTAGE,
           qrCodeImage,
           reportSealImage,
+          reportWatermarkImage,
         );
         break;
       case "template2":
@@ -285,6 +272,7 @@ const InvoicePrintPreview = ({
           VAT_PERCENTAGE,
           qrCodeImage,
           reportSealImage,
+          reportWatermarkImage,
         );
         break;
       default:
@@ -299,6 +287,7 @@ const InvoicePrintPreview = ({
           VAT_PERCENTAGE,
           qrCodeImage,
           reportSealImage,
+          reportWatermarkImage,
         );
     }
   };
@@ -518,11 +507,15 @@ const InvoicePrintPreview = ({
 
               <button
                 onClick={handlePrint}
-                disabled={loading}
+                disabled={loading || printing}
                 className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Printer className="w-3 h-3" />
-                Print
+                {printing ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Printer className="w-3 h-3" />
+                )}
+                {printing ? "Printing..." : "Print"}
               </button>
             </div>
             {selectedTemplate === "No Code" && (
