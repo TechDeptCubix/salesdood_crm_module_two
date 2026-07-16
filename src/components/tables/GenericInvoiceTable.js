@@ -1515,6 +1515,17 @@ const GenericInvoiceTable = ({
             delete updatedItem._manualTotalEdit;
           }
 
+          // Re-evaluate belowCost flag when price is manually edited
+          if (field === "unitPrice" || field === "unitCost") {
+            const enteredPrice = Number(newValue) || 0;
+            const costAvgVal = Number(itemPricing?.costAvg) || 0;
+            if (enteredPrice > 0 && costAvgVal > 0 && enteredPrice < costAvgVal) {
+              updatedItem._belowCost = true;
+            } else {
+              delete updatedItem._belowCost;
+            }
+          }
+
           // **NEW:** If the code is changing, clear the unit
           if (codeIsChanging) {
             updatedItem.unit = ""; // Clear the unit
@@ -1559,6 +1570,7 @@ const GenericInvoiceTable = ({
       currentStockInhand,
       validateStock,
       setCurrentLocation,
+      itemPricing,
     ],
   );
 
@@ -1604,7 +1616,7 @@ const GenericInvoiceTable = ({
               min: type === "number" ? 0 : undefined,
               title: String(displayValue),
               style: {
-                textAlign: !isCodeField ? "right" : "left",
+                textAlign: type === "number" ? "right" : "left",
                 padding: "0 8px",
                 height: "100%",
                 fontSize: "0.875rem",
@@ -1630,7 +1642,7 @@ const GenericInvoiceTable = ({
                 fontFamily: "inherit",
                 color: isDisabled ? "#9ca3af" : "inherit",
                 cursor: isDisabled ? "not-allowed" : "text",
-                textAlign: !isCodeField ? "right" : "left",
+                textAlign: type === "number" ? "right" : "left",
                 "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
                   WebkitAppearance: "none",
                   margin: 0,
@@ -2264,7 +2276,7 @@ const GenericInvoiceTable = ({
     rowUnitOptions,
     getBaseColumn,
     salesmanOptions,
-    documentData,disabledFields
+    documentData, disabledFields
   ]);
 
   useEffect(() => {
@@ -2327,6 +2339,10 @@ const GenericInvoiceTable = ({
             disableColumnMenu
             disableVirtualization={false}
             disableExtendRowFullWidth={true}
+            getRowClassName={(params) => {
+              if (params.row._belowCost) return "row-below-cost";
+              return "";
+            }}
             componentsProps={{
               row: {
                 onKeyDown: (e) => {
@@ -2392,6 +2408,12 @@ const GenericInvoiceTable = ({
               },
               "& .MuiDataGrid-row:nth-of-type(even)": {
                 backgroundColor: "#fafafa",
+              },
+              "& .MuiDataGrid-row.row-below-cost": {
+                backgroundColor: "#fee2e2",
+                "&:hover": {
+                  backgroundColor: "#fecaca",
+                },
               },
             }}
           />

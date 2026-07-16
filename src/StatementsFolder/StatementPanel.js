@@ -796,7 +796,7 @@ export default function StatementPanel({
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMStatement/${company_code_from_local_storage}/${statementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-
+    console.log("Statement data: ", apiUrl)
     try {
       const response = await axios.get(apiUrl);
       const apiData = response.data;
@@ -1007,7 +1007,8 @@ export default function StatementPanel({
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/${outStatementToAPI}/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
 
     let agingApiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMOutstanding/${company_code_from_local_storage}/OUT_AGING_ACC/${selectedAccountToAPI}/${selectedAccount2ToAPI}/-/${fromDate}/${toDate}/-/-`;
-
+    console.log("Outtstanding url : ", apiUrl)
+    console.log("Aging url : ", agingApiUrl)
     try {
       const [outstandingResponse, agingResponse] = await Promise.all([
         axios.get(apiUrl),

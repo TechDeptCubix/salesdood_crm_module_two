@@ -108,37 +108,33 @@ function Home() {
                             ? navigate(matchedMenu.url_path)
                             : alert("Path not found")
                         }
-                        className={`group relative flex flex-col items-start p-4 rounded-2xl transition-all duration-300 text-left hover:-translate-y-1 ${
-                          isActive
+                        className={`group relative flex flex-col items-start p-4 rounded-2xl transition-all duration-300 text-left hover:-translate-y-1 ${isActive
                             ? "bg-blue-600 shadow-lg shadow-blue-200 ring-4 ring-blue-50"
                             : "bg-white border border-slate-100 hover:border-blue-200 hover:shadow-md"
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`mb-3 p-2 rounded-lg transition-colors ${
-                            isActive
+                          className={`mb-3 p-2 rounded-lg transition-colors ${isActive
                               ? "bg-white/20 text-white"
                               : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
-                          }`}
+                            }`}
                         >
                           <FileText size={18} strokeWidth={2.5} />
                         </div>
 
                         <span
-                          className={`text-xs font-bold leading-tight line-clamp-2 ${
-                            isActive ? "text-white" : "text-slate-700"
-                          }`}
+                          className={`text-xs font-bold leading-tight line-clamp-2 ${isActive ? "text-white" : "text-slate-700"
+                            }`}
                         >
                           {itemMenu.MENUNAME}
                         </span>
 
                         <ArrowUpRight
                           size={14}
-                          className={`absolute top-3 right-3 transition-opacity ${
-                            isActive
+                          className={`absolute top-3 right-3 transition-opacity ${isActive
                               ? "text-white opacity-60"
                               : "text-slate-300 opacity-0 group-hover:opacity-100"
-                          }`}
+                            }`}
                         />
                       </button>
                     );

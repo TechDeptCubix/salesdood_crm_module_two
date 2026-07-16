@@ -235,7 +235,7 @@ function AccountRegFormPopup(props) {
     //here pass 1 as dynamic ie Assset 2 liability 2 etc
 
     let numberToPass = selectAccGroupRow.TYPE;
-    
+
     getAcTypeNewNum(
       `https://cubixweberp.com:213/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${numberToPass}/-/-/-`
     );
@@ -723,9 +723,14 @@ function AccountRegFormPopup(props) {
         {/* Row 3: Balances & Currency */}
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="text-[10px] font-semibold text-gray-400  block mb-1">
-              Opening Bal
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] font-semibold text-gray-400  block mb-1">
+                Opening Bal
+              </label>
+              <span className="text-[10px] font-semibold text-gray-400  block mb-1">
+                View
+              </span>
+            </div>
             <input
               name="open_bal"
               type="number"

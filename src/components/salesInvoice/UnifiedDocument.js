@@ -537,7 +537,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
           // "Disc%": row.fdisc_amt1,
-          'Discount%':row.disc_amt1
+          'Discount%': row.disc_amt1
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
@@ -864,7 +864,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       console.log("Detail Transfer Response:", detailData);
 
       if (detailData && detailData.length > 0) {
-        const items = detailData.map((row, idx) => {
+        let items = detailData.map((row, idx) => {
           //  sono and quotno based on the docType being transferred
           let sono = "0";
           let quotno = "0";
@@ -898,8 +898,21 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             dono: row.do_no || "0",
             sono,
             quotno,
+            costAvg: row.cost_Avg || "",
           };
         });
+        // CostAvg price highlighting for all users
+        const itemsWithBelowCostFlag = items.map((item) => {
+          const code = (item?.code || "").toString().trim();
+          if (!code) return item;
+          const enteredPrice = Number(item.unitPrice) || 0;
+          const costAvgVal = Number(item.costAvg) || 0;
+          if (enteredPrice > 0 && costAvgVal > 0 && enteredPrice < costAvgVal) {
+            return { ...item, _belowCost: true };
+          }
+          return item;
+        });
+        items = itemsWithBelowCostFlag;
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
@@ -1454,6 +1467,26 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         `Please fill in the Qty field for row(s): ${rowNumbers}. Qty cannot be empty or zero.`
       );
       return;
+    }
+    // --- BELOW COST VALIDATION: Check for items highlighted as below cost ---
+    const belowCostItems = itemsToSave.filter((item) => item._belowCost);
+    if (belowCostItems.length > 0) {
+      const itemCodes = belowCostItems
+        .map((item) => item.code)
+        .join(", ");
+      if (checkIfUserHasAccess("MN")) {
+        // User has NO MN access → hard block
+        alert(
+          `Below cost items found: ${itemCodes}\n\nPlease check the highlighted rows before saving.`
+        );
+        return;
+      } else {
+        // User HAS MN access → warning confirm, allow proceed
+        const confirmed = window.confirm(
+          `Warning: Below cost items found: ${itemCodes}\n\nDo you want to continue saving?`
+        );
+        if (!confirmed) return;
+      }
     }
 
     // --- STOCK CHECK VALIDATION (Sales Invoice Only) ---
