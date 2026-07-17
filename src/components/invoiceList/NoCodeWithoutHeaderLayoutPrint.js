@@ -35,7 +35,17 @@ const NoCodeWithoutHeaderLayoutPrint = (
   const footerHeight = 30;
   const sectionHeight = 25;
   const signatureHeight = 30;
-  const bottomBlockHeight = sectionHeight + signatureHeight + 10;
+
+  const remarksContentWidth = (pageWidth - 2 * margin) * 0.70;
+  let remarksHeight = 0;
+  if (firstItem?.terms) {
+    const remarksLines = doc.splitTextToSize(
+      `Remarks : ${firstItem.terms}`,
+      remarksContentWidth
+    );
+    remarksHeight = remarksLines.length * 4 + 4;
+  }
+  const bottomBlockHeight = sectionHeight + signatureHeight + remarksHeight + 10;
 
   // ==========================================
   // REUSABLE STATIONERY HEADER RENDERER
@@ -294,39 +304,17 @@ const NoCodeWithoutHeaderLayoutPrint = (
   if (roundOffValue !== 0) totalRows += 1;
 
   const displaySectionHeight = Math.max(20, totalRows * 4.5 + 10);
-  const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - 5;
+  const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - remarksHeight - 5;
 
-  // Draw container outline block
+  // Draw container outline block (Amount in Words + Totals only)
   doc.rect(margin, sectionTopY, contentWidth, displaySectionHeight);
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
 
-  // 1. Amount in Words Section (Rendered First)
+  // Amount in Words Section
   doc.setFont(undefined, "bolditalic");
   doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
-
-  // Calculate the height of the Amount in Words block to push Remarks down correctly
-  const splitAmount = doc.splitTextToSize(amountInWords, contentWidth * 0.52);
-  textY += (splitAmount.length * 4.5) + 1.5; // Moves cursor down past the amount block
-
-  // 2. Remarks Section (Rendered Under Amount in Words)
-  doc.setFont(undefined, "normal");
-  const label = "Remarks : ";
-  doc.text(label, margin + 4, textY);
-
-  if (firstItem.terms) {
-    // Calculate how much space the "Remarks : " label takes
-    const labelWidth = doc.getTextWidth(label);
-
-    // Print the terms right next to the label, constrained to the remaining available width
-    const remainingWidth = (contentWidth * 0.52) - labelWidth;
-    doc.text(firstItem.terms, margin + 4 + labelWidth, textY, { maxWidth: remainingWidth });
-
-    // Adjust textY if you need to track vertical space for anything below this section
-    const splitTerms = doc.splitTextToSize(firstItem.terms, remainingWidth);
-    textY += (splitTerms.length - 1) * 4.5;
-  }
 
   // Totals Column (Right Side)
   let totalsY = sectionTopY + 5;
@@ -365,8 +353,20 @@ const NoCodeWithoutHeaderLayoutPrint = (
 
   printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal?.toFixed(2), true);
 
+  // Remarks Section (Outside and below the box)
+  if (firstItem.terms) {
+    const remarksY = sectionTopY + displaySectionHeight + 4;
+    const remarksMaxWidth = contentWidth * 0.70;
+    doc.setFontSize(9);
+    doc.setFont(undefined, "italic");
+    const remarksLabel = "Remarks : ";
+    doc.text(remarksLabel, margin + 4, remarksY);
+    const labelW = doc.getTextWidth(remarksLabel);
+    doc.text(firstItem.terms, margin + 4 + labelW, remarksY, { maxWidth: remarksMaxWidth - labelW });
+  }
+
   // === Signature Section ===
-  const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
+  const sigY = sectionTopY + displaySectionHeight + remarksHeight + signatureHeight - 10;
 
   doc.line(15, sigY, 80, sigY);
   doc.setFontSize(9);

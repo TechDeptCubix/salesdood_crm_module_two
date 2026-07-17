@@ -141,6 +141,8 @@ const InvoicePrintPreview = ({
     }
 
     setPrinting(true);
+    // Yield to React so the spinner renders before heavy PDF work
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     try {
       // Generate QR code image if data exists
