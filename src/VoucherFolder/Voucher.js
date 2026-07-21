@@ -572,6 +572,12 @@ const Voucher = () => {
           chqDate: value || "",
           chqdate: value || "",
         };
+      } else if (field === "chqNo") {
+        updatedEntries[index] = {
+          ...updatedEntries[index],
+          chqNo: value || "",
+          chqno: value || "",
+        };
       } else if (field === "Bank") {
         updatedEntries[index] = {
           ...updatedEntries[index],
@@ -1432,7 +1438,9 @@ const Voucher = () => {
         description: row.ACCDESC || row.description || "",
         // Add other mappings as needed
         chqNo: row.chqno || row.chqNo || "",
+        chqno: row.chqno || row.chqNo || "",
         chqDate: row.chqdate || row.chqDate || "",
+        chqdate: row.chqdate || row.chqDate || "",
         JOBCODE: row.job_code || row.JOBCODE || "",
         jvDate: new Date(row.jvdate).toISOString().split("T")[0],
         // Enable VAT toggle if v_amt has a value greater than 0

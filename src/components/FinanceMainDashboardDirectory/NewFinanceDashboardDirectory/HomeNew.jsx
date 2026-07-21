@@ -117,7 +117,8 @@ export default function FinanceDashboard() {
   const { data: cashAccountData, loading: cashAccountLoading, get: fetchCashAccountData } = useApi();
   const { data: bankTotalData, loading: bankTotalLoading, get: fetchBankTotalData } = useApi();
   const { data: bankAccountData, loading: bankAccountLoading, get: fetchBankAccountData } = useApi();
-  const { data: pdcData, loading: pdcLoading, get: fetchPdcData } = useApi();
+  const { data: pdcReceivedData, loading: pdcReceivedLoading, get: fetchPdcReceivedData } = useApi();
+  const { data: pdcIssuedData, loading: pdcIssuedLoading, get: fetchPdcIssuedData } = useApi();
   const { data: salesData, loading: salesLoading, get: fetchSalesData } = useApi();
   const { data: ageingData, loading: ageingLoading, get: fetchAgeingData } = useApi();
   const [showExpiryModal, setShowExpiryModal] = useState(false);
@@ -125,6 +126,10 @@ export default function FinanceDashboard() {
   const [showReceivablesModal, setShowReceivablesModal] = useState(false);
   const [showCashModal, setShowCashModal] = useState(false);
   const [showBankModal, setShowBankModal] = useState(false);
+  const [showPdcReceivedModal, setShowPdcReceivedModal] = useState(false);
+  const [showPdcIssuedModal, setShowPdcIssuedModal] = useState(false);
+  const { data: pdcReceivedListData, loading: pdcReceivedListLoading, get: fetchPdcReceivedList } = useApi();
+  const { data: pdcIssuedListData, loading: pdcIssuedListLoading, get: fetchPdcIssuedList } = useApi();
 
 
   const dropdownRef = useRef(null);
@@ -230,7 +235,8 @@ export default function FinanceDashboard() {
     fetchExpiryList(`${baseUrl}/api/CpaysCount/${company_code_from_local_storage}/ACCDOCEXPIRYLIST/-/-`);
     fetchCollectionData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Collection_kpi/2026-07-06/2026-07-06/-/-/-/-/-`);
     fetchReceivablesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Receivables_Sum/2024-01-01/2026-07-06/-/-/-/-/-`);
-    fetchPdcData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/CASH_FUND_FORCAST_30DAYS/2024-01-01/2026-07-06/-/-/-/-/-`);
+    fetchPdcReceivedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/2024-01-01/2026-07-06/R/-/-/-/-`);
+    fetchPdcIssuedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/2024-01-01/2026-07-06/I/-/-/-/-`);
     fetchSalesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/MONTH_SALES_COMP/2024-01-01/2026-07-06/-/-/-/-/-`);
     fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
       fetchExpenseData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Monthly_Expense_Summary/${fromDate}/${toDate}/-/-/-/-/-`);
@@ -264,6 +270,18 @@ export default function FinanceDashboard() {
       fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
     }
   }, [showReceivablesModal]);
+
+  useEffect(() => {
+    if (showPdcReceivedModal) {
+      fetchPdcReceivedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/2024-01-01/2026-07-06/R/-/-/-/-`);
+    }
+  }, [showPdcReceivedModal]);
+
+  useEffect(() => {
+    if (showPdcIssuedModal) {
+      fetchPdcIssuedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/2024-01-01/2026-07-06/I/-/-/-/-`);
+    }
+  }, [showPdcIssuedModal]);
 
   useEffect(() => {
     if (selectedBranch && fromDate && toDate) {
@@ -324,12 +342,19 @@ export default function FinanceDashboard() {
     return bankTotalData[0];
   }, [bankTotalData]);
 
-  const pdcMetrics = useMemo(() => {
-    if (!pdcData || !Array.isArray(pdcData) || pdcData.length === 0) {
+  const pdcReceivedMetrics = useMemo(() => {
+    if (!pdcReceivedData || !Array.isArray(pdcReceivedData) || pdcReceivedData.length === 0) {
       return null;
     }
-    return pdcData[0];
-  }, [pdcData]);
+    return pdcReceivedData[0];
+  }, [pdcReceivedData]);
+
+  const pdcIssuedMetrics = useMemo(() => {
+    if (!pdcIssuedData || !Array.isArray(pdcIssuedData) || pdcIssuedData.length === 0) {
+      return null;
+    }
+    return pdcIssuedData[0];
+  }, [pdcIssuedData]);
 
   const CHART_COLOR_PRIMARY = '#10b981';
   const CHART_COLOR_SECONDARY = '#6366f1';
@@ -425,21 +450,23 @@ export default function FinanceDashboard() {
     },
     {
       label: 'PDC RECEIVED',
-      value: pdcLoading ? 'Loading...' : (pdcMetrics?.PDC_Received?.toLocaleString() ?? '0'),
+      value: pdcReceivedLoading ? 'Loading...' : (pdcReceivedMetrics?.amt?.toLocaleString() ?? '0'),
       subLabel: 'Post-dated cheques received',
       change: 'Click for details',
       positive: true,
       icon: CheckCircle,
-      gradient: 'from-indigo-400 to-violet-500'
+      gradient: 'from-indigo-400 to-violet-500',
+      onClick: () => setShowPdcReceivedModal(true)
     },
     {
       label: 'PDC ISSUED',
-      value: pdcLoading ? 'Loading...' : (pdcMetrics?.PDC_Issued?.toLocaleString() ?? '0'),
+      value: pdcIssuedLoading ? 'Loading...' : (pdcIssuedMetrics?.amt?.toLocaleString() ?? '0'),
       subLabel: 'Post-dated cheques issued',
       change: 'Click for details',
       positive: false,
       icon: XCircle,
-      gradient: 'from-rose-400 to-pink-500'
+      gradient: 'from-rose-400 to-pink-500',
+      onClick: () => setShowPdcIssuedModal(true)
     },
   ];
 
@@ -1005,7 +1032,7 @@ export default function FinanceDashboard() {
             <FadeInCard delay={480}>
               <div
                 onClick={() => setShowExpiryModal(true)}
-                className="h-full max-h-[480px] flex flex-col bg-white border border-slate-200/80 rounded-xl p-3 shadow-sm card-hover-lift overflow-hidden relative group cursor-pointer"
+                className="h-full max-h-[480px] overflow-y-auto flex flex-col bg-white border border-slate-200/80 rounded-xl p-3 shadow-sm card-hover-lift overflow-hidden relative group cursor-pointer"
               >
                 <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-amber-400 to-red-500" />
                 <div className="relative z-10 flex-1 flex flex-col">
@@ -1027,7 +1054,7 @@ export default function FinanceDashboard() {
                   </div>
 
                   {/* All Expiry Docs List */}
-                  <div className="mt-2 -mx-1 flex-1 overflow-hidden">
+                  <div className="mt-2 -mx-1 flex-1 overflow-hidden ">
                     {expiryListLoading ? (
                       <div className="h-full flex items-center justify-center">
                         <Loader2 size={16} className="animate-spin text-amber-400" />
@@ -1049,7 +1076,7 @@ export default function FinanceDashboard() {
                       //     </div>
                       //   ))}
                       // </div>
-                      <div className="relative bg-white rounded-2xl shadow-2xl w-full  max-h-[80vh] flex flex-col animate-fadeInUp pb-2">
+                      <div className="relative bg-white rounded-2xl  w-full  max-h-[80vh] flex flex-col animate-fadeInUp pb-2">
 
 
                         <div className="flex-1 overflow-y-auto">
@@ -1059,7 +1086,7 @@ export default function FinanceDashboard() {
                               <span className="text-xs text-slate-400 ml-2">Loading document list...</span>
                             </div>
                           ) : expiryListData && expiryListData.length > 0 ? (
-                            <div className="space-y-2">
+                            <div className="space-y-2 pb-4">
                               {expiryListData.map((doc, i) => {
                                 const expDate = new Date(doc.exp_date);
                                 const daysLeft = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
@@ -1127,14 +1154,7 @@ export default function FinanceDashboard() {
                             </div>
                           )}
                         </div>
-
-                        {expiryListData && expiryListData.length > 0 && (
-                          <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between text-xs text-slate-500">
-                            <span>Total: <strong className="text-slate-700">{expiryListData.length}</strong> documents</span>
-                            <span>Expired: <strong className="text-red-600">{expiryListData.filter(d => new Date(d.exp_date) < new Date()).length}</strong></span>
-                            <span>Expiring Soon: <strong className="text-amber-600">{expiryListData.filter(d => { const dl = Math.ceil((new Date(d.exp_date) - new Date()) / (1000 * 60 * 60 * 24)); return dl >= 0 && dl <= 7; }).length}</strong></span>
-                          </div>
-                        )}
+              
                       </div>
                     ) : (
                       <div className="h-full flex items-center justify-center text-[9px] text-slate-400">No docs</div>
@@ -1159,7 +1179,7 @@ export default function FinanceDashboard() {
       {showCashModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowCashModal(false)} />
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col animate-fadeInUp">
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[80vh] flex flex-col animate-fadeInUp">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
@@ -1240,7 +1260,7 @@ export default function FinanceDashboard() {
       {showBankModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowBankModal(false)} />
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col animate-fadeInUp">
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[80vh] flex flex-col animate-fadeInUp">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
@@ -1536,6 +1556,212 @@ export default function FinanceDashboard() {
               <button
                 onClick={() => setShowCollectionModal(false)}
                 className="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDC Received Modal */}
+      {showPdcReceivedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowPdcReceivedModal(false)} />
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[80vh] flex flex-col animate-fadeInUp">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                  <span className="w-1.5 h-5 bg-gradient-to-b from-indigo-500 to-violet-500 rounded-full" />
+                  PDC Received List
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">Pending post-dated cheques received</p>
+              </div>
+              <button
+                onClick={() => setShowPdcReceivedModal(false)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X size={16} className="text-slate-500" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6">
+              {pdcReceivedListLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 size={24} className="text-indigo-500 animate-spin" />
+                  <span className="text-xs text-slate-400 ml-2">Loading PDC data...</span>
+                </div>
+              ) : pdcReceivedListData && pdcReceivedListData.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Total Summary */}
+                  <div className="text-center p-4 bg-gradient-to-r from-indigo-50 to-violet-50 rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total PDC Received</p>
+                    <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                      {pdcReceivedListData.reduce((sum, item) => sum + (item.AMOUNT || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+
+                  {/* PDC Table */}
+                  <div className="overflow-hidden rounded-xl border border-slate-200">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="bg-slate-50 border-b border-slate-200">
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque No</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Customer</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Bank</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Branch</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque Date</th>
+                            <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {pdcReceivedListData.map((row, index) => (
+                            <tr key={index} className="hover:bg-slate-50 transition-colors">
+                              <td className="px-3 py-3">
+                                <p className="text-[10px] font-semibold text-slate-800">{row.CHQNO}</p>
+                              </td>
+                              <td className="px-3 py-3">
+                                <p className="text-[10px] font-semibold text-slate-800 truncate max-w-[200px]">{row.CNAME}</p>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">{row.BANK}</span>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">{row.DEPTNO}</span>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">
+                                  {row.CHQDATE ? new Date(row.CHQDATE).toLocaleDateString() : '-'}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 text-right">
+                                <span className="text-[10px] font-bold text-indigo-600">
+                                  {(row.AMOUNT || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                  <CheckCircle size={32} className="mb-2 text-slate-300" />
+                  <p className="text-xs">No PDC received data available</p>
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+              <button
+                onClick={() => setShowPdcReceivedModal(false)}
+                className="w-full py-2 bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDC Issued Modal */}
+      {showPdcIssuedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowPdcIssuedModal(false)} />
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[80vh] flex flex-col animate-fadeInUp">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                  <span className="w-1.5 h-5 bg-gradient-to-b from-rose-500 to-pink-500 rounded-full" />
+                  PDC Issued List
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">Pending post-dated cheques issued</p>
+              </div>
+              <button
+                onClick={() => setShowPdcIssuedModal(false)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X size={16} className="text-slate-500" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6">
+              {pdcIssuedListLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 size={24} className="text-rose-500 animate-spin" />
+                  <span className="text-xs text-slate-400 ml-2">Loading PDC data...</span>
+                </div>
+              ) : pdcIssuedListData && pdcIssuedListData.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Total Summary */}
+                  <div className="text-center p-4 bg-gradient-to-r from-rose-50 to-pink-50 rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total PDC Issued</p>
+                    <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                      {pdcIssuedListData.reduce((sum, item) => sum + (item.AMOUNT || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+
+                  {/* PDC Table */}
+                  <div className="overflow-hidden rounded-xl border border-slate-200">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="bg-slate-50 border-b border-slate-200">
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque No</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Customer</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Bank</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Branch</th>
+                            <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque Date</th>
+                            <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {pdcIssuedListData.map((row, index) => (
+                            <tr key={index} className="hover:bg-slate-50 transition-colors">
+                              <td className="px-3 py-3">
+                                <p className="text-[10px] font-semibold text-slate-800">{row.CHQNO}</p>
+                              </td>
+                              <td className="px-3 py-3">
+                                <p className="text-[10px] font-semibold text-slate-800 truncate max-w-[200px]">{row.CNAME}</p>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">{row.BANK}</span>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">{row.DEPTNO}</span>
+                              </td>
+                              <td className="px-3 py-3">
+                                <span className="text-[10px] font-medium text-slate-600">
+                                  {row.CHQDATE ? new Date(row.CHQDATE).toLocaleDateString() : '-'}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 text-right">
+                                <span className="text-[10px] font-bold text-rose-600">
+                                  {(row.AMOUNT || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                  <CheckCircle size={32} className="mb-2 text-slate-300" />
+                  <p className="text-xs">No PDC issued data available</p>
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+              <button
+                onClick={() => setShowPdcIssuedModal(false)}
+                className="w-full py-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all"
               >
                 Close
               </button>
