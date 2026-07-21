@@ -209,7 +209,9 @@ const DocumentHeader = ({
         }
       }
 
-      const doc = new jsPDF();
+      const doc = new jsPDF({
+        compress: true
+      });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
 
@@ -379,7 +381,7 @@ const DocumentHeader = ({
                                 ? "BTPRINT"
                                 // : documentType === "QUOTATION"
                                 //   ? "QTPRINT"
-                                  : "DELIVERYPRINT";
+                                : "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,

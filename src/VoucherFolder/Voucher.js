@@ -820,8 +820,8 @@ const Voucher = () => {
       FCBalAmt: item.BALAMT || 0,
       chqNo: "",
       chqno: "",
-      chqDate: "",
-      chqdate: "",
+      chqDate: "", //item.INVDATE
+      chqdate: "",//item.INVDATE
       Bank: "",
       bank: "",
       pdcAcc: "",

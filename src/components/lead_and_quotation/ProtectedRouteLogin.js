@@ -14,7 +14,7 @@ import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoLi
 
 import { motion } from "motion/react";
 import ic_no_logo from "../../img/ic_no_module_image.png";
-
+import AutoLogoutAndGuard from '../../utils/AutoLogout'
 const ProtectedRouteLogin = () => {
   const prevRoute = sessionStorage.getItem("previousRoute");
   const [isModulePanelExpanded, setIsModulePanelExpanded] = useState(false);
@@ -96,11 +96,11 @@ const ProtectedRouteLogin = () => {
   ];
 
   const getRoleOfUser = () => {
-    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
+    const currentUserObject = JSON.parse(localStorage?.getItem("currentUser"));
 
-    const userAccessGroup = currentUserObject[0].accessgrp;
+    const userAccessGroup = currentUserObject[0]?.accessgrp;
 
-    setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
+    setCurrent_role_of_logged_in_user(userAccessGroup?.trim()?.toUpperCase());
   };
 
   useEffect(() => {
@@ -216,6 +216,7 @@ const ProtectedRouteLogin = () => {
         >
           {/* Actual Route Content */}
           <div>
+            {/* <AutoLogoutAndGuard> */}
             <Outlet
               context={{
                 currentSelectedMouleObject,
@@ -223,6 +224,7 @@ const ProtectedRouteLogin = () => {
                 loadinggetAllMenuOfThisRole,
               }}
             />
+            {/* </AutoLogoutAndGuard> */}
           </div>
         </div>
       </div>

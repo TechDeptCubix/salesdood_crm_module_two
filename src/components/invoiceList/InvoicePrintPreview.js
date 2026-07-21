@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
 import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
 import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
-import SalesInvoiceNoHeaderFooterPrint from "./SalesInvoiceNoHeaderFooterPrint";
-import NoCodeWithoutHeaderLayoutPrint from "./NoCodeWithoutHeaderLayoutPrint";
-import NoCodeWithHeaderLayoutPrint from "./NoCodeWithHeaderLayoutPrint";
 import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
 import { CURRENT_USER_NAME } from "../../utils/constants";
 import QRCode from "qrcode";
@@ -246,52 +243,32 @@ const InvoicePrintPreview = ({
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
-    switch (templateId) {
-      case "template1":
-        NoCodeWithoutHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
-        break;
-      case "template2":
-        NoCodeWithHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
-        break;
-      default:
-        NoCodeWithoutHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
+    const options = { showCodeColumn: false };
+
+    if (templateId === "template2") {
+      Object.assign(options, {
+        showHeaderImage: false,
+        showFooterImage: false,
+        showWatermark: false,
+        headerStartY: 30,
+        footerHeight: 30,
+      });
     }
+
+    SalesInvoiceDetailedLayoutPrint(
+      doc,
+      pageWidth,
+      pageHeight,
+      invoiceData,
+      REPORT_FOOTER_IMAGE,
+      REPORT_HEADER_IMAGE,
+      COMPANY_NAME,
+      VAT_PERCENTAGE,
+      qrCodeImage,
+      reportSealImage,
+      reportWatermarkImage,
+      options,
+    );
   };
   const generateSaudiTemplates = (
     doc,
@@ -355,52 +332,32 @@ const InvoicePrintPreview = ({
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
-    switch (templateId) {
-      case "template1":
-        SalesInvoiceDetailedLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
-        break;
-      case "template2":
-        SalesInvoiceNoHeaderFooterPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-        );
-        break;
+    const options = {};
 
-      default:
-        SalesInvoiceDetailedLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
+    if (templateId === "template2") {
+      Object.assign(options, {
+        showHeaderImage: false,
+        showFooterImage: false,
+        showWatermark: false,
+        headerStartY: 35,
+        footerHeight: 30,
+      });
     }
+
+    SalesInvoiceDetailedLayoutPrint(
+      doc,
+      pageWidth,
+      pageHeight,
+      invoiceData,
+      REPORT_FOOTER_IMAGE,
+      REPORT_HEADER_IMAGE,
+      COMPANY_NAME,
+      VAT_PERCENTAGE,
+      qrCodeImage,
+      reportSealImage,
+      reportWatermarkImage,
+      options,
+    );
   };
   const generateInvoiceDoPDF = (
     doc,

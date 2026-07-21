@@ -191,6 +191,7 @@ import RSInspection from "./RealEstateDirectory/Pages/RSInspection.jsx";
 import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
 import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
 import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+import UAEEInvoicingForm from "./components/test.js";
 // RealEstate
 
 // Admin-only route guard
@@ -372,6 +373,7 @@ function AppContent() {
                     element={<SalesOrderList />}
                   />
                   <Route path="/quotationList" element={<QuotationList />} />
+                  <Route path="/e_invoicing" element={<UAEEInvoicingForm />} />
                   <Route
                     path="/salesreturnList"
                     element={<SalesReturnList />}

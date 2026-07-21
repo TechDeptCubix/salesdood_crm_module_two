@@ -535,7 +535,7 @@ const PurchaseReturn = ({ documentType = DOCUMENT_TYPES.PURCHASE_RETURN }) => {
             INVMETHOD === "COS" &&
               (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
                 documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-COMCA-C")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
               ""
               : "",
           comm: "0",

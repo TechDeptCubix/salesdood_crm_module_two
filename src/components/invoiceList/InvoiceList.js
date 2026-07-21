@@ -56,7 +56,8 @@ const InvoiceList = () => {
       const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
-        if (data && data.length > 0 && data[0].SEAL != null && data[0].watermark != null) {
+        // if (data && data.length > 0 && data[0].SEAL != null && data[0].watermark != null) {
+        if (data && data.length > 0) {
           setReportSealImage(data[0].SEAL);
           setReportWatermarkImage(data[0].watermark);
         }

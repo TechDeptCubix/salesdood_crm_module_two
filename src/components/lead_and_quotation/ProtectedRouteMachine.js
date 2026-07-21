@@ -21,7 +21,7 @@ const ProtectedRouteMachine = () => {
         res.data?.length > 0 && res.data[0].Column1 === "VALIDATED";
       setIsMachineValid(isValid);
     } catch (err) {
-      setIsMachineValid(false);
+      // setIsMachineValid(false);
     }
   };
 

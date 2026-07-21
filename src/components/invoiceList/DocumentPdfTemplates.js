@@ -394,6 +394,9 @@ const PurchaseOrderTemplate = (
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
 
   const headerHeight = REPORT_HEADER_IMAGE
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
@@ -416,7 +419,7 @@ const PurchaseOrderTemplate = (
     "-";
   doc.setFontSize(11);
   doc.setFont(undefined, "bold");
-  doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
+  doc.text(`TRN : ${companyTRN}`, pageWidth / 2, yPosition, { align: "center" });
   yPosition += 8;
 
   const margin = 15;
@@ -2063,6 +2066,8 @@ const PurchaseInvoiceStandard = (
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
     : 0;
   let yPosition = headerHeight + 10;
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   // Title
   doc.setFontSize(14);
@@ -2070,13 +2075,12 @@ const PurchaseInvoiceStandard = (
   doc.setTextColor(0, 0, 0);
   doc.text(firstItem?.local === 'L' ? "LOCAL PURCHASE INVOICE" : "IMPORT PURCHASE INVOICE", pageWidth / 2, yPosition, { align: "center" });
   yPosition += 7;
-
   // TRN
   // const trnValue = firstItem.trn || firstItem.trnno || firstItem.vat_no || "-";
-  // doc.setFontSize(11);
-  // doc.setFont(undefined, "bold");
-  // doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
-  // yPosition += 8;
+  doc.setFontSize(11);
+  doc.setFont(undefined, "bold");
+  doc.text(`TRN : ${companyTRN}`, pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 8;
 
   const margin = 15;
   const boxGap = 2;
