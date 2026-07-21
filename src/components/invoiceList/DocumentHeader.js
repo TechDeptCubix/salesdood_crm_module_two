@@ -104,6 +104,8 @@ const DocumentHeader = ({
       [`${prefix.toLowerCase()}_template4`]: `${prefix} - With Header + Code`,
       purchase_template1: "Purchase Invoice",
       purchase_template2: "Purchase Invoice FC",
+      quotation_template1: "Quotation (With Code)",
+      quotation_template2: "Quotation (Without Code)",
     };
 
     try {
@@ -207,7 +209,9 @@ const DocumentHeader = ({
         }
       }
 
-      const doc = new jsPDF();
+      const doc = new jsPDF({
+        compress: true
+      });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
 
@@ -347,7 +351,9 @@ const DocumentHeader = ({
                               ? "TRFRNO"
                               : documentType === "BRANCHTRANSFER"
                                 ? "inv_no"
-                                : "do_no";
+                                : documentType === "QUOTATION"
+                                  ? "so_no"
+                                  : "do_no";
       const payloadDocType =
         documentType === "SALES_ORDER"
           ? "SOPRINT"
@@ -373,6 +379,8 @@ const DocumentHeader = ({
                               ? "TRFRPRINT"
                               : documentType === "BRANCHTRANSFER"
                                 ? "BTPRINT"
+                                // : documentType === "QUOTATION"
+                                //   ? "QTPRINT"
                                 : "DELIVERYPRINT";
       const logPayload = [
         {
@@ -579,6 +587,15 @@ const DocumentHeader = ({
                       <option value="pr_template1">Purchase Return</option>
                     ) : documentType === "LOCATIONTRANSFER" ? (
                       <option value="location_transfer_template1">Location Transfer</option>
+                    ) : documentType === "QUOTATION" ? (
+                      <>
+                        <option value="quotation_template1">
+                          Quotation (With Code)
+                        </option>
+                        <option value="quotation_template2">
+                          Quotation (Without Code)
+                        </option>
+                      </>
                     ) : (
                       <>
                         <option value={`${prefix.toLowerCase()}_template1`}>

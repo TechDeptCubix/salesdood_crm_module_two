@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import InvoiceListHeader from "./InvoiceListHeader";
 import InvoiceSearchBox from "./InvoiceSearchBox";
 import InvoiceSalesReportFilter from "./InvoiceSalesReportFilter";
@@ -36,6 +36,7 @@ const InvoiceList = () => {
     currentEnd,
     currentStart,
     totalCount,
+    refreshDocumentList
   } = useDocumentList({
     docType: "INV",
     docLabel: "Invoice",
@@ -44,6 +45,31 @@ const InvoiceList = () => {
     editRoute: "/sales_invoice",
     screenCode: "INVCOUNT",
   });
+
+  const [reportSealImage, setReportSealImage] = useState(null);
+  const [reportWatermarkImage, setReportWatermarkImage] = useState(null);
+
+  const fetchSealData = useCallback(async () => {
+    if (!config?.BASE_URL || !config?.COMPANY_CODE || !config?.DEPARTMENT_NO) return;
+    try {
+      const url = `${config.BASE_URL}/api/CpaysCount/${config.COMPANY_CODE}/DEPTLH/${config.DEPARTMENT_NO}/-`;
+      const response = await fetch(url);
+      if (response.ok) {
+        const data = await response.json();
+        // if (data && data.length > 0 && data[0].SEAL != null && data[0].watermark != null) {
+        if (data && data.length > 0) {
+          setReportSealImage(data[0].SEAL);
+          setReportWatermarkImage(data[0].watermark);
+        }
+      }
+    } catch (err) {
+      console.warn("Error fetching seal data:", err);
+    }
+  }, [config?.BASE_URL, config?.COMPANY_CODE, config?.DEPARTMENT_NO]);
+
+  useEffect(() => {
+    fetchSealData();
+  }, [fetchSealData]);
   return (
     <div className="min-h-screen bg-gray-50">
       <InvoiceListHeader
@@ -84,6 +110,8 @@ const InvoiceList = () => {
             COMPANY_NAME={config.COMPANY_NAME}
             VAT_PERCENTAGE={config.VATPERCENTAGE}
             ZATCASTATUS={config.ZATCASTATUS}
+            reportSealImage={reportSealImage}
+            reportWatermarkImage={reportWatermarkImage}
           />
         </div>
 
@@ -116,9 +144,11 @@ const InvoiceList = () => {
               activeRowId={selectedRowData?.id}
               selectedRowData={selectedRowData}
               onEdit={handleEdit}
-             
+              reviewMode="INVOICE"
               onView={handleView}
               pageNumber={pageNumber}
+              showApproveReject={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("ZT")}
               setPageNumber={setPageNumber}
               currentEnd={currentEnd}
               totalCount={totalCount}
@@ -128,6 +158,9 @@ const InvoiceList = () => {
               enableF5Action={false}
               showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
                 canUserSeeThis("YV")}
+              config={config}
+              refreshDocumentList={refreshDocumentList}
+
             />
           </div>
         </div>

@@ -430,7 +430,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         m: "0",
         d: "0",
         e: "0",
-        w: "0.05",
+        w: "0",
         wa: "0",
         pgroup: "",
         upd: "",
@@ -451,7 +451,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         ...item,
       }));
       console.log("Sample Issue Payload to save:", finalPayload);
-
+      return
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
       const response = await request({

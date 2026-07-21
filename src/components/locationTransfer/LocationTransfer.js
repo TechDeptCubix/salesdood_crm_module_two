@@ -343,7 +343,7 @@ const LocationTransfer = ({
         const lineItem = lineItemsPayload[index] || {};
         return {
           CmpCode: COMPANY_CODE,
-          mode: "SAVE",
+          mode: documentNoFromState ? "EDIT" : "SAVE",
           loctrno: documentData.documentNo,
           date: documentData.date || todayDate,
           Frm: documentData.salespersonId,

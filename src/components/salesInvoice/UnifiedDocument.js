@@ -472,6 +472,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           job: main.job_code || "",
           tr_refno: main.tr_refno,
           project: main.insurance || "",
+          governorModified: true,
 
         }));
         setDiscountAmount(main.disc_amt || 0);
@@ -530,12 +531,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           qty: row.tr_qty2 || row.do_qty || row.so_qty,
           originalQty: row.tr_qty2 || row.do_qty || row.so_qty,
           unitPrice: row.funit_pric || row.do_fprice || row.so_fccost || 0,
-          discount: row.discount,
+          discount: row.disc_amt1,
           fraction: row.fraction != null ? String(row.fraction) : "1",
           "vat%": row.bcdisc,
           itemCost: row.unit_cost || row.unitCost || 0,
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
+          // "Disc%": row.fdisc_amt1,
+          'Discount%': row.disc_amt1
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
@@ -832,7 +835,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           so_ref: main.so_ref,
           areacode: main.area_code || main.lead_area,
           duedate: main.due_date?.slice(0, 10),
-          terms: "0",
+          terms: "",
           date: main.so_date?.slice(0, 10),
           paymentType: main.cashcred?.trim() === "C" ? "cash" : "credit",
           currency: main.fc || main.lead_currencycode,
@@ -862,7 +865,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       console.log("Detail Transfer Response:", detailData);
 
       if (detailData && detailData.length > 0) {
-        const items = detailData.map((row, idx) => {
+        let items = detailData.map((row, idx) => {
           //  sono and quotno based on the docType being transferred
           let sono = "0";
           let quotno = "0";
@@ -896,8 +899,21 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             dono: row.do_no || "0",
             sono,
             quotno,
+            costAvg: row.cost_Avg || "",
           };
         });
+        // CostAvg price highlighting for all users
+        const itemsWithBelowCostFlag = items.map((item) => {
+          const code = (item?.code || "").toString().trim();
+          if (!code) return item;
+          const enteredPrice = Number(item.unitPrice) || 0;
+          const costAvgVal = Number(item.costAvg) || 0;
+          if (enteredPrice > 0 && costAvgVal > 0 && enteredPrice < costAvgVal) {
+            return { ...item, _belowCost: true };
+          }
+          return item;
+        });
+        items = itemsWithBelowCostFlag;
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
@@ -939,21 +955,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const account = response[0];
         setAccountData(account);
         console.log("Fetched Account Data:", account);
-        setDocumentData((prev) => ({
-          ...prev,
-          governor: account?.TRN || "",
-        }));
-        // Only autofill TRN if NOT editing a document and NOT transferring
-        const createMode = mode === "new";
-        const isTransfer = Boolean(transferInvNo);
-        console.log(isTransfer, "isTransfer flag");
 
-        if (createMode && isTransfer) {
-          setDocumentData((prev) => ({
+        setDocumentData((prev) => {
+          if (prev.governorModified || prev.governor) return prev;
+          return {
             ...prev,
             governor: account?.TRN || "",
-          }));
-        }
+          };
+        });
 
         console.log(
           "Documentdata after setting account",
@@ -1453,6 +1462,26 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       );
       return;
     }
+    // --- BELOW COST VALIDATION: Check for items highlighted as below cost ---
+    const belowCostItems = itemsToSave.filter((item) => item._belowCost);
+    if (belowCostItems.length > 0) {
+      const itemCodes = belowCostItems
+        .map((item) => item.code)
+        .join(", ");
+      if (checkIfUserHasAccess("MN")) {
+        // User has NO MN access → hard block
+        alert(
+          `Below cost items found: ${itemCodes}\n\nPlease check the highlighted rows before saving.`
+        );
+        return;
+      } else {
+        // User HAS MN access → warning confirm, allow proceed
+        const confirmed = window.confirm(
+          `Warning: Below cost items found: ${itemCodes}\n\nDo you want to continue saving?`
+        );
+        if (!confirmed) return;
+      }
+    }
 
     // --- STOCK CHECK VALIDATION (Sales Invoice Only) ---
     if (documentType === DOCUMENT_TYPES.SALES_INVOICE) {
@@ -1598,7 +1627,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           comments: documentData.remarks || "",
           disc_amt: Number(discountAmount) || "0",
           sale_man: documentData.salesman || "",
-          [fieldMap.documentLpoNo || "lpo_no"]: documentData.lpo_no || "0",
+          [fieldMap.documentLpoNo || "lpo_no"]: documentData.lpo_no || "",
           [fieldMap.documentInvno]: documentData.inv_no || '0',
           due_date: documentData.duedate || todayDate,
           area_code: documentData.areacode || "",
@@ -1647,7 +1676,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             INVMETHOD === "COS" &&
               (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
                 documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-COMCA-C")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
               ""
               : "",
           comm: "0",
@@ -1664,7 +1693,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           tel: accountData?.phone || "",
           custref: accountData?.accdesc || "",
           [fieldMap.customerRef]: accountData?.accdesc || "",
-          terms: documentData.terms || "0",
+          terms: documentData.terms || "",
           deptno: DEPARTMENT,
           month: "",
           cashcred: "",
@@ -1708,7 +1737,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           [fieldMap.documentNextAction || "head1"]: documentData.nextAction,
           cap: documentData.voucherType || "",
           salesacc: "",
-          salesAccDesc: "",
+          salesAccDesc: "", //Vat account - passing from BACKEND
 
           // Item-specific fields
           Slno: idx + 1,

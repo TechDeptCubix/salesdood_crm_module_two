@@ -158,11 +158,11 @@ export function generateColumnsFromData(data) {
         return {
           ...baseColumn,
           valueFormatter: (params) => {
-            if (params.value == null) return "";
-            return String(params.value).replace(/\.0$/, "");
+            if (params?.value == null) return "";
+            return String(params?.value).replace(/\.0$/, "");
           },
           renderCell: (params) => {
-            const cleanValue = String(params.value ?? "").replace(/\.0$/, "");
+            const cleanValue = String(params?.value ?? "").replace(/\.0$/, "");
 
             // 2. Specific color injection if this exact field is INVNO
             if (key.toUpperCase() === "INVNO") {

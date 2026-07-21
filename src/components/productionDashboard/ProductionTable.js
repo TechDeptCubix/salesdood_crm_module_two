@@ -56,7 +56,7 @@ const ProductionTable = ({
   try {
     const userObj = JSON.parse(localStorage.getItem("currentUser"));
     userAccess = userObj?.[0]?.useraccess || "";
-  } catch (e) {}
+  } catch (e) { }
 
   const shouldHideCost = ["-AC", "-SW", "-ST"].some((code) =>
     userAccess.includes(code),
@@ -95,6 +95,9 @@ const ProductionTable = ({
       documentType={documentType}
       setFocusedProductCode={setFocusedProductCode}
       currentStockInhand={currentStockInhand}
+      disabledFields={["location"]}
+    // disabledFields={mode === 'edit' ? [] : ["location"]}
+
     />
   );
 };

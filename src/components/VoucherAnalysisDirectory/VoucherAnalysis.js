@@ -142,7 +142,7 @@ const VoucherAnalysis = () => {
               onChange={handleVoucherTypeChange}
               className="w-full px-3 py-2 text-sm border border-gray-300 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Select Voucher Type</option>
+              <option value="-">All</option>
               {voucherTypeList?.map((voucher) => (
                 <option key={voucher.VTYPE} value={voucher.VTYPE}>
                   {voucher.VDESCRIPTION}

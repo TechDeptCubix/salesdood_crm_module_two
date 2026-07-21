@@ -244,7 +244,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   sino,
   code: "",
   description: "",
-  location: defaultLocation,
+  location: 'I',
   unit: "",
   qty: 0,
   unitCost: 0,

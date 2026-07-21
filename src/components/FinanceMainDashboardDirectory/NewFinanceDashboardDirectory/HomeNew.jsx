@@ -97,7 +97,7 @@ const FadeInCard = ({ children, delay = 0, className = '' }) => (
 
 export default function FinanceDashboard() {
   const [timeframe, setTimeframe] = useState('Today');
-  const [selectedBranch, setSelectedBranch] = useState('All');
+  const [selectedBranch, setSelectedBranch] = useState(localStorage.getItem("currentSelectedDepartment")?.trim());
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
 
   // const [fromDate, setFromDate] = useState('2024-01-01');
@@ -180,8 +180,9 @@ export default function FinanceDashboard() {
 
 
   const branchOptionsWithAll = React.useMemo(() => {
+    console.log("apiBranchListOfThisUser ", apiBranchListOfThisUser);
     if (!apiBranchListOfThisUser) return [];
-    return [{ DEPTNO: "All", deptnodesc: "All" }, ...apiBranchListOfThisUser];
+    return [...apiBranchListOfThisUser];
   }, [apiBranchListOfThisUser]);
 
   useEffect(() => {
@@ -239,10 +240,10 @@ export default function FinanceDashboard() {
     fetchPdcIssuedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/2024-01-01/2026-07-06/I/-/-/-/-`);
     fetchSalesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/MONTH_SALES_COMP/2024-01-01/2026-07-06/-/-/-/-/-`);
     fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
-      fetchExpenseData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Monthly_Expense_Summary/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchExpenseData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Monthly_Expense_Summary/${fromDate}/${toDate}/-/-/-/-/-`);
 
-    fetchCashBranchData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Cash_Branchwise_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
-    fetchBankTotalData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Bank_Total_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
+    fetchCashBranchData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Cash_Branchwise_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
+    fetchBankTotalData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Bank_Total_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
   }
 
   useEffect(() => {
@@ -598,12 +599,12 @@ export default function FinanceDashboard() {
                         }}
                       >
                         {branchOptionsWithAll?.map((branch) => {
-                          const isSelected = selectedBranch === branch.DEPTNO;
+                          const isSelected = selectedBranch === branch.DEPTNO?.trim();
                           return (
                             <button
                               key={branch.DEPTNO}
                               onClick={() => {
-                                setSelectedBranch(branch.DEPTNO);
+                                setSelectedBranch(branch.DEPTNO?.trim());
                                 setIsBranchDropdownOpen(false);
                               }}
                               style={{
@@ -1154,7 +1155,7 @@ export default function FinanceDashboard() {
                             </div>
                           )}
                         </div>
-              
+
                       </div>
                     ) : (
                       <div className="h-full flex items-center justify-center text-[9px] text-slate-400">No docs</div>

@@ -537,9 +537,11 @@ const FinancialPopup = ({ data, setOBPopup }) => {
       const response = await axios.post(apiUrl, finalSaveOBPayload, config);
 
       console.log("Voucher data Modified:", response.data);
-      const data = response?.data;
+      alert(obList.length > 0 ? "Opening balance modified successfully!" : "Opening balance saved successfully!");
+      fetchOBList();
     } catch (error) {
       console.log("error while saving reciept", error);
+      alert("Error saving opening balance. Please try again.");
     }
   };
 
@@ -557,60 +559,101 @@ const FinancialPopup = ({ data, setOBPopup }) => {
   }, [entries]);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg w-[80vw] h-[70vh] p-4 relative">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      {/* Modal Container: Flex layout with dynamic height limits to prevent overflow */}
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col p-6 relative">
+
         {/* Header */}
-        <div className="flex justify-between items-center border-b pb-2 mb-3">
-          <h2 className="text-lg font-semibold text-gray-700">
+        <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
+          <h2 className="text-lg font-bold text-gray-800">
             Opening Balance Details
           </h2>
           <button
             onClick={() => setOBPopup(false)}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition"
           >
             ✕
           </button>
         </div>
 
-        {/* Account Info Section */}
-        <div className="grid grid-cols-4 gap-4 mb-4">
-          <div className="flex flex-col">
-            <label className="text-xs font-medium text-gray-600 mb-1 tracking-wide">
-              Account
-            </label>
-            <input
-              type="text"
-              value={data.accountNo}
-              readOnly
-              className="w-full px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 text-sm  border border-gray-200 focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition duration-150 ease-in-out "
-            />
+        {/* Top Form & Controls Wrapper */}
+        <div className="flex-shrink-0">
+          {/* Row 1: Account Info Grid (3 Columns) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div className="flex flex-col">
+              <label className="text-xs font-semibold text-gray-500 mb-1 tracking-wide">
+                Account
+              </label>
+              <input
+                type="text"
+                value={data.accountNo}
+                readOnly
+                className="w-full px-3 py-1.5 rounded-lg bg-gray-50 text-gray-700 text-sm border border-gray-200 outline-none focus:border-blue-400 transition"
+              />
+            </div>
+
+            <div className="flex flex-col">
+              <label className="text-xs font-semibold text-gray-500 mb-1 tracking-wide">
+                Name
+              </label>
+              <input
+                type="text"
+                value={data.customerName}
+                readOnly
+                className="w-full px-3 py-1.5 rounded-lg bg-gray-50 text-gray-700 text-sm border border-gray-200 outline-none focus:border-blue-400 transition"
+              />
+            </div>
+
+            <div className="hidden md:block" />
           </div>
 
-          <div className="flex flex-col">
-            <label className="text-xs font-medium text-gray-600 mb-1 tracking-wide">
-              Name
-            </label>
-            <input
-              type="text"
-              value={data.customerName}
-              readOnly
-              className="w-full px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 text-sm  border border-gray-200 focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition duration-150 ease-in-out "
-            />
+          {/* Row 2: Actions Bar & Total Display */}
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 py-3 border-t border-b border-gray-100 mb-4">
+            {/* Buttons Group */}
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button
+                onClick={handleAddRow}
+                className="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-4 py-2 rounded-lg active:scale-95 transition text-sm whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                Add Row
+              </button>
+
+              <button
+                onClick={handleDeleteSelected}
+                disabled={!entries.some((r) => r.selected)}
+                className="flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 disabled:opacity-40 disabled:hover:bg-red-500 text-white font-medium px-4 py-2 rounded-lg disabled:cursor-not-allowed active:scale-95 transition text-sm whitespace-nowrap"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete
+              </button>
+
+              <button
+                onClick={handleSave}
+                className="flex items-center justify-center gap-2 bg-gray-800 hover:bg-black text-white font-medium px-4 py-2 rounded-lg active:scale-95 transition text-sm whitespace-nowrap"
+              >
+                <Save className="w-4 h-4" />
+                {obList.length > 0 ? "Modify" : "Save"}
+              </button>
+            </div>
+
+            {/* Total Display */}
+            <div className="text-base font-semibold text-right w-full sm:w-auto">
+              <span className="text-gray-500">Total:</span> <span className="text-blue-600 font-bold ml-1">{totalAmount}</span>
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 border rounded bg-white overflow-x-auto overflow-y-auto h-[48vh] mx-auto">
-          <table className="min-w-full border-collapse text-sm max-h-600">
-            <thead className="bg-gray-100 sticky top-0 z-20">
-              <tr className="min-h-12">
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[40px]">
+        {/* Scrollable Table Block: Dynamically takes up remaining height without overflow */}
+        <div className="flex-grow overflow-auto border border-gray-200 rounded-lg bg-white">
+          <table className="min-w-full border-collapse text-sm">
+            <thead className="bg-gray-50 sticky top-0 z-20 shadow-[0_1px_0_0_rgba(229,231,235,1)]">
+              <tr>
+                <th className="px-3 py-2 text-center min-w-[50px] w-[50px]">
                   <input
                     type="checkbox"
-                    className={`w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-                    focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
-                    checked={
-                      entries.length > 0 && entries.every((e) => e?.selected)
-                    }
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    checked={entries.length > 0 && entries.every((e) => e?.selected)}
                     onChange={(e) => {
                       const checked = e.target.checked;
                       setEntries((prev) =>
@@ -622,67 +665,58 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     }}
                   />
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[60px]">
+                <th className="px-3 py-2 text-center font-semibold text-gray-600 min-w-[60px] w-[60px]">
                   SL No.
                 </th>
-
-                {/* <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
-                  Account
-                </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[300px]">
-                  Account Name
-                </th> */}
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[140px]">
                   Date
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[140px]">
                   Department
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[140px]">
                   Reference
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[180px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[200px]">
                   Description
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[60px]">
+                <th className="px-3 py-2 text-center font-semibold text-gray-600 min-w-[70px]">
                   TY
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-right font-semibold text-gray-600 min-w-[130px]">
                   Amount
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[240px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[150px]">
                   Cur
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[140px]">
+                <th className="px-3 py-2 text-right font-semibold text-gray-600 min-w-[110px]">
                   Rate
                 </th>
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-right font-semibold text-gray-600 min-w-[130px]">
                   FC Amount
                 </th>
-
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[130px]">
                   Job Code
                 </th>
-
-                <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                <th className="px-3 py-2 text-left font-semibold text-gray-600 min-w-[130px]">
                   Cost Code
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-200">
               {entries?.map((row, index) => (
                 <tr
                   key={index}
-                  className="max-h-12"
                   ref={accountRowContainerRef}
                   onClick={() => setSetupBillAccount(row.account)}
+                  className="hover:bg-gray-50 transition-colors"
                 >
-                  <td className="border px-2 py-1 text-center">
+                  {/* Checkbox */}
+                  <td className="px-3 py-1.5 text-center">
                     <input
                       type="checkbox"
                       checked={row?.selected || false}
-                      className={` w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
-                    focus:ring-blue-500 focus:border-blue-500 opacity-100 cursor-pointer transition-opacity duration-300`}
+                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                       onChange={(e) => {
                         const checked = e.target.checked;
                         setEntries((prev) => {
@@ -693,88 +727,33 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       }}
                     />
                   </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-center">
+
+                  {/* SL No */}
+                  <td className="px-3 py-1.5 text-center text-gray-500 font-medium">
                     {index + 1}
                   </td>
 
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+                  {/* Date */}
+                  <td className="px-2 py-1">
                     <input
                       type="date"
-                      value={
-                        row?.jvdate || new Date().toISOString().split("T")[0]
-                      }
-                      onChange={(e) =>
-                        handleChange(index, "jvdate", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          deptRefs.current[index]?.focus();
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
+                      value={row?.jvdate || new Date().toISOString().split("T")[0]}
+                      onChange={(e) => handleChange(index, "jvdate", e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && deptRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
-                    {/* <input
-                    
-                    ref={(el) => (deptRefs.current[index] = el)}
-                      type="date"
-                      value={
-                        row?.jvdate || new Date().toISOString().split("T")[0]
-                      }
-                      onChange={(e) =>
-                        handleChange(index, "jvdate", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          invRefs.current[index]?.focus();
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
-                    /> */}
 
-                    {/* <select
-                      // value={data.dept || ""}
-                      ref={(el) => (deptRefs.current[index] = el)}
-                      //   onChange={(e) => setDeptCode(e.target.value)}
-                      onChange={(e) =>
-                        handleChange(index, "dept", e.target.value)
-                      }
-                      placeholder="placeholder-gray-400 Enter Code Here..."
-                      className=" px-1 py-2 m-0 text-xs  rounded border-none "
-                    >
-                      <option
-                        className="italic text-gray-300"
-                        value={data.dept}
-                      >
-                        {data.deptDesc}
-                      </option>
-                      <option className="italic text-gray-300" value={"all"}>
-                        ALL
-                      </option>
-                      {deptCodeList.map((dept, index) => (
-                        <option key={index} value={dept.deptno}>
-                          {dept.deptnodesc}
-                        </option>
-                      ))}
-                    </select> */}
-
+                  {/* Department */}
+                  <td className="px-2 py-1">
                     <select
                       ref={(el) => (deptRefs.current[index] = el)}
-                      value={row?.dept || ""} // Make sure we bind the selected value to code
-                      onChange={(e) =>
-                        handleChange(index, "dept", e.target.value)
-                      }
-                      className="px-1 py-2 m-0 text-xs rounded border-none bg-transparent"
+                      value={row?.dept || ""}
+                      onChange={(e) => handleChange(index, "dept", e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     >
-                      <option className="italic text-gray-300" value="">
-                        Select Dept
-                      </option>
-                      <option className="italic text-gray-300" value="all">
-                        ALL
-                      </option>
+                      <option className="text-gray-400" value="">Select Dept</option>
+                      <option value="all">ALL</option>
                       {deptCodeList.map((dept, i) => (
                         <option key={i} value={dept.deptno}>
                           {dept.deptnodesc}
@@ -783,180 +762,73 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     </select>
                   </td>
 
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+                  {/* Reference */}
+                  <td className="px-2 py-1">
                     <input
+                      type="text"
                       onFocus={(e) => e.target.select()}
                       ref={(el) => (invRefs.current[index] = el)}
-                      value={row?.INV || ""} // Check both fields
-                      onChange={(e) =>
-                        handleChange(index, "INV", e.target.value)
-                      } // Always update INV
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          descriptionRefs.current[index]?.focus();
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                      value={row?.INV || ""}
+                      onChange={(e) => handleChange(index, "INV", e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && descriptionRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
 
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+                  {/* Description */}
+                  <td className="px-2 py-1">
                     <input
                       ref={(el) => (descriptionRefs.current[index] = el)}
                       value={row?.DESCR || ""}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChange(index, "DESCR", e.target.value)
-                      }
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          tyRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => handleChange(index, "DESCR", e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && tyRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+
+                  {/* TY */}
+                  <td className="px-2 py-1 text-center">
                     <button
                       ref={(el) => (tyRefs.current[index] = el)}
                       onClick={() => handleTyData(index)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
-                          // Move focus to next row's first cell (Description input for example)
                           amountRefs.current[index]?.focus();
                         } else if (e.key === " ") {
-                          e.preventDefault(); // prevent page scroll when pressing space
-                          handleTyData(index); // toggle value on spacebar
+                          e.preventDefault();
+                          handleTyData(index);
                         }
                       }}
-                      className={`w-full text-center px-2 py-1 text-sm rounded ${
-                        // (ty[index] || row.ty) === "D"
-                        row?.ty === "D" ? "bg-green-400" : "bg-red-400"
-                      }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md text-white transition-colors min-w-[45px] ${row?.ty === "D" ? "bg-emerald-500 hover:bg-emerald-600" : "bg-rose-500 hover:bg-rose-600"
+                        }`}
                     >
-                      {/* {ty[index] || row.ty} */}
                       {row?.type || row?.ty}
                     </button>
                   </td>
-                  {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                    <input
-                      ref={(el) => (amountRefs.current[index] = el)}
-                      value={row?.amount || ""}
-                      onChange={(e) =>
-                        handleChange(index, "amount", e.target.value)
-                      }
-                      onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          curRefs.current[index]?.focus();
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    />
-                  </td>
 
-                  <td className="border  text-sm font-normal text-right">
-                    <select
-                      ref={(el) => (curRefs.current[index] = el)}
-                      value={row?.curno || ""} // use row-specific value
-                      onChange={(e) => {
-                        handleCurrencyChange(index, e.target.value);
-                        // handler(index, "AMOUNT", e.target.value);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          rateRefs.current[index]?.focus();
-                        }
-                      }}
-                      className="w-full px-3 py-2 text-sm bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      {currencies?.map((currency) => (
-                        <option key={currency.curno} value={currency.curno}>
-                          {currency.curno} - {currency.cur.trim()}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+                  {/* Amount */}
+                  <td className="px-2 py-1">
                     <input
-                      ref={(el) => (rateRefs.current[index] = el)}
-                      // value={selectedCurrency?.rate?.toFixed(6)}
-                      value={row?.rate || "1"}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={
-                        (e) =>
-                          // handleChange(index, "rate", e.target.value)
-                          handleChangeRate(index, e.target.value)
-                        // setSelectedCurrencyRate(e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          fcBalRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    />
-                  </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
-                    <input
-                      ref={(el) => (fcBalRefs.current[index] = el)}
-                      value={row?.curamount || row?.FCBalAmt}
-                      // value={(row.AMOUNT * selectedCurrencyRate).toFixed(2)}
-                      // value={row.AMOUNT}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChangeFCBalAmt(index, e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          chqNoRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    />
-                  </td> */}
-
-                  {/* AMOUNT */}
-                  <td className="border px-1 py-0.5">
-                    <input
+                      type="number"
                       ref={(el) => (amountRefs.current[index] = el)}
                       value={row.amount}
-                      onChange={(e) =>
-                        handleAmountChange(index, e.target.value)
-                      }
+                      onChange={(e) => handleAmountChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && curRefs.current[index]?.focus()
-                      }
-                      className="w-full text-right px-1 py-0.5 text-sm border-none"
+                      onKeyDown={(e) => e.key === "Enter" && curRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
 
-                  {/* CUR */}
-                  <td className="border px-1 py-0.5">
+                  {/* Cur */}
+                  <td className="px-2 py-1">
                     <select
                       ref={(el) => (curRefs.current[index] = el)}
                       value={row.curno}
-                      onChange={(e) =>
-                        handleCurrencyChange(index, e.target.value)
-                      }
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && rateRefs.current[index]?.focus()
-                      }
-                      className="w-full px-1 py-0.5 text-sm bg-transparent border-none"
+                      onChange={(e) => handleCurrencyChange(index, e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && rateRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     >
                       {currencies.map((c) => (
                         <option key={c.curno} value={c.curno}>
@@ -966,70 +838,55 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     </select>
                   </td>
 
-                  {/* RATE (manual) */}
-                  <td className="border px-1 py-0.5">
+                  {/* Rate */}
+                  <td className="px-2 py-1">
                     <input
+                      type="number"
+                      step="any"
                       ref={(el) => (rateRefs.current[index] = el)}
                       value={row.rate}
                       onChange={(e) => handleRateChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && fcBalRefs.current[index]?.focus()
-                      }
-                      className="w-full text-right px-1 py-0.5 text-sm border-none"
+                      onKeyDown={(e) => e.key === "Enter" && fcBalRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
 
-                  {/* FC AMOUNT */}
-                  <td className="border px-1 py-0.5">
+                  {/* FC Amount */}
+                  <td className="px-2 py-1">
                     <input
+                      type="number"
                       ref={(el) => (fcBalRefs.current[index] = el)}
                       value={row.FCBalAmt}
                       onChange={(e) => handleFCChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && jobCodeRefs.current[index]?.focus()
-                      }
-                      className="w-full text-right px-1 py-0.5 text-sm border-none"
+                      onKeyDown={(e) => e.key === "Enter" && jobCodeRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
 
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+                  {/* Job Code */}
+                  <td className="px-2 py-1">
                     <input
+                      type="text"
                       ref={(el) => (jobCodeRefs.current[index] = el)}
                       value={row?.JOBCODE || ""}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChange(index, "JOBCODE", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          costCodeRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => handleChange(index, "JOBCODE", e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && costCodeRefs.current[index]?.focus()}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
-                  <td className="border px-2 py-1 text-sm font-normal text-right">
+
+                  {/* Cost Code */}
+                  <td className="px-2 py-1">
                     <input
+                      type="text"
                       ref={(el) => (costCodeRefs.current[index] = el)}
                       value={row?.costCode || ""}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onChange={(e) =>
-                        handleChange(index, "costCode", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          cCenterRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => handleChange(index, "costCode", e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
                 </tr>
@@ -1038,39 +895,6 @@ const FinancialPopup = ({ data, setOBPopup }) => {
           </table>
         </div>
 
-        <div className="flex justify-between items-center gap-3 mt-4">
-          <div className="flex justify-center items-center gap-3 w-[420px]">
-            <button
-              onClick={handleAddRow}
-              className="flex items-center justify-center gap-2 w-1/2 bg-emerald-500 text-white font-medium px-4 py-2 rounded-lg hover:bg-emerald-600 active:scale-95 transition"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="text-sm">Add Row</span>
-            </button>
-            <button
-              onClick={handleDeleteSelected}
-              disabled={!entries.some((r) => r.selected)}
-              // className="flex items-center gap-1 bg-red-500 text-white px-3 py-1.5 rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
-              className="flex items-center justify-center gap-2 w-1/2 bg-red-500 text-white font-medium px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition"
-            >
-              <Trash2 className="w-4 h-4" />
-              Delete
-            </button>
-
-            <button
-              onClick={handleSave}
-              className="flex items-center justify-center gap-2 w-1/2 bg-gray-800 text-white font-medium px-4 py-2 rounded-lg hover:bg-black active:scale-95 transition"
-            >
-              <Save className="w-4 h-4" />
-              <span className="text-sm">
-                {obList.length > 0 ? "Modify" : "Save"}
-              </span>
-            </button>
-          </div>
-          <div className="font-semibold text-right">
-            Total : <span className="text-blue-600">{totalAmount}</span>
-          </div>
-        </div>
       </div>
     </div>
   );

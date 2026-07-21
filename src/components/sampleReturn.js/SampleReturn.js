@@ -502,6 +502,7 @@ const SampleReturn = ({ documentType = DOCUMENT_TYPES.SAMPLE_RETURN }) => {
           unitprice: String(Number(row.unit_price) || row.so_fccost || 0),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
+          cntrl: row.soGuid || "",
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(

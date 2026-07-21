@@ -394,6 +394,9 @@ const PurchaseOrderTemplate = (
 ) => {
   if (!data || data.length === 0) return;
   const firstItem = data[0];
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
 
   const headerHeight = REPORT_HEADER_IMAGE
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
@@ -416,7 +419,7 @@ const PurchaseOrderTemplate = (
     "-";
   doc.setFontSize(11);
   doc.setFont(undefined, "bold");
-  doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
+  doc.text(`TRN : ${companyTRN}`, pageWidth / 2, yPosition, { align: "center" });
   yPosition += 8;
 
   const margin = 15;
@@ -1081,6 +1084,309 @@ const PurchaseEnquiryTemplate = (
   }
 };
 export { PurchaseEnquiryTemplate };
+
+const QuotationTemplate = (
+  doc,
+  pageWidth,
+  pageHeight,
+  data,
+  COMPANY_NAME,
+  REPORT_HEADER_IMAGE = null,
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE,
+  VATMODE,
+  REPORT_SEAL_IMAGE = null,
+  REPORT_SIGNATURE = null,
+  includeCode = false,
+) => {
+  if (!data || data.length === 0) return;
+  const firstItem = data[0];
+  console.log("firstItem QUOT", firstItem)
+
+  const headerHeight = REPORT_HEADER_IMAGE
+    ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+    : 0;
+
+  // Start drawing the content below the header image
+  let yPosition = headerHeight > 0 ? headerHeight + 10 : 20;
+
+  const margin = 15;
+  const usableWidth = pageWidth - 2 * margin;
+
+  // ==========================================
+  // ==== 3-COLUMN HEADER GRID (Modern) ====
+  // ==========================================
+  const colWidth = usableWidth / 3;
+  const fromX = margin;
+  const billToX = margin + colWidth;
+  const detailsX = margin + colWidth * 2;
+
+  // Column Headers (Upper Case, Muted Styling)
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(100, 116, 139); // Slate-500
+  doc.text("FROM", fromX, yPosition);
+  doc.text("BILL TO", billToX, yPosition);
+  doc.text("DETAILS", detailsX, yPosition);
+
+  yPosition += 6;
+
+  // -- Column 1: From (Company details) --
+  // Note: Adjust the fields below if your static company info needs to pull dynamically
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(30, 41, 59); // Slate-800
+  doc.text(COMPANY_NAME, fromX, yPosition);
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105); // Slate-600
+
+  const companyTRN = CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "";
+  let fromY = yPosition + 4.5;
+  if (companyTRN) {
+    doc.text(`TRN: ${companyTRN}`, fromX, fromY);
+    fromY += 4.5;
+  }
+  // Add additional standard fallback address fields if they exist in your scope here
+
+  // -- Column 2: Bill To (Customer Details) --
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(30, 41, 59);
+  doc.text(firstItem.custref || firstItem.tr_desc || "", billToX, yPosition);
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+
+  let billToY = yPosition + 4.5;
+  const customerAddress = doc.splitTextToSize(firstItem.address2 || "-", colWidth - 5);
+  doc.text(customerAddress, billToX, billToY);
+  billToY += customerAddress.length * 4;
+
+  if (firstItem.tel) {
+    doc.text(`Tel: ${firstItem.tel}`, billToX, billToY);
+    billToY += 4.5;
+  }
+
+  const trnLabel = VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2" ? "Ref Code" : "Ref / TRN";
+  doc.text(`${trnLabel}: ${firstItem.governor || "-"}`, billToX, billToY);
+
+  // -- Column 3: Details (Document Meta) --
+  let detailsY = yPosition;
+  const detailLabelX = detailsX;
+  const detailValueX = pageWidth - margin;
+
+  const drawDetailRow = (label, value) => {
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(71, 85, 105);
+    doc.text(label, detailLabelX, detailsY);
+    doc.setFont(undefined, "normal");
+    doc.setTextColor(15, 23, 42);
+    doc.text(value, detailValueX, detailsY, { align: "right" });
+    detailsY += 5.5;
+  };
+
+  const docNo = firstItem.so_no?.toString() || firstItem.q_no || "-";
+  drawDetailRow("Invoice No:", docNo); // Labels match the sample context styling
+
+  const docDate = firstItem.so_date
+    ? new Date(firstItem.so_date).toLocaleDateString("en-GB").replace(/\//g, "/")
+    : "-";
+  drawDetailRow("Date:", docDate);
+
+  const currency = firstItem.fc || "AED";
+  drawDetailRow("Currency:", currency);
+
+  const config = getDocumentConfig("quotation");
+  config.detailFields.forEach((field) => {
+    drawDetailRow(`${field.label}:`, firstItem[field.field]?.toString() || "—");
+  });
+
+  // Keep tracking yPosition dynamically based on the tallest column
+  yPosition = Math.max(fromY, billToY, detailsY) + 12;
+
+  // ==========================================
+  // ==== ITEMS TABLE (Modern Minimalist) ====
+  // ==========================================
+  const columns = includeCode ? config.columns.withCode : config.columns.withoutCode;
+
+  const columnStyles = {};
+  columns.forEach((col, index) => {
+    columnStyles[index] = {
+      cellWidth: usableWidth * col.ratio,
+      halign: col.align,
+    };
+  });
+
+  const tableHead = [columns.map((col) => col.header.toUpperCase())];
+  const tableBody = generateTableRows(data, config, includeCode, VATPERCENTAGE);
+
+  autoTable(doc, {
+    head: tableHead,
+    body: tableBody,
+    startY: yPosition,
+    theme: "plain",
+    styles: {
+      fontSize: 8.5,
+      cellPadding: { top: 6, right: 4, bottom: 6, left: 4 },
+      overflow: "linebreak",
+      textColor: [30, 41, 59],
+    },
+    headStyles: {
+      fontStyle: "bold",
+      fillColor: [248, 250, 252], // Very soft gray background for head (Modern look)
+      textColor: [71, 85, 105],
+    },
+    columnStyles,
+    margin: { left: margin, right: margin, bottom: 80 },
+    tableWidth: usableWidth,
+    didDrawCell: (hookData) => {
+      // Draw subtle light gray bottom borders under rows instead of box grids
+      if (hookData.row.section === 'body' || hookData.row.section === 'head') {
+        doc.setDrawColor(241, 245, 249); // Slate-100 border line
+        doc.setLineWidth(0.5);
+        doc.line(
+          hookData.cell.x,
+          hookData.cell.y + hookData.cell.height,
+          hookData.cell.x + hookData.cell.width,
+          hookData.cell.y + hookData.cell.height,
+        );
+      }
+    },
+  });
+
+  let currentY = doc.lastAutoTable.finalY + 12;
+
+  // ==========================================
+  // ==== CALCULATIONS & TOTALS ====
+  // ==========================================
+  const grossAmount = data.reduce((sum, item) => {
+    const isFOC =
+      item.foc === 1 ||
+      item.foc === true ||
+      item.unit?.toUpperCase() === "FOC" ||
+      item.freeQty > 0;
+    if (isFOC) return sum;
+    const qty = item.tr_qty || item.so_qty || item.qty || 0;
+    const unitCost =
+      item.unit_cost || item.unit_ppric || item.rate || item.unitPrice || item.so_cost || 0;
+    return sum + qty * unitCost;
+  }, 0);
+
+  const discount = firstItem.discount || firstItem.disc_amt || 0;
+  const taxableAmount = grossAmount - discount;
+  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatAmount = taxableAmount * (vatRate / 100);
+  const grandTotal = taxableAmount + vatAmount;
+
+  // ---- Left Side: Ribbon Amount In Words & Terms ----
+  const leftSideWidth = usableWidth * 0.55;
+
+  // Highlighted Modern Amount Ribbon Box
+  doc.setFillColor(248, 250, 252);
+  doc.rect(margin, currentY, leftSideWidth, 10, "F");
+
+  // Clean Dark Blue/Slate Accent bar on the left edge of the ribbon box
+  doc.setFillColor(30, 41, 59);
+  doc.rect(margin, currentY, 1.5, 10, "F");
+
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(15, 23, 42);
+  const amountInWords = convertAmountToWords(grandTotal, currency).toUpperCase();
+  doc.text(`${currency}: ${amountInWords}`, margin + 5, currentY + 6.5);
+
+  // Payment Instructions text below ribbon block
+  let termsY = currentY + 16;
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(100, 116, 139);
+  doc.text("Payment Instructions:", margin, termsY);
+
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(71, 85, 105);
+  termsY += 4.5;
+  const paymentText = firstItem.payment_terms || firstItem.payment || "Kindly arrange payments to company terms.";
+  doc.text(paymentText, margin, termsY);
+
+  // ---- Right Side: Totals Breakdown Table Structure ----
+  const rightLabelsX = margin + leftSideWidth + 15;
+  const rightValuesX = pageWidth - margin;
+  let totalsY = currentY + 6;
+
+  const drawTotalRow = (label, value, isBold = false, isDiscount = false) => {
+    doc.setFont(undefined, isBold ? "bold" : "normal");
+    doc.setFontSize(isBold ? 10 : 9);
+    doc.setTextColor(...(isBold ? [15, 23, 42] : [71, 85, 105]));
+    doc.text(label, rightLabelsX, totalsY);
+
+    if (isDiscount && value !== "0.00" && value !== 0) {
+      doc.setTextColor(239, 68, 68); // Soft Red for discounts
+      doc.text(`-${value}`, rightValuesX, totalsY, { align: "right" });
+    } else {
+      if (isBold) doc.setTextColor(15, 23, 42);
+      doc.text(value.toString(), rightValuesX, totalsY, { align: "right" });
+    }
+    totalsY += 6;
+  };
+
+  drawTotalRow("Total [Excl. VAT]:", grossAmount.toFixed(2));
+  drawTotalRow("Discount:", discount.toFixed(2), false, true);
+  drawTotalRow("Taxable Amount:", taxableAmount.toFixed(2));
+  drawTotalRow(`VAT Amount (${vatRate}%):`, vatAmount.toFixed(2));
+
+  // Divider line before Net Total
+  totalsY -= 2;
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.5);
+  doc.line(rightLabelsX, totalsY, rightValuesX, totalsY);
+  totalsY += 6;
+
+  // Final Net Balance Row
+  drawTotalRow(`Total Due (${currency}):`, grandTotal.toFixed(2), true);
+
+  // Move dynamic tracking cursor down past calculations area
+  currentY = Math.max(termsY + 10, totalsY + 10);
+
+  // ==========================================
+  // ==== SIGNATURE FOOTER AREA ====
+  // ==========================================
+  const sigY = pageHeight - 35;
+  const sigLineWidth = usableWidth * 0.35;
+
+  // Left Signee: Receiver
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.5);
+  doc.line(margin, sigY, margin + sigLineWidth, sigY);
+
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(100, 116, 139);
+  doc.text("Receiver's Signature", margin, sigY + 5);
+
+  // Right Signee: Authorized Issuer
+  const rightSigStartX = pageWidth - margin - sigLineWidth;
+  doc.line(rightSigStartX, sigY, pageWidth - margin, sigY);
+
+  if (REPORT_SEAL_IMAGE) {
+    const sealSize = 22;
+    const sealX = pageWidth - margin - sealSize - 5;
+    const sealY = sigY - sealSize - 5;
+    doc.addImage(REPORT_SEAL_IMAGE, "PNG", sealX, sealY, sealSize, sealSize);
+  }
+
+  doc.text(`For ${COMPANY_NAME.toUpperCase()}`, pageWidth - margin, sigY + 5, { align: "right" });
+
+  // ==== Render base background page footer elements on every page loop ====
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
+  }
+};
+export { QuotationTemplate };
 
 const GoodsInTransitTemplate = (
   doc,
@@ -1760,6 +2066,8 @@ const PurchaseInvoiceStandard = (
     ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
     : 0;
   let yPosition = headerHeight + 10;
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
 
   // Title
   doc.setFontSize(14);
@@ -1767,13 +2075,12 @@ const PurchaseInvoiceStandard = (
   doc.setTextColor(0, 0, 0);
   doc.text(firstItem?.local === 'L' ? "LOCAL PURCHASE INVOICE" : "IMPORT PURCHASE INVOICE", pageWidth / 2, yPosition, { align: "center" });
   yPosition += 7;
-
   // TRN
   // const trnValue = firstItem.trn || firstItem.trnno || firstItem.vat_no || "-";
-  // doc.setFontSize(11);
-  // doc.setFont(undefined, "bold");
-  // doc.text(`TRN : ${trnValue}`, pageWidth / 2, yPosition, { align: "center" });
-  // yPosition += 8;
+  doc.setFontSize(11);
+  doc.setFont(undefined, "bold");
+  doc.text(`TRN : ${companyTRN}`, pageWidth / 2, yPosition, { align: "center" });
+  yPosition += 8;
 
   const margin = 15;
   const boxGap = 2;
@@ -2716,7 +3023,7 @@ const GenericWithoutHeaderLayoutPrint = (
       const qty = item.tr_qty || item.so_qty || item.qty || 0;
 
       const unitCost =
-        item.unit_cost || item.unit_ppric || item.rate || item.unitPrice || 0;
+        item.unit_cost || item.unit_ppric || item.rate || item.unitPrice || item.so_cost || 0;
       return sum + qty * unitCost;
     }, 0);
 
@@ -5846,6 +6153,59 @@ const generatePDF = (
       REPORT_SEAL_IMAGE,
     );
     return;
+  }
+
+  if (docType === "quotation") {
+    switch (templateId) {
+      case "quotation_template1":
+        QuotationTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
+          true,
+        );
+        return;
+      case "quotation_template2":
+        QuotationTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
+          false,
+        );
+        return;
+      default:
+        QuotationTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+          REPORT_SIGNATURE,
+          false,
+        );
+        return;
+    }
   }
 
   const prefixMap = {

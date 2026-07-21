@@ -12,6 +12,7 @@ const NoCodeWithHeaderLayoutPrint = (
   VAT_PERCENTAGE,
   qrCodeImage,
   reportSealImage,
+  reportWatermarkImage,
 ) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -41,7 +42,17 @@ const NoCodeWithHeaderLayoutPrint = (
   }
   const sectionHeight = 25;
   const signatureHeight = 30;
-  const bottomBlockHeight = sectionHeight + signatureHeight + 10;
+
+  const remarksContentWidth = (pageWidth - 2 * margin) * 0.70;
+  let remarksHeight = 0;
+  if (firstItem?.terms) {
+    const remarksLines = doc.splitTextToSize(
+      `Remarks : ${firstItem.terms}`,
+      remarksContentWidth
+    );
+    remarksHeight = remarksLines.length * 4 + 4;
+  }
+  const bottomBlockHeight = sectionHeight + signatureHeight + remarksHeight + 10;
 
   const companyTRN =
     CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
@@ -113,16 +124,33 @@ const NoCodeWithHeaderLayoutPrint = (
     const lineHeightLeft = 5.5;
     const leftBoxHeight = leftTextLines.length * lineHeightLeft + 2;
 
+    const rightBoxWidth = contentWidth * 0.35;
+
+    // Available width after the "DO No: " label
+    const doNoLines = pdfDoc.splitTextToSize(
+      firstItem.do_data || "-",
+      rightBoxWidth - 22 // adjust if needed
+    );
+
     const rightTextLines = [
       `Invoice No: ${firstItem.inv_no || "-"}`,
-      `Date: ${firstItem.inv_date ? new Date(firstItem.inv_date).toLocaleDateString("en-GB") : "-"}`,
-      `LPO No: ${firstItem.lpo_no || "-"}`,
-      `DO No: ${firstItem.do_data || "-"}`,
+      `Date: ${firstItem.inv_date
+        ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
+        : "-"
+      }`,
+      ...(firstItem.lpo_no && firstItem.lpo_no !== "0" && firstItem.lpo_no !== 0
+        ? [`LPO No: ${firstItem.lpo_no}`]
+        : []),
+      ...(firstItem.do_data && firstItem.do_data.trim() !== ""
+        ? doNoLines.map((line, index) =>
+          index === 0 ? `DO No: ${line}` : `        ${line}`
+        )
+        : []),
       `Salesman: ${firstItem.sale_man || "-"}`,
     ];
+
     const lineHeightRight = 5.5;
-    const rightBoxHeight = rightTextLines.length * lineHeightRight + 2;
-    const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
+    const rightBoxHeight = rightTextLines.length * lineHeightRight + 2; const boxHeight = Math.max(leftBoxHeight, rightBoxHeight);
 
     // Draw Left Info
     let leftY = currentY + 4;
@@ -279,16 +307,16 @@ const NoCodeWithHeaderLayoutPrint = (
       ? advanceReceived * vatRate
       : 0;
 
-    grandTotal = advanceReceived + vatAmount + roundOffValue;
+    grandTotal = Number(advanceReceived?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   } else {
     // Normal invoice calculation
     vatAmount = isVatApplied
       ? subTotal * vatRate
       : 0;
 
-    grandTotal = subTotal + vatAmount + roundOffValue;
+    grandTotal = Number(subTotal?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   }
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const amountInWords = convertAmountToWords(grandTotal?.toFixed(2), firstItem.fc || "AED");
 
   let totalRows = 2;
 
@@ -298,19 +326,19 @@ const NoCodeWithHeaderLayoutPrint = (
   if (roundOffValue !== 0) totalRows += 1;
 
   const displaySectionHeight = Math.max(20, totalRows * 4.5 + 10);
-  const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - 5;
+  const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - remarksHeight - 5;
 
-  // Draw container outline block
+  // Draw container outline block (Amount in Words + Totals only)
   doc.rect(margin, sectionTopY, contentWidth, displaySectionHeight);
 
   let textY = sectionTopY + 6;
   doc.setFontSize(9);
-  doc.setFont(undefined, "normal");
-  doc.text("Remarks :", margin + 4, textY);
-  textY += 6;
+
+  // Amount in Words Section
   doc.setFont(undefined, "bolditalic");
   doc.text(amountInWords, margin + 5, textY, { maxWidth: contentWidth * 0.52 });
 
+  // Totals Column (Right Side)
   let totalsY = sectionTopY + 5;
   const rightX = margin + contentWidth - 3;
 
@@ -326,29 +354,41 @@ const NoCodeWithHeaderLayoutPrint = (
     totalsY += 4.5;
   };
 
-  printRightLine("Total (Excl vat)", totalExclVat);
+  printRightLine("Total (Excl vat)", totalExclVat?.toFixed(2));
 
   if (Number(specialDiscount) > 0) {
-    printRightLine("Special Discount", specialDiscount);
-    printRightLine("Sub Total", subTotal);
+    printRightLine("Special Discount", specialDiscount?.toFixed(2));
+    printRightLine("Sub Total", subTotal?.toFixed(2));
   }
 
   if (Number(advanceReceived) > 0) {
-    printRightLine(`Advance Amount ${advancePercent}%`, advanceReceived);
+    printRightLine(`Advance Amount ${advancePercent}%`, advanceReceived?.toFixed(2));
   }
 
   if (isVatApplied) {
-    printRightLine(`VAT@${vatPercent}%`, vatAmount);
+    printRightLine(`VAT@${vatPercent}%`, vatAmount?.toFixed(2));
   }
 
   if (roundOffValue !== 0) {
-    printRightLine("Round Off", roundOffValue);
+    printRightLine("Round Off", roundOffValue?.toFixed(2));
   }
 
-  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal, true);
+  printRightLine("GRAND TOTAL(Incl.VAT)", grandTotal?.toFixed(2), true);
+
+  // Remarks Section (Outside and below the box)
+  if (firstItem.terms) {
+    const remarksY = sectionTopY + displaySectionHeight + 4;
+    const remarksMaxWidth = contentWidth * 0.70;
+    doc.setFontSize(9);
+    doc.setFont(undefined, "italic");
+    const remarksLabel = "Remarks : ";
+    doc.text(remarksLabel, margin + 4, remarksY);
+    const labelW = doc.getTextWidth(remarksLabel);
+    doc.text(firstItem.terms, margin + 4 + labelW, remarksY, { maxWidth: remarksMaxWidth - labelW });
+  }
 
   // === Signature Section ===
-  const sigY = sectionTopY + displaySectionHeight + signatureHeight - 10;
+  const sigY = sectionTopY + displaySectionHeight + remarksHeight + signatureHeight - 10;
 
   doc.line(15, sigY, 80, sigY);
   doc.setFontSize(9);
@@ -371,6 +411,26 @@ const NoCodeWithHeaderLayoutPrint = (
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
+
+    // === Watermark Addition ===
+    if (reportWatermarkImage && reportWatermarkImage.trim() !== "") {
+      try {
+        const cleanBase64 = reportWatermarkImage.replace(/\s/g, "");
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 0.03 }));
+        }
+        const watermarkWidth = 120;
+        const watermarkHeight = 120;
+        const x = (pageWidth - watermarkWidth) / 2;
+        const y = (pageHeight - watermarkHeight) / 2;
+        doc.addImage(cleanBase64, "PNG", x, y, watermarkWidth, watermarkHeight);
+        if (typeof doc.GState === "function") {
+          doc.setGState(new doc.GState({ opacity: 1 }));
+        }
+      } catch (e) {
+        console.warn("Could not render base64 watermark image properly:", e);
+      }
+    }
 
     if (REPORT_FOOTER_IMAGE) {
       doc.addImage(

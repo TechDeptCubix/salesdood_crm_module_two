@@ -221,7 +221,7 @@ const RecieptDocument = ({ accountData }) => {
           {/* Middle Row: Paid To (Debit) & Total Amount */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 2 }]}>
-              <Text style={styles.label}>Received From / Account Name (Dr)</Text>
+              <Text style={styles.label}>Received From / Account Name (Cr)</Text>
               <Text style={styles.value}>
                 {data?.CUST_ACC} - {data?.ACCDESC}
               </Text>
@@ -243,7 +243,7 @@ const RecieptDocument = ({ accountData }) => {
           {/* Bank/Cash Account Row (Credit) */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 1 }]}>
-              <Text style={styles.label}>Received Via (Bank/Cash) (Cr)</Text>
+              <Text style={styles.label}>Received Via (Bank/Cash) (Dr)</Text>
               <Text style={styles.value}>
                 {creditEntry
                   ? `${creditEntry.account} - ${creditEntry.jvnum}`

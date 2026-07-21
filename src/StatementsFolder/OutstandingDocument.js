@@ -221,6 +221,9 @@ const OutstandingDocument = ({
             <Text style={styles.smallText}>
               TRN: {outstandingDataAccountTRN}
             </Text>
+            <Text style={styles.smallText}>
+              Phone: {outstandingDataRecordsFromAPI[0].phone}
+            </Text>
           </View>
           <View style={styles.accountDetails}>
             <Text style={styles.smallText}>Period</Text>

@@ -138,7 +138,7 @@ const PaymentView = () => {
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">PV NO</th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">PV DATE</th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">SUPPLIER</th>
-                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">COMMENTS</th>
+                  <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b whitespace-normal break-words max-w-xs">COMMENTS</th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">AMOUNT</th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">TYPE</th>
                   <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">DOCS</th>
@@ -153,7 +153,7 @@ const PaymentView = () => {
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.PV_NO}>{payment.PV_NO?.trim()}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.RV_DATE}>{dayjs(payment.RV_DATE).format("DD/MM/YYYY")}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.SUPPLIER || payment.CUSTOMER}>{payment.SUPPLIER || payment.CUSTOMER}</td>
-                      <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.COMMENTS}>{payment.COMMENTS}</td>
+                      <td className="px-4 py-2 border-b text-sm text-gray-600 whitespace-normal break-words max-w-xs" title={payment.COMMENTS}>{payment.COMMENTS}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.AMOUNT}>{Number(payment.AMOUNT || 0).toFixed(2)}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.TYPE}>{payment.TYPE || "-"}</td>
                       <td className="px-4 py-2 border-b text-sm text-gray-600" title={payment.DOCS}>{payment.DOCS}</td>

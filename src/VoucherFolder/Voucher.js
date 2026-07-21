@@ -805,24 +805,45 @@ const Voucher = () => {
     const newEntries = data.map((item) => ({
       account: selectedVoucherAccount?.ACCOUNT || "",
       description: selectedVoucherAccount?.DESCRIPTION || "",
+      accdesc: selectedVoucherAccount?.DESCRIPTION || "",
       INV: item.INV || "",
+      ref: item.INV || "",
       DESCR: item.DESCR || "",
+      LPONO: item.DESCR || "",
       ty: transferType,
+      type: transferType,
       AMOUNT: item.AMOUNT || 0,
+      amount: item.AMOUNT || 0,
       CUR: item.CUR || "",
+      curno: item.CUR || "",
       rate: item.rate || 1,
       FCBalAmt: item.BALAMT || 0,
       chqNo: "",
-      chqDate: "",
+      chqno: "",
+      chqDate: "", //item.INVDATE
+      chqdate: "",//item.INVDATE
       Bank: "",
+      bank: "",
       pdcAcc: "",
+      pdc_acc: "",
       x: "",
       JOBCODE: item.JOBCODE || "",
+      job_code: item.JOBCODE || "",
       vatAmt: "",
       total: "",
       trn: "",
+      ttref: "",
+      ccno: "",
+      COSTCODE: "",
+      costCode: "",
+      status: "",
     }));
-    setEntries((prev) => [...prev, ...newEntries]);
+    setEntries((prev) => {
+      const validPrev = prev.filter(
+        (entry) => entry?.INV || entry?.ref || Number(entry?.AMOUNT || entry?.amount) > 0,
+      );
+      return [...validPrev, ...newEntries];
+    });
 
     setSelectedAccountsState((prev) => {
       const updated = [...prev];
@@ -1288,7 +1309,7 @@ const Voucher = () => {
       // setOpenSavePopup(true);
 
       setOpenModifiedPopup(true);
-      fetchVoucherTimeline(pvnoFromAPI);
+      // fetchVoucherTimeline(pvnoFromAPI);
       // setOpenSnackbar(true);
     } catch (error) {
       console.log("error while saving reciept", error);

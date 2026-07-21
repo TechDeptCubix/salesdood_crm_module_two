@@ -400,9 +400,7 @@ const ProductListing = ({
 
     if (selectedProduct?.Code) {
       const route =
-        COMPANY_CODE?.toUpperCase() === "SUNRISEWEB"
-          ? "/itemCreationAutoparts"
-          : "/itemCreation";
+        "/itemCreation";
 
       navigate(route, { state: selectedProduct.Code });
     }
@@ -515,7 +513,7 @@ const ProductListing = ({
                   {refreshingStock ? "Refreshing..." : "Refresh"}
                 </button>
 
-                {(canUserSeeThis("AE") || canUserSeeThis("JM")) && (
+                {(canUserSeeThis("AE")) && (
                   <button
                     disabled={!selectedProduct?.Code}
                     onClick={() => handleNavigateEdit(selectedProduct)}
@@ -534,7 +532,7 @@ const ProductListing = ({
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}
                 />
-                {CURRENT_USER_ROLE?.toLowerCase() === 'admin' &&
+                {CURRENT_USER_ROLE?.toLowerCase() === 'admin' || CURRENT_USER_ROLE?.toLowerCase() === 'coordinator' &&
                   <button
                     onClick={() => setShowColumnManager(true)}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg  font-medium transition-colors flex items-center gap-2"

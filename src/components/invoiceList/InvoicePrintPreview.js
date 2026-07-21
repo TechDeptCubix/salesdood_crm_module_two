@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
 import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
 import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
-import SalesInvoiceNoHeaderFooterPrint from "./SalesInvoiceNoHeaderFooterPrint";
-import NoCodeWithoutHeaderLayoutPrint from "./NoCodeWithoutHeaderLayoutPrint";
-import NoCodeWithHeaderLayoutPrint from "./NoCodeWithHeaderLayoutPrint";
 import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
 import { CURRENT_USER_NAME } from "../../utils/constants";
 import QRCode from "qrcode";
@@ -25,15 +22,16 @@ const InvoicePrintPreview = ({
   COMPANY_NAME,
   VAT_PERCENTAGE,
   ZATCASTATUS,
+  reportSealImage,
+  reportWatermarkImage,
 }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("Sales Invoice");
   const [selectedPrintTemplate, setSelectedPrintTemplate] =
     useState("template1");
   const [invoiceData, setInvoiceData] = useState(null);
   const [qrCodeData, setQrCodeData] = useState(null);
-  const [reportSealImage, setReportSealImage] = useState(null);
-  const [reportWatermarkImage, setReportWatermarkImage] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [error, setError] = useState(null);
 
   const salesTemplates = [
@@ -99,22 +97,6 @@ const InvoicePrintPreview = ({
     }
   }, [BASE_URL, COMPANY_CODE, invoiceNo, DEPARTMENT]);
 
-  const fetchSealData = useCallback(async () => {
-    try {
-      const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/DEPTLH/${DEPARTMENT}/-`;
-      const response = await fetch(url);
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.length > 0 && data[0].SEAL) {
-          setReportSealImage(data[0].SEAL);
-          setReportWatermarkImage(data[0].watermark);
-        }
-      }
-    } catch (err) {
-      console.warn("Error fetching seal data:", err);
-    }
-  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
-
   useEffect(() => {
     if (invoiceNo) {
       fetchInvoiceData();
@@ -122,14 +104,11 @@ const InvoicePrintPreview = ({
       if (COMPANY_CODE === "SAURISE") {
         fetchQRCodeData();
       }
-
-      fetchSealData();
     }
   }, [
     invoiceNo,
     fetchInvoiceData,
     fetchQRCodeData,
-    fetchSealData,
     COMPANY_CODE,
   ]);
   const generateQRCodeImage = async (qrData) => {
@@ -152,78 +131,84 @@ const InvoicePrintPreview = ({
   };
 
   const handlePrint = async () => {
+    console.log("handlePrint called");
     if (!invoiceData || invoiceData.length === 0) {
       alert("No invoice data available to print");
       return;
     }
 
-    // Generate QR code image if data exists
-    const qrCodeImage = await generateQRCodeImage(qrCodeData);
-
-    let docType = "";
-    switch (selectedTemplate) {
-      case "Sales Invoice":
-        docType = "INVOICEPRINT";
-        break;
-      case "Delivery Note":
-        docType = "DELIVERYPRINT";
-        break;
-      default:
-        docType = "INVOICEPRINT";
-    }
-
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-
-    if (
-      selectedTemplate === "No Code" ||
-      selectedTemplate === "Tax Invoice" ||
-      selectedTemplate === "Delivery Note"
-    ) {
-      generateNoCodePDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    } else if (selectedTemplate === "Sales Invoice") {
-      generateSalesInvoicePDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-        reportWatermarkImage
-      );
-    } else if (selectedTemplate === "Saudi") {
-      generateSaudiTemplates(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    }
-    else if (selectedTemplate === "Invoice DO") {
-      generateInvoiceDoPDF(
-        doc,
-        pageWidth,
-        pageHeight,
-        selectedPrintTemplate,
-        qrCodeImage,
-        reportSealImage,
-      );
-    }
-
-    const pdfBlob = doc.output("bloburl");
-    window.open(pdfBlob);
+    setPrinting(true);
+    // Yield to React so the spinner renders before heavy PDF work
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     try {
+      // Generate QR code image if data exists
+      const qrCodeImage = await generateQRCodeImage(qrCodeData);
+
+      let docType = "";
+      switch (selectedTemplate) {
+        case "Sales Invoice":
+          docType = "INVOICEPRINT";
+          break;
+        case "Delivery Note":
+          docType = "DELIVERYPRINT";
+          break;
+        default:
+          docType = "INVOICEPRINT";
+      }
+
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      if (
+        selectedTemplate === "No Code" ||
+        selectedTemplate === "Tax Invoice" ||
+        selectedTemplate === "Delivery Note"
+      ) {
+        generateNoCodePDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      } else if (selectedTemplate === "Sales Invoice") {
+        generateSalesInvoicePDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+          reportWatermarkImage
+        );
+      } else if (selectedTemplate === "Saudi") {
+        generateSaudiTemplates(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      }
+      else if (selectedTemplate === "Invoice DO") {
+        generateInvoiceDoPDF(
+          doc,
+          pageWidth,
+          pageHeight,
+          selectedPrintTemplate,
+          qrCodeImage,
+          reportSealImage,
+        );
+      }
+
+      const pdfBlob = doc.output("bloburl");
+      window.open(pdfBlob);
+
+      // Fire-and-forget: log print event without blocking UI
       const logPayload = [
         {
           cmpcode: COMPANY_CODE,
@@ -236,15 +221,15 @@ const InvoicePrintPreview = ({
         },
       ];
 
-      console.log("Logging print action:", logPayload);
-
-      await fetch(`${BASE_URL}/api/CRMDocLogReg`, {
+      fetch(`${BASE_URL}/api/CRMDocLogReg`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(logPayload),
-      });
+      }).catch((err) => console.error("Failed to log print event:", err));
     } catch (err) {
-      console.error("Failed to log print event:", err);
+      console.error("Error during print:", err);
+    } finally {
+      setPrinting(false);
     }
   };
 
@@ -258,49 +243,32 @@ const InvoicePrintPreview = ({
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
-    switch (templateId) {
-      case "template1":
-        NoCodeWithoutHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-        );
-        break;
-      case "template2":
-        NoCodeWithHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-        );
-        break;
-      default:
-        NoCodeWithoutHeaderLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-        );
+    const options = { showCodeColumn: false };
+
+    if (templateId === "template2") {
+      Object.assign(options, {
+        showHeaderImage: false,
+        showFooterImage: false,
+        showWatermark: false,
+        headerStartY: 30,
+        footerHeight: 30,
+      });
     }
+
+    SalesInvoiceDetailedLayoutPrint(
+      doc,
+      pageWidth,
+      pageHeight,
+      invoiceData,
+      REPORT_FOOTER_IMAGE,
+      REPORT_HEADER_IMAGE,
+      COMPANY_NAME,
+      VAT_PERCENTAGE,
+      qrCodeImage,
+      reportSealImage,
+      reportWatermarkImage,
+      options,
+    );
   };
   const generateSaudiTemplates = (
     doc,
@@ -364,52 +332,32 @@ const InvoicePrintPreview = ({
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
-    switch (templateId) {
-      case "template1":
-        SalesInvoiceDetailedLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
-        break;
-      case "template2":
-        SalesInvoiceNoHeaderFooterPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-        );
-        break;
+    const options = {};
 
-      default:
-        SalesInvoiceDetailedLayoutPrint(
-          doc,
-          pageWidth,
-          pageHeight,
-          invoiceData,
-          REPORT_FOOTER_IMAGE,
-          REPORT_HEADER_IMAGE,
-          COMPANY_NAME,
-          VAT_PERCENTAGE,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage,
-        );
+    if (templateId === "template2") {
+      Object.assign(options, {
+        showHeaderImage: false,
+        showFooterImage: false,
+        showWatermark: false,
+        headerStartY: 35,
+        footerHeight: 30,
+      });
     }
+
+    SalesInvoiceDetailedLayoutPrint(
+      doc,
+      pageWidth,
+      pageHeight,
+      invoiceData,
+      REPORT_FOOTER_IMAGE,
+      REPORT_HEADER_IMAGE,
+      COMPANY_NAME,
+      VAT_PERCENTAGE,
+      qrCodeImage,
+      reportSealImage,
+      reportWatermarkImage,
+      options,
+    );
   };
   const generateInvoiceDoPDF = (
     doc,
@@ -518,11 +466,15 @@ const InvoicePrintPreview = ({
 
               <button
                 onClick={handlePrint}
-                disabled={loading}
+                disabled={loading || printing}
                 className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Printer className="w-3 h-3" />
-                Print
+                {printing ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Printer className="w-3 h-3" />
+                )}
+                {printing ? "Printing..." : "Print"}
               </button>
             </div>
             {selectedTemplate === "No Code" && (
