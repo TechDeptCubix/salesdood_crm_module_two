@@ -21,6 +21,9 @@ function TrialBalanceReport() {
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
 
+    const { data: datagetgetFinancialDateApi, get: getFinancialDateApi } =
+    useApi();
+
   const [cleanedData, setCleanedData] = useState(null);
   // Define which columns are critical
   const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];
@@ -448,6 +451,23 @@ function TrialBalanceReport() {
     }
   }, [datagetTrialBalanceReport]);
 
+  useEffect(() => {
+    getFinancialDateApi(
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
+    );
+  }, []);
+
+  useEffect(() => {
+    if (datagetgetFinancialDateApi && datagetgetFinancialDateApi[0]?.fystart) {
+      const fyStartDate = datagetgetFinancialDateApi[0].fystart.split("T")[0];
+      
+      setParentDetails((prev) => ({
+        ...prev,
+        from_date: fyStartDate,
+      }));
+    }
+  }, [datagetgetFinancialDateApi]);
+
   return (
     <div>
       <div className="p-2">
@@ -458,6 +478,7 @@ function TrialBalanceReport() {
           PDFComponent={PDFComponent || null}
           datagetTrialBalanceReport={cleanedData}
           selected_mode_table_structure={selected_mode_table_structure}
+          datagetgetFinancialDateApi = {datagetgetFinancialDateApi}
         />
 
         {cleanedData && ModeComponent && (

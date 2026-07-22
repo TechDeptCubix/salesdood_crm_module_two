@@ -70,14 +70,13 @@ const Header = ({ parentDetails }) => (
   <View style={{ width: "100%" }} fixed>
     <View style={{ padding: 10 }}>
       <View style={{ width: "100%", flexDirection: "column" }}>
-        {apiPaths_from_local_storage[0].REP_HEADER?.includes("data:image/") && (
+        {apiPaths_from_local_storage[0]?.REP_HEADER?.includes("data:image/") && (
           <Image
             src={apiPaths_from_local_storage[0].REP_HEADER}
             style={styles.headerImage}
           />
         )}
         <View style={{ textAlign: "center", marginTop: 10 }}>
-        
           <Text style={{ fontSize: 12, fontWeight: "bold", marginTop: 5 }}>
             Trial Balance Group Report
           </Text>
@@ -131,13 +130,15 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 
       {/* Table Body */}
       {Object.entries(groupedData).map(([node, rows], nodeIndex) => {
+        // Calculate subtotal from explicit net row balances
         const nodeSubtotal = rows.reduce(
-          (acc, r) => ({
-            DEBIT: acc.DEBIT + (r.DEBIT || 0),
-            CREDIT: acc.CREDIT + (r.CREDIT || 0),
-            BALANCE: acc.BALANCE + (r.BALANCE || 0),
-          }),
-          { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+          (acc, r) => {
+            const bal = r.BALANCE || 0;
+            if (bal > 0) acc.DEBIT += bal;
+            else if (bal < 0) acc.CREDIT += Math.abs(bal);
+            return acc;
+          },
+          { DEBIT: 0, CREDIT: 0 }
         );
 
         return (
@@ -159,28 +160,39 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             {/* NODE Rows */}
             {rows.map((row, i) => (
               <View style={styles.tableRow} key={i} wrap={false}>
-                {columns.map((col, ci) => (
-                  <View
-                    key={ci}
-                    style={[
-                      styles.tableCol,
-                      ci === 0 && styles.firstCol,
-                      { flex: colWidths[ci] },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        ["DEBIT", "CREDIT", "BALANCE"].includes(
-                          col.column_key_from_api
-                        )
-                          ? styles.textRight
-                          : styles.textLeft
-                      }
+                {columns.map((col, ci) => {
+                  const key = col.column_key_from_api;
+                  const balance = row["BALANCE"] || 0;
+                  let displayValue = row[key] ?? "";
+
+                  // Net Balance row splitting values
+                  if (key === "DEBIT") {
+                    displayValue = balance > 0 ? balance.toFixed(2) : "";
+                  } else if (key === "CREDIT") {
+                    displayValue = balance < 0 ? Math.abs(balance).toFixed(2) : "";
+                  }
+
+                  return (
+                    <View
+                      key={ci}
+                      style={[
+                        styles.tableCol,
+                        ci === 0 && styles.firstCol,
+                        { flex: colWidths[ci] },
+                      ]}
                     >
-                      {row[col.column_key_from_api] ?? ""}
-                    </Text>
-                  </View>
-                ))}
+                      <Text
+                        style={
+                          ["DEBIT", "CREDIT"].includes(key)
+                            ? styles.textRight
+                            : styles.textLeft
+                        }
+                      >
+                        {displayValue}
+                      </Text>
+                    </View>
+                  );
+                })}
               </View>
             ))}
 
@@ -189,11 +201,9 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
               {columns.map((col, i) => {
                 let content = "";
                 if (col.column_key_from_api === "DEBIT")
-                  content = nodeSubtotal.DEBIT.toFixed(2);
+                  content = nodeSubtotal.DEBIT > 0 ? nodeSubtotal.DEBIT.toFixed(2) : "";
                 else if (col.column_key_from_api === "CREDIT")
-                  content = nodeSubtotal.CREDIT.toFixed(2);
-                else if (col.column_key_from_api === "BALANCE")
-                  content = nodeSubtotal.BALANCE.toFixed(2);
+                  content = nodeSubtotal.CREDIT > 0 ? nodeSubtotal.CREDIT.toFixed(2) : "";
                 else if (i === 0) content = "Node Total:";
 
                 return (
@@ -208,9 +218,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                   >
                     <Text
                       style={
-                        ["DEBIT", "CREDIT", "BALANCE"].includes(
-                          col.column_key_from_api
-                        )
+                        ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
                           ? styles.textRight
                           : styles.textLeft
                       }
@@ -230,11 +238,9 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
         {columns.map((col, i) => {
           let content = "";
           if (col.column_key_from_api === "DEBIT")
-            content = grandTotal.DEBIT.toFixed(2);
+            content = grandTotal.DEBIT > 0 ? grandTotal.DEBIT.toFixed(2) : "";
           else if (col.column_key_from_api === "CREDIT")
-            content = grandTotal.CREDIT.toFixed(2);
-          else if (col.column_key_from_api === "BALANCE")
-            content = grandTotal.BALANCE.toFixed(2);
+            content = grandTotal.CREDIT > 0 ? grandTotal.CREDIT.toFixed(2) : "";
           else if (i === 0) content = "Grand Total:";
 
           return (
@@ -249,9 +255,7 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
             >
               <Text
                 style={
-                  ["DEBIT", "CREDIT", "BALANCE"].includes(
-                    col.column_key_from_api
-                  )
+                  ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
                     ? styles.textRight
                     : styles.textLeft
                 }
@@ -277,12 +281,16 @@ const TrialBalanceGroupPDF = ({
   const reportData = data.filter((r) => r.DEBIT || r.CREDIT || r.BALANCE);
 
   const selectedMode = parentDetails.mode_list_array.find((m) => m.is_selected);
+  
+  // Stripped out NODE and BALANCE columns so they don't break grid sizing
   const columns = selected_mode_table_structure
     .find((item) => item.mode_table_code === selectedMode?.mode_code)
-    ?.mode_table_columns.filter((col) => col.column_key_from_api !== "NODE");
+    ?.mode_table_columns.filter(
+      (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "BALANCE"
+    ) || [];
 
   const colWidths = columns.map((col) =>
-    ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? 1 : 2
+    ["DEBIT", "CREDIT"].includes(col.column_key_from_api) ? 1 : 2
   );
 
   const groupedData = reportData.reduce((acc, row) => {
@@ -291,13 +299,15 @@ const TrialBalanceGroupPDF = ({
     return acc;
   }, {});
 
+  // Calculate pure grand total based on explicit net row balances
   const grandTotal = reportData.reduce(
-    (acc, r) => ({
-      DEBIT: acc.DEBIT + (r.DEBIT || 0),
-      CREDIT: acc.CREDIT + (r.CREDIT || 0),
-      BALANCE: acc.BALANCE + (r.BALANCE || 0),
-    }),
-    { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+    (acc, r) => {
+      const bal = r.BALANCE || 0;
+      if (bal > 0) acc.DEBIT += bal;
+      else if (bal < 0) acc.CREDIT += Math.abs(bal);
+      return acc;
+    },
+    { DEBIT: 0, CREDIT: 0 }
   );
 
   return (

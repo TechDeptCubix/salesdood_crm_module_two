@@ -7,6 +7,7 @@ import BalanceSheetDetailed from "./BalanceSheetModeComponentFolder/BalanceSheet
 import BalanceSheetGroupPDF from "./pdf_for_report/BalanceSheetPDFFolder/BalanceSheetGroupPDF.js";
 import BalanceSheetDetailedPDF from "./pdf_for_report/BalanceSheetPDFFolder/BalanceSheetDetailedPDF.js";
 
+
 function BalanceSheetReport() {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
@@ -15,6 +16,10 @@ function BalanceSheetReport() {
   const [cleanedData, setCleanedData] = useState(null);
   // Define which columns are critical
   const requiredColumns = ["DEBIT", "CREDIT"];
+
+
+  const { data: datagetgetFinancialDateApi, get: getFinancialDateApi } =
+  useApi();
 
   const modeComponentMap = {
     BSGROUP: BalanceSheetGroup,
@@ -255,6 +260,25 @@ function BalanceSheetReport() {
     }
   }, [datagetTrialBalanceReport]);
 
+
+  useEffect(() => {
+    getFinancialDateApi(
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
+    );
+  }, []);
+
+
+  useEffect(() => {
+    if (datagetgetFinancialDateApi && datagetgetFinancialDateApi[0]?.fystart) {
+      const fyStartDate = datagetgetFinancialDateApi[0].fystart.split("T")[0];
+      
+      setParentDetails((prev) => ({
+        ...prev,
+        from_date: fyStartDate,
+      }));
+    }
+  }, [datagetgetFinancialDateApi]);
+
   return (
     <div>
       <div className="p-2">
@@ -265,6 +289,7 @@ function BalanceSheetReport() {
           PDFComponent={PDFComponent || null}
           datagetTrialBalanceReport={cleanedData}
           selected_mode_table_structure={selected_mode_table_structure}
+          datagetgetFinancialDateApi = {datagetgetFinancialDateApi}
         />
 
         {cleanedData && ModeComponent && (

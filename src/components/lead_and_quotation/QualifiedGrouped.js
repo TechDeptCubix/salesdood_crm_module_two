@@ -211,6 +211,7 @@ const QualifiedGrouped = ({
   history,
 }) => {
 
+  console.log("inside QualifiedGrouped")
   const [showDrawer, setShowDrawer]       = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedLead, setSelectedLead]   = useState(null);
