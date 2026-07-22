@@ -1126,7 +1126,7 @@ const Voucher = () => {
         pgroup: recurringJournal ? "R" : "",
         upd: "",
         v_amt: row.vatOn
-          ? Number(row.AMOUNT * (vatPercentage / 100)).toFixed(3)
+          ? Number(row.AMOUNT * (vatPercentage / 100)).toFixed(2)
           : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));
@@ -1277,7 +1277,7 @@ const Voucher = () => {
         pgroup: "",
         upd: "",
         v_amt: row.vatOn
-          ? Number(row.amount * (vatPercentage / 100)).toFixed(3)
+          ? Number(row.amount * (vatPercentage / 100)).toFixed(2)
           : "0",
         COSTCODE: row.vatOn ? "VAT" : "",
       }));

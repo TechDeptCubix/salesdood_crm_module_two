@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import { Info, Printer, Loader2, FileText } from "lucide-react";
+import { Info, Printer, Loader2, FileText, FileSpreadsheet } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
 import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
@@ -12,6 +12,7 @@ import AmiriRegular from "../../utils/Amri-Regular";
 import TaxInvoiceDocument from "../test";
 import InvoiceDoLayoutPrint from "./InvoiceDoLayoutPrint";
 import InvoiceDoLayoutPrintHeader from "./InvoiceDoLayoutPrintHeader";
+import { exportInvoiceToExcel } from "./exportInvoiceToExcel";
 const InvoicePrintPreview = ({
   invoiceNo,
   BASE_URL,
@@ -32,6 +33,7 @@ const InvoicePrintPreview = ({
   const [qrCodeData, setQrCodeData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
   const [error, setError] = useState(null);
 
   const salesTemplates = [
@@ -233,6 +235,21 @@ const InvoicePrintPreview = ({
     }
   };
 
+  const handleExportExcel = async () => {
+    if (!invoiceData || invoiceData.length === 0) {
+      alert("No invoice data available to export");
+      return;
+    }
+    setExportingExcel(true);
+    try {
+      exportInvoiceToExcel(invoiceData, COMPANY_NAME);
+    } catch (err) {
+      console.error("Error exporting Excel:", err);
+    } finally {
+      setExportingExcel(false);
+    }
+  };
+
   const generateNoCodePDF = (
     doc,
     pageWidth,
@@ -250,7 +267,7 @@ const InvoicePrintPreview = ({
         showHeaderImage: false,
         showFooterImage: false,
         showWatermark: false,
-        headerStartY: 30,
+        headerStartY: 40,
         footerHeight: 30,
       });
     }
@@ -339,7 +356,7 @@ const InvoicePrintPreview = ({
         showHeaderImage: false,
         showFooterImage: false,
         showWatermark: false,
-        headerStartY: 35,
+        headerStartY: 40,
         footerHeight: 30,
       });
     }
@@ -475,6 +492,19 @@ const InvoicePrintPreview = ({
                   <Printer className="w-3 h-3" />
                 )}
                 {printing ? "Printing..." : "Print"}
+              </button>
+
+              <button
+                onClick={handleExportExcel}
+                disabled={loading || exportingExcel || printing}
+                className="px-3 py-1.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {exportingExcel ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <FileSpreadsheet className="w-3 h-3" />
+                )}
+                {exportingExcel ? "Exporting..." : "Excel"}
               </button>
             </div>
             {selectedTemplate === "No Code" && (

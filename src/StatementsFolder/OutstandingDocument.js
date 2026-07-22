@@ -366,10 +366,9 @@ const OutstandingDocument = ({
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>60 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>90 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>120 Days</Text>
-          <Text style={[styles.cellBold, { flex: COL.invDate }]}>150 Days</Text>
-          <Text style={[styles.cellBold, { flex: COL.invDate }]}>
+          <Text style={[styles.cellBold, { flex: COL.invDate }]}>&gt; 120 Days</Text>          {/* <Text style={[styles.cellBold, { flex: COL.invDate }]}>
             + 150 Days
-          </Text>
+          </Text> */}
         </View>
 
         {/* AGING DATA ROW */}
@@ -399,11 +398,11 @@ const OutstandingDocument = ({
               {Number(agingData?.["120_PLUS"] || 0).toFixed(2)}
             </Text>
           </View>
-          <View style={{ flex: COL.invDate }}>
+          {/* <View style={{ flex: COL.invDate }}>
             <Text style={[styles.cellBold]}>
               {Number(agingData?.["120_PLUS"] || 0).toFixed(2)}
             </Text>
-          </View>
+          </View> */}
         </View>
 
         <View style={styles.footerSpace} fixed>
