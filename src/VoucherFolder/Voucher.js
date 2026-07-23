@@ -631,28 +631,15 @@ const Voucher = () => {
   };
 
   const handleChangePdcAcc = (index, field, value) => {
-    console.log("index:", index);
-    console.log("field:", field);
-    console.log("value:", value);
     setEntries((prevEntries) => {
-      // clone previous entries safely
       const newEntries = [...prevEntries];
-
-      // ensure the index exists before setting
       if (!newEntries[index]) return prevEntries;
-
-      // assign new value (like your handleChange)
       newEntries[index][field] = field === "pdcAcc" ? value : value || "";
-
-      // update dropdown & search term if needed
       if (field === "pdcAcc") {
         setPdcSearchTerm(value);
-        setPdcDropdownOpenIndex(index);
       }
-
       return newEntries;
     });
-    setPdcModalOpen(false);
   };
 
   // const handleChangeAmountEntry = (index, field, value) => {
@@ -1679,13 +1666,14 @@ const Voucher = () => {
   };
 
   const handlePDCAccountSelect = (data) => {
-    console.log("pdc data from modal:", data);
-    console.log("pdcModalOpenIndex:", pdcModalOpenIndex);
-
-    handleChangePdcAcc(pdcModalOpenIndex, "pdcAcc", data?.ACCOUNT);
-    // keep description/bank in sync for the selected pdc account
+    handleChange(pdcModalOpenIndex, "pdcAcc", data?.ACCOUNT);
     handleChange(pdcModalOpenIndex, "Bank", data?.DESCRIPTION || "");
     handleChange(pdcModalOpenIndex, "description", data?.DESCRIPTION || "");
+    setPdcDropdownOpenIndex(null);
+    setPdcModalOpen(false);
+    setTimeout(() => {
+      pdcAccRefs.current[pdcModalOpenIndex]?.focus();
+    }, 0);
   };
 
   return (
@@ -2455,35 +2443,6 @@ const Voucher = () => {
                             />
                           </td>
 
-                          // <td className="border px-2 py-1 text-sm font-normal text-right">
-                          //   <input
-                          //     ref={(el) =>
-                          //       (reccurringDateRefs.current[index] = el)
-                          //     }
-                          //     type="date"
-                          //     value={
-                          //       row.docDate
-                          //         ? dayjs(row.docDate, "DD/MM/YYYY").format(
-                          //             "YYYY-MM-DD"
-                          //           ) // ✅ convert format
-                          //         : ""
-                          //     }
-                          //     onChange={(e) => {
-                          //       const formatted = dayjs(e.target.value).format(
-                          //         "DD/MM/YYYY"
-                          //       ); // ✅ store back in same format
-                          //       handleChange(index, "docDate", formatted);
-                          //     }}
-                          //     onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
-                          //     onKeyDown={(e) => {
-                          //       if (e.key === "Enter") {
-                          //         e.preventDefault();
-                          //         accountRefs.current[index]?.focus();
-                          //       }
-                          //     }}
-                          //     className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-                          //   />
-                          // </td>
                         )}
 
                         <td className="border text-sm font-normal relative">
@@ -2934,9 +2893,7 @@ const Voucher = () => {
                               value={row?.pdc_acc || row?.pdcAcc}
                               onFocus={(e) => {
                                 e.target.select();
-                                setPdcDropdownOpenIndex(index);
                                 setPdcModalOpenIndex(index);
-                                setPdcSearchTerm(row.pdcAcc);
                               }}
                               onChange={(e) => {
                                 handleChangePdcAcc(
@@ -2944,121 +2901,22 @@ const Voucher = () => {
                                   "pdcAcc",
                                   e.target.value,
                                 );
-                                setPdcDropdownOpenIndex(index);
                               }}
                               onKeyDown={(e) => {
                                 if (e.key === "F2") {
-                                  // fetchAccountList("ALL");
-                                  setPdcModalOpen(true);
-                                  // setPdcDropdownOpenIndex(null);
-                                }
-
-                                // ⬇ open dropdown and highlight first item
-                                if (e.key === "ArrowDown") {
                                   e.preventDefault();
-                                  setPdcDropdownOpenIndex(index);
-                                  setPdcHighlightedIndex(0);
+                                  setPdcModalOpenIndex(index);
+                                  setPdcDropdownOpenIndex(null);
+                                  setPdcModalOpen(true);
                                 }
 
-                                // Enter key (if dropdown not open)
-                                if (
-                                  e.key === "Enter" &&
-                                  pdcDropdownOpenIndex !== index
-                                ) {
+                                if (e.key === "Enter") {
                                   e.preventDefault();
                                   jobCodeRefs.current[index]?.focus();
-                                }
-
-                                // Navigate dropdown
-                                if (
-                                  pdcDropdownOpenIndex === index &&
-                                  filteredPDCAccounts?.length > 0
-                                ) {
-                                  if (e.key === "ArrowUp") {
-                                    e.preventDefault();
-                                    setPdcHighlightedIndex((prev) =>
-                                      prev > 0
-                                        ? prev - 1
-                                        : filteredPDCAccounts.length - 1,
-                                    );
-                                  } else if (e.key === "ArrowDown") {
-                                    e.preventDefault();
-                                    setPdcHighlightedIndex((prev) =>
-                                      prev < filteredPDCAccounts.length - 1
-                                        ? prev + 1
-                                        : 0,
-                                    );
-                                  } else if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    const selectedAcc =
-                                      filteredPDCAccounts[pdcHighlightedIndex];
-                                    if (selectedAcc)
-                                      handleDropdownSelectPdcAccount(
-                                        index,
-                                        selectedAcc,
-                                      );
-                                  } else if (e.key === "Escape") {
-                                    setPdcDropdownOpenIndex(null);
-                                    setPdcHighlightedIndex(-1);
-                                  }
                                 }
                               }}
                               className="w-full px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
                             />
-
-                            {pdcDropdownOpenIndex === index && (
-                              <div
-                                ref={(el) =>
-                                  (pdcDropdownRefs.current[index] = el)
-                                }
-                                className="absolute left-0 top-7 bg-white border border-gray-300 w-[300px] mt-1 max-h-40 shadow-lg overflow-y-auto rounded-md z-[9999]"
-                              >
-                                {filteredPDCAccounts?.length > 0 ? (
-                                  filteredPDCAccounts?.map((acc, i) => (
-                                    <div
-                                      key={i}
-                                      onClick={() =>
-                                        handleDropdownSelectPdcAccount(
-                                          index,
-                                          acc,
-                                        )
-                                      }
-                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${i === pdcHighlightedIndex
-                                        ? "bg-blue-100 hover:bg-blue-200"
-                                        : "hover:bg-gray-100"
-                                        }`}
-                                    >
-                                      <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
-                                        {acc.ACCOUNT}
-                                      </div>
-                                      <div className="font-thin text-gray-900 text-xs truncate max-w-[250px]">
-                                        {acc.DESCRIPTION}
-                                      </div>
-                                    </div>
-                                  ))
-                                ) : (
-                                  <div className="w-[310px] p-3 flex flex-row items-center justify-start bg-[#F7C752] rounded-lg shadow-[0_0_5px_-3px_#111] font-sans">
-                                    <div className="w-5 h-5 -translate-y-0.5 mr-2">
-                                      <svg
-                                        fill="none"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        width="24"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="m13 14h-2v-5h2zm0 4h-2v-2h2zm-12 3h22l-11-19z"
-                                          fill="#393A37"
-                                        ></path>
-                                      </svg>
-                                    </div>
-                                    <div className="text-sm font-semi-bold text-[#393A37] italic">
-                                      Account not available in list
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
                           </div>
                         </td>
                         {/* <td className="border px-2 py-1 text-sm font-normal text-right">
@@ -3692,7 +3550,7 @@ const Voucher = () => {
                 <div className="mt-3 text-center">
                   <span className="text-green-700 text-base font-semibold leading-6">
                     {/* {selectedVoucherType}: {savedVNO} Saved Succesfully! */}
-                    {selectedVoucherType}: {pvnoFromAPI} Saved Succesfully!
+                    {selectedVoucherType}: {savedVNO} Saved Succesfully!
                   </span>
                 </div>
                 <div className="my-3 mx-4">

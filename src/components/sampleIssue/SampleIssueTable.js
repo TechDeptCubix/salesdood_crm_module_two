@@ -100,6 +100,7 @@ const SampleIssueTable = ({
       currentStockInhand={currentStockInhand}
       setCurrentStockInhand={setCurrentStockInhand}
       setItemPricing={setItemPricing}
+      documentType={"SAMPLEISSUE"}
     />
   );
 };

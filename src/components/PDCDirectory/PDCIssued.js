@@ -37,7 +37,7 @@ import PDCIssuedPrint from "./PDCIssuedPrint";
 import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
-const PDCIssued = ({ issueStoreAccounts }) => {
+const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
 
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 
@@ -399,6 +399,17 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     link.click();
     document.body.removeChild(link);
   };
+
+  const filteredPDCIssuedList = (searchTerm || "").trim()
+    ? pdcIssuedList.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : pdcIssuedList;
 
   return (
     <div className="flex justify-center items-start">
@@ -779,8 +790,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
               </tr>
             </thead>
             <tbody>
-              {pdcIssuedList?.length > 0 ? (
-                pdcIssuedList.map((acc, index) => (
+              {filteredPDCIssuedList?.length > 0 ? (
+                filteredPDCIssuedList.map((acc, index) => (
                   <tr key={acc?.INV || index} className="text-xs">
                     <td className="border w-[100] text-center bg-white">
                       <label className="relative inline-block w-[3.5em] h-[2.1em]">

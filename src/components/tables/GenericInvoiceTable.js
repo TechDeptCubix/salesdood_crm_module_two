@@ -1291,7 +1291,7 @@ const GenericInvoiceTable = ({
   const validateStock = useCallback(
     (item, requestedQty, availableStock, isBlur = false) => {
       // console.log("item", item)
-      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER"].includes(documentType)) return true;
+      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER","SAMPLEISSUE"].includes(documentType)) return true;
 
       // Skip validation for service items (dac === "1")
       if (item.dac === "1" || item.dac === true || item.DAC === true || itemPricing?.dac === true) return true;
@@ -1372,7 +1372,7 @@ const GenericInvoiceTable = ({
 
   useEffect(() => {
     if (focusedRowId === null || currentStockInhand === null) return;
-    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER"].includes(documentType)) return;
+    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER","SAMPLEISSUE"].includes(documentType)) return;
 
     // Prevent re-entry while an alert/confirm is already open
     if (isShowingStockAlertRef.current) return;

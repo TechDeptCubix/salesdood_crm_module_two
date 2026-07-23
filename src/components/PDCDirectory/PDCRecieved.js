@@ -24,7 +24,7 @@ import PDCReceivedPrint from "./PDCReceivedPrint";
 import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
-const PDCRecieved = ({ receiveStoreAccounts }) => {
+const PDCRecieved = ({ receiveStoreAccounts, searchTerm }) => {
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
   const [selectedToggle, setSelectedToggle] = useState([]);
@@ -364,6 +364,17 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
   };
 
 
+
+  const filteredPDCRecievedList = (searchTerm || "").trim()
+    ? pdcRecievedList.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : pdcRecievedList;
 
   return (
     <div className="flex justify-center items-start">
@@ -734,8 +745,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
               </tr>
             </thead>
             <tbody>
-              {pdcRecievedList?.length > 0 ? (
-                pdcRecievedList.map((acc, index) => (
+              {filteredPDCRecievedList?.length > 0 ? (
+                filteredPDCRecievedList.map((acc, index) => (
                   <tr key={acc?.INV || index} className="text-xs">
                     <td className="border w-[100] text-center bg-white">
                       <label className="relative inline-block w-[3.5em] h-[2.1em]">

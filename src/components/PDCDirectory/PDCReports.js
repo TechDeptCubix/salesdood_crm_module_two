@@ -32,7 +32,7 @@ import axios from "axios";
 import PDCReportPrint from "./PDCReportPrint";
 
 
-const PDCReports = () => {
+const PDCReports = ({ searchTerm }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "PDC Received", mode: "PDC_R" },
@@ -220,6 +220,17 @@ const PDCReports = () => {
     link.click();
     document.body.removeChild(link);
   };
+
+  const filteredAccounts = (searchTerm || "").trim()
+    ? accounts.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : accounts;
 
   return (
     <div className="flex justify-center items-start">
@@ -454,8 +465,8 @@ const PDCReports = () => {
             </tr>
           </thead>
           <tbody>
-            {accounts?.length > 0 ? (
-              accounts.map((acc, index) => (
+            {filteredAccounts?.length > 0 ? (
+              filteredAccounts.map((acc, index) => (
                 <tr key={acc?.TR_SLNO || index} className="text-xs">
                   {/* Toggle / Select */}
                   {/* <td className="border w-[100] text-center bg-white">
