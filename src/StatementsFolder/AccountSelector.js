@@ -41,7 +41,7 @@ const AccountSelector = ({
   // const [value, setValue] = useState("ALL");
 
   useEffect(() => {
-    fetchAccountList();
+    //fetchAccountList();
   }, []);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ const AccountSelector = ({
     }
   }, [searchAccountTerm, filteredAccounts]);
 
-  const fetchAccountList = async () => {
+  const fetchAccountList = async (searchTerm = "-") => {
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -86,15 +86,21 @@ const AccountSelector = ({
     let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/${inputValue}`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${value}/-/${
+      searchTerm && searchTerm.trim() ? searchTerm.trim() : "-"
+    }`;
 
     try {
+      setLoading(true);
       const response = await axios.get(apiUrl);
       const data = response.data;
       // console.log("fetched Account List :", data);
       setAccountListFromAPI(data);
     } catch (err) {
       console.error("Error while fetching jobist", err);
+      setAccountListFromAPI([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -122,6 +128,29 @@ const AccountSelector = ({
     }
   }, [inputValue, accounts]);
 
+  // Search accounts via API as the user types (debounced)
+useEffect(() => {
+  // 1. Don't search if an account is already selected
+  if (selectedAccount) return;
+
+  // 2. Don't search if input is empty, whitespace, or default "-"
+  const cleanedInput = inputValue?.trim();
+  if (!cleanedInput || cleanedInput === "-") {
+    setAccountListFromAPI(null); // Clear previous search results if any
+    return;
+  }
+
+  // Optional: Only search after user types at least 2 or 3 characters
+  // if (cleanedInput.length < 2) return;
+
+  const timer = setTimeout(() => {
+    fetchAccountList(cleanedInput);
+  }, 350);
+
+  return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [inputValue, selectedAccount]);
+
   // console.log("filteredAccounts:", filteredAccounts);
   // console.log("selectedAccount:", selectedAccount);
 
@@ -140,7 +169,18 @@ const AccountSelector = ({
   const clearAccounts = () => {
     setInputValue("-");
     setSelectedAccount(null);
+    setAccountListFromAPI(null);
     onSelectedAccountParent("-");
+  };
+
+  // Called when a user picks an account from the search dropdown
+  const handleAccountSearchSelect = (acc) => {
+    setSelectedAccount(acc);
+    setInputValue(`${acc.ACCOUNT} - ${acc.DESCRIPTION}`);
+    setDropdownOpen(false);
+    onSelectedAccountParent(acc.ACCOUNT);
+    onSelectedAccountNameParent(acc.DESCRIPTION);
+    onSelectedAccountPhoneParent(acc.Contact_No);
   };
 
   // const sendAccountToParent = (acc) => {
@@ -210,48 +250,52 @@ const AccountSelector = ({
         )}
       </div>
 
-      {/* Dropdown */}
-      {/* {isDropdownOpen && filteredAccounts?.length > 0 && (
+      {/* Search Dropdown (results from CRMAccountList API) */}
+      {isDropdownOpen && !selectedAccount && (
         <ul
           className="absolute bg-white border border-gray-300 w-full mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
           onMouseDown={(e) => e.preventDefault()}
         >
-          {filteredAccounts?.map((acc, i) => (
-            <li
-              key={i}
-              onClick={() => {
-                setInputValue(`${acc.ACCOUNT} - ${acc.DESCRIPTION}`);
-                setSelectedAccount(acc);
-                setDropdownOpen(false);
-                onSelectedAccountParent(acc.ACCOUNT);
-                onSelectedAccountNameParent(acc.DESCRIPTION);
-                onSelectedAccountPhoneParent(acc.Contact_No);
-                // setSelectedAccountToAPI(acc.ACCOUNT);
-                // sendAccountToParent(acc.ACCOUNT);
-              }}
-              className="px-3 py-2 text-sm hover:bg-blue-100 cursor-pointer"
-            >
-              <div className="flex flex-col border-b pb-1">
-                <div className="flex justify-between items-center">
-                  <span className=" text-gray-900 text-sm">{acc.ACCOUNT}</span>
-                  <span
-                    className={`bg-[#FEFCE8] px-1 py-[0.25] border border-yellow-300 rounded-md text-[0.65rem]  font-semibold mr-2 mb-2 ${
-                      Number(acc.BALANCE) > 0
-                        ? "text-green-600"
-                        : "text-red-600"
-                    }`}
-                  >
-                    {acc.BALANCE}
+          {loading && (
+            <li className="px-3 py-2 text-sm text-gray-400">Searching...</li>
+          )}
+
+          {!loading && accountListFromAPI?.length === 0 && (
+            <li className="px-3 py-2 text-sm text-gray-400">
+              No accounts found
+            </li>
+          )}
+
+          {!loading &&
+            accountListFromAPI?.map((acc, i) => (
+              <li
+                key={acc.ACCOUNT ?? i}
+                onClick={() => handleAccountSearchSelect(acc)}
+                className="px-3 py-2 text-sm hover:bg-blue-100 cursor-pointer"
+              >
+                <div className="flex flex-col border-b pb-1">
+                  <div className="flex justify-between items-center">
+                    <span className=" text-gray-900 text-sm">
+                      {acc.ACCOUNT}
+                    </span>
+                    <span
+                      className={`bg-[#FEFCE8] px-1 py-[0.25] border border-yellow-300 rounded-md text-[0.65rem]  font-semibold mr-2 mb-2 ${
+                        Number(acc.BALANCE) > 0
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
+                      {acc.BALANCE}
+                    </span>
+                  </div>
+                  <span className="text-gray-500 text-xs  truncate">
+                    {acc.DESCRIPTION}
                   </span>
                 </div>
-                <span className="text-gray-500 text-xs  truncate">
-                  {acc.DESCRIPTION}
-                </span>
-              </div>
-            </li>
-          ))}
+              </li>
+            ))}
         </ul>
-      )} */}
+      )}
 
       {isModalOpen && (
         <Modal
