@@ -1773,7 +1773,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           BDiscsplit: item.BDiscsplit?.toString() || "0",
           total: item.total?.toString() || "0",
           oem: item.oem || "",
-          Bin: item.Bin || "",
+          Bin: item.bin || item.Bin || "",
         };
 
         //  receipt fields only for Sales Invoice

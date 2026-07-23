@@ -32,6 +32,7 @@ const OutstandingPreview = ({
 
   const mainData = statementDataFromAPI || [];
   const apiData = statementDataFromAPI?.apiData || [];
+  console.log("apiData", apiData)
   const agingData = statementDataFromAPI?.agingData[0] || [];
   // console.log("Statement data", apiData);
   // console.log("Statement mainData ACC", mainData?.apiData[0]?.ACCOUNT);
@@ -50,8 +51,16 @@ const OutstandingPreview = ({
       return;
     }
 
+    const formattedData = apiData.map((item) => {
+      const row = { ...item };
+      if (row?.INVDATE) {
+        row.INVDATE = row?.INVDATE?.split("T")[0];
+      }
+      return row;
+    });
+
     // Create a new workbook and worksheet
-    const worksheet = XLSX.utils.json_to_sheet(apiData);
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Statement");
 
