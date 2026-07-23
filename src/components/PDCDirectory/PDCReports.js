@@ -12,6 +12,7 @@ import {
   Download,
   Receipt,
   CheckCircle,
+  Loader2,
 } from "lucide-react";
 import {
   FaPhoneAlt,
@@ -58,12 +59,14 @@ const PDCReports = ({ searchTerm }) => {
   const [bankName, setBankName] = useState("");
   const [includeChecked, setIncludeChecked] = useState(false);
   const [isPDCReportPrint, setIsPDCReportPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     fetchCompanyInfo();
     fetchBanks();
   }, []);
 
   const fetchPDCReportList = async (mod, strtDt, endDate) => {
+    setLoading(true);
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -90,6 +93,8 @@ const PDCReports = ({ searchTerm }) => {
       setAccounts(data);
     } catch (err) {
       console.error("Error while fetching companny Info", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -419,7 +424,12 @@ const PDCReports = ({ searchTerm }) => {
           </div>
         </div>
       </div>
-      <div className="w-full h-[77vh] overflow-auto shadow">
+      <div className="w-full h-[77vh] overflow-auto shadow relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+        )}
         <table className="relative text-xs border-collapse w-full ">
           <thead>
             <tr>

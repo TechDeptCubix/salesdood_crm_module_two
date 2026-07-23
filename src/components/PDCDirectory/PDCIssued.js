@@ -14,6 +14,7 @@ import {
   CheckCircle,
   RefreshCw,
   ArrowRightLeft,
+  Loader2,
 } from "lucide-react";
 import { Tooltip } from "@mui/material";
 import {
@@ -96,6 +97,7 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
   }, []);
 
   const fetchIssuedPendingList = async (drAcc) => {
+    setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
@@ -119,6 +121,8 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
       setTotalAmounts(totalSumAmounts);
     } catch (err) {
       console.error("Error while loading Voucher Type List:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -736,7 +740,12 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
           </div>
         </div>
       </div>
-      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md  scrollbar-auto-hide">
+      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md scrollbar-auto-hide relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+        )}
         <div className="overflow-auto w-[70vw] scrollbar-auto-hide">
           <table className="relative  text-xs border-collapse">
             <thead>
