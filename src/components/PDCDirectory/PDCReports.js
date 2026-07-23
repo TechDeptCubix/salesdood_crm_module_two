@@ -12,6 +12,7 @@ import {
   Download,
   Receipt,
   CheckCircle,
+  Loader2,
 } from "lucide-react";
 import {
   FaPhoneAlt,
@@ -32,7 +33,7 @@ import axios from "axios";
 import PDCReportPrint from "./PDCReportPrint";
 
 
-const PDCReports = () => {
+const PDCReports = ({ searchTerm }) => {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const roles = [
     { id: "value-1", label: "PDC Received", mode: "PDC_R" },
@@ -58,12 +59,14 @@ const PDCReports = () => {
   const [bankName, setBankName] = useState("");
   const [includeChecked, setIncludeChecked] = useState(false);
   const [isPDCReportPrint, setIsPDCReportPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     fetchCompanyInfo();
     fetchBanks();
   }, []);
 
   const fetchPDCReportList = async (mod, strtDt, endDate) => {
+    setLoading(true);
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
@@ -90,6 +93,8 @@ const PDCReports = () => {
       setAccounts(data);
     } catch (err) {
       console.error("Error while fetching companny Info", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -220,6 +225,17 @@ const PDCReports = () => {
     link.click();
     document.body.removeChild(link);
   };
+
+  const filteredAccounts = (searchTerm || "").trim()
+    ? accounts.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : accounts;
 
   return (
     <div className="flex justify-center items-start">
@@ -408,7 +424,12 @@ const PDCReports = () => {
           </div>
         </div>
       </div>
-      <div className="w-full h-[77vh] overflow-auto shadow">
+      <div className="w-full h-[77vh] overflow-auto shadow relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+        )}
         <table className="relative text-xs border-collapse w-full ">
           <thead>
             <tr>
@@ -454,8 +475,8 @@ const PDCReports = () => {
             </tr>
           </thead>
           <tbody>
-            {accounts?.length > 0 ? (
-              accounts.map((acc, index) => (
+            {filteredAccounts?.length > 0 ? (
+              filteredAccounts.map((acc, index) => (
                 <tr key={acc?.TR_SLNO || index} className="text-xs">
                   {/* Toggle / Select */}
                   {/* <td className="border w-[100] text-center bg-white">

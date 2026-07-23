@@ -7,7 +7,7 @@ const SampleIssueTable = ({
   items,
   onItemsChange,
   setShowSidebar,
-  // setItemInfo,
+  setItemInfo,
   setCurrentLocation,
   extraFields = [],
   purchaseData,
@@ -19,6 +19,11 @@ const SampleIssueTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  itemPricing,
+  setItemPricing,
+  currentStockInhand,
+  setCurrentStockInhand,
+  setFocusedProductCode,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -52,7 +57,7 @@ const SampleIssueTable = ({
   try {
     const userObj = JSON.parse(localStorage.getItem("currentUser"));
     userAccess = userObj?.[0]?.useraccess || "";
-  } catch (e) {}
+  } catch (e) { }
 
   const shouldHideAmount = ["AC", "SW", "ST"].some((code) =>
     userAccess.includes(code),
@@ -78,7 +83,7 @@ const SampleIssueTable = ({
       items={items}
       onItemsChange={onItemsChange}
       setShowSidebar={setShowSidebar}
-      // setItemInfo={setItemInfo}
+      setItemInfo={setItemInfo}
       setCurrentLocation={setCurrentLocation}
       extraFields={extraFields}
       documentData={purchaseData}
@@ -90,6 +95,12 @@ const SampleIssueTable = ({
       otherCosts={otherCosts}
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
+      itemPricing={itemPricing}
+      setFocusedProductCode={setFocusedProductCode}
+      currentStockInhand={currentStockInhand}
+      setCurrentStockInhand={setCurrentStockInhand}
+      setItemPricing={setItemPricing}
+      documentType={"SAMPLEISSUE"}
     />
   );
 };

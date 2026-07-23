@@ -23,7 +23,8 @@ const TRANSACTION_TYPES = {
 const BATCH_TRANSACTION_OVERRIDES = {
   Production: {
     I: { label: "Production In", color: "#10b981", qtyColor: "#16a34a" }, // Emerald Green
-    O: { label: "Production Out", color: "#f43f5e", qtyColor: "#dc2626" }, // Rose Red
+    O: { label: "Production Out", color: "#f43f5e", qtyColor: "#dc2626" },
+    R: { label: "Production", color: "#10b981", qtyColor: "#16a34a" },
   },
   BT: {
     I: { label: "Batch Transfer In", color: "#0284c7", qtyColor: "#16a34a" }, // Sky Blue
@@ -70,7 +71,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     return generatedColumns
       .filter((col) => col.field !== "Actqty")
       .map((col) => {
-        
+
 
         // Configure Type column
         if (col.field === "Type") {

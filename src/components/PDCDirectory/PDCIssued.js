@@ -14,6 +14,7 @@ import {
   CheckCircle,
   RefreshCw,
   ArrowRightLeft,
+  Loader2,
 } from "lucide-react";
 import { Tooltip } from "@mui/material";
 import {
@@ -37,7 +38,7 @@ import PDCIssuedPrint from "./PDCIssuedPrint";
 import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
-const PDCIssued = ({ issueStoreAccounts }) => {
+const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
 
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 
@@ -96,6 +97,7 @@ const PDCIssued = ({ issueStoreAccounts }) => {
   }, []);
 
   const fetchIssuedPendingList = async (drAcc) => {
+    setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
@@ -119,6 +121,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
       setTotalAmounts(totalSumAmounts);
     } catch (err) {
       console.error("Error while loading Voucher Type List:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -399,6 +403,17 @@ const PDCIssued = ({ issueStoreAccounts }) => {
     link.click();
     document.body.removeChild(link);
   };
+
+  const filteredPDCIssuedList = (searchTerm || "").trim()
+    ? pdcIssuedList.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : pdcIssuedList;
 
   return (
     <div className="flex justify-center items-start">
@@ -725,7 +740,12 @@ const PDCIssued = ({ issueStoreAccounts }) => {
           </div>
         </div>
       </div>
-      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md  scrollbar-auto-hide">
+      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md scrollbar-auto-hide relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+        )}
         <div className="overflow-auto w-[70vw] scrollbar-auto-hide">
           <table className="relative  text-xs border-collapse">
             <thead>
@@ -779,8 +799,8 @@ const PDCIssued = ({ issueStoreAccounts }) => {
               </tr>
             </thead>
             <tbody>
-              {pdcIssuedList?.length > 0 ? (
-                pdcIssuedList.map((acc, index) => (
+              {filteredPDCIssuedList?.length > 0 ? (
+                filteredPDCIssuedList.map((acc, index) => (
                   <tr key={acc?.INV || index} className="text-xs">
                     <td className="border w-[100] text-center bg-white">
                       <label className="relative inline-block w-[3.5em] h-[2.1em]">

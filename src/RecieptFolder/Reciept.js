@@ -852,7 +852,7 @@ const Reciept = () => {
         entry_ref: descriptionInput,
         type: "", // will be overridden
         curno: (selectedCurrency || currencies[0])?.curno || "",
-        curamount: Number(amtRecieved).toFixed(3) || "",
+        curamount: Number(amtRecieved).toFixed(2) || "",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "", // will be overridden
         depn_p: "0",
@@ -886,8 +886,8 @@ const Reciept = () => {
       const debitEntry = {
         ...commonFields,
         ACCDESC: inputCreditValueDescription || "",
-        AMOUNT: Number(bcAmount).toFixed(3) || "",
-        curamount: Number(amtRecieved).toFixed(3) || "",
+        AMOUNT: Number(bcAmount).toFixed(2) || "",
+        curamount: Number(amtRecieved).toFixed(2) || "",
         pdc_acc: inputCreditValueAccount || "",
         account: selectedDr || inputDebitValueAccount || "",
         ref: isOnAc ? "ON A/C" : rvnoFromAPI + "" || "",
@@ -907,8 +907,8 @@ const Reciept = () => {
           {
             ...commonFields,
             ACCDESC: inputCreditValueDescription || "",
-            AMOUNT: Number(bcAmount).toFixed(3) || "",
-            curamount: Number(amtRecieved).toFixed(3) || "",
+            AMOUNT: Number(bcAmount).toFixed(2) || "",
+            curamount: Number(amtRecieved).toFixed(2) || "",
             pdc_acc: selectedDr || inputDebitValueAccount || "",
             account: inputCreditValueAccount || "",
             ref: "ON A/C",
@@ -930,8 +930,8 @@ const Reciept = () => {
             return {
               ...commonFields,
               ACCDESC: outRV?.DESCR || "",
-              AMOUNT: Number(amount).toFixed(3) || "",
-              curamount: (amount / billRate).toFixed(3) || "",
+              AMOUNT: Number(amount).toFixed(2) || "",
+              curamount: (amount / billRate).toFixed(2) || "",
               pdc_acc: selectedDr || inputDebitValueAccount || "",
               account: inputCreditValueAccount || "",
               ref: outRV?.INV + "" || "",
@@ -954,8 +954,8 @@ const Reciept = () => {
         differenceEntry = {
           ...commonFields,
           ACCDESC: inputDifferenceValueDescription || "",
-          AMOUNT: Number(differenceAmount).toFixed(3) || "",
-          curamount: Number(bcDiffAmt).toFixed(3) || "",
+          AMOUNT: Number(differenceAmount).toFixed(2) || "",
+          curamount: Number(bcDiffAmt).toFixed(2) || "",
           pdc_acc: inputDebitValueAccount || "",
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",

@@ -10,6 +10,7 @@ import axios from "axios";
 const PDCDashboard = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const [tabIndex, setTabIndex] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const location = useLocation();
   const [defaultPDCAccountData, setDefaultPDCAccountData] = useState([]);
 
@@ -97,7 +98,7 @@ const PDCDashboard = () => {
     <div className="mx-4">
       <h2 className="text-xl text-gray-800 mb-4">PDC Dashboard</h2>
 
-      <div className=" border-b  p-2">
+      <div className=" border-b  p-2 flex justify-between items-center">
         <div className="rounded-md">
           <Tabs
             value={tabIndex}
@@ -115,17 +116,26 @@ const PDCDashboard = () => {
             <CustomTab label="PDC Reports" icon={<FaChartBar className="" />} />
           </Tabs>
         </div>
+        <div>
+          <input
+            type="text"
+            placeholder="Search by name, type no, chq no, amount..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border border-gray-300 rounded-md px-2 py-1 w-72"
+          />
+        </div>
       </div>
 
       <div className="">
         <div hidden={tabIndex !== 0}>
-          <PDCIssued issueStoreAccounts={issueStoreAccounts} />
+          <PDCIssued issueStoreAccounts={issueStoreAccounts} searchTerm={searchTerm} />
         </div>
         <div hidden={tabIndex !== 1}>
-          <PDCRecieved receiveStoreAccounts={receiveStoreAccounts} />
+          <PDCRecieved receiveStoreAccounts={receiveStoreAccounts} searchTerm={searchTerm} />
         </div>
         <div hidden={tabIndex !== 2}>
-          <PDCReports />
+          <PDCReports searchTerm={searchTerm} />
         </div>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
   CheckCircle,
   RefreshCw,
   ArrowRightLeft,
+  Loader2,
 } from "lucide-react";
 import { Tooltip } from "@mui/material";
 
@@ -24,7 +25,7 @@ import PDCReceivedPrint from "./PDCReceivedPrint";
 import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
-const PDCRecieved = ({ receiveStoreAccounts }) => {
+const PDCRecieved = ({ receiveStoreAccounts, searchTerm }) => {
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
   const [selectedToggle, setSelectedToggle] = useState([]);
@@ -49,6 +50,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
   const [snackbarMsg, setSnackbarMsg] = useState("");
   const [snackbarType, setSnackbarType] = useState("success");
   const [isPDCReceivedPrint, setIsPDCReceivedPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (receiveStoreAccounts.length > 0) {
@@ -78,6 +80,7 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
   }, []);
 
   const fetchRecievedPendingList = async (credAcc) => {
+    setLoading(true);
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
@@ -101,6 +104,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
       setTotalAmounts(totalSumAmounts);
     } catch (err) {
       console.error("Error while loading Voucher Type List:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -364,6 +369,17 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
   };
 
 
+
+  const filteredPDCRecievedList = (searchTerm || "").trim()
+    ? pdcRecievedList.filter((item) => {
+        const term = searchTerm.toLowerCase();
+        const name = (item.CNAME || "").toLowerCase();
+        const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
+        const chqNo = (item.CHQNO || "").toString().toLowerCase();
+        const amount = (item.AMOUNT || "").toString().toLowerCase();
+        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+      })
+    : pdcRecievedList;
 
   return (
     <div className="flex justify-center items-start">
@@ -684,7 +700,12 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
 
 
 
-      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md  scrollbar-auto-hide">
+      <div className="w-[1200px] overflow-auto h-[77vh] shadow-md scrollbar-auto-hide relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+        )}
         <div className="overflow-auto w-[70vw] scrollbar-auto-hide">
           <table className="relative  text-xs border-collapse">
             <thead>
@@ -734,8 +755,8 @@ const PDCRecieved = ({ receiveStoreAccounts }) => {
               </tr>
             </thead>
             <tbody>
-              {pdcRecievedList?.length > 0 ? (
-                pdcRecievedList.map((acc, index) => (
+              {filteredPDCRecievedList?.length > 0 ? (
+                filteredPDCRecievedList.map((acc, index) => (
                   <tr key={acc?.INV || index} className="text-xs">
                     <td className="border w-[100] text-center bg-white">
                       <label className="relative inline-block w-[3.5em] h-[2.1em]">

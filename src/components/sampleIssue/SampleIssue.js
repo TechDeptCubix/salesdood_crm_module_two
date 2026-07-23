@@ -27,6 +27,7 @@ import { calculateSampleIssueRow } from "../config/SampleIssueTableConfig";
 import { getWorkOrderVatPercent } from "../config/WorkOrderTableConfig";
 import SampleIssueTable from "./SampleIssueTable";
 import ModeIndicator from "../salesInvoice/ModeIndicator";
+import FloatingItemInformation from "../salesInvoice/FloatingItemInformation";
 
 const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   const location = useLocation();
@@ -47,9 +48,13 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   const modeFromState = location?.state?.mode || "new";
   const transferredData = location?.state;
   // console.log("Transferred Data to Sample Issue:", transferredData);
+  const [currentStockInhand, setCurrentStockInhand] = useState(null);
+  const [itemPricing, setItemPricing] = useState({ blockPrice: 0, costAvg: 0 });
 
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
+  const [focusedProductCode, setFocusedProductCode] = useState(null);
+
   const [currentTime, setCurrentTime] = useState(
     new Date().toLocaleTimeString(),
   );
@@ -287,7 +292,21 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         setIsSaving(false);
         return;
       }
-
+      if (!drAccount) {
+        alert("Please select a dr account");
+        setIsSaving(false);
+        return;
+      }
+      if (!crAccount) {
+        alert("Please select a cr account");
+        setIsSaving(false);
+        return;
+      }
+      if (!documentData.salespersonId) {
+        alert("Please select a salesperson ");
+        setIsSaving(false);
+        return;
+      }
       const qCodeItems = filteredItems.filter((it) => {
         const code = (it.code || "").toString().trim().toUpperCase();
         return code.endsWith("-Q");
@@ -451,7 +470,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         ...item,
       }));
       console.log("Sample Issue Payload to save:", finalPayload);
-      return
+      // return
       const apiUrl = `${BASE_URL}${config.apiEndpoints.save}`;
 
       const response = await request({
@@ -716,6 +735,21 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
             BASE_URL={BASE_URL}
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
+            setFocusedProductCode={setFocusedProductCode}
+            currentStockInhand={currentStockInhand}
+            setCurrentStockInhand={setCurrentStockInhand}
+            setItemPricing={setItemPricing}
+            itemPricing={itemPricing}
+          />
+          <FloatingItemInformation
+            showSidebar={showSidebar}
+            currentLocation={currentLocation}
+            companyCode={COMPANY_CODE}
+            API_BASE_URL={BASE_URL}
+            productCode={focusedProductCode}
+            department={DEPARTMENT}
+            onStockInhandUpdate={setCurrentStockInhand}
+            onItemInfoUpdate={setItemPricing}
           />
         </main>
         <div className="w-full lg:px-10 p-1 mt-2">

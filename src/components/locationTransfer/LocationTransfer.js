@@ -605,6 +605,7 @@ const LocationTransfer = ({
                     DEPARTMENT_NO={DEPARTMENT}
                     type="SAMPLEISSUE"
                     setCurrentLocation={setCurrentLocation}
+                    
                   />
                 </TabPanel>
 

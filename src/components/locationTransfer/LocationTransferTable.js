@@ -51,6 +51,7 @@ const LocationTransferTable = ({
       documentType={documentType}
       setFocusedProductCode={setFocusedProductCode}
       currentStockInhand={currentStockInhand}
+      
     />
   );
 };

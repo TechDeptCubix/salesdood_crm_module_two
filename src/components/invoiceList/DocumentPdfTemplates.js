@@ -2498,7 +2498,7 @@ const PurchaseInvoiceWithOtherCosts = (
   doc.setFont(FONT, "normal");
   doc.text("FC RATE  :  ", cursorX, amtY);
   doc.setFont(FONT, "bold");
-  doc.text(fcRate.toFixed(3), cursorX + doc.getTextWidth("FC RATE  :  "), amtY);
+  doc.text(fcRate.toFixed(2), cursorX + doc.getTextWidth("FC RATE  :  "), amtY);
 
   // OTHER COST label + bold value
   cursorX = margin + 100;
@@ -2574,8 +2574,8 @@ const PurchaseInvoiceWithOtherCosts = (
       qty.toString(),
       rate.toFixed(2),
       aed.toFixed(2),
-      ocPerUnit.toFixed(3),
-      landedCost.toFixed(3),
+      ocPerUnit.toFixed(2),
+      landedCost.toFixed(2),
       totalLineCost.toFixed(2),
     ];
   });
