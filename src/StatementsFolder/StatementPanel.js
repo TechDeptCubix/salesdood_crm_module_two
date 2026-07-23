@@ -529,7 +529,7 @@ export default function StatementPanel({
   };
 
   useEffect(() => {
-    fetchAccountList();
+    //fetchAccountList();
     fetchCompanyInfo();
     callSalesPersonListAPI();
     fetchDepartments();
@@ -537,7 +537,7 @@ export default function StatementPanel({
 
   useEffect(() => {
     setValue(value);
-    fetchAccountList();
+    //fetchAccountList();
   }, [value]);
 
   useEffect(() => {

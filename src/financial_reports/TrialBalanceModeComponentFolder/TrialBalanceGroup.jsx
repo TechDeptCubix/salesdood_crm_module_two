@@ -16,7 +16,19 @@ function TrialBalanceGroup(props) {
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
             <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-16 py-12 overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 text-sm">
+
+                <div>
+
+                    <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-5 py-3  font-semibold text-lg tracking-wide uppercase shadow">
+                        {
+                            selected_mode_table_structure.find(
+                                (item) => item.mode_table_code === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_code
+                            )?.mode_table_name
+                        }
+                    </div>
+
+                </div>
+                <table className="min-w-full divide-y divide-gray-200 text-sm mt-3">
                     <thead className="border-b-2 border-gray-900">
                         <tr>
                             {selected_mode_table_structure
@@ -25,9 +37,8 @@ function TrialBalanceGroup(props) {
                                 .map((item, i) => (
                                     <th
                                         key={i}
-                                        className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${
-                                            ["DEBIT", "CREDIT"].includes(item.column_key_from_api) ? "text-right" : "text-left"
-                                        }`}
+                                        className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${["DEBIT", "CREDIT"].includes(item.column_key_from_api) ? "text-right" : "text-left"
+                                            }`}
                                     >
                                         {item.column_name}
                                     </th>
@@ -69,7 +80,7 @@ function TrialBalanceGroup(props) {
                                             return acc;
                                         }, {})
                                     ).map(([node, rows], nodeIndex) => {
-                                        
+
                                         // Calculate Net Node Subtotals based on individual row net-balances
                                         const nodeSubtotal = rows.reduce(
                                             (acc, r) => {
@@ -123,17 +134,15 @@ function TrialBalanceGroup(props) {
                                                                 return (
                                                                     <td
                                                                         key={ci}
-                                                                        className={`px-4 py-2 text-sm ${
-                                                                            ["DEBIT", "CREDIT"].includes(key)
-                                                                                ? "text-right tabular-nums font-mono"
-                                                                                : "text-left text-gray-700"
-                                                                        } ${
-                                                                            key === "DEBIT"
+                                                                        className={`px-4 py-2 text-sm ${["DEBIT", "CREDIT"].includes(key)
+                                                                            ? "text-right tabular-nums font-mono"
+                                                                            : "text-left text-gray-700"
+                                                                            } ${key === "DEBIT"
                                                                                 ? "text-blue-700"
                                                                                 : key === "CREDIT"
-                                                                                ? "text-emerald-700"
-                                                                                : ""
-                                                                        }`}
+                                                                                    ? "text-emerald-700"
+                                                                                    : ""
+                                                                            }`}
                                                                     >
                                                                         {displayValue}
                                                                     </td>

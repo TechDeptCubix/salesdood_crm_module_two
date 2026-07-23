@@ -7,6 +7,8 @@ const StatementTable = ({ tableData }) => {
   const [searchAccountTerm, setSearchAccountTerm] = useState("");
   const [viewMore, setViewMore] = useState(false);
   const [filteredTableData, setFilteredTableData] = useState(tableData);
+  // State to track expanded row descriptions
+  const [expandedRows, setExpandedRows] = useState({});
 
   useEffect(() => {
     setFilteredTableData(tableData || []);
@@ -21,259 +23,269 @@ const StatementTable = ({ tableData }) => {
       Object.values(row).some(
         (val) =>
           val != null &&
-          String(val).toLowerCase().includes(searchAccountTerm.toLowerCase()),
-      ),
+          String(val).toLowerCase().includes(searchAccountTerm.toLowerCase())
+      )
     );
     setFilteredTableData(searchedTableData);
   }, [searchAccountTerm, tableData]);
 
   const clearSearch = () => setSearchAccountTerm("");
 
+  const toggleExpandDescription = (idx) => {
+    setExpandedRows((prev) => ({
+      ...prev,
+      [idx]: !prev[idx],
+    }));
+  };
+
   const debitTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.DEBIT || 0),
-    0,
+    0
   );
-  console.log("Debit Total from", debitTotal);
 
   const creditTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.CREDIT || 0),
-    0,
+    0
   );
-  console.log("Credit Total from", creditTotal);
-
-  const balance = debitTotal - creditTotal;
 
   return (
-    <div className="pr-2">
-      {/* Search + Totals + View More */}
-      <div className="flex justify-between items-center">
-        <div className="relative ml-4 mb-6 flex justify-between items-center border border-gray-300  pr-1 rounded w-[50%] bg-white rounded-lg outline-none ">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+    <div>
+      {/* Header Controls */}
+      <div className="flex items-center justify-between gap-4 bg-slate-900 text-white p-3 rounded-t-xl border border-slate-800 shadow-md">
+        <h2 className="text-lg font-bold uppercase tracking-wide text-white whitespace-nowrap">
+          Account Statement
+        </h2>
+
+        {/* Search Bar */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
           <input
-            className="pl-10 pr-4 my-2 ml-2 w-full rounded-lg outline-none border-none focus:outline-none focus:ring-0"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-700 bg-slate-800/80 text-white placeholder-slate-400 outline-none transition-all focus:bg-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             type="text"
-            placeholder="Search here ..."
+            placeholder="Search transactions..."
             value={searchAccountTerm}
             onChange={(e) => setSearchAccountTerm(e.target.value)}
           />
           {searchAccountTerm !== "" && (
             <button
-              className="absolute right-3 rounded text-gray-800"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
               onClick={clearSearch}
             >
-              <ClearIcon fontSize="small" />
+              <ClearIcon style={{ fontSize: "16px" }} />
             </button>
           )}
         </div>
 
-        <p>
-          <span className="text-sm">Total Balance : </span>
-          <span className="text-lg font-semibold w-40 px-2 py-1 text-right">
-            {/* {filteredTableData
-              ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
-              .toFixed(2)} */}
-            {(debitTotal - creditTotal).toFixed(2)}
-          </span>
-        </p>
+        {/* Right Controls */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700">
+            <span className="text-xs uppercase font-medium text-slate-400">
+              Balance:
+            </span>
+            <span className="text-sm font-bold font-mono text-emerald-400">
+              {(debitTotal - creditTotal).toFixed(2)}
+            </span>
+          </div>
 
-        <button
-          onClick={() => setViewMore(!viewMore)}
-          className="mt-2 px-3 py-1 bg-blue-500 text-white rounded-md text-sm"
-        >
-          {viewMore ? "View Less" : "View More"}
-        </button>
+          <button
+            onClick={() => setViewMore(!viewMore)}
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg text-xs tracking-wide uppercase shadow-sm transition-all active:scale-95 whitespace-nowrap"
+          >
+            {viewMore ? "View Less" : "View More"}
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Table */}
-      <div className="overflow-y-auto max-h-[72vh] border rounded-lg">
-        <table className="min-w-full table-auto border-collapse">
-          <thead className="bg-gray-100 sticky top-0 z-10">
-            <tr>
-              <th className="border pl-1 text-sm text-left w-[125px] font-normal">
+      <div className="overflow-y-auto max-h-[72vh] border border-slate-200 rounded-lg shadow-sm bg-white">
+        <table className="min-w-full border-separate border-spacing-0 text-slate-700">
+          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 z-10 border-b border-slate-200 [&_th]:whitespace-nowrap">
+            <tr className="text-xs uppercase font-semibold tracking-wider text-slate-600">
+              <th className="px-3 py-2.5 text-left border-b border-r border-slate-200 w-[125px]">
                 Date
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">
+              <th className="px-3 py-2.5 text-center border-b border-r border-slate-200 w-[90px]">
                 Type
               </th>
-              <th className="border pl-1 text-sm text-left w-[125px] font-normal">
+              <th className="px-3 py-2.5 text-left border-b border-r border-slate-200 w-[70px]">
                 Ref
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">
+              <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
                 Description
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">
+              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 w-[120px] bg-sky-50/50 text-sky-900">
                 Debit
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">
+              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 w-[120px] bg-emerald-50/50 text-emerald-900">
                 Credit
               </th>
-              <th className="border pl-1 text-sm text-left font-normal">
+              <th className="px-3 py-2.5 text-right border-b border-slate-200 w-[130px] bg-slate-200/40">
                 Balance
               </th>
 
               {viewMore && (
                 <>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    Bank
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    Cheque No
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    Cheque Date
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    Job Code
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    Cost Center
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    JV Type
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    VR No
-                  </th>
-                  <th className="border pl-1 text-sm text-left w-5 font-normal">
-                    LPO
-                  </th>
-                  <th className="border pl-1 text-sm text-left font-normal">
-                    TRN
-                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Bank</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cheque No</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cheque Date</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Job Code</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cost Center</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">JV Type</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">VR No</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">LPO</th>
+                  <th className="px-3 py-2.5 text-left border-b border-slate-200">TRN</th>
                 </>
               )}
             </tr>
           </thead>
 
-          <tbody className="bg-white">
+          <tbody className="divide-y divide-slate-100 text-sm">
             {filteredTableData?.length > 0 ? (
-              filteredTableData.map((row, idx) => (
-                <tr key={idx}>
-                  <td className="text-sm border px-3 py-2">
-                    {dayjs(row.DATE).format("DD-MMM-YYYY")}
-                  </td>
-                  <td className="text-sm border px-3 py-2">{row.TYPE}</td>
-                  <td
-                    className="text-sm border px-3 py-2 max-w-[125px] truncate"
-                    title={row.REF}
-                  >
-                    {row.REF}
-                  </td>
-                  <td className="text-sm border px-3 py-2 max-w-[425px]">
-                    {row.DESCRIPTION}
-                  </td>
-                  <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.DEBIT).toFixed(3)}
-                  </td>
-                  <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.CREDIT).toFixed(3)}
-                  </td>
-                  <td className="text-sm border px-3 py-2 text-right">
-                    {Number(row.BALANCE).toFixed(3)}
-                    {/* {Number(row.DEBIT - row.CREDIT).toFixed(2)} */}
-                  </td>
+              filteredTableData.map((row, idx) => {
+                const debit = Number(row.DEBIT || 0);
+                const credit = Number(row.CREDIT || 0);
+                const bal = Number(row.BALANCE || 0);
+                const isExpanded = !!expandedRows[idx];
 
-                  {viewMore && (
-                    <>
-                      <td className="text-sm border px-3 py-2">{row.BANK}</td>
-                      <td className="text-sm border px-3 py-2">{row.CHQNO}</td>
-                      <td className="text-sm border px-3 py-2">
-                        {row.CHQDATE}
-                      </td>
-                      <td className="text-sm border px-3 py-2">
-                        {row.JOBCODE}
-                      </td>
-                      <td className="text-sm border px-3 py-2">
-                        {row.COSTCENTER}
-                      </td>
-                      <td className="text-sm border px-3 py-2 ">
-                        {row.JVTYPE}
-                      </td>
-                      <td className="text-sm border px-3 py-2">{row.VRNO}</td>
-                      <td className="text-sm border px-3 py-2">{row.LPO}</td>
-                      <td className="text-sm border px-3 py-2">{row.TRN}</td>
-                    </>
-                  )}
-                </tr>
-              ))
+                return (
+                  <tr
+                    key={idx}
+                    className="hover:bg-slate-100/70 transition-colors even:bg-slate-50/50"
+                  >
+                    {/* Date */}
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-slate-600 border-r border-slate-100 font-medium">
+                      {dayjs(row.DATE).format("DD-MMM-YYYY")}
+                    </td>
+
+                    {/* Type Badge */}
+                    <td className="px-3 py-2 text-center border-r border-slate-100 whitespace-nowrap">
+                      <span className="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-200/60 text-slate-700 tracking-wide">
+                        {row.TYPE || "-"}
+                      </span>
+                    </td>
+
+                    {/* Ref */}
+                    <td
+                      className="px-3 py-2 text-xs font-mono text-slate-600 border-r border-slate-100 max-w-[70px] truncate"
+                      title={row.REF}
+                    >
+                      {row.REF || "-"}
+                    </td>
+
+                    {/* Interactive Description Field */}
+                    <td
+                      onClick={() => toggleExpandDescription(idx)}
+                      className="px-3 py-2 text-slate-800 border-r border-slate-100 cursor-pointer select-none group"
+                      title={`Click to view : ${row.DESCRIPTION}`}
+                    >
+                      <div
+                        className={`transition-all ${
+                          isExpanded
+                            ? "whitespace-normal break-words max-w-[160px]"
+                            : "max-w-[160px] truncate"
+                        } group-hover:text-blue-600`}
+                      >
+                        {row.DESCRIPTION}
+                      </div>
+                    </td>
+
+                    {/* Pastel Debit Column */}
+                    <td className="px-3 py-2 text-right font-mono tabular-nums border-r border-slate-100 bg-sky-50/30 text-sky-800 font-medium">
+                      {debit > 0 ? debit.toFixed(2) : ""}
+                    </td>
+
+                    {/* Pastel Credit Column */}
+                    <td className="px-3 py-2 text-right font-mono tabular-nums border-r border-slate-100 bg-emerald-50/30 text-emerald-800 font-medium">
+                      {credit > 0 ? credit.toFixed(2) : ""}
+                    </td>
+
+                    {/* Balance */}
+                    <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold border-slate-100 text-slate-800 bg-slate-50/60">
+                      {bal.toFixed(2)}
+                    </td>
+
+                    {/* Expanded Columns */}
+                    {viewMore && (
+                      <>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.BANK || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.CHQNO || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.CHQDATE || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.JOBCODE || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.COSTCENTER || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.JVTYPE || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.VRNO || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.LPO || "-"}</td>
+                        <td className="px-3 py-2 text-xs text-slate-600">{row.TRN || "-"}</td>
+                      </>
+                    )}
+                  </tr>
+                );
+              })
             ) : (
-              <tr className="h-[69vh]">
+              <tr>
                 <td
-                  colSpan={viewMore ? 15 : 7}
-                  className="text-center text-gray-400 border h-[100%]"
+                  colSpan={viewMore ? 16 : 7}
+                  className="text-center py-12 text-slate-400"
                 >
-                  <Search className="w-12 h-12 text-gray-300 mb-3 mx-auto" />
-                  <p className="text-lg font-medium text-gray-900 mb-1">
-                    No data found
+                  <Search className="w-10 h-10 text-slate-300 mb-2 mx-auto" />
+                  <p className="text-base font-medium text-slate-700 mb-0.5">
+                    No transactions found
                   </p>
-                  <p className="text-sm text-gray-500">
-                    Try a different Account
+                  <p className="text-xs text-slate-400">
+                    Try adjusting your search criteria.
                   </p>
                 </td>
               </tr>
             )}
+          </tbody>
 
-            {/* Totals Row */}
-            <tr className="bg-gray-100 sticky bottom-0 z-10">
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td className="text-sm w-40 px-1 py-1 text-right">
-                <span className="text-xs">Total Debit :</span>
-                <span className="font-semibold">
-                  {/* {filteredTableData
-                    ?.reduce((acc, row) => acc + Number(row.DEBIT || 0), 0)
-                    .toFixed(2)} */}
-                  {debitTotal.toFixed(2)}
+          {/* Sticky Footer */}
+          <tfoot className="bg-slate-900 text-white sticky bottom-0 z-20 shadow-lg border-t-2 border-slate-700">
+            <tr>
+              <td
+                colSpan={4}
+                className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-slate-300 border-r border-slate-800 text-right"
+              >
+               
+              </td>
+              <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                  Total Debit
+                </span>
+                <span className="text-sm font-bold text-sky-400">
+                  {debitTotal?.toFixed(2)}
                 </span>
               </td>
-              <td className="text-sm w-40 px-2 py-1 text-right">
-                <span className="text-xs">Total Credit : </span>
-                <span className="font-semibold">
-                  {/* {filteredTableData
-                    ?.reduce((acc, row) => acc + Number(row.CREDIT || 0), 0)
-                    .toFixed(2)} */}
-                  {creditTotal.toFixed(2)}
+              <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                  Total Credit
+                </span>
+                <span className="text-sm font-bold text-emerald-400">
+                  {creditTotal?.toFixed(2)}
                 </span>
               </td>
-              <td className="text-sm w-40 px-2 py-1 text-right">
-                <span className="text-xs">Total Balance : </span>
-                <span className="font-semibold">
-                  {/* {filteredTableData
-                    ?.reduce((acc, row) => acc + Number(row.BALANCE || 0), 0)
-                    .toFixed(2)} */}
+              <td className="px-3 py-3 text-right whitespace-nowrap font-mono bg-slate-800/80">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                  Total Balance
+                </span>
+                <span
+                  className={`text-sm font-bold ${
+                    debitTotal - creditTotal >= 0
+                      ? "text-slate-100"
+                      : "text-rose-400"
+                  }`}
+                >
                   {(debitTotal - creditTotal).toFixed(2)}
                 </span>
               </td>
               {viewMore && (
-                <>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </>
-              )}
-              {viewMore && (
-                <>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </>
+                <td
+                  className="bg-slate-900 border-l border-slate-800"
+                  colSpan={9}
+                ></td>
               )}
             </tr>
-          </tbody>
+          </tfoot>
         </table>
       </div>
     </div>
