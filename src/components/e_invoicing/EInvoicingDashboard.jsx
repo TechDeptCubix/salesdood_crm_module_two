@@ -11,7 +11,9 @@ import {
   Layers,
   AlertCircle,
   User,
-  ArrowRight
+  Globe,
+  Users,
+  Briefcase
 } from 'lucide-react';
 
 const EInvoicingDashboard = () => {
@@ -45,12 +47,15 @@ const EInvoicingDashboard = () => {
     fetchData();
   }, []);
 
-  // Compute Metrics for Dashboard
+  // Compute Metrics for Dashboard Top Bar
   const metrics = useMemo(() => {
     let totalContacts = data.length;
     let totalEntities = 0;
     let totalSalesInvoices = 0;
     let totalPurchaseInvoices = 0;
+    let totalB2B = 0;
+    let totalB2C = 0;
+    let totalExport = 0;
 
     data.forEach((contact) => {
       if (Array.isArray(contact.entities)) {
@@ -58,6 +63,10 @@ const EInvoicingDashboard = () => {
         contact.entities.forEach((entity) => {
           totalSalesInvoices += entity.salesInvoiceMetrics?.totalPerAnnum || 0;
           totalPurchaseInvoices += entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0;
+
+          totalB2B += entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
+          totalB2C += entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
+          totalExport += entity.salesInvoiceMetrics?.breakdown?.export || 0;
         });
       }
     });
@@ -67,6 +76,9 @@ const EInvoicingDashboard = () => {
       totalEntities,
       totalSalesInvoices,
       totalPurchaseInvoices,
+      totalB2B,
+      totalB2C,
+      totalExport,
     };
   }, [data]);
 
@@ -92,7 +104,7 @@ const EInvoicingDashboard = () => {
 
   return (
     <div className="bg-slate-50 p-4 text-slate-800">
-      <div className="mx-auto space-y-6">
+      <div className="mx-auto space-y-6 ">
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -101,7 +113,7 @@ const EInvoicingDashboard = () => {
               UAE E-Invoicing Registrations
             </h1>
             <p className="text-sm text-slate-500">
-              Overview of registered contacts and their grouped legal entities.
+              Overview of registered contacts with detailed B2B, B2C, and Export breakdowns.
             </p>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -126,15 +138,15 @@ const EInvoicingDashboard = () => {
           </div>
         </div>
 
-        {/* Dashboard Top Metrics */}
+        {/* Top Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Contacts
+                Total Contacts / Companies
               </p>
               <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
-                {metrics.totalContacts}
+                {metrics.totalContacts} <span className="text-sm text-slate-400 font-normal">({metrics.totalEntities} entities)</span>
               </h3>
             </div>
             <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
@@ -145,47 +157,47 @@ const EInvoicingDashboard = () => {
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Registered Companies
+                Total B2B Volume
               </p>
-              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
-                {metrics.totalEntities}
+              <h3 className="text-2xl font-extrabold text-blue-600 mt-1">
+                {metrics.totalB2B.toLocaleString()}
               </h3>
             </div>
-            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
-              <Building2 className="w-6 h-6" />
+            <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
+              <Briefcase className="w-6 h-6" />
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Est. Sales Vol. / Yr
+                Total B2C Volume
               </p>
-              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
-                {metrics.totalSalesInvoices.toLocaleString()}
+              <h3 className="text-2xl font-extrabold text-purple-600 mt-1">
+                {metrics.totalB2C.toLocaleString()}
+              </h3>
+            </div>
+            <div className="p-3 bg-purple-50 text-purple-600 rounded-lg">
+              <Users className="w-6 h-6" />
+            </div>
+          </div>
+
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Total Export Volume
+              </p>
+              <h3 className="text-2xl font-extrabold text-emerald-600 mt-1">
+                {metrics.totalExport.toLocaleString()}
               </h3>
             </div>
             <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
-              <FileSpreadsheet className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Est. Purchase Vol. / Yr
-              </p>
-              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
-                {metrics.totalPurchaseInvoices.toLocaleString()}
-              </h3>
-            </div>
-            <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
-              <Layers className="w-6 h-6" />
+              <Globe className="w-6 h-6" />
             </div>
           </div>
         </div>
 
-        {/* Main Single Row Table */}
+        {/* Main Table */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           {loading ? (
             <div className="p-12 text-center text-slate-500 font-medium">
@@ -206,10 +218,11 @@ const EInvoicingDashboard = () => {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <th className="py-3 px-4 w-8"></th>
-                    <th className="py-3 px-4 min-w-[180px]">Contact Person</th>
-                    <th className="py-3 px-4 min-w-[140px]">Phone Number</th>
-                    <th className="py-3 px-4">Associated Companies / Entities (Inline View)</th>
-                    <th className="py-3 px-4 text-right min-w-[140px]">Total Sales Vol.</th>
+                    <th className="py-3 px-4 min-w-[160px]">Contact Person</th>
+                    <th className="py-3 px-4 min-w-[130px]">Phone Number</th>
+                    <th className="py-3 px-4 min-w-[200px]">Companies / Entities</th>
+                    <th className="py-3 px-4 min-w-[220px]">Breakdown (B2B / B2C / Export)</th>
+                    <th className="py-3 px-4 text-right min-w-[120px]">Total Sales</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -217,11 +230,18 @@ const EInvoicingDashboard = () => {
                     const isExpanded = expandedRow === idx;
                     const entities = item.entities || [];
 
-                    // Aggregate sales for all entities under this contact
-                    const totalContactSales = entities.reduce(
-                      (acc, curr) => acc + (curr.salesInvoiceMetrics?.totalPerAnnum || 0),
-                      0
-                    );
+                    // Aggregate totals across all entities under this contact
+                    let b2bTotal = 0;
+                    let b2cTotal = 0;
+                    let exportTotal = 0;
+                    let totalSales = 0;
+
+                    entities.forEach((entity) => {
+                      totalSales += entity.salesInvoiceMetrics?.totalPerAnnum || 0;
+                      b2bTotal += entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
+                      b2cTotal += entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
+                      exportTotal += entity.salesInvoiceMetrics?.breakdown?.export || 0;
+                    });
 
                     return (
                       <React.Fragment key={idx}>
@@ -274,21 +294,36 @@ const EInvoicingDashboard = () => {
                             </div>
                           </td>
 
-                          {/* Aggregated Sales */}
-                          <td className="py-3 px-4 text-right font-semibold text-slate-900">
-                            {totalContactSales.toLocaleString()}
+                          {/* Inline Breakdown Badges */}
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2 text-xs">
+                              <span className="px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 border border-blue-200" title="B2B Volume">
+                                B2B: {b2bTotal.toLocaleString()}
+                              </span>
+                              <span className="px-2 py-0.5 rounded font-semibold bg-purple-50 text-purple-700 border border-purple-200" title="B2C Volume">
+                                B2C: {b2cTotal.toLocaleString()}
+                              </span>
+                              <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Export Volume">
+                                Exp: {exportTotal.toLocaleString()}
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* Aggregated Total Sales */}
+                          <td className="py-3 px-4 text-right font-bold text-slate-900">
+                            {totalSales.toLocaleString()}
                           </td>
                         </tr>
 
-                        {/* Collapsible Panel - Details for ALL Companies under this contact */}
+                        {/* Expanded Section with Company-by-Company Breakdown Cards */}
                         {isExpanded && (
                           <tr className="bg-slate-50/80">
-                            <td colSpan="5" className="p-4 border-inner">
+                            <td colSpan="6" className="p-4 border-inner">
                               <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-4 shadow-inner">
                                 <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                                     <Building2 className="w-4 h-4 text-blue-600" />
-                                    Detailed Breakdown for Companies Under {item.contactName}
+                                    Detailed Breakdown for Entities Under {item.contactName}
                                   </h4>
                                   <span className="text-xs text-slate-400">
                                     {entities.length} {entities.length === 1 ? 'Company' : 'Companies'}
@@ -296,61 +331,86 @@ const EInvoicingDashboard = () => {
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  {entities.map((entity, eIdx) => (
-                                    <div
-                                      key={eIdx}
-                                      className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3"
-                                    >
-                                      <div className="flex justify-between items-start gap-2">
-                                        <h5 className="font-bold text-slate-900 text-sm">
-                                          {entity.entityName}
-                                        </h5>
-                                        {/* {entity.vendorPortal?.hasPortal && ( */}
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
-                                          {entity?.vendorPortal?.nameAndVersion}
-                                        </span>
-                                        {/* )} */}
+                                  {entities.map((entity, eIdx) => {
+                                    const b2b = entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
+                                    const b2c = entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
+                                    const exp = entity.salesInvoiceMetrics?.breakdown?.export || 0;
+                                    const total = entity.salesInvoiceMetrics?.totalPerAnnum || 0;
+
+                                    return (
+                                      <div
+                                        key={eIdx}
+                                        className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3"
+                                      >
+                                        <div className="flex justify-between items-start gap-2">
+                                          <h5 className="font-bold text-slate-900 text-sm">
+                                            {entity.entityName}
+                                          </h5>
+                                          {entity.vendorPortal?.hasPortal && (
+                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                                              Portal Active
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        {/* Company Specific Breakdown */}
+                                        <div className="space-y-2 pt-1">
+                                          <span className="text-slate-400 block text-[10px] uppercase font-bold">
+                                            Sales Breakdown (Total: {total.toLocaleString()})
+                                          </span>
+
+                                          <div className="grid grid-cols-3 gap-2 text-xs">
+                                            <div className="bg-blue-50/60 p-2 rounded border border-blue-100 text-center">
+                                              <span className="block text-[10px] font-bold text-blue-600 uppercase">
+                                                B2B
+                                              </span>
+                                              <span className="font-bold text-blue-900">
+                                                {b2b.toLocaleString()}
+                                              </span>
+                                            </div>
+
+                                            <div className="bg-purple-50/60 p-2 rounded border border-purple-100 text-center">
+                                              <span className="block text-[10px] font-bold text-purple-600 uppercase">
+                                                B2C
+                                              </span>
+                                              <span className="font-bold text-purple-900">
+                                                {b2c.toLocaleString()}
+                                              </span>
+                                            </div>
+
+                                            <div className="bg-emerald-50/60 p-2 rounded border border-emerald-100 text-center">
+                                              <span className="block text-[10px] font-bold text-emerald-600 uppercase">
+                                                Export
+                                              </span>
+                                              <span className="font-bold text-emerald-900">
+                                                {exp.toLocaleString()}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        {/* Operations & Software Info */}
+                                        <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-200/60">
+                                          <div>
+                                            <span className="text-slate-400 text-[10px] uppercase font-bold block">
+                                              Purchases / Yr
+                                            </span>
+                                            <span className="font-semibold text-slate-800">
+                                              {(entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0).toLocaleString()}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <span className="text-slate-400 text-[10px] uppercase font-bold block">
+                                              System / Software
+                                            </span>
+                                            <span className="font-semibold text-slate-800 truncate block">
+                                              {entity.vendorPortal?.nameAndVersion || 'N/A'}
+                                            </span>
+                                          </div>
+                                        </div>
                                       </div>
-
-                                      <div className="grid grid-cols-2 gap-2 text-xs pt-1">
-                                        <div className="bg-white p-2 rounded border border-slate-100">
-                                          <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                                            Sales / Annum
-                                          </span>
-                                          <span className="font-semibold text-slate-800">
-                                            {(entity.salesInvoiceMetrics?.totalPerAnnum || 0).toLocaleString()}
-                                          </span>
-                                        </div>
-
-                                        <div className="bg-white p-2 rounded border border-slate-100">
-                                          <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                                            Purchases / Annum
-                                          </span>
-                                          <span className="font-semibold text-slate-800">
-                                            {(entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0).toLocaleString()}
-                                          </span>
-                                        </div>
-
-                                        <div className="bg-white p-2 rounded border border-slate-100">
-                                          <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                                            Branches
-                                          </span>
-                                          <span className="font-semibold text-slate-800">
-                                            {entity.operationalMetrics?.locationsBranches || 0}
-                                          </span>
-                                        </div>
-
-                                        <div className="bg-white p-2 rounded border border-slate-100">
-                                          <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                                            Software / Vendor
-                                          </span>
-                                          <span className="font-semibold text-slate-800 truncate block">
-                                            {entity.vendorPortal?.nameAndVersion || 'N/A'}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  ))}
+                                    );
+                                  })}
                                 </div>
                               </div>
                             </td>

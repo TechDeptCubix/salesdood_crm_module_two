@@ -113,6 +113,11 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "E_Invoicing_Dashboard",
+    url_path: "/einvoicing",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Finance_Dashboard",
     url_path: "/financeMainDashboard",
     image: view_sales_order_list,

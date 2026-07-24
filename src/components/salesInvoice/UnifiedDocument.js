@@ -920,7 +920,22 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           BASE_URL,
           COMPANY_CODE,
         );
-        setItems(items);
+        if (documentData.appendDO) {
+          setItems((prevItems) => {
+            const existingItems = prevItems.filter(
+              (item) => item.code && item.code.trim() !== "",
+            );
+            const nextSino = existingItems.length;
+            const newItemsWithIndex = items.map((item, idx) => ({
+              ...item,
+              sino: nextSino + idx + 1,
+              id: Date.now() + idx,
+            }));
+            return [...existingItems, ...newItemsWithIndex];
+          });
+        } else {
+          setItems(items);
+        }
         setInitialRowUnitOptions(initialRowUnitOptions);
       }
     } catch (err) {

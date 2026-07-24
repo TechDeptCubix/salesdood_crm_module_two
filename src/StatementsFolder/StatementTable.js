@@ -99,7 +99,7 @@ const StatementTable = ({ tableData }) => {
       {/* Scrollable Table */}
       <div className="overflow-y-auto max-h-[72vh] border border-slate-200 rounded-lg shadow-sm bg-white">
         <table className="min-w-full border-separate border-spacing-0 text-slate-700">
-          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 z-10 border-b border-slate-200 [&_th]:whitespace-nowrap">
+          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 z-0 border-b border-slate-200 [&_th]:whitespace-nowrap">
             <tr className="text-xs uppercase font-semibold tracking-wider text-slate-600">
               <th className="px-3 py-2.5 text-left border-b border-r border-slate-200 w-[125px]">
                 Date
@@ -179,11 +179,10 @@ const StatementTable = ({ tableData }) => {
                       title={`Click to view : ${row.DESCRIPTION}`}
                     >
                       <div
-                        className={`transition-all ${
-                          isExpanded
+                        className={`transition-all ${isExpanded
                             ? "whitespace-normal break-words max-w-[160px]"
                             : "max-w-[160px] truncate"
-                        } group-hover:text-blue-600`}
+                          } group-hover:text-blue-600`}
                       >
                         {row.DESCRIPTION}
                       </div>
@@ -246,7 +245,7 @@ const StatementTable = ({ tableData }) => {
                 colSpan={4}
                 className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-slate-300 border-r border-slate-800 text-right"
               >
-               
+
               </td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
                 <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
@@ -269,11 +268,10 @@ const StatementTable = ({ tableData }) => {
                   Total Balance
                 </span>
                 <span
-                  className={`text-sm font-bold ${
-                    debitTotal - creditTotal >= 0
+                  className={`text-sm font-bold ${debitTotal - creditTotal >= 0
                       ? "text-slate-100"
                       : "text-rose-400"
-                  }`}
+                    }`}
                 >
                   {(debitTotal - creditTotal).toFixed(2)}
                 </span>
