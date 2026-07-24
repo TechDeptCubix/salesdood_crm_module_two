@@ -538,7 +538,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
           // "Disc%": row.fdisc_amt1,
-          'Discount%': row.disc_amt1
+          'Discount%': row.disc_amt1,
+          bin: row.batch || row.bin,
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(

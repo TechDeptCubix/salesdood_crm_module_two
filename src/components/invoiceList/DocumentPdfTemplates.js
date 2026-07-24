@@ -297,7 +297,7 @@ const generateTableRows = (data, config, includeCode, VATPERCENTAGE) => {
     const row = [(index + 1).toString()];
 
     if (config.title === "DELIVERY ORDER") {
-      row.push(item.Bin || item.bin);
+      row.push(item.batch || item.bin);
     }
 
     if (includeCode) {
