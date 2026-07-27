@@ -351,11 +351,12 @@ const OutstandingDocument = ({
                 styles.cellBold,
                 {
                   textAlign: "right",
-                  color: totals.balance < 0 ? "red" : "#111",
+                  color: Number(Number(totals?.debit.toFixed(2) - totals?.credit.toFixed(2)).toFixed(2)) < 0 ? "red" : "#111",
                 },
               ]}
             >
-              {Math.abs(totals.balance).toFixed(2)}
+              {/* {Math.abs(totals.balance).toFixed(2)} */}
+              {Number(totals?.debit.toFixed(2) - totals?.credit.toFixed(2)).toFixed(2)}
             </Text>
           </View>
         </View>
@@ -407,7 +408,7 @@ const OutstandingDocument = ({
           </View> */}
           <View style={{ flex: COL.invDate }}>
             <Text style={[styles.cellBold]}>
-              {Math.abs(totals.balance).toFixed(2)}
+              {Number(agingData?.TOTAL_OUTSTANDING || 0).toFixed(2)}
             </Text>
           </View>
         </View>

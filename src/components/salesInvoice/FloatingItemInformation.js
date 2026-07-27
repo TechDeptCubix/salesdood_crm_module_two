@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import useApi from "../../hooks/useApi";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 
@@ -12,6 +12,7 @@ const FloatingItemInformation = ({
   department,
   onStockInhandUpdate,
   onItemInfoUpdate,
+  onClose,
 }) => {
   const [itemData, setItemData] = useState(null);
   const [branchData, setBranchData] = useState([]);
@@ -96,6 +97,23 @@ const FloatingItemInformation = ({
     fetchBranchData();
   }, [productCode, API_BASE_URL, showSidebar, currentLocation]);
 
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Escape" && showSidebar && onClose) {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    },
+    [showSidebar, onClose]
+  );
+
+  useEffect(() => {
+    if (!showSidebar) return;
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [showSidebar, handleKeyDown]);
+
   const currentUserAccess = JSON.parse(localStorage.getItem("currentUser") || "[]")?.[0]?.useraccess || "";
   const shouldHideCost = ["-AC", "-SW", "-ST"].some(code => currentUserAccess.includes(code));
 
@@ -124,10 +142,23 @@ const FloatingItemInformation = ({
       className={`fixed top-0 right-0 w-40 h-full bg-white shadow-lg border-l border-gray-300 z-40 transform transition-transform duration-300 ease-in-out overflow-auto scrollbar-thin ${showSidebar ? "translate-x-0" : "translate-x-full"
         }`}
     >
-      <div className="p-2 text-xs">
-        <h3 className="text-xs font-bold mb-2 border-b pb-1 text-gray-800">
-          Stock Info - {currentLocation}
-        </h3>
+        <div className="p-2 text-xs">
+        <div className="flex items-center justify-between mb-2 border-b pb-1">
+          <h3 className="text-xs font-bold text-gray-800">
+            Stock Info - {currentLocation}
+          </h3>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-red-500 transition-colors p-0.5 rounded hover:bg-gray-100"
+              title="Close (Esc)"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+        </div>
 
         {loading && (
           <div className="text-center text-gray-500 text-xs py-2">
