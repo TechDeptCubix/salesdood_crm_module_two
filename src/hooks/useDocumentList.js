@@ -38,7 +38,7 @@ const useDocumentList = (config) => {
   const CURRENT_USER_ROLE = CURRENT_USER_OBJECT[0]?.accessgrp || "-";
   const SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
   const hasMP = !checkIfUserHasAccess("MP");
-  const hasA11 = !checkIfUserHasAccess("Z2"); //Invoice of the salesman only other list for all salesman's
+  const hasA11 = !checkIfUserHasAccess("Z2"); //CORDINATOR ACCESS Invoice of the salesman only other list for all salesman's
   const salesmanParam =
     docType === "INV"
       ? hasMP ? SALESMAN : "-"
