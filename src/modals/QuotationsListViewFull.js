@@ -40,7 +40,7 @@ const QuotationsListViewFull = () => {
   const [initialFilterObject, setInitialFilterObject] = useState({
     fromDate: "1900-01-01",
     toDate: todayDate,
-    task_creator_id:
+    task_creator_id: userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
       userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
       userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
       userAccessGroup?.trim().toUpperCase() != "CADMIN" &&
@@ -49,7 +49,7 @@ const QuotationsListViewFull = () => {
       userAccessGroup?.trim().toUpperCase() != "C ACC JUNIOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
-    task_owner_id:
+    task_owner_id: userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
       userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
       userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
       userAccessGroup?.trim().toUpperCase() != "CADMIN" &&

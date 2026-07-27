@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 
 function TrialBalanceYTD(props) {
+
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+  
+  
   const { datagetTrialBalanceReport, parentDetails, selected_mode_table_structure } = props;
   const [expandedNodes, setExpandedNodes] = useState({});
   const [expandedGroups, setExpandedGroups] = useState({});
@@ -24,19 +30,40 @@ function TrialBalanceYTD(props) {
 
   return (
     <div className="min-h-screen bg-gray-200 py-10 px-4">
-      <div className="mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-16 py-12 overflow-x-auto">
+      <div className="max-w-7xl mx-auto bg-white shadow-xl rounded-none border border-gray-300  px-4 pt-4 pb-6  overflow-x-auto">
 
-      <div>
+        <div>
 
-<div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-5 py-3  font-semibold text-lg tracking-wide uppercase shadow">
-    {
-        selected_mode_table_structure.find(
-            (item) => item.mode_table_code === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_code
-        )?.mode_table_name
-    }
-</div>
+          <div style={{display:"flex", justifyContent:"center"}}>
 
-</div>
+
+            {apiPaths_from_local_storage[0]?.REP_HEADER?.includes("data:image/") && (
+              <img style={{maxWidth:"65%"}}
+                src={apiPaths_from_local_storage[0].REP_HEADER}
+              />
+            )}
+
+          </div>
+
+          <div style={{
+            fontSize: '18px',
+            fontWeight: '500',
+            color: '#0f172a',
+            textAlign: 'center',
+            textTransform: 'uppercase',
+            margin: '20px 0',
+            padding: '10px 16px',
+            backgroundColor: '#f8fafc',
+            borderRadius: '6px'
+          }}>
+            {
+              selected_mode_table_structure.find(
+                (item) => item.mode_table_code === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_code
+              )?.mode_table_name
+            }
+          </div>
+
+        </div>
 
         <table className="min-w-full divide-y divide-gray-200 text-sm mt-3">
           <thead className="border-b-2 border-gray-900">
@@ -56,11 +83,10 @@ function TrialBalanceYTD(props) {
                 .map((item, i) => (
                   <th
                     key={i}
-                    className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${
-                      ["OPENDr", "OPENCr", "DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
-                        ? "text-right"
-                        : "text-left"
-                    }`}
+                    className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${["OPENDr", "OPENCr", "DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
+                      ? "text-right"
+                      : "text-left"
+                      }`}
                   >
                     {item.column_name}
                   </th>
@@ -136,9 +162,8 @@ function TrialBalanceYTD(props) {
                             className="px-4 py-2 font-bold text-gray-900 text-sm flex items-center gap-2 uppercase tracking-wide"
                           >
                             <span
-                              className={`transition-transform ${
-                                expandedNodes[node] ? "rotate-90" : ""
-                              }`}
+                              className={`transition-transform ${expandedNodes[node] ? "rotate-90" : ""
+                                }`}
                             >
                               ▶
                             </span>
@@ -179,9 +204,8 @@ function TrialBalanceYTD(props) {
                                     className="px-6 py-2 font-semibold text-gray-800 text-sm flex items-center gap-2 tracking-wide pl-8"
                                   >
                                     <span
-                                      className={`transition-transform ${
-                                        expandedGroups[groupKey] ? "rotate-90" : ""
-                                      }`}
+                                      className={`transition-transform ${expandedGroups[groupKey] ? "rotate-90" : ""
+                                        }`}
                                     >
                                       ▶
                                     </span>
@@ -210,29 +234,27 @@ function TrialBalanceYTD(props) {
                                         .map((col, ci) => {
                                           const key = col.column_key_from_api;
                                           const isNumeric = ["OPENDr", "OPENCr", "DEBIT", "CREDIT", "BALANCE"].includes(key);
-                                          
+
                                           // Keep original row data extraction intact
                                           const displayValue = row[key];
 
                                           return (
                                             <td
                                               key={ci}
-                                              className={`px-4 py-2 text-sm ${
-                                                isNumeric
-                                                  ? "text-right tabular-nums font-mono"
-                                                  : "text-left text-gray-700 pl-12"
-                                              } ${
-                                                key === "DEBIT" || key === "OPENDr"
+                                              className={`px-4 py-2 text-sm ${isNumeric
+                                                ? "text-right tabular-nums font-mono"
+                                                : "text-left text-gray-700 pl-12"
+                                                } ${key === "DEBIT" || key === "OPENDr"
                                                   ? "text-blue-700"
                                                   : key === "CREDIT" || key === "OPENCr"
-                                                  ? "text-emerald-700"
-                                                  : key === "BALANCE"
-                                                  ? "text-gray-900 font-bold"
-                                                  : ""
-                                              }`}
+                                                    ? "text-emerald-700"
+                                                    : key === "BALANCE"
+                                                      ? "text-gray-900 font-bold"
+                                                      : ""
+                                                }`}
                                             >
-                                              {isNumeric && typeof displayValue === "number" 
-                                                ? displayValue.toFixed(2) 
+                                              {isNumeric && typeof displayValue === "number"
+                                                ? displayValue.toFixed(2)
                                                 : displayValue}
                                             </td>
                                           );

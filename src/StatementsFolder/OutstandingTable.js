@@ -51,16 +51,16 @@ const OutstandingTable = ({ tableData }) => {
   return (
     <div>
       {/* Header Controls */}
-      <div className="flex items-center justify-between gap-4 bg-slate-900 text-white p-3 rounded-t-xl border border-slate-800 shadow-md">
-        <h2 className="text-lg font-bold uppercase tracking-wide text-white whitespace-nowrap">
+      <div className="flex items-center justify-between gap-4 bg-gray-200  p-3 rounded-t-xl  shadow-md">
+        <h2 className="text-lg font-bold uppercase tracking-wide gray-700 whitespace-nowrap">
           Outstanding Statement
         </h2>
 
         {/* Search Bar */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2  w-4 h-4" />
           <input
-            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-700 bg-slate-800/80 text-white placeholder-slate-400 outline-none transition-all focus:bg-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-700  text-gray-900 placeholder-slate-400 outline-none transition-all "
             type="text"
             placeholder="Search accounts or invoices..."
             value={searchAccountTerm}
@@ -99,7 +99,7 @@ const OutstandingTable = ({ tableData }) => {
       {/* Scrollable Table */}
       <div className="overflow-y-auto max-h-[72vh] border border-slate-200 rounded-b-lg shadow-sm bg-white">
         <table className="min-w-full border-separate border-spacing-0 text-slate-700">
-          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 z-10 border-b border-slate-200 [&_th]:whitespace-nowrap">
+          <thead className="bg-slate-100/90 backdrop-blur sticky top-0  border-b border-slate-200 [&_th]:whitespace-nowrap">
             <tr className="text-xs uppercase font-semibold tracking-wider text-slate-600">
               {/* <th className="px-3 py-2.5 text-left border-b border-r border-slate-200 w-[200px]">
                 Name
@@ -265,7 +265,7 @@ const OutstandingTable = ({ tableData }) => {
           </tbody>
 
           {/* Sticky Footer */}
-          <tfoot className="bg-slate-900 text-white sticky bottom-0 z-20 shadow-lg border-t-2 border-slate-700">
+          <tfoot className="bg-gray-200 sticky bottom-0 z-20 shadow-lg border-t-2 border-slate-700">
             <tr>
               <td
                 colSpan={4}
@@ -274,29 +274,29 @@ const OutstandingTable = ({ tableData }) => {
                 
               </td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                <span className="block text-[10px] uppercase font-sans tracking-wide gray-700">
                   Total Debit
                 </span>
-                <span className="text-sm font-bold text-sky-400">
+                <span className="text-sm font-bold gray-700">
                   {debitTotal?.toFixed(2)}
                 </span>
               </td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                <span className="block text-[10px] uppercase font-sans tracking-wide gray-700">
                   Total Credit
                 </span>
-                <span className="text-sm font-bold text-emerald-400">
+                <span className="text-sm font-bold gray-700">
                   {creditTotal?.toFixed(2)}
                 </span>
               </td>
-              <td className="px-3 py-3 text-right whitespace-nowrap font-mono bg-slate-800/80">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+              <td className="px-3 py-3 text-right whitespace-nowrap font-mono ">
+                <span className="block text-[10px] uppercase font-sans tracking-wide gray-700">
                   Total Balance
                 </span>
                 <span
                   className={`text-sm font-bold ${
                     debitTotal - creditTotal >= 0
-                      ? "text-slate-100"
+                      ? "gray-700"
                       : "text-rose-400"
                   }`}
                 >
@@ -305,7 +305,7 @@ const OutstandingTable = ({ tableData }) => {
               </td>
               {viewMore && (
                 <td
-                  className="bg-slate-900 border-l border-slate-800"
+                  className="bg-gray-200 border-l border-slate-800"
                   colSpan={4}
                 ></td>
               )}

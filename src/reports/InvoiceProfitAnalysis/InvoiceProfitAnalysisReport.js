@@ -1,34 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import useApi from "../../hooks/useApiGetPost";
-import {
-  Chip,
-  Button,
-  Input,
-  Checkbox,
-  FormControlLabel,
-  MenuItem,
-  Select,
-  CircularProgress,
-  Box,
-  Grid,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-  TablePagination,
-  TableFooter,
-  Autocomplete,
-  TextField,
-  Radio,
-  RadioGroup,
-  FormControl,
-  FormLabel,
-  Switch,
-} from "@mui/material";
 
 // Placeholder imports (assuming these exist in the actual project structure)
 import useApiAthul from "../../hooks/useApi";
@@ -51,9 +22,120 @@ import SalesTableDefaultPDF from "../sales_analysis_report/SalesTableDefaultPDF"
 
 import InvoiceProfitAnalysisReportPDF from "./InvoiceProfitAnalysisReportPDF";
 
-import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
+import { pdf } from "@react-pdf/renderer";
 import ReportDownloadButton from "../sales_analysis_report/ReportDownloadButton";
 import DynamicTableForInvoiceProfitAnalysis from "./DynamicTableForInvoiceProfitAnalysis";
+
+// --- Lightweight Tailwind form primitives (styled to match TrialBalanceGroup report look) ---
+
+const FieldLabel = ({ children }) => (
+  <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1">
+    {children}
+  </label>
+);
+
+const TextInput = ({ className = "", ...props }) => (
+  <input
+    {...props}
+    className={`w-full bg-white border border-gray-300 rounded-md px-2.5 py-1.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-300 ${className}`}
+  />
+);
+
+const SelectInput = ({ className = "", children, ...props }) => (
+  <select
+    {...props}
+    className={`w-full bg-white border border-gray-300 rounded-md px-2.5 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-300 ${className}`}
+  >
+    {children}
+  </select>
+);
+
+const Spinner = () => (
+  <svg
+    className="animate-spin h-4 w-4 text-gray-400"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      className="opacity-25"
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      strokeWidth="4"
+    />
+    <path
+      className="opacity-75"
+      fill="currentColor"
+      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+    />
+  </svg>
+);
+
+// Minimal typeahead replacement for the old MUI Autocomplete, styled to match the report's inputs.
+function SimpleAutocomplete({
+  label,
+  options,
+  getOptionLabel,
+  value,
+  onChange,
+  loading,
+  placeholder,
+  width = "w-[200px]",
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setQuery(value ? getOptionLabel(value) || "" : "");
+  }, [value]);
+
+  const filtered = (options || []).filter((opt) =>
+    (getOptionLabel(opt) || "").toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className={`relative ${width}`}>
+      <FieldLabel>{label}</FieldLabel>
+      <div className="relative">
+        <TextInput
+          type="text"
+          value={query}
+          placeholder={placeholder || "Type to search..."}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+        />
+        {loading && (
+          <div className="absolute right-2 top-1/2 -translate-y-1/2">
+            <Spinner />
+          </div>
+        )}
+      </div>
+      {open && filtered.length > 0 && (
+        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-md shadow-lg">
+          {filtered.map((opt, i) => (
+            <div
+              key={i}
+              onMouseDown={() => {
+                onChange(opt);
+                setQuery(getOptionLabel(opt) || "");
+                setOpen(false);
+              }}
+              className="px-3 py-1.5 text-sm text-gray-700 hover:bg-violet-50 cursor-pointer"
+            >
+              {getOptionLabel(opt)}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // --- Utility Functions (Keep these in your main component or move to a shared file) ---
 
@@ -100,7 +182,7 @@ const getDescriptiveColumnKey = (mode, data) => {
   const descriptiveKey = Object.keys(data[0]).find(
     (key) =>
       !isNumericHeader(key) &&
-      !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key),
+      !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key)
   );
 
   // Fallback to the first non-numeric column found, or a default.
@@ -142,7 +224,7 @@ const usePagination = (data) => {
   // Slice the data for the current page
   const paginatedRows = data.slice(
     page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+    page * rowsPerPage + rowsPerPage
   );
 
   return {
@@ -162,7 +244,7 @@ const useScrollLoading = (data) => {
   // Function to load the next set of data
   const loadNextPage = () => {
     setRowsToDisplay((prev) =>
-      Math.min(prev + defaultRowsPerPage, data.length),
+      Math.min(prev + defaultRowsPerPage, data.length)
     );
   };
 
@@ -179,6 +261,12 @@ const useScrollLoading = (data) => {
 };
 
 const InvoiceProfitAnalysisReport = () => {
+
+
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+
   let BASE_URL = "https://cubixweberp.com:213";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -305,28 +393,36 @@ const InvoiceProfitAnalysisReport = () => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
     setUserDepartment(currentUser || null);
 
-    setCurrentSelectedDepartment(
-      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-",
-    );
+    let currentDepartment = localStorage.getItem("currentSelectedDepartment");
+
+    if (
+      !currentDepartment ||
+      currentDepartment?.trim() === "" ||
+      currentDepartment === "null"
+    ) {
+      currentDepartment = currentUser?.[0]?.DEPTNO || "";
+    }
+
+    setCurrentSelectedDepartment(currentDepartment);
 
     const today = new Date().toLocaleDateString("en-CA");
     setDateFrom(today);
     setDateTo(today);
 
     getCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`
     );
     getSubCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`
     );
     getgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`
     );
     getSubgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`
     );
     getJobList(
-      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`
     );
 
     if (text_search_customer?.trim()?.length != 0) {
@@ -334,7 +430,7 @@ const InvoiceProfitAnalysisReport = () => {
 
       let DEPTNO = currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-";
       getCustomerList(
-        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${text_search_customer}/${DEPTNO}`,
+        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${text_search_customer}/${DEPTNO}`
       );
     }
 
@@ -345,7 +441,7 @@ const InvoiceProfitAnalysisReport = () => {
     }
 
     getSalesmanList(
-      `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${departmentToPassToAPI}`,
+      `${API_PATHS[0].API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${departmentToPassToAPI}`
     );
 
     handleChipClick({ label: "Invoice wise Profit", value: "INVPROF" });
@@ -377,7 +473,7 @@ const InvoiceProfitAnalysisReport = () => {
   };
 
   const filteredChips = salesModes.filter((chip) =>
-    chip.label.toLowerCase().includes(chipSearch.toLowerCase()),
+    chip.label.toLowerCase().includes(chipSearch.toLowerCase())
   );
 
   useEffect(() => {
@@ -424,7 +520,7 @@ const InvoiceProfitAnalysisReport = () => {
 
   useEffect(() => {
     getFinancialDateApi(
-      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`
     );
   }, []);
 
@@ -439,7 +535,7 @@ const InvoiceProfitAnalysisReport = () => {
   const fetchProductData = async (
     query = "-",
     searchByValue = searchBy,
-    location = "A",
+    location = "A"
   ) => {
     const formattedQuery = query.replace(/\//g, "%2F");
     try {
@@ -473,7 +569,7 @@ const InvoiceProfitAnalysisReport = () => {
       let DEPTNO = currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-";
 
       getCustomerList(
-        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${searchTermCustomer}/${DEPTNO}`,
+        `${API_PATHS[0].API_CONFIG}/api/Search_Customer/${COMPANY_CODE}/Cust/${searchTermCustomer}/${DEPTNO}`
       );
     } else {
       setCurrentSelectedItem("-");
@@ -489,7 +585,7 @@ const InvoiceProfitAnalysisReport = () => {
     // Exclude internal/helper keys used during grouping/aggregation
     const descriptiveColumnKey = getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      data,
+      data
     );
 
     const excludedKeys = [
@@ -524,8 +620,8 @@ const InvoiceProfitAnalysisReport = () => {
       const search = searchTextTable.toLowerCase();
       finalData = reportData.filter((row) =>
         Object.values(row).some((value) =>
-          String(value).toLowerCase().includes(search),
-        ),
+          String(value).toLowerCase().includes(search)
+        )
       );
     }
 
@@ -550,7 +646,7 @@ const InvoiceProfitAnalysisReport = () => {
     // Recalculate the descriptive key based on the final data, not just the raw reportData
     return getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      filteredRows,
+      filteredRows
     );
   }, [currentSelectedModeObject, filteredRows]);
 
@@ -575,7 +671,7 @@ const InvoiceProfitAnalysisReport = () => {
       INVPROF: DynamicTableForInvoiceProfitAnalysis,
       ITMPROF: DynamicTableForInvoiceProfitAnalysis,
     }),
-    [],
+    []
   );
 
   const clickedOnPrint = async () => {
@@ -633,27 +729,20 @@ const InvoiceProfitAnalysisReport = () => {
   const { paginatedRows, loadNextPage, hasMore, totalRows } =
     useScrollLoading(filteredRows);
 
-  // const scrollContainerRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
-  // // --- Scroll Handler ---
-  // const handleScroll = () => {
+  // --- Scroll Handler: fires loadNextPage() as the user nears the bottom
+  // of the table's scroll area (the DynamicTable child no longer scrolls itself). ---
+  const handleScroll = () => {
+    const currentTarget = scrollContainerRef.current;
+    if (!currentTarget || loadinggetSalesOrderReportAPI || !hasMore) return;
 
-  //     console.log("handleScroll outside  --->")
+    const { scrollTop, scrollHeight, clientHeight } = currentTarget;
 
-  //     const currentTarget = scrollContainerRef.current;
-
-  //     // Only trigger if we aren't already loading and there is more data to load
-  //     if (!currentTarget || loadinggetSalesOrderReportAPI || !hasMore) return;
-
-  //     const { scrollTop, scrollHeight, clientHeight } = currentTarget;
-
-  //     console.log("handleScroll inside --->")
-
-  //     // Check if user scrolled within 1px of the bottom
-  //     if (scrollHeight - scrollTop <= clientHeight + 10) {
-  //         loadNextPage();
-  //     }
-  // };
+    if (scrollHeight - scrollTop <= clientHeight + 10) {
+      loadNextPage();
+    }
+  };
 
   const totalColumnsCount = getTotalColumns(paginatedRows); // Calculate the number
 
@@ -661,7 +750,7 @@ const InvoiceProfitAnalysisReport = () => {
     // Check if running on the client (browser) before attempting DOM operations
     if (typeof document === "undefined") {
       console.warn(
-        "PDF Export called in a non-browser environment (SSR). Skipping download.",
+        "PDF Export called in a non-browser environment (SSR). Skipping download."
       );
       return;
     }
@@ -708,7 +797,9 @@ const InvoiceProfitAnalysisReport = () => {
       const link = document.createElement("a");
 
       // Define the file name
-      link.download = `SalesReport_${currentSelectedMode}_${new Date().toISOString().split("T")[0]}.pdf`;
+      link.download = `SalesReport_${currentSelectedMode}_${
+        new Date().toISOString().split("T")[0]
+      }.pdf`;
       link.href = url;
 
       // 4. Append to body, click, and clean up
@@ -722,708 +813,374 @@ const InvoiceProfitAnalysisReport = () => {
   };
 
   return (
-    <div style={{ height: "calc(100vh - 200px)" }}>
-      {/* Header panel Omitted for Brevity */}
-      <div className="relative overflow-hidden rounded-xl shadow-md mx-4 my-1">
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-blue-500 to-green-500 opacity-90" />
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.3'%3E%3Ccircle cx='20' cy='20' r='1.5'/%3E%3C/g%3E%3C/svg%3E")`,
-            backgroundRepeat: "repeat",
-          }}
-        />
-        <div className="relative px-6 py-6 sm:px-10 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-md">
-              Invoice profit Analysis Report
-            </h1>
-          </div>
-          <div className="flex space-x-3">
-            <button
-              onClick={clickedOnPrint}
-              className="flex items-center px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-md text-sm font-medium transition duration-200 backdrop-blur-sm"
+    <div
+      className="bg-gray-200 overflow-hidden"
+      style={{ height: "calc(100vh - 50px)" }}
+    >
+      <div className="max-w-full mx-auto bg-white shadow-xl rounded-none border border-violet-100 flex flex-col h-full overflow-hidden">
+        {/* Report Header */}
+        <div className="border-b border-violet-100 px-6 py-4 bg-gradient-to-r from-violet-50 via-white to-sky-50">
+          <div className="flex items-center justify-between">
+            <h1
+              style={{
+                fontSize: "18px",
+                fontWeight: 500,
+                color: "#3730a3",
+                textTransform: "uppercase",
+              }}
+              className="tracking-wide"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.8"
-                stroke="currentColor"
-                className="w-5 h-5 mr-1"
+              Invoice Profit Analysis Report
+            </h1>
+            <div className="flex gap-2">
+              <button
+                onClick={clickedOnPrint}
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-sky-200 bg-white rounded-md text-xs font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50 transition-colors"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 9V2h12v7m-9 8h6m-9 4h12v-4H6v4zm-1 0a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5z"
-                />
-              </svg>
-              Print
-            </button>
-            {/* <button
-                            onClick={clickedOnExport}
-                            className="flex items-center px-3 py-2 bg-white hover:bg-gray-100 text-gray-800 rounded-md text-sm font-medium transition duration-200"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.8" stroke="currentColor" className="w-5 h-5 mr-1 text-indigo-600"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2m-4-4-4 4m0 0-4-4m4 4V4" /></svg>
-                            Export
-                        </button> */}
-            {currentSelectedModeObject && filteredRows && (
-              <ReportDownloadButton
-                ReportPDF={SalesTableGroupedPDF}
-                currentSelectedModeObject={currentSelectedModeObject}
-                filteredRows={filteredRows}
-                descriptiveColumnKey={descriptiveColumnKey}
-                grandColumnTotals={grandColumnTotals}
-                clientDetails={{
-                  name: "test",
-                  address: "test address",
-                  phone: "1234567890",
-                  email: "test@email",
-                  footerText: "test footer",
-                }}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.8"
+                  stroke="currentColor"
+                  className="w-4 h-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 9V2h12v7m-9 8h6m-9 4h12v-4H6v4zm-1 0a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5z"
+                  />
+                </svg>
+                Print
+              </button>
+              {currentSelectedModeObject && filteredRows && (
+                <ReportDownloadButton
+                  ReportPDF={SalesTableGroupedPDF}
+                  currentSelectedModeObject={currentSelectedModeObject}
+                  filteredRows={filteredRows}
+                  descriptiveColumnKey={descriptiveColumnKey}
+                  grandColumnTotals={grandColumnTotals}
+                  clientDetails={{
+                    name: "test",
+                    address: "test address",
+                    phone: "1234567890",
+                    email: "test@email",
+                    footerText: "test footer",
+                  }}
+                >
+                  Download
+                </ReportDownloadButton>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-1 min-h-0">
+          {/* Main content: Filters + Table (full width, no sidebar) */}
+          <div className="flex-1 flex flex-col min-w-0 p-4 gap-3 overflow-hidden">
+            {/* Filter Bar */}
+            <div className="border border-violet-100 bg-violet-50/30 rounded-md p-3 shrink-0">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex gap-3">
+                  <div className="w-[220px]">
+                    {/* <FieldLabel>Report Mode</FieldLabel> */}
+                    <SelectInput
+                      value={currentSelectedModeObject?.value || ""}
+                      onChange={(e) => {
+                        const chip = salesModes.find(
+                          (m) => m.value === e.target.value
+                        );
+                        if (chip) handleChipClick(chip);
+                      }}
+                    >
+                      {salesModes.map((chip, index) => (
+                        <option key={index} value={chip.value}>
+                          {chip.label}
+                        </option>
+                      ))}
+                    </SelectInput>
+                  </div>
+                  <div>
+                    {/* <FieldLabel>From</FieldLabel> */}
+                    <TextInput
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    {/* <FieldLabel>To</FieldLabel> */}
+                    <TextInput
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-3 items-end">
+                  <div className="w-[180px]">
+                    {/* <FieldLabel>Department</FieldLabel> */}
+                    <SelectInput
+                      value={currentSelectedDepartment}
+                      onChange={(e) =>
+                        setCurrentSelectedDepartment(e.target.value)
+                      }
+                    >
+                      <option value="-">Select Department</option>
+                      {userDepartmentList?.map((group, index) => (
+                        <option key={index} value={group.DEPTNO?.trim()}>
+                          {group.DEPTNO?.trim()}
+                        </option>
+                      ))}
+                    </SelectInput>
+                  </div>
+
+                  <div className="relative w-[200px]">
+                    {/* <FieldLabel>Customer</FieldLabel> */}
+                    <TextInput
+                      placeholder="Search Customer"
+                      value={text_search_customer}
+                      onChange={(e) => {
+                        setTextSearchCustomer(e.target.value);
+                        setSearchTerm(e.target.value);
+                      }}
+                    />
+                    {customerListData &&
+                      text_search_customer?.length > 0 &&
+                      customerListData?.length > 0 && (
+                        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-md shadow-lg">
+                          {customerListData.map((item, i) => (
+                            <div
+                              key={i}
+                              onClick={() => {
+                                setCurrentSelectedItem(item);
+                                setTextSearchCustomer(item.Custname);
+                                setCustomerListData(null);
+                              }}
+                              className="px-3 py-1.5 text-sm text-gray-700 hover:bg-violet-50 cursor-pointer border-b border-gray-100 last:border-0"
+                            >
+                              {item.Custname}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={resetFilters}
+                    className="px-3 py-1.5 border border-rose-200 bg-white rounded-md text-xs font-semibold uppercase tracking-wide text-rose-500 hover:bg-rose-50 transition-colors"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    onClick={() => setIsFilterPanelVisible((prev) => !prev)}
+                    className="px-3 py-1.5 bg-gradient-to-r from-violet-400 to-indigo-400 text-white rounded-md text-xs font-semibold uppercase tracking-wide hover:from-violet-500 hover:to-indigo-500 transition-colors shadow-sm"
+                  >
+                    Filters
+                  </button>
+                </div>
+              </div>
+
+              {/* Expanded Filters */}
+              {isFilterPanelVisible && (
+                <div className="mt-4 pt-4 border-t border-violet-100 flex flex-wrap gap-4 items-end">
+                  <SimpleAutocomplete
+                    label="Select Group"
+                    options={datagetgroup}
+                    getOptionLabel={(option) => option?.DESCRIPTION || ""}
+                    loading={loadinggetgroup}
+                    value={
+                      datagetgroup?.find(
+                        (g) => g["GRP CODE"] === currentSelectedGroup
+                      ) || null
+                    }
+                    onChange={(newValue) =>
+                      setCurrentSelectedGroup(
+                        newValue ? newValue["GRP CODE"] : "-"
+                      )
+                    }
+                  />
+
+                  <SimpleAutocomplete
+                    label="Select SubGroup"
+                    options={datagetSubgroup}
+                    getOptionLabel={(option) => option?.DESCRIPTION || ""}
+                    loading={loadinggetSubgroup}
+                    value={
+                      datagetSubgroup?.find(
+                        (g) => g["GRP CODE"] === currentSelectedSubGroup
+                      ) || null
+                    }
+                    onChange={(newValue) =>
+                      setCurrentSelectedSubGroup(
+                        newValue ? newValue["GRP CODE"] : "-"
+                      )
+                    }
+                  />
+
+                  <SimpleAutocomplete
+                    label="Select Category"
+                    options={datagetCategory}
+                    getOptionLabel={(option) => option?.DESCRIPTION || ""}
+                    loading={loadinggetCategory}
+                    value={
+                      datagetCategory?.find(
+                        (g) => g["GRP CODE"] === currentSelectedCategory
+                      ) || null
+                    }
+                    onChange={(newValue) =>
+                      setCurrentSelectedCategory(
+                        newValue ? newValue["GRP CODE"] : "-"
+                      )
+                    }
+                  />
+
+                  <SimpleAutocomplete
+                    label="Select SubCategory"
+                    options={datagetSubCategory}
+                    getOptionLabel={(option) => option?.DESCRIPTION || ""}
+                    loading={loadinggetSubCategory}
+                    value={
+                      datagetSubCategory?.find(
+                        (g) => g["GRP CODE"] === currentSelectedSubCategory
+                      ) || null
+                    }
+                    onChange={(newValue) =>
+                      setCurrentSelectedSubCategory(
+                        newValue ? newValue["GRP CODE"] : "-"
+                      )
+                    }
+                  />
+
+                  <SimpleAutocomplete
+                    label="Select Job"
+                    options={datagetJobList}
+                    getOptionLabel={(option) =>
+                      option?.JobCode ? `${option.Description || ""}` : ""
+                    }
+                    value={jobCode}
+                    onChange={(newValue) => setJobCode(newValue)}
+                  />
+
+                  <SimpleAutocomplete
+                    label="Select Salesman"
+                    options={datagetSalesmanList}
+                    getOptionLabel={(option) =>
+                      option?.JobCode ? `${option.Description || ""}` : ""
+                    }
+                    value={selectedSalesMan}
+                    onChange={(newValue) => setSelectedSalesMan(newValue)}
+                  />
+
+                  <div>
+                    <FieldLabel>Returns</FieldLabel>
+                    <div className="flex items-center gap-4 h-[30px]">
+                      <label className="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="sales-filter"
+                          value="NORET"
+                          checked={current_statusOfReturnCheckbox === "NORET"}
+                          onChange={(e) =>
+                            setCurrentStatusOfReturnCheckbox(e.target.value)
+                          }
+                          className="accent-violet-500"
+                        />
+                        Sales Only
+                      </label>
+                      <label className="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="sales-filter"
+                          value="RET"
+                          checked={current_statusOfReturnCheckbox === "RET"}
+                          onChange={(e) =>
+                            setCurrentStatusOfReturnCheckbox(e.target.value)
+                          }
+                          className="accent-violet-500"
+                        />
+                        Include Return
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <FieldLabel>FIFO</FieldLabel>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStatusOfFifoCheckbox((v) => !v)}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                        current_statusOfFifoCheckbox
+                          ? "bg-teal-400"
+                          : "bg-gray-300"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          current_statusOfFifoCheckbox
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+           
+
+            {/* Table Section */}
+            <div className="flex-1 min-h-0 flex flex-col border border-violet-100 rounded-md overflow-hidden">
+              <div
+                ref={scrollContainerRef}
+                onScroll={handleScroll}
+                className="flex-1 min-h-0 overflow-y-auto"
               >
-                Download
-              </ReportDownloadButton>
-            )}
+                {CurrentTableComponent ? (
+                  <CurrentTableComponent
+                    rows={paginatedRows}
+                    loading={loadinggetSalesOrderReportAPI}
+                    mode={currentSelectedModeObject.value}
+                    footerTotalKeys={keysToTotal}
+                    groupSalesThreeLevels={groupSalesThreeLevels}
+                    descriptiveColumnKey={descriptiveColumnKey}
+                    totalColumnsCount={totalColumnsCount}
+                    hasMore={hasMore}
+                    loadNextPage={loadNextPage}
+                  />
+                ) : (
+                  <div className="text-center py-10">
+                    <p className="text-xs font-semibold text-violet-300 uppercase tracking-wide">
+                      Please select a report mode from the left panel.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Report Footer */}
+              <div className="border-t-2 border-violet-200" />
+              <div className="border-t border-violet-100" />
+              <div className="px-4 py-2.5 flex items-center justify-between bg-gradient-to-r from-violet-50 to-sky-50">
+                <p className="text-xs font-semibold text-teal-700">
+                  Total Rows Found: {filteredRows.length}
+                </p>
+                <p className="text-xs text-gray-400">
+                  Generated:{" "}
+                  {new Date().toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      <Box sx={{ display: "flex" }}>
-        <Box
-          sx={{
-            width: "18%",
-            maxWidth: "260px",
-            padding: 2,
-            borderRight: "1px solid #ccc",
-            backgroundColor: "#f9f9f9",
-            display: "flex",
-            flexDirection: "column",
-            gap: 1,
-          }}
-        >
-          <div className="flex items-center bg-white border border-gray-300 rounded-md px-3 py-1.5 shadow-sm hover:shadow-md transition-all duration-200 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 mb-3">
-            <svg
-              className="w-5 h-5 text-emerald-500 mr-2 flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M15.7955 15.8111L21 21M18 10.5C18 14.6421 14.6421 18 10.5 18C6.35786 18 3 14.6421 3 10.5C3 6.35786 6.35786 3 10.5 3C14.6421 3 18 6.35786 18 10.5Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search modes"
-              value={chipSearch}
-              onChange={(e) => setChipSearch(e.target.value)}
-              className="w-full bg-transparent outline-none text-sm text-gray-700 placeholder-gray-400 focus:ring-0"
-            />
-          </div>
-          <div
-            style={{
-              flexGrow: 1,
-              overflowY: "auto",
-              maxHeight: "calc(100vh - 300px)",
-              paddingRight: "4px",
-            }}
-            className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-500 transition-all duration-300"
-          >
-            {filteredChips.map((chip, index) => (
-              <div key={index}>
-                <Chip
-                  title={chip.label}
-                  label={chip.label}
-                  clickable
-                  color={
-                    selectedFilters.filter(
-                      (item) => item.value === chip.value,
-                    )[0]?.value
-                      ? "primary"
-                      : "default"
-                  }
-                  onClick={() => handleChipClick(chip)}
-                  sx={{
-                    justifyContent: "flex-start",
-                    alignItems: "flex-start",
-                    height: "auto",
-                    "& .MuiChip-label": {
-                      whiteSpace: "normal",
-                      textAlign: "left",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      display: "block",
-                      width: "100%",
-                      paddingTop: "2px",
-                      paddingBottom: "2px",
-                    },
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-        </Box>
-
-        {/* Right Panel (Main Content & Table) */}
-        <Box
-          sx={{
-            width: "82%",
-            paddingLeft: 3,
-            paddingRight: 3,
-            paddingTop: 2,
-            flexDirection: "column",
-            gap: 1,
-          }}
-        >
-          <Paper
-            sx={{ padding: 1, borderRadius: "8px", backgroundColor: "#fff" }}
-          >
-            {/* Top Filters Omitted for Brevity */}
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <div
-                style={{
-                  display: "flex",
-                  marginLeft: "10px",
-                  marginTop: "5px",
-                }}
-              >
-                <Grid item>
-                  <Input
-                    fullWidth
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
-                  />
-                </Grid>
-                <Grid item style={{ marginLeft: "10px" }}>
-                  <Input
-                    fullWidth
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
-                  />
-                </Grid>
-              </div>
-
-              <div style={{ display: "flex", marginTop: "5px" }}>
-                <Grid item>
-                  <Select
-                    fullWidth
-                    value={currentSelectedDepartment}
-                    onChange={(e) =>
-                      setCurrentSelectedDepartment(e.target.value)
-                    }
-                    displayEmpty
-                    sx={{
-                      height: 36,
-                      fontSize: 14,
-                      "& .MuiSelect-select": { paddingY: 0.5 },
-                    }}
-                  >
-                    <MenuItem value="-">Select Department</MenuItem>
-                    {userDepartmentList?.map((group, index) => (
-                      <MenuItem key={index} value={group.DEPTNO?.trim()}>
-                        {group.DEPTNO?.trim()}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                {/* <Grid item style={{ marginLeft: "10px" }}>
-                                    <Input fullWidth placeholder="Item" onKeyDown={(e) => {
-                                        if (e.key === "F2") { e.preventDefault(); setShowItemList(true); }
-                                    }} value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} />
-                                    {
-                                        itemSearch?.length > 0 && modalSuggestions?.length > 0 &&
-                                        <div style={{ position: "absolute", zIndex: 10, height: "200px", width: "200px", overflowY: "scroll", backgroundColor: "#f7f7f7" }}>
-                                            {modalSuggestions?.map((item, i) => {
-                                                return (<p key={i} onClick={() => { setCurrentSelectedItem(item); setItemSearch(item.Code); setModalSuggestions(null) }} style={{ padding: "10px", border: "1px solid #dedede" }}>{item.Code}</p>)
-                                            })}
-                                        </div>
-                                    }
-                                </Grid> */}
-
-                <Grid item style={{ marginLeft: "10px" }}>
-                  <Input
-                    fullWidth
-                    placeholder="Search Customer"
-                    value={text_search_customer}
-                    onChange={(e) => {
-                      setTextSearchCustomer(e.target.value);
-                      setSearchTerm(e.target.value);
-                    }}
-                  />
-                  {customerListData && text_search_customer?.length > 0
-                    ? text_search_customer?.length > 0 &&
-                      customerListData?.length > 0 && (
-                        <div
-                          style={{
-                            position: "absolute",
-                            zIndex: 10,
-                            height: "200px",
-                            width: "200px",
-                            overflowY: "scroll",
-                            backgroundColor: "#f7f7f7",
-                          }}
-                        >
-                          {customerListData?.map((item, i) => {
-                            return (
-                              <p
-                                key={i}
-                                onClick={() => {
-                                  setCurrentSelectedItem(item);
-                                  setTextSearchCustomer(item.Custname);
-                                  setCustomerListData(null);
-                                }}
-                                style={{
-                                  padding: "10px",
-                                  border: "1px solid #dedede",
-                                }}
-                              >
-                                {item.Custname}
-                              </p>
-                            );
-                          })}
-                        </div>
-                      )
-                    : null}
-                </Grid>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "end" }}>
-                <Box sx={{ marginRight: 3, display: "flex" }}>
-                  <Button
-                    variant="contained"
-                    color="secondary"
-                    onClick={resetFilters}
-                    sx={{
-                      minWidth: "auto",
-                      padding: "4px 8px",
-                      fontSize: "0.75rem",
-                      lineHeight: 1,
-                      borderRadius: "4px",
-                    }}
-                  >
-                    Reset
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => setIsFilterPanelVisible((prev) => !prev)}
-                    sx={{
-                      marginLeft: "10px",
-                      minWidth: "auto",
-                      padding: "4px 8px",
-                      fontSize: "0.75rem",
-                      lineHeight: 1,
-                      borderRadius: "4px",
-                    }}
-                  >
-                    Filters
-                  </Button>
-                </Box>
-              </div>
-            </div>
-
-            {/* Expanded Filters */}
-            {isFilterPanelVisible && (
-              <div>
-                <Grid container spacing={2} sx={{ marginTop: 1 }}>
-                  {/* Group Autocomplete */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetgroup || []}
-                        getOptionLabel={(option) => option?.DESCRIPTION || ""}
-                        loading={loadinggetgroup}
-                        value={
-                          datagetgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedGroup,
-                          ) || null
-                        }
-                        onChange={(e, newValue) =>
-                          setCurrentSelectedGroup(
-                            newValue ? newValue["GRP CODE"] : "-",
-                          )
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Group"
-                            placeholder="Type to search..."
-                            size="small"
-                            InputProps={{
-                              ...params.InputProps,
-                              endAdornment: (
-                                <>
-                                  {loadinggetgroup ? (
-                                    <CircularProgress
-                                      color="inherit"
-                                      size={20}
-                                    />
-                                  ) : null}
-                                  {params.InputProps.endAdornment}
-                                </>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* SubGroup Autocomplete */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetSubgroup || []}
-                        getOptionLabel={(option) => option?.DESCRIPTION || ""}
-                        loading={loadinggetSubgroup}
-                        value={
-                          datagetSubgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubGroup,
-                          ) || null
-                        }
-                        onChange={(e, newValue) =>
-                          setCurrentSelectedSubGroup(
-                            newValue ? newValue["GRP CODE"] : "-",
-                          )
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select SubGroup"
-                            placeholder="Type to search..."
-                            size="small"
-                            InputProps={{
-                              ...params.InputProps,
-                              endAdornment: (
-                                <>
-                                  {loadinggetSubgroup ? (
-                                    <CircularProgress
-                                      color="inherit"
-                                      size={20}
-                                    />
-                                  ) : null}
-                                  {params.InputProps.endAdornment}
-                                </>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* Category Autocomplete */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetCategory || []}
-                        getOptionLabel={(option) => option?.DESCRIPTION || ""}
-                        loading={loadinggetCategory}
-                        value={
-                          datagetCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedCategory,
-                          ) || null
-                        }
-                        onChange={(e, newValue) =>
-                          setCurrentSelectedCategory(
-                            newValue ? newValue["GRP CODE"] : "-",
-                          )
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Category"
-                            placeholder="Type to search..."
-                            size="small"
-                            InputProps={{
-                              ...params.InputProps,
-                              endAdornment: (
-                                <>
-                                  {loadinggetCategory ? (
-                                    <CircularProgress
-                                      color="inherit"
-                                      size={20}
-                                    />
-                                  ) : null}
-                                  {params.InputProps.endAdornment}
-                                </>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* SubCategory Autocomplete */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetSubCategory || []}
-                        getOptionLabel={(option) => option?.DESCRIPTION || ""}
-                        loading={loadinggetSubCategory}
-                        value={
-                          datagetSubCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubCategory,
-                          ) || null
-                        }
-                        onChange={(e, newValue) =>
-                          setCurrentSelectedSubCategory(
-                            newValue ? newValue["GRP CODE"] : "-",
-                          )
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select SubCategory"
-                            placeholder="Type to search..."
-                            size="small"
-                            InputProps={{
-                              ...params.InputProps,
-                              endAdornment: (
-                                <>
-                                  {loadinggetSubCategory ? (
-                                    <CircularProgress
-                                      color="inherit"
-                                      size={20}
-                                    />
-                                  ) : null}
-                                  {params.InputProps.endAdornment}
-                                </>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* JobCode (already Autocomplete) */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetJobList || []}
-                        getOptionLabel={(option) =>
-                          option?.JobCode ? `${option.Description || ""}` : ""
-                        }
-                        value={jobCode}
-                        onChange={(event, newValue) => setJobCode(newValue)}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Job"
-                            placeholder="Type to search..."
-                            size="small"
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                        renderOption={(props, option) => (
-                          <Box component="li" {...props}>
-                            <Typography
-                              variant="body2"
-                              sx={{ color: "#000000" }}
-                            >
-                              {option.Description}
-                            </Typography>
-                          </Box>
-                        )}
-                        isOptionEqualToValue={(option, value) =>
-                          option.JobCode === value.JobCode
-                        }
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* Salesman (already Autocomplete) */}
-                  <Grid item>
-                    <Box sx={{ width: 200 }}>
-                      <Autocomplete
-                        options={datagetSalesmanList || []}
-                        getOptionLabel={(option) =>
-                          option?.JobCode ? `${option.Description || ""}` : ""
-                        }
-                        value={selectedSalesMan}
-                        onChange={(event, newValue) =>
-                          setSelectedSalesMan(newValue)
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Salesman"
-                            placeholder="Type to search..."
-                            size="small"
-                            sx={{
-                              "& .MuiInputBase-input": {
-                                fontSize: 13,
-                                padding: "4px 8px",
-                              },
-                            }}
-                          />
-                        )}
-                        renderOption={(props, option) => (
-                          <Box component="li" {...props}>
-                            <Typography
-                              variant="body2"
-                              sx={{ color: "#000000" }}
-                            >
-                              {option.Description}
-                            </Typography>
-                          </Box>
-                        )}
-                        isOptionEqualToValue={(option, value) =>
-                          option.JobCode === value.JobCode
-                        }
-                      />
-                    </Box>
-                  </Grid>
-
-                  <RadioGroup
-                    sx={{ padding: 2 }}
-                    row
-                    value={current_statusOfReturnCheckbox}
-                    onChange={(e) =>
-                      setCurrentStatusOfReturnCheckbox(e.target.value)
-                    }
-                    name="sales-filter"
-                  >
-                    <FormControlLabel
-                      value="NORET"
-                      control={<Radio />}
-                      label="Sales Only"
-                    />
-                    <FormControlLabel
-                      value="RET"
-                      control={<Radio />}
-                      label="Include Return"
-                    />
-                  </RadioGroup>
-
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <span style={{ padding: "10px" }}>FIFO</span>
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          checked={current_statusOfFifoCheckbox}
-                          onChange={(e) =>
-                            setCurrentStatusOfFifoCheckbox(e.target.checked)
-                          }
-                        />
-                      }
-                      label={current_statusOfFifoCheckbox ? "ON" : "OFF"}
-                    />
-                  </div>
-                  {/* Group View Checkbox */}
-                  {/* <Grid item>
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox
-                                                    checked={groupViewCheckbox}
-                                                    onChange={(e) => setGroupViewCheckbox(e.target.checked)}
-                                                />
-                                            }
-                                            label="Group View"
-                                        />
-                                    </Grid> */}
-                </Grid>
-              </div>
-            )}
-          </Paper>
-
-          {/* Table Section */}
-          <Paper
-            sx={{
-              width: "100%",
-              marginTop: 2,
-              // 4. 🚨 CRITICAL FIX: This container must take the remaining vertical space
-              //    and control the flow of its children.
-              flexGrow: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
-          >
-            {/* 🚨 Dynamic Table Rendering Block */}
-            <Box
-              // ref={scrollContainerRef}
-              sx={{
-                p: 1,
-                flexGrow: 1, // Take all available height
-                overflowY: "auto", // Enable vertical scrolling here
-                minHeight: 0, // Crucial for flex scrolling
-              }}
-              // onScroll={handleScroll} // 🚨 ADD SCROLL HANDLER
-            >
-              {CurrentTableComponent ? (
-                <CurrentTableComponent
-                  // Pass all necessary data and helpers to the selected component
-                  rows={paginatedRows} // Use paginated rows for the component
-                  loading={loadinggetSalesOrderReportAPI}
-                  mode={currentSelectedModeObject.value} // Required by some children
-                  // 🚀 FIX: Pass the array of column keys to total
-                  footerTotalKeys={keysToTotal}
-                  // Props specific to certain types
-                  groupSalesThreeLevels={groupSalesThreeLevels} // For Grouped
-                  descriptiveColumnKey={descriptiveColumnKey} // For Aggregated
-                  totalColumnsCount={totalColumnsCount}
-                  hasMore={hasMore}
-                  loadNextPage={loadNextPage}
-                />
-              ) : (
-                // Render a default state if no mode is selected
-                <Box sx={{ p: 4, textAlign: "center" }}>
-                  <Typography variant="h6" color="textSecondary">
-                    Please select a report mode from the left panel.
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-
-            <Box sx={{ paddingX: 2, paddingTop: 1 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: "bold" }}>
-                Total Rows Found: {filteredRows.length}
-              </Typography>
-            </Box>
-          </Paper>
-        </Box>
-      </Box>
     </div>
   );
 };

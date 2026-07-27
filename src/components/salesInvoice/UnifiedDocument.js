@@ -31,6 +31,8 @@ import SalesInvoiceTable from "./SalesInvoiceTable";
 import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 import ItemRequestModal from "./ItemRequestModal";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
+import { decryptParams } from "../../utils/urlCrypto";
+
 const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -38,9 +40,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const config = getDocumentConfig(documentType);
 
-  const documentNoFromState = location?.state?.docNo || null;
+  const searchParams = new URLSearchParams(location?.search || "");
+  const decoded = decryptParams(searchParams.get("t"));
+
+  const documentNoFromState = decoded?.docNo || location?.state?.docNo || null;
   // console.log("Document number from state", documentNoFromState);
-  const modeFromState = location?.state?.mode || "new";
+  const modeFromState = decoded?.mode  || location?.state?.mode || "new";
 
   const [adwanceIsOn, setAdwanceIsOn] = useState(false);
   const [autoVatIsOn, setAutoVatIsOn] = useState(true);
@@ -148,7 +153,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [paymentModes, setPaymentModes] = useState([]);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [currentLocation, setCurrentLocation] = useState(
-    localStorage.getItem("departmentLocation") || "A",
+    localStorage.getItem("departmentLocation") || "A"
   );
   const [items, setItems] = useState(() => {
     const deptLocation = localStorage.getItem("departmentLocation") || "A";
@@ -168,7 +173,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [activeSection, setActiveSection] = useState("shipping");
   const [transferModalOpen, setIsTransferModalOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(
-    new Date().toLocaleTimeString(),
+    new Date().toLocaleTimeString()
   );
   const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
 
@@ -233,7 +238,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       };
       localStorage.setItem(
         `cubix_draft_${documentType}`,
-        JSON.stringify(draft),
+        JSON.stringify(draft)
       );
     }
   }, [
@@ -253,7 +258,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (savedDraft) {
       const draft = JSON.parse(savedDraft);
       const confirmRestore = window.confirm(
-        "Found a previously saved draft. Would you like to restore it?",
+        "Found a previously saved draft. Would you like to restore it?"
       );
       if (confirmRestore) {
         // if (draft.documentData) setDocumentData(draft.documentData);
@@ -341,7 +346,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       master.cashcred === "C"
         ? master.type_no || master.autoid
         : master.cust_acc || master.lead_account,
-      master.cashcred === "C" ? "cash" : "credit",
+      master.cashcred === "C" ? "cash" : "credit"
     );
 
     // Fill shipping/master modal data if present
@@ -377,8 +382,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               row.fraction != null
                 ? String(row.fraction)
                 : row.frac != null
-                  ? String(row.frac)
-                  : "1",
+                ? String(row.frac)
+                : "1",
             quotno:
               row.quot_slNo != null ? String(row.quot_slNo) : row.quotno || "",
             cntrl: row.doguid || row.soUid || row.uid || "",
@@ -388,7 +393,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           const initialRowUnitOptions = await fetchUnitOptionsForItems(
             mappedItems,
             BASE_URL,
-            COMPANY_CODE,
+            COMPANY_CODE
           );
 
           setItems(mappedItems);
@@ -433,7 +438,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const url = config.apiEndpoints.detail(
         COMPANY_CODE,
         documentNo,
-        DEPARTMENT,
+        DEPARTMENT
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -473,7 +478,6 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           tr_refno: main.tr_refno,
           project: main.insurance || "",
           governorModified: true,
-
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -483,7 +487,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           main.cashcred?.trim() === "C"
             ? main.type_no || main.autoid
             : main.cust_acc,
-          main.cashcred?.trim() === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C" ? "cash" : "credit"
         );
 
         if (config.features.showReceipt) {
@@ -538,13 +542,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
           // "Disc%": row.fdisc_amt1,
-          'Discount%': row.disc_amt1
+          "Discount%": row.disc_amt1,
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE,
+          COMPANY_CODE
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -575,7 +579,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const url = config.apiEndpoints.invoiceDetail(
         COMPANY_CODE,
         inv,
-        DEPARTMENT,
+        DEPARTMENT
       );
       const fullUrl = `${BASE_URL}${url}`;
       const response = await request({ url: fullUrl, method: "GET" });
@@ -602,13 +606,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           remarks: main.comments || "",
           governor: main.governor,
           project: main.insurance || "",
-          jv_num: main.jv_num
+          jv_num: main.jv_num,
         }));
         handleAccountSelect(
           main.cashcred?.trim() === "C"
             ? main.type_no || main.autoid
             : main.cust_acc,
-          main.cashcred?.trim() === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C" ? "cash" : "credit"
         );
 
         if (config.features.showReceipt) {
@@ -666,8 +670,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           row.fraction != null
             ? String(row.fraction)
             : row.frac != null
-              ? String(row.frac)
-              : "1",
+            ? String(row.frac)
+            : "1",
         // keep any other fields used in your table (quotno, etc.)
         quotno:
           row.quot_slNo != null ? String(row.quot_slNo) : row.quotno || "",
@@ -677,7 +681,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const unitOptions = await fetchUnitOptionsForItems(
         mappedItems,
         BASE_URL,
-        COMPANY_CODE,
+        COMPANY_CODE
       );
 
       setItems(mappedItems);
@@ -686,7 +690,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       // set the transfer input to show chosen inv
       setTransferInvNo(inv);
       setDocumentData((prev) => {
-        return { ...prev, jv_num: inv }
+        return { ...prev, jv_num: inv };
       });
 
       // close the transfer modal
@@ -723,7 +727,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
       if (!hasCode || !hasDesc || !hasQty) {
         alert(
-          "Excel must contain at least these columns (case-insensitive): code, description, qty (optional unit price).",
+          "Excel must contain at least these columns (case-insensitive): code, description, qty (optional unit price)."
         );
         return;
       }
@@ -754,7 +758,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const initialRowUnitOptions = await fetchUnitOptionsForItems(
         mappedItems,
         BASE_URL,
-        COMPANY_CODE,
+        COMPANY_CODE
       );
 
       setItems(mappedItems);
@@ -807,13 +811,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType,
+      docType
     )}`;
     const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(
       COMPANY_CODE,
       DEPARTMENT,
       docNos,
-      docType,
+      docType
     )}`;
 
     try {
@@ -824,7 +828,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (masterData && masterData.length > 0) {
         const totalDiscount = masterData?.reduce(
           (acc, row) => acc + (row.so_disc || row.disc_amt || 0),
-          0,
+          0
         );
         const main = masterData[0];
 
@@ -847,7 +851,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           governor: main.governor,
           tr_refno: docType,
           project: main.insurance || "",
-          lpo_no: main.so_ref || main.lpo_no || ""
+          lpo_no: main.so_ref || main.lpo_no || "",
         }));
 
         setDiscountAmount(totalDiscount);
@@ -856,7 +860,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           main.cashcred?.trim() === "C"
             ? main.type_no || main.autoid
             : main.cust_acc || main.lead_account,
-          main.cashcred?.trim() === "C" ? "cash" : "credit",
+          main.cashcred?.trim() === "C" ? "cash" : "credit"
         );
       }
 
@@ -918,7 +922,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,
-          COMPANY_CODE,
+          COMPANY_CODE
         );
         setItems(items);
         setInitialRowUnitOptions(initialRowUnitOptions);
@@ -967,7 +971,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         console.log(
           "Documentdata after setting account",
           documentData,
-          documentData.governorModified,
+          documentData.governorModified
         );
       } catch (error) {
         console.error("Error fetching account data:", error);
@@ -1002,7 +1006,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         documentData?.paymentType,
         BASE_URL,
         COMPANY_CODE,
-        DEPARTMENT,
+        DEPARTMENT
       );
       console.log("Document Type in initialize document", documentType);
       console.log("Vouchur typeeeeeeeeeeee", voucherType, documentNo);
@@ -1106,14 +1110,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     const round = (v) => Math.round(Number(v) * 100) / 100;
 
     const rows = items.map((item) =>
-      calculateRowValues(item, documentData, { items, otherCosts: [] }),
+      calculateRowValues(item, documentData, { items, otherCosts: [] })
     );
 
     const rowSubTotal = round(
-      rows.reduce((s, r) => s + Number(r.amount || 0), 0),
+      rows.reduce((s, r) => s + Number(r.amount || 0), 0)
     );
     const rowVatSum = round(
-      rows.reduce((s, r) => s + Number(r.vatAmount || 0), 0),
+      rows.reduce((s, r) => s + Number(r.vatAmount || 0), 0)
     );
 
     const grossRow = rowSubTotal + rowVatSum;
@@ -1122,9 +1126,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     const roundOffValue = Number(roundOff) || 0;
 
     // BEFORE VAT (Matches print 'subTotal') - roundOff should NOT affect taxable amount
-    const taxableBeforeVat = round(
-      rowSubTotal - globalDiscount,
-    );
+    const taxableBeforeVat = round(rowSubTotal - globalDiscount);
 
     let vatCalc;
     const vatRate = (Number(VATPERCENTAGE) || 0) / 100;
@@ -1132,14 +1134,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     if (autoVatIsOn) {
       vatCalc =
         documentData.vatStatus === "VAT Exempted" ||
-          documentData.vatStatus === "0% VAT"
+        documentData.vatStatus === "0% VAT"
           ? 0
           : round(taxableBeforeVat * vatRate);
     } else {
       vatCalc = round(rowVatSum);
     }
 
-    const totalBeforeAdvance = round(taxableBeforeVat + vatCalc + roundOffValue);
+    const totalBeforeAdvance = round(
+      taxableBeforeVat + vatCalc + roundOffValue
+    );
     const isSalesOrder = documentType === DOCUMENT_TYPES.SALES_ORDER;
 
     let advance = 0;
@@ -1161,8 +1165,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         // 2. 5% VAT applied specifically to that advance portion
         const advVat =
           autoVatIsOn &&
-            documentData.vatStatus !== "VAT Exempted" &&
-            documentData.vatStatus !== "0% VAT"
+          documentData.vatStatus !== "VAT Exempted" &&
+          documentData.vatStatus !== "0% VAT"
             ? round(advance * vatRate)
             : 0;
 
@@ -1190,8 +1194,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       vatAmount: finalVat.toFixed(2),
       grossAmount: grossRow.toFixed(2),
       totalAmount: totalBeforeAdvance.toFixed(2), // Principal Invoice (Incl. VAT)
-      netAmount: net.toFixed(2),                   // Advance Invoice Amount
-      advanceAmount: advance.toFixed(2),           // Advance Value Excl. VAT
+      netAmount: net.toFixed(2), // Advance Invoice Amount
+      advanceAmount: advance.toFixed(2), // Advance Value Excl. VAT
       balanceAmount: balanceContractValue.toFixed(2), // Balance Contract Value
       bcAmt: bcNet.toFixed(2),
     };
@@ -1228,7 +1232,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   async function fetchRefCount(accountId) {
     try {
       const res = await fetch(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`,
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/PENDBILL/${accountId}/-`
       );
       const data = await res.json();
       return Number(data?.[0]?.RefCount || 0);
@@ -1307,7 +1311,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const { blocked, exceeded, overdue } = isCreditLimitExceeded(
         accountData,
         totalAmount,
-        refCount,
+        refCount
       );
 
       if (blocked) {
@@ -1333,7 +1337,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     companyCode,
     documentNumber,
     department,
-    fieldMap,
+    fieldMap
   ) => {
     try {
       const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/${fieldMap}/${documentNumber}/${department}`;
@@ -1387,7 +1391,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const { blocked, exceeded, overdue, balance } = isCreditLimitExceeded(
         accountData,
         totalAmount,
-        refCount,
+        refCount
       );
 
       if (blocked) {
@@ -1403,10 +1407,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (exceeded) {
         alert(
           `Credit Limit Exceeded!\nAvailable Balance: ${balance.toFixed(
-            2,
+            2
           )}\nInvoice Amount: ${totalAmount.toFixed(
-            2,
-          )}\nYou cannot add more items or save this invoice.`,
+            2
+          )}\nYou cannot add more items or save this invoice.`
         );
         return;
       }
@@ -1437,7 +1441,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (missing.length > 0) {
         alert(
           "Please fill the following required fields for Sales Return:\n\n" +
-          missing.join("\n"),
+            missing.join("\n")
         );
         return;
       }
@@ -1450,7 +1454,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       const code = (item?.code || "").toString().trim();
       if (code === "") return false; // skip empty rows
       const qty = parseFloat(item.qty);
-      return isNaN(qty) || qty === 0 || item.qty === "" || item.qty === null || item.qty === undefined;
+      return (
+        isNaN(qty) ||
+        qty === 0 ||
+        item.qty === "" ||
+        item.qty === null ||
+        item.qty === undefined
+      );
     });
 
     if (itemsWithEmptyQty.length > 0 && !isDordTransfer) {
@@ -1465,9 +1475,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     // --- BELOW COST VALIDATION: Check for items highlighted as below cost ---
     const belowCostItems = itemsToSave.filter((item) => item._belowCost);
     if (belowCostItems.length > 0) {
-      const itemCodes = belowCostItems
-        .map((item) => item.code)
-        .join(", ");
+      const itemCodes = belowCostItems.map((item) => item.code).join(", ");
       if (checkIfUserHasAccess("MN")) {
         // User has NO MN access → hard block
         alert(
@@ -1511,7 +1519,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               .map((it) => it.code)
               .join(", ");
             alert(
-              `The following items are not in stock or not found:\n${missingCodes}\n\nPlease remove or correct these items before saving.`,
+              `The following items are not in stock or not found:\n${missingCodes}\n\nPlease remove or correct these items before saving.`
             );
             return;
           }
@@ -1536,9 +1544,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (qItems.length > 0) {
         const shouldRequest = window.confirm(
           `Found ${qItems.length} item(s) ending with "-Q". These items require customer approval.\n\n` +
-          "Would you like to submit an item request?\n\n" +
-          "• Click OK to create a request\n" +
-          "• Click Cancel to remove these items and continue",
+            "Would you like to submit an item request?\n\n" +
+            "• Click OK to create a request\n" +
+            "• Click Cancel to remove these items and continue"
         );
 
         if (shouldRequest) {
@@ -1582,7 +1590,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       if (qItems.length > 0) {
         alert(
           "The following item code(s) end with '-Q' or '-q' and cannot be saved:\n\n" +
-          qItems.map((it) => it.code).join("\n"),
+            qItems.map((it) => it.code).join("\n")
         );
         return;
       }
@@ -1594,8 +1602,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         (sum, item) =>
           sum +
           Number(item.qty || 0) *
-          Number(item.itemCost || item.unitCost || item["Unit Cost"] || 0),
-        0,
+            Number(item.itemCost || item.unitCost || item["Unit Cost"] || 0),
+        0
       )
       .toString();
 
@@ -1609,16 +1617,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           [fieldMap.documentNo]: documentData.documentNo || "1001",
           [fieldMap.customerAcc]:
             documentData?.paymentType === "cash"
-              ? (
-                glSettings?.find((g) => g.Scrn_code === "SI-CA-D")?.ACCOUNT || ""
-              )
-              : (
-                accountData?.ACCOUNT ||
+              ? glSettings?.find((g) => g.Scrn_code === "SI-CA-D")?.ACCOUNT ||
+                ""
+              : accountData?.ACCOUNT ||
                 // accountData?.AutoId ||
                 // accountData?.cracc ||
                 accountData?.account ||
-                "0"
-              ),
+                "0",
           [fieldMap.documentTotal]: totals.netAmount?.toString() || "0",
           [fieldMap.documentCost]: totalDocumentCost,
 
@@ -1628,7 +1633,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           disc_amt: Number(discountAmount) || "0",
           sale_man: documentData.salesman || "",
           [fieldMap.documentLpoNo || "lpo_no"]: documentData.lpo_no || "",
-          [fieldMap.documentInvno]: documentData.inv_no || '0',
+          [fieldMap.documentInvno]: documentData.inv_no || "0",
           due_date: documentData.duedate || todayDate,
           area_code: documentData.areacode || "",
           type: documentData.deliveryType || "",
@@ -1664,20 +1669,20 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           foot1: "",
           frdet:
             INVMETHOD === "COS" &&
-              (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-                documentType === DOCUMENT_TYPES.SALES_RETURN)
+            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+              documentType === DOCUMENT_TYPES.SALES_RETURN)
               ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
-              ""
+                ""
               : "",
           fruprice: "0",
           framt: "0",
           fob: "",
           repeat:
             INVMETHOD === "COS" &&
-              (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-                documentType === DOCUMENT_TYPES.SALES_RETURN)
+            (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
+              documentType === DOCUMENT_TYPES.SALES_RETURN)
               ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
-              ""
+                ""
               : "",
           comm: "0",
           date_paid: `${todayDate}`,
@@ -1716,7 +1721,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           oth_charge: 0,
           s:
             documentType === DOCUMENT_TYPES.SALES_INVOICE ||
-              documentType === DOCUMENT_TYPES.SALES_RETURN
+            documentType === DOCUMENT_TYPES.SALES_RETURN
               ? INVMETHOD
               : "",
           m: "0",
@@ -1754,7 +1759,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             ((Number(item.qty) || 0) *
               (Number(item.unitPrice) || 0) *
               (Number(item.discount) || 0)) /
-            100
+              100
           ).toString(),
           x: item.x || "",
           cntrl: item.cntrl || "",
@@ -1816,21 +1821,21 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "invoiceNo"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-              ? "soNo"
-              : documentType === DOCUMENT_TYPES.QUOTATION
-                ? "qoNo"
-                : documentType === DOCUMENT_TYPES.SALES_RETURN
-                  ? "srno"
-                  : "doNo";
+            ? "soNo"
+            : documentType === DOCUMENT_TYPES.QUOTATION
+            ? "qoNo"
+            : documentType === DOCUMENT_TYPES.SALES_RETURN
+            ? "srno"
+            : "doNo";
         const savedDocNo =
           mode === "edit" || documentNoFromState
             ? documentData.documentNo
             : result?.[docNoField] ||
-            result?.invoiceNo ||
-            result?.soNo ||
-            result?.qoNo ||
-            result?.srno ||
-            result?.doNo;
+              result?.invoiceNo ||
+              result?.soNo ||
+              result?.qoNo ||
+              result?.srno ||
+              result?.doNo;
 
         alert(`${config.title} no: ${savedDocNo} saved successfully.`);
 
@@ -1839,12 +1844,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
         const refreshType = config.fieldMappings.refreshType;
         if (refreshType && savedDocNo) {
-          console.log(`Triggering stock refresh for ${refreshType}: ${savedDocNo}`);
+          console.log(
+            `Triggering stock refresh for ${refreshType}: ${savedDocNo}`
+          );
           await refreshStockDocument(
             COMPANY_CODE,
             savedDocNo,
             DEPARTMENT,
-            refreshType,
+            refreshType
           );
         }
 
@@ -1852,12 +1859,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentType === DOCUMENT_TYPES.SALES_INVOICE
             ? "/invoice_list"
             : documentType === DOCUMENT_TYPES.SALES_ORDER
-              ? "/sales_order_list"
-              : documentType === DOCUMENT_TYPES.QUOTATION
-                ? "/quotationList"
-                : documentType === DOCUMENT_TYPES.SALES_RETURN
-                  ? "/salesreturnList"
-                  : "/document_list";
+            ? "/sales_order_list"
+            : documentType === DOCUMENT_TYPES.QUOTATION
+            ? "/quotationList"
+            : documentType === DOCUMENT_TYPES.SALES_RETURN
+            ? "/salesreturnList"
+            : "/document_list";
 
         navigate(listRoute);
 
@@ -1916,7 +1923,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         } else {
           // This alert is correct if ONLY -Q items were in the grid
           alert(
-            "All items were -Q items and have been sent for request. No items left for Sales Order.",
+            "All items were -Q items and have been sent for request. No items left for Sales Order."
           );
         }
       } else {
@@ -2034,14 +2041,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       documentType === DOCUMENT_TYPES.SALES_INVOICE
         ? "/invoice_list"
         : documentType === DOCUMENT_TYPES.SALES_ORDER
-          ? "/sales_order_list"
-          : documentType === DOCUMENT_TYPES.QUOTATION
-            ? "/quotationList"
-            : documentType === DOCUMENT_TYPES.SALES_RETURN
-              ? "/salesreturnList"
-              : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
-                ? "/document_list"
-                : "/document_list";
+        ? "/sales_order_list"
+        : documentType === DOCUMENT_TYPES.QUOTATION
+        ? "/quotationList"
+        : documentType === DOCUMENT_TYPES.SALES_RETURN
+        ? "/salesreturnList"
+        : documentType === DOCUMENT_TYPES.DELIVERY_ORDER
+        ? "/document_list"
+        : "/document_list";
 
     navigate(listRoute);
   };

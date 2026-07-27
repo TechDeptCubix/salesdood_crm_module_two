@@ -2,8 +2,13 @@ import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { encryptParams } from "../utils/urlCrypto";
+import { ArrowUpRight } from "lucide-react";
 
-const StatementTable = ({ tableData }) => {
+const StatementTable = ({ tableData, initialAccountData }) => {
+  const navigate = useNavigate();
+
   const [searchAccountTerm, setSearchAccountTerm] = useState("");
   const [viewMore, setViewMore] = useState(false);
   const [filteredTableData, setFilteredTableData] = useState(tableData);
@@ -48,19 +53,126 @@ const StatementTable = ({ tableData }) => {
     0
   );
 
+  // Helper function to handle variable hyphens
+  // const typebadgeClicked = (text, row) => {
+
+  //   console.log("row initialAccountData", row, initialAccountData)
+
+  //   if (!text) return { type: "", department: "", number: "" };
+
+  //   const parts = text.split("-");
+
+  //   // Case 1: IS-MAIN (Only 2 parts)
+  //   if (parts.length === 2) {
+  //     // navigate("/sales_invoice", {
+  //     //   state: {docNo:text.REF, mode: "edit" },
+  //     // });
+
+  //     const token = encryptParams({ docNo:row.REF, mode: "view" });
+
+  //     const url = `/sales_invoice?t=${token}`;
+
+  //     // Open in a new tab
+  //     window.open(url, "_blank", "noopener,noreferrer");
+
+  //     return;
+  //     // return {
+  //     //   type: 'N/A',
+  //     //   department: parts[0], // IS
+  //     //   number: parts[1]      // MAIN
+  //     // };
+  //   }
+
+  //   // const modifyVoucherData = {
+  //   //   modifyVNO: parts[parts.length - 1],
+  //   //   modifyVType: parts.slice(0, -2).join('-'),
+  //   //   modifyVDate: dayjs(rec.RV_DATE).format("YYYY-MM-DD"),
+  //   //   customer: text.CUSTOMER,
+  //   //   amount: text.BALANCE,
+  //   //   description: rec.DESCRIPTION,
+  //   // };
+
+  //   // navigate("/voucher", { state: { modifyVoucherData } });
+
+  //   const token = encryptParams( {
+  //     modifyVNO: parts[parts.length - 1],
+  //     modifyVType: parts.slice(0, -2).join('-'),
+  //     modifyVDate: dayjs(row.RV_DATE).format("YYYY-MM-DD"),
+  //     customer:  initialAccountData ? initialAccountData.ACCOUNT :"-",
+  //     amount: text.DEBIT != 0 ? text.DEBIT : text.CREDIT,
+  //     description: row.DESCRIPTION,
+  //     mode: "view"
+  //   });
+
+  //   const url = `/voucher?t=${token}`;
+
+  //   // Open in a new tab
+  //   window.open(url, "_blank", "noopener,noreferrer");
+
+  //   return
+
+  //   // Case 2: RV-B-MAIN-20893 or RV-MAIN-20893 (3+ parts)
+  //   // return {
+  //   //   type: parts.slice(0, -2).join("-"), // Everything up to the last 2 items (e.g., "RV-B")
+  //   //   department: parts[parts.length - 2], // Second to last item (e.g., "MAIN")
+  //   //   number: parts[parts.length - 1], // Last item (e.g., "20893")
+  //   // };
+  // };
+
+  const typebadgeClicked = (text, row) => {
+    if (!text) return;
+
+    const parts = text.split("-");
+
+    // Case 1: IS-MAIN (Only 2 parts)
+    if (parts.length === 2) {
+      const token = encryptParams({ docNo: row.REF, mode: "view" });
+      const url = `/sales_invoice?t=${token}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    // Case 2: 3+ parts (e.g. RV-B-MAIN-20893, PV-MAIN-1029)
+    const voucherType = parts.slice(0, -2).join("-"); // Extract prefix (e.g., "RV-B", "PV", etc.)
+
+    const modifyVoucherData = {
+      modifyVNO: parts[parts.length - 1],
+      modifyVType: voucherType,
+      modifyVDate: dayjs(row.RV_DATE).format("YYYY-MM-DD"),
+      customer: initialAccountData ? initialAccountData.ACCOUNT : "-",
+      amount: text.DEBIT != 0 ? text.DEBIT : text.CREDIT,
+      description: row.DESCRIPTION,
+      mode: "view",
+    };
+
+    const token = encryptParams(modifyVoucherData);
+    let routePath = "";
+
+    // Dynamic Routing Logic based on Prefix
+    if (voucherType.includes("RV")) {
+      routePath = "/voucher";
+      const url = `${routePath}?t=${token}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    } else if (voucherType.includes("PV")) {
+      routePath = "/purchase"; // Adjust path name to match your routes
+      const url = `${routePath}?t=${token}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
     <div>
       {/* Header Controls */}
-      <div className="flex items-center justify-between gap-4 bg-slate-900 text-white p-3 rounded-t-xl border border-slate-800 shadow-md">
-        <h2 className="text-lg font-bold uppercase tracking-wide text-white whitespace-nowrap">
+      <div className="flex items-center justify-between gap-4 bg-gray-200  p-3 rounded-t-xl shadow-md">
+        <h2 className="text-lg font-bold uppercase tracking-wide gray-700 whitespace-nowrap">
           Account Statement
         </h2>
 
         {/* Search Bar */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" />
           <input
-            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-700 bg-slate-800/80 text-white placeholder-slate-400 outline-none transition-all focus:bg-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-700  text-gray-900 placeholder-slate-400 outline-none transition-all "
             type="text"
             placeholder="Search transactions..."
             value={searchAccountTerm}
@@ -99,7 +211,7 @@ const StatementTable = ({ tableData }) => {
       {/* Scrollable Table */}
       <div className="overflow-y-auto max-h-[72vh] border border-slate-200 rounded-lg shadow-sm bg-white">
         <table className="min-w-full border-separate border-spacing-0 text-slate-700">
-          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 z-10 border-b border-slate-200 [&_th]:whitespace-nowrap">
+          <thead className="bg-slate-100/90 backdrop-blur sticky top-0 border-b border-slate-200 [&_th]:whitespace-nowrap">
             <tr className="text-xs uppercase font-semibold tracking-wider text-slate-600">
               <th className="px-3 py-2.5 text-left border-b border-r border-slate-200 w-[125px]">
                 Date
@@ -125,15 +237,33 @@ const StatementTable = ({ tableData }) => {
 
               {viewMore && (
                 <>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Bank</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cheque No</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cheque Date</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Job Code</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">Cost Center</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">JV Type</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">VR No</th>
-                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">LPO</th>
-                  <th className="px-3 py-2.5 text-left border-b border-slate-200">TRN</th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    Bank
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    Cheque No
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    Cheque Date
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    Job Code
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    Cost Center
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    JV Type
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    VR No
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-r border-slate-200">
+                    LPO
+                  </th>
+                  <th className="px-3 py-2.5 text-left border-b border-slate-200">
+                    TRN
+                  </th>
                 </>
               )}
             </tr>
@@ -159,8 +289,12 @@ const StatementTable = ({ tableData }) => {
 
                     {/* Type Badge */}
                     <td className="px-3 py-2 text-center border-r border-slate-100 whitespace-nowrap">
-                      <span className="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-200/60 text-slate-700 tracking-wide">
+                      <span
+                        onClick={() => typebadgeClicked(row.TYPE, row)}
+                        className="relative inline-flex items-center px-2.5 py-0.5 text-[11px] font-semibold rounded bg-slate-200/60 text-slate-700 tracking-wide cursor-pointer hover:bg-blue-100 hover:text-blue-700 transition-colors [&>svg]:hover:text-blue-600"
+                      >
                         {row.TYPE || "-"}
+                        <ArrowUpRight className="w-2.5 h-2.5 ml-0.5 -mt-1 text-slate-400 transition-colors stroke-[2.5]" />
                       </span>
                     </td>
 
@@ -207,15 +341,33 @@ const StatementTable = ({ tableData }) => {
                     {/* Expanded Columns */}
                     {viewMore && (
                       <>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.BANK || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.CHQNO || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.CHQDATE || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.JOBCODE || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.COSTCENTER || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.JVTYPE || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">{row.VRNO || "-"}</td>
-                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">{row.LPO || "-"}</td>
-                        <td className="px-3 py-2 text-xs text-slate-600">{row.TRN || "-"}</td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">
+                          {row.BANK || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">
+                          {row.CHQNO || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">
+                          {row.CHQDATE || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">
+                          {row.JOBCODE || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">
+                          {row.COSTCENTER || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">
+                          {row.JVTYPE || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs font-mono text-slate-600">
+                          {row.VRNO || "-"}
+                        </td>
+                        <td className="px-3 py-2 border-r border-slate-100 text-xs text-slate-600">
+                          {row.LPO || "-"}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-slate-600">
+                          {row.TRN || "-"}
+                        </td>
                       </>
                     )}
                   </tr>
@@ -240,39 +392,35 @@ const StatementTable = ({ tableData }) => {
           </tbody>
 
           {/* Sticky Footer */}
-          <tfoot className="bg-slate-900 text-white sticky bottom-0 z-20 shadow-lg border-t-2 border-slate-700">
+          <tfoot className="bg-gray-200 sticky bottom-0 z-20 shadow-lg border-t-2 border-slate-700">
             <tr>
               <td
                 colSpan={4}
                 className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-slate-300 border-r border-slate-800 text-right"
-              >
-               
-              </td>
+              ></td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-600">
                   Total Debit
                 </span>
-                <span className="text-sm font-bold text-sky-400">
+                <span className="text-sm font-bold gray-700">
                   {debitTotal?.toFixed(2)}
                 </span>
               </td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-600">
                   Total Credit
                 </span>
-                <span className="text-sm font-bold text-emerald-400">
+                <span className="text-sm font-bold gray-700">
                   {creditTotal?.toFixed(2)}
                 </span>
               </td>
-              <td className="px-3 py-3 text-right whitespace-nowrap font-mono bg-slate-800/80">
-                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-400">
+              <td className="px-3 py-3 text-right whitespace-nowrap font-mono ">
+                <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-600">
                   Total Balance
                 </span>
                 <span
                   className={`text-sm font-bold ${
-                    debitTotal - creditTotal >= 0
-                      ? "text-slate-100"
-                      : "text-rose-400"
+                    debitTotal - creditTotal >= 0 ? "gray-700" : "text-rose-400"
                   }`}
                 >
                   {(debitTotal - creditTotal).toFixed(2)}
