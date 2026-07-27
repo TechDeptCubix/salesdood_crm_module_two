@@ -440,7 +440,7 @@ const GenericInvoiceTable = ({
         setSuggestions(cachedData);
         setShowSuggestions(true);
         setActiveSuggestionRowId(rowId);
-        setSelectedSuggestionIndex(-1);
+        setSelectedSuggestionIndex(cachedData.length > 0 ? 0 : -1);
         setSuggestionPage(1);
         setHasMoreSuggestions(cachedData.length === PAGE_SIZE);
         return;
@@ -456,7 +456,7 @@ const GenericInvoiceTable = ({
         setSuggestions(data);
         setShowSuggestions(true);
         setActiveSuggestionRowId(rowId);
-        setSelectedSuggestionIndex(-1);
+        setSelectedSuggestionIndex(data.length > 0 ? 0 : -1);
         setSuggestionPage(1);
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
