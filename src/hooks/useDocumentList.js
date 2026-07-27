@@ -37,7 +37,12 @@ const useDocumentList = (config) => {
     : "-";
   const CURRENT_USER_ROLE = CURRENT_USER_OBJECT[0]?.accessgrp || "-";
   const SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
-  const salesmanParam = checkIfUserHasAccess("MP") ? "-" : SALESMAN;
+  const hasMP = !checkIfUserHasAccess("MP");
+  const hasA11 = !checkIfUserHasAccess("A11");
+  const salesmanParam =
+    docType === "INV"
+      ? hasMP ? SALESMAN : "-"
+      : hasMP && !hasA11 ? SALESMAN : "-";
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const ZATCASTATUS = CURRENT_USER_OBJECT[0]?.VATMODE;
   const IMAGE_POST_PATH = API_PATHS[0]?.IMG_POST_PATH;

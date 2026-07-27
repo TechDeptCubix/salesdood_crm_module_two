@@ -68,6 +68,7 @@ const PurchaseInvoice = ({
   const [vatAmountManual, setVatAmountManual] = useState(null);
   const [discountAmount, setDiscountAmount] = useState("");
   const [roundOff, setRoundOff] = useState("");
+  const [glSettings, setGlSettings] = useState([]);
 
   const [items, setItems] = useState(() => {
     const deptLocation =
@@ -315,7 +316,19 @@ const PurchaseInvoice = ({
       console.error("Failed to fetch other costs:", err);
     }
   };
-
+  const fetchGLSettings = useCallback(async () => {
+    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IR/-/${DEPARTMENT}/-`;
+    try {
+      const response = await request({ url, method: "GET", timeout: 10000 });
+      setGlSettings(response || []);
+    } catch (error) {
+      console.error("Failed to fetch GL settings", error);
+      setGlSettings([]);
+    }
+  }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
+  useEffect(() => {
+    fetchGLSettings();
+  }, [fetchGLSettings]);
   const initializeDocument = useCallback(async () => {
     try {
       const { voucherType, documentNo } = await fetchDocumentNumber(
@@ -1077,10 +1090,16 @@ const PurchaseInvoice = ({
           );
 
           if (validOtherCosts.length > 0) {
-            // Two entries for each other cost: one debit and one credit
-            const otherCostPayload = validOtherCosts.flatMap((cost) => [
-              // Debit Entry
-              {
+            const vatAccount = glSettings?.find((g) => g.Scrn_code === "IR-VT-D")?.ACCOUNT || "";
+            const vatRcmAccount = glSettings?.find((g) => g.Scrn_code === "IR-VT-C")?.ACCOUNT || "";
+
+            const otherCostPayload = validOtherCosts.flatMap((cost, index) => {
+              const entries = [];
+              const hasVat = Number(cost.vatAmt) > 0;
+              const isRcm = cost.rcm === "Y" || cost.rev === "Y";
+
+              // 1. Base Debit Entry
+              entries.push({
                 cmpcode: COMPANY_CODE,
                 operation: "ENTRY",
                 account: cost.drAcc || "",
@@ -1090,12 +1109,12 @@ const PurchaseInvoice = ({
                 ref: cost.ref || "",
                 entry_ref: documentData.purchaseType || "Local",
                 type: "D",
-                amount: cost.total || "0.00",
+                amount: cost.amount || "0.00",
                 curno: cost.cur || "AED",
-                curamount: cost.total || cost.amount || "0.000",
+                curamount: cost.amount || cost.amount || "0.000",
                 user_id: CURRENT_USER,
                 type_no: invoiceNumber || "",
-                accountype: "1",
+                accountype: index + 1,
                 job_code: documentData.jobCode || "",
                 sman_code: "",
                 depn_p: "0",
@@ -1105,7 +1124,7 @@ const PurchaseInvoice = ({
                 rate: cost.rate?.toString() || "1.000000",
                 pdcstatus: "",
                 pdc_acc: cost.crAcc || "",
-                status1: "N",
+                status1: isRcm ? "Y" : "N",
                 status: "",
                 appl_amt1: "0.000",
                 appl_amt: "0.000",
@@ -1116,7 +1135,7 @@ const PurchaseInvoice = ({
                 lpono: "",
                 deptno: DEPARTMENT,
                 chqprn: "false",
-                inv_amt: "0",
+                inv_amt: cost.amount || "0.00",
                 inv_fcamt: "0",
                 inv_fc: "0",
                 ccno: "",
@@ -1128,9 +1147,10 @@ const PurchaseInvoice = ({
                 upd: "0",
                 v_amt: cost.vatAmt || "0.00",
                 COSTCODE: "OC",
-              },
-              // Credit Entry
-              {
+              });
+
+              // 2. Base Credit Entry
+              entries.push({
                 cmpcode: COMPANY_CODE,
                 operation: "ENTRY",
                 account: cost.crAcc || "",
@@ -1140,12 +1160,12 @@ const PurchaseInvoice = ({
                 ref: cost.ref || "",
                 entry_ref: documentData.purchaseType || "Local",
                 type: "C",
-                amount: cost.total || "0.00",
+                amount: isRcm ? cost.amount : cost.total || "0.00",
                 curno: cost.cur || "AED",
-                curamount: cost.total || cost.amount || "0.000",
+                curamount: cost.amount / cost.rate || cost.amount || "0.000",
                 user_id: CURRENT_USER,
                 type_no: invoiceNumber || "",
-                accountype: "1",
+                accountype: index + 2,
                 job_code: documentData.jobCode || "",
                 sman_code: "",
                 depn_p: "0",
@@ -1155,7 +1175,7 @@ const PurchaseInvoice = ({
                 rate: cost.rate?.toString() || "1.000000",
                 pdcstatus: "",
                 pdc_acc: cost.drAcc || "",
-                status1: "N",
+                status1: "",
                 status: "",
                 appl_amt1: "0.000",
                 appl_amt: "0.000",
@@ -1166,7 +1186,7 @@ const PurchaseInvoice = ({
                 lpono: "",
                 deptno: DEPARTMENT,
                 chqprn: "false",
-                inv_amt: "0",
+                inv_amt: cost.amount || "0.00",
                 inv_fcamt: "0",
                 inv_fc: "0",
                 ccno: "",
@@ -1176,22 +1196,130 @@ const PurchaseInvoice = ({
                 appl_dramt: "0",
                 pgroup: "",
                 upd: "0",
-                v_amt: cost.vatAmt || "0.00",
+                v_amt: "0",
                 COSTCODE: "OC",
-              },
-            ]);
+              });
+
+              // 3. VAT Entries (Only included if VAT amount is greater than 0)
+              if (hasVat) {
+                // VAT Debit Entry
+                entries.push({
+                  cmpcode: COMPANY_CODE,
+                  operation: "ENTRY",
+                  account: vatAccount,
+                  jvtype: "IR",
+                  jvnum: invoiceNumber || "",
+                  jvdate: documentData.date || todayDate,
+                  ref: cost.ref || "",
+                  entry_ref: documentData.purchaseType || "Local",
+                  type: "D",
+                  amount: cost.vatAmt || "0.00",
+                  curno: cost.cur || "AED",
+                  curamount: cost.vatAmt || "0.000",
+                  user_id: CURRENT_USER,
+                  type_no: invoiceNumber || "",
+                  accountype: index + 3,
+                  job_code: documentData.jobCode || "",
+                  sman_code: "",
+                  depn_p: "0",
+                  costc: cost.crDescription || "",
+                  chqno: "",
+                  chqdate: "",
+                  rate: cost.rate?.toString() || "1.000000",
+                  pdcstatus: "",
+                  pdc_acc: cost.drAcc || "",
+                  status1: "",
+                  status: "V",
+                  appl_amt1: "0.000",
+                  appl_amt: "0.000",
+                  bank: "",
+                  due_date: documentData.dueDate || todayDate,
+                  doc_date: documentData.docDate || todayDate,
+                  month: "",
+                  lpono: "",
+                  deptno: DEPARTMENT,
+                  chqprn: "false",
+                  inv_amt: cost.total - cost.vatAmt,
+                  inv_fcamt: "0",
+                  inv_fc: "0",
+                  ccno: "",
+                  ttref: cost.drDescription || "",
+                  appl_cramt: "0.000",
+                  appl_crop: "5",
+                  appl_dramt: "0",
+                  pgroup: "",
+                  upd: "0",
+                  v_amt: cost.vatAmt,
+                  COSTCODE: isRcm ? "OC_REV" : "OC",
+                });
+                // VAT Credit Entry only when isRCM
+                // 4. RCM Offset Entry (Only included if RCM/Reverse Charge is selected)
+                if (isRcm) {
+                  entries.push({
+                    cmpcode: COMPANY_CODE,
+                    operation: "ENTRY",
+                    account: vatRcmAccount,
+                    jvtype: "IR",
+                    jvnum: invoiceNumber || "",
+                    jvdate: documentData.date || todayDate,
+                    ref: cost.ref || "",
+                    entry_ref: "RCM",
+                    type: "C",
+                    amount: cost.vatAmt || "0.00",
+                    curno: cost.cur || "AED",
+                    curamount: cost.vatAmt || "0.000",
+                    user_id: CURRENT_USER,
+                    type_no: invoiceNumber || "",
+                    accountype: "1",
+                    job_code: documentData.jobCode || "",
+                    sman_code: "",
+                    depn_p: "0",
+                    costc: cost.crDescription || "",
+                    chqno: "",
+                    chqdate: "",
+                    rate: cost.rate?.toString() || "1.000000",
+                    pdcstatus: "",
+                    pdc_acc: cost.drAcc || "",
+                    status1: "",
+                    status: "V",
+                    appl_amt1: "0.000",
+                    appl_amt: "0.000",
+                    bank: "",
+                    due_date: documentData.dueDate || todayDate,
+                    doc_date: documentData.docDate || todayDate,
+                    month: "",
+                    lpono: "",
+                    deptno: DEPARTMENT,
+                    chqprn: "false",
+                    inv_amt: cost.total - cost.vatAmt,
+                    inv_fcamt: "0",
+                    inv_fc: "0",
+                    ccno: "",
+                    ttref: cost.drDescription || "",
+                    appl_cramt: "0.000",
+                    appl_crop: "5",
+                    appl_dramt: "0",
+                    pgroup: "",
+                    upd: "0",
+                    v_amt: cost.vatAmt,
+                    COSTCODE: "OC_REV",
+                  });
+                }
+              }
+
+
+
+              return entries;
+            });
 
             console.log("Other Cost Payload:", otherCostPayload);
 
             try {
-              const otherCostResponse = await fetch(
-                `${BASE_URL}/api/CRMActransReg`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(otherCostPayload),
-                },
-              );
+              const otherCostResponse = await fetch(`${BASE_URL}/api/CRMActransReg`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(otherCostPayload),
+              });
 
               const otherCostResult = await otherCostResponse.json();
               console.log("Other Cost API Response:", otherCostResult);
@@ -1199,7 +1327,7 @@ const PurchaseInvoice = ({
               if (!otherCostResponse?.ok || !otherCostResult) {
                 console.error("Failed to save other costs:", otherCostResult);
                 alert(
-                  `${config.title} failed to save other costs. Please check and try again.`,
+                  `${config.title} failed to save other costs. Please check and try again.`
                 );
               }
             } catch (otherCostError) {
@@ -1348,11 +1476,11 @@ const PurchaseInvoice = ({
                     </button>
                     <button
                       onClick={() => {
-                        if (mode === "edit") {
-                          setIsModificationModalOpen(true);
-                        } else {
-                          handleSave();
-                        }
+                        // if (mode === "edit") {
+                        //   setIsModificationModalOpen(true);
+                        // } else {
+                        handleSave();
+                        // }
                       }}
                       disabled={mode === "view" || isSaving}
                       className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white text-sm font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1384,6 +1512,8 @@ const PurchaseInvoice = ({
                     supplierData={supplierData}
                     documentType="PURCHASEINVOICE"
                     mode={mode}
+                    glSettings={glSettings}
+                    setGlSettings={setGlSettings}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>

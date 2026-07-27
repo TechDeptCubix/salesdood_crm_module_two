@@ -37,6 +37,7 @@ const DocumentHeader = ({
   onNewArrivalClick = () => { },
   showPrint = true,
   showActivitySidebar = true,
+  onQuotationPrint,
 }) => {
   const inputRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -52,7 +53,11 @@ const DocumentHeader = ({
     const value = e.target.value;
     setSelectedTemplate(value);
     if (value) {
-      handlePrint(value);
+      if (value === "quotation_print_cubix" && onQuotationPrint) {
+        onQuotationPrint(selectedRowData);
+      } else {
+        handlePrint(value);
+      }
       setSelectedTemplate("");
     }
   };
@@ -588,14 +593,9 @@ const DocumentHeader = ({
                     ) : documentType === "LOCATIONTRANSFER" ? (
                       <option value="location_transfer_template1">Location Transfer</option>
                     ) : documentType === "QUOTATION" ? (
-                      <>
-                        <option value="quotation_template1">
-                          Quotation (With Code)
-                        </option>
-                        <option value="quotation_template2">
-                          Quotation (Without Code)
-                        </option>
-                      </>
+                      <option value="quotation_print_cubix">
+                        Print Quotation
+                      </option>
                     ) : (
                       <>
                         <option value={`${prefix.toLowerCase()}_template1`}>
@@ -627,7 +627,7 @@ const DocumentHeader = ({
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 transition-all shadow-md hover:shadow-lg"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Export</span>
+              <span className="hidden sm:inline">Export List</span>
             </button>
           </div>
         </div>

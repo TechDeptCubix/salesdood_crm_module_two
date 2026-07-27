@@ -30,7 +30,7 @@ const PurchaseGeneral = ({
   selectedSupplier,
   setSelectedSupplier,
   supplierData,
-  mode,
+  mode, glSettings, setGlSettings
 }) => {
   // console.log("selected Supplier", selectedSupplier)
   const [modalState, setModalState] = useState({
@@ -42,7 +42,6 @@ const PurchaseGeneral = ({
   const [suggestions, setSuggestions] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const { request, loading } = useApi();
-  const [glSettings, setGlSettings] = useState([]);
 
   const areaCodes = [
     { ACODE_KEY: "DUBAI", acode_name: "Dubai" },
@@ -227,16 +226,7 @@ const PurchaseGeneral = ({
     };
   };
 
-  const fetchGLSettings = useCallback(async () => {
-    const url = `${BASE_URL}/api/CRMGLSettings/${COMPANY_CODE}/SCRN_CODE/IR/-/${DEPARTMENT_NO}/-`;
-    try {
-      const response = await request({ url, method: "GET", timeout: 10000 });
-      setGlSettings(response || []);
-    } catch (error) {
-      console.error("Failed to fetch GL settings", error);
-      setGlSettings([]);
-    }
-  }, [BASE_URL, COMPANY_CODE]);
+
 
   const fetchNextNumber = useCallback(async () => {
     const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/GRVSERIAL/I/-/-/-/-/${DEPARTMENT_NO}/0/0`;
@@ -265,9 +255,7 @@ const PurchaseGeneral = ({
     }
   }, [BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
 
-  useEffect(() => {
-    fetchGLSettings();
-  }, [fetchGLSettings]);
+
 
   useEffect(() => {
     if (!glSettings.length) return;

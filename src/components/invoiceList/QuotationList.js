@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { pdf } from "@react-pdf/renderer";
 import DocumentHeader from "./DocumentHeader";
 import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
+import QuotationPDF_2_cubix from "../lead_and_quotation/QuotationPDF_2_cubix";
 
 const QuotationList = () => {
   const [p1Value, setP1Value] = useState("-");
@@ -51,6 +53,152 @@ const QuotationList = () => {
 
   const handleExport = () => {
     exportDocumentList();
+  };
+
+  const handleQuotationPrint = async (rowData) => {
+    const quotNo = rowData?.["QUOT NO"];
+    if (!quotNo) {
+      alert("Please select a quotation to print");
+      return;
+    }
+
+    const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const API_CONFIG = apiPaths[0]?.API_CONFIG || config.BASE_URL;
+    const companyCode = localStorage.getItem("companyCode") || config.COMPANY_CODE;
+    const department = localStorage.getItem("currentSelectedDepartment") || config.DEPARTMENT_NO;
+    const currentUserObj = JSON.parse(localStorage.getItem("currentUser") || "[]");
+    const dynamicVatFromAPI = currentUserObj[0]?.vatp || 0;
+
+    try {
+      const url = `${API_CONFIG}/api/Proposal/${companyCode}/QUOTEDETAILS/${quotNo}/${department}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch quotation data: ${response.statusText}`);
+      }
+
+      const rawData = await response.json();
+      console.log("Raw Data print", rawData)
+      if (!rawData || rawData.length === 0) {
+        alert("No data available to print");
+        return;
+      }
+
+      const productsInQuotationFromAPI = rawData.map((item, index) => ({
+        id: new Date().getTime() + index,
+        isSelectedItemCodeCorrect: true,
+        itemCode: item.so_icode,
+        itemDescription: item.idesc,
+        itemUnit: item.unit,
+        itemQuantity: item.tr_qty2,
+        itemPrice: item.so_fccost,
+        itemAmount: item.tr_qty2 * item.so_fccost,
+        itemCurrentStock: "",
+        itemImage: item.Imagepath,
+        itemImageBase64: item.Imagebase64,
+        itemWebLink: item.WebLink,
+        area_code: item.area_code,
+        quotation_number: item.so_no,
+        revision_number: item.jv_num,
+        foot1: item.foot1,
+        itemCustRef: item.Cust_Ref ? item.Cust_Ref : item.size,
+        Have_Sample: item.Have_Sample,
+        head1: item.head1,
+        sample_quantity_requested: item.Sample_Qty,
+        itemFoc: item.so_fccost === 0 ? "FOC" : "",
+        so_disc: item.so_disc,
+        so_doc: item.lead_campaignid,
+        payment: item.payment,
+        salespersonName: item.salespersonName,
+        Lead_Phone: item.phone ?? "",
+        Lead_email: item.email ?? "",
+        lead_CoordinatorName: item.lead_CoordinatorName,
+        Coordinator: item.Coordinator,
+        customer_name_from_details: item.accdesc,
+        customer_account_from_details: item.cust_acc,
+        project_name_from_details: item.so_doc,
+        soUid1: item.soUid1,
+        fc: item.fc,
+        dynamicVatFromAPI: dynamicVatFromAPI,
+        Address: item.Address,
+        Sales_Person: item.Sales_Person,
+        autoid: item.autoid,
+        customer_email_from_details: item.email ?? "",
+        customer_phone_from_details: item.phone ?? "",
+      }));
+      console.log("productsInQuotationFromAPI", productsInQuotationFromAPI)
+      const selectedLead = {
+        Salesorder_No: null,
+        Proposal_No: quotNo,
+        lead_email: rawData[0]?.email ?? "",
+        lead_phone: rawData[0]?.phone ?? "",
+      };
+
+      const today = new Date();
+      const formattedDate = `${String(today.getDate()).padStart(2, "0")}-${String(today.getMonth() + 1).padStart(2, "0")}-${today.getFullYear()}`;
+
+      const vatValue = productsInQuotationFromAPI[0]?.foot1
+        ? parseFloat(productsInQuotationFromAPI[0].foot1)
+        : 0;
+
+      const discountValue = rawData[0]?.so_disc || 0;
+      const alreadySentQuotationNumber = quotNo;
+
+      let preloadedImages = { header: null, footer: null };
+      const rawCompanyCode = (localStorage.getItem("companyCode") || "").trim().toUpperCase();
+      if (rawCompanyCode === "SUNRISEWEB" || rawCompanyCode === "SUNRISEDXB") {
+        try {
+          const [headerRes, footerRes] = await Promise.all([
+            fetch("/data/sunrisedxb_header.txt"),
+            fetch("/data/sunrisedxb_footer.txt"),
+          ]);
+          const headerText = await headerRes.text();
+          const footerText = await footerRes.text();
+          preloadedImages.header = headerText.startsWith("data:image") ? headerText : `data:image/png;base64,${headerText}`;
+          preloadedImages.footer = footerText.startsWith("data:image") ? footerText : `data:image/png;base64,${footerText}`;
+        } catch (imgErr) {
+          console.error("Error pre-fetching Sunrise images:", imgErr);
+        }
+      }
+
+      const blob = await pdf(
+        <QuotationPDF_2_cubix
+          selectedLead={selectedLead}
+          productsInQuotationFromAPI={productsInQuotationFromAPI}
+          formattedDate={formattedDate}
+          vatValue={vatValue}
+          alreadySentQuotationNumber={alreadySentQuotationNumber}
+          discountValue={discountValue}
+          salesOrderYesOrNo={{ isthisSalesOrder: false }}
+          preloadedImages={preloadedImages}
+        />
+      ).toBlob();
+
+      const pdfUrl = URL.createObjectURL(blob);
+      window.open(pdfUrl);
+      console.log("Sales quot PDF url ", pdfUrl)
+
+      // const logPayload = [
+      //   {
+      //     cmpcode: config.COMPANY_CODE,
+      //     doc_no: quotNo,
+      //     status: "printed",
+      //     evaluationcomments: "Printed Quotation (Cubix PDF)",
+      //     userid: config.CURRENT_USER,
+      //     deptno: config.DEPARTMENT_NO,
+      //     doctype: "QOPRINT",
+      //   },
+      // ];
+
+      // await fetch(`${config.BASE_URL}/api/CRMDocLogReg`, {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(logPayload),
+      // });
+    } catch (err) {
+      console.error("Error printing quotation:", err);
+      alert("Failed to generate quotation PDF. Please try again.");
+    }
   };
 
   const fetchedRef = useRef(false);
@@ -110,6 +258,7 @@ const QuotationList = () => {
         config={config}
         selectedRowData={selectedRowData}
         doctype="QUOT NO"
+        onQuotationPrint={handleQuotationPrint}
       />
       <div className="max-w-full mx-auto py-2 space-y-4">
         <div className="grid grid-cols-12 gap-4">
@@ -124,9 +273,8 @@ const QuotationList = () => {
             />
           )}
           <div
-            className={`col-span-12 ${
-              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-            } transition-all duration-300`}
+            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+              } transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}

@@ -103,6 +103,8 @@ const GenericInvoiceTable = ({
 
   const [focusedRowId, setFocusedRowId] = useState(null);
   const [focusedCell, setFocusedCell] = useState({ rowId: null, field: null });
+  const [editingDescriptionCell, setEditingDescriptionCell] = useState(null);
+  const [descriptionOriginalValue, setDescriptionOriginalValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stockRecheckTrigger, setStockRecheckTrigger] = useState(0);
@@ -578,7 +580,7 @@ const GenericInvoiceTable = ({
 
       // Handle function keys for sidebar components
       if (
-        e.key.startsWith("F") &&
+        /^F\d+$/.test(e.key) &&
         e.key !== "F2" &&
         focusedRowId !== null &&
         !isModalOpen
@@ -1597,6 +1599,144 @@ const GenericInvoiceTable = ({
       if (isTotalField && item._manualTotalEdit)
         displayValue = item.total || "";
 
+      // --- DESCRIPTION TEXTAREA ---
+      if (field === "description") {
+        const isEditingDesc =
+          editingDescriptionCell?.rowId === rowId &&
+          editingDescriptionCell?.field === field;
+
+        if (isEditingDesc) {
+          return (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                padding: "3px 4px",
+                boxSizing: "border-box",
+              }}
+              data-row-id={rowId}
+              data-field={field}
+            >
+              <textarea
+                defaultValue={displayValue}
+                autoFocus
+                style={{
+                  width: "100%",
+                  minHeight: "60px",
+                  height: "100%",
+                  resize: "vertical",
+                  padding: "4px 8px",
+                  fontSize: "0.875rem",
+                  fontFamily: "inherit",
+                  border: "2px solid #3b82f6",
+                  borderRadius: "3px",
+                  outline: "none",
+                  boxSizing: "border-box",
+                  lineHeight: "1.4",
+                }}
+                onInput={(e) => {
+                  e.target.style.height = "auto";
+                  e.target.style.height = Math.max(e.target.scrollHeight, 60) + "px";
+                }}
+                onFocus={(e) => {
+                  e.stopPropagation();
+                  setFocusedRowId(rowId);
+                  setFocusedCell({ rowId, field });
+                  const ta = e.target;
+                  ta.style.height = "auto";
+                  ta.style.height = Math.max(ta.scrollHeight, 60) + "px";
+                }}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  updateItemWithFlagReset(rowId, field, e.target.value);
+                }}
+                onBlur={(e) => {
+                  e.stopPropagation();
+                  setEditingDescriptionCell(null);
+                  handleCellBlur();
+                }}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Tab") {
+                    e.preventDefault();
+                    updateItemWithFlagReset(rowId, field, e.target.value);
+                    setEditingDescriptionCell(null);
+                    navigateToNextCell(rowId, field);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    updateItemWithFlagReset(rowId, field, descriptionOriginalValue);
+                    setEditingDescriptionCell(null);
+                    handleCellBlur();
+                  }
+                }}
+              />
+            </div>
+          );
+        }
+
+        // Normal display mode for description — click to enter textarea edit
+        return (
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              padding: "3px 4px",
+              boxSizing: "border-box",
+            }}
+            data-row-id={rowId}
+            data-field={field}
+          >
+            <InputBase
+              value={displayValue}
+              readOnly
+              inputProps={{
+                title: String(displayValue),
+                style: {
+                  textAlign: "left",
+                  padding: "0 8px",
+                  height: "100%",
+                  fontSize: "0.875rem",
+                  fontFamily: "inherit",
+                  cursor: "text",
+                },
+              }}
+              sx={{
+                width: "100%",
+                height: "100%",
+                border: "1px solid #e2e5e9",
+                borderRadius: "3px",
+                backgroundColor: "#fff",
+                "& .MuiInputBase-input": {
+                  height: "100%",
+                  boxSizing: "border-box",
+                  padding: "0 7px",
+                  fontSize: "0.875rem",
+                  fontFamily: "inherit",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                },
+              }}
+              onClick={() => {
+                setEditingDescriptionCell({ rowId, field });
+                setDescriptionOriginalValue(displayValue);
+                setFocusedRowId(rowId);
+                setFocusedCell({ rowId, field });
+              }}
+              onFocus={(e) => {
+                e.stopPropagation();
+                setEditingDescriptionCell({ rowId, field });
+                setDescriptionOriginalValue(displayValue);
+                handleCellFocus(item);
+                setFocusedRowId(rowId);
+                setFocusedCell({ rowId, field });
+              }}
+            />
+          </div>
+        );
+      }
+      // --- END DESCRIPTION TEXTAREA ---
+
       return (
         <div
           style={{
@@ -1863,6 +2003,10 @@ const GenericInvoiceTable = ({
       setShowSuggestions,
       setActiveSuggestionRowId,
       onItemsChange,
+      editingDescriptionCell,
+      descriptionOriginalValue,
+      setEditingDescriptionCell,
+      setDescriptionOriginalValue,
     ],
   );
 
