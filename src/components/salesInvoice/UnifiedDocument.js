@@ -542,7 +542,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           cntrl: row.soGuid || row.soUid || row.doguid || "",
           dono: row.do_no1 || "",
           // "Disc%": row.fdisc_amt1,
-          "Discount%": row.disc_amt1,
+          'Discount%': row.disc_amt1,
+          bin: row.batch || row.bin,
         }));
 
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
@@ -924,7 +925,22 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           BASE_URL,
           COMPANY_CODE
         );
-        setItems(items);
+        if (documentData.appendDO) {
+          setItems((prevItems) => {
+            const existingItems = prevItems.filter(
+              (item) => item.code && item.code.trim() !== "",
+            );
+            const nextSino = existingItems.length;
+            const newItemsWithIndex = items.map((item, idx) => ({
+              ...item,
+              sino: nextSino + idx + 1,
+              id: Date.now() + idx,
+            }));
+            return [...existingItems, ...newItemsWithIndex];
+          });
+        } else {
+          setItems(items);
+        }
         setInitialRowUnitOptions(initialRowUnitOptions);
       }
     } catch (err) {
@@ -1778,7 +1794,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           BDiscsplit: item.BDiscsplit?.toString() || "0",
           total: item.total?.toString() || "0",
           oem: item.oem || "",
-          Bin: item.Bin || "",
+          Bin: item.bin || item.Bin || "",
         };
 
         //  receipt fields only for Sales Invoice

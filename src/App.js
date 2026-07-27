@@ -192,6 +192,7 @@ import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
 import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
 import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
 import UAEEInvoicingForm from "./components/test.js";
+import EInvoicingDashboard from "./components/e_invoicing/EInvoicingDashboard.jsx";
 // RealEstate
 
 // Admin-only route guard
@@ -639,6 +640,7 @@ function AppContent() {
                     element={<LogisticManagementDashboard />}
                   />
                   <Route path="salesDashboard" element={<SalesDashboard />} />
+                  <Route path="/einvoicing" element={<EInvoicingDashboard />} />
                   {/* <Route
                     path="financeMainDashboard"
                     element={<FinanceMainDashboard />}

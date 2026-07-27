@@ -13,6 +13,7 @@ import { flagMap, returnReasons } from "./data";
 import Modal from "../common/CommonModal";
 import TransferOrderModal from "./TransferOrderModal";
 import { AlertCircle, FileSpreadsheet, ListCheck, Upload } from "lucide-react";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import TransferInvoiceListModal from "../salesReturn/TransferInvoiceListModal";
 import ExcelImportModal from "./ExcelImportModal";
 
@@ -461,7 +462,7 @@ const ConfigCard = ({
                           </div>
                           <span className="text-sm font-medium text-gray-700">
                             {currency?.rate?.toFixed(3)}
-                          </span> 
+                          </span>
                         </div>
                       </MenuItem>
                     ))}
@@ -489,6 +490,7 @@ const ConfigCard = ({
                           ? "Transfer Invoice"
                           : "TRF Document Type"}
                       </label>
+
                       {documentType === "SALESRETURN" || documentType === "PURCHASERETURN" ? (
                         <div
                           onClick={() => setIsModalOpen(true)}
@@ -693,7 +695,29 @@ const ConfigCard = ({
 
                 {showVatAutoCalculation && (
                   <div className="grid grid-cols-3 items-end gap-2">
-                    <div className="col-span-2"></div>
+                    <div className="col-span-2">
+                      {documentType === "SALESINVOICE" && canUserSeeThis("W1") && (
+                        <div className="flex items-center gap-2 mb-2">
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={invoiceData.appendDO || false}
+                              onChange={(e) =>
+                                setInvoiceData((prev) => ({
+                                  ...prev,
+                                  appendDO: e.target.checked,
+                                }))
+                              }
+                              className="sr-only peer"
+                            />
+                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                          </label>
+                          <span className="text-sm font-medium text-gray-700">
+                            Append DO
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
                     <div className="min-w-[120px] col-span-1 p-2 border border-gray-200 rounded-md text-center bg-gray-50">
                       <span className="block text-xs text-gray-600">
@@ -719,6 +743,7 @@ const ConfigCard = ({
                     </div>
                   </div>
                 )}
+
               </>
             )}
           </div>

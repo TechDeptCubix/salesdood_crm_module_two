@@ -454,10 +454,9 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
         className={`
           header-right-part flex justify-center items-center gap-2 z-40
           sm:flex sm:flex-row sm:static sm:bg-transparent sm:h-auto sm:p-0 sm:translate-x-0
-          ${
-            hideRightSideBar
-              ? "max-sm:translate-x-full"
-              : "max-sm:translate-x-0"
+          ${hideRightSideBar
+            ? "max-sm:translate-x-full"
+            : "max-sm:translate-x-0"
           }
           max-sm:fixed max-sm:right-0 max-sm:top-0 max-sm:h-screen max-sm:w-80 
           max-sm:bg-white max-sm:shadow-2xl max-sm:flex-col max-sm:justify-start 
@@ -739,7 +738,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
               <>
                 {/* Invisible backdrop to catch outside clicks */}
                 <div
-                  className="fixed inset-0 z-40 cursor-default"
+                  className="fixed inset-0 z-50 cursor-default"
                   onClick={() => setProfileMenuOpen(false)}
                 ></div>
 
