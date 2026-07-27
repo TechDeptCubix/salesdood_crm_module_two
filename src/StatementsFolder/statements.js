@@ -97,40 +97,47 @@ const Statements = () => {
     setShowAgeingStatement(true);
   };
 
+  // SVG Graphic Component (Clean, modern dual-tone design)
+const CustomerSearchIllustration = () => (
+  <svg 
+    width="120" 
+    height="120" 
+    viewBox="0 0 120 120" 
+    fill="none" 
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {/* Soft background circle */}
+    <circle cx="60" cy="60" r="50" fill="#F3F4F6" />
+    
+    {/* User Card Silhouette */}
+    <rect x="35" y="32" width="50" height="56" rx="8" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="2" />
+    <circle cx="60" cy="50" r="10" fill="#CBD5E1" />
+    <path d="M45 72C45 66.4772 49.4772 62 55 62H65C70.5228 62 75 66.4772 75 72V74H45V72Z" fill="#CBD5E1" />
+
+    {/* Magnifying Glass Overlay */}
+    <circle cx="72" cy="72" r="16" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="3" />
+    <path d="M84 84L94 94" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+    
+    {/* Small search sparkle / detail */}
+    <circle cx="68" cy="68" r="2" fill="#93C5FD" />
+  </svg>
+);
+
   // helper: render empty skeleton table
   const renderEmptyTable = () => (
-    <table className="min-w-full h-[79vh] table-auto border-collapse mx-2">
-      <thead className="bg-gray-100 sticky top-0 z-10">
-        <tr>
-          <th className="border pl-1 text-sm text-left w-[125px] font-normal">
-            Date
-          </th>
-          <th className="border pl-1 text-sm text-left font-normal">Type</th>
-          <th className="border pl-1 text-sm text-left w-[125px] font-normal">
-            Ref
-          </th>
-          <th className="border pl-1 text-sm text-left font-normal">
-            Description
-          </th>
-          <th className="border pl-1 text-sm text-left font-normal">Debit</th>
-          <th className="border pl-1 text-sm text-left font-normal">Credit</th>
-          <th className="border pl-1 text-sm text-left font-normal">Balance</th>
-        </tr>
-      </thead>
-      <tbody className="bg-white h-full ">
-        {Array.from({ length: 15 }, (_, index) => (
-          <tr key={index} className="h-8">
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-            <td className="border">&nbsp;</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div style={styles.container}>
+      {/* Decorative SVG Graphic */}
+      <div style={styles.iconContainer}>
+        <CustomerSearchIllustration />
+      </div>
+
+      {/* Message */}
+      <h3 style={styles.heading}>No Customer Selected</h3>
+      <p style={styles.subtext}>
+        Search for a customer or press F2 and pick one from the list to view their statement.
+      </p>
+    </div>
+    
   );
 
   return (
@@ -180,6 +187,39 @@ const Statements = () => {
       </div>
     </div>
   );
+};
+
+
+// Styles
+const styles = {
+  container: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '48px 24px',
+    textAlign: 'center',
+    border: '2px dashed #E5E7EB',
+    borderRadius: '16px',
+    backgroundColor: '#FAFAFA',
+    minHeight: '320px',
+  },
+  iconContainer: {
+    marginBottom: '20px',
+  },
+  heading: {
+    margin: '0 0 8px 0',
+    fontSize: '18px',
+    fontWeight: '600',
+    color: '#1F2937', // Dark gray
+  },
+  subtext: {
+    margin: 0,
+    fontSize: '14px',
+    color: '#6B7280', // Soft gray
+    maxWidth: '340px',
+    lineHeight: '1.5',
+  },
 };
 
 export default Statements;

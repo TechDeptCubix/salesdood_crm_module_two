@@ -32,6 +32,13 @@ const styles = StyleSheet.create({
     colDefault: { borderStyle: 'solid', borderWidth: 1, borderLeftWidth: 0, borderTopWidth: 0, padding: 3, overflow: 'hidden' },
     colText: { textAlign: 'left' },
     colNum: { textAlign: 'right' },
+    
+    dateRangeText: {
+        fontSize: 9,
+        color: '#000000',
+        textAlign: 'center',
+        marginTop: 3,
+    },
 });
 
 
@@ -207,9 +214,17 @@ const TableFooter = ({ grandColumnTotals, headerMap }) => {
 };
 
 
+const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}/${month}/${year}`;
+};
+
+
 // --- Main PDF Document Component (Uses a dynamic MAP) ---
 
-const InvoiceProfitAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails, currentSelectedModeObject }) => {
+const InvoiceProfitAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails, currentSelectedModeObject ,dateFrom, dateTo,
+    currentSelectedDepartment}) => {
 
     // 🚨 1. SELECT THE CORRECT COLUMN MAP based on the mode
     let HEADER_MAP = [];
@@ -260,6 +275,13 @@ const InvoiceProfitAnalysisReportPDF = ({ rows, grandColumnTotals, clientDetails
 
                     <Text style={styles.reportTitle}>
                         Invoice Profit Analysis Report
+                    </Text>
+
+                      <Text>{currentSelectedModeObject?.label}</Text>
+                      <Text>{currentSelectedDepartment}</Text>
+                      {/* Render Date Range Header */}
+                      <Text>
+                        Period: {formatDate(dateFrom)} To {formatDate(dateTo)}
                     </Text>
 
                 </View>
