@@ -335,8 +335,8 @@ const StatementDocument = ({
 
             {/* Balance */}
             <Text style={[styles.cell, { flex: 1, textAlign: "right" }]}>
-              {/* {t.BALANCE ? Number(t.BALANCE).toFixed(2) : "-"} */}
-              {(Number(t.DEBIT || 0) - Number(t.CREDIT || 0)).toFixed(2)}
+              {t.BALANCE ? Number(t.BALANCE).toFixed(2) : "-"}
+              {/* {(Number(t.DEBIT || 0) - Number(t.CREDIT || 0)).toFixed(2)} */}
             </Text>
           </View>
         ))}

@@ -1,10 +1,10 @@
 import jsPDF from "jspdf";
 import { Info, Printer, Loader2, FileText, FileSpreadsheet } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
-import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
-import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
+// import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
+// import SalesInvoiceMinimalLayoutPrint from "./SalesInvoiceMinimalLayoutPrint";
 import SalesInvoiceDetailedLayoutPrint from "./SalesInvoiceDetailedLayoutPrint";
-import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
+// import ClassicLayoutPrint from "./SalesInvoiceClassicLayoutPrint";
 import { CURRENT_USER_NAME } from "../../utils/constants";
 import QRCode from "qrcode";
 import SaudiArabicBilingualInvoice from "./SaudiPrintLayout";

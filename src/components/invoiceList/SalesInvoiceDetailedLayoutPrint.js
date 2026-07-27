@@ -296,12 +296,6 @@ const SalesInvoiceDetailedLayoutPrint = (
 
   const tableEndY = doc.lastAutoTable.finalY || startTableY;
   const contentWidth = pageWidth - 2 * margin;
-  const spaceLeft = pageHeight - footerHeight - 5 - tableEndY;
-
-  if (spaceLeft < bottomBlockHeight) {
-    doc.addPage();
-    drawHeaderSection(doc);
-  }
 
   const totalExclVat = filteredData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
@@ -332,10 +326,7 @@ const SalesInvoiceDetailedLayoutPrint = (
       : 0;
     grandTotal = Number(subTotal?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   }
-  const amountInWords = convertAmountToWords(
-    grandTotal,
-    firstItem.fc || "AED",
-  );
+
   let totalRows = 2;
   if (Number(specialDiscount) > 0) totalRows += 2;
   if (Number(advanceReceived) > 0) totalRows += 2;
@@ -343,6 +334,20 @@ const SalesInvoiceDetailedLayoutPrint = (
   if (roundOffValue !== 0) totalRows += 1;
 
   const displaySectionHeight = Math.max(20, totalRows * 4.5 + 6);
+
+  const bottomBlockNeeded = displaySectionHeight + signatureHeight + remarksHeight + 5;
+  const spaceLeft = pageHeight - footerHeight - 5 - tableEndY;
+
+  if (spaceLeft < bottomBlockNeeded) {
+    doc.addPage();
+    drawHeaderSection(doc);
+  }
+
+  const amountInWords = convertAmountToWords(
+    grandTotal,
+    firstItem.fc || "AED",
+  );
+
   const sectionTopY = pageHeight - footerHeight - signatureHeight - displaySectionHeight - remarksHeight - 5;
 
   doc.rect(margin, sectionTopY, contentWidth, displaySectionHeight);
@@ -406,7 +411,7 @@ const SalesInvoiceDetailedLayoutPrint = (
     doc.text(firstItem.terms, margin + 4 + labelW, remarksY, { maxWidth: remarksMaxWidth - labelW });
   }
 
-  const sigY = sectionTopY + displaySectionHeight + remarksHeight + signatureHeight - 10;
+  const sigY = sectionTopY + displaySectionHeight + remarksHeight + signatureHeight - 5;
 
   doc.line(15, sigY, 80, sigY);
   doc.setFontSize(9);
@@ -433,7 +438,7 @@ const SalesInvoiceDetailedLayoutPrint = (
         const cleanBase64 = reportWatermarkImage.replace(/\s/g, "");
 
         if (typeof doc.GState === "function") {
-          doc.setGState(new doc.GState({ opacity: 0.03 }));
+          doc.setGState(new doc.GState({ opacity: 0.05 }));
         }
 
         const watermarkWidth = 100;

@@ -267,7 +267,7 @@ const OutstandingDocument = ({
           </View>
           <View style={{ flex: COL.balance }}>
             <Text style={[styles.cellBold, { textAlign: "right" }]}>
-              Balance
+              Balance xxx
             </Text>
           </View>
         </View>
