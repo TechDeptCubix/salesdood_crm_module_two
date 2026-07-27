@@ -41,10 +41,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
+import { decryptParams } from "../utils/urlCrypto";
 
 const Voucher = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
-  const [COMPANY_CODE, setCOMPANY_CODE] = useState(localStorage.getItem("companyCode"));
+  const [COMPANY_CODE, setCOMPANY_CODE] = useState(
+    localStorage.getItem("companyCode")
+  );
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -68,7 +71,7 @@ const Voucher = () => {
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
   const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
   const [jvRecurringDate, setJvRecurringDate] = useState(
-    new Date().toISOString().split("T")[0],
+    new Date().toISOString().split("T")[0]
   );
   const [accounts, setAccounts] = useState([]);
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
@@ -121,7 +124,7 @@ const Voucher = () => {
   const [modifyUserid, setModifyUserid] = useState("");
 
   const [docDate, setDocDate] = useState(
-    new Date().toISOString().split("T")[0],
+    new Date().toISOString().split("T")[0]
   );
 
   const initialVoucherEntries = [
@@ -194,12 +197,30 @@ const Voucher = () => {
   const isDebitZero = Number(sumOfDebit) === 0;
   const isDifferenceZero = Number(difference) === 0;
   const isAnyAccountEmpty = entries.some((entry) => !entry?.account?.trim());
-  const isAnyAmountZero = entries.some((entry) => Number(entry.AMOUNT) === 0 && !entry?.hideshow);
+  const isAnyAmountZero = entries.some(
+    (entry) => Number(entry.AMOUNT) === 0 && !entry?.hideshow
+  );
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
   const location = useLocation();
 
-  const modifyVoucherDataFromView = location.state?.modifyVoucherData;
+  const searchParams = new URLSearchParams(location?.search || "");
+  const decoded = decryptParams(searchParams.get("t"));
+
+  let modifyVoucherDataFromView = {};
+
+  if (decoded) {
+    modifyVoucherDataFromView = {
+      modifyVType: decoded?.modifyVType,
+      modifyVNO: decoded?.modifyVNO,
+      modifyVDate: decoded?.modifyVDate,
+      description: decoded?.description || "",
+      mode: decoded?.mode,
+    };
+  } else {
+    modifyVoucherDataFromView = location.state?.modifyVoucherData;
+  }
+
   console.log("Modify Vouchur data from view", modifyVoucherDataFromView);
   const [dataFromEdit, setDataFromEdit] = useState(false);
 
@@ -215,24 +236,28 @@ const Voucher = () => {
     }
   }, []);
 
+  const saveValueModifyVoucherDataFromView = (modifyVoucherDataFromView) => {
+    console.log("modifyVType from list: ", modifyVoucherDataFromView);
+    setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
+    setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
+    onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
+    setJvDate(modifyVoucherDataFromView.modifyVDate);
+    setComment(modifyVoucherDataFromView.description || "");
+    setDataFromEdit(true);
+  };
+
   useEffect(() => {
     if (modifyVoucherDataFromView) {
-      console.log("modifyVType from list: ", modifyVoucherDataFromView);
-      setSelectedVoucherType(modifyVoucherDataFromView.modifyVType);
-      setPVnoFromAPI(modifyVoucherDataFromView.modifyVNO);
-      onSubmitVoucherModifyNo(modifyVoucherDataFromView.modifyVNO);
-      setJvDate(modifyVoucherDataFromView.modifyVDate);
-      setComment(modifyVoucherDataFromView.description || "");
+      saveValueModifyVoucherDataFromView(modifyVoucherDataFromView);
     }
-    setDataFromEdit(true);
   }, [modifyVoucherDataFromView, pvnoFromAPI]);
 
   const isAnyAccountLength = entries.some(
-    (entry) => entry.account?.length !== 8,
+    (entry) => entry.account?.length !== 8
   );
 
   const isSelectedAccount = selectedAccountsState.some(
-    (state) => state === false,
+    (state) => state === false
   );
 
   useEffect(() => {
@@ -287,15 +312,15 @@ const Voucher = () => {
     setFilteredAccounts(
       searchVoucherAccountTerm
         ? accounts.filter(
-          (acc) =>
-            acc.ACCOUNT.toLowerCase().includes(
-              searchVoucherAccountTerm.toLowerCase(),
-            ) ||
-            acc.DESCRIPTION.toLowerCase().includes(
-              searchVoucherAccountTerm.toLowerCase(),
-            ),
-        )
-        : accounts,
+            (acc) =>
+              acc.ACCOUNT.toLowerCase().includes(
+                searchVoucherAccountTerm.toLowerCase()
+              ) ||
+              acc.DESCRIPTION.toLowerCase().includes(
+                searchVoucherAccountTerm.toLowerCase()
+              )
+          )
+        : accounts
     );
   }, [accounts, searchVoucherAccountTerm]);
 
@@ -303,15 +328,15 @@ const Voucher = () => {
     setFilteredPDCAccounts(
       pdcSearchTerm
         ? accounts?.filter(
-          (acc) =>
-            acc.ACCOUNT?.toLowerCase().includes(
-              pdcSearchTerm.toLowerCase(),
-            ) ||
-            acc.DESCRIPTION?.toLowerCase().includes(
-              pdcSearchTerm.toLowerCase(),
-            ),
-        )
-        : accounts,
+            (acc) =>
+              acc.ACCOUNT?.toLowerCase().includes(
+                pdcSearchTerm.toLowerCase()
+              ) ||
+              acc.DESCRIPTION?.toLowerCase().includes(
+                pdcSearchTerm.toLowerCase()
+              )
+          )
+        : accounts
     );
   }, [pdcSearchTerm, accounts]);
 
@@ -324,10 +349,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = voucherDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target),
+        (ref) => ref && ref.contains(event.target)
       );
       const clickedInsideAccount = accountRefs.current.some(
-        (ref) => ref && ref.contains(event.target),
+        (ref) => ref && ref.contains(event.target)
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -342,10 +367,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = pdcDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target),
+        (ref) => ref && ref.contains(event.target)
       );
       const clickedInsideAccount = pdcAccRefs.current.some(
-        (ref) => ref && ref.contains(event.target),
+        (ref) => ref && ref.contains(event.target)
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -468,7 +493,8 @@ const Voucher = () => {
       return [
         ...prev,
         {
-          companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+          companyCode:
+            COMPANY_CODE || localStorage.getItem("companyCode") || "-",
           account: "",
           description: "",
           INV: "",
@@ -540,7 +566,7 @@ const Voucher = () => {
         const matchedAccount = filteredAccounts?.find(
           (acc) =>
             acc.account?.toLowerCase() === value?.toLowerCase() ||
-            acc.description?.toLowerCase() === value?.toLowerCase(),
+            acc.description?.toLowerCase() === value?.toLowerCase()
         );
 
         setSetupBillAccount(matchedAccount ? matchedAccount.ACCOUNT : value);
@@ -765,8 +791,8 @@ const Voucher = () => {
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
-        i === index ? (value === "D" ? "C" : "D") : value,
-      ),
+        i === index ? (value === "D" ? "C" : "D") : value
+      )
     );
     setEntries((prevEntries) => {
       const newEntries = [...prevEntries];
@@ -808,7 +834,7 @@ const Voucher = () => {
       chqNo: "",
       chqno: "",
       chqDate: "", //item.INVDATE
-      chqdate: "",//item.INVDATE
+      chqdate: "", //item.INVDATE
       Bank: "",
       bank: "",
       pdcAcc: "",
@@ -827,7 +853,8 @@ const Voucher = () => {
     }));
     setEntries((prev) => {
       const validPrev = prev.filter(
-        (entry) => entry?.INV || entry?.ref || Number(entry?.AMOUNT || entry?.amount) > 0,
+        (entry) =>
+          entry?.INV || entry?.ref || Number(entry?.AMOUNT || entry?.amount) > 0
       );
       return [...validPrev, ...newEntries];
     });
@@ -892,7 +919,7 @@ const Voucher = () => {
     console.log("Entries:", entries);
     console.log(
       "Entries:",
-      entries.filter((entry) => entry?.selected),
+      entries.filter((entry) => entry?.selected)
     );
 
     // console.log(
@@ -928,7 +955,7 @@ const Voucher = () => {
   useEffect(() => {
     console.log("selectedAccountsState:", selectedAccountsState);
     const isCorrectAcclen = entries.some(
-      (entry) => entry?.account.length === 8,
+      (entry) => entry?.account.length === 8
     );
 
     setIsCorrectLength(isCorrectAcclen);
@@ -962,7 +989,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -999,7 +1026,7 @@ const Voucher = () => {
   //   setSelectedCurrencyRate(selectedCurrency?.rate?.toFixed(6));
   // }, [selectedCurrency]);
 
-  // setFinalAmount(e.target.value) 
+  // setFinalAmount(e.target.value)
 
   const handleDropdownSelectPdcAccount = (index, selectedAcc) => {
     handleChangePdcAcc(index, "pdcAcc", selectedAcc?.ACCOUNT || "");
@@ -1025,7 +1052,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1043,7 +1070,7 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]",
+        localStorage.getItem("currentUser") || "[]"
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
@@ -1156,7 +1183,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1182,7 +1209,7 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]",
+        localStorage.getItem("currentUser") || "[]"
       )[0]?.user;
       const useridToUse = modifyUserid || "";
       // console.log(user_from_local_storage); // "ADMIN"
@@ -1339,23 +1366,23 @@ const Voucher = () => {
         const rawDate =
           selectedPlan === "daily"
             ? new Date(
-              new Date(jvRecurringDate).setDate(
-                new Date(jvRecurringDate).getDate() + i,
-              ),
-            )
-            : selectedPlan === "monthly"
-              ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i,
-                ),
-              )
-              : selectedPlan === "yearly"
-                ? new Date(
-                  new Date(jvRecurringDate).setFullYear(
-                    new Date(jvRecurringDate).getFullYear() + i,
-                  ),
+                new Date(jvRecurringDate).setDate(
+                  new Date(jvRecurringDate).getDate() + i
                 )
-                : new Date(jvRecurringDate);
+              )
+            : selectedPlan === "monthly"
+            ? new Date(
+                new Date(jvRecurringDate).setMonth(
+                  new Date(jvRecurringDate).getMonth() + i
+                )
+              )
+            : selectedPlan === "yearly"
+            ? new Date(
+                new Date(jvRecurringDate).setFullYear(
+                  new Date(jvRecurringDate).getFullYear() + i
+                )
+              )
+            : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
         // const formattedDate = rawDate.toLocaleDateString("en-GB");
@@ -1365,7 +1392,7 @@ const Voucher = () => {
           ...entry,
           docDate: formattedDate,
         };
-      }),
+      })
     ).flat();
 
     console.log("Generated entries:", generatedEntries);
@@ -1417,7 +1444,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1559,7 +1586,7 @@ const Voucher = () => {
   const handleVoucherTypeChange = (e) => {
     const value = e.target.value;
     const selectedVoucher = voucherTypeList.find(
-      (voucher) => voucher.VTYPE === value,
+      (voucher) => voucher.VTYPE === value
     );
 
     setSelectedVoucherType(value);
@@ -1739,10 +1766,11 @@ const Voucher = () => {
                       disabled={disableModify}
                       onClick={onModify}
                       className={`group p-[2px] rounded-[8px] shadow-[0_1px_1px_rgba(0,0,0,0.5)] active:shadow-[0_0px_1px_rgba(0,0,0,0.5)] active:scale-[0.995] 
-    ${disableModify
-                          ? "bg-gray-200 cursor-not-allowed opacity-60"
-                          : "bg-gradient-to-b from-white to-stone-200/40 hover:bg-gray-400"
-                        }`}
+    ${
+      disableModify
+        ? "bg-gray-200 cursor-not-allowed opacity-60"
+        : "bg-gradient-to-b from-white to-stone-200/40 hover:bg-gray-400"
+    }`}
                     >
                       <div className="bg-gradient-to-b from-stone-200/40 to-white/80 rounded-[8px] px-2 py-1">
                         <div className="flex gap-2 items-center">
@@ -1824,12 +1852,13 @@ const Voucher = () => {
                     type="button"
                     onClick={() => handleVoucherChange("next")}
                     disabled={Number(pvnoFromAPI) >= Number(pvnoFromAPI + 1)}
-                    className={`p-2 rounded-md transition ${!Number(pvnoFromAPI + 1) ||
+                    className={`p-2 rounded-md transition ${
+                      !Number(pvnoFromAPI + 1) ||
                       Number(pvnoFromAPI + 1) > Number(pvnoFromAPI)
-                      ? // ? "bg-gray-100 cursor-not-allowed"
-                      "bg-gray-50 "
-                      : "bg-gray-200 hover:bg-gray-300"
-                      }`}
+                        ? // ? "bg-gray-100 cursor-not-allowed"
+                          "bg-gray-50 "
+                        : "bg-gray-200 hover:bg-gray-300"
+                    }`}
                   >
                     <ChevronRight className="w-4 h-4 text-gray-700" />
                   </button>
@@ -1989,10 +2018,11 @@ const Voucher = () => {
                     >
                       <div className="w-[30%] flex justify-between items-center">
                         <label
-                          className={`text-xs font-medium mt-6 ml-4 mr-2  ${isRecurringDisabled || disableGenerate
-                            ? "text-gray-400 cursor-not-allowed"
-                            : ""
-                            }`}
+                          className={`text-xs font-medium mt-6 ml-4 mr-2  ${
+                            isRecurringDisabled || disableGenerate
+                              ? "text-gray-400 cursor-not-allowed"
+                              : ""
+                          }`}
                         >
                           Recurring Journal for saving
                         </label>
@@ -2020,10 +2050,11 @@ const Voucher = () => {
                   peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
                   peer-active:after:w-[3em]
                   peer-checked:peer-active:after:translate-x-[0.5em]
-                    ${isRecurringDisabled || disableGenerate
-                                  ? "bg-gray-300 cursor-not-allowed peer-checked:bg-opacity-50"
-                                  : "bg-gray-400"
-                                }`}
+                    ${
+                      isRecurringDisabled || disableGenerate
+                        ? "bg-gray-300 cursor-not-allowed peer-checked:bg-opacity-50"
+                        : "bg-gray-400"
+                    }`}
                             ></span>
                           </label>
                         </div>
@@ -2037,10 +2068,11 @@ const Voucher = () => {
                 <div className="flex justify-between mt-12 gap-4 items-center ">
                   <div className="">
                     <label
-                      className={`block text-sm font-medium mb-1. ${disableGenerate
-                        ? "text-gray-400 cursor-not-allowed opacity-60"
-                        : ""
-                        } `}
+                      className={`block text-sm font-medium mb-1. ${
+                        disableGenerate
+                          ? "text-gray-400 cursor-not-allowed opacity-60"
+                          : ""
+                      } `}
                     >
                       Start Date
                     </label>
@@ -2049,19 +2081,21 @@ const Voucher = () => {
                       type="date"
                       value={jvRecurringDate}
                       onChange={(e) => setJvRecurringDate(e.target.value)}
-                      className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100  ${disableGenerate
-                        ? "bg-gray-200 cursor-not-allowed opacity-60"
-                        : ""
-                        }`}
+                      className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100  ${
+                        disableGenerate
+                          ? "bg-gray-200 cursor-not-allowed opacity-60"
+                          : ""
+                      }`}
                     />
                   </div>
 
                   <div>
                     <label
-                      className={`block text-sm font-medium mb-1 ${disableGenerate
-                        ? "text-gray-400 cursor-not-allowed opacity-60"
-                        : ""
-                        } `}
+                      className={`block text-sm font-medium mb-1 ${
+                        disableGenerate
+                          ? "text-gray-400 cursor-not-allowed opacity-60"
+                          : ""
+                      } `}
                     >
                       Frequency
                     </label>
@@ -2070,29 +2104,32 @@ const Voucher = () => {
                       onChange={(e) => setFrequency(e.target.value)}
                       // type="text"
                       disabled={disableGenerate}
-                      className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100   ${disableGenerate
-                        ? "bg-gray-200 cursor-not-allowed opacity-60"
-                        : ""
-                        } `}
+                      className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100   ${
+                        disableGenerate
+                          ? "bg-gray-200 cursor-not-allowed opacity-60"
+                          : ""
+                      } `}
                     />
                   </div>
 
                   <div className="flex flex-col gap-4 font-poppins mt-5">
                     <div
                       className={`flex items-center gap-2.5 rounded-lg border border-gray-200 p-2 
-                     ${disableGenerate
-                          ? "bg-gray-200 cursor-not-allowed opacity-60"
-                          : ""
-                        }
+                     ${
+                       disableGenerate
+                         ? "bg-gray-200 cursor-not-allowed opacity-60"
+                         : ""
+                     }
                     `}
                     >
                       {["daily", "monthly", "yearly"].map((plan) => (
                         <div
                           key={plan}
-                          className={`flex-1  ${disableGenerate
-                            ? "bg-gray-200 cursor-not-allowed opacity-60"
-                            : ""
-                            } `}
+                          className={`flex-1  ${
+                            disableGenerate
+                              ? "bg-gray-200 cursor-not-allowed opacity-60"
+                              : ""
+                          } `}
                         >
                           <input
                             disabled={disableGenerate}
@@ -2107,14 +2144,16 @@ const Voucher = () => {
                           <label
                             htmlFor={plan}
                             className={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transition-all duration-500 ease-in-out
-                                ${disableGenerate
-                                ? "bg-gray-200 cursor-not-allowed opacity-60"
-                                : ""
-                              } 
-            ${selectedPlan === plan
-                                ? "bg-[#3A80F2] text-white shadow-[0_0_2px_0_#3A80F2]"
-                                : "bg-white text-[#000000]"
-                              }`}
+                                ${
+                                  disableGenerate
+                                    ? "bg-gray-200 cursor-not-allowed opacity-60"
+                                    : ""
+                                } 
+            ${
+              selectedPlan === plan
+                ? "bg-[#3A80F2] text-white shadow-[0_0_2px_0_#3A80F2]"
+                : "bg-white text-[#000000]"
+            }`}
                           >
                             {plan.charAt(0).toUpperCase() + plan.slice(1)}
                           </label>
@@ -2146,10 +2185,11 @@ const Voucher = () => {
                         disabled={disableGenerate}
                         onClick={onGenerate}
                         className={`group  rounded-[8px] shadow-[0_1px_1px_rgba(0,0,0,0.5)] active:shadow-[0_0px_1px_rgba(0,0,0,0.5)] active:scale-[0.995] 
-    ${disableGenerate
-                            ? "bg-gray-200 cursor-not-allowed opacity-60"
-                            : "bg-gradient-to-b from-white to-stone-200/40 hover:bg-gray-400"
-                          }`}
+    ${
+      disableGenerate
+        ? "bg-gray-200 cursor-not-allowed opacity-60"
+        : "bg-gradient-to-b from-white to-stone-200/40 hover:bg-gray-400"
+    }`}
                       >
                         <div className="bg-gradient-to-b from-stone-200/40 to-white/80 rounded-[8px] px-2 py-1">
                           <div className="flex gap-2 items-center">
@@ -2261,8 +2301,6 @@ const Voucher = () => {
                 )}
               </div>
             </div>
-
-
           </div>
         </div>
 
@@ -2291,7 +2329,7 @@ const Voucher = () => {
                               prev.map((entry) => ({
                                 ...entry,
                                 selected: checked,
-                              })),
+                              }))
                             );
                           }}
                         />
@@ -2420,15 +2458,15 @@ const Voucher = () => {
                                   ? generatedEntriesState?.length > 0
                                     ? dayjs(row.docDate).format("YYYY-MM-DD")
                                     : dayjs(jvRecurringDate).format(
-                                      "YYYY-MM-DD",
-                                    )
+                                        "YYYY-MM-DD"
+                                      )
                                   : isRecurringInModifyData
-                                    ? dayjs(row.docDate).format("YYYY-MM-DD")
-                                    : ""
+                                  ? dayjs(row.docDate).format("YYYY-MM-DD")
+                                  : ""
                               }
                               onChange={(e) => {
                                 const formatted = dayjs(e.target.value).format(
-                                  "YYYY-MM-DD",
+                                  "YYYY-MM-DD"
                                 );
                                 handleChange(index, "docDate", formatted);
                               }}
@@ -2442,7 +2480,6 @@ const Voucher = () => {
                               className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
                             />
                           </td>
-
                         )}
 
                         <td className="border text-sm font-normal relative">
@@ -2508,14 +2545,14 @@ const Voucher = () => {
                                     setHighlightedIndex((prev) =>
                                       prev > 0
                                         ? prev - 1
-                                        : filteredAccounts.length - 1,
+                                        : filteredAccounts.length - 1
                                     );
                                   } else if (e.key === "ArrowDown") {
                                     e.preventDefault();
                                     setHighlightedIndex((prev) =>
                                       prev < filteredAccounts.length - 1
                                         ? prev + 1
-                                        : 0,
+                                        : 0
                                     );
                                   } else if (e.key === "Enter") {
                                     e.preventDefault();
@@ -2525,7 +2562,7 @@ const Voucher = () => {
                                       // handleSelectAccount(index, selectedAcc);
                                       handleDropdownSelectAccount(
                                         index,
-                                        selectedAcc,
+                                        selectedAcc
                                       );
                                   } else if (e.key === "Escape") {
                                     setDropdownOpenIndex(null);
@@ -2534,10 +2571,11 @@ const Voucher = () => {
                                 }
                               }}
                               className={`w-full px-2 py-1 m-0 text-sm border-none rounded focus:ring-1 focus:ring-blue-400
-  ${row?.account && !selectedAccountsState[index]
-                                  ? "bg-red-400"
-                                  : "bg-transparent"
-                                }`}
+  ${
+    row?.account && !selectedAccountsState[index]
+      ? "bg-red-400"
+      : "bg-transparent"
+  }`}
                             />
                             {/* commented because its listing all and not correct for suggestions */}
                             {/* {dropdownOpenIndex === index && (
@@ -2682,8 +2720,9 @@ const Voucher = () => {
                                 handleTyData(index); // toggle value on spacebar
                               }
                             }}
-                            className={`w-full text-center px-2 py-1 text-sm rounded ${row?.ty === "D" ? "bg-green-400" : "bg-red-400"
-                              }`}
+                            className={`w-full text-center px-2 py-1 text-sm rounded ${
+                              row?.ty === "D" ? "bg-green-400" : "bg-red-400"
+                            }`}
                           >
                             {row?.ty}
                           </button>
@@ -2828,13 +2867,13 @@ const Voucher = () => {
                             value={
                               row?.chqdate || row?.chqDate
                                 ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
-                                  "YYYY-MM-DD",
-                                ) // HTML expects this format
+                                    "YYYY-MM-DD"
+                                  ) // HTML expects this format
                                 : ""
                             }
                             onChange={(e) => {
                               const formatted = dayjs(e.target.value).format(
-                                "YYYY-MM-DD",
+                                "YYYY-MM-DD"
                               ); // ✅ store in backend format
                               handleChange(index, "chqDate", formatted);
                             }}
@@ -2899,7 +2938,7 @@ const Voucher = () => {
                                 handleChangePdcAcc(
                                   index,
                                   "pdcAcc",
-                                  e.target.value,
+                                  e.target.value
                                 );
                               }}
                               onKeyDown={(e) => {
@@ -3002,9 +3041,9 @@ const Voucher = () => {
                             value={
                               row?.v_amt || row?.vatOn
                                 ? Number(
-                                  (row?.amount ?? row?.AMOUNT) *
-                                  (vatPercentage / 100),
-                                ).toFixed(2)
+                                    (row?.amount ?? row?.AMOUNT) *
+                                      (vatPercentage / 100)
+                                  ).toFixed(2)
                                 : ""
                             }
                             onChange={(e) => {
@@ -3038,10 +3077,10 @@ const Voucher = () => {
                             value={
                               row?.vatOn
                                 ? (
-                                  Number(row?.amount ?? row?.AMOUNT) +
-                                  Number(row?.amount ?? row?.AMOUNT) *
-                                  (vatPercentage / 100)
-                                ).toFixed(2)
+                                    Number(row?.amount ?? row?.AMOUNT) +
+                                    Number(row?.amount ?? row?.AMOUNT) *
+                                      (vatPercentage / 100)
+                                  ).toFixed(2)
                                 : Number(row?.amount ?? row?.AMOUNT)
                             }
                             onChange={(e) =>
@@ -3147,10 +3186,10 @@ const Voucher = () => {
                       className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
                       onClick={() => {
                         setEntries((prev) =>
-                          prev.filter((row) => !row?.selected),
+                          prev.filter((row) => !row?.selected)
                         );
                         setTY((prev) =>
-                          prev.filter((_, i) => !entries[i]?.selected),
+                          prev.filter((_, i) => !entries[i]?.selected)
                         );
                       }}
                     >
@@ -3180,10 +3219,11 @@ const Voucher = () => {
                       </span> */}
                   <span className="font-medium">Difference:</span>{" "}
                   <span
-                    className={`font-semibold ${Number(difference) === 0
-                      ? "text-green-600"
-                      : "text-red-600"
-                      }`}
+                    className={`font-semibold ${
+                      Number(difference) === 0
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }`}
                   >
                     {difference}
                   </span>
@@ -3198,20 +3238,22 @@ const Voucher = () => {
                     arrow
                   >
                     <label
-                      className={`text-md font-medium ${!isAccountFocused
-                        ? "opacity-50 cursor-not-allowed"
-                        : "opacity-100 cursor-pointer"
-                        } `}
+                      className={`text-md font-medium ${
+                        !isAccountFocused
+                          ? "opacity-50 cursor-not-allowed"
+                          : "opacity-100 cursor-pointer"
+                      } `}
                     >
                       Setup Bill
                       <input
                         disabled={!isAccountFocused}
                         className={`ml-2 w-6 h-6 rounded-md border-gray-400 shadow-sm transition-all duration-300 ease-in-out
         focus:ring-blue-500 focus:border-blue-500
-        ${!isAccountFocused
-                            ? "opacity-50 cursor-not-allowed"
-                            : "opacity-100 cursor-pointer transition-opacity duration-300"
-                          }
+        ${
+          !isAccountFocused
+            ? "opacity-50 cursor-not-allowed"
+            : "opacity-100 cursor-pointer transition-opacity duration-300"
+        }
       `}
                         type="checkbox"
                         checked={isChecked}
@@ -3268,37 +3310,40 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                        ? "Credit must not be zero"
-                        : isDebitZero
-                          ? "Debit must not be zero"
-                          : !isDifferenceZero
-                            ? "Credit and Debit must be equal"
-                            : isAnyAccountEmpty
-                              ? "Account must not be empty"
-                              : isAnyAccountLength
-                                ? "Account length must be equal to 8"
-                                : isSelectedAccount
-                                  ? "Select Account from list"
-                                  : isAnyAmountZero
-                                    ? "Amount must not be zero"
-                                    : ""
+                      ? "Credit must not be zero"
+                      : isDebitZero
+                      ? "Debit must not be zero"
+                      : !isDifferenceZero
+                      ? "Credit and Debit must be equal"
+                      : isAnyAccountEmpty
+                      ? "Account must not be empty"
+                      : isAnyAccountLength
+                      ? "Account length must be equal to 8"
+                      : isSelectedAccount
+                      ? "Select Account from list"
+                      : isAnyAmountZero
+                      ? "Amount must not be zero"
+                      : ""
                   }
                   arrow
                 >
                   <span>
                     {" "}
                     {/* Required wrapper because disabled button blocks pointer events */}
-                    <button
-                      onClick={onModifyVoucher}
-                      disabled={isDisabled}
-                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition
-                       ${isDisabled
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-gray-700 hover:bg-black"
-                        }`}
-                    >
-                      Modify
-                    </button>
+                    {modifyVoucherDataFromView?.mode == "view" ? null : (
+                      <button
+                        onClick={onModifyVoucher}
+                        disabled={isDisabled}
+                        className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition
+                       ${
+                         isDisabled
+                           ? "bg-gray-400 cursor-not-allowed"
+                           : "bg-gray-700 hover:bg-black"
+                       }`}
+                      >
+                        Modify 
+                      </button>
+                    )}
                   </span>
                 </Tooltip>
               </div>
@@ -3316,20 +3361,20 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                        ? "Credit must not be zero"
-                        : isDebitZero
-                          ? "Debit must not be zero"
-                          : !isDifferenceZero
-                            ? "Credit and Debit must be equal"
-                            : isAnyAccountEmpty
-                              ? "Account must not be empty"
-                              : isAnyAccountLength
-                                ? "Account length must be equal to 8"
-                                : isSelectedAccount
-                                  ? "Select Account from list"
-                                  : isAnyAmountZero
-                                    ? "Amount must not be zero"
-                                    : ""
+                      ? "Credit must not be zero"
+                      : isDebitZero
+                      ? "Debit must not be zero"
+                      : !isDifferenceZero
+                      ? "Credit and Debit must be equal"
+                      : isAnyAccountEmpty
+                      ? "Account must not be empty"
+                      : isAnyAccountLength
+                      ? "Account length must be equal to 8"
+                      : isSelectedAccount
+                      ? "Select Account from list"
+                      : isAnyAmountZero
+                      ? "Amount must not be zero"
+                      : ""
                   }
                   arrow
                 >
@@ -3339,10 +3384,11 @@ const Voucher = () => {
                     <button
                       onClick={onSaveVoucher}
                       disabled={isDisabled}
-                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${isDisabled
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-gray-700 hover:bg-black"
-                        }`}
+                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${
+                        isDisabled
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : "bg-gray-700 hover:bg-black"
+                      }`}
                     >
                       Save
                     </button>
@@ -3447,10 +3493,11 @@ const Voucher = () => {
                   }}
                   disabled={!modifyVoucherNo.trim()}
                   className={`px-3 py-1 text-white text-sm border rounded mt-4 transition-colors duration-200
-    ${!modifyVoucherNo.trim()
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-gray-700 hover:bg-black"
-                    }`}
+    ${
+      !modifyVoucherNo.trim()
+        ? "bg-gray-400 cursor-not-allowed"
+        : "bg-gray-700 hover:bg-black"
+    }`}
                 >
                   Submit
                 </button>

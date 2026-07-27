@@ -154,7 +154,8 @@ const Statements = () => {
               isGroup ? (
                 <GroupStatementTable tableData={statementDataMain} />
               ) : (
-                <StatementTable tableData={statementDataMain} />
+                <StatementTable tableData={statementDataMain} 
+                initialAccountData={initialAccountData} />
               )
             ) : (
               renderEmptyTable()

@@ -2,6 +2,11 @@ import React, { useEffect, useState } from "react";
 
 function TrialBalanceOpeningGroup(props) {
 
+
+    let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+        ? JSON.parse(localStorage.getItem("apiPaths"))
+        : "-";
+
     const { datagetTrialBalanceReport, parentDetails, selected_mode_table_structure } = props
     const [expandedNodes, setExpandedNodes] = useState({});
     const [expandedGroups, setExpandedGroups] = useState({});
@@ -17,12 +22,34 @@ function TrialBalanceOpeningGroup(props) {
 
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
-            <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-16 py-12 overflow-x-auto">
+            <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-4 pt-4 pb-6 overflow-x-auto">
+
 
 
                 <div>
 
-                    <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-5 py-3  font-semibold text-lg tracking-wide uppercase shadow">
+                    <div>
+
+
+                        {apiPaths_from_local_storage[0]?.REP_HEADER?.includes("data:image/") && (
+                            <img
+                                src={apiPaths_from_local_storage[0].REP_HEADER}
+                            />
+                        )}
+
+                    </div>
+
+                    <div style={{
+                        fontSize: '18px',
+                        fontWeight: '500',
+                        color: '#0f172a',
+                        textAlign: 'center',
+                        textTransform: 'uppercase',
+                        margin: '20px 0',
+                        padding: '10px 16px',
+                        backgroundColor: '#f8fafc',
+                        borderRadius: '6px'
+                    }}>
                         {
                             selected_mode_table_structure.find(
                                 (item) => item.mode_table_code === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_code
@@ -127,8 +154,8 @@ function TrialBalanceOpeningGroup(props) {
                                                                     <td
                                                                         key={ci}
                                                                         className={`px-4 py-2 text-sm ${["DEBIT", "CREDIT"].includes(key)
-                                                                                ? "text-right tabular-nums font-mono"
-                                                                                : "text-left text-gray-700"
+                                                                            ? "text-right tabular-nums font-mono"
+                                                                            : "text-left text-gray-700"
                                                                             } ${key === "DEBIT" ? "text-blue-700"
                                                                                 : key === "CREDIT" ? "text-emerald-700"
                                                                                     : ""

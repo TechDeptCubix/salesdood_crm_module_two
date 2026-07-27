@@ -654,7 +654,7 @@ const InvoiceProfitAnalysisReport = () => {
         <div className="relative px-6 py-6 sm:px-10 flex items-center justify-between">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-md">
-              Invoice profit Analysis Report
+              Invoice profit Analysis Report 
             </h1>
           </div>
           <div className="flex space-x-3">
