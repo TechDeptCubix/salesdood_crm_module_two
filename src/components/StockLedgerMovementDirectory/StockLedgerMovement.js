@@ -92,7 +92,7 @@ const StockLedgerMovement = () => {
         </div>
       </div>
 
-      <div className="">
+      {/* <div className="">
         <div hidden={tabIndex !== 0}>
           <StockLedger issueStoreAccounts={issueStoreAccounts} />
         </div>
@@ -102,7 +102,14 @@ const StockLedgerMovement = () => {
         <div hidden={tabIndex !== 2}>
           <StockAgeing />
         </div>
-      </div>
+      </div> */}
+
+<div className="">
+  {tabIndex === 0 && <StockLedger issueStoreAccounts={issueStoreAccounts} />}
+  {tabIndex === 1 && <StockMovement />}
+  {tabIndex === 2 && <StockAgeing />}
+</div>
+
     </div>
   );
 };
