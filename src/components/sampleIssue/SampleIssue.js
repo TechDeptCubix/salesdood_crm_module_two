@@ -50,7 +50,6 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
   // console.log("Transferred Data to Sample Issue:", transferredData);
   const [currentStockInhand, setCurrentStockInhand] = useState(null);
   const [itemPricing, setItemPricing] = useState({ blockPrice: 0, costAvg: 0 });
-
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
   const [focusedProductCode, setFocusedProductCode] = useState(null);
@@ -265,6 +264,10 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
       fetchGLSettings();
     }
   }, [mode, fetchGLSettings]);
+  const handleTransfer = () => {
+    console.log("Transfer")
+
+  }
 
   // useEffect(() => {
   //   if (documentData.salespersonAcc) {
@@ -765,6 +768,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
               accountData={drAccount}
+              // onTransfer={handleTransfer}
             />
 
             {/* Hide SummaryTotalCard if useraccess contains AC, SW, or ST */}

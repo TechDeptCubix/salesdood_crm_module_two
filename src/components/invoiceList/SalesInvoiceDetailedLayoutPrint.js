@@ -196,7 +196,7 @@ const SalesInvoiceDetailedLayoutPrint = (
     const qty = item.tr_qty || 0;
     const unitPrice = item.funit_pric || 0;
     const lineTotal = qty * unitPrice;
-    const lineVat = lineTotal * vatRate;
+    const lineVat = Math.round(lineTotal * vatPercent) / 100;
     const lineTotalWithVat = lineTotal + lineVat;
     return {
       code: item.code || item.tr_code || "",
@@ -316,13 +316,13 @@ const SalesInvoiceDetailedLayoutPrint = (
     advanceReceived = subTotal * (advancePercent / 100);
 
     vatAmount = isVatApplied
-      ? advanceReceived * vatRate
+      ? Math.round(advanceReceived * vatPercent) / 100
       : 0;
 
     grandTotal = advanceReceived + vatAmount + roundOffValue;
   } else {
     vatAmount = isVatApplied
-      ? subTotal * vatRate
+      ? Math.round(subTotal * vatPercent) / 100
       : 0;
     grandTotal = Number(subTotal?.toFixed(2)) + Number(vatAmount?.toFixed(2)) + Number(roundOffValue?.toFixed(2));
   }

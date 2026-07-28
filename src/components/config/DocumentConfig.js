@@ -571,7 +571,7 @@ export const documentConfigs = {
       showVAT: true,
       showPaymentModes: false,
       showCashCheckBox: false,
-      showTransferModule: false,
+      showTransferModule: true,
     },
   },
   [DOCUMENT_TYPES.LOCATION_TRANSFER]: {

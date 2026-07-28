@@ -1,7 +1,7 @@
-  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-    ? JSON.parse(localStorage.getItem("currentUser"))
-    : "";
-  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+  ? JSON.parse(localStorage.getItem("currentUser"))
+  : "";
+const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
 
 export const defaultColumnsOrder = [
@@ -216,7 +216,7 @@ export const calculateRowValues = (item, invoiceData) => {
   const amount = exclusiveAmount - totalDiscount;
 
   // Calculate VAT based on line-level setting
-  const vatAmount = (amount * vatPercent) / 100;
+  const vatAmount = Math.round((amount * vatPercent)) / 100;
   const total = amount + vatAmount;
   const uPriceVInc = unitPrice * (1 + vatPercent / 100);
 
