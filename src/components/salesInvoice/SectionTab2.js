@@ -7,10 +7,11 @@ const SectionTab2 = ({
   theme,
   deliveryTabValue,
   handleChange,
-  accountData, areaCodes
+  accountData,
+  areaCodes,
 }) => {
   return (
-    <div className="grid lg:grid-cols-1 ">
+    <div className="grid lg:grid-cols-1">
       <DeliveryTab
         theme={theme}
         deliveryTabValue={deliveryTabValue}

@@ -129,6 +129,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     jv_num: "",
     tr_refno: "",
     project: "",
+    subject: "",
+    attention: "",
+    delivery: "",
+    validity: "",
   });
 
   const [receiptData, setReceiptData] = useState({
@@ -470,7 +474,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           vehicleNo: main[fieldMap.documentVehicleNo] || main?.vehicleno,
           drivername: main[fieldMap.documentDriverName] || main?.drivername,
           primaryErrorField: main?.Primary_error,
-          nextAction: main.NextAction || "",
+          nextAction: main.NextAction || main.head1 || "",
           voucherType: main.cap || "",
           deliveryType: main.delivType || "",
           jv_num: main.jv_num || main.sr_inv_no || "0",
@@ -478,6 +482,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           tr_refno: main.tr_refno,
           project: main.insurance || "",
           governorModified: true,
+          delivery: main.delivery,
+          validity: main.validity,
+          subject: main.manuf,
+
         }));
         setDiscountAmount(main.disc_amt || 0);
         setRoundOff(main.e || 0);
@@ -1147,15 +1155,11 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     let vatCalc;
     const vatRate = (Number(VATPERCENTAGE) || 0) / 100;
 
-    if (autoVatIsOn) {
-      vatCalc =
-        documentData.vatStatus === "VAT Exempted" ||
-          documentData.vatStatus === "0% VAT"
-          ? 0
-          : round(taxableBeforeVat * vatRate);
-    } else {
-      vatCalc = round(rowVatSum);
-    }
+    vatCalc =
+      documentData.vatStatus === "VAT Exempted" ||
+        documentData.vatStatus === "0% VAT"
+        ? 0
+        : round(rowVatSum);
 
     const totalBeforeAdvance = round(
       taxableBeforeVat + vatCalc + roundOffValue
@@ -1462,7 +1466,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         return;
       }
     }
-    let itemsToSave = [...items];
+    let itemsToSave = items.map((item) =>
+      calculateRowValues(item, documentData, { items, otherCosts: [] })
+    );
 
     // --- QTY VALIDATION: Prevent saving with empty or zero qty ---
     const isDordTransfer = documentData?.jv_num === "DORD";
@@ -1672,16 +1678,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           status: documentData.status || "",
           tr_refno: documentData.tr_refno || "",
           payment: documentData.paymentType || "",
-          manuf: "",
+          manuf: documentData.subject || '',
           origin: "",
           shipment: "",
-          delivery: "",
+          delivery: documentData.delivery,
           packing: "",
           netwt: "",
           grosswt: "",
           insurance: documentData.project || "",
           custom: "",
-          validity: "",
+          validity: documentData.validity,
           foot1: "",
           frdet:
             INVMETHOD === "COS" &&
@@ -2172,6 +2178,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
                     documentType={documentType}
                     config={config}
                     onRestoreDraft={handleRetrieveDraft}
+                    BASE_URL={BASE_URL}
+                    COMPANY_CODE={COMPANY_CODE}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 1 }}>

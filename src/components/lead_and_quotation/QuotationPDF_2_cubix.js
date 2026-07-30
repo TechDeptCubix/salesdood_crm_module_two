@@ -593,7 +593,7 @@ const QuotationPDF_2_cubix = ({
 
             {/* <Text style={styles.headerText}>{apiPaths_from_local_storage[0].COMPNAME} </Text> */}
 
-            {/* {productsInQuotationFromAPI[0].salespersonName ? (
+            {company_code_from_local_storage === "SUNRISEDXB" && productsInQuotationFromAPI[0].salespersonName ? (
               <View style={{ marginTop: sunriseHeader ? -50 : 0 }}>
                 <Text style={{ marginTop: 8, fontSize: 10 }}>Contact</Text>
 
@@ -610,7 +610,7 @@ const QuotationPDF_2_cubix = ({
                   ))}
                 </View>
               </View>
-            ) : null} */}
+            ) : null}
           </View>
         </View>
 

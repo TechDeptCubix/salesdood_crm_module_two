@@ -38,6 +38,7 @@ const DocumentHeader = ({
   showPrint = true,
   showActivitySidebar = true,
   onQuotationPrint,
+  onExportItems,
 }) => {
   const inputRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -629,6 +630,16 @@ const DocumentHeader = ({
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Export List</span>
             </button>
+
+            {onExportItems && (
+              <button
+                onClick={onExportItems}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-all shadow-md hover:shadow-lg"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Export Items</span>
+              </button>
+            )}
           </div>
         </div>
 
