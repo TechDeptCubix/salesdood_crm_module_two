@@ -692,6 +692,9 @@ const InvoiceProfitAnalysisReport = () => {
         descriptiveColumnKey={descriptiveColumnKey}
         grandColumnTotals={grandColumnTotals}
         currentSelectedModeObject={currentSelectedModeObject}
+        dateFrom={dateFrom} // 👈 Added
+      dateTo={dateTo}   
+      currentSelectedDepartment={currentSelectedDepartment}
         clientDetails={{
           name: "test",
           address: "test address",

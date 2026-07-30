@@ -134,6 +134,8 @@ const StockMovement = () => {
       console.log("companyInfoData :", companyInfoData);
       setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"))
+
+      fetchStockMovementList(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"))
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
@@ -200,15 +202,16 @@ const StockMovement = () => {
     }
   }
 
-  const fetchStockMovementList = async (drAcc) => {
+  const fetchStockMovementList = async (startDate) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
 
+      let start_data_to_pass = startDate ? startDate : fromDate
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMStockLedger/${COMPANY_CODE}/${selectedMod}/-/-/${fromDate}/${toDate}/${
+    }/api/CRMStockLedger/${COMPANY_CODE}/${selectedMod}/-/-/${start_data_to_pass}/${toDate}/${
       group?.trim() ? group.trim() : "-"
     }/${subGroup?.trim() ? subGroup.trim() : "-"}/${
       category?.trim() ? category.trim() : "-"
@@ -639,7 +642,9 @@ const StockMovement = () => {
           </div>
         </div>
       </div>
-      <div className="w-[1200px] h-[77vh] shadow-md scrollbar-auto-hide relative">
+
+      
+      <div className="w-[72vw] h-[77vh] shadow-md scrollbar-auto-hide relative">
         {/* LOADER */}
         {loading && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm">
