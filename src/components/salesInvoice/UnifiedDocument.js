@@ -1159,7 +1159,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       documentData.vatStatus === "VAT Exempted" ||
         documentData.vatStatus === "0% VAT"
         ? 0
-        : round(rowVatSum);
+        : round(taxableBeforeVat * vatRate);
 
     const totalBeforeAdvance = round(
       taxableBeforeVat + vatCalc + roundOffValue

@@ -16,19 +16,6 @@ import FigtreeBold from "../../fonts/static/Figtree-Bold.ttf";
 import { ToWords } from "to-words";
 
 
-
-// import FigtreeRegular from "/";
-
-// import pro1 from "../utils/product1.PNG";
-// import pro2 from "../utils/product2.PNG";
-// import pro3 from "../utils/product3.PNG";
-
-// Font.register({
-//     family: "Figtree",
-//     src: FigtreeRegular,
-//     format: "truetype",
-// });
-
 let company_code_from_local_storage = localStorage.getItem("companyCode")
   ? localStorage.getItem("companyCode")
   : "-";
