@@ -283,8 +283,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         const main = masterData[0];
         setDocumentData((prev) => ({
           ...prev,
-          customer: main.custref || main.lead_account || "",
-          customerAcc: main.type_no || main.autoid || "",
+          // customer: main.custref || main.lead_account || "",
+          // customerAcc: main.type_no || main.autoid || "",
           salesperson: main.sale_man || "",
           salespersonId: main.sale_man || "",
           salespersonAcc: main.salesacc || "",
@@ -456,7 +456,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         supl_code: "",
         status: "",
         tr_refno: "",
-        payment: documentData.paymentTerms || "cash",
+        payment: documentData.paymentType || "cash",
         manuf: "",
         origin: documentData.origin || "",
         shipment: documentData.shipment || "",
@@ -488,7 +488,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         month: "",
         cashcred: "",
         inv_date: documentData.date || todayDate,
-        so_no: "0",
+        so_no: documentData.so_no || "0",
         sys_date: todayDate,
         comm_pd_dt: documentData.date || todayDate,
         pump: "",
@@ -595,6 +595,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
           projectId: main.insurance || "",
+          so_no: main.so_no || "0",
+          paymentType: main.payment || 'cash'
         }));
 
         setDrAccount(main.cust_acc || "");
