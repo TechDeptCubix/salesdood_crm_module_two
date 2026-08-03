@@ -54,7 +54,7 @@ const InvoiceHeader = ({
     }
   }, [invoiceId]);
 
-  const currentStatus = statusStyles[invoiceDetails.PAID_STATUS] || "";
+  const currentStatus = statusStyles[invoiceDetails?.PAID_STATUS] || "";
 
   return (
     <div className="sticky z-0 bg-white border-b border-gray-100 rounded-b-lg shadow-sm">

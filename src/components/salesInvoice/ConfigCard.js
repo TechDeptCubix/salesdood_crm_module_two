@@ -168,8 +168,9 @@ const ConfigCard = ({
     const query = modalSearchTerm.trim() === "" ? "-" : modalSearchTerm;
 
     const customerAccount =
-      accountData?.account ||
-      accountData?.ACCOUNT ||
+      (typeof accountData === "string"
+        ? accountData
+        : accountData?.account || accountData?.ACCOUNT) ||
       "-";
 
     const finalAccount =

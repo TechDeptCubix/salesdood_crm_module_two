@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   // Title Section
   titleContainer: {
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 10,
     paddingBottom: 4,
   },
   mainTitle: {
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     color: "#333",
   },
 
-  // Split Metadata Box Layout
+  // Split Metadata Box Layout (Repeated on all pages via fixed prop)
   splitInfoContainer: {
     flexDirection: "row",
     marginBottom: 10,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     width: "45%",
     paddingVertical: 2,
     fontSize: 7,
-    color: "#555",
+    color: "#201f1fff",
     fontWeight: "bold",
     textTransform: "uppercase",
   },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: 7,
-    color: "#555",
+    color: "#201f1fff",
     textTransform: "uppercase",
     marginBottom: 3,
     fontWeight: "bold",
@@ -198,24 +198,36 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  // Adjust Column Ratios to fit SL No & allow multi-line headers
-  colSl: { width: "6%", textAlign: "center" },
-  colDesc: { flex: 2 },
-  colUnit: { width: "7%", textAlign: "center" },
-  colQty: { width: "6%", textAlign: "center" },
-  colUnitPrice: { width: "12%", textAlign: "right" },
-  colExclVat: { width: "14%", textAlign: "right" },
-  colVatAmt: { width: "13%", textAlign: "right" },
-  colTotal: { width: "15%", textAlign: "right" },
+  // Optimized Column Sizes (Reduced numbers/amounts, expanded description)
+  colSl: { width: "5%", textAlign: "center" },
+  colDescWithUnit: { width: "42%" },
+  colDescFull: { width: "48%" },
+  colUnit: { width: "6%", textAlign: "center" },
+  colQty: { width: "5%", textAlign: "center" },
+  colUnitPrice: { width: "10%", textAlign: "right" },
+  colExclVat: { width: "12%", textAlign: "right" },
+  colVatAmt: { width: "11%", textAlign: "right" },
+  colTotal: { width: "13%", textAlign: "right" },
 
-  // Summary Container
+  // Ending Divider Line (Just before Amount in Words)
+  dividerLine: {
+    width: "100%",
+    borderTopWidth: 1,
+    borderTopColor: "#e0e0e0",
+    marginTop: 8,
+    marginBottom: 8,
+  },
+
+  // Summary Container (Only rendered on the last page)
+  summarySectionWrapper: {
+    width: "100%",
+  },
   summaryContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginTop: 10,
     marginBottom: 15,
-    paddingTop: 8,
+    paddingTop: 4,
   },
   wordsSideBox: {
     width: "50%",
@@ -373,6 +385,9 @@ const CubixInvoicePrint2PDF = ({
       maximumFractionDigits: 2,
     });
 
+  // Select description style based on presence of Unit column
+  const colDescStyle = hasUnitColumn ? styles.colDescWithUnit : styles.colDescFull;
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -383,7 +398,7 @@ const CubixInvoicePrint2PDF = ({
           </View>
         )}
 
-        {/* Header Image */}
+        {/* Header Image (Repeated on all pages) */}
         <View style={styles.headerSpace} fixed>
           {REPORT_HEADER_IMAGE && (
             <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />
@@ -391,76 +406,77 @@ const CubixInvoicePrint2PDF = ({
         </View>
 
         <View style={styles.contentWrapper}>
-          {/* Main Title Block */}
-          <View style={styles.titleContainer}>
-            <Text style={styles.mainTitle}>
-              {isVatApplied ? "Tax Invoice" : "Commercial Invoice"}
-            </Text>
-            {companyTRN !== "-" && (
-              <Text style={styles.titleSubText}>TRN: {companyTRN}</Text>
-            )}
-          </View>
-
-          {/* Customer / Invoice Details Split */}
-          <View style={styles.splitInfoContainer}>
-            {/* LEFT: Customer Section */}
-            <View style={styles.customerBox}>
-              <Text style={styles.label}>Billed To / Customer</Text>
-              <Text style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}>
-                {firstItem.custref || firstItem.tr_desc || "Client Name"}
+          {/* Header Metadata Section - Billed To & Invoice Details (Fixed on all pages) */}
+          <View fixed>
+            <View style={styles.titleContainer}>
+              <Text style={styles.mainTitle}>
+                {isVatApplied ? "Tax Invoice" : "Commercial Invoice"}
               </Text>
-
-              {rawAddress ? (
-                <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
-                  {rawAddress}
-                </Text>
-              ) : null}
-
-              <View style={{ marginTop: 6 }}>
-                <Text style={styles.label}>Customer TRN</Text>
-                <Text style={styles.value}>{firstItem.governor || "-"}</Text>
-              </View>
+              {companyTRN !== "-" && (
+                <Text style={styles.titleSubText}>TRN: {companyTRN}</Text>
+              )}
             </View>
 
-            {/* RIGHT: Invoice Meta Grid */}
-            <View style={styles.invoiceDetailsBox}>
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Invoice No</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{firstItem.inv_no || "-"}</Text>
-                </View>
-              </View>
+            <View style={styles.splitInfoContainer}>
+              {/* LEFT: Customer Section */}
+              <View style={styles.customerBox}>
+                <Text style={styles.label}>Billed To / Customer</Text>
+                <Text style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}>
+                  {firstItem.custref || firstItem.tr_desc || "Client Name"}
+                </Text>
 
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Date</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>
-                    {firstItem.inv_date
-                      ? dayjs(firstItem.inv_date).format("DD-MM-YYYY")
-                      : "-"}
+                {rawAddress ? (
+                  <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
+                    {rawAddress}
                   </Text>
+                ) : null}
+
+                <View style={{ marginTop: 6 }}>
+                  <Text style={styles.label}>Customer TRN</Text>
+                  <Text style={styles.value}>{firstItem.governor || "-"}</Text>
                 </View>
               </View>
 
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>LPO No</Text>
+              {/* RIGHT: Invoice Meta Grid */}
+              <View style={styles.invoiceDetailsBox}>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaLabelCell}>
+                    <Text>Invoice No</Text>
+                  </View>
+                  <View style={styles.metaValueCell}>
+                    <Text>{firstItem.inv_no || "-"}</Text>
+                  </View>
                 </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{firstItem.lpo_no || "-"}</Text>
-                </View>
-              </View>
 
-              <View style={styles.metaRowLast}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Salesman</Text>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaLabelCell}>
+                    <Text>Date</Text>
+                  </View>
+                  <View style={styles.metaValueCell}>
+                    <Text>
+                      {firstItem.inv_date
+                        ? dayjs(firstItem.inv_date).format("DD-MM-YYYY")
+                        : "-"}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{firstItem.sale_man || "-"}</Text>
+
+                <View style={styles.metaRow}>
+                  <View style={styles.metaLabelCell}>
+                    <Text>LPO No</Text>
+                  </View>
+                  <View style={styles.metaValueCell}>
+                    <Text>{firstItem.lpo_no || "-"}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.metaRowLast}>
+                  <View style={styles.metaLabelCell}>
+                    <Text>Salesman</Text>
+                  </View>
+                  <View style={styles.metaValueCell}>
+                    <Text>{firstItem.sale_man || "-"}</Text>
+                  </View>
                 </View>
               </View>
             </View>
@@ -468,12 +484,12 @@ const CubixInvoicePrint2PDF = ({
 
           {/* Table Container */}
           <View style={styles.tableContainer}>
-            {/* Table Header */}
-            <View style={styles.tableHeader}>
+            {/* Table Header (Fixed on every page where the table continues) */}
+            <View style={styles.tableHeader} fixed>
               <Text style={[styles.cell, styles.colSl, { fontWeight: "bold" }]}>
                 SL No
               </Text>
-              <Text style={[styles.cell, styles.colDesc, { fontWeight: "bold" }]}>
+              <Text style={[styles.cell, colDescStyle, { fontWeight: "bold" }]}>
                 Description
               </Text>
               {hasUnitColumn && (
@@ -488,7 +504,6 @@ const CubixInvoicePrint2PDF = ({
                 Unit Price
               </Text>
 
-              {/* Multi-line wrapping headers */}
               <Text style={[styles.cellRight, styles.colExclVat, { fontWeight: "bold" }]}>
                 {"Excl. VAT\nAmount"}
               </Text>
@@ -516,7 +531,7 @@ const CubixInvoicePrint2PDF = ({
                   wrap={false}
                 >
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
-                  <Text style={[styles.cell, styles.colDesc]}>{item.desc}</Text>
+                  <Text style={[styles.cell, colDescStyle]}>{item.desc}</Text>
                   {hasUnitColumn && (
                     <Text style={[styles.cell, styles.colUnit]}>{item.uom}</Text>
                   )}
@@ -536,76 +551,88 @@ const CubixInvoicePrint2PDF = ({
             </View>
           </View>
 
-          {/* Combined Side-by-Side Summary Section */}
-          <View style={styles.summaryContainer} wrap={false}>
-            {/* Left Side: Amount in Words & Remarks */}
-            <View style={styles.wordsSideBox}>
-              <Text style={[styles.value, { fontSize: 8.5, color: "#333", marginBottom: 10 }]}>
-                {amountInWords}
-              </Text>
+          {/* Combined Summary Section (Rendered ONLY on the LAST page) */}
+          <View
+            render={({ pageNumber, totalPages }) => {
+              if (pageNumber !== totalPages) return null;
+              return (
+                <View style={styles.summarySectionWrapper} wrap={false}>
+                  {/* Ending Horizontal Line before Amount in Words */}
+                  <View style={styles.dividerLine} />
 
-              {firstItem.terms && (
-                <View>
-                  <Text style={styles.label}>Remarks / Terms</Text>
-                  <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
-                    {firstItem.terms}
-                  </Text>
+                  <View style={styles.summaryContainer}>
+                    {/* Left Side: Amount in Words & Remarks */}
+                    <View style={styles.wordsSideBox}>
+                      <Text style={[styles.value, { fontSize: 8.5, color: "#333", marginBottom: 10 }]}>
+                        {amountInWords}
+                      </Text>
+
+                      {firstItem.terms && (
+                        <View>
+                          <Text style={styles.label}>Remarks / Terms</Text>
+                          <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
+                            {firstItem.terms}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+
+                    {/* Right Side: Totals Breakup */}
+                    <View style={styles.totalsBox}>
+                      <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>
+                          {"Total\n(Excl. VAT)"}
+                        </Text>
+                        <Text style={styles.totalValue}>{formatCurrency(totalExclVat)}</Text>
+                      </View>
+
+                      {specialDiscount > 0 && (
+                        <View style={styles.totalRow}>
+                          <Text style={styles.totalLabel}>Special Discount</Text>
+                          <Text style={styles.totalValue}>
+                            {formatCurrency(specialDiscount)}
+                          </Text>
+                        </View>
+                      )}
+
+                      {isVatApplied && (
+                        <View style={styles.totalRow}>
+                          <Text style={styles.totalLabel}>VAT ({vatPercent}%)</Text>
+                          <Text style={styles.totalValue}>{formatCurrency(vatAmount)}</Text>
+                        </View>
+                      )}
+
+                      {roundOffValue !== 0 && (
+                        <View style={styles.totalRow}>
+                          <Text style={styles.totalLabel}>Round Off</Text>
+                          <Text style={styles.totalValue}>{formatCurrency(roundOffValue)}</Text>
+                        </View>
+                      )}
+
+                      <View
+                        style={[
+                          styles.totalRow,
+                          {
+                            paddingTop: 4,
+                            marginTop: 2,
+                            borderTopWidth: 1,
+                            borderTopColor: "#eee",
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.totalLabel, { fontWeight: "bold", color: "#000" }]}>
+                          GRAND TOTAL ({firstItem.fc || "AED"})
+                        </Text>
+                        <Text style={[styles.totalValue, { fontSize: 9.5, color: "#000" }]}>
+                          {formatCurrency(grandTotal)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
                 </View>
-              )}
-            </View>
-
-            {/* Right Side: Totals Breakup */}
-            <View style={styles.totalsBox}>
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>
-                  {"Total\n(Excl. VAT)"}
-                </Text>
-                <Text style={styles.totalValue}>{formatCurrency(totalExclVat)}</Text>
-              </View>
-
-              {specialDiscount > 0 && (
-                <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>Special Discount</Text>
-                  <Text style={styles.totalValue}>
-                    {formatCurrency(specialDiscount)}
-                  </Text>
-                </View>
-              )}
-
-              {isVatApplied && (
-                <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>VAT ({vatPercent}%)</Text>
-                  <Text style={styles.totalValue}>{formatCurrency(vatAmount)}</Text>
-                </View>
-              )}
-
-              {roundOffValue !== 0 && (
-                <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>Round Off</Text>
-                  <Text style={styles.totalValue}>{formatCurrency(roundOffValue)}</Text>
-                </View>
-              )}
-
-              <View
-                style={[
-                  styles.totalRow,
-                  {
-                    paddingTop: 4,
-                    marginTop: 2,
-                    borderTopWidth: 1,
-                    borderTopColor: "#eee",
-                  },
-                ]}
-              >
-                <Text style={[styles.totalLabel, { fontWeight: "bold", color: "#000" }]}>
-                  GRAND TOTAL ({firstItem.fc || "AED"})
-                </Text>
-                <Text style={[styles.totalValue, { fontSize: 9.5, color: "#000" }]}>
-                  {formatCurrency(grandTotal)}
-                </Text>
-              </View>
-            </View>
-          </View>
+              );
+            }}
+          />
         </View>
 
         {/* Fixed Bottom Signature Section */}
