@@ -1,5 +1,6 @@
 import autoTable from "jspdf-autotable";
 import { convertAmountToWords } from "./NumberWordHelper";
+import AmiriRegular from "../../utils/Amri-Regular";
 const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
   ? JSON.parse(localStorage.getItem("currentUser"))
   : "";
@@ -4091,6 +4092,289 @@ const GenericWithHeaderLayoutPrint = (
     });
   }
 };
+const SaudiSalesReturnTemplate = (
+  doc,
+  pageWidth,
+  pageHeight,
+  data,
+  COMPANY_NAME,
+  config,
+  REPORT_HEADER_IMAGE = null,
+  REPORT_FOOTER_IMAGE = null,
+  includeCode = true,
+  VATPERCENTAGE,
+  VATMODE,
+  qrCodeImage = null,
+) => {
+  if (!data || data.length === 0) return;
+
+  if (AmiriRegular) {
+    doc.addFileToVFS("Amiri-Regular.ttf", AmiriRegular);
+    doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
+  }
+
+  const firstItem = data[0];
+  const margin = 10;
+  const contentWidth = pageWidth - 2 * margin;
+  let yPosition = margin;
+
+  const isVatApplied = firstItem.deliv_site === "VAT Applied";
+  const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
+  const vatRate = vatPercent / 100;
+
+  const companyTRN =
+    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+
+  const drawHeader = () => {
+    const headerHeight = 35;
+    if (REPORT_HEADER_IMAGE) {
+      try {
+        doc.addImage(REPORT_HEADER_IMAGE, "PNG", margin, margin, contentWidth, headerHeight);
+      } catch (e) {
+        console.warn("Could not add header image", e);
+      }
+    }
+    return margin + headerHeight + 5;
+  };
+
+  yPosition = drawHeader();
+
+  const titleBoxHeight = 15;
+  doc.rect(margin, yPosition, contentWidth, titleBoxHeight);
+
+  if (AmiriRegular) {
+    doc.setFont("Amiri", "normal");
+  } else {
+    doc.setFont("helvetica", "bold");
+  }
+  doc.setFontSize(14);
+  doc.text("TAX CREDIT NOTE - إشعار دائني ضريبي", margin + 5, yPosition + 10);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text(`VAT NO : ${companyTRN}`, pageWidth - margin - 5, yPosition + 10, { align: "right" });
+
+  yPosition += titleBoxHeight;
+
+  const gridHeight = 42;
+  const cellHeightRight = 14;
+  const cellHeightLeft = 7;
+
+  doc.setDrawColor(0);
+  doc.rect(margin, yPosition, contentWidth, gridHeight);
+  doc.line(pageWidth / 2, yPosition, pageWidth / 2, yPosition + gridHeight);
+
+  const drawGridCell = (x, y, w, h, labelEn, labelAr, value) => {
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "bold");
+    doc.text(labelEn, x + 2, y + h / 2 + 1.5, { baseline: "middle" });
+
+    doc.setFont("Amiri", "normal");
+    doc.text(labelAr, x + w - 2, y + h / 2 + 1.5, { align: "right", baseline: "middle" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    const valWidth = w - 40;
+    const splitValue = doc.splitTextToSize(String(value || ""), valWidth);
+    doc.text(splitValue, x + w / 2, y + h / 2 + 1, { align: "center", baseline: "middle" });
+
+    if (y + h < yPosition + gridHeight) {
+      doc.line(x, y + h, x + w, y + h);
+    }
+  };
+
+  const colW = contentWidth / 2;
+
+  const srDate = firstItem.sr_date
+    ? new Date(firstItem.sr_date).toLocaleDateString("en-GB")
+    : firstItem.inv_date
+      ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
+      : "-";
+
+  const leftLabels = [
+    ["SR NO", "رقم إشعار الدائن", firstItem.sr_no || firstItem.inv_no || "-"],
+    ["DATE", "تاريخ الفاتورة", srDate],
+    ["INV NO", "رقم الفاتورة الأصلية", firstItem.sr_inv_no || "-"],
+    ["SALESMAN", "رجل المبيعات", firstItem.sale_man || "-"],
+    ["REASON", "سبب الإرجاع", firstItem.Reason_of_Return || "-"],
+    ["CONDITION", "حالة الصنف والتغليف", firstItem.Condition_of_Part || "-"],
+  ];
+
+  leftLabels.forEach((item, i) => {
+    drawGridCell(margin, yPosition + i * cellHeightLeft, colW, cellHeightLeft, item[0], item[1], item[2], true);
+  });
+
+  const rightX = pageWidth / 2;
+
+  drawGridCell(rightX, yPosition, colW, cellHeightRight, "CUSTOMER", "عميل", firstItem.custref || firstItem.tr_desc || "-", true);
+  drawGridCell(rightX, yPosition + cellHeightRight, colW, cellHeightRight, "CITY", "عنوان", firstItem.address1 || "-", true);
+  drawGridCell(rightX, yPosition + cellHeightRight * 2, colW, cellHeightRight, "TRN", "الرقم الضريبي", firstItem.governor || "-", true);
+
+  yPosition += gridHeight + 5;
+
+  const printableData = data.filter((item) => item.unit !== "FOC");
+
+  autoTable(doc, {
+    startY: yPosition,
+    margin: { left: margin, right: margin },
+    tableWidth: contentWidth,
+    head: [
+      [
+        "S.NO\nرقم",
+        "ITEM CODE\nرقم الصنف",
+        "PRODUCT DESCRIPTION\nوصف المنتج",
+        "UNIT\nالوحدة",
+        "QTY\nالكمية",
+        "PRICE SAR\nسعر",
+        "AMOUNT SAR\nمبلغ",
+        "VAT\nالضريبة",
+      ],
+    ],
+    body: printableData.map((item, i) => {
+      const qty = item.tr_qty || 0;
+      const unitPrice = item.unit?.toUpperCase() === "FOC" ? 0 : (item.unit_price ?? item.unit_ppric ?? item.funit_pric ?? 0);
+      const lineTotal = qty * unitPrice;
+      const lineVat = isVatApplied ? Math.round(lineTotal * vatPercent) / 100 : 0;
+      const lineTotalWithVat = lineTotal + lineVat;
+      return [
+        i + 1,
+        item.code || "",
+        item.idesc || item.tr_desc || "",
+        item.unit || "NOS",
+        qty,
+        unitPrice.toFixed(2),
+        lineTotalWithVat.toFixed(2),
+        isVatApplied ? `${vatPercent.toFixed(0)}%` : "-",
+      ];
+    }),
+    theme: "grid",
+    styles: {
+      font: "Amiri",
+      fontSize: 7,
+      halign: "center",
+      valign: "middle",
+      lineColor: [0, 0, 0],
+      lineWidth: 0.1,
+      cellPadding: 2,
+    },
+    headStyles: {
+      fillColor: [240, 240, 240],
+      textColor: [0, 0, 0],
+      font: "Amiri",
+      fontStyle: "normal",
+      fontSize: 7,
+    },
+    columnStyles: {
+      0: { cellWidth: 12, font: "helvetica" },
+      1: { cellWidth: 25, font: "helvetica" },
+      2: { cellWidth: "auto", halign: "left" },
+      3: { cellWidth: 15 },
+      4: { cellWidth: 15, font: "helvetica" },
+      5: { cellWidth: 22, font: "helvetica" },
+      6: { cellWidth: 22, font: "helvetica" },
+      7: { cellWidth: 15, font: "helvetica" },
+    },
+    didParseCell: (data) => {
+      if (data.section === "head" || /[\u0600-\u06FF]/.test(data.cell.text)) {
+        data.cell.styles.font = "Amiri";
+      } else if (data.section === "body") {
+        data.cell.styles.font = "helvetica";
+      }
+    },
+  });
+
+  yPosition = doc.lastAutoTable.finalY + 5;
+
+  const summaryHeight = 80;
+  if (yPosition + summaryHeight > pageHeight - 40) {
+    doc.addPage();
+    yPosition = drawHeader();
+  }
+
+  const discountAmount = parseFloat(firstItem.disc_amt || 0);
+  const subtotal = printableData.reduce((acc, item) => {
+    const qty = item.tr_qty || 0;
+    const unitPrice = item.unit?.toUpperCase() === "FOC" ? 0 : (item.unit_price ?? item.unit_ppric ?? item.funit_pric ?? 0);
+    return acc + qty * unitPrice;
+  }, 0);
+
+  const taxableAmount = subtotal - discountAmount;
+  const vatAmount = isVatApplied ? taxableAmount * vatRate : 0;
+  const grandTotal = taxableAmount + vatAmount;
+  const currency = firstItem.fc || "SAR";
+
+  autoTable(doc, {
+    startY: yPosition,
+    margin: { left: margin, right: margin },
+    tableWidth: contentWidth,
+    body: [
+      ["Subtotal", `${subtotal.toFixed(2)} ${currency}`, "الإجمالي الفرعي"],
+      ["Discount", `${discountAmount.toFixed(2)} ${currency}`, "الخصم"],
+      [`VAT ${vatPercent}%`, `${vatAmount.toFixed(2)} ${currency}`, "قيمة الضريبة"],
+      ["Grand Total", `${grandTotal.toFixed(2)} ${currency}`, "المجموع الكلي"],
+    ],
+    theme: "grid",
+    styles: {
+      font: "helvetica",
+      fontSize: 8,
+      cellPadding: 2,
+      lineColor: [0, 0, 0],
+      lineWidth: 0.1,
+    },
+    columnStyles: {
+      0: { fillColor: [240, 240, 240], fontStyle: "bold", halign: "left", cellWidth: 50 },
+      1: { halign: "center", fontStyle: "bold" },
+      2: { fillColor: [240, 240, 240], font: "Amiri", halign: "right", cellWidth: 50 },
+    },
+  });
+
+  yPosition = doc.lastAutoTable.finalY + 8;
+
+  const textWidth = contentWidth - 45;
+  const qrSize = 30;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  const amountWords = `Amount Chargeable (in words): ${convertAmountToWords(grandTotal, firstItem.fc || "SAR").toUpperCase()}`;
+  const splitWords = doc.splitTextToSize(amountWords, textWidth);
+  doc.text(splitWords, margin, yPosition);
+
+  const bankY = yPosition + splitWords.length * 4 + 2;
+  doc.setFont("helvetica", "normal");
+  doc.text("Bank Name : ALRAJHI BANK", margin, bankY);
+  doc.text("IBAN : SA5780000458608015855007", margin, bankY + 5);
+  doc.text("Account Number : 458000010006085855007", margin, bankY + 10);
+
+  if (qrCodeImage) {
+    try {
+      doc.addImage(qrCodeImage, "PNG", pageWidth - margin - qrSize, yPosition - 2, qrSize, qrSize);
+    } catch (e) {
+      console.warn("Could not add QR code image", e);
+    }
+  }
+
+  const footerTop = pageHeight - 35;
+  const sigY = footerTop - 15;
+
+  doc.line(margin, sigY, margin + 50, sigY);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Received By", margin + 25, sigY + 5, { align: "center" });
+
+  const authSignX = pageWidth - margin - 60;
+  doc.line(authSignX, sigY, pageWidth - margin, sigY);
+  doc.setFont("helvetica", "bold");
+  doc.text(`For ${COMPANY_NAME}`, authSignX + 30, sigY + 5, { align: "center" });
+
+  if (REPORT_FOOTER_IMAGE) {
+    try {
+      doc.addImage(REPORT_FOOTER_IMAGE, "PNG", margin, footerTop, contentWidth, 20);
+    } catch (e) {
+      console.warn("Could not add footer image", e);
+    }
+  }
+};
+
 const SalesReturnTemplate = (
   doc,
   pageWidth,
@@ -5830,6 +6114,7 @@ const generatePDF = (
   REPORT_SEAL_IMAGE = null,
   REPORT_SIGNATURE = null,
   statusStamp = null,
+  qrCodeImage = null,
 ) => {
   if (!data || data.length === 0) return;
 
@@ -6107,6 +6392,23 @@ const generatePDF = (
         return;
     }
   }
+  if (docType === "sales_return" && templateId === "sret_template_saudi") {
+    SaudiSalesReturnTemplate(
+      doc,
+      pageWidth,
+      pageHeight,
+      data,
+      COMPANY_NAME,
+      config,
+      REPORT_HEADER_IMAGE,
+      REPORT_FOOTER_IMAGE,
+      true,
+      VATPERCENTAGE,
+      VATMODE,
+      qrCodeImage,
+    );
+    return;
+  }
   if (docType === "sales_return" && templateId === "sret_template1") {
     SalesReturnTemplate(
       doc,
@@ -6336,6 +6638,7 @@ export {
   GenericWithoutHeaderLayoutPrint,
   GenericWithHeaderLayoutPrint,
   SalesReturnTemplate,
+  SaudiSalesReturnTemplate,
   PurchaseReturnTemplate,
   GoodsInTransitTemplate,
   LocationTransferTemplate,
