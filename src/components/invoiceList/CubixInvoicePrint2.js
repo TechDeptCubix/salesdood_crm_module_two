@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  // Optimized Column Sizes (Reduced numbers/amounts, expanded description)
+  // Column Sizes
   colSl: { width: "5%", textAlign: "center" },
   colDescWithUnit: { width: "42%" },
   colDescFull: { width: "48%" },
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   colVatAmt: { width: "11%", textAlign: "right" },
   colTotal: { width: "13%", textAlign: "right" },
 
-  // Ending Divider Line (Just before Amount in Words)
+  // Ending Divider Line
   dividerLine: {
     width: "100%",
     borderTopWidth: 1,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
-  // Summary Container (Only rendered on the last page)
+  // Summary Container
   summarySectionWrapper: {
     width: "100%",
   },
@@ -276,10 +276,21 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
   },
+  sealAndSignatureWrapper: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    marginBottom: 3,
+    gap: 6,
+  },
   sealImage: {
     width: 45,
     height: 45,
-    marginBottom: 3,
+    objectFit: "contain",
+  },
+  signatureImage: {
+    width: 60,
+    height: 35,
     objectFit: "contain",
   },
   pageNumberText: {
@@ -299,13 +310,22 @@ const CubixInvoicePrint2PDF = ({
   COMPANY_NAME,
   reportSealImage,
   reportWatermarkImage,
+  reportSignatureImage, // Optional prop override if signature is passed directly
 }) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : [];
 
-  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+  const currentUserData = CURRENT_USER_OBJECT[0] || {};
+  const VATPERCENTAGE = currentUserData?.vatp;
 
+  // Retrieve Base64 Signature from currentUser context or prop
+  const userSignatureBase64 =
+    currentUserData?.SIGNATURE ||
+    currentUserData?.sign ||
+    currentUserData?.user_signature ||
+    null;
+  console.log("userSignatureBase64", userSignatureBase64);
   if (!invoiceData || invoiceData.length === 0) {
     return <Document />;
   }
@@ -313,11 +333,10 @@ const CubixInvoicePrint2PDF = ({
   const firstItem = invoiceData[0];
   const isVatApplied = firstItem.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
-  const companyTRN =
-    CURRENT_USER_OBJECT[0]?.trn || CURRENT_USER_OBJECT[0]?.TRN || "-";
+  const companyTRN = currentUserData?.trn || currentUserData?.TRN || "-";
 
   const activeCompanyName =
-    COMPANY_NAME || CURRENT_USER_OBJECT[0]?.cmp_name || "COMPANY";
+    COMPANY_NAME || currentUserData?.cmp_name || "COMPANY";
 
   // Data Filtering
   const filteredData = invoiceData.filter(
@@ -385,7 +404,6 @@ const CubixInvoicePrint2PDF = ({
       maximumFractionDigits: 2,
     });
 
-  // Select description style based on presence of Unit column
   const colDescStyle = hasUnitColumn ? styles.colDescWithUnit : styles.colDescFull;
 
   return (
@@ -398,7 +416,7 @@ const CubixInvoicePrint2PDF = ({
           </View>
         )}
 
-        {/* Header Image (Repeated on all pages) */}
+        {/* Header Image */}
         <View style={styles.headerSpace} fixed>
           {REPORT_HEADER_IMAGE && (
             <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />
@@ -406,7 +424,7 @@ const CubixInvoicePrint2PDF = ({
         </View>
 
         <View style={styles.contentWrapper}>
-          {/* Header Metadata Section - Billed To & Invoice Details (Fixed on all pages) */}
+          {/* Header Metadata Section */}
           <View fixed>
             <View style={styles.titleContainer}>
               <Text style={styles.mainTitle}>
@@ -484,7 +502,6 @@ const CubixInvoicePrint2PDF = ({
 
           {/* Table Container */}
           <View style={styles.tableContainer}>
-            {/* Table Header (Fixed on every page where the table continues) */}
             <View style={styles.tableHeader} fixed>
               <Text style={[styles.cell, styles.colSl, { fontWeight: "bold" }]}>
                 SL No
@@ -519,7 +536,6 @@ const CubixInvoicePrint2PDF = ({
               </Text>
             </View>
 
-            {/* Table Body Container */}
             <View style={styles.tableBodyContainer}>
               {lineItems.map((item, idx) => (
                 <View
@@ -551,17 +567,15 @@ const CubixInvoicePrint2PDF = ({
             </View>
           </View>
 
-          {/* Combined Summary Section (Rendered ONLY on the LAST page) */}
+          {/* Combined Summary Section */}
           <View
             render={({ pageNumber, totalPages }) => {
               if (pageNumber !== totalPages) return null;
               return (
                 <View style={styles.summarySectionWrapper} wrap={false}>
-                  {/* Ending Horizontal Line before Amount in Words */}
                   <View style={styles.dividerLine} />
 
                   <View style={styles.summaryContainer}>
-                    {/* Left Side: Amount in Words & Remarks */}
                     <View style={styles.wordsSideBox}>
                       <Text style={[styles.value, { fontSize: 8.5, color: "#333", marginBottom: 10 }]}>
                         {amountInWords}
@@ -577,7 +591,6 @@ const CubixInvoicePrint2PDF = ({
                       )}
                     </View>
 
-                    {/* Right Side: Totals Breakup */}
                     <View style={styles.totalsBox}>
                       <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>
@@ -650,9 +663,24 @@ const CubixInvoicePrint2PDF = ({
           />
 
           <View style={styles.signatureCol}>
-            {reportSealImage ? (
-              <Image src={reportSealImage} style={styles.sealImage} />
-            ) : null}
+            {/* Signature & Seal side-by-side or combined */}
+            <View style={styles.sealAndSignatureWrapper}>
+              {userSignatureBase64 ? (
+                <Image
+                  src={
+                    userSignatureBase64.startsWith("data:")
+                      ? userSignatureBase64
+                      : `data:image/png;base64,${userSignatureBase64}`
+                  }
+                  style={styles.signatureImage}
+                />
+              ) : null}
+
+              {reportSealImage ? (
+                <Image src={reportSealImage} style={styles.sealImage} />
+              ) : null}
+            </View>
+
             <View style={styles.signatureLine} />
             <Text style={styles.signatureLabel}>For {activeCompanyName}</Text>
           </View>
