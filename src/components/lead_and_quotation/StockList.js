@@ -14,7 +14,6 @@ import { CiEdit } from "react-icons/ci";
 import ProductCreationEdit from "./ProductCreationEdit";
 import CircularProgress from "@mui/material/CircularProgress";
 import ProductCreationForm from "../../components/lead_and_quotation/ProductCreation";
-import { TiArrowUnsorted, TiArrowSortedUp, TiArrowSortedDown } from "react-icons/ti";
 
 const StockList = () => {
   let company_code_from_local_storage = localStorage.getItem("companyCode")
@@ -922,14 +921,12 @@ const StockList = () => {
       >
         {label}
         {key && (
-  <span className="ml-1 inline-flex text-gray-400">
-    {sortConfig.key === key
-      ? sortConfig.direction === "asc"
-        ? <TiArrowSortedUp className="text-blue-500" />
-        : <TiArrowSortedDown className="text-blue-500" />
-      : <TiArrowUnsorted />}
-  </span>
-)}
+          <span className="ml-1 text-gray-400">
+            {sortConfig.key === key
+              ? sortConfig.direction === "asc" ? "▲" : "▼"
+              : "⇅"}
+          </span>
+        )}
       </th>
     ))}
   </tr>
@@ -937,7 +934,7 @@ const StockList = () => {
                 <tbody>
                   {/* {stockListData?.map((stock, index) => ( */}
                   {/* {searchResultData?.map((stock, index) => ( */}
-                  {sortedTableData?.map((stock, index) => (
+                  {tableData?.map((stock, index) => (
                     <tr key={index} className="border-b hover:bg-gray-50 ">
                       <div className="">
                         <td className="w-[220px] px-1 py-2 text-base bg-white sticky left-0 z-10 cursor-pointer flex items-center justify-between hover:bg-gray-50">
