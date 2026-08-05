@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { pdf } from "@react-pdf/renderer";
 import { Info, Printer, Loader2, FileText, FileSpreadsheet } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 // import ModernLayoutPrint from "./SalesInvoiceModernLayoutPrint";
@@ -12,6 +13,8 @@ import AmiriRegular from "../../utils/Amri-Regular";
 import TaxInvoiceDocument from "../test";
 import InvoiceDoLayoutPrint from "./InvoiceDoLayoutPrint";
 import InvoiceDoLayoutPrintHeader from "./InvoiceDoLayoutPrintHeader";
+import CubixInvoicePrintPDF from "./CubixInvoicePrint";
+import CubixInvoicePrint2PDF from "./CubixInvoicePrint2";
 import { exportInvoiceToExcel } from "./exportInvoiceToExcel";
 const InvoicePrintPreview = ({
   invoiceNo,
@@ -42,7 +45,13 @@ const InvoicePrintPreview = ({
     // { id: "template3", name: "Minimal Style" },
     { id: "template1", name: "Detailed Format" },
     { id: "template2", name: "Plain (No Header/Footer)" },
+
   ];
+  const cubixTemplates = [
+    { id: "cubix", name: "Inv 1" },
+    { id: "cubix2", name: "Inv 2" },
+
+  ]
   const noCodeTemplates = [
     { id: "template1", name: "With Header" },
     { id: "template2", name: "Without Header" },
@@ -159,56 +168,76 @@ const InvoicePrintPreview = ({
           docType = "INVOICEPRINT";
       }
 
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
+      if (selectedTemplate === "Cubix Invoice") {
+        const cubixProps = {
+          invoiceData,
+          REPORT_FOOTER_IMAGE,
+          REPORT_HEADER_IMAGE,
+          COMPANY_NAME,
+          reportSealImage,
+          reportWatermarkImage,
+        };
+        const cubixElement =
+          selectedPrintTemplate === "cubix2" ? (
+            <CubixInvoicePrint2PDF {...cubixProps} />
+          ) : (
+            <CubixInvoicePrintPDF {...cubixProps} />
+          );
+        const blob = await pdf(cubixElement).toBlob();
+        const pdfBlobUrl = URL.createObjectURL(blob);
+        window.open(pdfBlobUrl);
+      } else {
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
 
-      if (
-        selectedTemplate === "No Code" ||
-        selectedTemplate === "Tax Invoice" ||
-        selectedTemplate === "Delivery Note"
-      ) {
-        generateNoCodePDF(
-          doc,
-          pageWidth,
-          pageHeight,
-          selectedPrintTemplate,
-          qrCodeImage,
-          reportSealImage,
-        );
-      } else if (selectedTemplate === "Sales Invoice") {
-        generateSalesInvoicePDF(
-          doc,
-          pageWidth,
-          pageHeight,
-          selectedPrintTemplate,
-          qrCodeImage,
-          reportSealImage,
-          reportWatermarkImage
-        );
-      } else if (selectedTemplate === "Saudi") {
-        generateSaudiTemplates(
-          doc,
-          pageWidth,
-          pageHeight,
-          selectedPrintTemplate,
-          qrCodeImage,
-          reportSealImage,
-        );
-      }
-      else if (selectedTemplate === "Invoice DO") {
-        generateInvoiceDoPDF(
-          doc,
-          pageWidth,
-          pageHeight,
-          selectedPrintTemplate,
-          qrCodeImage,
-          reportSealImage,
-        );
-      }
+        if (
+          selectedTemplate === "No Code" ||
+          selectedTemplate === "Tax Invoice" ||
+          selectedTemplate === "Delivery Note"
+        ) {
+          generateNoCodePDF(
+            doc,
+            pageWidth,
+            pageHeight,
+            selectedPrintTemplate,
+            qrCodeImage,
+            reportSealImage,
+          );
+        } else if (selectedTemplate === "Sales Invoice") {
+          generateSalesInvoicePDF(
+            doc,
+            pageWidth,
+            pageHeight,
+            selectedPrintTemplate,
+            qrCodeImage,
+            reportSealImage,
+            reportWatermarkImage
+          );
+        } else if (selectedTemplate === "Saudi") {
+          generateSaudiTemplates(
+            doc,
+            pageWidth,
+            pageHeight,
+            selectedPrintTemplate,
+            qrCodeImage,
+            reportSealImage,
+          );
+        }
+        else if (selectedTemplate === "Invoice DO") {
+          generateInvoiceDoPDF(
+            doc,
+            pageWidth,
+            pageHeight,
+            selectedPrintTemplate,
+            qrCodeImage,
+            reportSealImage,
+          );
+        }
 
-      const pdfBlob = doc.output("bloburl");
-      window.open(pdfBlob);
+        const pdfBlob = doc.output("bloburl");
+        window.open(pdfBlob);
+      }
 
       // Fire-and-forget: log print event without blocking UI
       const logPayload = [
@@ -349,6 +378,23 @@ const InvoicePrintPreview = ({
   ) => {
     if (!invoiceData || invoiceData.length === 0) return;
 
+    // if (templateId === "cubix") {
+    //   CubixInvoicePrint(
+    //     doc,
+    //     pageWidth,
+    //     pageHeight,
+    //     invoiceData,
+    //     REPORT_FOOTER_IMAGE,
+    //     REPORT_HEADER_IMAGE,
+    //     COMPANY_NAME,
+    //     VAT_PERCENTAGE,
+    //     qrCodeImage,
+    //     reportSealImage,
+    //     reportWatermarkImage,
+    //   );
+    //   return;
+    // }
+
     const options = {};
 
     if (templateId === "template2") {
@@ -431,7 +477,6 @@ const InvoicePrintPreview = ({
         );
     }
   };
-
   return (
     <div className="bg-gradient-to-r from-emerald-50/50 to-teal-50/30 border border-emerald-200/60 rounded-xl overflow-hidden">
       <div className="bg-white/70 backdrop-blur-sm px-3 py-2 border-b border-emerald-200/40 flex items-center justify-between gap-2">
@@ -474,6 +519,7 @@ const InvoicePrintPreview = ({
                 <option value="No Code">No Code</option>
                 <option value="Sales Invoice">Sales Invoice</option>
                 <option value="Invoice DO">Invoice DO</option>
+                <option value="Cubix Invoice">Cubix Invoice</option>
                 {/* <option value="Tax Invoice">Tax Invoice</option>
                 <option value="Delivery Note">Delivery Note</option>{" "} */}
                 {ZATCASTATUS === "SAUDIPHASE1" && (
@@ -601,6 +647,35 @@ const InvoicePrintPreview = ({
                 </span>
                 <div className="flex gap-1 flex-1">
                   {invoiceDoTemplates.map((template, idx) => (
+                    <button
+                      key={template.id}
+                      onClick={() => setSelectedPrintTemplate(template.id)}
+                      className={`flex-1 flex flex-col items-center gap-0.5 p-1 rounded border-2 transition-all ${selectedPrintTemplate === template.id
+                        ? "border-emerald-500 bg-emerald-50"
+                        : "border-gray-300 bg-white hover:border-emerald-400"
+                        }`}
+                    >
+                      <FileText
+                        className={`w-4 h-4 ${selectedPrintTemplate === template.id
+                          ? "text-emerald-600"
+                          : "text-gray-400"
+                          }`}
+                      />
+                      <span className="text-[8px] font-medium text-slate-600">
+                        {template.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedTemplate === "Cubix Invoice" && (
+              <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
+                <span className="text-[10px] font-medium text-slate-600">
+                  Template:
+                </span>
+                <div className="flex gap-1 flex-1">
+                  {cubixTemplates.map((template, idx) => (
                     <button
                       key={template.id}
                       onClick={() => setSelectedPrintTemplate(template.id)}

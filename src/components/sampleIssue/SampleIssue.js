@@ -110,7 +110,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
     currentStatus: "Normal",
     cordinatorid: "",
     cordinatorName: "",
-    projectId: ""
+    projectId: "",
+    so_no: ''
   });
 
   const calculateTotals = () => {
@@ -264,11 +265,66 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
       fetchGLSettings();
     }
   }, [mode, fetchGLSettings]);
-  const handleTransfer = () => {
-    console.log("Transfer")
 
-  }
 
+  const handleTransfer = async (docType, selectedRows) => {
+    setIsTransferModalOpen(false);
+    const docNos = selectedRows
+      .map((row) => row.QUOTNO || row.inv_no || row.ORDNO || row.do_no || row.DONO || row.lead_id || row.Prop_No)
+      .join(",");
+
+    const masterUrl = `${BASE_URL}${config.apiEndpoints.transfer.master(COMPANY_CODE, DEPARTMENT, docNos, docType)}`;
+    const detailUrl = `${BASE_URL}${config.apiEndpoints.transfer.detail(COMPANY_CODE, DEPARTMENT, docNos, docType)}`;
+
+    try {
+      const masterRes = await fetch(masterUrl);
+      const masterData = await masterRes.json();
+      if (masterData && masterData.length > 0) {
+        const main = masterData[0];
+        setDocumentData((prev) => ({
+          ...prev,
+          // customer: main.custref || main.lead_account || "",
+          // customerAcc: main.type_no || main.autoid || "",
+          salesperson: main.sale_man || "",
+          salespersonId: main.sale_man || "",
+          salespersonAcc: main.salesacc || "",
+          salespersonAccDesc: main.salesAccDesc || "",
+          // date: main.so_date?.slice(0, 10) || prev.date,
+          lpo_no: main.lpo_no || "",
+          remarks: main.comments || "",
+          so_no: main.so_no || "",
+
+        }));
+        // setDrAccount(main.cust_acc || main.type_no || "");
+        // setDrDesc(main.DrAccDesc || "");
+        // setDiscountAmount(main.so_disc || main.disc_amt || 0);
+      }
+
+      const detailRes = await fetch(detailUrl);
+      const detailData = await detailRes.json();
+      if (detailData && detailData.length > 0) {
+        const mappedItems = detailData.map((row, idx) => ({
+          id: Date.now() + idx,
+          sino: idx + 1,
+          code: row.so_icode || row.do_icode || "",
+          description: row.idesc || "",
+          location: row.locn || "A",
+          unit: row.unit?.trim() || "",
+          qty: row.so_qty || row.tr_qty || 0,
+          unitPrice: row.so_cost || row.funit_pric || 0,
+          discount: row.so_disc || 0,
+          fraction: row.frac != null ? String(row.frac) : "1",
+          cntrl: row.soUid || "",
+          dono: row.do_no || "0",
+          sono: row.so_no || "0",
+          quotno: row.quot_no || "0",
+        }));
+        setItems(mappedItems);
+      }
+    } catch (err) {
+      console.error("Error during Sample Issue transfer:", err);
+    }
+  };
   // useEffect(() => {
   //   if (documentData.salespersonAcc) {
   //     setDrAccount(documentData.salespersonAcc);
@@ -400,7 +456,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         supl_code: "",
         status: "",
         tr_refno: "",
-        payment: documentData.paymentTerms || "cash",
+        payment: documentData.paymentType || "cash",
         manuf: "",
         origin: documentData.origin || "",
         shipment: documentData.shipment || "",
@@ -432,7 +488,7 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
         month: "",
         cashcred: "",
         inv_date: documentData.date || todayDate,
-        so_no: "0",
+        so_no: documentData.so_no || "0",
         sys_date: todayDate,
         comm_pd_dt: documentData.date || todayDate,
         pump: "",
@@ -539,6 +595,8 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
           cordinatorid: main.do_data || "",
           cordinatorName: main.cordinatorName || prev.cordinatorName || "",
           projectId: main.insurance || "",
+          so_no: main.so_no || "0",
+          paymentType: main.payment || 'cash'
         }));
 
         setDrAccount(main.cust_acc || "");
@@ -767,8 +825,9 @@ const SampleIssue = ({ documentType = DOCUMENT_TYPES.SAMPLE_ISSUE }) => {
               setIsModalOpen={setIsTransferModalOpen}
               isModalOpen={transferModalOpen}
               invoiceNoFromState={documentNoFromState}
-              accountData={drAccount}
-              // onTransfer={handleTransfer}
+              accountData={documentData?.customerAcc}
+              glSettings={glSettings}
+              onTransfer={handleTransfer}
             />
 
             {/* Hide SummaryTotalCard if useraccess contains AC, SW, or ST */}

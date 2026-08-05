@@ -4,6 +4,7 @@ import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import DocumentHeader from "./DocumentHeader";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import { exportInvoiceToExcel } from "./exportInvoiceToExcel";
 
 const DoList = () => {
   const [p1Value, setP1Value] = useState("ALL");
@@ -51,6 +52,28 @@ const DoList = () => {
     exportDocumentList();
   };
 
+  const handleExportItems = async () => {
+    const doNo = selectedRowData?.["DO NO"];
+    if (!doNo) {
+      alert("Please select a delivery order first");
+      return;
+    }
+    try {
+      const url = `${config.BASE_URL}/api/DocumentEditDetails/${config.COMPANY_CODE}/DORD/${doNo}/${config.DEPARTMENT_NO}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch item data");
+      const itemData = await response.json();
+      if (itemData && itemData.length > 0) {
+        exportInvoiceToExcel(itemData, config.COMPANY_NAME, "DORD");
+      } else {
+        alert("No item data available for this delivery order");
+      }
+    } catch (err) {
+      console.error("Error exporting items:", err);
+      alert("Failed to export items. Please try again.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <DocumentHeader
@@ -69,6 +92,7 @@ const DoList = () => {
         setShowType={setP1Value}
         total={totalCount}
         onExport={handleExport}
+        onExportItems={handleExportItems}
         // onPrint={handlePrint}
         documentType={"DELIVERY_ORDER"}
         config={config}

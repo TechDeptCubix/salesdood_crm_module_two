@@ -5,6 +5,7 @@ import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import { exportInvoiceToExcel } from "./exportInvoiceToExcel";
 
 const SalesOrderList = () => {
   const [p1Value, setP1Value] = useState("OPEN");
@@ -53,6 +54,28 @@ const SalesOrderList = () => {
     exportDocumentList();
   };
 
+  const handleExportItems = async () => {
+    const soNo = selectedRowData?.["SO NO"];
+    if (!soNo) {
+      alert("Please select a sales order first");
+      return;
+    }
+    try {
+      const url = `${config.BASE_URL}/api/DocumentEditDetails/${config.COMPANY_CODE}/SORD/${soNo}/${config.DEPARTMENT_NO}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch item data");
+      const itemData = await response.json();
+      if (itemData && itemData.length > 0) {
+        exportInvoiceToExcel(itemData, config.COMPANY_NAME, "SORD");
+      } else {
+        alert("No item data available for this sales order");
+      }
+    } catch (err) {
+      console.error("Error exporting items:", err);
+      alert("Failed to export items. Please try again.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <DocumentHeader
@@ -72,6 +95,7 @@ const SalesOrderList = () => {
         total={totalCount}
         documentType={"SALES_ORDER"}
         onExport={handleExport}
+        onExportItems={handleExportItems}
         config={config}
         selectedRowData={selectedRowData}
         showFilter={true}

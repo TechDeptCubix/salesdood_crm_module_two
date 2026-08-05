@@ -11,6 +11,7 @@ import {
   PackagePlus,
 } from "lucide-react";
 import jsPDF from "jspdf";
+import QRCode from "qrcode";
 import generatePDF from "./DocumentPdfTemplates";
 import DRAFTIMAGE from "../../utils/draft.png";
 import APPROVEDIMAGE from "../../utils/approved.png";
@@ -38,6 +39,7 @@ const DocumentHeader = ({
   showPrint = true,
   showActivitySidebar = true,
   onQuotationPrint,
+  onExportItems,
 }) => {
   const inputRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -214,6 +216,33 @@ const DocumentHeader = ({
         }
       }
 
+      let qrCodeImage = null;
+      if (documentType === "SALES_RETURN" && selectedTemplate === "sret_template_saudi") {
+        try {
+          const srNo = selectedRowData?.["SR_NO"] || "";
+          const qrUrl = `${config?.BASE_URL}/api/CRMZatcaQRGen/${config?.COMPANY_CODE}/RETURN/${srNo}/${config?.DEPARTMENT_NO}`;
+          const qrResponse = await fetch(qrUrl);
+          if (qrResponse.ok) {
+            const qrData = await qrResponse.json();
+            if (qrData && qrData.length > 0 && qrData[0].QR_BASE64) {
+              try {
+                const canvas = document.createElement("canvas");
+                await QRCode.toCanvas(canvas, qrData[0].QR_BASE64, {
+                  width: 200,
+                  margin: 1,
+                  errorCorrectionLevel: "M",
+                });
+                qrCodeImage = canvas.toDataURL("image/png");
+              } catch (qrErr) {
+                console.warn("Error generating QR code image:", qrErr);
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("Error fetching QR code for sales return:", err);
+        }
+      }
+
       const doc = new jsPDF({
         compress: true
       });
@@ -328,6 +357,7 @@ const DocumentHeader = ({
         reportSealImage,
         reportTranshipSignature,
         statusStamp,
+        qrCodeImage,
       );
       const pdfBlob = doc.output("bloburl");
       window.open(pdfBlob);
@@ -544,7 +574,12 @@ const DocumentHeader = ({
                   </option>
 
                   {documentType === "SALES_RETURN" ? (
-                    <option value="sret_template1">Sales Return Note</option>
+                    <>
+                      <option value="sret_template1">Sales Return Note</option>
+                      {(VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2") && (
+                        <option value="sret_template_saudi">Sales Return - Saudi</option>
+                      )}
+                    </>
                   ) : documentType === "PURCHASE_INVOICE" ? (
                     <>
                       <option value="purchase_template1">
@@ -629,6 +664,16 @@ const DocumentHeader = ({
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Export List</span>
             </button>
+
+            {onExportItems && (
+              <button
+                onClick={onExportItems}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-all shadow-md hover:shadow-lg"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Export Items</span>
+              </button>
+            )}
           </div>
         </div>
 

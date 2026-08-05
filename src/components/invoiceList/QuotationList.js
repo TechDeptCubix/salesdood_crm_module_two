@@ -4,7 +4,7 @@ import DocumentHeader from "./DocumentHeader";
 import useDocumentList from "../../hooks/useDocumentList";
 import InvoiceDataGrid from "./InvoiceDataGrid";
 import InvoiceActivityLogs from "./InvoiceActivityLogs";
-import QuotationPDF_2_cubix from "../lead_and_quotation/QuotationPDF_2_cubix";
+import QuotationPDF_2_cubix from "./SalesQuotationPdf";
 
 const QuotationList = () => {
   const [p1Value, setP1Value] = useState("-");
@@ -70,7 +70,8 @@ const QuotationList = () => {
     const dynamicVatFromAPI = currentUserObj[0]?.vatp || 0;
 
     try {
-      const url = `${API_CONFIG}/api/Proposal/${companyCode}/QUOTEDETAILS/${quotNo}/${department}`;
+      const url = `${API_CONFIG}/api/DocumentEditDetails/${companyCode}/QUOT/${quotNo}/${department}`;
+      // https://cubixweberp.com:213/api/DocumentEditDetails/SUNRISEWEB/QUOT/453880/MAIN
       const response = await fetch(url);
 
       if (!response.ok) {
@@ -100,7 +101,7 @@ const QuotationList = () => {
         area_code: item.area_code,
         quotation_number: item.so_no,
         revision_number: item.jv_num,
-        foot1: item.foot1,
+        foot1: item.w,
         itemCustRef: item.Cust_Ref ? item.Cust_Ref : item.size,
         Have_Sample: item.Have_Sample,
         head1: item.head1,
@@ -108,7 +109,7 @@ const QuotationList = () => {
         itemFoc: item.so_fccost === 0 ? "FOC" : "",
         so_disc: item.so_disc,
         so_doc: item.lead_campaignid,
-        payment: item.payment,
+        payment: item.terms,
         salespersonName: item.salespersonName,
         Lead_Phone: item.phone ?? "",
         Lead_email: item.email ?? "",
@@ -116,12 +117,12 @@ const QuotationList = () => {
         Coordinator: item.Coordinator,
         customer_name_from_details: item.accdesc,
         customer_account_from_details: item.cust_acc,
-        project_name_from_details: item.so_doc,
+        project_name_from_details: item.insurance,
         soUid1: item.soUid1,
         fc: item.fc,
         dynamicVatFromAPI: dynamicVatFromAPI,
         Address: item.Address,
-        Sales_Person: item.Sales_Person,
+        Sales_Person: item.Sales_Person || item.sale_man,
         autoid: item.autoid,
         customer_email_from_details: item.email ?? "",
         customer_phone_from_details: item.phone ?? "",
@@ -146,20 +147,20 @@ const QuotationList = () => {
 
       let preloadedImages = { header: null, footer: null };
       const rawCompanyCode = (localStorage.getItem("companyCode") || "").trim().toUpperCase();
-      if (rawCompanyCode === "SUNRISEWEB" || rawCompanyCode === "SUNRISEDXB") {
-        try {
-          const [headerRes, footerRes] = await Promise.all([
-            fetch("/data/sunrisedxb_header.txt"),
-            fetch("/data/sunrisedxb_footer.txt"),
-          ]);
-          const headerText = await headerRes.text();
-          const footerText = await footerRes.text();
-          preloadedImages.header = headerText.startsWith("data:image") ? headerText : `data:image/png;base64,${headerText}`;
-          preloadedImages.footer = footerText.startsWith("data:image") ? footerText : `data:image/png;base64,${footerText}`;
-        } catch (imgErr) {
-          console.error("Error pre-fetching Sunrise images:", imgErr);
-        }
-      }
+      // if (rawCompanyCode === "SUNRISEWEB" || rawCompanyCode === "SUNRISEDXB") {
+      //   try {
+      //     const [headerRes, footerRes] = await Promise.all([
+      //       fetch("/data/sunrisedxb_header.txt"),
+      //       fetch("/data/sunrisedxb_footer.txt"),
+      //     ]);
+      //     const headerText = await headerRes.text();
+      //     const footerText = await footerRes.text();
+      //     preloadedImages.header = headerText.startsWith("data:image") ? headerText : `data:image/png;base64,${headerText}`;
+      //     preloadedImages.footer = footerText.startsWith("data:image") ? footerText : `data:image/png;base64,${footerText}`;
+      //   } catch (imgErr) {
+      //     console.error("Error pre-fetching Sunrise images:", imgErr);
+      //   }
+      // }
 
       const blob = await pdf(
         <QuotationPDF_2_cubix
