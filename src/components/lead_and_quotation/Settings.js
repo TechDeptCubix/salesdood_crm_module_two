@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Modal from "../common/CommonModal";
 import DeptHeaderFooterUpdater from "./DeptHeaderFooterUpdater";
+import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const Settings = ({ rowsPerPage, setRowsPerPage }) => {
   const navigate = useNavigate();
@@ -20,6 +21,8 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
     [],
   );
   const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
+
+  const hasCZAccess = canUserSeeThis("CZ");
 
   const adminActions = [
     {
@@ -68,6 +71,12 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
 
   const [isDeptModalOpen, setIsDeptModalOpen] = React.useState(false);
 
+  const filteredActions = adminActions.filter((item) => {
+    if (isAdmin) return true;
+    if (item.title === "Application Utilities" && hasCZAccess) return true;
+    return false;
+  });
+
   return (
     <>
       <div className=" bg-gray-50 p-8">
@@ -79,9 +88,9 @@ const Settings = ({ rowsPerPage, setRowsPerPage }) => {
             </p>
           </header>
 
-          {isAdmin ? (
+          {filteredActions.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {adminActions.map((item) => (
+              {filteredActions.map((item) => (
                 <div
                   key={item.title}
                   onClick={() => {

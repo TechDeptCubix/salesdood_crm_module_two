@@ -4,6 +4,7 @@ import BudgetCreationPopup_all_month from "./BudgetCreationPopup_all_month";
 
 export default function BudgetList() {
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  const token = "6d566e07-3667-862b-9618-7f92dae8d4a4";
   const generateYearList = (count = 100) => {
     const currentYear = new Date().getFullYear();
     return Array.from({ length: count }, (_, index) => currentYear + index);
@@ -50,6 +51,13 @@ export default function BudgetList() {
         API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
       const response = await fetch(
         `${BASE_URL}/api/CRMbudjetlist/${COMPANY_CODE}/${selectedYear}/${selectedType}/-`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        },
       );
 
       if (!response.ok) {

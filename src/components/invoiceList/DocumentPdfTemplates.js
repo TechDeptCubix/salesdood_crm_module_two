@@ -2149,7 +2149,8 @@ const PurchaseInvoiceStandard = (
   const sigSectionHeight = 20;
   const remarksHeight = 15;
   const totalsRowH = 6;
-  const totalsRows = 4 + (Number(firstItem.rdoff || 0) !== 0 ? 1 : 0);
+  const discount = Number(firstItem.discount || firstItem.disc_amt || 0);
+  const totalsRows = 4 + (discount !== 0 ? 1 : 0) + (Number(firstItem.rdoff || 0) !== 0 ? 1 : 0);
   const calcTotalsBoxHeight = totalsRows * totalsRowH + 8;
 
   const totalReserved = footerImgHeight + sigSectionHeight + remarksHeight + calcTotalsBoxHeight + 8;
@@ -2254,9 +2255,9 @@ const PurchaseInvoiceStandard = (
     return sum + (qty * unitPrice);
   }, 0);
 
-  const discount = Number(firstItem.discount || firstItem.disc_amt || 0);
   const taxableAmount = grossAmount - discount;
-  const vatRate = firstItem.deliv_site === "VAT Applied" ? VATPERCENTAGE : 0;
+  const vatStatusField = firstItem.deliv_site || firstItem.vatType || firstItem.vattype || firstItem.po_doc || "";
+  const vatRate = vatStatusField === "VAT Applied" ? VATPERCENTAGE : 0;
   const vatAmount = taxableAmount * (vatRate / 100);
   const roundOff = Number(firstItem.rdoff || 0);
   const grandTotal = taxableAmount + vatAmount + roundOff;
@@ -2284,9 +2285,11 @@ const PurchaseInvoiceStandard = (
   doc.text(taxableAmount.toFixed(2), rightValueX, rightY, { align: "right" });
   rightY += totalsRowH;
 
-  // doc.text("Discount :", rightLabelX, rightY);
-  // if (discount !== 0) doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
-  // rightY += totalsRowH;
+  if (discount !== 0) {
+    doc.text("Discount :", rightLabelX, rightY);
+    doc.text(discount.toFixed(2), rightValueX, rightY, { align: "right" });
+    rightY += totalsRowH;
+  }
 
   doc.text(`Vat Amount (${vatRate}%)`, rightLabelX, rightY);
   doc.text(vatAmount.toFixed(2), rightValueX, rightY, { align: "right" });

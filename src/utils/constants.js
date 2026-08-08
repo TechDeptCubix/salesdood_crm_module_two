@@ -75,6 +75,89 @@ const getImageUrl = (itemFilePath) => {
   // Construct URL without a global regex that breaks the protocol (http://)
   return `${cleanBase}/BONDTIME_PRODUCT_IMG/${fileName}`;
 };
+const ImageCellWithPreview = ({ value }) => {
+  const imageUrl = getImageUrl(value);
+  const [showPreview, setShowPreview] = useState(false);
+  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const imgRef = useRef();
+
+  const handleMouseEnter = (e) => {
+    const rect = e.target.getBoundingClientRect();
+    setCoords({
+      x: rect.right + 16,
+      y: rect.top,
+    });
+    setShowPreview(true);
+  };
+  const handleMouseLeave = () => {
+    setShowPreview(false);
+  };
+
+  return (
+    <>
+      {imageUrl ? (
+        <>
+          <img
+            ref={imgRef}
+            src={imageUrl}
+            alt="Product"
+            style={{
+              objectFit: "contain",
+              width: "100%",
+              height: "100%",
+              cursor: "pointer",
+              borderRadius: 6,
+              boxShadow: showPreview ? "0 0 0 2px #2563eb" : undefined,
+              transition: "box-shadow 0.2s",
+            }}
+            loading="lazy"
+            onMouseEnter={handleMouseEnter}
+            onMouseMove={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          />
+          {showPreview &&
+            imageUrl &&
+            ReactDOM.createPortal(
+              <div
+                style={{
+                  position: "fixed",
+                  left: coords.x,
+                  top: coords.y,
+                  zIndex: 9999,
+                  background: "#fff",
+                  border: "1px solid #e5e7eb",
+                  boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
+                  padding: 8,
+                  borderRadius: 8,
+                  maxWidth: 350,
+                  maxHeight: 350,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+              >
+                <img
+                  src={imageUrl}
+                  alt="Product Preview"
+                  style={{
+                    maxWidth: 320,
+                    maxHeight: 320,
+                    objectFit: "contain",
+                    borderRadius: 6,
+                  }}
+                />
+              </div>,
+              document.body,
+            )}
+        </>
+      ) : (
+        <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>No Image</span>
+      )}
+    </>
+  );
+};
 
 export function generateColumnsFromData(data) {
   if (!Array.isArray(data) || data.length === 0) return [];
@@ -166,18 +249,24 @@ export function generateColumnsFromData(data) {
 
             // 2. Specific color injection if this exact field is INVNO
             if (key.toUpperCase() === "INVNO") {
-              const cashcred = String(params.row?.cashcred || params.row?.CASHCRED || "").trim().toUpperCase();
+              const cashcred = String(
+                params.row?.cashcred || params.row?.CASHCRED || "",
+              )
+                .trim()
+                .toUpperCase();
               const color = cashcred === "C" ? "#16a34a" : "#dc2626"; // Green for C, Red otherwise
 
               return (
-                <div style={{
-                  color: color,
-                  fontWeight: 600,
-                  fontSize: "0.85rem",
-                  display: "flex",
-                  alignItems: "center",
-                  height: "100%"
-                }}>
+                <div
+                  style={{
+                    color: color,
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                    display: "flex",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
                   {cleanValue}
                 </div>
               );
@@ -264,91 +353,6 @@ export function generateColumnsFromData(data) {
       }
       if (key.toUpperCase() === "IMAGEPATH") {
         // Custom ImageCellWithPreview component for hover preview
-        const ImageCellWithPreview = ({ value }) => {
-          const imageUrl = getImageUrl(value);
-          const [showPreview, setShowPreview] = useState(false);
-          const [coords, setCoords] = useState({ x: 0, y: 0 });
-          const imgRef = useRef();
-
-          const handleMouseEnter = (e) => {
-            const rect = e.target.getBoundingClientRect();
-            setCoords({
-              x: rect.right + 16,
-              y: rect.top,
-            });
-            setShowPreview(true);
-          };
-          const handleMouseLeave = () => {
-            setShowPreview(false);
-          };
-
-          return (
-            <>
-              {imageUrl ? (
-                <>
-                  <img
-                    ref={imgRef}
-                    src={imageUrl}
-                    alt="Product"
-                    style={{
-                      objectFit: "contain",
-                      width: "100%",
-                      height: "100%",
-                      cursor: "pointer",
-                      borderRadius: 6,
-                      boxShadow: showPreview ? "0 0 0 2px #2563eb" : undefined,
-                      transition: "box-shadow 0.2s",
-                    }}
-                    loading="lazy"
-                    onMouseEnter={handleMouseEnter}
-                    onMouseMove={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                  />
-                  {showPreview &&
-                    imageUrl &&
-                    ReactDOM.createPortal(
-                      <div
-                        style={{
-                          position: "fixed",
-                          left: coords.x,
-                          top: coords.y,
-                          zIndex: 9999,
-                          background: "#fff",
-                          border: "1px solid #e5e7eb",
-                          boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
-                          padding: 8,
-                          borderRadius: 8,
-                          maxWidth: 350,
-                          maxHeight: 350,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                        onMouseEnter={handleMouseEnter}
-                        onMouseLeave={handleMouseLeave}
-                      >
-                        <img
-                          src={imageUrl}
-                          alt="Product Preview"
-                          style={{
-                            maxWidth: 320,
-                            maxHeight: 320,
-                            objectFit: "contain",
-                            borderRadius: 6,
-                          }}
-                        />
-                      </div>,
-                      document.body,
-                    )}
-                </>
-              ) : (
-                <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
-                  No Image
-                </span>
-              )}
-            </>
-          );
-        };
 
         return {
           ...baseColumn,

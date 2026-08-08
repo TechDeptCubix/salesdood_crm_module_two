@@ -92,7 +92,8 @@ const styles = StyleSheet.create({
     borderColor: "#000",
     padding: 6,
     marginBottom: 15,
-  }, fcValue: {
+  },
+  fcValue: {
     fontSize: 8,
     fontWeight: "normal",
     color: "#444",
@@ -161,8 +162,9 @@ const styles = StyleSheet.create({
 const RecieptDocument = ({ accountData }) => {
   const reciept = Array.isArray(accountData) ? accountData : [];
   const data = reciept[0] || {};
-  const CURRENTUSEROBJECT = JSON.parse(localStorage.getItem("currentUser") || "[]");
-
+  const CURRENTUSEROBJECT = JSON.parse(
+    localStorage.getItem("currentUser") || "[]",
+  );
 
   let headerImage = null;
   try {
@@ -185,7 +187,9 @@ const RecieptDocument = ({ accountData }) => {
     Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
   // Determine if Foreign Currency needs to be shown based on exchange rate
   const showFC = data?.rate && Number(data.rate) !== 1;
-  const basicCurrency = accountData?.find((item) => item?.rate === 1)?.curno || CURRENTUSEROBJECT[0]?.CURRENCY;
+  const basicCurrency =
+    accountData?.find((item) => item?.rate === 1)?.curno ||
+    CURRENTUSEROBJECT[0]?.CURRENCY;
   console.log("basicCurrency", basicCurrency);
 
   return (
@@ -221,7 +225,9 @@ const RecieptDocument = ({ accountData }) => {
           {/* Middle Row: Paid To (Debit) & Total Amount */}
           <View style={[styles.infoSection, { borderTopWidth: 0 }]}>
             <View style={[styles.infoBox, { flex: 2 }]}>
-              <Text style={styles.label}>Received From / Account Name (Cr)</Text>
+              <Text style={styles.label}>
+                Received From / Account Name (Cr)
+              </Text>
               <Text style={styles.value}>
                 {data?.CUST_ACC} - {data?.ACCDESC}
               </Text>
@@ -265,6 +271,12 @@ const RecieptDocument = ({ accountData }) => {
                   {data.chqdate
                     ? dayjs(data.chqdate).format("DD-MM-YYYY")
                     : "-"}
+                </Text>
+              </View>
+              <View style={styles.infoBox}>
+                <Text style={styles.label}>Bank Name</Text>
+                <Text style={styles.value}>
+                  {data.Expr1 ? data.Expr1 : "-"}
                 </Text>
               </View>
             </View>

@@ -7,21 +7,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "MAIN";
-const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
-let API_PATHS = localStorage.getItem("apiPaths")
-  ? JSON.parse(localStorage.getItem("apiPaths"))
-  : "-";
-const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
-const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-  ? JSON.parse(localStorage.getItem("currentUser"))
-  : "";
-const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
-const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-
-// console.log("User Access", USER_ACCESS);
-const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-
 const SyncButton = ({ title, icon, onSync, colorClass = "blue" }) => {
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -78,6 +63,22 @@ const SyncButton = ({ title, icon, onSync, colorClass = "blue" }) => {
 };
 
 const CloudSync = () => {
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : "";
+  const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+  const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  console.log("User Access", USER_ACCESS);
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
   const handleSyncProcess = async (mode) => {
     try {
       // 1. GET data from SyncUtility

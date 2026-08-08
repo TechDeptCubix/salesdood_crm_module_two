@@ -161,6 +161,7 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         shipRef: header.po_ref || "",
         cfAgent: header.validity || "Testtttttttt",
         lcNo: header.lpo_no || "",
+        // discountAmount: header.po_disc || 0,
       }));
       // supplier object
       const supplierObj = {
@@ -171,6 +172,8 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
       setSupplierData(supplierObj);
       setSelectedSupplier(supplierObj);
+      setDiscountAmount(header.po_disc || 0)
+      setRoundOff(header.rdoff || 0)
 
       // LINE ITEMS MAPPING
       const mappedItems = response.map((row, index) => ({
@@ -338,7 +341,9 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
     const totalVat =
       !autoVatIsOn && vatAmountManual !== null
         ? round(vatAmountManual)
-        : rowVatSum;
+        : globalDiscount > 0
+          ? round(taxableAmount * (VATPERCENTAGE / 100))
+          : rowVatSum;
 
     const totalAmount = round(taxableAmount + totalVat);
 

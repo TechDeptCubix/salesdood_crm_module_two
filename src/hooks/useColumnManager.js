@@ -44,13 +44,14 @@ const useColumnManager = ({
   // Extract field names from base columns
   const fieldNames = useMemo(
     () => baseColumns.map((col) => col.field),
-    [baseColumns]
+    [baseColumns],
   );
 
   // Synchronize columnsOrder with fieldNames once data loads (if no API config exists yet)
   useEffect(() => {
     if (fieldNames.length > 0 && columnsOrder.length === 0) {
-      const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+      const defaultOrder =
+        defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
       setColumnsOrder(defaultOrder);
     }
   }, [fieldNames, defaultColumnsOrder]);
@@ -68,7 +69,7 @@ const useColumnManager = ({
       });
       return newWidths;
     },
-    [userResizedWidths, tableWidth, fieldNames, defaultColumnPercents]
+    [userResizedWidths, tableWidth, fieldNames, defaultColumnPercents],
   );
 
   // Initialize column visibility
@@ -103,19 +104,21 @@ const useColumnManager = ({
     handleResize();
     return () => resizeObserver.disconnect();
   }, []);
-
+  const columnWidthsRef = useRef({});
   // Update column widths when table width or settings change
   useEffect(() => {
     if (tableWidth > 0) {
       const newWidths = calculateColumnWidths();
       const keys = Object.keys(newWidths);
-      const changed = keys.some((key) => newWidths[key] !== columnWidths[key]);
+      const changed = keys.some(
+        (key) => newWidths[key] !== columnWidthsRef.current[key],
+      );
       if (changed) {
-        setColumnWidths(newWidths);
+        columnWidthsRef.current = newWidths;
+        setColumnWidths({ ...newWidths }); // new state triggers re-render
       }
     }
-  }, [tableWidth, calculateColumnWidths, columnWidths]);
-
+  }, [tableWidth, calculateColumnWidths]);
   // Handle column resize
   const handleColumnResize = useCallback(
     (params) => {
@@ -136,7 +139,7 @@ const useColumnManager = ({
       const recalculated = calculateColumnWidths(updated, base);
       setColumnWidths(recalculated);
     },
-    [userResizedWidths, calculateColumnWidths]
+    [userResizedWidths, calculateColumnWidths],
   );
 
   // Handle visibility change
@@ -210,7 +213,7 @@ const useColumnManager = ({
       newWidths[field] =
         prevWidth && prevWidth !== 0
           ? prevWidth
-          : defaultColumnPercents[field] ?? DEFAULT_PERCENT;
+          : (defaultColumnPercents[field] ?? DEFAULT_PERCENT);
     } else {
       newWidths[field] = 0;
     }
@@ -231,9 +234,9 @@ const useColumnManager = ({
       .map((field) => {
         const visible = columnVisibilityModel[field] !== false;
         const percent = visible
-          ? userResizedWidths[field] ??
-          defaultColumnPercents[field] ??
-          DEFAULT_PERCENT
+          ? (userResizedWidths[field] ??
+            defaultColumnPercents[field] ??
+            DEFAULT_PERCENT)
           : 0;
         return `${field}:${percent}`;
       })
@@ -318,15 +321,19 @@ const useColumnManager = ({
           });
 
           setUserResizedWidths(parsedWidths);
-          setColumnVisibilityModel((prev) => ({ ...prev, ...parsedVisibility }));
+          setColumnVisibilityModel((prev) => ({
+            ...prev,
+            ...parsedVisibility,
+          }));
         }
 
         if (config?.C_style2) {
           const orderArray = config.C_style2.split(";").map((field) =>
-            field.trim()
+            field.trim(),
           );
 
-          const defaultOrder = defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+          const defaultOrder =
+            defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
           const newFields = defaultOrder.filter((f) => !orderArray.includes(f));
           setColumnsOrder([...orderArray, ...newFields]);
         }
@@ -370,21 +377,14 @@ const useColumnManager = ({
       .map((field) => {
         const baseColumn = baseColumns.find((col) => col.field === field);
         if (!baseColumn) return null;
-
         return {
           ...baseColumn,
-          width: columnWidths[field] || baseColumn.minWidth || 100,
+          width: columnWidthsRef.current[field] || baseColumn.minWidth || 100,
           flex: 0,
         };
       })
       .filter(Boolean);
-  }, [
-    columnsOrder,
-    fieldNames,
-    columnVisibilityModel,
-    baseColumns,
-    columnWidths,
-  ]);
+  }, [columnsOrder, fieldNames, columnVisibilityModel, baseColumns]);
 
   return {
     tableRef,

@@ -311,6 +311,7 @@ const CubixInvoicePrint2PDF = ({
   reportSealImage,
   reportWatermarkImage,
   reportSignatureImage, // Optional prop override if signature is passed directly
+  hideSignature = false,
 }) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -325,7 +326,6 @@ const CubixInvoicePrint2PDF = ({
     currentUserData?.sign ||
     currentUserData?.user_signature ||
     null;
-  console.log("userSignatureBase64", userSignatureBase64);
   if (!invoiceData || invoiceData.length === 0) {
     return <Document />;
   }
@@ -340,10 +340,10 @@ const CubixInvoicePrint2PDF = ({
 
   // Data Filtering
   const filteredData = invoiceData.filter(
-    (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC"
+    (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC",
   );
   const hasUnitColumn = filteredData.some(
-    (item) => (item.unit || item.uom || "").trim() !== ""
+    (item) => (item.unit || item.uom || "").trim() !== "",
   );
 
   // Line Items Mapping
@@ -369,9 +369,11 @@ const CubixInvoicePrint2PDF = ({
   // Totals calculations
   const totalExclVat = filteredData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
-    0
+    0,
   );
-  const specialDiscount = Number(firstItem.disc_amt || firstItem.fdisc_amt || 0);
+  const specialDiscount = Number(
+    firstItem.disc_amt || firstItem.fdisc_amt || 0,
+  );
   const subTotal = totalExclVat - specialDiscount;
   const roundOffValue = Number(firstItem.e) || 0;
   const advancePercent = Number(firstItem.paid_amt || 0);
@@ -382,7 +384,9 @@ const CubixInvoicePrint2PDF = ({
 
   if (advancePercent > 0) {
     advanceReceived = subTotal * (advancePercent / 100);
-    vatAmount = isVatApplied ? Math.round(advanceReceived * vatPercent) / 100 : 0;
+    vatAmount = isVatApplied
+      ? Math.round(advanceReceived * vatPercent) / 100
+      : 0;
     grandTotal = advanceReceived + vatAmount + roundOffValue;
   } else {
     vatAmount = isVatApplied ? Math.round(subTotal * vatPercent) / 100 : 0;
@@ -404,7 +408,9 @@ const CubixInvoicePrint2PDF = ({
       maximumFractionDigits: 2,
     });
 
-  const colDescStyle = hasUnitColumn ? styles.colDescWithUnit : styles.colDescFull;
+  const colDescStyle = hasUnitColumn
+    ? styles.colDescWithUnit
+    : styles.colDescFull;
 
   return (
     <Document>
@@ -439,12 +445,19 @@ const CubixInvoicePrint2PDF = ({
               {/* LEFT: Customer Section */}
               <View style={styles.customerBox}>
                 <Text style={styles.label}>Billed To / Customer</Text>
-                <Text style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}>
+                <Text
+                  style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}
+                >
                   {firstItem.custref || firstItem.tr_desc || "Client Name"}
                 </Text>
 
                 {rawAddress ? (
-                  <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
+                  <Text
+                    style={[
+                      styles.value,
+                      { fontWeight: "normal", fontSize: 8, color: "#444" },
+                    ]}
+                  >
                     {rawAddress}
                   </Text>
                 ) : null}
@@ -510,28 +523,56 @@ const CubixInvoicePrint2PDF = ({
                 Description
               </Text>
               {hasUnitColumn && (
-                <Text style={[styles.cell, styles.colUnit, { fontWeight: "bold" }]}>
+                <Text
+                  style={[styles.cell, styles.colUnit, { fontWeight: "bold" }]}
+                >
                   Unit
                 </Text>
               )}
-              <Text style={[styles.cell, styles.colQty, { fontWeight: "bold" }]}>
+              <Text
+                style={[styles.cell, styles.colQty, { fontWeight: "bold" }]}
+              >
                 Qty
               </Text>
-              <Text style={[styles.cellRight, styles.colUnitPrice, { fontWeight: "bold" }]}>
+              <Text
+                style={[
+                  styles.cellRight,
+                  styles.colUnitPrice,
+                  { fontWeight: "bold" },
+                ]}
+              >
                 Unit Price
               </Text>
 
-              <Text style={[styles.cellRight, styles.colExclVat, { fontWeight: "bold" }]}>
+              <Text
+                style={[
+                  styles.cellRight,
+                  styles.colExclVat,
+                  { fontWeight: "bold" },
+                ]}
+              >
                 {"Excl. VAT\nAmount"}
               </Text>
 
               {isVatApplied && (
-                <Text style={[styles.cellRight, styles.colVatAmt, { fontWeight: "bold" }]}>
+                <Text
+                  style={[
+                    styles.cellRight,
+                    styles.colVatAmt,
+                    { fontWeight: "bold" },
+                  ]}
+                >
                   {`VAT @\n${vatPercent}%`}
                 </Text>
               )}
 
-              <Text style={[styles.cellRight, styles.colTotal, { fontWeight: "bold" }]}>
+              <Text
+                style={[
+                  styles.cellRight,
+                  styles.colTotal,
+                  { fontWeight: "bold" },
+                ]}
+              >
                 {"Total\n(Incl VAT)"}
               </Text>
             </View>
@@ -549,11 +590,17 @@ const CubixInvoicePrint2PDF = ({
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
                   <Text style={[styles.cell, colDescStyle]}>{item.desc}</Text>
                   {hasUnitColumn && (
-                    <Text style={[styles.cell, styles.colUnit]}>{item.uom}</Text>
+                    <Text style={[styles.cell, styles.colUnit]}>
+                      {item.uom}
+                    </Text>
                   )}
                   <Text style={[styles.cell, styles.colQty]}>{item.qty}</Text>
-                  <Text style={[styles.cellRight, styles.colUnitPrice]}>{item.unitPrice}</Text>
-                  <Text style={[styles.cellRight, styles.colExclVat]}>{item.exclVatAmount}</Text>
+                  <Text style={[styles.cellRight, styles.colUnitPrice]}>
+                    {item.unitPrice}
+                  </Text>
+                  <Text style={[styles.cellRight, styles.colExclVat]}>
+                    {item.exclVatAmount}
+                  </Text>
                   {isVatApplied && (
                     <Text style={[styles.cellRight, styles.colVatAmt]}>
                       {item.vatAmount}
@@ -577,14 +624,28 @@ const CubixInvoicePrint2PDF = ({
 
                   <View style={styles.summaryContainer}>
                     <View style={styles.wordsSideBox}>
-                      <Text style={[styles.value, { fontSize: 8.5, color: "#333", marginBottom: 10 }]}>
+                      <Text
+                        style={[
+                          styles.value,
+                          { fontSize: 8.5, color: "#333", marginBottom: 10 },
+                        ]}
+                      >
                         {amountInWords}
                       </Text>
 
                       {firstItem.terms && (
                         <View>
                           <Text style={styles.label}>Remarks / Terms</Text>
-                          <Text style={[styles.value, { fontWeight: "normal", fontSize: 8, color: "#444" }]}>
+                          <Text
+                            style={[
+                              styles.value,
+                              {
+                                fontWeight: "normal",
+                                fontSize: 8,
+                                color: "#444",
+                              },
+                            ]}
+                          >
                             {firstItem.terms}
                           </Text>
                         </View>
@@ -596,12 +657,16 @@ const CubixInvoicePrint2PDF = ({
                         <Text style={styles.totalLabel}>
                           {"Total\n(Excl. VAT)"}
                         </Text>
-                        <Text style={styles.totalValue}>{formatCurrency(totalExclVat)}</Text>
+                        <Text style={styles.totalValue}>
+                          {formatCurrency(totalExclVat)}
+                        </Text>
                       </View>
 
                       {specialDiscount > 0 && (
                         <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>Special Discount</Text>
+                          <Text style={styles.totalLabel}>
+                            Special Discount
+                          </Text>
                           <Text style={styles.totalValue}>
                             {formatCurrency(specialDiscount)}
                           </Text>
@@ -610,15 +675,21 @@ const CubixInvoicePrint2PDF = ({
 
                       {isVatApplied && (
                         <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>VAT ({vatPercent}%)</Text>
-                          <Text style={styles.totalValue}>{formatCurrency(vatAmount)}</Text>
+                          <Text style={styles.totalLabel}>
+                            VAT ({vatPercent}%)
+                          </Text>
+                          <Text style={styles.totalValue}>
+                            {formatCurrency(vatAmount)}
+                          </Text>
                         </View>
                       )}
 
                       {roundOffValue !== 0 && (
                         <View style={styles.totalRow}>
                           <Text style={styles.totalLabel}>Round Off</Text>
-                          <Text style={styles.totalValue}>{formatCurrency(roundOffValue)}</Text>
+                          <Text style={styles.totalValue}>
+                            {formatCurrency(roundOffValue)}
+                          </Text>
                         </View>
                       )}
 
@@ -633,10 +704,20 @@ const CubixInvoicePrint2PDF = ({
                           },
                         ]}
                       >
-                        <Text style={[styles.totalLabel, { fontWeight: "bold", color: "#000" }]}>
+                        <Text
+                          style={[
+                            styles.totalLabel,
+                            { fontWeight: "bold", color: "#000" },
+                          ]}
+                        >
                           GRAND TOTAL ({firstItem.fc || "AED"})
                         </Text>
-                        <Text style={[styles.totalValue, { fontSize: 9.5, color: "#000" }]}>
+                        <Text
+                          style={[
+                            styles.totalValue,
+                            { fontSize: 9.5, color: "#000" },
+                          ]}
+                        >
                           {formatCurrency(grandTotal)}
                         </Text>
                       </View>
@@ -649,6 +730,7 @@ const CubixInvoicePrint2PDF = ({
         </View>
 
         {/* Fixed Bottom Signature Section */}
+
         <View style={styles.signatureSection} fixed>
           <View style={styles.signatureCol}>
             <View style={styles.signatureLine} />
@@ -664,22 +746,24 @@ const CubixInvoicePrint2PDF = ({
 
           <View style={styles.signatureCol}>
             {/* Signature & Seal side-by-side or combined */}
-            <View style={styles.sealAndSignatureWrapper}>
-              {userSignatureBase64 ? (
-                <Image
-                  src={
-                    userSignatureBase64.startsWith("data:")
-                      ? userSignatureBase64
-                      : `data:image/png;base64,${userSignatureBase64}`
-                  }
-                  style={styles.signatureImage}
-                />
-              ) : null}
+            {!hideSignature && (
+              <View style={styles.sealAndSignatureWrapper}>
+                {userSignatureBase64 ? (
+                  <Image
+                    src={
+                      userSignatureBase64.startsWith("data:")
+                        ? userSignatureBase64
+                        : `data:image/png;base64,${userSignatureBase64}`
+                    }
+                    style={styles.signatureImage}
+                  />
+                ) : null}
 
-              {reportSealImage ? (
-                <Image src={reportSealImage} style={styles.sealImage} />
-              ) : null}
-            </View>
+                {reportSealImage ? (
+                  <Image src={reportSealImage} style={styles.sealImage} />
+                ) : null}
+              </View>
+            )}
 
             <View style={styles.signatureLine} />
             <Text style={styles.signatureLabel}>For {activeCompanyName}</Text>

@@ -754,6 +754,7 @@ const Voucher = () => {
       updated[index] = {
         ...updated[index],
         FCBalAmt: fcBalAmt,
+        curamount: fcBalAmt,
         AMOUNT: Number(fcBalAmt * rate).toFixed(2),
       };
       return updated;
