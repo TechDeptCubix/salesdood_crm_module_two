@@ -488,23 +488,28 @@ const PurchaseInvoice = ({
       ),
     );
 
-    const totalVat =
-      !autoVatIsOn &&
-        vatAmountManual !== null
-        ? round(vatAmountManual)
-        : rowVatSum;
-
-    // Gross Amount
-    const isImport = documentData.purchaseType === "Import";
-    const grossAmount = round(
-      isImport ? rowTaxableSum : rowTaxableSum + totalVat,
-    );
-
     const globalDiscount =
       Number(discountAmount) || 0;
 
     const roundOffValue =
       Number(roundOff) || 0;
+
+    // Taxable Amount after discount
+    const taxableAmount = round(rowTaxableSum - globalDiscount);
+
+    const totalVat =
+      !autoVatIsOn &&
+        vatAmountManual !== null
+        ? round(vatAmountManual)
+        : globalDiscount > 0
+          ? round(taxableAmount * (VATPERCENTAGE / 100))
+          : rowVatSum;
+
+    // Gross Amount
+    const isImport = documentData.purchaseType === "Import";
+    const grossAmount = round(
+      isImport ? rowTaxableSum : rowTaxableSum + rowVatSum,
+    );
 
     // Extra Cost
     const totalOtherCosts = (
@@ -526,9 +531,7 @@ const PurchaseInvoice = ({
 
     // Net Amount
     const netAmount = round(
-      grossAmount -
-      globalDiscount +
-      roundOffValue,
+      taxableAmount + totalVat + roundOffValue,
     );
 
     const currencyRate =
@@ -541,7 +544,7 @@ const PurchaseInvoice = ({
 
     return {
       taxableAmount:
-        rowTaxableSum.toFixed(2),
+        taxableAmount.toFixed(2),
 
       vatAmount:
         totalVat.toFixed(2),

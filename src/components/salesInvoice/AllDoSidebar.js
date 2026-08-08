@@ -8,15 +8,60 @@ import {
 
 // Default Transaction type mapping and color configuration
 const TRANSACTION_TYPES = {
-  S: { label: "Sales", color: "#3b82f6", qtyColor: "#dc2626", isInbound: false },
-  R: { label: "Purchase", color: "#3b82f6", qtyColor: "#16a34a", isInbound: true },
-  C: { label: "Sales Return", color: "#f59e0b", qtyColor: "#16a34a", isInbound: true },
-  D: { label: "Purchase Return", color: "#8b5cf6", qtyColor: "#dc2626", isInbound: false },
-  I: { label: "Stock Transfer In", color: "#06b6d4", qtyColor: "#16a34a", isInbound: true },
-  O: { label: "Stock Transfer Out", color: "#ec4899", qtyColor: "#dc2626", isInbound: false },
-  L: { label: "Location Transfer", color: "#6366f1", qtyColor: "#dc2626", isInbound: false },
-  P: { label: "Project Issue", color: "#ef4444", qtyColor: "#dc2626", isInbound: false },
-  Op: { label: "Opening", color: "#64748b", qtyColor: "#64748b", isInbound: null },
+  S: {
+    label: "Sales",
+    color: "#3b82f6",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  },
+  R: {
+    label: "Purchase",
+    color: "#3b82f6",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  },
+  C: {
+    label: "Sales Return",
+    color: "#f59e0b",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  },
+  D: {
+    label: "Purchase Return",
+    color: "#8b5cf6",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  },
+  I: {
+    label: "Stock Transfer In",
+    color: "#06b6d4",
+    qtyColor: "#16a34a",
+    isInbound: true,
+  },
+  O: {
+    label: "Stock Transfer Out",
+    color: "#ec4899",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  },
+  L: {
+    label: "Location Transfer",
+    color: "#6366f1",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  },
+  P: {
+    label: "Project Issue",
+    color: "#ef4444",
+    qtyColor: "#dc2626",
+    isInbound: false,
+  },
+  Op: {
+    label: "Opening",
+    color: "#64748b",
+    qtyColor: "#64748b",
+    isInbound: null,
+  },
 };
 
 // Conditional formatting overrides based on the batch value
@@ -37,12 +82,14 @@ const BATCH_TRANSACTION_OVERRIDES = {
   DEMOR: {
     I: { label: "Demo Return In", color: "#16a34a", qtyColor: "#16a34a" }, // Green In
     O: { label: "Demo Return Out", color: "#e11d48", qtyColor: "#dc2626" }, // Red Out
-  }
+  },
 };
 
 const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [isToggleOn, setIsToggleOn] = useState(false);
-  const [selectedDepartment, setSelectedDepartment] = useState(CURRENT_SELECTED_DEPARTMENT);
+  const [selectedDepartment, setSelectedDepartment] = useState(
+    CURRENT_SELECTED_DEPARTMENT,
+  );
   const [departmentList, setDepartmentList] = useState([]);
   const [columns, setColumns] = useState([]);
   const [rows, setRows] = useState([]);
@@ -59,20 +106,27 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     const cleanBatch = String(batchVal || "").trim();
 
     // Evaluate if a custom override matches this specific batch and transaction type
-    if (BATCH_TRANSACTION_OVERRIDES[cleanBatch] && BATCH_TRANSACTION_OVERRIDES[cleanBatch][typeCode]) {
+    if (
+      BATCH_TRANSACTION_OVERRIDES[cleanBatch] &&
+      BATCH_TRANSACTION_OVERRIDES[cleanBatch][typeCode]
+    ) {
       return BATCH_TRANSACTION_OVERRIDES[cleanBatch][typeCode];
     }
 
     // Fall back to the default structural maps
-    return TRANSACTION_TYPES[typeCode] || { label: typeCode, color: "#64748b", qtyColor: "#64748b" };
+    return (
+      TRANSACTION_TYPES[typeCode] || {
+        label: typeCode,
+        color: "#64748b",
+        qtyColor: "#64748b",
+      }
+    );
   };
 
   const configureColumns = (generatedColumns, isAllTransactions = false) => {
     return generatedColumns
       .filter((col) => col.field !== "Actqty")
       .map((col) => {
-
-
         // Configure Type column
         if (col.field === "Type") {
           return {
@@ -148,7 +202,8 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       userAccessString = currentUser[0].useraccess;
     }
     let allDepartments = currentUser || [];
-    const currentSelectedDepartment = localStorage.getItem("currentSelectedDepartment") || "-";
+    const currentSelectedDepartment =
+      localStorage.getItem("currentSelectedDepartment") || "-";
 
     if (userAccessString.includes("-CD")) {
       setDepartmentList([{ DEPTNO: currentSelectedDepartment }]);
@@ -183,7 +238,10 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       return;
     }
 
-    const safeProductId = String(selectedProduct?.Code || "").replace(/\//g, "%2F");
+    const safeProductId = String(selectedProduct?.Code || "").replace(
+      /\//g,
+      "%2F",
+    );
 
     const fetchData = async () => {
       setLoading(true);
@@ -214,10 +272,18 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
           const rowsWithIds = generateRowsWithIds(dataWithRunningTotal);
           setRows(rowsWithIds);
 
-          const generatedColumns = generateColumnsFromData(dataWithRunningTotal);
-          const configuredColumns = configureColumns(generatedColumns, isAllTransactions);
-          const filteredColumns = configuredColumns.filter((col) => col.field !== "RunningQty");
-          const qtyIndex = filteredColumns.findIndex((col) => col.field === "Qty");
+          const generatedColumns =
+            generateColumnsFromData(dataWithRunningTotal);
+          const configuredColumns = configureColumns(
+            generatedColumns,
+            isAllTransactions,
+          );
+          const filteredColumns = configuredColumns.filter(
+            (col) => col.field !== "RunningQty",
+          );
+          const qtyIndex = filteredColumns.findIndex(
+            (col) => col.field === "Qty",
+          );
 
           const runningQtyColumn = {
             field: "RunningQty",
@@ -230,13 +296,18 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
             hideable: true,
             valueFormatter: (params) => {
               const value = params.value;
-              return value != null && !isNaN(value) ? Number(value).toFixed(3) : "0.000";
+              return value != null && !isNaN(value)
+                ? Number(value).toFixed(3)
+                : "0.000";
             },
             renderCell: (params) => {
               const value = params.value;
-              const displayValue = value != null && !isNaN(value) ? String(value) : "0.000";
+              const displayValue =
+                value != null && !isNaN(value) ? String(value) : "0.000";
               return (
-                <div style={{ textAlign: "right", width: "100%" }}>{displayValue}</div>
+                <div style={{ textAlign: "right", width: "100%" }}>
+                  {displayValue}
+                </div>
               );
             },
           };
@@ -292,8 +363,8 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       onToggleChange={handleToggle}
       departmentList={departmentList}
       selectedDepartment={selectedDepartment}
-      pageSize={50}
-      pageSizeOptions={[10, 25, 50]}
+      pageSize={100}
+      pageSizeOptions={[10, 25, 50, 100]}
       height={500}
       onToggleTrYear={toggleTrYear}
       currentTrYear={trYear}

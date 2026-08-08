@@ -7,7 +7,14 @@ import React, {
 } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import { Plus, Trash, Settings, Eye, EyeOff, Minus } from "lucide-react";
-import { Autocomplete, FormControl, InputBase, MenuItem, Select, TextField } from "@mui/material";
+import {
+  Autocomplete,
+  FormControl,
+  InputBase,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
 import { VscInsert } from "react-icons/vsc";
 import useApi from "../../hooks/useApi";
 import useColumnManager from "../../hooks/useColumnManager";
@@ -45,7 +52,8 @@ const GenericInvoiceTable = ({
   currentStockInhand,
   mode,
   documentType,
-  itemPricing, disabledFields = []
+  itemPricing,
+  disabledFields = [],
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const DEPARTMENT =
@@ -96,6 +104,7 @@ const GenericInvoiceTable = ({
   const currentRequestRef = useRef(null);
   const isShowingStockAlertRef = useRef(false);
   const minusQtyApprovedRowsRef = useRef(new Set());
+  const isShowingBelowCostAlertRef = useRef(false);
 
   const [locationOptions, setLocationOptions] = useState([]);
   const [rowUnitOptions, setRowUnitOptions] = useState({});
@@ -198,7 +207,8 @@ const GenericInvoiceTable = ({
 
         if (isEmpty) {
           alert(
-            `Please fill in the ${fieldDisplayNames[field] || field
+            `Please fill in the ${
+              fieldDisplayNames[field] || field
             } field for row ${i + 1} before adding a new row.`,
           );
 
@@ -755,8 +765,6 @@ const GenericInvoiceTable = ({
         const mappedLocations = mapLocationApiResponse(locationData);
         // console.log("Mapped Locations:", mappedLocations);
         setLocationOptions(mappedLocations);
-
-
       } catch (err) {
         console.error("Error fetching locations or departments:", err);
         setLocationOptions([]);
@@ -765,8 +773,6 @@ const GenericInvoiceTable = ({
 
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
-
-
 
   const insertRowAbove = () => {
     if (!validateCodeField()) {
@@ -864,7 +870,11 @@ const GenericInvoiceTable = ({
           }
 
           // Clear qty when reactivating an inactive item
-          if (field === "isActive" && value === "Yes" && item.isActive === "No") {
+          if (
+            field === "isActive" &&
+            value === "Yes" &&
+            item.isActive === "No"
+          ) {
             updatedItem.qty = "";
           }
 
@@ -932,12 +942,7 @@ const GenericInvoiceTable = ({
       }
       setShowSidebar(true);
     },
-    [
-      setCurrentLocation,
-      setShowSidebar,
-      clearHoverTimeout,
-      currentLocation,
-    ],
+    [setCurrentLocation, setShowSidebar, clearHoverTimeout, currentLocation],
   );
 
   const hideSidebarWithDelay = useCallback(() => {
@@ -1007,7 +1012,8 @@ const GenericInvoiceTable = ({
         "PURCHASEINVOICE",
         "PURCHASE_ORDER",
         "SAMPLE_ISSUE",
-        "STOCKTRANSFERIN", "PRODUCTION"
+        "STOCKTRANSFERIN",
+        "PRODUCTION",
       ];
       const screenCode = config.screenCode
         ? config.screenCode.toUpperCase()
@@ -1030,10 +1036,10 @@ const GenericInvoiceTable = ({
               ? 0
               : useCost
                 ? selectedItem.Cost ||
-                selectedItem.unitCost ||
-                selectedItem.UnitCost ||
-                selectedItem.UNISTCOST ||
-                0
+                  selectedItem.unitCost ||
+                  selectedItem.UnitCost ||
+                  selectedItem.UNISTCOST ||
+                  0
                 : selectedItem.SelPrice || selectedItem.SELPRICE || 0;
 
           return {
@@ -1042,7 +1048,12 @@ const GenericInvoiceTable = ({
             description: selectedItem.Description,
             unit: assignedUnit,
             itemCost: selectedItem.Cost || 0,
-            dac: selectedItem.dac ?? selectedItem.Dac ?? item.dac ?? item.DAC ?? "0",
+            dac:
+              selectedItem.dac ??
+              selectedItem.Dac ??
+              item.dac ??
+              item.DAC ??
+              "0",
             [priceField]: finalPrice,
           };
         }
@@ -1293,10 +1304,26 @@ const GenericInvoiceTable = ({
   const validateStock = useCallback(
     (item, requestedQty, availableStock, isBlur = false) => {
       // console.log("item", item)
-      if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER","SAMPLEISSUE"].includes(documentType)) return true;
+      if (
+        ![
+          "SALESINVOICE",
+          "SALESORDER",
+          "PRODUCTION",
+          "DELIVERYORDER",
+          "LOCATIONTRANSFER",
+          "SAMPLEISSUE",
+        ].includes(documentType)
+      )
+        return true;
 
       // Skip validation for service items (dac === "1")
-      if (item.dac === "1" || item.dac === true || item.DAC === true || itemPricing?.dac === true) return true;
+      if (
+        item.dac === "1" ||
+        item.dac === true ||
+        item.DAC === true ||
+        itemPricing?.dac === true
+      )
+        return true;
 
       // Skip validation for inactive items
       if (String(item.isActive || "").toLowerCase() === "no") return true;
@@ -1374,7 +1401,17 @@ const GenericInvoiceTable = ({
 
   useEffect(() => {
     if (focusedRowId === null || currentStockInhand === null) return;
-    if (!["SALESINVOICE", "SALESORDER", "PRODUCTION", "DELIVERYORDER", "LOCATIONTRANSFER","SAMPLEISSUE"].includes(documentType)) return;
+    if (
+      ![
+        "SALESINVOICE",
+        "SALESORDER",
+        "PRODUCTION",
+        "DELIVERYORDER",
+        "LOCATIONTRANSFER",
+        "SAMPLEISSUE",
+      ].includes(documentType)
+    )
+      return;
 
     // Prevent re-entry while an alert/confirm is already open
     if (isShowingStockAlertRef.current) return;
@@ -1521,7 +1558,11 @@ const GenericInvoiceTable = ({
           if (field === "unitPrice" || field === "unitCost") {
             const enteredPrice = Number(newValue) || 0;
             const costAvgVal = Number(itemPricing?.costAvg) || 0;
-            if (enteredPrice > 0 && costAvgVal > 0 && enteredPrice < costAvgVal) {
+            if (
+              enteredPrice > 0 &&
+              costAvgVal > 0 &&
+              enteredPrice < costAvgVal
+            ) {
               updatedItem._belowCost = true;
             } else {
               delete updatedItem._belowCost;
@@ -1636,7 +1677,8 @@ const GenericInvoiceTable = ({
                 }}
                 onInput={(e) => {
                   e.target.style.height = "auto";
-                  e.target.style.height = Math.max(e.target.scrollHeight, 60) + "px";
+                  e.target.style.height =
+                    Math.max(e.target.scrollHeight, 60) + "px";
                 }}
                 onFocus={(e) => {
                   e.stopPropagation();
@@ -1664,7 +1706,11 @@ const GenericInvoiceTable = ({
                     navigateToNextCell(rowId, field);
                   } else if (e.key === "Escape") {
                     e.preventDefault();
-                    updateItemWithFlagReset(rowId, field, descriptionOriginalValue);
+                    updateItemWithFlagReset(
+                      rowId,
+                      field,
+                      descriptionOriginalValue,
+                    );
                     setEditingDescriptionCell(null);
                     handleCellBlur();
                   }
@@ -1818,7 +1864,6 @@ const GenericInvoiceTable = ({
                 debouncedFetchSuggestions(value, rowId);
               }
             }}
-
             onBlur={(e) => {
               e.stopPropagation();
 
@@ -1870,13 +1915,19 @@ const GenericInvoiceTable = ({
               }
 
               // PRICE VALIDATION - Only for price fields and SALESINVOICE
-              const priceField = Object.values(config.columnFieldMap).includes("unitCost")
+              const priceField = Object.values(config.columnFieldMap).includes(
+                "unitCost",
+              )
                 ? "unitCost"
                 : "unitPrice";
 
               if (
-                (field === priceField || field === "unitPrice" || field === "unitCost") &&
-                (documentType === "SALESINVOICE" || documentType === "SALESORDER")) {
+                (field === priceField ||
+                  field === "unitPrice" ||
+                  field === "unitCost") &&
+                (documentType === "SALESINVOICE" ||
+                  documentType === "SALESORDER")
+              ) {
                 const enteredPrice = parseFloat(e.target.value);
 
                 // Only validate if price is actually entered (not empty, not zero)
@@ -1896,11 +1947,17 @@ const GenericInvoiceTable = ({
                     constraints.push(costAvg);
                   }
 
-                  const minPrice = constraints.length > 0 ? Math.max(...constraints) : 0;
+                  const minPrice =
+                    constraints.length > 0 ? Math.max(...constraints) : 0;
 
                   if (minPrice > 0 && enteredPrice < minPrice) {
-                    alert(`Below cost`);
-                    updateItemWithFlagReset(rowId, field);
+                    if (!isShowingBelowCostAlertRef.current) {
+                      // guard against re-entry
+                      isShowingBelowCostAlertRef.current = true;
+                      alert(`Below cost`);
+                      isShowingBelowCostAlertRef.current = false;
+                      updateItemWithFlagReset(rowId, field, e.target.value); // keep entered value
+                    }
                     handleCellBlur();
                     return;
                   }
@@ -1915,7 +1972,6 @@ const GenericInvoiceTable = ({
                 }
               }, 150);
             }}
-
             onKeyDown={(e) => {
               if (e.key === " " && type !== "number") {
                 e.stopPropagation();
@@ -2109,7 +2165,6 @@ const GenericInvoiceTable = ({
             <Select
               value={safeValue}
               disabled={disabledFields.includes(field)}
-
               onChange={(e) => {
                 e.stopPropagation();
                 updateItem(params.row.id, field, e.target.value);
@@ -2161,10 +2216,16 @@ const GenericInvoiceTable = ({
                 position: "relative",
                 fontSize: "0.875rem",
                 opacity: disabledFields.includes(field) ? 1 : 1,
-                backgroundColor: disabledFields.includes(field) ? "#f3f4f6" : "transparent",
-                cursor: disabledFields.includes(field) ? "not-allowed" : "inherit",
+                backgroundColor: disabledFields.includes(field)
+                  ? "#f3f4f6"
+                  : "transparent",
+                cursor: disabledFields.includes(field)
+                  ? "not-allowed"
+                  : "inherit",
                 "& .MuiSelect-select": {
-                  cursor: disabledFields.includes(field) ? "not-allowed" : "inherit",
+                  cursor: disabledFields.includes(field)
+                    ? "not-allowed"
+                    : "inherit",
                   color: disabledFields.includes(field) ? "#9ca3af" : "inherit",
                 },
 
@@ -2195,14 +2256,17 @@ const GenericInvoiceTable = ({
                   visibility: "visible",
                 },
                 "& .MuiDataGrid-row:hover": { backgroundColor: "#f3f4f6" },
-                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within": {
-                  outline: "none",
-                },
+                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
+                  {
+                    outline: "none",
+                  },
                 "& .MuiDataGrid-row.Mui-selected": {
                   backgroundColor: "#dbeafe",
                   "&:hover": { backgroundColor: "#bfdbfe" },
                 },
-                "& .MuiDataGrid-row:nth-of-type(even)": { backgroundColor: "#fafafa" },
+                "& .MuiDataGrid-row:nth-of-type(even)": {
+                  backgroundColor: "#fafafa",
+                },
               }}
             >
               {validOptions.map((option) => (
@@ -2282,11 +2346,13 @@ const GenericInvoiceTable = ({
               }
             }}
             disabled={!isVatApplied}
-            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${effectiveVatStatus
-              ? "bg-blue-500 text-white"
-              : "bg-gray-300 text-gray-700"
-              } ${!isVatApplied ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-              }`}
+            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+              effectiveVatStatus
+                ? "bg-blue-500 text-white"
+                : "bg-gray-300 text-gray-700"
+            } ${
+              !isVatApplied ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
             title={!isVatApplied ? "VAT must be applied at document level" : ""}
           >
             {effectiveVatStatus ? `${VATPERCENTAGE}%` : "0%"}{" "}
@@ -2311,7 +2377,11 @@ const GenericInvoiceTable = ({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              updateItem(params.row.id, field, isActive ? inactiveValue : activeValue);
+              updateItem(
+                params.row.id,
+                field,
+                isActive ? inactiveValue : activeValue,
+              );
             }}
             onFocus={(e) => {
               e.stopPropagation();
@@ -2319,10 +2389,19 @@ const GenericInvoiceTable = ({
               setFocusedRowId(rowId);
             }}
             onKeyDown={(e) => {
-              if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+              if (
+                ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+                  e.key,
+                )
+              ) {
                 e.preventDefault();
                 e.stopPropagation();
-                const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+                const direction = {
+                  ArrowUp: "up",
+                  ArrowDown: "down",
+                  ArrowLeft: "left",
+                  ArrowRight: "right",
+                }[e.key];
                 navigateWithArrowKeys(rowId, field, direction);
                 return;
               }
@@ -2331,10 +2410,11 @@ const GenericInvoiceTable = ({
                 navigateToNextCell(rowId, field);
               }
             }}
-            className={`w-7 h-7 flex items-center justify-center rounded text-sm font-bold transition-colors cursor-pointer ${isActive
-              ? "bg-green-500 text-white hover:bg-green-600"
-              : "bg-red-500 text-white hover:bg-red-600"
-              }`}
+            className={`w-7 h-7 flex items-center justify-center rounded text-sm font-bold transition-colors cursor-pointer ${
+              isActive
+                ? "bg-green-500 text-white hover:bg-green-600"
+                : "bg-red-500 text-white hover:bg-red-600"
+            }`}
             title={isActive ? "Click to deactivate" : "Click to activate"}
           >
             {isActive ? <Plus size={12} /> : <Minus size={12} />}
@@ -2348,7 +2428,10 @@ const GenericInvoiceTable = ({
   const columns = useMemo(() => {
     const isBranchTransfer = documentData?.documentType === "BRANCHTRANSFER";
     const filteredColumns = columnManagerColumns.filter((col) => {
-      if (!isBranchTransfer && ["margin", "billedPrice", "billedAmount"].includes(col.field)) {
+      if (
+        !isBranchTransfer &&
+        ["margin", "billedPrice", "billedAmount"].includes(col.field)
+      ) {
         return false;
       }
       return true;
@@ -2361,10 +2444,15 @@ const GenericInvoiceTable = ({
         return getBaseColumn(
           field,
           { [field]: column.width },
-          { renderEditableCell, renderSelectCell, renderVatToggle, renderToggleCell },
+          {
+            renderEditableCell,
+            renderSelectCell,
+            renderVatToggle,
+            renderToggleCell,
+          },
           locationOptions,
           undefined,
-          documentData
+          documentData,
         );
       } else if (field === "unit") {
         return getBaseColumn(
@@ -2382,7 +2470,7 @@ const GenericInvoiceTable = ({
           },
           undefined,
           undefined,
-          documentData
+          documentData,
         );
       } else if (field === "salesperson") {
         return getBaseColumn(
@@ -2396,16 +2484,21 @@ const GenericInvoiceTable = ({
           },
           undefined,
           undefined,
-          documentData
+          documentData,
         );
       } else {
         return getBaseColumn(
           field,
           { [field]: column.width },
-          { renderEditableCell, renderSelectCell, renderVatToggle, renderToggleCell },
+          {
+            renderEditableCell,
+            renderSelectCell,
+            renderVatToggle,
+            renderToggleCell,
+          },
           undefined,
           undefined,
-          documentData
+          documentData,
         );
       }
     });
@@ -2420,7 +2513,8 @@ const GenericInvoiceTable = ({
     rowUnitOptions,
     getBaseColumn,
     salesmanOptions,
-    documentData, disabledFields
+    documentData,
+    disabledFields,
   ]);
 
   useEffect(() => {
@@ -2543,10 +2637,10 @@ const GenericInvoiceTable = ({
                 backgroundColor: "#f3f4f6",
               },
               "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
-              {
-                outline: "2px solid #3b82f6",
-                outlineOffset: "-1px",
-              },
+                {
+                  outline: "2px solid #3b82f6",
+                  outlineOffset: "-1px",
+                },
               "& .MuiDataGrid-row.Mui-selected": {
                 backgroundColor: "inherit",
               },
@@ -2584,10 +2678,11 @@ const GenericInvoiceTable = ({
               <button
                 onClick={deleteSelectedItems}
                 disabled={selectedRowIds?.length === 0}
-                className={`inline-flex items-center px-2 py-2 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed ${selectedRowIds?.length > 0
-                  ? "bg-red-500 hover:bg-red-600"
-                  : "bg-red-300"
-                  }`}
+                className={`inline-flex items-center px-2 py-2 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                  selectedRowIds?.length > 0
+                    ? "bg-red-500 hover:bg-red-600"
+                    : "bg-red-300"
+                }`}
               >
                 <Trash className="w-4 h-4 mr-2 lg:flex hidden" />
                 Delete

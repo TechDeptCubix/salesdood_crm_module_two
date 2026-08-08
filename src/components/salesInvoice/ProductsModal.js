@@ -102,8 +102,7 @@ const ProductListing = ({
     baseUrl: BASE_URL,
     companyCode: COMPANY_CODE,
     defaultColumnPercents,
-    generateColumnsFunction: (data) =>
-      generateColumnsFromData(data, IMAGE_PATH),
+    generateColumnsFunction: (data) => generateColumnsFromData(data),
     request,
     imagePath: BASE_URL,
   });
@@ -138,6 +137,7 @@ const ProductListing = ({
     DeliveryOrder: "Dorder",
     SalesOrder: "Sorder",
     Quotations: "Quot",
+    QuotationHistory: "Quot",
     PendingOrder: "Porder",
     OrderRequest: "Orderreq",
     SalesmanRequest: "Smanreq",
@@ -148,23 +148,29 @@ const ProductListing = ({
     Transit: "Transit",
     ItemDetails: "ItemDetails",
   };
+  const searchCounterRef = useRef(0);
+  const lastAppliedCounterRef = useRef(0);
+  const initiatedByUs = useRef(false);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (onSearchQueryChange) {
-        const queryToSend = searchTerm?.trim() === "" ? "-" : searchTerm?.trim();
+        searchCounterRef.current += 1;
+        const queryToSend =
+          searchTerm?.trim() === "" ? "-" : searchTerm?.trim();
+        initiatedByUs.current = true;
         onSearchQueryChange(queryToSend);
       }
-    }, 400);
-
+    }, 300);
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
 
   // Sync parent-provided `searchQuery` into local input when it changes
   useEffect(() => {
-    if (typeof searchQuery === "string") {
+    if (typeof searchQuery === "string" && !initiatedByUs.current) {
       setSearchTerm(searchQuery === "-" ? "" : searchQuery);
     }
+    initiatedByUs.current = false;
   }, [searchQuery]);
 
   // Arrow key navigation
@@ -379,6 +385,7 @@ const ProductListing = ({
       case "Transit":
       case "QuotationTrack":
       case "Quotations":
+      case "QuotationHistory":
       case "OrderRequest":
       case "Claim":
         return (
@@ -399,8 +406,7 @@ const ProductListing = ({
     console.log("selectedProduct EDIT:", selectedProduct);
 
     if (selectedProduct?.Code) {
-      const route =
-        "/itemCreation";
+      const route = "/itemCreation";
 
       navigate(route, { state: selectedProduct.Code });
     }
@@ -451,7 +457,9 @@ const ProductListing = ({
   };
 
   return (
-    <div className={`w-full bg-gray-50 flex flex-col ${isFullPage ? "min-h-screen" : "h-full"}`}>
+    <div
+      className={`w-full bg-gray-50 flex flex-col ${isFullPage ? "min-h-screen" : "h-full"}`}
+    >
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-25 z-40"
@@ -501,27 +509,30 @@ const ProductListing = ({
                   onClick={handleStockRefresh}
                   disabled={refreshingStock}
                   className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${refreshingStock
-                      ? "bg-gray-400 cursor-not-allowed text-white"
-                      : "bg-red-600 hover:bg-red-700 text-white"
-                    }`}
+    ${
+      refreshingStock
+        ? "bg-gray-400 cursor-not-allowed text-white"
+        : "bg-red-600 hover:bg-red-700 text-white"
+    }`}
                 >
                   <RefreshCcw
-                    className={`w-4 h-4 ${refreshingStock ? "animate-spin" : ""
-                      }`}
+                    className={`w-4 h-4 ${
+                      refreshingStock ? "animate-spin" : ""
+                    }`}
                   />
                   {refreshingStock ? "Refreshing..." : "Refresh"}
                 </button>
 
-                {(canUserSeeThis("AE")) && (
+                {canUserSeeThis("AE") && (
                   <button
                     disabled={!selectedProduct?.Code}
                     onClick={() => handleNavigateEdit(selectedProduct)}
                     className={`px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2
-    ${selectedProduct?.Code
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : "bg-gray-300 cursor-not-allowed text-gray-500"
-                      }`}
+    ${
+      selectedProduct?.Code
+        ? "bg-blue-600 hover:bg-blue-700 text-white"
+        : "bg-gray-300 cursor-not-allowed text-gray-500"
+    }`}
                   >
                     <PencilLine className="w-4 h-4" />
                     <span>{canUserSeeThis("AE") ? "Edit" : "View"} </span>
@@ -532,15 +543,17 @@ const ProductListing = ({
                   onButtonClick={handleButtonClick}
                   selectedProduct={selectedProduct}
                 />
-                {CURRENT_USER_ROLE?.toLowerCase() === 'admin' || CURRENT_USER_ROLE?.toLowerCase() === 'coordinator' &&
+                {(CURRENT_USER_ROLE?.toLowerCase() === "admin" ||
+                  CURRENT_USER_ROLE?.toLowerCase() === "coordinator" ||
+                  checkIfUserHasAccess("GV")) && (
                   <button
                     onClick={() => setShowColumnManager(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg  font-medium transition-colors flex items-center gap-2"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
                   >
                     <Settings className="w-4 h-4" />
-                    <span className="">Columns</span>
+                    <span>Columns</span>
                   </button>
-                }
+                )}
                 {/* {selectedProduct && handleProductSelect && (
                   <button
                     onClick={() => handleProductSelect(selectedProduct)}
@@ -558,7 +571,7 @@ const ProductListing = ({
             style={{
               height: isFullPage ? "calc(100vh - 420px)" : "calc(60vh - 120px)",
               minHeight: isFullPage ? "400px" : "280px",
-              maxHeight: isFullPage ? "none" : "480px"
+              maxHeight: isFullPage ? "none" : "480px",
             }}
             ref={tableRef}
           >

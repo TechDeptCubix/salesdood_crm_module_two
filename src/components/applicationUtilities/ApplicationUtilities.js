@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Settings,
   Database,
@@ -20,43 +20,64 @@ const PlaceholderComponent = ({ title }) => (
 );
 
 const ApplicationUtilities = () => {
-  const [activeTab, setActiveTab] = useState("Cloud Sync");
+  const currentUser = useMemo(
+    () => JSON.parse(localStorage.getItem("currentUser") || "[]"),
+    [],
+  );
+  const isAdmin = currentUser[0]?.accessgrp?.trim()?.toUpperCase() === "ADMIN";
 
-  const menuItems = [
+  const allMenuItems = [
     {
       id: "Cloud Sync",
       icon: <Cloud size={18} />,
       component: <CloudSync />,
+      adminOnly: true,
     },
     {
       id: "P3",
       icon: <Cpu size={18} />,
       component: <PlaceholderComponent title="P3" />,
+      adminOnly: true,
     },
     {
       id: "Accounts Transaction Integrity",
       icon: <ShieldCheck size={18} />,
       component: <PlaceholderComponent title="Transaction Integrity" />,
+      adminOnly: true,
     },
     {
       id: "System Settings",
       icon: <Settings size={18} />,
       component: <PlaceholderComponent title="System Settings" />,
+      adminOnly: true,
     },
     {
       id: "Manage Masters",
       icon: <Database size={18} />,
       component: <ManageMasters />,
+      adminOnly: false,
     },
     {
       id: "Cost Refresh Utilities",
       icon: <RefreshCcw size={18} />,
       component: <PlaceholderComponent title="Cost Refresh" />,
+      adminOnly: true,
     },
   ];
 
+  const menuItems = useMemo(
+    () => allMenuItems.filter((item) => isAdmin || !item.adminOnly),
+    [isAdmin],
+  );
+
+  const [activeTab, setActiveTab] = useState("Manage Masters");
+
+  const effectiveTab = menuItems.find((item) => item.id === activeTab)
+    ? activeTab
+    : menuItems[0]?.id;
+
   const activeContent = menuItems.find(
-    (item) => item.id === activeTab,
+    (item) => item.id === effectiveTab,
   )?.component;
 
   return (
@@ -79,14 +100,14 @@ const ApplicationUtilities = () => {
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                activeTab === item.id
+                effectiveTab === item.id
                   ? "bg-blue-600 text-white shadow-md shadow-blue-200"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
               <span
                 className={
-                  activeTab === item.id ? "text-white" : "text-slate-400"
+                  effectiveTab === item.id ? "text-white" : "text-slate-400"
                 }
               >
                 {item.icon}
@@ -101,7 +122,7 @@ const ApplicationUtilities = () => {
           <div className=" mx-auto">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-700">
-                {activeTab}
+                {effectiveTab}
               </h2>
             </div>
 

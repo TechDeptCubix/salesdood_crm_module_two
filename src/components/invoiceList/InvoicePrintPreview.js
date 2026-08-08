@@ -50,7 +50,7 @@ const InvoicePrintPreview = ({
   const cubixTemplates = [
     { id: "cubix", name: "Inv 1" },
     { id: "cubix2", name: "Inv 2" },
-
+    { id: "cubix3", name: "Inv 3" },
   ]
   const noCodeTemplates = [
     { id: "template1", name: "With Header" },
@@ -176,9 +176,10 @@ const InvoicePrintPreview = ({
           COMPANY_NAME,
           reportSealImage,
           reportWatermarkImage,
+          hideSignature: selectedPrintTemplate === "cubix3",
         };
         const cubixElement =
-          selectedPrintTemplate === "cubix2" ? (
+          selectedPrintTemplate === "cubix2" || selectedPrintTemplate === "cubix3" ? (
             <CubixInvoicePrint2PDF {...cubixProps} />
           ) : (
             <CubixInvoicePrintPDF {...cubixProps} />

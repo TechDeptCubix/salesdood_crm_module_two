@@ -191,7 +191,6 @@ import RSInspection from "./RealEstateDirectory/Pages/RSInspection.jsx";
 import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
 import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
 import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
-import UAEEInvoicingForm from "./components/test.js";
 import EInvoicingDashboard from "./components/e_invoicing/EInvoicingDashboard.jsx";
 // RealEstate
 
@@ -214,13 +213,19 @@ function AppContent() {
       try {
         // Append unique timestamp to bypass IIS caching completely
         const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
-          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
         });
         const serverData = await res.json();
 
-        console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
+        console.log(
+          `[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`,
+        );
 
-        if (serverData && serverData.version && serverData.version !== CURRENT_RUNNING_VERSION) {
+        if (
+          serverData &&
+          serverData.version &&
+          serverData.version !== CURRENT_RUNNING_VERSION
+        ) {
           triggerForceUpdateBanner();
         }
       } catch (err) {
@@ -229,10 +234,10 @@ function AppContent() {
     }
 
     function triggerForceUpdateBanner() {
-      if (document.getElementById('erp-update-banner')) return;
+      if (document.getElementById("erp-update-banner")) return;
 
-      const banner = document.createElement('div');
-      banner.id = 'erp-update-banner';
+      const banner = document.createElement("div");
+      banner.id = "erp-update-banner";
       banner.style.cssText = `
           position: fixed; bottom: 24px; right: 24px; 
           background: #1e293b; color: #f8fafc; padding: 16px 20px; 
@@ -250,9 +255,9 @@ function AppContent() {
 
       document.body.appendChild(banner);
 
-      document.getElementById('update-btn').addEventListener('click', () => {
+      document.getElementById("update-btn").addEventListener("click", () => {
         if (caches && caches.keys) {
-          caches.keys().then(names => {
+          caches.keys().then((names) => {
             for (let name of names) caches.delete(name);
           });
         }
@@ -262,7 +267,6 @@ function AppContent() {
 
     // 3. Trigger the check execution immediately
     checkForUpdates();
-
   }, [location.pathname]);
   return (
     <div className="flex lg:h-screen max-h-[100vh] overflow-y-auto scrollbar-thin">
@@ -356,10 +360,18 @@ function AppContent() {
                   />
                   <Route path="/purchase_order" element={<PurchaseOrder />} />{" "}
                   <Route path="/purchase_return" element={<PurchaseReturn />} />
-                  <Route path="/purchase_return_list" element={<PurchaseReturnList />} />
-                  <Route path="/purchase_enquiry" element={<PurchaseEnquiry />} />{" "}
-                  <Route path="/purchase_enquiry_list" element={<PurchaseEnquiryList />} />{" "}
-
+                  <Route
+                    path="/purchase_return_list"
+                    element={<PurchaseReturnList />}
+                  />
+                  <Route
+                    path="/purchase_enquiry"
+                    element={<PurchaseEnquiry />}
+                  />{" "}
+                  <Route
+                    path="/purchase_enquiry_list"
+                    element={<PurchaseEnquiryList />}
+                  />{" "}
                   <Route path="/work_order" element={<WorkOrder />} />{" "}
                   <Route path="/work_order_list" element={<WorkOrderList />} />
                   <Route path="/job_form" element={<JobForm />} />
@@ -374,7 +386,6 @@ function AppContent() {
                     element={<SalesOrderList />}
                   />
                   <Route path="/quotationList" element={<QuotationList />} />
-                  <Route path="/e_invoicing" element={<UAEEInvoicingForm />} />
                   <Route
                     path="/salesreturnList"
                     element={<SalesReturnList />}
@@ -449,15 +460,11 @@ function AppContent() {
                   />
                   <Route
                     path="/branch_transfer_list"
-                    element={
-                      <BranchTransferList />
-                    }
+                    element={<BranchTransferList />}
                   />
                   <Route
                     path="/branch_transfer_in_list"
-                    element={
-                      <BranchTransferInList />
-                    }
+                    element={<BranchTransferInList />}
                   />
                   <Route
                     path="/stock_transfer_out_list"
@@ -534,12 +541,11 @@ function AppContent() {
                       path="/customer_control/device_details"
                       element={<DeviceDetails />}
                     />
-
-                    <Route
-                      path="/settings/application_utilities"
-                      element={<ApplicationUtilities />}
-                    />
                   </Route>
+                  <Route
+                    path="/settings/application_utilities"
+                    element={<ApplicationUtilities />}
+                  />
                   <Route path="/stock_upload" element={<StockUpload />} />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
@@ -594,7 +600,10 @@ function AppContent() {
                   <Route path="pettyCashView" element={<PettyCashView />} />
                   <Route path="pettyCashPrint" element={<PettyCashPrint />} />
                   <Route path="itemCreation" element={<ItemCreation />} />
-                  <Route path="itemCreationAutoParts" element={<ItemCreationAutoParts />} />
+                  <Route
+                    path="itemCreationAutoParts"
+                    element={<ItemCreationAutoParts />}
+                  />
                   <Route
                     path="salespersonCreation"
                     element={<SalespersonCreation />}
@@ -645,12 +654,12 @@ function AppContent() {
                     path="financeMainDashboard"
                     element={<FinanceMainDashboard />}
                   /> */}
-                  <Route
-                    path="financeMainDashboard"
-                    element={<HomeNew />}
-                  />
+                  <Route path="financeMainDashboard" element={<HomeNew />} />
                   <Route path="billAllocation" element={<BillAllocation />} />
-                  <Route path="billAllocationMultiple" element={<BillAllocationMultiple />} />
+                  <Route
+                    path="billAllocationMultiple"
+                    element={<BillAllocationMultiple />}
+                  />
                   <Route path="vat_report" element={<VATReport />} />
                   <Route path="stock_report" element={<StockReport />} />
                   <Route
@@ -693,29 +702,48 @@ function AppContent() {
                   />
                   <Route path="price_updater" element={<PriceUpdater />} />
                   <Route path="price_manager" element={<PriceManager />} />
-
                   <Route path="unit_master" element={<UnitMaster />} />
                   <Route path="area_code_master" element={<AreaCodeMaster />} />
                   <Route path="category_master" element={<CategoryMaster />} />
-                  <Route path="subcategory_master" element={<SubcategoryMaster />} />
+                  <Route
+                    path="subcategory_master"
+                    element={<SubcategoryMaster />}
+                  />
                   <Route path="currency_master" element={<CurrencyMaster />} />
                   <Route path="group_master" element={<GroupMaster />} />
                   <Route path="subgroup_master" element={<SubgroupMaster />} />
                   <Route path="salesman_master" element={<SalesmanMaster />} />
                   <Route path="location_master" element={<LocationMaster />} />
-                  <Route path="common_master_creation" element={<CommonMasterCreation />} />
-                  <Route path="quotation_report" element={<QuotationReport />} />
+                  <Route
+                    path="common_master_creation"
+                    element={<CommonMasterCreation />}
+                  />
+                  <Route
+                    path="quotation_report"
+                    element={<QuotationReport />}
+                  />
                   {/* Real Estate Module Start*/}
-                  <Route path="buildingRegister" element={<BuildingRegister />} />
-                  <Route path="tenancyContractRegister" element={<TenancyContractRegister />} />
-                  <Route path="rentalUnitDashboard" element={<RentalUnitDashboard />} />
+                  <Route
+                    path="buildingRegister"
+                    element={<BuildingRegister />}
+                  />
+                  <Route
+                    path="tenancyContractRegister"
+                    element={<TenancyContractRegister />}
+                  />
+                  <Route
+                    path="rentalUnitDashboard"
+                    element={<RentalUnitDashboard />}
+                  />
                   <Route path="tenantRegister" element={<TenantRegister />} />
                   <Route path="tenantCreation" element={<TenantCreation />} />
-                  <Route path="contractAnalysis" element={<ContractAnalysis />} />
+                  <Route
+                    path="contractAnalysis"
+                    element={<ContractAnalysis />}
+                  />
                   <Route path="rsInspection" element={<RSInspection />} />
                   <Route path="rsDashboard" element={<RSDashboard />} />
                   <Route path="rsrv" element={<RSRV />} />
-
                   {/* Real Estate Module End*/}
                 </Route>
               </Route>
