@@ -40,10 +40,10 @@ export const CURRENT_EDITING_PRODUCT_LIST = getLocalStorageItem(
 export const CURRENT_SELECTED_DEPARTMENT = getLocalStorageItem(
   "currentSelectedDepartment",
 );
-console.log(
-  "Current selected department from constants",
-  CURRENT_SELECTED_DEPARTMENT,
-);
+// console.log(
+//   "Current selected department from constants",
+//   CURRENT_SELECTED_DEPARTMENT,
+// );
 export const CURRENT_USER = getLocalStorageItem("currentUser");
 export const CURRENT_USER_EMPLOYEE_ID = getLocalStorageItem(
   "currentUserEmployeeID",

@@ -15,7 +15,7 @@ export const PreviousRouteProvider = ({ children }) => {
    
     const current = location.pathname;
 
-    console.log("current path-->", current)
+    // console.log("current path-->", current)
   
     if(current === "/" || current === "/home"){
         sessionStorage.setItem("previousRoute", previousPath);

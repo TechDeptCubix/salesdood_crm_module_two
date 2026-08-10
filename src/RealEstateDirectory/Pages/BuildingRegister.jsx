@@ -19,7 +19,7 @@ const mapApiToForm = (api) => ({
     propertyType: api.PropertyType || '',
     buildingCategory: api.Category || '',
     status: api.BuildingStatus || '',
-    ownerName: api.OwnerID || '',
+    landlord: api.OwnerID || '',
     developer: api.Developer || '',
     numFloors: api.NoOfFloors || '',
     numUnits: api.NoOfUnits || '',
@@ -48,6 +48,8 @@ const mapApiToForm = (api) => ({
     email: api.Email || '',
     maintenanceCompany: api.MaintenanceCompany || '',
     securityCompany: api.SecurityCompany || '',
+    // othersIncome:api.RentalIncomeAccount || '',
+    // othersPrepaid:api.RentalIncomeAccount || '',
     rentIncome: api.RentalIncomeAccount || '',
     rentPrepaid: api.RentalIncomeAccountPP || '',
     serviceIncome: api.MaintenanceIncomeAccount || '',
@@ -98,6 +100,8 @@ const emptyFormState = {
     facilities: "", maintenanceCompany: "", securityCompany: "",
     insuranceDetails: "", utilityProviders: "",
     buildingManager: "", contactNumber: "", email: "",
+    latitude: "",
+    longitude: "",
     notes: "",
     landlord: "", landlordAddress: "", landlordPhone: "", landlordEmail: "",
     depositAcc: "", settlementAcc: "", cashAcc: "", pdcAcc: "", vatOutputAcc: "", vatInputAcc: "", ejariFixedAmt: "", ejariAcc: "", commissionAcc: "",
@@ -146,6 +150,34 @@ export default function BuildingRegister() {
     const [commissionModalOpen, setCommissionModalOpen] = useState(false);
     const [activeModalField, setActiveModalField] = useState(null);
 
+    // Income Account field states
+    const [rentIncomeAccount, setRentIncomeAccount] = useState("");
+    const [rentPrepaidAccount, setRentPrepaidAccount] = useState("");
+    const [serviceIncomeAccount, setServiceIncomeAccount] = useState("");
+    const [servicePrepaidAccount, setServicePrepaidAccount] = useState("");
+    const [ejariIncomeAccount, setEjariIncomeAccount] = useState("");
+    const [ejariPrepaidAccount, setEjariPrepaidAccount] = useState("");
+    const [commissionIncomeAccount, setCommissionIncomeAccount] = useState("");
+    const [commissionPrepaidAccount, setCommissionPrepaidAccount] = useState("");
+    const [parkingIncomeAccount, setParkingIncomeAccount] = useState("");
+    const [parkingPrepaidAccount, setParkingPrepaidAccount] = useState("");
+    const [othersIncomeAccount, setOthersIncomeAccount] = useState("");
+    const [othersPrepaidAccount, setOthersPrepaidAccount] = useState("");
+
+    // Income Account modal states
+    const [rentIncomeModalOpen, setRentIncomeModalOpen] = useState(false);
+    const [rentPrepaidModalOpen, setRentPrepaidModalOpen] = useState(false);
+    const [serviceIncomeModalOpen, setServiceIncomeModalOpen] = useState(false);
+    const [servicePrepaidModalOpen, setServicePrepaidModalOpen] = useState(false);
+    const [ejariIncomeModalOpen, setEjariIncomeModalOpen] = useState(false);
+    const [ejariPrepaidModalOpen, setEjariPrepaidModalOpen] = useState(false);
+    const [commissionIncomeModalOpen, setCommissionIncomeModalOpen] = useState(false);
+    const [commissionPrepaidModalOpen, setCommissionPrepaidModalOpen] = useState(false);
+    const [parkingIncomeModalOpen, setParkingIncomeModalOpen] = useState(false);
+    const [parkingPrepaidModalOpen, setParkingPrepaidModalOpen] = useState(false);
+    const [othersIncomeModalOpen, setOthersIncomeModalOpen] = useState(false);
+    const [othersPrepaidModalOpen, setOthersPrepaidModalOpen] = useState(false);
+
     useEffect(() => {
         fetchAccountList("ALL");
     }, []);
@@ -181,6 +213,18 @@ export default function BuildingRegister() {
             vatInputAcc: setVatInputAccount,
             ejariAcc: setEjariAccount,
             commissionAcc: setCommissionAccount,
+            rentIncome: setRentIncomeAccount,
+            rentPrepaid: setRentPrepaidAccount,
+            serviceIncome: setServiceIncomeAccount,
+            servicePrepaid: setServicePrepaidAccount,
+            ejariIncome: setEjariIncomeAccount,
+            ejariPrepaid: setEjariPrepaidAccount,
+            commissionIncome: setCommissionIncomeAccount,
+            commissionPrepaid: setCommissionPrepaidAccount,
+            parkingIncome: setParkingIncomeAccount,
+            parkingPrepaid: setParkingPrepaidAccount,
+            othersIncome: setOthersIncomeAccount,
+            othersPrepaid: setOthersPrepaidAccount,
         };
         setterMap[fieldId]("");
         setFormData((prev) => ({ ...prev, [fieldId]: "" }));
@@ -495,6 +539,8 @@ export default function BuildingRegister() {
                         lat: pos.coords.latitude,
                         lng: pos.coords.longitude,
                     },
+                    latitude: pos.coords.latitude.toFixed(5),
+                    longitude: pos.coords.longitude.toFixed(5),
                     gpsCoordinates: `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`,
                 }));
                 setLocating(false);
@@ -507,7 +553,7 @@ export default function BuildingRegister() {
     };
 
     const clearLocation = () => {
-        setFormData(prev => ({ ...prev, geoLocation: null, gpsCoordinates: '' }));
+        setFormData(prev => ({ ...prev, geoLocation: null, gpsCoordinates: '', latitude: '', longitude: '' }));
         setAddressInput('');
     };
 
@@ -525,6 +571,8 @@ export default function BuildingRegister() {
                 setFormData(prev => ({
                     ...prev,
                     geoLocation: { lat: parseFloat(lat), lng: parseFloat(lon), address: display_name },
+                    latitude: parseFloat(lat).toFixed(5),
+                    longitude: parseFloat(lon).toFixed(5),
                     gpsCoordinates: `${parseFloat(lat).toFixed(5)}, ${parseFloat(lon).toFixed(5)}`,
                 }));
             } else {
@@ -556,6 +604,18 @@ export default function BuildingRegister() {
         setVatInputAccount(building.vatInputAcc || "");
         setEjariAccount(building.ejariAcc || "");
         setCommissionAccount(building.commissionAcc || "");
+        setRentIncomeAccount(building.rentIncome || "");
+        setRentPrepaidAccount(building.rentPrepaid || "");
+        setServiceIncomeAccount(building.serviceIncome || "");
+        setServicePrepaidAccount(building.servicePrepaid || "");
+        setEjariIncomeAccount(building.ejariIncome || "");
+        setEjariPrepaidAccount(building.ejariPrepaid || "");
+        setCommissionIncomeAccount(building.commissionIncome || "");
+        setCommissionPrepaidAccount(building.commissionPrepaid || "");
+        setParkingIncomeAccount(building.parkingIncome || "");
+        setParkingPrepaidAccount(building.parkingPrepaid || "");
+        setOthersIncomeAccount(building.othersIncome || "");
+        setOthersPrepaidAccount(building.othersPrepaid || "");
     };
 
     const handleCreateNew = () => {
@@ -573,6 +633,18 @@ export default function BuildingRegister() {
         setVatInputAccount("");
         setEjariAccount("");
         setCommissionAccount("");
+        setRentIncomeAccount("");
+        setRentPrepaidAccount("");
+        setServiceIncomeAccount("");
+        setServicePrepaidAccount("");
+        setEjariIncomeAccount("");
+        setEjariPrepaidAccount("");
+        setCommissionIncomeAccount("");
+        setCommissionPrepaidAccount("");
+        setParkingIncomeAccount("");
+        setParkingPrepaidAccount("");
+        setOthersIncomeAccount("");
+        setOthersPrepaidAccount("");
     };
 
     const handleSave = async (e) => {
@@ -602,7 +674,7 @@ export default function BuildingRegister() {
             PropertyType: formData.propertyType || '',
             Category: "Premium",
             BuildingStatus: "Active",
-            OwnerID: "OWN-004",
+            OwnerID: formData.landlord || '',
             Developer: formData.developer || '',
             NoOfFloors: Number(formData.numFloors) || 0,
             NoOfUnits: Number(formData.numUnits) || 0,
@@ -632,6 +704,9 @@ export default function BuildingRegister() {
             Email: formData.email || '',
             MaintenanceCompany: formData.maintenanceCompany || '',
             SecurityCompany: formData.securityCompany || '',
+            // pending payload 
+            // OthersIncomeAccount: formData.othersIncome || '',
+            // OthersPrepaidAccount: formData.othersPrepaid || '',
             RentalIncomeAccount: formData.rentIncome || '',
             RentalIncomeAccountPP: formData.rentPrepaid || '',
             MaintenanceIncomeAccount: formData.serviceIncome || '',
@@ -725,6 +800,18 @@ export default function BuildingRegister() {
                 vatInputAcc: setVatInputAccount,
                 ejariAcc: setEjariAccount,
                 commissionAcc: setCommissionAccount,
+                rentIncome: setRentIncomeAccount,
+                rentPrepaid: setRentPrepaidAccount,
+                serviceIncome: setServiceIncomeAccount,
+                servicePrepaid: setServicePrepaidAccount,
+                ejariIncome: setEjariIncomeAccount,
+                ejariPrepaid: setEjariPrepaidAccount,
+                commissionIncome: setCommissionIncomeAccount,
+                commissionPrepaid: setCommissionPrepaidAccount,
+                parkingIncome: setParkingIncomeAccount,
+                parkingPrepaid: setParkingPrepaidAccount,
+                othersIncome: setOthersIncomeAccount,
+                othersPrepaid: setOthersPrepaidAccount,
             };
             const modalCloserMap = {
                 depositAcc: setDepositModalOpen,
@@ -735,6 +822,18 @@ export default function BuildingRegister() {
                 vatInputAcc: setVatInputModalOpen,
                 ejariAcc: setEjariModalOpen,
                 commissionAcc: setCommissionModalOpen,
+                rentIncome: setRentIncomeModalOpen,
+                rentPrepaid: setRentPrepaidModalOpen,
+                serviceIncome: setServiceIncomeModalOpen,
+                servicePrepaid: setServicePrepaidModalOpen,
+                ejariIncome: setEjariIncomeModalOpen,
+                ejariPrepaid: setEjariPrepaidModalOpen,
+                commissionIncome: setCommissionIncomeModalOpen,
+                commissionPrepaid: setCommissionPrepaidModalOpen,
+                parkingIncome: setParkingIncomeModalOpen,
+                parkingPrepaid: setParkingPrepaidModalOpen,
+                othersIncome: setOthersIncomeModalOpen,
+                othersPrepaid: setOthersPrepaidModalOpen,
             };
             setterMap[activeModalField](data.ACCOUNT);
             setFormData((prev) => ({ ...prev, [activeModalField]: data.ACCOUNT }));
@@ -991,8 +1090,9 @@ export default function BuildingRegister() {
                                             </a>
                                         </div>
                                     ) : (
-                                        <div className="mt-2">
-                                            <Input label="GPS Coordinates" id="gpsCoordinates" value={formData.gpsCoordinates} onChange={handleInputChange} placeholder="Latitude & Longitude (auto-filled by location)" />
+                                        <div className="mt-2 grid grid-cols-2 gap-2">
+                                            <Input label="Latitude" id="latitude" value={formData.latitude} onChange={handleInputChange} placeholder="e.g., 25.2048" />
+                                            <Input label="Longitude" id="longitude" value={formData.longitude} onChange={handleInputChange} placeholder="e.g., 55.2708" />
                                         </div>
                                     )}
                                 </div>
@@ -1159,16 +1259,16 @@ export default function BuildingRegister() {
 
                                     {/* Sub Section Container: Landlord Details */}
                                     <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/60 space-y-4">
-                                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Landlord Reference Matrix</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {/* <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Landlord Reference Matrix</h4> */}
+                                        <div className="grid grid-cols-1  gap-4">
                                             <Input label="Landlord Legal Name" id="landlord" value={formData.landlord} onChange={handleInputChange} />
-                                            <Input label="Landlord Phone" id="landlordPhone" value={formData.landlordPhone} onChange={handleInputChange} placeholder="+971" />
+                                            {/* <Input label="Landlord Phone" id="landlordPhone" value={formData.landlordPhone} onChange={handleInputChange} placeholder="+971" />
                                             <div className="md:col-span-2">
                                                 <Input label="Landlord Corporate Address" id="landlordAddress" value={formData.landlordAddress} onChange={handleInputChange} />
                                             </div>
                                             <div className="md:col-span-2">
                                                 <Input label="Landlord Business E-mail" id="landlordEmail" type="email" value={formData.landlordEmail} onChange={handleInputChange} placeholder="name@domain.com" />
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
 
@@ -1186,10 +1286,12 @@ export default function BuildingRegister() {
                                     {/* Primary General Ledger Mappings */}
                                     <div>
                                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Primary Accounts Settings</h4>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                                             {/* Deposit A/C */}
                                             <Tooltip title={formData.depositAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Deposit A/C</label>
+
                                                     <input
                                                         id="depositAcc"
                                                         value={formData.depositAcc || ""}
@@ -1203,9 +1305,8 @@ export default function BuildingRegister() {
                                                                 setDepositModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Deposit A/C</label>
                                                     {formData.depositAcc && (
                                                         <button type="button" onClick={() => clearAccountField("depositAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1216,7 +1317,8 @@ export default function BuildingRegister() {
 
                                             {/* Settlement A/C */}
                                             <Tooltip title={formData.settlementAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Settlement A/C</label>
                                                     <input
                                                         id="settlementAcc"
                                                         value={formData.settlementAcc || ""}
@@ -1230,9 +1332,8 @@ export default function BuildingRegister() {
                                                                 setSettlementModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Settlement A/C</label>
                                                     {formData.settlementAcc && (
                                                         <button type="button" onClick={() => clearAccountField("settlementAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1243,7 +1344,8 @@ export default function BuildingRegister() {
 
                                             {/* Cash A/C */}
                                             <Tooltip title={formData.cashAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Cash A/C</label>
                                                     <input
                                                         id="cashAcc"
                                                         value={formData.cashAcc || ""}
@@ -1257,9 +1359,8 @@ export default function BuildingRegister() {
                                                                 setCashModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Cash A/C</label>
                                                     {formData.cashAcc && (
                                                         <button type="button" onClick={() => clearAccountField("cashAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1270,7 +1371,8 @@ export default function BuildingRegister() {
 
                                             {/* PDC A/C */}
                                             <Tooltip title={formData.pdcAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">PDC A/C</label>
                                                     <input
                                                         id="pdcAcc"
                                                         value={formData.pdcAcc || ""}
@@ -1284,9 +1386,8 @@ export default function BuildingRegister() {
                                                                 setPdcModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">PDC A/C</label>
                                                     {formData.pdcAcc && (
                                                         <button type="button" onClick={() => clearAccountField("pdcAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1297,7 +1398,8 @@ export default function BuildingRegister() {
 
                                             {/* VAT Output A/C */}
                                             <Tooltip title={formData.vatOutputAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">VAT Output A/C</label>
                                                     <input
                                                         id="vatOutputAcc"
                                                         value={formData.vatOutputAcc || ""}
@@ -1311,9 +1413,8 @@ export default function BuildingRegister() {
                                                                 setVatOutputModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">VAT Output A/C</label>
                                                     {formData.vatOutputAcc && (
                                                         <button type="button" onClick={() => clearAccountField("vatOutputAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1324,7 +1425,8 @@ export default function BuildingRegister() {
 
                                             {/* VAT Input A/C */}
                                             <Tooltip title={formData.vatInputAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">VAT Input A/C</label>
                                                     <input
                                                         id="vatInputAcc"
                                                         value={formData.vatInputAcc || ""}
@@ -1338,9 +1440,8 @@ export default function BuildingRegister() {
                                                                 setVatInputModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">VAT Input A/C</label>
                                                     {formData.vatInputAcc && (
                                                         <button type="button" onClick={() => clearAccountField("vatInputAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
@@ -1349,38 +1450,10 @@ export default function BuildingRegister() {
                                                 </div>
                                             </Tooltip>
 
-                                            <Input label="Ejari Fixed Amt (AED)" id="ejariFixedAmt" type="number" value={formData.ejariFixedAmt} onChange={handleInputChange} placeholder="250" />
-
-                                            {/* Ejari A/C */}
-                                            <Tooltip title={formData.ejariAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
-                                                    <input
-                                                        id="ejariAcc"
-                                                        value={formData.ejariAcc || ""}
-                                                        readOnly
-                                                        placeholder="Press F2"
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "F2") {
-                                                                e.preventDefault();
-                                                                setActiveModalField("ejariAcc");
-                                                                fetchAccountList("ALL");
-                                                                setEjariModalOpen(true);
-                                                            }
-                                                        }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
-                                                    />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Ejari A/C</label>
-                                                    {formData.ejariAcc && (
-                                                        <button type="button" onClick={() => clearAccountField("ejariAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
-                                                            <Trash2 size={13} />
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </Tooltip>
-
                                             {/* Commission A/C */}
-                                            <Tooltip title={formData.commissionAcc ? "" : "Press F2 to select account"} arrow>
-                                                <div className="flex items-center gap-1.5">
+                                            {/* <Tooltip title={formData.commissionAcc ? "" : "Press F2 to select account"} arrow>
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Commission A/C</label>
                                                     <input
                                                         id="commissionAcc"
                                                         value={formData.commissionAcc || ""}
@@ -1394,16 +1467,50 @@ export default function BuildingRegister() {
                                                                 setCommissionModalOpen(true);
                                                             }
                                                         }}
-                                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
                                                     />
-                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Commission A/C</label>
                                                     {formData.commissionAcc && (
                                                         <button type="button" onClick={() => clearAccountField("commissionAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
                                                             <Trash2 size={13} />
                                                         </button>
                                                     )}
                                                 </div>
-                                            </Tooltip>
+                                            </Tooltip> */}
+
+                                            {/* Ejari A/C */}
+                                            {/* <Tooltip title={formData.ejariAcc ? "" : "Press F2 to select account"} arrow>
+                                                <div className="flex flex-col items-left gap-1.5">
+                                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Ejari A/C</label>
+                                                    <input
+                                                        id="ejariAcc"
+                                                        value={formData.ejariAcc || ""}
+                                                        readOnly
+                                                        placeholder="Press F2"
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === "F2") {
+                                                                e.preventDefault();
+                                                                setActiveModalField("ejariAcc");
+                                                                fetchAccountList("ALL");
+                                                                setEjariModalOpen(true);
+                                                            }
+                                                        }}
+                                                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                    />
+                                                    {formData.ejariAcc && (
+                                                        <button type="button" onClick={() => clearAccountField("ejariAcc")} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
+                                                            <Trash2 size={13} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </Tooltip> */}
+
+                                            {/* <div className="flex flex-col items-left gap-1.5">
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Ejari Fixed Amt (AED)</label>
+                                                <Input id="ejariFixedAmt" type="number" value={formData.ejariFixedAmt} onChange={handleInputChange} placeholder="Amount" />
+                                            </div> */}
+
+
+
                                         </div>
                                     </div>
 
@@ -1421,17 +1528,81 @@ export default function BuildingRegister() {
                                             </div>
 
                                             {[
-                                                { label: "Rent ", incId: "rentIncome", prepId: "rentPrepaid" },
+                                                { label: "Rent", incId: "rentIncome", prepId: "rentPrepaid" },
                                                 { label: "Service", incId: "serviceIncome", prepId: "servicePrepaid" },
-                                                { label: "Ejari ", incId: "ejariIncome", prepId: "ejariPrepaid" },
-                                                { label: " Commission", incId: "commissionIncome", prepId: "commissionPrepaid" },
+                                                { label: "Ejari", incId: "ejariIncome", prepId: "ejariPrepaid" },
+                                                { label: "Commission", incId: "commissionIncome", prepId: "commissionPrepaid" },
                                                 { label: "Parking", incId: "parkingIncome", prepId: "parkingPrepaid" },
-                                                { label: "Others", incId: "othersIncome", prepId: "othersPrepaid" }
+                                                // { label: "Others", incId: "othersIncome", prepId: "othersPrepaid" }
                                             ].map((row, idx) => (
                                                 <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50/50 p-2 sm:p-0 rounded-lg sm:bg-transparent">
                                                     <span className="text-xs font-medium text-slate-700 sm:pl-1">{row.label}</span>
-                                                    <Input id={row.incId} value={formData[row.incId]} onChange={handleInputChange} placeholder="Income G/L Code" />
-                                                    <Input id={row.prepId} value={formData[row.prepId]} onChange={handleInputChange} placeholder="Prepaid G/L Code" />
+
+                                                    {/* Income A/C - F2 Modal */}
+                                                    <Tooltip title={formData[row.incId] ? "" : "Press F2 to select account"} arrow>
+                                                        <div className="flex flex-col items-left gap-1.5">
+                                                            <input
+                                                                id={row.incId}
+                                                                value={formData[row.incId] || ""}
+                                                                readOnly
+                                                                placeholder="Press F2"
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === "F2") {
+                                                                        e.preventDefault();
+                                                                        setActiveModalField(row.incId);
+                                                                        fetchAccountList("ALL");
+                                                                        switch (row.incId) {
+                                                                            case "rentIncome": setRentIncomeModalOpen(true); break;
+                                                                            case "serviceIncome": setServiceIncomeModalOpen(true); break;
+                                                                            case "ejariIncome": setEjariIncomeModalOpen(true); break;
+                                                                            case "commissionIncome": setCommissionIncomeModalOpen(true); break;
+                                                                            case "parkingIncome": setParkingIncomeModalOpen(true); break;
+                                                                            case "othersIncome": setOthersIncomeModalOpen(true); break;
+                                                                        }
+                                                                    }
+                                                                }}
+                                                                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                            />
+                                                            {formData[row.incId] && (
+                                                                <button type="button" onClick={() => clearAccountField(row.incId)} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
+                                                                    <Trash2 size={13} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </Tooltip>
+
+                                                    {/* Prepaid A/C - F2 Modal */}
+                                                    <Tooltip title={formData[row.prepId] ? "" : "Press F2 to select account"} arrow>
+                                                        <div className="flex flex-col items-left gap-1.5">
+                                                            <input
+                                                                id={row.prepId}
+                                                                value={formData[row.prepId] || ""}
+                                                                readOnly
+                                                                placeholder="Press F2"
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === "F2") {
+                                                                        e.preventDefault();
+                                                                        setActiveModalField(row.prepId);
+                                                                        fetchAccountList("ALL");
+                                                                        switch (row.prepId) {
+                                                                            case "rentPrepaid": setRentPrepaidModalOpen(true); break;
+                                                                            case "servicePrepaid": setServicePrepaidModalOpen(true); break;
+                                                                            case "ejariPrepaid": setEjariPrepaidModalOpen(true); break;
+                                                                            case "commissionPrepaid": setCommissionPrepaidModalOpen(true); break;
+                                                                            case "parkingPrepaid": setParkingPrepaidModalOpen(true); break;
+                                                                            case "othersPrepaid": setOthersPrepaidModalOpen(true); break;
+                                                                        }
+                                                                    }
+                                                                }}
+                                                                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
+                                                            />
+                                                            {formData[row.prepId] && (
+                                                                <button type="button" onClick={() => clearAccountField(row.prepId)} className="shrink-0 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Remove account">
+                                                                    <Trash2 size={13} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </Tooltip>
                                                 </div>
                                             ))}
                                         </div>
@@ -1494,6 +1665,9 @@ export default function BuildingRegister() {
                                                     <span className="text-[10px] font-bold tracking-widest text-blue-600 uppercase bg-blue-100/60 px-1.5 py-0.5 rounded">
                                                         {building.build_key}
                                                     </span>
+                                                    <span className="ml-2 text-[10px] font-bold tracking-widest text-green-600 uppercase bg-green-100/60 px-1.5 py-0.5 rounded">
+                                                        {building.status}
+                                                    </span>
                                                     <h4 className="text-sm font-semibold text-slate-800 mt-1">{building.build_name}</h4>
                                                 </div>
 
@@ -1521,9 +1695,9 @@ export default function BuildingRegister() {
                                             <div className="grid grid-cols-2 gap-y-1.5 gap-x-2 pt-2 mt-2 border-t border-slate-100 text-[11px] text-slate-500">
                                                 <div><strong className="text-slate-400 font-normal">Plot:</strong> {building.plotNo || 'N/A'}</div>
                                                 <div><strong className="text-slate-400 font-normal">Type:</strong> {building.propertyType || 'N/A'}</div>
+                                                <div><strong className="text-slate-400 font-normal">Location:</strong> {building.city || building.location || 'N/A'}</div>
                                                 <div><strong className="text-slate-400 font-normal">Units:</strong> {building.numUnits || 'N/A'}</div>
-                                                <div><strong className="text-slate-400 font-normal">Status:</strong> {building.status || 'N/A'}</div>
-                                                <div className="col-span-2 truncate"><strong className="text-slate-400 font-normal">Location:</strong> {building.city || building.location || 'N/A'}</div>
+                                                {/* <div><strong className="text-slate-400 font-normal">Status:</strong> {building.status || 'N/A'}</div> */}
                                             </div>
                                         </div>
                                     ))
@@ -1585,6 +1759,68 @@ export default function BuildingRegister() {
             )}
             {commissionModalOpen && (
                 <Modal isOpen={commissionModalOpen} onClose={() => setCommissionModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+
+            {/* Income Account Modals */}
+            {rentIncomeModalOpen && (
+                <Modal isOpen={rentIncomeModalOpen} onClose={() => setRentIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {rentPrepaidModalOpen && (
+                <Modal isOpen={rentPrepaidModalOpen} onClose={() => setRentPrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {serviceIncomeModalOpen && (
+                <Modal isOpen={serviceIncomeModalOpen} onClose={() => setServiceIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {servicePrepaidModalOpen && (
+                <Modal isOpen={servicePrepaidModalOpen} onClose={() => setServicePrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {ejariIncomeModalOpen && (
+                <Modal isOpen={ejariIncomeModalOpen} onClose={() => setEjariIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {ejariPrepaidModalOpen && (
+                <Modal isOpen={ejariPrepaidModalOpen} onClose={() => setEjariPrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {commissionIncomeModalOpen && (
+                <Modal isOpen={commissionIncomeModalOpen} onClose={() => setCommissionIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {commissionPrepaidModalOpen && (
+                <Modal isOpen={commissionPrepaidModalOpen} onClose={() => setCommissionPrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {parkingIncomeModalOpen && (
+                <Modal isOpen={parkingIncomeModalOpen} onClose={() => setParkingIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {parkingPrepaidModalOpen && (
+                <Modal isOpen={parkingPrepaidModalOpen} onClose={() => setParkingPrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {othersIncomeModalOpen && (
+                <Modal isOpen={othersIncomeModalOpen} onClose={() => setOthersIncomeModalOpen(false)} title="Ledger List" size="xxl" header={true}>
+                    <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
+                </Modal>
+            )}
+            {othersPrepaidModalOpen && (
+                <Modal isOpen={othersPrepaidModalOpen} onClose={() => setOthersPrepaidModalOpen(false)} title="Ledger List" size="xxl" header={true}>
                     <CreditCustomerList defaultType="All" handleCustomerSelect={handleCustomerSelect} />
                 </Modal>
             )}

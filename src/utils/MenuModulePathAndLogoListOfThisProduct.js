@@ -567,6 +567,11 @@ const menu_list = [
     url_path: "/tenancyContractRegister",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Tenancy_Contract_List",
+    url_path: "/tenancyContractList",
+    image: view_sales_order_list,
+  },
     {
     menu_id: "Rental_Unit_Dashboard",
     url_path: "/rentalUnitDashboard",
