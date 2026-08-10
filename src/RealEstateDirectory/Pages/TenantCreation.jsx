@@ -36,6 +36,7 @@ const TenantCreation = () => {
   const [deptDesc, setDeptDesc] = useState("");
   const [accountListTenant, setAccountListTenant] = useState([]);
   const [deptCodeList, setDeptCodeList] = useState([]);
+  const [salesmanList, setSalesmanList] = useState([]);
   const [accountListTenantNewNum, setAccountListTenantNewNum] = useState("");
   const [sendAccountNo, setSendAccountNo] = useState("");
   const [sendAccountNoEdit, setSendAccountNoEdit] = useState("");
@@ -78,6 +79,7 @@ const TenantCreation = () => {
   useEffect(() => {
     fetchAccountListTenant();
     fetchDeptCodeList();
+    fetchSalesmen();
   }, []);
 
   useEffect(() => {
@@ -141,6 +143,20 @@ const TenantCreation = () => {
     }
   };
 
+  const fetchSalesmen = async () => {
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    let department = localStorage.getItem("currentSelectedDepartment") || "-";
+    let apiURL = `${apiPaths[0]?.API_CONFIG}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${department}`;
+
+    try {
+      const response = await axios.get(apiURL);
+      setSalesmanList(response.data || []);
+    } catch (err) {
+      console.error("Error while fetching salesmen", err);
+      setSalesmanList([]);
+    }
+  };
+
   const fetchAccountTenantNewNum = async (selectedAccountNo) => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMGLSettings/${COMPANY_CODE}/ACCOUNTNEWNUM/${selectedAccountNo}/-/-/-`;
@@ -197,7 +213,7 @@ const TenantCreation = () => {
     duedays: 0,
     terms: formData.terms || "",
     crmethod: "",
-    cntrlcode: "TENANT",
+    cntrlcode: "CUST",
     avtive: "Y",
     colourcode: "",
     price_cat: "",
@@ -286,7 +302,7 @@ const TenantCreation = () => {
     <div className="p-6">
       {/* Header Section */}
       <div className="flex flex-wrap items-center justify-between mb-4">
-        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
+        <h2 className="text-2xl font-normal text-slate-900 tracking-tight">
           {sendAccountNoEdit ? "Tenant Edit" : "Tenant Creation"}
         </h2>
 
@@ -441,8 +457,11 @@ const TenantCreation = () => {
                 className="w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
               >
                 <option value="">Select salesman</option>
-                <option value="s1">Ahmed Rasheed</option>
-                <option value="s2">Priya Nair</option>
+                {salesmanList.map((s, index) => (
+                  <option key={index} value={s.NAME || s.EMP_ID || ""}>
+                    {s.NAME || ""}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

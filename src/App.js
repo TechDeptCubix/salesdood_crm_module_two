@@ -183,14 +183,15 @@ import PurchaseReturnList from "./components/purchase return/PurchaseReturnList.
 // import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
 // RealEstate
 import BuildingRegister from "./RealEstateDirectory/Pages/BuildingRegister.jsx";
-import TenancyContractRegister from "./RealEstateDirectory/Pages/TenancyContractRegister.jsx";
 import RentalUnitDashboard from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import TenantRegister from "./RealEstateDirectory/Pages/TenantRegister.jsx";
+import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
+import TenancyContractRegister from "./RealEstateDirectory/Pages/TenancyContractRegister.jsx";
 import ContractAnalysis from "./RealEstateDirectory/Pages/ContractAnalysis.jsx";
 import RSInspection from "./RealEstateDirectory/Pages/RSInspection.jsx";
 import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
-import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
-import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+import ReceiptRealEstate from "./RealEstateDirectory/Pages/ReceiptRealEstate.jsx";
 import EInvoicingDashboard from "./components/e_invoicing/EInvoicingDashboard.jsx";
 // RealEstate
 
@@ -744,6 +745,7 @@ function AppContent() {
                   <Route path="rsInspection" element={<RSInspection />} />
                   <Route path="rsDashboard" element={<RSDashboard />} />
                   <Route path="rsrv" element={<RSRV />} />
+                  <Route path="receiptRealEstate" element={<ReceiptRealEstate />} />
                   {/* Real Estate Module End*/}
                 </Route>
               </Route>

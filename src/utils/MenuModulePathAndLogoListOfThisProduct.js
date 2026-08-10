@@ -35,6 +35,9 @@ import job from "../img/job.svg";
 import statements from "../img/statement.svg";
 
 import create_receipt from "../img/create_receipt.svg";
+import garageIcon from "../img/garage.svg";
+// import realEstateIcon from "../img/realEstate.svg";
+import realEstateIcon from "../img/reaslEstate2.svg";
 
 const menu_list = [
   //jinu
@@ -553,6 +556,54 @@ const menu_list = [
     url_path: "/quotation_report",
     image: view_sales_order_list,
   },
+  // Real Estate modules 
+    {
+    menu_id: "Building_Register",
+    url_path: "/buildingRegister",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Tenancy_Contract_Register",
+    url_path: "/tenancyContractRegister",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Rental_Unit_Dashboard",
+    url_path: "/rentalUnitDashboard",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Tenant_Register",
+    url_path: "/tenantRegister",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Tenant_Creation",
+    url_path: "/tenantCreation",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Contract_Analysis",
+    url_path: "/contractAnalysis",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Property_Inspection",
+    url_path: "/rsInspection",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Dashboard",
+    url_path: "/rsDashboard",
+    image: view_sales_order_list,
+  },
+    {
+    menu_id: "Receipt",
+    // url_path: "/rsrv",
+    url_path: "/receiptRealEstate",
+    image: view_sales_order_list,
+  },
+  // Real Estate modules 
 ];
 
 const module_list = [
@@ -587,6 +638,14 @@ const module_list = [
   {
     module_id: "Dashboards",
     image: dashboardIcon,
+  },
+    {
+    module_id: "GARAGE",
+    image: garageIcon,
+  },
+    {
+    module_id: "Real Estate",
+    image: realEstateIcon,
   },
 ];
 

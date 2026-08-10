@@ -221,7 +221,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                     <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-6 space-y-6">
                             {/* Unit Identifier + Image + Location */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
                                 {/* Unit Identifier */}
                                 <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-2xl p-4 flex flex-col justify-center">
                                     <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest block">Unit Identifier Key</span>
@@ -237,7 +237,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                 </div>
 
                                 {/* Image upload */}
-                                <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
+                                {/* <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
                                     <div className="flex items-center justify-between mb-2">
                                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                                             <ImageIcon size={12} />
@@ -292,10 +292,10 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                             </button>
                                         </div>
                                     )}
-                                </div>
+                                </div> */}
 
                                 {/* Location */}
-                                <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
+                                {/* <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
                                     <div className="flex items-center justify-between mb-2">
                                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                                             <MapPin size={12} />
@@ -313,7 +313,6 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                         )}
                                     </div>
 
-                                    {/* Address search */}
                                     <div className="flex gap-1.5 mb-1.5">
                                         <input
                                             type="text"
@@ -388,7 +387,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                             </a>
                                         </div>
                                     )}
-                                </div>
+                                </div> */}
                             </div>
 
                             {/* Basic Information */}
@@ -397,7 +396,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Basic Information
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Unit Code" field="unit_code" placeholder="A-101" />
                                     <InputField label="Unit Number" field="unit_number" placeholder="101" />
                                     <InputField
@@ -455,7 +454,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Area Details
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Built-up Area" field="built_up_area" type="number" step="0.01" placeholder="1200" />
                                     <InputField label="Carpet Area" field="carpet_area" type="number" step="0.01" placeholder="950" />
                                     <InputField label="Balcony Area" field="balcony_area" type="number" step="0.01" placeholder="50" />
@@ -476,7 +475,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Rent & Sales Details
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Sale Price (AED)" field="sale_price" type="number" step="0.01" placeholder="1,200,000" />
                                     <InputField label="Market Value (AED)" field="market_value" type="number" step="0.01" placeholder="1,150,000" />
                                     <InputField label="Monthly Rent (AED)" field="monthly_rent" type="number" step="0.01" placeholder="8,500" />
@@ -484,15 +483,18 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <InputField label="Security Deposit (AED)" field="security_deposit" type="number" step="0.01" placeholder="8,500" />
                                     <InputField label="Service Charge" field="service_charge" type="number" step="0.01" placeholder="12,000" />
                                     <InputField label="Municipality Tax (AED)" field="municipality_tax" type="number" step="0.01" placeholder="5,000" />
-                                    <div className="flex items-center gap-6 pt-6">
-                                        <CheckboxField label="VAT Applicable" field="vat_applicable" />
-                                    </div>
-                                    <InputField label="VAT %" field="vat_percentage" type="number" step="0.01" placeholder="5" />
-                                    <InputField
+                                   <InputField
                                         label="Payment Frequency"
                                         field="payment_frequency"
                                         options={['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly']}
                                     />
+                                    <div className="flex items-center justify-around">
+                                    <div className="flex items-center gap-6 pt-6">
+                                        <CheckboxField label="VAT Applicable" field="vat_applicable" />
+                                    </div>
+                                    <InputField label="VAT %" field="vat_percentage" type="number" step="0.01" placeholder="5" />
+                                    </div>
+                                    
                                 </div>
                             </div>
 
@@ -502,7 +504,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Ownership Details
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Owner" field="owner" placeholder="Owner Name / ID" />
                                     <InputField label="Ownership %" field="ownership_percentage" type="number" step="0.01" placeholder="100" />
                                     <InputField label="Purchase Date" field="purchase_date" type="date" />
@@ -521,7 +523,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Tenant Information
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Current Tenant" field="current_tenant" placeholder="Tenant Name / ID" />
                                     <InputField label="Lease Number" field="lease_number" placeholder="L-2024-001" />
                                     <InputField label="Lease Start" field="lease_start" type="date" />
@@ -545,7 +547,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Utility Details
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField label="Electricity Account" field="electricity_account" placeholder="DEWA/SEWA/FEWA Account" />
                                     <InputField label="Water Account" field="water_account" placeholder="Utility Account #" />
                                     <InputField label="Gas Account" field="gas_account" placeholder="Gas Account #" />
@@ -560,11 +562,14 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Parking Information
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    <div className='flex justify-around items-center' >
+
                                     <div className="flex items-center gap-6 pt-6">
                                         <CheckboxField label="Parking Available" field="parking_available" />
                                     </div>
                                     <InputField label="Parking Slot No." field="parking_slot_no" placeholder="P-101" />
+                                    </div>
                                     <InputField
                                         label="Parking Type"
                                         field="parking_type"
@@ -580,7 +585,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Maintenance
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <InputField
                                         label="Maintenance Schedule"
                                         field="maintenance_schedule"
