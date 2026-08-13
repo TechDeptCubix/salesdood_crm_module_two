@@ -2,7 +2,11 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { convertAmountToWords } from "./NumberWordHelper";
 
-export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOICE") => {
+export const exportInvoiceToExcel = (
+  invoiceData,
+  companyName,
+  docType = "INVOICE",
+) => {
   if (!invoiceData || invoiceData.length === 0) {
     alert("No data available to export.");
     return;
@@ -27,14 +31,18 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
 
   // --- Field normalization matching DocumentPdfTemplates.js ---
   const docNo = firstItem.inv_no || firstItem.do_no || firstItem.so_no || "-";
-  const docDateField = firstItem.inv_date || firstItem.do_date || firstItem.so_date;
+  const docDateField =
+    firstItem.inv_date || firstItem.do_date || firstItem.so_date;
 
   const getQty = (item) => item.do_qty || item.tr_qty || item.so_qty || 0;
   const getUnitCost = (item) => {
     if ((item.unit || "").toUpperCase() === "FOC") return 0;
-    return item.unit_cost ?? item.unit_ppric ?? item.rate ?? item.unit_price ?? 0;
+    return (
+      item.unit_cost ?? item.unit_ppric ?? item.rate ?? item.unit_price ?? 0
+    );
   };
-  const getItemCode = (item) => item.do_icode || item.so_icode || item.code || item.icode || "";
+  const getItemCode = (item) =>
+    item.do_icode || item.so_icode || item.code || item.icode || "";
   const getRef = (item) => item.batch || item.bin || "";
   const getLocn = (item) => item.do_locn || item.location || "";
 
@@ -75,13 +83,31 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
   // --- Document details (right side) ---
   if (isDO) {
     aoa.push(["", "", "", "DO NO:", docNo]);
-    aoa.push(["", "", "", "DO DATE:", docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-"]);
+    aoa.push([
+      "",
+      "",
+      "",
+      "DO DATE:",
+      docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-",
+    ]);
   } else if (isSO) {
     aoa.push(["", "", "", "SO NO:", docNo]);
-    aoa.push(["", "", "", "SO DATE:", docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-"]);
+    aoa.push([
+      "",
+      "",
+      "",
+      "SO DATE:",
+      docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-",
+    ]);
   } else {
     aoa.push(["", "", "", "Invoice No:", docNo]);
-    aoa.push(["", "", "", "Date:", docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-"]);
+    aoa.push([
+      "",
+      "",
+      "",
+      "Date:",
+      docDateField ? new Date(docDateField).toLocaleDateString("en-GB") : "-",
+    ]);
   }
 
   if (firstItem.lpo_no && firstItem.lpo_no !== "0" && firstItem.lpo_no !== 0) {
@@ -100,11 +126,21 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
     tableHeader.push("SN", "REF", "CODE", "DESCRIPTION", "LOCN", "UNIT", "QTY");
   } else if (isSO) {
     // SO: SN, CODE, DESCRIPTION, UNIT, QTY, UNIT COST, AMOUNT
-    tableHeader.push("SN", "CODE", "DESCRIPTION", "UNIT", "QTY", "UNIT COST", "AMOUNT");
+    tableHeader.push(
+      "SN",
+      "CODE",
+      "DESCRIPTION",
+      "UNIT",
+      "QTY",
+      "UNIT COST",
+      "AMOUNT",
+    );
   } else {
     // Invoice: SN, Description, Unit, Qty, Unit Price, VAT%, VAT AMT, Amount
     tableHeader.push("SN", "Description");
-    const hasUnitCol = invoiceData.some((item) => (item.unit || item.uom || "").trim() !== "");
+    const hasUnitCol = invoiceData.some(
+      (item) => (item.unit || item.uom || "").trim() !== "",
+    );
     if (hasUnitCol) tableHeader.push("Unit");
     tableHeader.push("Qty", "Unit Price");
     if (isVatApplied) tableHeader.push("VAT%", "VAT AMT");
@@ -144,7 +180,9 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
       ];
     } else {
       // Invoice row: SN, Description, Unit, Qty, Unit Price, VAT%, VAT AMT, Amount
-      const hasUnitCol = invoiceData.some((itm) => (itm.unit || itm.uom || "").trim() !== "");
+      const hasUnitCol = invoiceData.some(
+        (itm) => (itm.unit || itm.uom || "").trim() !== "",
+      );
       const row = [index + 1, item.idesc || item.tr_desc || ""];
       if (hasUnitCol) row.push(item.unit || item.uom || "");
       row.push(qty);
@@ -162,11 +200,13 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
   // --- Totals section (SO and Invoice only, not DO) ---
   if (isSO) {
     const totalAmount = filteredDataNonFOC(invoiceData).reduce(
-      (sum, item) => sum + getQty(item) * getUnitCost(item), 0
+      (sum, item) => sum + getQty(item) * getUnitCost(item),
+      0,
     );
     const discount = firstItem.discount || firstItem.disc_amt || 0;
     const taxableAmount = totalAmount - discount;
-    const vatAmt = firstItem.deliv_site === "VAT Applied" ? taxableAmount * vatRate : 0;
+    const vatAmt =
+      firstItem.deliv_site === "VAT Applied" ? taxableAmount * vatRate : 0;
     const grandTotal = taxableAmount + vatAmt;
 
     const colCount = tableHeader.length;
@@ -185,15 +225,19 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
     pushRow(`Net Total:`, grandTotal.toFixed(2));
     aoa.push([]);
 
-    const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+    const amountInWords = convertAmountToWords(
+      grandTotal,
+      firstItem.fc || "AED",
+    );
     aoa.push(["Amount in Words:", amountInWords]);
     aoa.push([]);
   } else if (isInvoice) {
     const filteredData = invoiceData.filter(
-      (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC"
+      (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC",
     );
     const totalExclVat = filteredData.reduce(
-      (sum, item) => sum + getUnitCost(item) * getQty(item), 0
+      (sum, item) => sum + getUnitCost(item) * getQty(item),
+      0,
     );
 
     const specialDiscount = firstItem.disc_amt || firstItem.fdisc_amt || 0;
@@ -217,9 +261,14 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
         Number(roundOffValue?.toFixed(2));
     }
 
-    const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+    const amountInWords = convertAmountToWords(
+      grandTotal,
+      firstItem.fc || "AED",
+    );
 
-    const hasUnitCol = invoiceData.some((item) => (item.unit || item.uom || "").trim() !== "");
+    const hasUnitCol = invoiceData.some(
+      (item) => (item.unit || item.uom || "").trim() !== "",
+    );
     let totalsColOffset = hasUnitCol ? 3 : 2;
     totalsColOffset += 1; // Qty
     totalsColOffset += 1; // Unit Price
@@ -233,7 +282,7 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
         Number(value || 0).toLocaleString("en-US", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
-        })
+        }),
       );
       aoa.push(row);
     };
@@ -246,7 +295,10 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
     }
 
     if (Number(advanceReceived) > 0) {
-      pushSummaryRow(`Advance Amount ${advancePercent}%`, advanceReceived?.toFixed(2));
+      pushSummaryRow(
+        `Advance Amount ${advancePercent}%`,
+        advanceReceived?.toFixed(2),
+      );
     }
 
     if (isVatApplied) {
@@ -276,26 +328,28 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
   // Column widths
   if (isDO) {
     ws["!cols"] = [
-      { wch: 6 },   // SN
-      { wch: 12 },  // REF
-      { wch: 15 },  // CODE
-      { wch: 40 },  // DESCRIPTION
-      { wch: 10 },  // LOCN
-      { wch: 8 },   // UNIT
-      { wch: 8 },   // QTY
+      { wch: 6 }, // SN
+      { wch: 12 }, // REF
+      { wch: 15 }, // CODE
+      { wch: 40 }, // DESCRIPTION
+      { wch: 10 }, // LOCN
+      { wch: 8 }, // UNIT
+      { wch: 8 }, // QTY
     ];
   } else if (isSO) {
     ws["!cols"] = [
-      { wch: 6 },   // SN
-      { wch: 15 },  // CODE
-      { wch: 40 },  // DESCRIPTION
-      { wch: 8 },   // UNIT
-      { wch: 8 },   // QTY
-      { wch: 14 },  // UNIT COST
-      { wch: 14 },  // AMOUNT
+      { wch: 6 }, // SN
+      { wch: 15 }, // CODE
+      { wch: 40 }, // DESCRIPTION
+      { wch: 8 }, // UNIT
+      { wch: 8 }, // QTY
+      { wch: 14 }, // UNIT COST
+      { wch: 14 }, // AMOUNT
     ];
   } else {
-    const hasUnitCol = invoiceData.some((item) => (item.unit || item.uom || "").trim() !== "");
+    const hasUnitCol = invoiceData.some(
+      (item) => (item.unit || item.uom || "").trim() !== "",
+    );
     const cols = [{ wch: 6 }, { wch: 40 }]; // SN, Description
     if (hasUnitCol) cols.push({ wch: 8 }); // Unit
     cols.push({ wch: 8 }); // Qty
@@ -311,7 +365,8 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
   XLSX.utils.book_append_sheet(wb, ws, "Data");
 
   const filePrefix = isDO ? "DO" : isSO ? "SO" : "Invoice";
-  const fileDocNo = firstItem.inv_no || firstItem.do_no || firstItem.so_no || "draft";
+  const fileDocNo =
+    firstItem.inv_no || firstItem.do_no || firstItem.so_no || "draft";
   const fileName = `${filePrefix}_${fileDocNo}_${new Date().toISOString().slice(0, 10)}.xlsx`;
 
   const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
@@ -322,3 +377,76 @@ export const exportInvoiceToExcel = (invoiceData, companyName, docType = "INVOIC
 // Helper: filter out FOC items
 const filteredDataNonFOC = (data) =>
   data.filter((item) => (item.unit || "").toUpperCase() !== "FOC");
+
+export const exportPurchaseInvoiceItemsToExcel = (invoiceData, companyName) => {
+  if (!invoiceData || invoiceData.length === 0) {
+    alert("No data available to export.");
+    return;
+  }
+
+  const getQty = (item) =>
+    item.tr_qty2 || item.tr_qty || item.so_qty || item.qty || 0;
+  const getUnitCost = (item) => {
+    if ((item.unit || "").toUpperCase() === "FOC") return 0;
+    return (
+      item.unit_cost ?? item.unit_ppric ?? item.rate ?? item.unit_price ?? 0
+    );
+  };
+  const getItemCode = (item) =>
+    item.do_icode || item.so_icode || item.code || item.icode || "";
+
+  const aoa = [];
+  aoa.push(["Purchase Invoice Items"]);
+  aoa.push([]);
+
+  const tableHeader = [
+    "SN",
+    "CODE",
+    "DESCRIPTION",
+    "UNIT",
+    "QTY",
+    // "UNIT PRICE",
+  ];
+  aoa.push(tableHeader);
+
+  const lineItems = invoiceData.map((item, index) => {
+    const qty = getQty(item);
+    const unitCost = getUnitCost(item);
+    return [
+      index + 1,
+      getItemCode(item),
+      item.idesc || item.tr_desc || "",
+      item.unit,
+      qty,
+      // Number(unitCost.toFixed(2)),
+    ];
+  });
+
+  lineItems.forEach((row) => aoa.push(row));
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [
+    { wch: 6 }, // SN
+    { wch: 15 }, // CODE
+    { wch: 40 }, // DESCRIPTION
+    { wch: 8 }, // UNIT
+    { wch: 8 }, // QTY
+    { wch: 14 }, // UNIT PRICE
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Items");
+
+  const firstItem = invoiceData[0];
+  const docNo =
+    firstItem.inv_no ||
+    firstItem.do_no ||
+    firstItem.so_no ||
+    firstItem.srv_no ||
+    "draft";
+  const fileName = `PI_Items_${docNo}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+  const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
+  saveAs(blob, fileName);
+};

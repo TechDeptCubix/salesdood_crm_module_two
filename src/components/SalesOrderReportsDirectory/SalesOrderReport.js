@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
-import { Building, Calendar, Printer, Download, RefreshCw } from "lucide-react";
+import {
+  Building,
+  Calendar,
+  Printer,
+  Download,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 
 import axios from "axios";
 // import PDCOpenPopup from "./PDCOpenPopup";
@@ -56,6 +63,38 @@ const SalesOrderReports = () => {
   const [soDept, setSoDept] = useState("-");
   const [soSalesperson, setSoSalesperson] = useState("-");
   const [loadingSO, setLoadingSO] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredSOList = soList.filter((item) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const dateStr = item?.DATE
+      ? dayjs(item.DATE).format("DD/MM/YYYY").toLowerCase()
+      : "";
+    const sono = String(item?.SONO ?? "").toLowerCase();
+    const amount = String(item?.AMOUNT ?? "").toLowerCase();
+    const reference = String(item?.REFERENCE ?? "").toLowerCase();
+    return (
+      dateStr.includes(term) ||
+      sono.includes(term) ||
+      amount.includes(term) ||
+      reference.includes(term)
+    );
+  });
+
+  const totalAmount = filteredSOList.reduce(
+    (sum, item) => sum + (parseFloat(item?.AMOUNT) || 0),
+    0,
+  );
+  const totalReceived = filteredSOList.reduce(
+    (sum, item) => sum + (parseFloat(item?.["RECEIVED AMT"]) || 0),
+    0,
+  );
+  const totalBalance = filteredSOList.reduce(
+    (sum, item) => sum + (parseFloat(item?.BALANCE_AMT) || 0),
+    0,
+  );
+
   useEffect(() => {
     callSalesPersonListAPI();
     fetchDepartments();
@@ -154,7 +193,7 @@ const SalesOrderReports = () => {
       ? JSON.parse(localStorage.getItem("apiPaths"))
       : "-";
 
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMSalesOrderAnalysis/${company_code_from_local_storage}/${ty}/-/-/-/${startDate}/${endDate}/-/-/-/-/-/-/-/-/-/-/-/-`;
+    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMSalesOrderAnalysis/${company_code_from_local_storage}/${ty}/-/-/-/${fromDate}/${toDate}/-/-/-/-/${soDept}/-/-/-/${soType}/-/${soSalesperson}/-`;
 
     try {
       setLoadingSO(true);
@@ -184,7 +223,7 @@ const SalesOrderReports = () => {
       { field: "comments", headerName: "Comments" },
     ];
 
-    exportToCSV(columns, soList, "Sales_Order_Reports");
+    exportToCSV(columns, filteredSOList, "Sales_Order_Reports");
   };
 
   const exportToCSV = (columns, exportData, exportFileName = "export") => {
@@ -229,8 +268,8 @@ const SalesOrderReports = () => {
         <h2 className="text-xl text-gray-800 mb-4">Sales Order Reports</h2>
       </div>
       <div className="flex justify-center items-start">
-        <div className="w-[26vw] h-[77vh] bg-gradient-to-br from-slate-50 via-white to-slate-50 shadow border-r border-slate-200 p-3 flex flex-col">
-          <div className="flex-1 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300">
+        <div className="w-[26vw] h-[77vh] bg-gradient-to-br from-slate-50 via-white to-slate-50 shadow border-r border-slate-200 flex flex-col">
+          <div className="flex-1 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 p-3">
             {/* Role Selection - Custom Radio */}
             <div className="">
               <div className="bg-gray-100 py-1 px-1 rounded-md space-y-1 ">
@@ -292,7 +331,7 @@ const SalesOrderReports = () => {
                   </label>
                 ))}
               </div>
-              <div className="flex justify-center gap-2 my-4">
+              {/* <div className="flex justify-center gap-2 my-4">
                 <div className="flex items-center  w-full">
                   <label className="text-xs font-semibold mr-2">
                     With Cost
@@ -321,7 +360,7 @@ const SalesOrderReports = () => {
                     // onChange={handleIncludeWCChange}
                   />
                 </div>
-              </div>
+              </div> */}
 
               <div className="flex justify-center items-center gap-1 ">
                 {/* <div className="">
@@ -383,7 +422,7 @@ const SalesOrderReports = () => {
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
-                    <option value="">Select Type...</option>
+                    <option value="-">Select Type...</option>
                     <option value="CASH">Cash</option>
                     <option value="CREDIT">Credit</option>
                   </select>
@@ -420,7 +459,7 @@ const SalesOrderReports = () => {
                                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
                                  placeholder-gray-400 transition-all duration-200"
                   >
-                    <option value="">Select Salesperson...</option>
+                    <option value="-">Select Salesperson...</option>
                     {salesPersonList.map((sperson, index) => (
                       <option key={index} value={sperson.EMP_ID}>
                         {sperson.NAME}
@@ -450,8 +489,9 @@ const SalesOrderReports = () => {
                 </div>
               </div>
             </div>
-
-            <div className="flex gap-3 py-2">
+          </div>
+          <div className="p-3 border-t border-slate-200 bg-gradient-to-br from-slate-50 via-white to-slate-50">
+            <div className="flex gap-3">
               <button
                 onClick={fetchSOList}
                 className="flex-1 flex items-center justify-center gap-2 
@@ -478,138 +518,195 @@ const SalesOrderReports = () => {
             </div>
           </div>
         </div>
-        <div className="w-full h-[77vh] overflow-auto shadow">
-          <table className="relative text-xs border-collapse w-full">
-            <thead>
-              <tr>
-                <th className="bg-gray-100  font-normal sticky top-0 border px-2 py-1">
-                  SO No
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Date
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Customer
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Type
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Amount
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Received
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Balance
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Dept
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Salesman
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Reference
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Status
-                </th>
-                <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
-                  Comments
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {loadingSO ? (
+        <div className="w-full h-[77vh] flex flex-col shadow">
+          <div className="sticky top-0 z-10 bg-white border-b px-3 py-2 flex items-center gap-3 shadow-sm">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              {/* <Search className="w-4 h-4 text-gray-400 shrink-0" /> */}
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search by Date, SO No, Amount, Reference..."
+                className="w-full px-3 py-2 text-sm bg-gray-100 border-none rounded-lg
+                           focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                           placeholder-gray-400 transition-all duration-200"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm("")}
+                  className="text-gray-400 hover:text-gray-600 text-xs px-1 py-1 shrink-0"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3 shrink-0 text-xs">
+              <div className="flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1.5 rounded-md">
+                <span className="font-medium">Total Amt</span>
+                <span className="font-bold">
+                  {totalAmount.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-green-50 text-green-700 px-2.5 py-1.5 rounded-md">
+                <span className="font-medium">Received</span>
+                <span className="font-bold">
+                  {totalReceived.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-orange-50 text-orange-700 px-2.5 py-1.5 rounded-md">
+                <span className="font-medium">Balance</span>
+                <span className="font-bold">
+                  {totalBalance.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-gray-100 text-gray-600 px-2.5 py-1.5 rounded-md">
+                <span className="font-bold">{filteredSOList.length}</span>
+                <span>rows</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex-1 overflow-auto">
+            <table className="relative text-xs border-collapse w-full">
+              <thead>
                 <tr>
-                  <td colSpan={8} className="py-6 text-center">
-                    <div className="flex items-center justify-center gap-2 text-gray-500">
-                      <svg
-                        className="animate-spin h-5 w-5 text-indigo-500"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                          fill="none"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                        />
-                      </svg>
-                      Loading Sales Orders...
-                    </div>
-                  </td>
+                  <th className="bg-gray-100  font-normal sticky top-0 border px-2 py-1">
+                    SO No
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Date
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Customer
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Type
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Amount
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Received
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Balance
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Dept
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Salesman
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Reference
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Status
+                  </th>
+                  <th className="bg-gray-100 font-normal sticky top-0 border px-2 py-1">
+                    Comments
+                  </th>
                 </tr>
-              ) : soList?.length > 0 ? (
-                soList.map((acc, index) => (
-                  <tr key={index} className="text-xs">
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.SONO ?? "-"}
-                    </td>
+              </thead>
 
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.DATE ? dayjs(acc.DATE).format("DD/MM/YYYY") : "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-left">
-                      {acc?.CUSTOMER ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.Otype ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-right">
-                      {acc?.AMOUNT ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-right">
-                      {acc?.["RECEIVED AMT"] ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-right">
-                      {acc?.BALANCE_AMT ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.deptno ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.SALESMAN ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.REFERENCE ?? "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-center">
-                      {acc?.STATUS || "-"}
-                    </td>
-
-                    <td className="border px-2 py-1 text-left">
-                      {acc?.comments || "-"}
+              <tbody>
+                {loadingSO ? (
+                  <tr>
+                    <td colSpan={12} className="py-6 text-center">
+                      <div className="flex items-center justify-center gap-2 text-gray-500">
+                        <svg
+                          className="animate-spin h-5 w-5 text-indigo-500"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                          />
+                        </svg>
+                        Loading Sales Orders...
+                      </div>
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={12} className="text-center py-4 text-gray-500">
-                    No data available
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                ) : filteredSOList?.length > 0 ? (
+                  filteredSOList.map((acc, index) => (
+                    <tr key={index} className="text-xs">
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.SONO ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.DATE ? dayjs(acc.DATE).format("DD/MM/YYYY") : "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-left">
+                        {acc?.CUSTOMER ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.Otype ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-right">
+                        {acc?.AMOUNT ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-right">
+                        {acc?.["RECEIVED AMT"] ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-right">
+                        {acc?.BALANCE_AMT ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.deptno ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.SALESMAN ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.REFERENCE ?? "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-center">
+                        {acc?.STATUS || "-"}
+                      </td>
+
+                      <td className="border px-2 py-1 text-left">
+                        {acc?.comments || "-"}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={12} className="text-center py-4 text-gray-500">
+                      No data available
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
         {isPDCReportPrint && (
           <div className="m-6">

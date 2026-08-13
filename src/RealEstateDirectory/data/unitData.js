@@ -32,3 +32,14 @@ export const defaultUnitForm = {
     current_rent: "0.00",
     previous_rent: "0.00"
 };
+
+
+
+// Pending sections :
+
+// Image upload section in unit register:
+// Print in unit dashboard 
+
+
+
+

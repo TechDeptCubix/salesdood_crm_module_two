@@ -186,14 +186,14 @@ const FinancialPopup = ({ data, setOBPopup }) => {
   const recalculateRow = (row) => {
     const amount = parseFloat(row.amount) || 0;
     const rate = parseFloat(row.rate) || 1;
-    const fcBalAmt = parseFloat(row.FCBalAmt) || 0;
+    const fcBalAmt = parseFloat(row.curamount) || 0;
 
     // If amount changed → recompute FC
     if (row.amount !== undefined) {
       return { ...row, FCBalAmt: Number(amount / rate).toFixed(2) };
     }
     // If FC changed → recompute amount
-    if (row.FCBalAmt !== undefined) {
+    if (row.curamount !== undefined) {
       return { ...row, amount: Number(fcBalAmt * rate).toFixed(2) };
     }
     // If rate changed → recompute amount from FC (or from amount if FC=0)
@@ -466,7 +466,7 @@ const FinancialPopup = ({ data, setOBPopup }) => {
         JVDATE: row.jvdate || "",
         CUST_ACC: data.accountNo || "",
         ACCDESC: data.customerName || "",
-        AMOUNT: row.amount || "",
+        AMOUNT: String(row.amount || "0"),
         DESCRIPT: row.DESCR || "",
         // DEPTNO: currentSelectedDepartment_from_local_storage,
         // DEPTNO: "MAIN",
@@ -489,7 +489,7 @@ const FinancialPopup = ({ data, setOBPopup }) => {
         entry_ref: row.DESCR || "",
         type: row.ty || "",
         curno: row.curno || "",
-        curamount: row.FCBalAmt || "0",
+        curamount: String(row.curamount) || "0",
         // user_id: user_from_local_storage,
         user_id: "ADMIN",
         accountype: row.ty || "",
@@ -537,7 +537,11 @@ const FinancialPopup = ({ data, setOBPopup }) => {
       const response = await axios.post(apiUrl, finalSaveOBPayload, config);
 
       console.log("Voucher data Modified:", response.data);
-      alert(obList.length > 0 ? "Opening balance modified successfully!" : "Opening balance saved successfully!");
+      alert(
+        obList.length > 0
+          ? "Opening balance modified successfully!"
+          : "Opening balance saved successfully!",
+      );
       fetchOBList();
     } catch (error) {
       console.log("error while saving reciept", error);
@@ -562,7 +566,6 @@ const FinancialPopup = ({ data, setOBPopup }) => {
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       {/* Modal Container: Flex layout with dynamic height limits to prevent overflow */}
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col p-6 relative">
-
         {/* Header */}
         <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
           <h2 className="text-lg font-bold text-gray-800">
@@ -639,7 +642,10 @@ const FinancialPopup = ({ data, setOBPopup }) => {
 
             {/* Total Display */}
             <div className="text-base font-semibold text-right w-full sm:w-auto">
-              <span className="text-gray-500">Total:</span> <span className="text-blue-600 font-bold ml-1">{totalAmount}</span>
+              <span className="text-gray-500">Total:</span>{" "}
+              <span className="text-blue-600 font-bold ml-1">
+                {totalAmount}
+              </span>
             </div>
           </div>
         </div>
@@ -653,7 +659,9 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                   <input
                     type="checkbox"
                     className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                    checked={entries.length > 0 && entries.every((e) => e?.selected)}
+                    checked={
+                      entries.length > 0 && entries.every((e) => e?.selected)
+                    }
                     onChange={(e) => {
                       const checked = e.target.checked;
                       setEntries((prev) =>
@@ -737,9 +745,15 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                   <td className="px-2 py-1">
                     <input
                       type="date"
-                      value={row?.jvdate || new Date().toISOString().split("T")[0]}
-                      onChange={(e) => handleChange(index, "jvdate", e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && deptRefs.current[index]?.focus()}
+                      value={
+                        row?.jvdate || new Date().toISOString().split("T")[0]
+                      }
+                      onChange={(e) =>
+                        handleChange(index, "jvdate", e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && deptRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -749,10 +763,14 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     <select
                       ref={(el) => (deptRefs.current[index] = el)}
                       value={row?.dept || ""}
-                      onChange={(e) => handleChange(index, "dept", e.target.value)}
+                      onChange={(e) =>
+                        handleChange(index, "dept", e.target.value)
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     >
-                      <option className="text-gray-400" value="">Select Dept</option>
+                      <option className="text-gray-400" value="">
+                        Select Dept
+                      </option>
                       <option value="all">ALL</option>
                       {deptCodeList.map((dept, i) => (
                         <option key={i} value={dept.deptno}>
@@ -769,8 +787,13 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       onFocus={(e) => e.target.select()}
                       ref={(el) => (invRefs.current[index] = el)}
                       value={row?.INV || ""}
-                      onChange={(e) => handleChange(index, "INV", e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && descriptionRefs.current[index]?.focus()}
+                      onChange={(e) =>
+                        handleChange(index, "INV", e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" &&
+                        descriptionRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -781,8 +804,12 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       ref={(el) => (descriptionRefs.current[index] = el)}
                       value={row?.DESCR || ""}
                       onFocus={(e) => e.target.select()}
-                      onChange={(e) => handleChange(index, "DESCR", e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && tyRefs.current[index]?.focus()}
+                      onChange={(e) =>
+                        handleChange(index, "DESCR", e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && tyRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -801,8 +828,11 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                           handleTyData(index);
                         }
                       }}
-                      className={`px-3 py-1 text-xs font-bold rounded-md text-white transition-colors min-w-[45px] ${row?.ty === "D" ? "bg-emerald-500 hover:bg-emerald-600" : "bg-rose-500 hover:bg-rose-600"
-                        }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md text-white transition-colors min-w-[45px] ${
+                        row?.ty === "D"
+                          ? "bg-emerald-500 hover:bg-emerald-600"
+                          : "bg-rose-500 hover:bg-rose-600"
+                      }`}
                     >
                       {row?.type || row?.ty}
                     </button>
@@ -814,9 +844,13 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       type="number"
                       ref={(el) => (amountRefs.current[index] = el)}
                       value={row.amount}
-                      onChange={(e) => handleAmountChange(index, e.target.value)}
+                      onChange={(e) =>
+                        handleAmountChange(index, e.target.value)
+                      }
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && curRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && curRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -826,8 +860,12 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     <select
                       ref={(el) => (curRefs.current[index] = el)}
                       value={row.curno}
-                      onChange={(e) => handleCurrencyChange(index, e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && rateRefs.current[index]?.focus()}
+                      onChange={(e) =>
+                        handleCurrencyChange(index, e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && rateRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     >
                       {currencies.map((c) => (
@@ -847,7 +885,9 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       value={row.rate}
                       onChange={(e) => handleRateChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && fcBalRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && fcBalRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -857,10 +897,12 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                     <input
                       type="number"
                       ref={(el) => (fcBalRefs.current[index] = el)}
-                      value={row.FCBalAmt}
+                      value={row.curamount}
                       onChange={(e) => handleFCChange(index, e.target.value)}
                       onFocus={(e) => e.target.select()}
-                      onKeyDown={(e) => e.key === "Enter" && jobCodeRefs.current[index]?.focus()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && jobCodeRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded text-right focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -872,8 +914,13 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       ref={(el) => (jobCodeRefs.current[index] = el)}
                       value={row?.JOBCODE || ""}
                       onFocus={(e) => e.target.select()}
-                      onChange={(e) => handleChange(index, "JOBCODE", e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && costCodeRefs.current[index]?.focus()}
+                      onChange={(e) =>
+                        handleChange(index, "JOBCODE", e.target.value)
+                      }
+                      onKeyDown={(e) =>
+                        e.key === "Enter" &&
+                        costCodeRefs.current[index]?.focus()
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -885,7 +932,9 @@ const FinancialPopup = ({ data, setOBPopup }) => {
                       ref={(el) => (costCodeRefs.current[index] = el)}
                       value={row?.costCode || ""}
                       onFocus={(e) => e.target.select()}
-                      onChange={(e) => handleChange(index, "costCode", e.target.value)}
+                      onChange={(e) =>
+                        handleChange(index, "costCode", e.target.value)
+                      }
                       className="w-full px-2 py-1 border border-gray-200 rounded focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none text-sm bg-transparent"
                     />
                   </td>
@@ -894,7 +943,6 @@ const FinancialPopup = ({ data, setOBPopup }) => {
             </tbody>
           </table>
         </div>
-
       </div>
     </div>
   );

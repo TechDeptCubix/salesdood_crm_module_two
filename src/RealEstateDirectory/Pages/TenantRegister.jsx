@@ -1,24 +1,11 @@
-import React, { useState, useMemo } from "react";
-import { Search, Plus, ChevronRight, Building2 } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { Search, Plus, ChevronRight, Building2, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import useApi from "../../utils/useApi";
 
 // ---------------------------------------------------------------------------
-// Mock data — swap for your API response (BASE_URL + companyCode + deptno)
+// API data — fetched from CRMAccountListPage
 // ---------------------------------------------------------------------------
-const SEED_TENANTS = [
-    { account: "12050001", name: "Himanshu Bansal", opBal: 0, balance: 0, address1: "1", address2: "Al Nahda", tel: "" },
-    { account: "12050002", name: "Randunu Appuhamillage Padmalal", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050003", name: "Sathish Kumar Jeyalbrit Fernando", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050004", name: "Samuel Teklai Kiflemariam", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050005", name: "Mohamed Kamal Kamarutheen", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050006", name: "Mark John Borbe", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050007", name: "Rajab Hashem Mousavi Pour", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050008", name: "Sultan Khamis Ahmed Al Alili", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050009", name: "Judyann Njambi Kabebe", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050010", name: "Adnan Ali Saadaldin", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050011", name: "Vimalathithan Adrian", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-    { account: "12050012", name: "Irene Wambui Ihururu", opBal: 0, balance: 0, address1: "", address2: "", tel: "" },
-];
 
 const initials = (name) =>
     name
@@ -45,7 +32,7 @@ const money = (n) =>
 // ---------------------------------------------------------------------------
 // LIST VIEW
 // ---------------------------------------------------------------------------
-function TenantListView({ tenants, onNew, onEdit }) {
+function TenantListView({ tenants, loading, onNew, onEdit }) {
     const [query, setQuery] = useState("");
 
     const filtered = useMemo(() => {
@@ -69,7 +56,7 @@ function TenantListView({ tenants, onNew, onEdit }) {
           </span> */}
                     <div>
                         {/* <h1 className="text-xl font-semibold tracking-tight text-slate-900">Tenant Register</h1> */}
-                        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Tenant Register</h2>
+                        <h2 className="text-2xl font-normal text-slate-900 tracking-tight">Tenant Register</h2>
                         <p className="text-xs text-slate-500">{tenants.length} tenants on file</p>
                     </div>
                 </div>
@@ -108,7 +95,14 @@ function TenantListView({ tenants, onNew, onEdit }) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {filtered.map((t, i) => (
+                            {loading ? (
+                                <tr>
+                                    <td colSpan={6} className="px-5 py-14 text-center">
+                                        <Loader2 size={24} className="animate-spin text-blue-500 mx-auto" />
+                                        <p className="mt-2 text-sm text-slate-500">Loading tenants...</p>
+                                    </td>
+                                </tr>
+                            ) : filtered.map((t, i) => (
                                 <tr
                                     key={t.account}
                                     onClick={() => onEdit(t)}
@@ -145,7 +139,7 @@ function TenantListView({ tenants, onNew, onEdit }) {
                                 </tr>
                             ))}
 
-                            {filtered.length === 0 && (
+                            {!loading && filtered.length === 0 && (
                                 <tr>
                                     <td colSpan={6} className="px-5 py-14 text-center">
                                         <p className="text-sm font-medium text-slate-600">No tenants match "{query}"</p>
@@ -167,8 +161,37 @@ function TenantListView({ tenants, onNew, onEdit }) {
 // ROOT
 // ---------------------------------------------------------------------------
 export default function TenantRegisterApp() {
-    const [tenants] = useState(SEED_TENANTS);
+    const [tenants, setTenants] = useState([]);
     const navigate = useNavigate();
+    const { data: apiData, loading, get: fetchTenants } = useApi();
+
+    useEffect(() => {
+        const baseUrl = localStorage.getItem("apiPaths")
+            ? JSON.parse(localStorage.getItem("apiPaths"))[0].API_CONFIG
+            : "";
+        const companyCode = localStorage.getItem("companyCode") || "";
+        let department = localStorage.getItem("currentSelectedDepartment") || "-";
+        fetchTenants(`${baseUrl}/api/CRMAccountListPage/${companyCode}/ACCOUNTLIST/${department}/CUSTOMERS/-/-/1/50`);
+    }, []);
+
+    useEffect(() => {
+        if (apiData && Array.isArray(apiData)) {
+            const mapped = apiData.map((item) => ({
+                account: item.ACCOUNT || "",
+                name: item.DESCRIPTION || item.Patron_Type || item.ACCOUNT || "",
+                opBal: item.openbal || 0,
+                balance: item.BALANCE || 0,
+                address1: "",
+                address2: "",
+                tel: item.Contact_No || "",
+                creditLimit: item.Credit_Limit || 0,
+                creditMode: item.Credit_Mode || "",
+                dueDays: item.Due_Days || 0,
+                salesPerson: item.Sales_Person || "",
+            }));
+            setTenants(mapped);
+        }
+    }, [apiData]);
 
     const goNew = () => {
         navigate("/tenantCreation");
@@ -181,7 +204,7 @@ export default function TenantRegisterApp() {
 
     return (
         <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-8">
-            <TenantListView tenants={tenants} onNew={goNew} onEdit={goEdit} />
+            <TenantListView tenants={tenants} loading={loading} onNew={goNew} onEdit={goEdit} />
         </div>
     );
 }

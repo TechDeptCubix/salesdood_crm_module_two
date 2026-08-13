@@ -79,6 +79,7 @@ import PaymentView from "./PaymentFolder/PaymentView.js";
 import RecieptView from "./RecieptFolder/RecieptView.js";
 import RecieptDocument from "./RecieptFolder/RecieptDocument.js";
 import RecieptPreview from "./RecieptFolder/RecieptPreview.js";
+
 import VoucherPrint from "./VoucherFolder/VoucherPrint.js";
 import CustomerCreation from "./CustomerCreation/CustomerCreation.js";
 import CustomerView from "./CustomerCreation/CustomerView.js";
@@ -183,15 +184,22 @@ import PurchaseReturnList from "./components/purchase return/PurchaseReturnList.
 // import ItemCreationAutoParts from "./components/ItemCreationDirectory/tabs/ItemCreationAutoParts.js";
 // RealEstate
 import BuildingRegister from "./RealEstateDirectory/Pages/BuildingRegister.jsx";
-import TenancyContractRegister from "./RealEstateDirectory/Pages/TenancyContractRegister.jsx";
 import RentalUnitDashboard from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import TenantRegister from "./RealEstateDirectory/Pages/TenantRegister.jsx";
+import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
+import TenancyContractRegister from "./RealEstateDirectory/Pages/TenancyContractRegister.jsx";
+import TenancyContractList from "./RealEstateDirectory/Pages/TenancyContractList.jsx";
+
 import ContractAnalysis from "./RealEstateDirectory/Pages/ContractAnalysis.jsx";
 import RSInspection from "./RealEstateDirectory/Pages/RSInspection.jsx";
 import RSDashboard from "./RealEstateDirectory/Pages/RSDashboard.jsx";
-import RSRV from "./RealEstateDirectory/Pages/RSRV.jsx";
-import TenantCreation from "./RealEstateDirectory/Pages/TenantCreation.jsx";
+import ReceiptRealEstate from "./RealEstateDirectory/Pages/ReceiptRealEstate.jsx";
 import EInvoicingDashboard from "./components/e_invoicing/EInvoicingDashboard.jsx";
+import NewReceipt from "./RealEstateDirectory/Pages/NewReceipt.jsx";
+import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
+import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
+import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 // RealEstate
 
 // Admin-only route guard
@@ -217,9 +225,7 @@ function AppContent() {
         });
         const serverData = await res.json();
 
-        console.log(
-          `[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`,
-        );
+        // console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
 
         if (
           serverData &&
@@ -700,6 +706,10 @@ function AppContent() {
                     path="projectsDashboard"
                     element={<ProjectsDashboard />}
                   />
+                  <Route
+                    path="contract_quot"
+                    element={<ContractingQuotation />}
+                  />
                   <Route path="price_updater" element={<PriceUpdater />} />
                   <Route path="price_manager" element={<PriceManager />} />
                   <Route path="unit_master" element={<UnitMaster />} />
@@ -732,8 +742,13 @@ function AppContent() {
                     element={<TenancyContractRegister />}
                   />
                   <Route
+                    path="tenancyContractList"
+                    element={<TenancyContractList />}
+                  />
+                  {/* <Route path="rentalUnitDashboard" element={<RentalUnitDashboard />} /> */}
+                  <Route
                     path="rentalUnitDashboard"
-                    element={<RentalUnitDashboard />}
+                    element={<RentalUnitDashboardWrapper />}
                   />
                   <Route path="tenantRegister" element={<TenantRegister />} />
                   <Route path="tenantCreation" element={<TenantCreation />} />
@@ -744,6 +759,15 @@ function AppContent() {
                   <Route path="rsInspection" element={<RSInspection />} />
                   <Route path="rsDashboard" element={<RSDashboard />} />
                   <Route path="rsrv" element={<RSRV />} />
+                  <Route
+                    path="receiptRealEstate"
+                    element={<ReceiptRealEstate />}
+                  />
+                  <Route path="newReceipt" element={<NewReceipt />} />
+                  <Route
+                    path="recieptPreviewRE"
+                    element={<RecieptPreviewRE />}
+                  />
                   {/* Real Estate Module End*/}
                 </Route>
               </Route>

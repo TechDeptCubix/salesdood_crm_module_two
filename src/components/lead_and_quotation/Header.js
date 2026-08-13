@@ -71,11 +71,11 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     useState(null);
   const { data: datagetAllMenuOfThisRole, get: getAllMenuOfThisRole } =
     useApi();
-  console.log(
-    "group module sub module main from header",
-    groupedModuleSubmoduleMain,
-  );
-  console.log("Menu list from Header component", datagetAllMenuOfThisRole);
+  // console.log(
+  //   "group module sub module main from header",
+  //   groupedModuleSubmoduleMain,
+  // );
+  // console.log("Menu list from Header component", datagetAllMenuOfThisRole);
   const [current_role_of_logged_in_user, setCurrent_role_of_logged_in_user] =
     useState(null);
 
@@ -239,11 +239,11 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     }
     localStorage.setItem("currentSelectedDepartment", currentDepartment);
 
-    console.log(
-      "currentUser in Header currentDepartment",
-      currentUser,
-      currentDepartment,
-    );
+    // console.log(
+    //   "currentUser in Header currentDepartment",
+    //   currentUser,
+    //   currentDepartment,
+    // );
 
     if (currentUser) {
       const selectedDeptObj = currentUser.find(

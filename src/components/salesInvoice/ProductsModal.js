@@ -102,6 +102,7 @@ const ProductListing = ({
     baseUrl: BASE_URL,
     companyCode: COMPANY_CODE,
     defaultColumnPercents,
+    defaultColumnsOrder: ["Code", "image", "Description", "Unit", "Stock", "Price", "Category", "Brand"],
     generateColumnsFunction: (data) => generateColumnsFromData(data),
     request,
     imagePath: BASE_URL,

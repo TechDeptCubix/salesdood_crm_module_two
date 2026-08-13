@@ -11,6 +11,9 @@ import {
 import dayjs from "dayjs";
 import { convertAmountToWords } from "./NumberWordHelper";
 
+// ----------------------------------------------------------------------
+// Register Font & Disable Hyphenation
+// ----------------------------------------------------------------------
 Font.register({
   family: "Manrope",
   fonts: [
@@ -25,13 +28,16 @@ Font.register({
   ],
 });
 
+// Disable automatic hyphens (-) on word breaks/wraps
+Font.registerHyphenationCallback((word) => [word]);
+
 // ----------------------------------------------------------------------
 // Stylesheet (Clean Borderless Theme)
 // ----------------------------------------------------------------------
 const styles = StyleSheet.create({
   page: {
     paddingTop: 20,
-    paddingBottom: 130,
+    paddingBottom: 120,
     paddingHorizontal: 25,
     fontSize: 8.5,
     fontFamily: "Manrope",
@@ -39,7 +45,6 @@ const styles = StyleSheet.create({
     position: "relative",
   },
 
-  // Watermark Layer
   watermarkContainer: {
     position: "absolute",
     top: "32%",
@@ -49,7 +54,7 @@ const styles = StyleSheet.create({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    opacity: 0.08,
+    opacity: 0.1,
     zIndex: -1,
   },
   watermarkImage: {
@@ -181,12 +186,10 @@ const styles = StyleSheet.create({
   },
   tableRow: {
     flexDirection: "row",
-    paddingVertical: 5,
-    minHeight: 20,
+    paddingVertical: 4,
+    minHeight: 18,
     alignItems: "center",
-  },
-  tableRowEven: {
-    backgroundColor: "#fcfcfc",
+    borderBottomWidth: 0, // Clean separation between items
   },
   cell: {
     paddingHorizontal: 4,
@@ -200,8 +203,12 @@ const styles = StyleSheet.create({
 
   // Column Sizes
   colSl: { width: "5%", textAlign: "center" },
-  colDescWithUnit: { width: "42%" },
-  colDescFull: { width: "48%" },
+  colCode: { width: "12%" },
+  cellCodeText: {
+    fontSize: 7.5,
+  },
+  colDescWithUnit: { width: "35%" },
+  colDescFull: { width: "42%" },
   colUnit: { width: "6%", textAlign: "center" },
   colQty: { width: "5%", textAlign: "center" },
   colUnitPrice: { width: "10%", textAlign: "right" },
@@ -209,18 +216,12 @@ const styles = StyleSheet.create({
   colVatAmt: { width: "11%", textAlign: "right" },
   colTotal: { width: "13%", textAlign: "right" },
 
-  // Ending Divider Line
-  dividerLine: {
-    width: "100%",
-    borderTopWidth: 1,
-    borderTopColor: "#e0e0e0",
-    marginTop: 8,
-    marginBottom: 8,
-  },
-
   // Summary Container
   summarySectionWrapper: {
     width: "100%",
+    borderTopWidth: 1,
+    borderTopColor: "#e0e0e0",
+    paddingTop: 8,
   },
   summaryContainer: {
     flexDirection: "row",
@@ -298,6 +299,15 @@ const styles = StyleSheet.create({
     color: "#444",
     paddingBottom: 4,
   },
+  pageNumberTextTop: {
+    position: "absolute",
+    bottom: 68,
+    left: 0,
+    right: 0,
+    textAlign: "center",
+    fontSize: 8,
+    color: "#444",
+  },
 });
 
 // ----------------------------------------------------------------------
@@ -310,8 +320,13 @@ const CubixInvoicePrint2PDF = ({
   COMPANY_NAME,
   reportSealImage,
   reportWatermarkImage,
-  reportSignatureImage, // Optional prop override if signature is passed directly
-  hideSignature = false,
+  reportSignatureImage,
+  showHeader = true,
+  showFooter = true,
+  showWatermark = true,
+  showSeal = true,
+  showSignature = true,
+  showCode = false,
 }) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -320,33 +335,36 @@ const CubixInvoicePrint2PDF = ({
   const currentUserData = CURRENT_USER_OBJECT[0] || {};
   const VATPERCENTAGE = currentUserData?.vatp;
 
-  // Retrieve Base64 Signature from currentUser context or prop
   const userSignatureBase64 =
     currentUserData?.SIGNATURE ||
     currentUserData?.sign ||
     currentUserData?.user_signature ||
     null;
+
   if (!invoiceData || invoiceData.length === 0) {
     return <Document />;
   }
 
   const firstItem = invoiceData[0];
-  const isVatApplied = firstItem.deliv_site === "VAT Applied";
+  const isVatApplied = firstItem?.deliv_site === "VAT Applied";
   const vatPercent = isVatApplied ? Number(VATPERCENTAGE || 0) : 0;
   const companyTRN = currentUserData?.trn || currentUserData?.TRN || "-";
 
   const activeCompanyName =
     COMPANY_NAME || currentUserData?.cmp_name || "COMPANY";
 
-  // Data Filtering
   const filteredData = invoiceData.filter(
     (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC",
   );
   const hasUnitColumn = filteredData.some(
     (item) => (item.unit || item.uom || "").trim() !== "",
   );
+  const hasCodeColumn =
+    showCode &&
+    filteredData.some(
+      (item) => (item.code || item.tr_code || "").trim() !== "",
+    );
 
-  // Line Items Mapping
   const lineItems = filteredData.map((item, index) => {
     const qty = item.tr_qty || 0;
     const unitPrice = item.funit_pric || 0;
@@ -356,6 +374,7 @@ const CubixInvoicePrint2PDF = ({
 
     return {
       slNo: index + 1,
+      code: item.code || item.tr_code || "",
       desc: item.idesc || item.tr_desc || "-",
       uom: item.unit || item.uom || "",
       qty: qty.toString(),
@@ -366,17 +385,14 @@ const CubixInvoicePrint2PDF = ({
     };
   });
 
-  // Totals calculations
   const totalExclVat = filteredData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
   );
-  const specialDiscount = Number(
-    firstItem.disc_amt || firstItem.fdisc_amt || 0,
-  );
+  const specialDiscount = firstItem?.disc_amt || firstItem?.fdisc_amt || 0;
   const subTotal = totalExclVat - specialDiscount;
-  const roundOffValue = Number(firstItem.e) || 0;
-  const advancePercent = Number(firstItem.paid_amt || 0);
+  const roundOffValue = Number(firstItem?.e) || 0;
+  const advancePercent = Number(firstItem?.paid_amt || 0);
 
   let vatAmount = 0;
   let grandTotal = 0;
@@ -396,9 +412,12 @@ const CubixInvoicePrint2PDF = ({
       Number(roundOffValue?.toFixed(2));
   }
 
-  const amountInWords = convertAmountToWords(grandTotal, firstItem.fc || "AED");
+  const amountInWords = convertAmountToWords(
+    grandTotal,
+    firstItem?.fc || "AED",
+  );
 
-  const rawAddress = [firstItem.address1, firstItem.address2]
+  const rawAddress = [firstItem?.address1, firstItem?.address2]
     .filter((addr) => addr && addr.trim() !== "")
     .join(", ");
 
@@ -408,15 +427,35 @@ const CubixInvoicePrint2PDF = ({
       maximumFractionDigits: 2,
     });
 
-  const colDescStyle = hasUnitColumn
-    ? styles.colDescWithUnit
-    : styles.colDescFull;
+  const formatBreakableString = (str = "") => {
+    if (!str) return "";
+
+    const cleanedStr = String(str).trim().replace(/-+$/, "");
+
+    return cleanedStr.replace(/-/g, "\u200B-").replace(/\//g, "\u200B/");
+  };
+  const manipulateTextToMakenewLine = (stringReceived) => {
+    let n = 10; // insert a character after every 5 characters
+    let insertChar = "\n";
+    let outputString = stringReceived?.split("").reduce(function (acc, val, i) {
+      return i % n === 0 && i !== 0 ? acc + insertChar + val : acc + val;
+    }, "");
+
+    return outputString;
+  };
+  const colDescStyle = hasCodeColumn
+    ? hasUnitColumn
+      ? { width: "28%" }
+      : { width: "35%" }
+    : hasUnitColumn
+      ? styles.colDescWithUnit
+      : styles.colDescFull;
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         {/* Background Watermark */}
-        {reportWatermarkImage && (
+        {showWatermark && reportWatermarkImage && (
           <View style={styles.watermarkContainer} fixed>
             <Image src={reportWatermarkImage} style={styles.watermarkImage} />
           </View>
@@ -424,7 +463,7 @@ const CubixInvoicePrint2PDF = ({
 
         {/* Header Image */}
         <View style={styles.headerSpace} fixed>
-          {REPORT_HEADER_IMAGE && (
+          {showHeader && REPORT_HEADER_IMAGE && (
             <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />
           )}
         </View>
@@ -448,7 +487,7 @@ const CubixInvoicePrint2PDF = ({
                 <Text
                   style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}
                 >
-                  {firstItem.custref || firstItem.tr_desc || "Client Name"}
+                  {firstItem?.custref || firstItem?.tr_desc || "Client Name"}
                 </Text>
 
                 {rawAddress ? (
@@ -461,10 +500,16 @@ const CubixInvoicePrint2PDF = ({
                     {rawAddress}
                   </Text>
                 ) : null}
-
+                <View
+                  style={{
+                    marginTop: 3,
+                  }}
+                >
+                  <Text style={styles.value}>{firstItem?.tel || "-"}</Text>
+                </View>
                 <View style={{ marginTop: 6 }}>
                   <Text style={styles.label}>Customer TRN</Text>
-                  <Text style={styles.value}>{firstItem.governor || "-"}</Text>
+                  <Text style={styles.value}>{firstItem?.governor || "-"}</Text>
                 </View>
               </View>
 
@@ -475,7 +520,7 @@ const CubixInvoicePrint2PDF = ({
                     <Text>Invoice No</Text>
                   </View>
                   <View style={styles.metaValueCell}>
-                    <Text>{firstItem.inv_no || "-"}</Text>
+                    <Text>{firstItem?.inv_no || "-"}</Text>
                   </View>
                 </View>
 
@@ -485,28 +530,50 @@ const CubixInvoicePrint2PDF = ({
                   </View>
                   <View style={styles.metaValueCell}>
                     <Text>
-                      {firstItem.inv_date
-                        ? dayjs(firstItem.inv_date).format("DD-MM-YYYY")
+                      {firstItem?.inv_date
+                        ? dayjs(firstItem?.inv_date).format("DD-MM-YYYY")
                         : "-"}
                     </Text>
                   </View>
                 </View>
-
-                <View style={styles.metaRow}>
-                  <View style={styles.metaLabelCell}>
-                    <Text>LPO No</Text>
+                {firstItem?.lpo_no && (
+                  <View style={styles.metaRow}>
+                    <View style={styles.metaLabelCell}>
+                      <Text>LPO No</Text>
+                    </View>
+                    <View style={styles.metaValueCell}>
+                      <Text>{firstItem?.lpo_no || "-"}</Text>
+                    </View>
                   </View>
-                  <View style={styles.metaValueCell}>
-                    <Text>{firstItem.lpo_no || "-"}</Text>
+                )}
+                {firstItem?.do_data?.length > 0 && (
+                  <View style={styles.metaRow}>
+                    <View style={styles.metaLabelCell}>
+                      <Text>DO No</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.metaValueCell,
+                        { flexShrink: 1, minWidth: 0 },
+                      ]}
+                    >
+                      <Text style={{ fontSize: 8, fontWeight: "bold" }}>
+                        {firstItem?.do_data
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .join(", ")}
+                      </Text>
+                    </View>
                   </View>
-                </View>
+                )}
 
                 <View style={styles.metaRowLast}>
                   <View style={styles.metaLabelCell}>
                     <Text>Salesman</Text>
                   </View>
                   <View style={styles.metaValueCell}>
-                    <Text>{firstItem.sale_man || "-"}</Text>
+                    <Text>{firstItem?.sale_man || "-"}</Text>
                   </View>
                 </View>
               </View>
@@ -519,6 +586,13 @@ const CubixInvoicePrint2PDF = ({
               <Text style={[styles.cell, styles.colSl, { fontWeight: "bold" }]}>
                 SL No
               </Text>
+              {hasCodeColumn && (
+                <Text
+                  style={[styles.cell, styles.colCode, { fontWeight: "bold" }]}
+                >
+                  Code
+                </Text>
+              )}
               <Text style={[styles.cell, colDescStyle, { fontWeight: "bold" }]}>
                 Description
               </Text>
@@ -579,15 +653,15 @@ const CubixInvoicePrint2PDF = ({
 
             <View style={styles.tableBodyContainer}>
               {lineItems.map((item, idx) => (
-                <View
-                  style={[
-                    styles.tableRow,
-                    idx % 2 === 1 ? styles.tableRowEven : null,
-                  ]}
-                  key={idx}
-                  wrap={false}
-                >
+                <View style={styles.tableRow} key={idx} wrap={false}>
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
+                  {hasCodeColumn && (
+                    <View style={[styles.cell, styles.colCode]}>
+                      <Text style={styles.cellCodeText}>
+                        {manipulateTextToMakenewLine(item?.code)}
+                      </Text>
+                    </View>
+                  )}
                   <Text style={[styles.cell, colDescStyle]}>{item.desc}</Text>
                   {hasUnitColumn && (
                     <Text style={[styles.cell, styles.colUnit]}>
@@ -620,8 +694,6 @@ const CubixInvoicePrint2PDF = ({
               if (pageNumber !== totalPages) return null;
               return (
                 <View style={styles.summarySectionWrapper} wrap={false}>
-                  <View style={styles.dividerLine} />
-
                   <View style={styles.summaryContainer}>
                     <View style={styles.wordsSideBox}>
                       <Text
@@ -633,7 +705,7 @@ const CubixInvoicePrint2PDF = ({
                         {amountInWords}
                       </Text>
 
-                      {firstItem.terms && (
+                      {firstItem?.terms && firstItem?.terms !== "0" && (
                         <View>
                           <Text style={styles.label}>Remarks / Terms</Text>
                           <Text
@@ -646,7 +718,7 @@ const CubixInvoicePrint2PDF = ({
                               },
                             ]}
                           >
-                            {firstItem.terms}
+                            {firstItem?.terms}
                           </Text>
                         </View>
                       )}
@@ -669,6 +741,26 @@ const CubixInvoicePrint2PDF = ({
                           </Text>
                           <Text style={styles.totalValue}>
                             {formatCurrency(specialDiscount)}
+                          </Text>
+                        </View>
+                      )}
+
+                      {specialDiscount > 0 && (
+                        <View style={styles.totalRow}>
+                          <Text style={styles.totalLabel}>Sub Total</Text>
+                          <Text style={styles.totalValue}>
+                            {formatCurrency(subTotal)}
+                          </Text>
+                        </View>
+                      )}
+
+                      {advanceReceived > 0 && (
+                        <View style={styles.totalRow}>
+                          <Text style={styles.totalLabel}>
+                            {`Advance Amount ${advancePercent}%`}
+                          </Text>
+                          <Text style={styles.totalValue}>
+                            {formatCurrency(advanceReceived)}
                           </Text>
                         </View>
                       )}
@@ -710,7 +802,7 @@ const CubixInvoicePrint2PDF = ({
                             { fontWeight: "bold", color: "#000" },
                           ]}
                         >
-                          GRAND TOTAL ({firstItem.fc || "AED"})
+                          GRAND TOTAL ({firstItem?.fc || "AED"})
                         </Text>
                         <Text
                           style={[
@@ -729,50 +821,62 @@ const CubixInvoicePrint2PDF = ({
           />
         </View>
 
+        {/* Page Number */}
+        <Text
+          style={styles.pageNumberTextTop}
+          render={({ pageNumber, totalPages }) => {
+            if (pageNumber !== totalPages) return null;
+            return `Page ${pageNumber} of ${totalPages}`;
+          }}
+        />
+
         {/* Fixed Bottom Signature Section */}
+        <View
+          style={styles.signatureSection}
+          render={({ pageNumber, totalPages }) => {
+            if (pageNumber !== totalPages) return null;
+            return (
+              <>
+                <View style={styles.signatureCol}>
+                  <View style={styles.signatureLine} />
+                  <Text style={styles.signatureLabel}>
+                    Receiver's Signature
+                  </Text>
+                </View>
 
-        <View style={styles.signatureSection} fixed>
-          <View style={styles.signatureCol}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureLabel}>Receiver's Signature</Text>
-          </View>
+                <View style={styles.signatureCol}>
+                  {(showSignature || showSeal) && (
+                    <View style={styles.sealAndSignatureWrapper}>
+                      {showSignature && userSignatureBase64 ? (
+                        <Image
+                          src={
+                            userSignatureBase64.startsWith("data:")
+                              ? userSignatureBase64
+                              : `data:image/png;base64,${userSignatureBase64}`
+                          }
+                          style={styles.signatureImage}
+                        />
+                      ) : null}
 
-          <Text
-            style={styles.pageNumberText}
-            render={({ pageNumber, totalPages }) =>
-              `Page ${pageNumber} of ${totalPages}`
-            }
-          />
+                      {showSeal && reportSealImage ? (
+                        <Image src={reportSealImage} style={styles.sealImage} />
+                      ) : null}
+                    </View>
+                  )}
 
-          <View style={styles.signatureCol}>
-            {/* Signature & Seal side-by-side or combined */}
-            {!hideSignature && (
-              <View style={styles.sealAndSignatureWrapper}>
-                {userSignatureBase64 ? (
-                  <Image
-                    src={
-                      userSignatureBase64.startsWith("data:")
-                        ? userSignatureBase64
-                        : `data:image/png;base64,${userSignatureBase64}`
-                    }
-                    style={styles.signatureImage}
-                  />
-                ) : null}
-
-                {reportSealImage ? (
-                  <Image src={reportSealImage} style={styles.sealImage} />
-                ) : null}
-              </View>
-            )}
-
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureLabel}>For {activeCompanyName}</Text>
-          </View>
-        </View>
+                  <View style={styles.signatureLine} />
+                  <Text style={styles.signatureLabel}>
+                    For {activeCompanyName}
+                  </Text>
+                </View>
+              </>
+            );
+          }}
+        />
 
         {/* Fixed Footer Image Container */}
         <View style={styles.footerContainer} fixed>
-          {REPORT_FOOTER_IMAGE && (
+          {showFooter && REPORT_FOOTER_IMAGE && (
             <Image src={REPORT_FOOTER_IMAGE} style={styles.footer_image} />
           )}
         </View>

@@ -48,7 +48,7 @@ const API_PATHS = localStorage.getItem("apiPaths")
   : [{ API_CONFIG: "https://cubixweberp.com:213" }];
 const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
-console.log("API_PATHS -->", API_PATHS);
+// console.log("API_PATHS -->", API_PATHS);
 if (API_PATHS) {
   if (API_PATHS?.length > 0) {
     BASE_URL = API_PATHS[0].API_CONFIG;

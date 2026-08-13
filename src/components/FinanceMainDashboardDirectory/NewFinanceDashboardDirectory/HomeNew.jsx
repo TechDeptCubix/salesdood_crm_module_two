@@ -1,20 +1,19 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-
 import {
   TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight,
   DollarSign, Wallet, Landmark, Clock, CheckCircle,
   XCircle, PieChart, BarChart3, Loader2, FileText, X,
-  GitBranch, ChevronUp
+  GitBranch, ChevronUp, ArrowUp, ArrowDown
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import useApi from '../../../utils/useApi';
 import useApiGetPost from '../../../hooks/useApiGetPost';
-// useApiGetPost
+import dayjs from 'dayjs';
 
 
 const PieChartComponent = ({ data, size = 120 }) => {
-  const total = data.reduce((sum, item) => sum + item.value, 0);
+  const total = data.reduce((sum, item) => sum + (item.value || 0), 0);
   let currentAngle = -90;
 
   const getColor = (index) => {
@@ -25,40 +24,45 @@ const PieChartComponent = ({ data, size = 120 }) => {
   return (
     <div className="flex items-center gap-4">
       <svg width={size} height={size} viewBox="0 0 100 100">
-        {data.map((item, index) => {
-          if (item.value === 0) return null;
-          const percentage = (item.value / total) * 100;
-          const angle = (percentage / 100) * 360;
-          const largeArc = angle > 180 ? 1 : 0;
+        {total === 0 ? (
+          <circle cx="50" cy="50" r="40" fill="#e2e8f0" />
+        ) : (
+          data.map((item, index) => {
+            const val = item.value || 0;
+            if (val === 0) return null;
+            const percentage = (val / total) * 100;
+            const angle = (percentage / 100) * 360;
+            const largeArc = angle > 180 ? 1 : 0;
 
-          const startAngleRad = (currentAngle * Math.PI) / 180;
-          const endAngleRad = ((currentAngle + angle) * Math.PI) / 180;
+            const startAngleRad = (currentAngle * Math.PI) / 180;
+            const endAngleRad = ((currentAngle + angle) * Math.PI) / 180;
 
-          const x1 = 50 + 40 * Math.cos(startAngleRad);
-          const y1 = 50 + 40 * Math.sin(startAngleRad);
-          const x2 = 50 + 40 * Math.cos(endAngleRad);
-          const y2 = 50 + 40 * Math.sin(endAngleRad);
+            const x1 = 50 + 40 * Math.cos(startAngleRad);
+            const y1 = 50 + 40 * Math.sin(startAngleRad);
+            const x2 = 50 + 40 * Math.cos(endAngleRad);
+            const y2 = 50 + 40 * Math.sin(endAngleRad);
 
-          const path = `M 50 50 L ${x1} ${y1} A 40 40 0 ${largeArc} 1 ${x2} ${y2} Z`;
+            const path = `M 50 50 L ${x1} ${y1} A 40 40 0 ${largeArc} 1 ${x2} ${y2} Z`;
 
-          currentAngle += angle;
+            currentAngle += angle;
 
-          return (
-            <path
-              key={index}
-              d={path}
-              fill={getColor(index)}
-              className="transition-all duration-300 hover:opacity-80"
-            />
-          );
-        })}
+            return (
+              <path
+                key={index}
+                d={path}
+                fill={getColor(index)}
+                className="transition-all duration-300 hover:opacity-80"
+              />
+            );
+          })
+        )}
       </svg>
       <div className="space-y-2">
         {data.map((item, index) => (
           <div key={index} className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: getColor(index) }} />
             <span className="text-[10px] text-slate-600">{item.label}</span>
-            <span className="text-[10px] font-bold text-slate-800">{item.value.toLocaleString()}</span>
+            <span className="text-[10px] font-bold text-slate-800">{(item.value || 0).toLocaleString()}</span>
           </div>
         ))}
       </div>
@@ -128,6 +132,11 @@ export default function FinanceDashboard() {
   const [showBankModal, setShowBankModal] = useState(false);
   const [showPdcReceivedModal, setShowPdcReceivedModal] = useState(false);
   const [showPdcIssuedModal, setShowPdcIssuedModal] = useState(false);
+  const [pdcIssuedSortOrder, setPdcIssuedSortOrder] = useState(null);
+  const [pdcReceivedSortOrder, setPdcReceivedSortOrder] = useState(null);
+  const [cashSortOrder, setCashSortOrder] = useState(null);
+  const [bankSortOrder, setBankSortOrder] = useState(null);
+  const [receivablesSortOrder, setReceivablesSortOrder] = useState(null);
   const { data: pdcReceivedListData, loading: pdcReceivedListLoading, get: fetchPdcReceivedList } = useApi();
   const { data: pdcIssuedListData, loading: pdcIssuedListLoading, get: fetchPdcIssuedList } = useApi();
 
@@ -234,16 +243,16 @@ export default function FinanceDashboard() {
     fetchExpiryCount(`${baseUrl}/api/CpaysCount/${company_code_from_local_storage}/ACCDOCEXPIRYCNT/-/-`);
     // fetchExpiryList(`${baseUrl}/api/CpaysCount/SUNRISEDXB/ACCDOCEXPIRYLIST/-/-`);
     fetchExpiryList(`${baseUrl}/api/CpaysCount/${company_code_from_local_storage}/ACCDOCEXPIRYLIST/-/-`);
-    fetchCollectionData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Collection_kpi/2026-07-06/2026-07-06/-/-/-/-/-`);
-    fetchReceivablesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Receivables_Sum/2024-01-01/2026-07-06/-/-/-/-/-`);
-    fetchPdcReceivedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/2024-01-01/2026-07-06/R/-/-/-/-`);
-    fetchPdcIssuedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/2024-01-01/2026-07-06/I/-/-/-/-`);
-    fetchSalesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/MONTH_SALES_COMP/2024-01-01/2026-07-06/-/-/-/-/-`);
-    fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
-    fetchExpenseData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Monthly_Expense_Summary/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchCollectionData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Collection_kpi/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchReceivablesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Receivables_Sum/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchPdcReceivedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/${fromDate}/${toDate}/R/-/-/-/-`);
+    fetchPdcIssuedData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDSUMM/${fromDate}/${toDate}/I/-/-/-/-`);
+    fetchSalesData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/MONTH_SALES_COMP/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/${fromDate}/${toDate}/-/-/-/-/-`);
+      fetchExpenseData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Monthly_Expense_Summary/${fromDate}/${toDate}/-/-/-/-/-`);
 
-    fetchCashBranchData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Cash_Branchwise_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
-    fetchBankTotalData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/Bank_Total_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
+    fetchCashBranchData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Cash_Branchwise_AsOn/${fromDate}/${toDate}/-/-/-/-/-`);
+    fetchBankTotalData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Bank_Total_AsOn/${fromDate}/${toDate}/-/-/-/-/-`);
   }
 
   useEffect(() => {
@@ -255,34 +264,69 @@ export default function FinanceDashboard() {
 
   useEffect(() => {
     if (showCashModal) {
-      fetchCashAccountData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Cash_Accountwise_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
+      fetchCashAccountData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Cash_Accountwise_AsOn/${fromDate}/${toDate}/-/-/-/-/-`);
     }
   }, [showCashModal]);
 
   useEffect(() => {
     if (showBankModal) {
-      fetchBankAccountData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Bank_Accountwise_AsOn/2024-01-01/2026-07-06/-/-/-/-/-`);
+      fetchBankAccountData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/-/Bank_Accountwise_AsOn/${fromDate}/${toDate}/-/-/-/-/-`);
     }
   }, [showBankModal]);
 
   useEffect(() => {
     if (showReceivablesModal) {
       // fetchAgeingData(`${baseUrl}/api/HRDashboard/SUNRISEDXB/-/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
-      fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/2024-01-01/2024-01-01/-/-/-/-/-`);
+      fetchAgeingData(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/AGEINGREPORT/${fromDate}/${toDate}/-/-/-/-/-`);
     }
   }, [showReceivablesModal]);
 
   useEffect(() => {
     if (showPdcReceivedModal) {
-      fetchPdcReceivedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/2024-01-01/2026-07-06/R/-/-/-/-`);
+      fetchPdcReceivedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/${fromDate}/${toDate}/R/-/-/-/-`);
     }
   }, [showPdcReceivedModal]);
 
   useEffect(() => {
     if (showPdcIssuedModal) {
-      fetchPdcIssuedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/2024-01-01/2026-07-06/I/-/-/-/-`);
+      fetchPdcIssuedList(`${baseUrl}/api/HRDashboard/${company_code_from_local_storage}/${branchParam}/PDCPENDLIST/${fromDate}/${toDate}/I/-/-/-/-`);
     }
   }, [showPdcIssuedModal]);
+
+  const sortedPdcIssuedListData = useMemo(() => {
+    if (!pdcIssuedListData || !Array.isArray(pdcIssuedListData)) return [];
+    if (!pdcIssuedSortOrder) return pdcIssuedListData;
+    const sorted = [...pdcIssuedListData].sort((a, b) => (a.AMOUNT || 0) - (b.AMOUNT || 0));
+    return pdcIssuedSortOrder === 'desc' ? sorted.reverse() : sorted;
+  }, [pdcIssuedListData, pdcIssuedSortOrder]);
+
+  const sortedPdcReceivedListData = useMemo(() => {
+    if (!pdcReceivedListData || !Array.isArray(pdcReceivedListData)) return [];
+    if (!pdcReceivedSortOrder) return pdcReceivedListData;
+    const sorted = [...pdcReceivedListData].sort((a, b) => (a.AMOUNT || 0) - (b.AMOUNT || 0));
+    return pdcReceivedSortOrder === 'desc' ? sorted.reverse() : sorted;
+  }, [pdcReceivedListData, pdcReceivedSortOrder]);
+
+  const sortedCashAccountData = useMemo(() => {
+    if (!cashAccountData || !Array.isArray(cashAccountData)) return [];
+    if (!cashSortOrder) return cashAccountData;
+    const sorted = [...cashAccountData].sort((a, b) => (a.CashBalance || 0) - (b.CashBalance || 0));
+    return cashSortOrder === 'desc' ? sorted.reverse() : sorted;
+  }, [cashAccountData, cashSortOrder]);
+
+  const sortedBankAccountData = useMemo(() => {
+    if (!bankAccountData || !Array.isArray(bankAccountData)) return [];
+    if (!bankSortOrder) return bankAccountData;
+    const sorted = [...bankAccountData].sort((a, b) => (a.BankBalance || 0) - (b.BankBalance || 0));
+    return bankSortOrder === 'desc' ? sorted.reverse() : sorted;
+  }, [bankAccountData, bankSortOrder]);
+
+  const sortedAgeingData = useMemo(() => {
+    if (!ageingData || !Array.isArray(ageingData)) return [];
+    if (!receivablesSortOrder) return ageingData;
+    const sorted = [...ageingData].sort((a, b) => (a.Total_Amount || 0) - (b.Total_Amount || 0));
+    return receivablesSortOrder === 'desc' ? sorted.reverse() : sorted;
+  }, [ageingData, receivablesSortOrder]);
 
   useEffect(() => {
     if (selectedBranch && fromDate && toDate) {
@@ -1140,7 +1184,7 @@ export default function FinanceDashboard() {
                                       <p className="text-[10px] text-slate-700">
                                         Exp: <span className="font-bold text-slate-600">
 
-                                          {expDate.toLocaleDateString()}
+                                            {dayjs(expDate).format("DD-MMM-YYYY")}
                                         </span>
                                       </p>
                                     </div>
@@ -1217,11 +1261,20 @@ export default function FinanceDashboard() {
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200">
                           <th className="px-4 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Account Name</th>
-                          <th className="px-4 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Balance</th>
+                          <th
+                            className="px-4 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider cursor-pointer select-none hover:text-emerald-600 transition-colors"
+                            onClick={() => setCashSortOrder(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null)}
+                          >
+                            <span className="inline-flex items-center justify-end gap-1">
+                              Balance
+                              {cashSortOrder === 'asc' && <ArrowUp size={10} className="text-emerald-500" />}
+                              {cashSortOrder === 'desc' && <ArrowDown size={10} className="text-emerald-500" />}
+                            </span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {cashAccountData.map((account, index) => (
+                        {sortedCashAccountData.map((account, index) => (
                           <tr key={index} className="hover:bg-slate-50 transition-colors">
                             <td className="px-4 py-3">
                               <p className="text-xs font-semibold text-slate-800 truncate">{account.AccountName}</p>
@@ -1298,11 +1351,20 @@ export default function FinanceDashboard() {
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200">
                           <th className="px-4 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Account Name</th>
-                          <th className="px-4 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Balance</th>
+                          <th
+                            className="px-4 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider cursor-pointer select-none hover:text-cyan-600 transition-colors"
+                            onClick={() => setBankSortOrder(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null)}
+                          >
+                            <span className="inline-flex items-center justify-end gap-1">
+                              Balance
+                              {bankSortOrder === 'asc' && <ArrowUp size={10} className="text-cyan-500" />}
+                              {bankSortOrder === 'desc' && <ArrowDown size={10} className="text-cyan-500" />}
+                            </span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {bankAccountData.map((account, index) => (
+                        {sortedBankAccountData.map((account, index) => (
                           <tr key={index} className="hover:bg-slate-50 transition-colors">
                             <td className="px-4 py-3">
                               <p className="text-xs font-semibold text-slate-800 truncate">{account.AccountName}</p>
@@ -1387,12 +1449,21 @@ export default function FinanceDashboard() {
                             <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">61-90 Days</th>
                             <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">91-120 Days</th>
                             <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Above 120</th>
-                            <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Total</th>
+                            <th
+                              className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider cursor-pointer select-none hover:text-amber-600 transition-colors"
+                              onClick={() => setReceivablesSortOrder(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null)}
+                            >
+                              <span className="inline-flex items-center justify-end gap-1">
+                                Total
+                                {receivablesSortOrder === 'asc' && <ArrowUp size={10} className="text-amber-500" />}
+                                {receivablesSortOrder === 'desc' && <ArrowDown size={10} className="text-amber-500" />}
+                              </span>
+                            </th>
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Sales Person</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {ageingData.map((row, index) => (
+                          {sortedAgeingData.map((row, index) => (
                             <tr key={index} className="hover:bg-slate-50 transition-colors">
                               <td className="px-3 py-3">
                                 <p className="text-[10px] font-semibold text-slate-800 truncate max-w-[150px]">{row.CustomerName}</p>
@@ -1613,11 +1684,20 @@ export default function FinanceDashboard() {
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Bank</th>
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Branch</th>
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque Date</th>
-                            <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Amount</th>
+                            <th
+                              className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-600 transition-colors"
+                              onClick={() => setPdcReceivedSortOrder(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null)}
+                            >
+                              <span className="inline-flex items-center justify-end gap-1">
+                                Amount
+                                {pdcReceivedSortOrder === 'asc' && <ArrowUp size={10} className="text-indigo-500" />}
+                                {pdcReceivedSortOrder === 'desc' && <ArrowDown size={10} className="text-indigo-500" />}
+                              </span>
+                            </th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {pdcReceivedListData.map((row, index) => (
+                          {sortedPdcReceivedListData.map((row, index) => (
                             <tr key={index} className="hover:bg-slate-50 transition-colors">
                               <td className="px-3 py-3">
                                 <p className="text-[10px] font-semibold text-slate-800">{row.CHQNO}</p>
@@ -1716,11 +1796,20 @@ export default function FinanceDashboard() {
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Bank</th>
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Branch</th>
                             <th className="px-3 py-2 text-left text-[9px] font-bold text-slate-500 uppercase tracking-wider">Cheque Date</th>
-                            <th className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider">Amount</th>
+                            <th
+                              className="px-3 py-2 text-right text-[9px] font-bold text-slate-500 uppercase tracking-wider cursor-pointer select-none hover:text-rose-600 transition-colors"
+                              onClick={() => setPdcIssuedSortOrder(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null)}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                Amount
+                                {pdcIssuedSortOrder === 'asc' && <ArrowUp size={10} className="text-rose-500" />}
+                                {pdcIssuedSortOrder === 'desc' && <ArrowDown size={10} className="text-rose-500" />}
+                              </span>
+                            </th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {pdcIssuedListData.map((row, index) => (
+                          {sortedPdcIssuedListData.map((row, index) => (
                             <tr key={index} className="hover:bg-slate-50 transition-colors">
                               <td className="px-3 py-3">
                                 <p className="text-[10px] font-semibold text-slate-800">{row.CHQNO}</p>
