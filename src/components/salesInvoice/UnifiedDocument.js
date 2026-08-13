@@ -862,7 +862,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           tr_refno: docType,
           project: main.insurance || "",
           lpo_no: main.so_ref || main.lpo_no || "",
-          deptno:main?.deptno,
+          deptno: main?.deptno,
         }));
 
         setDiscountAmount(totalDiscount);
