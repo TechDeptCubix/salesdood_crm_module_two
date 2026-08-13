@@ -46,7 +46,7 @@ import { decryptParams } from "../utils/urlCrypto";
 const Voucher = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
   const [COMPANY_CODE, setCOMPANY_CODE] = useState(
-    localStorage.getItem("companyCode")
+    localStorage.getItem("companyCode"),
   );
   let API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -71,7 +71,7 @@ const Voucher = () => {
   const [voucherTimeLineList, setVoucherTimeLineList] = useState([]);
   const [jvDate, setJvDate] = useState(new Date().toISOString().split("T")[0]);
   const [jvRecurringDate, setJvRecurringDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [accounts, setAccounts] = useState([]);
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
@@ -120,11 +120,12 @@ const Voucher = () => {
 
   const [savedVNO, setSavedVNO] = useState("");
   const [modifiedVNO, setModifiedVNO] = useState("");
+  const [saving, setSaving] = useState(false);
   const [generatedEntriesState, setGeneratedEntriesState] = useState([]);
   const [modifyUserid, setModifyUserid] = useState("");
 
   const [docDate, setDocDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
 
   const initialVoucherEntries = [
@@ -191,14 +192,16 @@ const Voucher = () => {
   const voucherTypeRefs = useRef(null);
   const [comment, setComment] = useState("");
 
-  const difference = (sumOfCredit - sumOfDebit).toFixed(2);
+  const difference = (
+    Math.round((sumOfCredit - sumOfDebit) * 100) / 100
+  ).toFixed(2);
   const isCommentEmpty = !comment.trim();
   const isCreditZero = Number(sumOfCredit) === 0;
   const isDebitZero = Number(sumOfDebit) === 0;
-  const isDifferenceZero = Number(difference) === 0;
+  const isDifferenceZero = Math.round((sumOfCredit - sumOfDebit) * 100) === 0;
   const isAnyAccountEmpty = entries.some((entry) => !entry?.account?.trim());
   const isAnyAmountZero = entries.some(
-    (entry) => Number(entry.AMOUNT) === 0 && !entry?.hideshow
+    (entry) => Number(entry.AMOUNT) === 0 && !entry?.hideshow,
   );
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
@@ -253,11 +256,11 @@ const Voucher = () => {
   }, [modifyVoucherDataFromView, pvnoFromAPI]);
 
   const isAnyAccountLength = entries.some(
-    (entry) => entry.account?.length !== 8
+    (entry) => entry.account?.length !== 8,
   );
 
   const isSelectedAccount = selectedAccountsState.some(
-    (state) => state === false
+    (state) => state === false,
   );
 
   useEffect(() => {
@@ -314,13 +317,13 @@ const Voucher = () => {
         ? accounts.filter(
             (acc) =>
               acc.ACCOUNT.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
+                searchVoucherAccountTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION.toLowerCase().includes(
-                searchVoucherAccountTerm.toLowerCase()
-              )
+                searchVoucherAccountTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [accounts, searchVoucherAccountTerm]);
 
@@ -330,13 +333,13 @@ const Voucher = () => {
         ? accounts?.filter(
             (acc) =>
               acc.ACCOUNT?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
+                pdcSearchTerm.toLowerCase(),
               ) ||
               acc.DESCRIPTION?.toLowerCase().includes(
-                pdcSearchTerm.toLowerCase()
-              )
+                pdcSearchTerm.toLowerCase(),
+              ),
           )
-        : accounts
+        : accounts,
     );
   }, [pdcSearchTerm, accounts]);
 
@@ -349,10 +352,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = voucherDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = accountRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -367,10 +370,10 @@ const Voucher = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedInsideDropdown = pdcDropdownRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
       const clickedInsideAccount = pdcAccRefs.current.some(
-        (ref) => ref && ref.contains(event.target)
+        (ref) => ref && ref.contains(event.target),
       );
 
       if (!clickedInsideDropdown && !clickedInsideAccount) {
@@ -566,7 +569,7 @@ const Voucher = () => {
         const matchedAccount = filteredAccounts?.find(
           (acc) =>
             acc.account?.toLowerCase() === value?.toLowerCase() ||
-            acc.description?.toLowerCase() === value?.toLowerCase()
+            acc.description?.toLowerCase() === value?.toLowerCase(),
         );
 
         setSetupBillAccount(matchedAccount ? matchedAccount.ACCOUNT : value);
@@ -792,8 +795,8 @@ const Voucher = () => {
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
-        i === index ? (value === "D" ? "C" : "D") : value
-      )
+        i === index ? (value === "D" ? "C" : "D") : value,
+      ),
     );
     setEntries((prevEntries) => {
       const newEntries = [...prevEntries];
@@ -855,7 +858,9 @@ const Voucher = () => {
     setEntries((prev) => {
       const validPrev = prev.filter(
         (entry) =>
-          entry?.INV || entry?.ref || Number(entry?.AMOUNT || entry?.amount) > 0
+          entry?.INV ||
+          entry?.ref ||
+          Number(entry?.AMOUNT || entry?.amount) > 0,
       );
       return [...validPrev, ...newEntries];
     });
@@ -915,12 +920,12 @@ const Voucher = () => {
   // );
 
   useEffect(() => {
-    setSumOfDebit(Number(totalDebit.toFixed(2)));
-    setSumOfCredit(Number(totalCredit.toFixed(2)));
+    setSumOfDebit(Math.round(totalDebit * 100) / 100);
+    setSumOfCredit(Math.round(totalCredit * 100) / 100);
     console.log("Entries:", entries);
     console.log(
       "Entries:",
-      entries.filter((entry) => entry?.selected)
+      entries.filter((entry) => entry?.selected),
     );
 
     // console.log(
@@ -956,7 +961,7 @@ const Voucher = () => {
   useEffect(() => {
     console.log("selectedAccountsState:", selectedAccountsState);
     const isCorrectAcclen = entries.some(
-      (entry) => entry?.account.length === 8
+      (entry) => entry?.account.length === 8,
     );
 
     setIsCorrectLength(isCorrectAcclen);
@@ -990,7 +995,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1053,7 +1058,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1071,7 +1076,7 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       console.log(user_from_local_storage); // "ADMIN"
 
@@ -1162,6 +1167,7 @@ const Voucher = () => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMRVPVReg`;
+    setSaving(true);
     try {
       const response = await axios.post(apiUrl, finalJVload, config);
 
@@ -1178,13 +1184,15 @@ const Voucher = () => {
     } catch (error) {
       console.log("error while saving reciept", error);
       setOpenErrorSnackbar(true);
+    } finally {
+      setSaving(false);
     }
   };
   const onModifyVoucher = async () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment_from_local_storage = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1210,7 +1218,7 @@ const Voucher = () => {
         : "-";
 
       const user_from_local_storage = JSON.parse(
-        localStorage.getItem("currentUser") || "[]"
+        localStorage.getItem("currentUser") || "[]",
       )[0]?.user;
       const useridToUse = modifyUserid || "";
       // console.log(user_from_local_storage); // "ADMIN"
@@ -1314,6 +1322,7 @@ const Voucher = () => {
       : "-";
 
     let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMRVPVReg`;
+    setSaving(true);
     try {
       const response = await axios.post(apiUrl, finalJVload, config);
 
@@ -1329,6 +1338,8 @@ const Voucher = () => {
     } catch (error) {
       console.log("error while saving reciept", error);
       setOpenErrorModifySnackbar(true);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -1368,22 +1379,22 @@ const Voucher = () => {
           selectedPlan === "daily"
             ? new Date(
                 new Date(jvRecurringDate).setDate(
-                  new Date(jvRecurringDate).getDate() + i
-                )
+                  new Date(jvRecurringDate).getDate() + i,
+                ),
               )
             : selectedPlan === "monthly"
-            ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i
+              ? new Date(
+                  new Date(jvRecurringDate).setMonth(
+                    new Date(jvRecurringDate).getMonth() + i,
+                  ),
                 )
-              )
-            : selectedPlan === "yearly"
-            ? new Date(
-                new Date(jvRecurringDate).setFullYear(
-                  new Date(jvRecurringDate).getFullYear() + i
-                )
-              )
-            : new Date(jvRecurringDate);
+              : selectedPlan === "yearly"
+                ? new Date(
+                    new Date(jvRecurringDate).setFullYear(
+                      new Date(jvRecurringDate).getFullYear() + i,
+                    ),
+                  )
+                : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
         // const formattedDate = rawDate.toLocaleDateString("en-GB");
@@ -1393,7 +1404,7 @@ const Voucher = () => {
           ...entry,
           docDate: formattedDate,
         };
-      })
+      }),
     ).flat();
 
     console.log("Generated entries:", generatedEntries);
@@ -1445,7 +1456,7 @@ const Voucher = () => {
     let company_code_from_local_storage = COMPANY_CODE;
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -1505,14 +1516,6 @@ const Voucher = () => {
   useEffect(() => {
     console.log("🚀 ~ Voucher ~ modifyVoucherNo:", modifyVoucherNo);
   }, [modifyVoucherNo]);
-
-  const getTooltipMessage = () => {
-    if (isCommentEmpty && !isDifferenceZero)
-      return "Add a comment and ensure credit and debit are balanced.";
-    if (isCommentEmpty) return "Please enter comments before saving.";
-    if (!isDifferenceZero) return "Difference must be 0 before saving.";
-    return "";
-  };
 
   const onVoucherView = () => {
     navigate("/voucherView");
@@ -1587,7 +1590,7 @@ const Voucher = () => {
   const handleVoucherTypeChange = (e) => {
     const value = e.target.value;
     const selectedVoucher = voucherTypeList.find(
-      (voucher) => voucher.VTYPE === value
+      (voucher) => voucher.VTYPE === value,
     );
 
     setSelectedVoucherType(value);
@@ -2330,7 +2333,7 @@ const Voucher = () => {
                               prev.map((entry) => ({
                                 ...entry,
                                 selected: checked,
-                              }))
+                              })),
                             );
                           }}
                         />
@@ -2459,15 +2462,15 @@ const Voucher = () => {
                                   ? generatedEntriesState?.length > 0
                                     ? dayjs(row.docDate).format("YYYY-MM-DD")
                                     : dayjs(jvRecurringDate).format(
-                                        "YYYY-MM-DD"
+                                        "YYYY-MM-DD",
                                       )
                                   : isRecurringInModifyData
-                                  ? dayjs(row.docDate).format("YYYY-MM-DD")
-                                  : ""
+                                    ? dayjs(row.docDate).format("YYYY-MM-DD")
+                                    : ""
                               }
                               onChange={(e) => {
                                 const formatted = dayjs(e.target.value).format(
-                                  "YYYY-MM-DD"
+                                  "YYYY-MM-DD",
                                 );
                                 handleChange(index, "docDate", formatted);
                               }}
@@ -2546,14 +2549,14 @@ const Voucher = () => {
                                     setHighlightedIndex((prev) =>
                                       prev > 0
                                         ? prev - 1
-                                        : filteredAccounts.length - 1
+                                        : filteredAccounts.length - 1,
                                     );
                                   } else if (e.key === "ArrowDown") {
                                     e.preventDefault();
                                     setHighlightedIndex((prev) =>
                                       prev < filteredAccounts.length - 1
                                         ? prev + 1
-                                        : 0
+                                        : 0,
                                     );
                                   } else if (e.key === "Enter") {
                                     e.preventDefault();
@@ -2563,7 +2566,7 @@ const Voucher = () => {
                                       // handleSelectAccount(index, selectedAcc);
                                       handleDropdownSelectAccount(
                                         index,
-                                        selectedAcc
+                                        selectedAcc,
                                       );
                                   } else if (e.key === "Escape") {
                                     setDropdownOpenIndex(null);
@@ -2868,13 +2871,13 @@ const Voucher = () => {
                             value={
                               row?.chqdate || row?.chqDate
                                 ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
-                                    "YYYY-MM-DD"
+                                    "YYYY-MM-DD",
                                   ) // HTML expects this format
                                 : ""
                             }
                             onChange={(e) => {
                               const formatted = dayjs(e.target.value).format(
-                                "YYYY-MM-DD"
+                                "YYYY-MM-DD",
                               ); // ✅ store in backend format
                               handleChange(index, "chqDate", formatted);
                             }}
@@ -2939,7 +2942,7 @@ const Voucher = () => {
                                 handleChangePdcAcc(
                                   index,
                                   "pdcAcc",
-                                  e.target.value
+                                  e.target.value,
                                 );
                               }}
                               onKeyDown={(e) => {
@@ -3043,7 +3046,7 @@ const Voucher = () => {
                               row?.v_amt || row?.vatOn
                                 ? Number(
                                     (row?.amount ?? row?.AMOUNT) *
-                                      (vatPercentage / 100)
+                                      (vatPercentage / 100),
                                   ).toFixed(2)
                                 : ""
                             }
@@ -3187,10 +3190,10 @@ const Voucher = () => {
                       className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex justify-center items-center gap-2"
                       onClick={() => {
                         setEntries((prev) =>
-                          prev.filter((row) => !row?.selected)
+                          prev.filter((row) => !row?.selected),
                         );
                         setTY((prev) =>
-                          prev.filter((_, i) => !entries[i]?.selected)
+                          prev.filter((_, i) => !entries[i]?.selected),
                         );
                       }}
                     >
@@ -3311,20 +3314,20 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                      ? "Credit must not be zero"
-                      : isDebitZero
-                      ? "Debit must not be zero"
-                      : !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : isAnyAmountZero
-                      ? "Amount must not be zero"
-                      : ""
+                        ? "Credit must not be zero"
+                        : isDebitZero
+                          ? "Debit must not be zero"
+                          : !isDifferenceZero
+                            ? "Credit and Debit must be equal"
+                            : isAnyAccountEmpty
+                              ? "Account must not be empty"
+                              : isAnyAccountLength
+                                ? "Account length must be equal to 8"
+                                : isSelectedAccount
+                                  ? "Select Account from list"
+                                  : isAnyAmountZero
+                                    ? "Amount must not be zero"
+                                    : ""
                   }
                   arrow
                 >
@@ -3334,15 +3337,40 @@ const Voucher = () => {
                     {modifyVoucherDataFromView?.mode == "view" ? null : (
                       <button
                         onClick={onModifyVoucher}
-                        disabled={isDisabled}
-                        className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition
-                       ${
-                         isDisabled
-                           ? "bg-gray-400 cursor-not-allowed"
-                           : "bg-gray-700 hover:bg-black"
-                       }`}
+                        disabled={isDisabled || saving}
+                        className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition flex items-center justify-center gap-2 ${
+                          isDisabled || saving
+                            ? "bg-gray-400 cursor-not-allowed"
+                            : "bg-gray-700 hover:bg-black"
+                        }`}
                       >
-                        Modify 
+                        {saving ? (
+                          <>
+                            <svg
+                              className="animate-spin h-4 w-4 text-white"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                              ></circle>
+                              <path
+                                className="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                              ></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          "Modify"
+                        )}
                       </button>
                     )}
                   </span>
@@ -3362,20 +3390,20 @@ const Voucher = () => {
                     isCommentEmpty
                       ? "Please enter a comment"
                       : isCreditZero
-                      ? "Credit must not be zero"
-                      : isDebitZero
-                      ? "Debit must not be zero"
-                      : !isDifferenceZero
-                      ? "Credit and Debit must be equal"
-                      : isAnyAccountEmpty
-                      ? "Account must not be empty"
-                      : isAnyAccountLength
-                      ? "Account length must be equal to 8"
-                      : isSelectedAccount
-                      ? "Select Account from list"
-                      : isAnyAmountZero
-                      ? "Amount must not be zero"
-                      : ""
+                        ? "Credit must not be zero"
+                        : isDebitZero
+                          ? "Debit must not be zero"
+                          : !isDifferenceZero
+                            ? "Credit and Debit must be equal"
+                            : isAnyAccountEmpty
+                              ? "Account must not be empty"
+                              : isAnyAccountLength
+                                ? "Account length must be equal to 8"
+                                : isSelectedAccount
+                                  ? "Select Account from list"
+                                  : isAnyAmountZero
+                                    ? "Amount must not be zero"
+                                    : ""
                   }
                   arrow
                 >
@@ -3384,14 +3412,40 @@ const Voucher = () => {
                     {/* Required wrapper because disabled button blocks pointer events */}
                     <button
                       onClick={onSaveVoucher}
-                      disabled={isDisabled}
-                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${
-                        isDisabled
+                      disabled={isDisabled || saving}
+                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition flex items-center justify-center gap-2 ${
+                        isDisabled || saving
                           ? "bg-gray-400 cursor-not-allowed"
                           : "bg-gray-700 hover:bg-black"
                       }`}
                     >
-                      Save
+                      {saving ? (
+                        <>
+                          <svg
+                            className="animate-spin h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
+                          </svg>
+                          Saving...
+                        </>
+                      ) : (
+                        "Save"
+                      )}
                     </button>
                   </span>
                 </Tooltip>

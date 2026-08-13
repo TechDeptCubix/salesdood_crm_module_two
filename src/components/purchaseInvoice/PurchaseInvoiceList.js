@@ -6,6 +6,7 @@ import useDocumentList from "../../hooks/useDocumentList";
 import Modal from "../common/CommonModal";
 import BarcodePrintingModal from "./BarcodePrintingModal";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
+import { exportPurchaseInvoiceItemsToExcel } from "../invoiceList/exportInvoiceToExcel";
 
 const PurchaseInvoiceList = () => {
   const [p1Value, setP1Value] = useState("FULL");
@@ -52,6 +53,29 @@ const PurchaseInvoiceList = () => {
   const handleExport = () => {
     exportDocumentList();
   };
+
+  const handleExportItems = async () => {
+    const srvNo = selectedRowData?.["SRVNO"];
+    if (!srvNo) {
+      alert("Please select a purchase invoice first");
+      return;
+    }
+    try {
+      const url = `${config.BASE_URL}/api/DocumentEditDetails/${config.COMPANY_CODE}/PINV/${srvNo}/${config.DEPARTMENT_NO}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch item data");
+      const itemData = await response.json();
+      if (itemData && itemData.length > 0) {
+        exportPurchaseInvoiceItemsToExcel(itemData, config.COMPANY_NAME);
+      } else {
+        alert("No item data available for this purchase invoice");
+      }
+    } catch (err) {
+      console.error("Error exporting items:", err);
+      alert("Failed to export items. Please try again.");
+    }
+  };
+
   const handleBarcodeClick = () => {
     setBarcodeModalOpen(true);
   };
@@ -59,7 +83,6 @@ const PurchaseInvoiceList = () => {
   const handleNewArrivalClick = () => {
     setNewArrivalModalOpen(true);
   };
-
   return (
     <div className="flex flex-col h-screen bg-gray-50 overflow-hidden">
       <div className="flex-shrink-0">
@@ -86,6 +109,7 @@ const PurchaseInvoiceList = () => {
           showFilter={false}
           onBarcodeClick={handleBarcodeClick}
           onNewArrivalClick={handleNewArrivalClick}
+          onExportItems={handleExportItems}
         />
       </div>
 
@@ -104,8 +128,9 @@ const PurchaseInvoiceList = () => {
             </div>
           )}
           <div
-            className={`col-span-12 ${showSidebar ? "lg:col-span-9" : "lg:col-span-12"
-              } h-full transition-all duration-300`}
+            className={`col-span-12 ${
+              showSidebar ? "lg:col-span-9" : "lg:col-span-12"
+            } h-full transition-all duration-300`}
           >
             <InvoiceDataGrid
               rows={rows}
@@ -131,8 +156,11 @@ const PurchaseInvoiceList = () => {
               refreshDocumentList={refreshDocumentList}
               modalType={"manager"}
               setModalType={setModalType}
-              showEdit={config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
-                canUserSeeThis("NY")} />
+              showEdit={
+                config.CURRENT_USER_ROLE?.toUpperCase() === "ADMIN" ||
+                canUserSeeThis("NY")
+              }
+            />
           </div>
         </div>
       </div>

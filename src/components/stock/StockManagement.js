@@ -18,7 +18,9 @@ const StockManagement = () => {
   const [pageSize, setPageSize] = useState(250);
   const [totalRows, setTotalRows] = useState(0);
 
-  const { request } = useApi();
+  const { request: dataRequest } = useApi();
+  const { request: countRequest } = useApi();
+
   const COMPANY_CODE = localStorage.getItem("companyCode");
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
@@ -35,10 +37,10 @@ const StockManagement = () => {
           query?.trim() === "" ? "-" : query?.trim() || "-";
         const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
         const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-        const response = await request({
+        const response = await countRequest({
           url: url,
           method: "GET",
-          timeout: 5000,
+          // timeout: 5000,
         });
         if (Array.isArray(response) && response[0]?.CNT) {
           setTotalRows(Number(response[0].CNT));
@@ -68,10 +70,10 @@ const StockManagement = () => {
       try {
         setLoading(true);
         const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
-        const response = await request({
+        const response = await dataRequest({
           url: url,
           method: "GET",
-          timeout: 5000,
+          // timeout: 5000,
         });
         if (response) {
           setProducts(response);
