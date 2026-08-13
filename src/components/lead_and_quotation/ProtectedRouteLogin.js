@@ -57,7 +57,7 @@ const ProtectedRouteLogin = () => {
   }
 
   useEffect(() => {
-    console.log("loc", location.pathname);
+    // console.log("loc", location.pathname);
     setCurrentPathName(location.pathname);
     getRoleOfUser();
   }, []);
@@ -84,7 +84,7 @@ const ProtectedRouteLogin = () => {
   useEffect(() => {
     if (currentPathName) {
       const pathArraySplit = location.pathname?.split("/");
-      console.log("pathArray ", pathArraySplit);
+      // console.log("pathArray ", pathArraySplit);
       setPathArray(pathArraySplit);
     }
   }, [currentPathName]);
@@ -107,7 +107,7 @@ const ProtectedRouteLogin = () => {
     if (current_role_of_logged_in_user) {
       let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${current_role_of_logged_in_user}/MAINMENU/-`;
 
-      console.log("apiurl current_role_of_logged_in_user", apiurl);
+      // console.log("apiurl current_role_of_logged_in_user", apiurl);
 
       getAllMenuOfThisRole(apiurl);
     }
@@ -115,7 +115,7 @@ const ProtectedRouteLogin = () => {
 
   useEffect(() => {
     if (datagetAllMenuOfThisRole) {
-      console.log("datagetAllMenuOfThisRole ", datagetAllMenuOfThisRole);
+      // console.log("datagetAllMenuOfThisRole ", datagetAllMenuOfThisRole);
 
       const grouped = [];
 
@@ -153,7 +153,7 @@ const ProtectedRouteLogin = () => {
         });
       });
 
-      console.log("json after grouping ", JSON.stringify(grouped, null, 2));
+      // console.log("json after grouping ", JSON.stringify(grouped, null, 2));
 
       setGroupedModuleSubmoduleMain(grouped);
     }

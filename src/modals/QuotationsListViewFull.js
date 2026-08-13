@@ -9,9 +9,11 @@ import { CirclePlus } from "lucide-react";
 import { PiFunnel } from "react-icons/pi";
 import PaginationControls from "../components/lead_and_quotation/PaginationControls";
 import ReusableTable from "../components/lead_and_quotation/TableListViewFull";
+import QuotationReportPopup from "./QuotationReportPopup";
 
 const QuotationsListViewFull = () => {
-
+  const [showQuotationReportPopup, setShowQuotationReportPopup] =
+    useState(false);
 
   let company_code_from_local_storage = localStorage.getItem("companyCode")
     ? localStorage.getItem("companyCode")
@@ -40,7 +42,8 @@ const QuotationsListViewFull = () => {
   const [initialFilterObject, setInitialFilterObject] = useState({
     fromDate: "1900-01-01",
     toDate: todayDate,
-    task_creator_id: userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
+    task_creator_id:
+      userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
       userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
       userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
       userAccessGroup?.trim().toUpperCase() != "CADMIN" &&
@@ -49,7 +52,8 @@ const QuotationsListViewFull = () => {
       userAccessGroup?.trim().toUpperCase() != "C ACC JUNIOR"
         ? empIDFromUserObjectInLocalStorage
         : "-",
-    task_owner_id: userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
+    task_owner_id:
+      userAccessGroup?.trim().toUpperCase() != "COORDINATORTH" &&
       userAccessGroup?.trim().toUpperCase() != "COORDINATOR" &&
       userAccessGroup?.trim().toUpperCase() != "ADMIN" &&
       userAccessGroup?.trim().toUpperCase() != "CADMIN" &&
@@ -74,7 +78,7 @@ const QuotationsListViewFull = () => {
     console.log("currentPageNumber ", currentPageNumber);
 
     const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment",
+      "currentSelectedDepartment"
     );
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
     const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
@@ -92,7 +96,7 @@ const QuotationsListViewFull = () => {
     fetchQuotationList(
       userAccessGroup,
       currentUserDepartment,
-      initialFilterObject,
+      initialFilterObject
     );
   };
 
@@ -116,41 +120,40 @@ const QuotationsListViewFull = () => {
 
   const USER_ACCESS = currentUserObject[0]?.useraccess ?? "";
 
-let reportSalesPersonId = empIDFromUserObjectInLocalStorage;
-let reportCreatorId     = empIDFromUserObjectInLocalStorage;
+  let reportSalesPersonId = empIDFromUserObjectInLocalStorage;
+  let reportCreatorId = empIDFromUserObjectInLocalStorage;
 
-if (USER_ACCESS.indexOf("ZK") === -1) {
-  reportSalesPersonId =
-    initialFilterObject?.task_owner_id && initialFilterObject.task_owner_id !== "-"
-      ? initialFilterObject.task_owner_id
-      : "-";
-}
+  if (USER_ACCESS.indexOf("ZK") === -1) {
+    reportSalesPersonId =
+      initialFilterObject?.task_owner_id &&
+      initialFilterObject.task_owner_id !== "-"
+        ? initialFilterObject.task_owner_id
+        : "-";
+  }
 
-if (USER_ACCESS.indexOf("ZM") === -1) {
-  reportCreatorId =
-    initialFilterObject?.task_creator_id && initialFilterObject.task_creator_id !== "-"
-      ? initialFilterObject.task_creator_id
-      : "-";
-}
-
-
+  if (USER_ACCESS.indexOf("ZM") === -1) {
+    reportCreatorId =
+      initialFilterObject?.task_creator_id &&
+      initialFilterObject.task_creator_id !== "-"
+        ? initialFilterObject.task_creator_id
+        : "-";
+  }
 
   const fetchQuotationList = async (
     userAccessGroup,
     currentUserDepartment,
-    filterObjectFromModal,
+    filterObjectFromModal
   ) => {
     console.log(
       "filterObjectFrom Modal and userAccessGroup>>",
       filterObjectFromModal,
-      userAccessGroup,
+      userAccessGroup
     );
 
     setLoading(true);
 
     try {
       let url = "";
-
 
       // if (
       //   userAccessGroup?.trim().toUpperCase() === "COORDINATOR" ||
@@ -166,57 +169,56 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
       // }
 
       const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-    const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
+      const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
 
-    let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage ; // filterObjectFromModal.task_salesperson earlier 
+      let idOfSalesPersonToPassInAPI = empIDFromUserObjectInLocalStorage; // filterObjectFromModal.task_salesperson earlier
 
-    
+      let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage;
 
-    let idOfCreatorViewToPassInAPI = empIDFromUserObjectInLocalStorage ;
+      const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+        ? JSON.parse(localStorage.getItem("currentUser"))
+        : "";
 
-    const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-      ? JSON.parse(localStorage.getItem("currentUser"))
-      : "";
-
-    const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
-    if (USER_ACCESS.indexOf("ZK") !== -1) {
-      console.log("String is present, that means salesperson view");
-      // just pass sales person because OO is present
-    } else {
-      if(filterObjectFromModal?.task_owner_id && filterObjectFromModal?.task_owner_id != "-"){
-        idOfSalesPersonToPassInAPI = filterObjectFromModal?.task_owner_id
-      }else{
-        idOfSalesPersonToPassInAPI = "-";
+      const USER_ACCESS = CURRENT_USER_OBJECT[0]?.useraccess;
+      if (USER_ACCESS.indexOf("ZK") !== -1) {
+        console.log("String is present, that means salesperson view");
+        // just pass sales person because OO is present
+      } else {
+        if (
+          filterObjectFromModal?.task_owner_id &&
+          filterObjectFromModal?.task_owner_id != "-"
+        ) {
+          idOfSalesPersonToPassInAPI = filterObjectFromModal?.task_owner_id;
+        } else {
+          idOfSalesPersonToPassInAPI = "-";
+        }
       }
-     
-      
-    }
 
-
-    if (USER_ACCESS.indexOf("ZM") !== -1) {
-      console.log("String is present, that means creator view");
-      // just pass sales person because OO is present
-    } else {
-      if(filterObjectFromModal?.task_creator_id && filterObjectFromModal?.task_creator_id != "-"){
-        idOfCreatorViewToPassInAPI = filterObjectFromModal?.task_creator_id
-      }else{
-        idOfCreatorViewToPassInAPI = "-";
+      if (USER_ACCESS.indexOf("ZM") !== -1) {
+        console.log("String is present, that means creator view");
+        // just pass sales person because OO is present
+      } else {
+        if (
+          filterObjectFromModal?.task_creator_id &&
+          filterObjectFromModal?.task_creator_id != "-"
+        ) {
+          idOfCreatorViewToPassInAPI = filterObjectFromModal?.task_creator_id;
+        } else {
+          idOfCreatorViewToPassInAPI = "-";
+        }
       }
-      
-    }
 
-    let stageToPassToAPI =  currentSelectedStage
+      let stageToPassToAPI = currentSelectedStage;
 
+      // controller is CRMTaskMainListFilter confirmed
 
-    // controller is CRMTaskMainListFilter confirmed
-     
-     // salesperson owner id 
-     // coordinator as  creator id 
-    //  area codes tage 
+      // salesperson owner id
+      // coordinator as  creator id
+      //  area codes tage
 
-    // url path structure is CRMTaskMainListFilter/cmpcode/mode/task_owner_id/task_creator_id/job_code/taskid/task_owner_department/datfrom/ dateto/freetext/priority/stage in place of priority pagination number is passed 
+      // url path structure is CRMTaskMainListFilter/cmpcode/mode/task_owner_id/task_creator_id/job_code/taskid/task_owner_department/datfrom/ dateto/freetext/priority/stage in place of priority pagination number is passed
 
-    url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
+      url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
 
       const response = await requestQuotationList({
         url: url,
@@ -241,7 +243,7 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
   }, []);
 
   // this two functions can be merged if needed because previous_page_url_last_part was initially thought as a way to check if it is from admin page
-  // this variable previous_page_url_last_part just console logged in Quotelead , now in Salestab we check if admin then only shows approve button so no use of this variable 
+  // this variable previous_page_url_last_part just console logged in Quotelead , now in Salestab we check if admin then only shows approve button so no use of this variable
   const goToAdminQuotationPage = (clickedListItem) => {
     let selectedLead = {
       ...clickedListItem,
@@ -398,6 +400,33 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
             </span>
             Add New
           </Link>
+
+          <button
+            onClick={() => setShowQuotationReportPopup((prev) => !prev)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+          >
+            <svg
+              className="h-4 w-4 text-slate-500"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth="1.5"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+            View Report
+          </button>
+          
         </div>{" "}
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:justify-end items-center gap-3 p-2 w-full">
           {/* Stage Selector */}
@@ -432,12 +461,11 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
               </MenuItem>
               <MenuItem value="Customer Approval">Customer Approval</MenuItem>
               <MenuItem value="Customer Negotiation">
-              Customer Negotiation
+                Customer Negotiation
               </MenuItem>
-               <MenuItem value="Lost-Customer Rejection">
+              <MenuItem value="Lost-Customer Rejection">
                 Customer Rejection
               </MenuItem>
-              
             </TextField>
           </div>
 
@@ -456,7 +484,7 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
             </button>
 
             {/* NEW – Download Report button */}
-{/* <button
+            {/* <button
   onClick={downloadReport}
   disabled={reportLoading}
   className="flex items-center gap-2 text-sm px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
@@ -502,7 +530,14 @@ if (USER_ACCESS.indexOf("ZM") === -1) {
           closeFilter={() => setShowLeadFilter(false)}
           fetchQuotationList={fetchQuotationList}
           currentSelectedStage={currentSelectedStage}
-          setCurrentSelectedStage = {setCurrentSelectedStage}
+          setCurrentSelectedStage={setCurrentSelectedStage}
+        />
+      )}
+
+      {showQuotationReportPopup && (
+        <QuotationReportPopup
+          onClose={() => setShowQuotationReportPopup(false)}
+          fetchQuotationList={fetchQuotationList}
         />
       )}
     </div>

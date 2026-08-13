@@ -155,11 +155,13 @@ const StockAgeing = () => {
   // https://cubixweberp.com:213/api/CRMStockAgeing/DOODDEMO/AGEING_CURAVG/30/60/90/120/-/-/2025-01-01/2025-04-01/-/-/-/-/-/Y/N
   //  /* }/$includeWZChecked ? "Y" : "N"}/$includeWCChecked ? "Y" : "N"}`;
 
-  const fetchStockAgeingList = async (drAcc) => {
+  const fetchStockAgeingList = async () => {
     let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
     let company_code_from_local_storage = localStorage.getItem("companyCode")
       ? localStorage.getItem("companyCode")
       : "-";
+
+
 
     let url = `${apiPaths[0]?.API_CONFIG}/api/CRMStockAgeing/${COMPANY_CODE}/${
       includeCostAsOnChecked ? "COSTASON" : "AGEING_CURAVG"
@@ -569,19 +571,27 @@ const StockAgeing = () => {
   </div>
             )}
             <tbody>
-              {stockAgeingList.map((row, rowIndex) => (
-                <tr key={rowIndex} className="hover:bg-indigo-50">
-                  {tableHeaders.map((header) => (
-                    <td
-                      key={header}
-                      className="border px-2 py-1 text-left whitespace-nowrap"
-                    >
-                      {row[header] ?? "-"}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
+  {stockAgeingList.map((row, rowIndex) => (
+    <tr key={rowIndex} className="hover:bg-indigo-50">
+      {tableHeaders.map((header) => {
+        const isDescription = header.toUpperCase() === "DESCRIPTION";
+
+        return (
+          <td
+            key={header}
+            className={`border px-2 py-1 text-left ${
+              isDescription 
+                ? "w-64 max-w-[250px] whitespace-normal break-words" 
+                : "whitespace-nowrap"
+            }`}
+          >
+            {row[header] ?? "-"}
+          </td>
+        );
+      })}
+    </tr>
+  ))}
+</tbody>
           </table>
           {!loading && stockAgeingList.length === 0 && (
             <div className="flex items-center justify-center h-full text-gray-500 text-sm mt-60">

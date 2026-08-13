@@ -11,7 +11,7 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
   }, []);
 
   const fetchModifyVNoData = async (modifyVoucherNo) => {
-   
+
 
     let currentSelectedDepartment = localStorage.getItem(
       "currentSelectedDepartment",
@@ -128,10 +128,10 @@ const ModifyVoucher = ({ modifyVoucherNo }) => {
                 <td className="border px-2 py-1 text-center">
                   {row.chqdate
                     ? new Date(row.chqdate).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                      })
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })
                     : ""}
                 </td>
 

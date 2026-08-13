@@ -1002,7 +1002,7 @@ const SalesTab = ({
             </span>
           </p>
 
-          {/* <p style={{ display: "flex", flexDirection: "column", position: "relative" }}>
+          <p style={{ display: "flex", flexDirection: "column", position: "relative" }}>
             {" "}
             <span style={{ color: "#000000", backgroundColor: "#d7d7d7", paddingLeft: "10px", paddingRight: "10px", paddingTop: "2px", paddingBottom: "2px" }} onClick={() => setClickedOnPreviousRevisionList(prev => !prev)}>View Previous Rev{" "}</span>
             <span style={{ position: "absolute", zIndex: 3,overflowY: "scroll",
@@ -1023,7 +1023,7 @@ const SalesTab = ({
                 currentSelectedPrevRevisionNumber
               }
             </span>
-          </p> */}
+          </p>
           
         </div>
       );

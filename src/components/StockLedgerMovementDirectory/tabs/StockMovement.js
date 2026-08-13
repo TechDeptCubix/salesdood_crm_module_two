@@ -135,7 +135,7 @@ const StockMovement = () => {
       setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"))
 
-      fetchStockMovementList(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"))
+      
     } catch (err) {
       console.error("Error while fetching companny Info", err);
     }
@@ -208,10 +208,9 @@ const StockMovement = () => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-      let start_data_to_pass = startDate ? startDate : fromDate
     let url = `${
       apiPaths[0]?.API_CONFIG
-    }/api/CRMStockLedger/${COMPANY_CODE}/${selectedMod}/-/-/${start_data_to_pass}/${toDate}/${
+    }/api/CRMStockLedger/${COMPANY_CODE}/${selectedMod}/-/-/${fromDate}/${toDate}/${
       group?.trim() ? group.trim() : "-"
     }/${subGroup?.trim() ? subGroup.trim() : "-"}/${
       category?.trim() ? category.trim() : "-"
@@ -668,32 +667,46 @@ const StockMovement = () => {
         {!loading && stockMovementList.length > 0 && (
           <div className="overflow-auto h-full scrollbar-auto-hide ">
             <table className="relative text-xs border-collapse ">
-              <thead className="bg-gray-100 sticky top-0 z-10 w-[100px]">
-                <tr>
-                  {tableHeaders.map((header) => (
-                    <th
-                      key={header}
-                      className="bg-gray-100 font-normal border px-2 py-1 text-left whitespace-nowrap"
-                    >
-                      {header.toUpperCase()}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {stockMovementList.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="hover:bg-indigo-50">
-                    {tableHeaders.map((header) => (
-                      <td
-                        key={header}
-                        className="border px-2 py-1 text-left whitespace-nowrap w-[100px]"
-                      >
-                        {row[header] ?? "-"}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
+              {/* AFTER */}
+<thead className="bg-gray-100 sticky top-0 z-10">
+  <tr>
+    {tableHeaders.map((header) => {
+      const isDesc = header.toUpperCase().includes("DESC");
+      return (
+        <th
+          key={header}
+          className={`bg-gray-100 font-normal border px-2 py-1 text-left ${
+            isDesc ? "w-64 max-w-[250px] whitespace-normal" : "whitespace-nowrap"
+          }`}
+        >
+          {header.toUpperCase()}
+        </th>
+      );
+    })}
+  </tr>
+</thead>
+<tbody>
+  {stockMovementList.map((row, rowIndex) => (
+    <tr key={rowIndex} className="hover:bg-indigo-50">
+      {tableHeaders.map((header) => {
+        const isDesc = header.toUpperCase().includes("DESC");
+
+        return (
+          <td
+            key={header}
+            className={`border px-2 py-1 text-left ${
+              isDesc
+                ? "w-64 max-w-[250px] whitespace-normal break-words"
+                : "whitespace-nowrap"
+            }`}
+          >
+            {row[header] ?? "-"}
+          </td>
+        );
+      })}
+    </tr>
+  ))}
+</tbody>
             </table>
           </div>
         )}
