@@ -49,6 +49,7 @@ const InvoicePrintPreview = ({
     showSeal: true,
     showSignature: true,
     showCode: false,
+    showFOC: false,
   };
   const [printConfig, setPrintConfig] = useState(() => {
     try {
@@ -236,6 +237,7 @@ const InvoicePrintPreview = ({
           showSeal: printConfig.showSeal,
           showSignature: printConfig.showSignature,
           showCode: printConfig.showCode,
+          showFOC: printConfig.showFOC,
         };
         const cubixElement = <CubixInvoicePrint2PDF {...cubixProps} />;
         const blob = await pdf(cubixElement).toBlob();
@@ -409,7 +411,8 @@ const InvoicePrintPreview = ({
                 )}
               </select>
 
-              {(selectedTemplate === "Invoice" || selectedTemplate === "Detailed Print") && (
+              {(selectedTemplate === "Invoice" ||
+                selectedTemplate === "Detailed Print") && (
                 <button
                   onClick={() => setShowConfig(!showConfig)}
                   className={`px-2 py-1.5 rounded-lg transition-all flex items-center gap-1 text-xs font-semibold shadow-sm border ${
@@ -450,46 +453,49 @@ const InvoicePrintPreview = ({
               </button>
             </div>
 
-            {(selectedTemplate === "Invoice" || selectedTemplate === "Detailed Print") && showConfig && (
-              <div className="p-2 bg-white/60 rounded-lg border border-gray-200">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-medium text-slate-600">
-                    Print Configuration
-                  </span>
-                  <button
-                    onClick={resetPrintConfig}
-                    className="text-[9px] text-emerald-600 hover:text-emerald-800 font-medium"
-                  >
-                    Reset Default
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1">
-                  {[
-                    { key: "showHeader", label: "Header" },
-                    { key: "showFooter", label: "Footer" },
-                    { key: "showWatermark", label: "Watermark" },
-                    { key: "showSeal", label: "Seal" },
-                    { key: "showSignature", label: "Signature" },
-                    { key: "showCode", label: "Code" },
-                  ].map(({ key, label }) => (
-                    <label
-                      key={key}
-                      className="flex items-center gap-1.5 cursor-pointer group"
+            {(selectedTemplate === "Invoice" ||
+              selectedTemplate === "Detailed Print") &&
+              showConfig && (
+                <div className="p-2 bg-white/60 rounded-lg border border-gray-200">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[10px] font-medium text-slate-600">
+                      Print Configuration
+                    </span>
+                    <button
+                      onClick={resetPrintConfig}
+                      className="text-[9px] text-emerald-600 hover:text-emerald-800 font-medium"
                     >
-                      <input
-                        type="checkbox"
-                        checked={printConfig[key]}
-                        onChange={() => togglePrintConfig(key)}
-                        className="w-3 h-3 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500/50"
-                      />
-                      <span className="text-[10px] font-medium text-slate-600 group-hover:text-slate-800 transition-colors">
-                        {label}
-                      </span>
-                    </label>
-                  ))}
+                      Reset Default
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    {[
+                      { key: "showHeader", label: "Header" },
+                      { key: "showFooter", label: "Footer" },
+                      { key: "showWatermark", label: "Watermark" },
+                      { key: "showSeal", label: "Seal" },
+                      { key: "showSignature", label: "Signature" },
+                      { key: "showCode", label: "Code" },
+                      { key: "showFOC", label: "FOC" },
+                    ].map(({ key, label }) => (
+                      <label
+                        key={key}
+                        className="flex items-center gap-1.5 cursor-pointer group"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={printConfig[key]}
+                          onChange={() => togglePrintConfig(key)}
+                          className="w-3 h-3 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500/50"
+                        />
+                        <span className="text-[10px] font-medium text-slate-600 group-hover:text-slate-800 transition-colors">
+                          {label}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             {selectedTemplate === "Invoice DO" && (
               <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
