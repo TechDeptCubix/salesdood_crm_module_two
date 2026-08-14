@@ -200,6 +200,7 @@ import NewReceipt from "./RealEstateDirectory/Pages/NewReceipt.jsx";
 import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
+import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx"
 // RealEstate
 
 // Admin-only route guard
@@ -769,6 +770,11 @@ function AppContent() {
                     element={<RecieptPreviewRE />}
                   />
                   {/* Real Estate Module End*/}
+                  <Route
+                    path="report_designer_page"
+                    element={<ReportDesignerPage />}
+                  />
+               
                 </Route>
               </Route>
 
