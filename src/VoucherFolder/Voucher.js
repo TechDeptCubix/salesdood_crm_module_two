@@ -493,7 +493,8 @@ const Voucher = () => {
     setEntries((prev) => {
       const lastRow = prev.length > 0 ? prev[prev.length - 1] : null;
       setTY((tyPrev) => [...tyPrev, lastRow?.ty === "D" ? "C" : "D"]);
-      const repeatAmount = isCheckedRepeatAmount && lastRow ? Number(lastRow.AMOUNT) || 0 : 0;
+      const repeatAmount =
+        isCheckedRepeatAmount && lastRow ? Number(lastRow.AMOUNT) || 0 : 0;
       const rate = (selectedCurrency || currencies[0])?.rate || 1;
       const fcBal = Number(repeatAmount / rate).toFixed(2);
       return [
@@ -1484,32 +1485,25 @@ const Voucher = () => {
         setModifyUserid(apiData[0].userid);
       }
       // Map API fields to expected format
-      const mappedData = apiData.map((row) => {
-        const amount = parseFloat(row.AMOUNT || row.amount) || 0;
-        const rate = parseFloat(row.rate) || 1;
-        return {
-          ...row,
-          INV: row.ref || row.INV || "", // Ensure INV has the ref value
-          DESCR: row.DESCR || row.entry_ref || row.description || "",
-          AMOUNT: row.AMOUNT || row.amount || 0,
-          ty: row.type || row.accountype || row.ty || "D",
-          account: row.CUST_ACC || row.account || "",
-          description: row.ACCDESC || row.description || "",
-          // Add other mappings as needed
-          chqNo: row.chqno || row.chqNo || "",
-          chqno: row.chqno || row.chqNo || "",
-          chqDate: row.chqdate || row.chqDate || "",
-          chqdate: row.chqdate || row.chqDate || "",
-          JOBCODE: row.job_code || row.JOBCODE || "",
-          jvDate: new Date(row.jvdate).toISOString().split("T")[0],
-          // Enable VAT toggle if v_amt has a value greater than 0
-          vatOn: row.v_amt && Number(row.v_amt) > 0 ? true : false,
-          rate,
-          FCBalAmt: row.FCBalAmt || row.curamount || Number(amount / rate).toFixed(2),
-          curamount: row.curamount || row.FCBalAmt || Number(amount / rate).toFixed(2),
-          // ... map all other fields
-        };
-      });
+      const mappedData = apiData.map((row) => ({
+        ...row,
+        INV: row.ref || row.INV || "", // Ensure INV has the ref value
+        DESCR: row.DESCR || row.entry_ref || row.description || "",
+        AMOUNT: row.AMOUNT || row.amount || 0,
+        ty: row.type || row.accountype || row.ty || "D",
+        account: row.CUST_ACC || row.account || "",
+        description: row.ACCDESC || row.description || "",
+        // Add other mappings as needed
+        chqNo: row.chqno || row.chqNo || "",
+        chqno: row.chqno || row.chqNo || "",
+        chqDate: row.chqdate || row.chqDate || "",
+        chqdate: row.chqdate || row.chqDate || "",
+        JOBCODE: row.job_code || row.JOBCODE || "",
+        jvDate: new Date(row.jvdate).toISOString().split("T")[0],
+        // Enable VAT toggle if v_amt has a value greater than 0
+        vatOn: row.v_amt && Number(row.v_amt) > 0 ? true : false,
+        // ... map all other fields
+      }));
 
       console.log("🚀 Mapped Data:", mappedData);
       console.log("🚀 Voucher number changed data :", mappedData);

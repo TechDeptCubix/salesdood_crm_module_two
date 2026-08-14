@@ -1575,8 +1575,6 @@ const PurchaseInvoice = ({
                 BASE_URL={BASE_URL}
                 COMPANY_CODE={COMPANY_CODE}
                 invoiceNoFromState={documentNoFromState}
-                currency={documentData.currency}
-                currencyRate={documentData.currencyRate}
               />
             </div>
           )}

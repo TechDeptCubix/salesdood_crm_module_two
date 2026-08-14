@@ -1,6 +1,10 @@
 {
   "name": "crm",
+<<<<<<< HEAD
   "version": "0.1.99",
+=======
+  "version": "0.1.98",
+>>>>>>> 2871c095c694dd2baa5fb982c543a2249c5a3fcd
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.14.0",
