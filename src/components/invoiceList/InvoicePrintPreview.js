@@ -50,6 +50,9 @@ const InvoicePrintPreview = ({
     showSignature: true,
     showCode: false,
     showFOC: false,
+    // showHeaderOnAllPages: true,
+    // showFooterOnAllPages: true,
+    // showInvoiceInfoOnAllPages: true,
   };
   const [printConfig, setPrintConfig] = useState(() => {
     try {
@@ -65,7 +68,38 @@ const InvoicePrintPreview = ({
   }, [printConfig]);
 
   const togglePrintConfig = (key) => {
-    setPrintConfig((prev) => ({ ...prev, [key]: !prev[key] }));
+    setPrintConfig((prev) => {
+      const newValue = !prev[key];
+      const updated = { ...prev, [key]: newValue };
+
+      // Enforce dependencies
+      if (key === "showHeader") {
+        // If header is turned OFF, also turn off headerOnAllPages
+        if (!newValue) {
+          updated.showHeaderOnAllPages = false;
+        }
+      }
+      if (key === "showHeaderOnAllPages") {
+        // If headerOnAllPages is turned ON, header must be ON
+        if (newValue) {
+          updated.showHeader = true;
+        }
+      }
+      if (key === "showFooter") {
+        // If footer is turned OFF, also turn off footerOnAllPages
+        if (!newValue) {
+          updated.showFooterOnAllPages = false;
+        }
+      }
+      if (key === "showFooterOnAllPages") {
+        // If footerOnAllPages is turned ON, footer must be ON
+        if (newValue) {
+          updated.showFooter = true;
+        }
+      }
+
+      return updated;
+    });
   };
 
   const resetPrintConfig = () => {
@@ -238,6 +272,9 @@ const InvoicePrintPreview = ({
           showSignature: printConfig.showSignature,
           showCode: printConfig.showCode,
           showFOC: printConfig.showFOC,
+          // showHeaderOnAllPages: printConfig.showHeaderOnAllPages,
+          // showFooterOnAllPages: printConfig.showFooterOnAllPages,
+          // showInvoiceInfoOnAllPages: printConfig.showInvoiceInfoOnAllPages,
         };
         const cubixElement = <CubixInvoicePrint2PDF {...cubixProps} />;
         const blob = await pdf(cubixElement).toBlob();
@@ -477,16 +514,31 @@ const InvoicePrintPreview = ({
                       { key: "showSignature", label: "Signature" },
                       { key: "showCode", label: "Code" },
                       { key: "showFOC", label: "FOC" },
-                    ].map(({ key, label }) => (
+                      // {
+                      //   key: "showHeaderOnAllPages",
+                      //   label: "Header on all pages",
+                      //   disabled: !printConfig.showHeader,
+                      // },
+                      // {
+                      //   key: "showFooterOnAllPages",
+                      //   label: "Footer on all pages",
+                      //   disabled: !printConfig.showFooter,
+                      // },
+                      // {
+                      //   key: "showInvoiceInfoOnAllPages",
+                      //   label: "Invoice info on all pages",
+                      // },
+                    ].map(({ key, label, disabled }) => (
                       <label
                         key={key}
-                        className="flex items-center gap-1.5 cursor-pointer group"
+                        className={`flex items-center gap-1.5 cursor-pointer group ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                       >
                         <input
                           type="checkbox"
                           checked={printConfig[key]}
+                          disabled={disabled}
                           onChange={() => togglePrintConfig(key)}
-                          className="w-3 h-3 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500/50"
+                          className="w-3 h-3 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500/50 disabled:cursor-not-allowed"
                         />
                         <span className="text-[10px] font-medium text-slate-600 group-hover:text-slate-800 transition-colors">
                           {label}

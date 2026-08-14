@@ -28,291 +28,283 @@ Font.register({
   ],
 });
 
-// Disable automatic hyphens (-) on word breaks/wraps
 Font.registerHyphenationCallback((word) => [word]);
 
 // ----------------------------------------------------------------------
-// Stylesheet (Clean Borderless Theme)
+// Stylesheet Generator (Handles Dynamic Layout Heights)
 // ----------------------------------------------------------------------
-const styles = StyleSheet.create({
-  page: {
-    paddingTop: 20,
-    paddingBottom: 120,
-    paddingHorizontal: 25,
-    fontSize: 8.5,
-    fontFamily: "Manrope",
-    color: "#222",
-    position: "relative",
-  },
+const createStyles = (showFooterOnAllPages) =>
+  StyleSheet.create({
+    page: {
+      paddingTop: 20,
+      paddingBottom: showFooterOnAllPages ? 120 : 40,
+      paddingHorizontal: 25,
+      fontSize: 8.5,
+      fontFamily: "Manrope",
+      color: "#222",
+      position: "relative",
+    },
 
-  watermarkContainer: {
-    position: "absolute",
-    top: "32%",
-    left: "20%",
-    width: "60%",
-    height: 250,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    opacity: 0.1,
-    zIndex: -1,
-  },
-  watermarkImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "contain",
-  },
+    watermarkContainer: {
+      position: "absolute",
+      top: "32%",
+      left: "20%",
+      width: "60%",
+      height: 250,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      opacity: 0.1,
+      zIndex: -1,
+    },
+    watermarkImage: {
+      width: "100%",
+      height: "100%",
+      objectFit: "contain",
+    },
 
-  // Header & Footer
-  headerSpace: {
-    width: "100%",
-    height: 75,
-  },
-  header_image: {
-    width: "100%",
-    height: "100%",
-    objectFit: "contain",
-  },
-  footerContainer: {
-    position: "absolute",
-    bottom: 15,
-    left: 25,
-    right: 25,
-  },
-  footer_image: {
-    width: "100%",
-    height: 50,
-    objectFit: "contain",
-  },
+    // Header & Footer
+    headerSpace: {
+      width: "100%",
+      height: 75,
+    },
+    header_image: {
+      width: "100%",
+      height: "100%",
+      objectFit: "contain",
+    },
+    footerContainer: {
+      position: "absolute",
+      bottom: 15,
+      left: 25,
+      right: 25,
+    },
+    footer_image: {
+      width: "100%",
+      height: 50,
+      objectFit: "contain",
+    },
 
-  contentWrapper: {
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-  },
+    contentWrapper: {
+      flex: 1,
+      display: "flex",
+      flexDirection: "column",
+    },
 
-  // Title Section
-  titleContainer: {
-    alignItems: "center",
-    marginBottom: 10,
-    paddingBottom: 4,
-  },
-  mainTitle: {
-    fontSize: 15,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  titleSubText: {
-    fontSize: 8.5,
-    fontWeight: "bold",
-    marginTop: 2,
-    color: "#333",
-  },
+    // Title Section
+    titleContainer: {
+      alignItems: "center",
+      marginBottom: 10,
+      paddingBottom: 4,
+    },
+    mainTitle: {
+      fontSize: 15,
+      fontWeight: "bold",
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
+    titleSubText: {
+      fontSize: 8.5,
+      fontWeight: "bold",
+      marginTop: 2,
+      color: "#333",
+    },
 
-  // Split Metadata Box Layout (Repeated on all pages via fixed prop)
-  splitInfoContainer: {
-    flexDirection: "row",
-    marginBottom: 10,
-    paddingVertical: 4,
-  },
-  customerBox: {
-    flex: 1.2,
-    paddingRight: 10,
-  },
-  invoiceDetailsBox: {
-    flex: 1,
-  },
-  metaRow: {
-    flexDirection: "row",
-    minHeight: 18,
-    alignItems: "center",
-  },
-  metaRowLast: {
-    flexDirection: "row",
-    minHeight: 18,
-    alignItems: "center",
-  },
-  metaLabelCell: {
-    width: "45%",
-    paddingVertical: 2,
-    fontSize: 7,
-    color: "#201f1fff",
-    fontWeight: "bold",
-    textTransform: "uppercase",
-  },
-  metaValueCell: {
-    width: "55%",
-    paddingVertical: 2,
-    fontSize: 8,
-    fontWeight: "bold",
-  },
+    // Split Metadata Box Layout
+    splitInfoContainer: {
+      flexDirection: "row",
+      marginBottom: 10,
+      paddingVertical: 4,
+    },
+    customerBox: {
+      flex: 1.2,
+      paddingRight: 10,
+    },
+    invoiceDetailsBox: {
+      flex: 1,
+    },
+    metaRow: {
+      flexDirection: "row",
+      minHeight: 18,
+      alignItems: "center",
+    },
+    metaRowLast: {
+      flexDirection: "row",
+      minHeight: 18,
+      alignItems: "center",
+    },
+    metaLabelCell: {
+      width: "45%",
+      paddingVertical: 2,
+      fontSize: 7,
+      color: "#201f1fff",
+      fontWeight: "bold",
+      textTransform: "uppercase",
+    },
+    metaValueCell: {
+      width: "55%",
+      paddingVertical: 2,
+      fontSize: 8,
+      fontWeight: "bold",
+    },
 
-  label: {
-    fontSize: 7,
-    color: "#201f1fff",
-    textTransform: "uppercase",
-    marginBottom: 3,
-    fontWeight: "bold",
-  },
-  value: {
-    fontSize: 8.5,
-    fontWeight: "bold",
-  },
+    label: {
+      fontSize: 7,
+      color: "#201f1fff",
+      textTransform: "uppercase",
+      marginBottom: 3,
+      fontWeight: "bold",
+    },
+    value: {
+      fontSize: 8.5,
+      fontWeight: "bold",
+    },
 
-  fullWidthBox: {
-    width: "100%",
-    paddingVertical: 4,
-    marginBottom: 10,
-  },
+    fullWidthBox: {
+      width: "100%",
+      paddingVertical: 4,
+      marginBottom: 10,
+    },
 
-  // TABLE STYLES
-  tableContainer: {
-    width: "100%",
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    marginBottom: 10,
-  },
-  tableHeader: {
-    flexDirection: "row",
-    backgroundColor: "#f2f2f2",
-    paddingVertical: 6,
-    borderRadius: 2,
-    alignItems: "center",
-  },
-  tableBodyContainer: {
-    flex: 1,
-  },
-  tableRow: {
-    flexDirection: "row",
-    paddingVertical: 4,
-    minHeight: 18,
-    alignItems: "center",
-    borderBottomWidth: 0, // Clean separation between items
-  },
-  cell: {
-    paddingHorizontal: 4,
-    fontSize: 8,
-  },
-  cellRight: {
-    paddingHorizontal: 4,
-    fontSize: 8,
-    textAlign: "right",
-  },
+    // TABLE STYLES
+    tableContainer: {
+      width: "100%",
+      flex: 1,
+      display: "flex",
+      flexDirection: "column",
+      marginBottom: 10,
+    },
+    tableHeader: {
+      flexDirection: "row",
+      backgroundColor: "#f2f2f2",
+      paddingVertical: 6,
+      borderRadius: 2,
+      alignItems: "center",
+    },
+    tableBodyContainer: {
+      flex: 1,
+    },
+    tableRow: {
+      flexDirection: "row",
+      paddingVertical: 4,
+      minHeight: 18,
+      alignItems: "center",
+      borderBottomWidth: 0,
+    },
+    cell: {
+      paddingHorizontal: 4,
+      fontSize: 8,
+    },
+    cellRight: {
+      paddingHorizontal: 4,
+      fontSize: 8,
+      textAlign: "right",
+    },
 
-  // Column Sizes
-  colSl: { width: "5%", textAlign: "center" },
-  colCode: { width: "12%" },
-  cellCodeText: {
-    fontSize: 7.5,
-  },
-  colDescWithUnit: { width: "35%" },
-  colDescFull: { width: "42%" },
-  colUnit: { width: "6%", textAlign: "center" },
-  colQty: { width: "5%", textAlign: "center" },
-  colUnitPrice: { width: "10%", textAlign: "right" },
-  colExclVat: { width: "12%", textAlign: "right" },
-  colVatAmt: { width: "11%", textAlign: "right" },
-  colTotal: { width: "13%", textAlign: "right" },
+    // Column Sizes
+    colSl: { width: "5%", textAlign: "center" },
+    colCode: { width: "12%" },
+    cellCodeText: {
+      fontSize: 7.5,
+    },
+    colDescWithUnit: { width: "35%" },
+    colDescFull: { width: "42%" },
+    colUnit: { width: "6%", textAlign: "center" },
+    colQty: { width: "5%", textAlign: "center" },
+    colUnitPrice: { width: "10%", textAlign: "right" },
+    colExclVat: { width: "12%", textAlign: "right" },
+    colVatAmt: { width: "11%", textAlign: "right" },
+    colTotal: { width: "13%", textAlign: "right" },
 
-  // Summary Container
-  summarySectionWrapper: {
-    width: "100%",
-    borderTopWidth: 1,
-    borderTopColor: "#e0e0e0",
-    paddingTop: 8,
-  },
-  summaryContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 15,
-    paddingTop: 4,
-  },
-  wordsSideBox: {
-    width: "50%",
-    paddingRight: 15,
-  },
-  totalsBox: {
-    width: "45%",
-  },
-  totalRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 4,
-  },
-  totalLabel: {
-    fontSize: 7.5,
-    color: "#444",
-    fontWeight: "semibold",
-  },
-  totalValue: {
-    fontSize: 8,
-    fontWeight: "bold",
-  },
+    // Summary Container
+    summarySectionWrapper: {
+      width: "100%",
+      borderTopWidth: 1,
+      borderTopColor: "#e0e0e0",
+      paddingTop: 8,
+    },
+    summaryContainer: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 15,
+      paddingTop: 4,
+    },
+    wordsSideBox: {
+      width: "50%",
+      paddingRight: 15,
+    },
+    totalsBox: {
+      width: "45%",
+    },
+    totalRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 4,
+    },
+    totalLabel: {
+      fontSize: 7.5,
+      color: "#444",
+      fontWeight: "semibold",
+    },
+    totalValue: {
+      fontSize: 8,
+      fontWeight: "bold",
+    },
 
-  // Fixed Bottom Signature Section
-  signatureSection: {
-    position: "absolute",
-    bottom: 70,
-    left: 25,
-    right: 25,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-  },
-  signatureCol: {
-    width: "35%",
-    alignItems: "center",
-  },
-  signatureLine: {
-    width: "100%",
-    borderBottomWidth: 1,
-    borderBottomColor: "#000",
-    marginBottom: 4,
-  },
-  signatureLabel: {
-    fontSize: 8,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-  sealAndSignatureWrapper: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "center",
-    marginBottom: 3,
-    gap: 6,
-  },
-  sealImage: {
-    width: 45,
-    height: 45,
-    objectFit: "contain",
-  },
-  signatureImage: {
-    width: 60,
-    height: 35,
-    objectFit: "contain",
-  },
-  pageNumberText: {
-    fontSize: 8,
-    color: "#444",
-    paddingBottom: 4,
-  },
-  pageNumberTextTop: {
-    position: "absolute",
-    bottom: 68,
-    left: 0,
-    right: 0,
-    textAlign: "center",
-    fontSize: 8,
-    color: "#444",
-  },
-});
+    // Fixed Bottom Signature Section
+    signatureSection: {
+      position: "absolute",
+      bottom: showFooterOnAllPages ? 70 : 20,
+      left: 25,
+      right: 25,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-end",
+    },
+    signatureCol: {
+      width: "35%",
+      alignItems: "center",
+    },
+    signatureLine: {
+      width: "100%",
+      borderBottomWidth: 1,
+      borderBottomColor: "#000",
+      marginBottom: 4,
+    },
+    signatureLabel: {
+      fontSize: 8,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
+    sealAndSignatureWrapper: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      justifyContent: "center",
+      marginBottom: 3,
+      gap: 6,
+    },
+    sealImage: {
+      width: 45,
+      height: 45,
+      objectFit: "contain",
+    },
+    signatureImage: {
+      width: 60,
+      height: 35,
+      objectFit: "contain",
+    },
+    pageNumberTextTop: {
+      position: "absolute",
+      bottom: showFooterOnAllPages ? 68 : 18,
+      left: 0,
+      right: 0,
+      textAlign: "center",
+      fontSize: 8,
+      color: "#444",
+    },
+  });
 
-// ----------------------------------------------------------------------
-// Main Component
-// ----------------------------------------------------------------------
 const CubixInvoicePrint2PDF = ({
   invoiceData = [],
   REPORT_FOOTER_IMAGE,
@@ -328,7 +320,12 @@ const CubixInvoicePrint2PDF = ({
   showSignature = true,
   showCode = false,
   showFOC = false,
+  showHeaderOnAllPages = true,
+  showFooterOnAllPages = true,
+  showInvoiceInfoOnAllPages = true,
 }) => {
+  const styles = createStyles(showFooterOnAllPages);
+
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
     : [];
@@ -357,8 +354,6 @@ const CubixInvoicePrint2PDF = ({
   const isFOCItem = (item) =>
     (item.unit || item.uom || "").toUpperCase() === "FOC";
 
-  // When showFOC is true: include FOC in both display and calculations
-  // When showFOC is false: exclude FOC from both display and calculations
   const filteredData = showFOC
     ? invoiceData
     : invoiceData.filter((item) => !isFOCItem(item));
@@ -420,7 +415,7 @@ const CubixInvoicePrint2PDF = ({
       Number(vatAmount?.toFixed(2)) +
       Number(roundOffValue?.toFixed(2));
   }
-
+  console.log("grandTotal", grandTotal);
   const amountInWords = convertAmountToWords(
     grandTotal,
     firstItem?.fc || "AED",
@@ -436,15 +431,8 @@ const CubixInvoicePrint2PDF = ({
       maximumFractionDigits: 2,
     });
 
-  const formatBreakableString = (str = "") => {
-    if (!str) return "";
-
-    const cleanedStr = String(str).trim().replace(/-+$/, "");
-
-    return cleanedStr.replace(/-/g, "\u200B-").replace(/\//g, "\u200B/");
-  };
   const manipulateTextToMakenewLine = (stringReceived) => {
-    let n = 10; // insert a character after every 5 characters
+    let n = 10;
     let insertChar = "\n";
     let outputString = stringReceived?.split("").reduce(function (acc, val, i) {
       return i % n === 0 && i !== 0 ? acc + insertChar + val : acc + val;
@@ -452,6 +440,7 @@ const CubixInvoicePrint2PDF = ({
 
     return outputString;
   };
+
   const colDescStyle = hasCodeColumn
     ? hasUnitColumn
       ? { width: "28%" }
@@ -459,6 +448,117 @@ const CubixInvoicePrint2PDF = ({
     : hasUnitColumn
       ? styles.colDescWithUnit
       : styles.colDescFull;
+
+  // Header Component Render Logic
+  const renderHeaderImage = () => {
+    if (!showHeader || !REPORT_HEADER_IMAGE) return null;
+    return <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />;
+  };
+
+  // Title + TRN - Always shown on every page (fixed)
+  const renderTitleSection = () => (
+    <View style={styles.titleContainer}>
+      <Text style={styles.mainTitle}>
+        {isVatApplied ? "Tax Invoice" : "Commercial Invoice"}
+      </Text>
+      {companyTRN !== "-" && (
+        <Text style={styles.titleSubText}>TRN: {companyTRN}</Text>
+      )}
+    </View>
+  );
+
+  // Invoice Meta Section Render Logic (customer + invoice details)
+  const renderInvoiceInfo = () => (
+    <View style={styles.splitInfoContainer}>
+      {/* LEFT: Customer Section */}
+      <View style={styles.customerBox}>
+        <Text style={styles.label}>Billed To / Customer</Text>
+        <Text style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}>
+          {firstItem?.custref || firstItem?.tr_desc || "Client Name"}
+        </Text>
+
+        {rawAddress ? (
+          <Text
+            style={[
+              styles.value,
+              { fontWeight: "normal", fontSize: 8, color: "#444" },
+            ]}
+          >
+            {rawAddress}
+          </Text>
+        ) : null}
+        <View style={{ marginTop: 3 }}>
+          <Text style={styles.value}>{firstItem?.tel || "-"}</Text>
+        </View>
+        <View style={{ marginTop: 6 }}>
+          <Text style={styles.label}>Customer TRN</Text>
+          <Text style={styles.value}>{firstItem?.governor || "-"}</Text>
+        </View>
+      </View>
+
+      {/* RIGHT: Invoice Meta Grid */}
+      <View style={styles.invoiceDetailsBox}>
+        <View style={styles.metaRow}>
+          <View style={styles.metaLabelCell}>
+            <Text>Invoice No</Text>
+          </View>
+          <View style={styles.metaValueCell}>
+            <Text>{firstItem?.inv_no || "-"}</Text>
+          </View>
+        </View>
+
+        <View style={styles.metaRow}>
+          <View style={styles.metaLabelCell}>
+            <Text>Date</Text>
+          </View>
+          <View style={styles.metaValueCell}>
+            <Text>
+              {firstItem?.inv_date
+                ? dayjs(firstItem?.inv_date).format("DD-MM-YYYY")
+                : "-"}
+            </Text>
+          </View>
+        </View>
+        {firstItem?.lpo_no && (
+          <View style={styles.metaRow}>
+            <View style={styles.metaLabelCell}>
+              <Text>LPO No</Text>
+            </View>
+            <View style={styles.metaValueCell}>
+              <Text>{firstItem?.lpo_no || "-"}</Text>
+            </View>
+          </View>
+        )}
+        {firstItem?.do_data?.length > 0 && (
+          <View style={styles.metaRow}>
+            <View style={styles.metaLabelCell}>
+              <Text>DO No</Text>
+            </View>
+            <View
+              style={[styles.metaValueCell, { flexShrink: 1, minWidth: 0 }]}
+            >
+              <Text style={{ fontSize: 8, fontWeight: "bold" }}>
+                {firstItem?.do_data
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.metaRowLast}>
+          <View style={styles.metaLabelCell}>
+            <Text>Salesman</Text>
+          </View>
+          <View style={styles.metaValueCell}>
+            <Text>{firstItem?.sale_man || "-"}</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
 
   return (
     <Document>
@@ -471,123 +571,24 @@ const CubixInvoicePrint2PDF = ({
         )}
 
         {/* Header Image */}
-        <View style={styles.headerSpace} fixed>
-          {showHeader && REPORT_HEADER_IMAGE && (
-            <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />
-          )}
-        </View>
+        {showHeaderOnAllPages ? (
+          <View style={styles.headerSpace} fixed>
+            {renderHeaderImage()}
+          </View>
+        ) : (
+          <View style={styles.headerSpace}>{renderHeaderImage()}</View>
+        )}
 
         <View style={styles.contentWrapper}>
-          {/* Header Metadata Section */}
-          <View fixed>
-            <View style={styles.titleContainer}>
-              <Text style={styles.mainTitle}>
-                {isVatApplied ? "Tax Invoice" : "Commercial Invoice"}
-              </Text>
-              {companyTRN !== "-" && (
-                <Text style={styles.titleSubText}>TRN: {companyTRN}</Text>
-              )}
-            </View>
+          {/* Title + TRN - Always fixed on every page */}
+          <View fixed>{renderTitleSection()}</View>
 
-            <View style={styles.splitInfoContainer}>
-              {/* LEFT: Customer Section */}
-              <View style={styles.customerBox}>
-                <Text style={styles.label}>Billed To / Customer</Text>
-                <Text
-                  style={[styles.value, { fontSize: 9.5, marginBottom: 4 }]}
-                >
-                  {firstItem?.custref || firstItem?.tr_desc || "Client Name"}
-                </Text>
-
-                {rawAddress ? (
-                  <Text
-                    style={[
-                      styles.value,
-                      { fontWeight: "normal", fontSize: 8, color: "#444" },
-                    ]}
-                  >
-                    {rawAddress}
-                  </Text>
-                ) : null}
-                <View
-                  style={{
-                    marginTop: 3,
-                  }}
-                >
-                  <Text style={styles.value}>{firstItem?.tel || "-"}</Text>
-                </View>
-                <View style={{ marginTop: 6 }}>
-                  <Text style={styles.label}>Customer TRN</Text>
-                  <Text style={styles.value}>{firstItem?.governor || "-"}</Text>
-                </View>
-              </View>
-
-              {/* RIGHT: Invoice Meta Grid */}
-              <View style={styles.invoiceDetailsBox}>
-                <View style={styles.metaRow}>
-                  <View style={styles.metaLabelCell}>
-                    <Text>Invoice No</Text>
-                  </View>
-                  <View style={styles.metaValueCell}>
-                    <Text>{firstItem?.inv_no || "-"}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.metaRow}>
-                  <View style={styles.metaLabelCell}>
-                    <Text>Date</Text>
-                  </View>
-                  <View style={styles.metaValueCell}>
-                    <Text>
-                      {firstItem?.inv_date
-                        ? dayjs(firstItem?.inv_date).format("DD-MM-YYYY")
-                        : "-"}
-                    </Text>
-                  </View>
-                </View>
-                {firstItem?.lpo_no && (
-                  <View style={styles.metaRow}>
-                    <View style={styles.metaLabelCell}>
-                      <Text>LPO No</Text>
-                    </View>
-                    <View style={styles.metaValueCell}>
-                      <Text>{firstItem?.lpo_no || "-"}</Text>
-                    </View>
-                  </View>
-                )}
-                {firstItem?.do_data?.length > 0 && (
-                  <View style={styles.metaRow}>
-                    <View style={styles.metaLabelCell}>
-                      <Text>DO No</Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.metaValueCell,
-                        { flexShrink: 1, minWidth: 0 },
-                      ]}
-                    >
-                      <Text style={{ fontSize: 8, fontWeight: "bold" }}>
-                        {firstItem?.do_data
-                          .split(",")
-                          .map((s) => s.trim())
-                          .filter(Boolean)
-                          .join(", ")}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                <View style={styles.metaRowLast}>
-                  <View style={styles.metaLabelCell}>
-                    <Text>Salesman</Text>
-                  </View>
-                  <View style={styles.metaValueCell}>
-                    <Text>{firstItem?.sale_man || "-"}</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
+          {/* Invoice Info (customer + details) - Controlled by showInvoiceInfoOnAllPages */}
+          {showInvoiceInfoOnAllPages ? (
+            <View fixed>{renderInvoiceInfo()}</View>
+          ) : (
+            <View>{renderInvoiceInfo()}</View>
+          )}
 
           {/* Table Container */}
           <View style={styles.tableContainer}>
@@ -671,9 +672,7 @@ const CubixInvoicePrint2PDF = ({
                       </Text>
                     </View>
                   )}
-                  <Text style={[styles.cell, colDescStyle]}>
-                    {item.desc}
-                  </Text>
+                  <Text style={[styles.cell, colDescStyle]}>{item.desc}</Text>
                   {hasUnitColumn && (
                     <Text style={[styles.cell, styles.colUnit]}>
                       {item.uom}
@@ -885,12 +884,19 @@ const CubixInvoicePrint2PDF = ({
           }}
         />
 
-        {/* Fixed Footer Image Container */}
-        <View style={styles.footerContainer} fixed>
-          {showFooter && REPORT_FOOTER_IMAGE && (
-            <Image src={REPORT_FOOTER_IMAGE} style={styles.footer_image} />
-          )}
-        </View>
+        {/* Footer Image Container */}
+        {showFooter && REPORT_FOOTER_IMAGE && (
+          <View
+            style={styles.footerContainer}
+            fixed={showFooterOnAllPages}
+            render={({ pageNumber, totalPages }) => {
+              if (!showFooterOnAllPages && pageNumber !== 1) return null;
+              return (
+                <Image src={REPORT_FOOTER_IMAGE} style={styles.footer_image} />
+              );
+            }}
+          />
+        )}
       </Page>
     </Document>
   );
