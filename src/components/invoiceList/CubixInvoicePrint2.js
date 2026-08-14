@@ -96,6 +96,7 @@ const createStyles = (showFooterOnAllPages) =>
       alignItems: "center",
       marginBottom: 10,
       paddingBottom: 4,
+      marginTop: 8,
     },
     mainTitle: {
       fontSize: 15,
@@ -231,11 +232,11 @@ const createStyles = (showFooterOnAllPages) =>
       paddingTop: 4,
     },
     wordsSideBox: {
-      width: "50%",
+      width: "48%",
       paddingRight: 15,
     },
     totalsBox: {
-      width: "45%",
+      width: "50%",
     },
     totalRow: {
       flexDirection: "row",

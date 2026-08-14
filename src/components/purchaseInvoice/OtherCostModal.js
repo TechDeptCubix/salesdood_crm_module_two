@@ -19,8 +19,6 @@ const OtherCostSection = ({
   BASE_URL,
   COMPANY_CODE,
   invoiceNoFromState,
-  currency,
-  currencyRate,
 }) => {
   const [currencies, setCurrencies] = useState([]);
   const [selectedRowIds, setSelectedRowIds] = useState([]);
@@ -54,7 +52,7 @@ const OtherCostSection = ({
         }));
 
         setCurrencies(formatted);
-        console.log("Formatted Currencies", formatted)
+        console.log("Formatted Currencies", formatted);
       } catch (err) {
         console.error("Error loading data:", err);
         setCurrencies([]);
@@ -70,8 +68,9 @@ const OtherCostSection = ({
   // console.log(" VATPERCENTAGE", VATPERCENTAGE)
   // Create new row
   const createNewRow = useCallback(() => {
-    const defaultCurrency = currency || (currencies.length > 0 ? currencies[0].code : defaultCurrency);
-    const defaultRate = currencyRate || (currencies.length > 0 ? Number(currencies[0].rate) || 1 : 1);
+    const defaultCurrency = currencies.length > 0 ? currencies[0].code : "";
+    const defaultRate =
+      currencies.length > 0 ? Number(currencies[0].rate) || 1 : 1;
     return {
       id: Date.now(),
       drAcc: "",
@@ -91,7 +90,7 @@ const OtherCostSection = ({
       fcAmount: "0.00",
       lastEdited: null,
     };
-  }, [currency, currencyRate, currencies]);
+  }, [currencies]);
 
   // Initialize with one row if empty and handle initial focus
   useEffect(() => {
@@ -223,10 +222,10 @@ const OtherCostSection = ({
         prev.map((cost) =>
           cost.id === rowId
             ? {
-              ...cost,
-              [field]: account.account,
-              [descField]: account.description,
-            }
+                ...cost,
+                [field]: account.account,
+                [descField]: account.description,
+              }
             : cost,
         ),
       );
@@ -263,11 +262,11 @@ const OtherCostSection = ({
         prev.map((cost) =>
           cost.id === rowId
             ? {
-              ...cost,
-              [field]: account.account || account.ACCOUNT,
-              [descField]:
-                account.description?.trim() || account.DESCRIPTION?.trim(),
-            }
+                ...cost,
+                [field]: account.account || account.ACCOUNT,
+                [descField]:
+                  account.description?.trim() || account.DESCRIPTION?.trim(),
+              }
             : cost,
         ),
       );
@@ -412,8 +411,9 @@ const OtherCostSection = ({
                 }
               }
             }}
-            className={`w-full h-full px-2 py-1 bg-transparent ${!isAccountField ? "text-right" : ""
-              }`}
+            className={`w-full h-full px-2 py-1 bg-transparent ${
+              !isAccountField ? "text-right" : ""
+            }`}
             autoComplete="off"
           />
         </div>
@@ -484,8 +484,9 @@ const OtherCostSection = ({
             onClick={() =>
               updateOtherCost(params.row.id, "vat5Enabled", !isChecked)
             }
-            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${isChecked ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-700"
-              }`}
+            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+              isChecked ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-700"
+            }`}
           >
             {isChecked ? `${VATPERCENTAGE}%` : "0%"}
           </button>
@@ -653,10 +654,10 @@ const OtherCostSection = ({
                 backgroundColor: "#f3f4f6",
               },
               "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row:focus-within":
-              {
-                outline: "2px solid #3b82f6",
-                outlineOffset: "-1px",
-              },
+                {
+                  outline: "2px solid #3b82f6",
+                  outlineOffset: "-1px",
+                },
               "& .MuiDataGrid-row.Mui-selected": {
                 backgroundColor: "inherit",
               },
@@ -670,7 +671,9 @@ const OtherCostSection = ({
         <div className="p-3 border-t bg-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div>
-              <span className="font-medium text-gray-700">Total Other Cost:</span>
+              <span className="font-medium text-gray-700">
+                Total Other Cost:
+              </span>
               <span className="ml-2 font-semibold text-gray-900">
                 {calculateTotals.totalWithVat}
               </span>
