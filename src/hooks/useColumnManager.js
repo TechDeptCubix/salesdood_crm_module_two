@@ -195,7 +195,9 @@ const useColumnManager = ({
 
   // Reset column order
   const resetColumnOrder = () => {
-    setColumnsOrder(fieldNames);
+    const resetOrder =
+      defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+    setColumnsOrder(resetOrder);
     setShowColumnManager(false);
   };
 

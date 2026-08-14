@@ -327,6 +327,7 @@ const CubixInvoicePrint2PDF = ({
   showSeal = true,
   showSignature = true,
   showCode = false,
+  showFOC = false,
 }) => {
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -353,9 +354,17 @@ const CubixInvoicePrint2PDF = ({
   const activeCompanyName =
     COMPANY_NAME || currentUserData?.cmp_name || "COMPANY";
 
-  const filteredData = invoiceData.filter(
-    (item) => (item.unit || item.uom || "").toUpperCase() !== "FOC",
-  );
+  const isFOCItem = (item) =>
+    (item.unit || item.uom || "").toUpperCase() === "FOC";
+
+  // When showFOC is true: include FOC in both display and calculations
+  // When showFOC is false: exclude FOC from both display and calculations
+  const filteredData = showFOC
+    ? invoiceData
+    : invoiceData.filter((item) => !isFOCItem(item));
+
+  const calcData = filteredData;
+
   const hasUnitColumn = filteredData.some(
     (item) => (item.unit || item.uom || "").trim() !== "",
   );
@@ -385,7 +394,7 @@ const CubixInvoicePrint2PDF = ({
     };
   });
 
-  const totalExclVat = filteredData.reduce(
+  const totalExclVat = calcData.reduce(
     (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
     0,
   );
@@ -662,7 +671,9 @@ const CubixInvoicePrint2PDF = ({
                       </Text>
                     </View>
                   )}
-                  <Text style={[styles.cell, colDescStyle]}>{item.desc}</Text>
+                  <Text style={[styles.cell, colDescStyle]}>
+                    {item.desc}
+                  </Text>
                   {hasUnitColumn && (
                     <Text style={[styles.cell, styles.colUnit]}>
                       {item.uom}
