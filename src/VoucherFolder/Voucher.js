@@ -493,10 +493,6 @@ const Voucher = () => {
     setEntries((prev) => {
       const lastRow = prev.length > 0 ? prev[prev.length - 1] : null;
       setTY((tyPrev) => [...tyPrev, lastRow?.ty === "D" ? "C" : "D"]);
-      const repeatAmount =
-        isCheckedRepeatAmount && lastRow ? Number(lastRow.AMOUNT) || 0 : 0;
-      const rate = (selectedCurrency || currencies[0])?.rate || 1;
-      const fcBal = Number(repeatAmount / rate).toFixed(2);
       return [
         ...prev,
         {
@@ -507,11 +503,10 @@ const Voucher = () => {
           INV: "",
           DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
           ty: lastRow?.ty === "D" ? "C" : "D",
-          AMOUNT: repeatAmount,
+          AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
           CUR: (selectedCurrency || currencies[0])?.curno || "",
-          rate,
-          FCBalAmt: fcBal,
-          curamount: fcBal,
+          rate: (selectedCurrency || currencies[0])?.rate || 1,
+          FCBalAmt: 0,
           chqNo: "",
           chqDate: "",
           docDate: "",
@@ -704,13 +699,11 @@ const Voucher = () => {
       const updated = [...prevEntries];
       const amount = parseFloat(value) || 0;
       const rate = parseFloat(updated[index].rate) || 1;
-      const fcBal = Number(amount / rate).toFixed(2);
 
       updated[index] = {
         ...updated[index],
         AMOUNT: amount,
-        FCBalAmt: fcBal,
-        curamount: fcBal,
+        FCBalAmt: Number(amount / rate).toFixed(2),
       };
       return updated;
     });
@@ -721,14 +714,12 @@ const Voucher = () => {
       const updated = [...prevEntries];
       const amount = parseFloat(value) || 0;
       const rate = parseFloat(updated[index].rate) || 1;
-      const fcBal = Number(amount / rate).toFixed(2);
 
       updated[index] = {
         ...updated[index],
         amount: amount,
         AMOUNT: amount,
-        FCBalAmt: fcBal,
-        curamount: fcBal,
+        FCBalAmt: Number(amount / rate).toFixed(2),
       };
       return updated;
     });
@@ -796,7 +787,6 @@ const Voucher = () => {
         ...updated[index],
         rate,
         AMOUNT: Number(fcBalAmt * rate).toFixed(2),
-        curamount: fcBalAmt,
       };
       return updated;
     });
@@ -1566,9 +1556,6 @@ const Voucher = () => {
           ? Number(amount).toFixed(2)
           : Number(fcBalAmt * rate).toFixed(2),
         FCBalAmt: fcBalAmt
-          ? Number(fcBalAmt).toFixed(2)
-          : Number(amount / rate).toFixed(2),
-        curamount: fcBalAmt
           ? Number(fcBalAmt).toFixed(2)
           : Number(amount / rate).toFixed(2),
       };
@@ -2790,6 +2777,10 @@ const Voucher = () => {
                             value={row?.curno || ""} // use row-specific value
                             onChange={(e) => {
                               handleCurrencyChange(index, e.target.value);
+                              const handler = !modifyButton
+                                ? handleChangeAmountEntry
+                                : handleChangeAmountModify;
+                              handler(index, "AMOUNT", e.target.value);
                             }}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
@@ -2835,6 +2826,7 @@ const Voucher = () => {
                         <td className="border px-2 py-1 text-sm font-normal text-right">
                           <input
                             ref={(el) => (fcBalRefs.current[index] = el)}
+                            // value={row?.FCBalAmt}
                             value={row?.curamount || row?.FCBalAmt}
                             // value={(row.AMOUNT * selectedCurrencyRate).toFixed(2)}
                             // value={row.AMOUNT}
