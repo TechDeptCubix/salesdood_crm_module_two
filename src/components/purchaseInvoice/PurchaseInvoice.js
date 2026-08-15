@@ -166,8 +166,8 @@ const PurchaseInvoice = ({
 
           purchaseType:
             header.local === "L" ||
-              header.local === "Local" ||
-              header.local === "l"
+            header.local === "Local" ||
+            header.local === "l"
               ? "Local"
               : "Import",
           shipRef: header.shipref,
@@ -446,60 +446,41 @@ const PurchaseInvoice = ({
     documentData.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
 
   const calculateTotals = () => {
-    const round = (val) =>
-      Math.round(Number(val) * 100) / 100;
+    const round = (val) => Math.round(Number(val) * 100) / 100;
 
     const activeItems = items.filter(
-      (item) =>
-        item.code &&
-        String(item.isActive || "").toLowerCase() !==
-        "no",
+      (item) => item.code && String(item.isActive || "").toLowerCase() !== "no",
     );
 
-    const processedItems = activeItems.map(
-      (item) =>
-        calculateRowValues(
-          item,
-          documentData,
-          {
-            items: activeItems,
-            otherCosts,
-          },
-        ),
+    const processedItems = activeItems.map((item) =>
+      calculateRowValues(item, documentData, {
+        items: activeItems,
+        otherCosts,
+      }),
     );
 
     // Taxable Amount
     const rowTaxableSum = round(
-      processedItems.reduce(
-        (sum, item) =>
-          sum +
-          (Number(item.amount) || 0),
-        0,
-      ),
+      processedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     );
 
     // VAT Amount
     const rowVatSum = round(
       processedItems.reduce(
-        (sum, item) =>
-          sum +
-          (Number(item.vatAmount) || 0),
+        (sum, item) => sum + (Number(item.vatAmount) || 0),
         0,
       ),
     );
 
-    const globalDiscount =
-      Number(discountAmount) || 0;
+    const globalDiscount = Number(discountAmount) || 0;
 
-    const roundOffValue =
-      Number(roundOff) || 0;
+    const roundOffValue = Number(roundOff) || 0;
 
     // Taxable Amount after discount
     const taxableAmount = round(rowTaxableSum - globalDiscount);
 
     const totalVat =
-      !autoVatIsOn &&
-        vatAmountManual !== null
+      !autoVatIsOn && vatAmountManual !== null
         ? round(vatAmountManual)
         : globalDiscount > 0
           ? round(taxableAmount * (VATPERCENTAGE / 100))
@@ -512,60 +493,36 @@ const PurchaseInvoice = ({
     );
 
     // Extra Cost
-    const totalOtherCosts = (
-      otherCosts || []
-    )
-      .filter(
-        (oc) =>
-          oc.drAcc?.trim() &&
-          oc.crAcc?.trim(),
-      )
-      .reduce(
-        (sum, oc) =>
-          sum +
-          (Number(
-            oc.total || oc.amount,
-          ) || 0),
-        0,
-      );
+    const totalOtherCosts = (otherCosts || [])
+      .filter((oc) => oc.drAcc?.trim() && oc.crAcc?.trim())
+      .reduce((sum, oc) => sum + (Number(oc.total || oc.amount) || 0), 0);
 
     // Net Amount
-    const netAmount = round(
-      taxableAmount + totalVat + roundOffValue,
-    );
+    const netAmount = round(taxableAmount + totalVat + roundOffValue);
 
-    const currencyRate =
-      Number(documentData.currencyRate) ||
-      1;
+    const currencyRate = Number(documentData.currencyRate) || 1;
 
-    const bcAmt = round(
-      rowTaxableSum * currencyRate,
-    );
+    const bcAmt = round(rowTaxableSum * currencyRate);
+    const fcAmt =
+      round(taxableAmount + totalVat + roundOffValue) * currencyRate;
 
     return {
-      taxableAmount:
-        taxableAmount.toFixed(2),
+      taxableAmount: taxableAmount.toFixed(2),
 
-      vatAmount:
-        totalVat.toFixed(2),
+      vatAmount: totalVat.toFixed(2),
 
-      grossAmount:
-        grossAmount.toFixed(2),
+      grossAmount: grossAmount.toFixed(2),
 
-      discountAmount:
-        globalDiscount.toFixed(2),
+      discountAmount: globalDiscount.toFixed(2),
 
-      roundOff:
-        roundOffValue.toFixed(2),
+      roundOff: roundOffValue.toFixed(2),
 
-      otherCharges:
-        totalOtherCosts.toFixed(2),
+      otherCharges: totalOtherCosts.toFixed(2),
 
-      netAmount:
-        netAmount.toFixed(2),
+      netAmount: netAmount.toFixed(2),
 
-      bcAmt:
-        bcAmt.toFixed(2),
+      bcAmt: bcAmt.toFixed(2),
+      fcAmt: fcAmt.toFixed(2),
     };
   };
   const handleTransfer = async (docType, selectedRows) => {
@@ -624,7 +581,7 @@ const PurchaseInvoice = ({
           remarks: main.comments || "",
           trn: main.CCNO,
           jobCode: main.job_code,
-          CCNO: docType === "PORD" ? 'PO' : ''
+          CCNO: docType === "PORD" ? "PO" : "",
         }));
 
         setDiscountAmount(totalDiscount);
@@ -649,12 +606,28 @@ const PurchaseInvoice = ({
           unit: row.unit?.trim(),
           qty: row.po_qty || row.so_qty,
           unitCost: row.po_cost || row.cost_unit || row.so_fccost,
-          UnitCost: String(Number(row.po_cost || row.cost_unit || row.so_fccost) || 0),
+          UnitCost: String(
+            Number(row.po_cost || row.cost_unit || row.so_fccost) || 0,
+          ),
           discount: row.po_fdisc || row.so_disc || row.so_fdisc,
           fraction: row.fraction,
-          cntrl: row.souid || row.soGuid || row.soUid || row.doguid || row.uid || row.soguid || "",
-          soUid: row.souid || row.soGuid || row.soUid || row.doguid || row.uid || row.soguid || "",
-          pono: row.ORDNO || row.po_no || 0
+          cntrl:
+            row.souid ||
+            row.soGuid ||
+            row.soUid ||
+            row.doguid ||
+            row.uid ||
+            row.soguid ||
+            "",
+          soUid:
+            row.souid ||
+            row.soGuid ||
+            row.soUid ||
+            row.doguid ||
+            row.uid ||
+            row.soguid ||
+            "",
+          pono: row.ORDNO || row.po_no || 0,
         }));
         setDocumentData((prev) => ({
           ...prev,
@@ -695,12 +668,12 @@ const PurchaseInvoice = ({
         const unitCost =
           Number(
             r["unit cost"] ||
-            r.unitcost ||
-            r.cost ||
-            r["unit price"] ||
-            r.unitprice ||
-            r.price ||
-            0,
+              r.unitcost ||
+              r.cost ||
+              r["unit price"] ||
+              r.unitprice ||
+              r.price ||
+              0,
           ) || 0;
         const unit = (r.unit || "").toString().trim();
 
@@ -970,8 +943,8 @@ const PurchaseInvoice = ({
           inv_no: documentData.documentNo || "0000",
           ref: documentData.invNo || "",
           fc: documentData.currency || "AED",
-          amount: totals.netAmount || "0",
-          fcamount: totals.netAmount || "0",
+          amount: totals.fcAmt || "0",  //Base currency amount (AED)
+          fcamount: totals.netAmount || "0", // USD currency amount
           account: supplierAccount,
           accdesc: supplierDesc,
           status: "0",
@@ -1069,10 +1042,10 @@ const PurchaseInvoice = ({
           mode === "edit" || documentNoFromState
             ? documentData.documentNo
             : result?.invoiceNo ||
-            result?.srno ||
-            result?.sr_no ||
-            documentData.documentNo ||
-            "";
+              result?.srno ||
+              result?.sr_no ||
+              documentData.documentNo ||
+              "";
 
         if (invoiceNumber) {
           console.log(`Triggering stock refresh for PINV: ${invoiceNumber}`);
@@ -1093,8 +1066,10 @@ const PurchaseInvoice = ({
           );
 
           if (validOtherCosts.length > 0) {
-            const vatAccount = glSettings?.find((g) => g.Scrn_code === "IR-VT-D")?.ACCOUNT || "";
-            const vatRcmAccount = glSettings?.find((g) => g.Scrn_code === "IR-VT-C")?.ACCOUNT || "";
+            const vatAccount =
+              glSettings?.find((g) => g.Scrn_code === "IR-VT-D")?.ACCOUNT || "";
+            const vatRcmAccount =
+              glSettings?.find((g) => g.Scrn_code === "IR-VT-C")?.ACCOUNT || "";
 
             const otherCostPayload = validOtherCosts.flatMap((cost, index) => {
               const entries = [];
@@ -1310,19 +1285,20 @@ const PurchaseInvoice = ({
                 }
               }
 
-
-
               return entries;
             });
 
             console.log("Other Cost Payload:", otherCostPayload);
 
             try {
-              const otherCostResponse = await fetch(`${BASE_URL}/api/CRMActransReg`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(otherCostPayload),
-              });
+              const otherCostResponse = await fetch(
+                `${BASE_URL}/api/CRMActransReg`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(otherCostPayload),
+                },
+              );
 
               const otherCostResult = await otherCostResponse.json();
               console.log("Other Cost API Response:", otherCostResult);
@@ -1330,7 +1306,7 @@ const PurchaseInvoice = ({
               if (!otherCostResponse?.ok || !otherCostResult) {
                 console.error("Failed to save other costs:", otherCostResult);
                 alert(
-                  `${config.title} failed to save other costs. Please check and try again.`
+                  `${config.title} failed to save other costs. Please check and try again.`,
                 );
               }
             } catch (otherCostError) {
