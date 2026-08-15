@@ -943,7 +943,7 @@ const PurchaseInvoice = ({
           inv_no: documentData.documentNo || "0000",
           ref: documentData.invNo || "",
           fc: documentData.currency || "AED",
-          amount: totals.fcAmt || "0",  //Base currency amount (AED)
+          amount: totals.fcAmt || "0", //Base currency amount (AED)
           fcamount: totals.netAmount || "0", // USD currency amount
           account: supplierAccount,
           accdesc: supplierDesc,
