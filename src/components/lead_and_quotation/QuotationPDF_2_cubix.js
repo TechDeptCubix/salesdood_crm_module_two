@@ -638,7 +638,7 @@ const QuotationPDF_2_cubix = ({
                 {productsInQuotationFromAPI[0].Address}
               </Text> */}
 
-              {/* <Text>
+              <Text>
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
                   : selectedLead.lead_email
@@ -650,7 +650,7 @@ const QuotationPDF_2_cubix = ({
                   : selectedLead.lead_phone
                   ? selectedLead.lead_phone
                   : ""}
-              </Text> */}
+              </Text>
               <Text>
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
