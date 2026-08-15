@@ -238,7 +238,7 @@ const DocumentTab = forwardRef(({ accountNo, accountNoEdit }, ref) => {
       await axios.post(`${API_BASE_URL}/api/CRMAccountDocsReg`, payload, {
         headers: { "Content-Type": "application/json" },
       });
-      alert("Document records successfully updated.");
+      // alert("Document records successfully updated.");
       await fetchDocumentData();
     } catch (error) {
       console.error("Error tracking structural registry parameters:", error);

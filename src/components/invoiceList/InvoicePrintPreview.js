@@ -442,7 +442,7 @@ const InvoicePrintPreview = ({
               >
                 <option value="Invoice">Invoice</option>
                 <option value="Invoice DO">Invoice DO</option>
-                <option value="Detailed Print">Detailed Print</option>
+                {/* <option value="Detailed Print">Detailed Print</option> */}
                 {ZATCASTATUS === "SAUDIPHASE1" && (
                   <option value="Saudi">Saudi Template</option>
                 )}
@@ -613,7 +613,7 @@ const InvoicePrintPreview = ({
               </div>
             )}
 
-            {selectedTemplate === "Detailed Print" && (
+            {/* {selectedTemplate === "Detailed Print" && (
               <div className="flex items-center gap-2 p-2 bg-white/60 rounded-lg border border-gray-200">
                 <span className="text-[10px] font-medium text-slate-600">
                   Template:
@@ -643,7 +643,7 @@ const InvoicePrintPreview = ({
                   ))}
                 </div>
               </div>
-            )}
+            )} */}
           </>
         )}
 

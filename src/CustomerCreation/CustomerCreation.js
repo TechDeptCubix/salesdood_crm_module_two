@@ -128,14 +128,14 @@ const CustomerCreation = () => {
 
       setIsSaveDisabled(
         isCrnInvalid ||
-        isAreaMissing ||
-        isCityMissing ||
-        isStreetMissing ||
-        isBuildingName ||
-        isBuildingNumber ||
-        isPlotId ||
-        isSubcity ||
-        isPostalZone,
+          isAreaMissing ||
+          isCityMissing ||
+          isStreetMissing ||
+          isBuildingName ||
+          isBuildingNumber ||
+          isPlotId ||
+          isSubcity ||
+          isPostalZone,
       );
     }
   }, [financialData, detailsData]);
@@ -180,9 +180,11 @@ const CustomerCreation = () => {
     let companyCode = localStorage.getItem("companyCode") || "-";
     let department = localStorage.getItem("currentSelectedDepartment") || "-";
     // let apiURL = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountList/${companyCode}/TYPELIST/${department}/CUSTOMERS/-/-`;
-    let apiURL = `${apiPaths[0]?.API_CONFIG
-      }/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/${department}/${customerType === "Supplier" ? "SUPPLIERS" : "CUSTOMERS"
-      }/-/-`;
+    let apiURL = `${
+      apiPaths[0]?.API_CONFIG
+    }/api/CRMAccountList/${COMPANY_CODE}/TYPELIST/${department}/${
+      customerType === "Supplier" ? "SUPPLIERS" : "CUSTOMERS"
+    }/-/-`;
 
     try {
       const response = await axios.get(apiURL);
@@ -388,6 +390,53 @@ const CustomerCreation = () => {
       if (docTabRef.current) {
         docTabRef.current.saveDocuments(autoId);
       }
+
+      setCustomerName("");
+      setDetailsData({
+        primaryTel: "",
+        alternatePhone: "",
+        email: "",
+        streetAddress: "",
+        address2: "",
+        whatsappLocation: "",
+        area: "",
+        buildingName: "",
+        buildingNumber: "",
+        plotId: "",
+        subcity: "",
+        postalZone: "",
+        buildingType: "Office",
+        country: "UAE",
+        city: "",
+        whatsapp: false,
+        transactions: false,
+        useTrnForAll: false,
+        deliveryCollection: false,
+        note: "",
+        salesman: "",
+      });
+      setFinancialData({
+        terms: "",
+        currency: "",
+        creditMethod: "",
+        creditLimit: "",
+        dueDays: "",
+        discPercent: "",
+        pdc: "",
+        vatType: "VATApplied",
+        trn: "",
+        crn: "",
+        marginPercent: "",
+        priceSlab: "",
+        availableLimit: "",
+        openBalance: "",
+        openBalanceFC: "",
+        openBalanceFCCode: "",
+      });
+
+      setTimeout(() => {
+        navigate("/businessPartners");
+      }, 1000);
     } catch (err) {
       console.error("Error while saving Customer", err);
       setSnackbarMsg(err?.response?.data?.message || "Failed to save customer");
@@ -790,10 +839,11 @@ const CustomerCreation = () => {
             onClick={onCustomerSaveAll}
             disabled={isSaveDisabled}
             className={`px-3 py-2 text-sm border rounded w-[270px] transition
-    ${isSaveDisabled
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                : "bg-gray-700 text-white hover:bg-black"
-              }`}
+    ${
+      isSaveDisabled
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-gray-700 text-white hover:bg-black"
+    }`}
           >
             Save All
           </button>
