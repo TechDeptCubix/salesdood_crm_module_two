@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { exportTrialBalanceToExcel } from "./excelExportUtils";
+import ExportExcelButton from "./ExportExcelButton";
 
 function TrialDetailedGroup(props) {
 
@@ -25,6 +27,25 @@ function TrialDetailedGroup(props) {
             setExpandedGroups(allGroups);
         }
     }, [datagetTrialBalanceReport]);
+
+    const handleExportExcel = () => {
+        const selectedModeMeta = selected_mode_table_structure.find(
+            (item) => item.mode_table_name === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
+        );
+        const visibleColumns = selectedModeMeta?.mode_table_columns.filter(
+            (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE" && col.column_key_from_api !== "BALANCE"
+        ) || [];
+
+        exportTrialBalanceToExcel({
+            data: datagetTrialBalanceReport,
+            columns: visibleColumns,
+            groupKeys: ["NODE", "GROUP CODE"],
+            valueKeys: ["DEBIT", "CREDIT"],
+            deriveFromBalance: true,
+            fileName: selectedModeMeta?.mode_table_name || "TrialDetailedGroup",
+            sheetName: "Trial Balance",
+        });
+    };
 
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
@@ -63,6 +84,8 @@ function TrialDetailedGroup(props) {
                     </div>
 
                 </div>
+
+                {/* <ExportExcelButton onClick={handleExportExcel} /> */}
 
                 <table className="min-w-full divide-y divide-gray-200 text-sm mt-3">
                     <thead className="border-b-2 border-gray-900">
