@@ -43,9 +43,9 @@ const InvoicePrintPreview = ({
   const [showConfig, setShowConfig] = useState(true);
 
   const defaultPrintConfig = {
-    showHeader: true,
-    showFooter: true,
-    showWatermark: true,
+    showHeader: false,
+    showFooter: false,
+    showWatermark: false,
     showSeal: true,
     showSignature: true,
     showCode: false,
