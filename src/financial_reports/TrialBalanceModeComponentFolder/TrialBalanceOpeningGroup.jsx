@@ -35,11 +35,22 @@ function TrialBalanceOpeningGroup(props) {
             columns: visibleColumns,
             groupKeys: ["NODE"],
             valueKeys: ["DEBIT", "CREDIT"],
-            deriveFromBalance: true,
+            deriveFromBalance: false,
+            appendBalanceColumn: true,
             fileName: selectedModeMeta?.mode_table_name || "TrialBalanceOpeningGroup",
             sheetName: "Trial Balance",
         });
     };
+
+    // Overall Debit / Credit / Balance totals, shown in the report footer
+    const reportTotals = datagetTrialBalanceReport.reduce(
+        (acc, r) => ({
+            DEBIT: acc.DEBIT + (r.DEBIT || 0),
+            CREDIT: acc.CREDIT + (r.CREDIT || 0),
+        }),
+        { DEBIT: 0, CREDIT: 0 }
+    );
+    const reportBalance = reportTotals.DEBIT - reportTotals.CREDIT;
 
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
@@ -113,19 +124,15 @@ function TrialBalanceOpeningGroup(props) {
                             const debitIndex = visibleColumns.findIndex((col) => col.column_key_from_api === "DEBIT");
                             const labelColSpan = debitIndex > 0 ? debitIndex : 1;
 
-                            // Helper: sum using balance logic (positive bal → debit, negative → credit)
+                            // Helper: plain sum of the DEBIT and CREDIT columns
                             const calcTotal = (rowArr) => rowArr.reduce(
-                                (acc, r) => {
-                                    const bal = r.BALANCE || 0;
-                                    return {
-                                        DEBIT: acc.DEBIT + (bal > 0 ? bal : 0),
-                                        CREDIT: acc.CREDIT + (bal < 0 ? Math.abs(bal) : 0),
-                                    };
-                                },
+                                (acc, r) => ({
+                                    DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                    CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                                }),
                                 { DEBIT: 0, CREDIT: 0 }
                             );
 
-                            // Grand totals using balance logic
                             const grandTotal = calcTotal(datagetTrialBalanceReport);
 
                             return (
@@ -165,12 +172,10 @@ function TrialBalanceOpeningGroup(props) {
                                                         <tr key={i} className="hover:bg-gray-50">
                                                             {visibleColumns.map((col, ci) => {
                                                                 const key = col.column_key_from_api;
-                                                                const balance = row["BALANCE"] || 0;
                                                                 let displayValue = row[key];
-                                                                if (key === "DEBIT") {
-                                                                    displayValue = balance > 0 ? balance : "";
-                                                                } else if (key === "CREDIT") {
-                                                                    displayValue = balance < 0 ? Math.abs(balance) : "";
+                                                                if (key === "DEBIT" || key === "CREDIT") {
+                                                                    const val = row[key] || 0;
+                                                                    displayValue = val ? val.toFixed(2) : "";
                                                                 }
                                                                 return (
                                                                     <td
@@ -230,6 +235,9 @@ function TrialBalanceOpeningGroup(props) {
 
                         <p className="text-xs text-gray-400">
                             Generated: {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                        </p>
+                        <p className="text-xs font-semibold text-gray-700">
+                            Balance: <span className="font-mono tabular-nums">{reportBalance.toFixed(2)}</span>
                         </p>
                     </div>
                 </div>

@@ -22,6 +22,10 @@ import * as XLSX from "xlsx";
  *                                            row.DEBIT / row.CREDIT.
  * @param {String}   [params.fileName="TrialBalance"]  Base file name (date is appended automatically).
  * @param {String}   [params.sheetName="Report"]       Worksheet tab name.
+ * @param {Boolean}  [params.appendBalanceColumn=false]  When true (and valueKeys includes both
+ *                                            "DEBIT" and "CREDIT"), an extra "Balance" column is
+ *                                            appended after the visible columns, showing DEBIT − CREDIT
+ *                                            for every data row, subtotal, and the grand total.
  */
 export function exportTrialBalanceToExcel({
   data,
@@ -31,12 +35,15 @@ export function exportTrialBalanceToExcel({
   deriveFromBalance = false,
   fileName = "TrialBalance",
   sheetName = "Report",
+  appendBalanceColumn = false,
 }) {
   if (!data || data.length === 0 || !columns || columns.length === 0) {
     return;
   }
 
   const round2 = (n) => Number((n || 0).toFixed(2));
+  const showBalanceCol = appendBalanceColumn && valueKeys.includes("DEBIT") && valueKeys.includes("CREDIT");
+  const rowWidth = columns.length + (showBalanceCol ? 1 : 0);
 
   // Resolve the display value for a single cell of a data row
   const getCellValue = (row, key) => {
@@ -69,16 +76,24 @@ export function exportTrialBalanceToExcel({
 
   const indentLabel = (label, indent) => "    ".repeat(indent) + label;
 
-  const buildDataRow = (row) => columns.map((col) => getCellValue(row, col.column_key_from_api));
+  const buildDataRow = (row) => {
+    const cells = columns.map((col) => getCellValue(row, col.column_key_from_api));
+    if (showBalanceCol) {
+      const debit = deriveFromBalance ? (row.BALANCE > 0 ? row.BALANCE : 0) : row.DEBIT || 0;
+      const credit = deriveFromBalance ? (row.BALANCE < 0 ? Math.abs(row.BALANCE) : 0) : row.CREDIT || 0;
+      cells.push(round2(debit - credit));
+    }
+    return cells;
+  };
 
   const buildLabelRow = (label, indent = 0) => {
-    const row = new Array(columns.length).fill("");
+    const row = new Array(rowWidth).fill("");
     row[0] = indentLabel(label, indent);
     return row;
   };
 
   const buildTotalsRow = (label, totals, indent = 0) => {
-    const row = new Array(columns.length).fill("");
+    const row = new Array(rowWidth).fill("");
     row[0] = indentLabel(label, indent);
     columns.forEach((col, i) => {
       const key = col.column_key_from_api;
@@ -86,10 +101,14 @@ export function exportTrialBalanceToExcel({
         row[i] = round2(totals[key]);
       }
     });
+    if (showBalanceCol) {
+      row[columns.length] = round2((totals.DEBIT || 0) - (totals.CREDIT || 0));
+    }
     return row;
   };
 
   const headerRow = columns.map((c) => c.column_name);
+  if (showBalanceCol) headerRow.push("Balance");
   const wsData = [headerRow];
 
   if (groupKeys.length === 2) {
@@ -134,11 +153,13 @@ export function exportTrialBalanceToExcel({
   wsData.push(buildTotalsRow("Grand Total", sumRows(data)));
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);
-  ws["!cols"] = columns.map((col) => ({
+  const colWidths = columns.map((col) => ({
     wch: ["DEBIT", "CREDIT", "BALANCE", "OPENBAL", "OPENDr", "OPENCr"].includes(col.column_key_from_api)
       ? 16
       : 28,
   }));
+  if (showBalanceCol) colWidths.push({ wch: 16 });
+  ws["!cols"] = colWidths;
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31));
