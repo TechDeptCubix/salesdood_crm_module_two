@@ -108,7 +108,7 @@ function TrialBalanceReport() {
     {
       checkbox_name: "Include Zero Balance",
       checkbox_code: "Include_Zero_Balance",
-      is_selected: false,
+      is_selected: true,
     },
     {
       checkbox_name: "Activate From Date For Movement",
