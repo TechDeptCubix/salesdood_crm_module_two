@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { exportTrialBalanceToExcel } from "./excelExportUtils";
+import ExportExcelButton from "./ExportExcelButton";
 
 function TrialBalanceAccountMovement(props) {
 
@@ -31,6 +33,27 @@ function TrialBalanceAccountMovement(props) {
   const isRowEmpty = (r) => {
     const vals = [r.OPENBAL, r.DEBIT, r.CREDIT, r.BALANCE];
     return vals.every((v) => v === null || v === 0);
+  };
+
+  const handleExportExcel = () => {
+    const selectedModeMeta = selected_mode_table_structure.find(
+      (item) => item.mode_table_name === parentDetails.mode_list_array.find((m) => m.is_selected)?.mode_name
+    );
+    const visibleColumns = selectedModeMeta?.mode_table_columns.filter(
+      (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
+    ) || [];
+
+    const filteredData = datagetTrialBalanceReport.filter((r) => !isRowEmpty(r));
+
+    exportTrialBalanceToExcel({
+      data: filteredData,
+      columns: visibleColumns,
+      groupKeys: ["NODE", "GROUP CODE"],
+      valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
+      deriveFromBalance: false,
+      fileName: selectedModeMeta?.mode_table_name || "TrialBalanceAccountMovement",
+      sheetName: "Account Movement",
+    });
   };
 
   return (
@@ -69,6 +92,8 @@ function TrialBalanceAccountMovement(props) {
           </div>
 
         </div>
+
+        {/* <ExportExcelButton onClick={handleExportExcel} /> */}
 
         <table className="min-w-full divide-y divide-gray-200 text-sm mt-3">
           <thead className="border-b-2 border-gray-900">

@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     color: "#00000040",
     fontSize: 50,
     zIndex: 100,
-  },
+  }
 });
 
 const manipulateTextToMakenewLine = (stringReceived) => {
@@ -706,8 +706,8 @@ const QuotationPDF_2_cubix = ({
                     {alreadySentQuotationNumber
                       ? alreadySentQuotationNumber
                       : selectedLead?.Proposal_No
-                        ? selectedLead?.Proposal_No
-                        : productsInQuotationFromAPI[0]?.quotation_number}
+                      ? selectedLead?.Proposal_No
+                      : productsInQuotationFromAPI[0]?.quotation_number}
                   </Text>
                 )}
 
