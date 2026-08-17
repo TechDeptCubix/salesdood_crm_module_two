@@ -498,14 +498,20 @@ const PurchaseInvoice = ({
       .reduce((sum, oc) => sum + (Number(oc.total || oc.amount) || 0), 0);
 
     // Net Amount
-    const netAmount = round(taxableAmount + totalVat + roundOffValue);
+    const netAmount = round(
+      isImport
+        ? taxableAmount + roundOffValue
+        : taxableAmount + totalVat + roundOffValue,
+    );
 
     const currencyRate = Number(documentData.currencyRate) || 1;
 
     const bcAmt = round(rowTaxableSum * currencyRate);
-    const fcAmt =
-      round(taxableAmount + totalVat + roundOffValue) * currencyRate;
-
+    const fcAmt = round(
+      (isImport
+        ? taxableAmount + roundOffValue
+        : taxableAmount + totalVat + roundOffValue) * currencyRate,
+    );
     return {
       taxableAmount: taxableAmount.toFixed(2),
 

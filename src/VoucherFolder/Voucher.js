@@ -697,20 +697,14 @@ const Voucher = () => {
   const handleChangeAmountEntry = (index, field, value) => {
     setEntries((prevEntries) => {
       const updated = [...prevEntries];
-
       const amount = parseFloat(value) || 0;
       const rate = parseFloat(updated[index].rate) || 1;
 
-      const fcAmount = Number(amount / rate).toFixed(2);
-
       updated[index] = {
         ...updated[index],
-        amount: amount,
         AMOUNT: amount,
-        FCBalAmt: fcAmount,
-        curamount: fcAmount,
+        FCBalAmt: Number(amount / rate).toFixed(2),
       };
-
       return updated;
     });
   };
@@ -718,20 +712,15 @@ const Voucher = () => {
   const handleChangeAmountModify = (index, field, value) => {
     setEntries((prevEntries) => {
       const updated = [...prevEntries];
-
       const amount = parseFloat(value) || 0;
       const rate = parseFloat(updated[index].rate) || 1;
-
-      const fcAmount = Number(amount / rate).toFixed(2);
 
       updated[index] = {
         ...updated[index],
         amount: amount,
         AMOUNT: amount,
-        FCBalAmt: fcAmount,
-        curamount: fcAmount,
+        FCBalAmt: Number(amount / rate).toFixed(2),
       };
-
       return updated;
     });
   };
@@ -791,23 +780,18 @@ const Voucher = () => {
   const handleChangeRate = (index, value) => {
     setEntries((prevEntries) => {
       const updated = [...prevEntries];
-
       const rate = parseFloat(value) || 1;
-      const amount =
-        parseFloat(updated[index].AMOUNT ?? updated[index].amount) || 0;
-
-      const fcAmount = Number(amount / rate).toFixed(2);
+      const fcBalAmt = parseFloat(updated[index].FCBalAmt) || 0;
 
       updated[index] = {
         ...updated[index],
         rate,
-        FCBalAmt: fcAmount,
-        curamount: fcAmount,
+        AMOUNT: Number(fcBalAmt * rate).toFixed(2),
       };
-
       return updated;
     });
   };
+
   const handleTyData = (index) => {
     setTY((prev) =>
       prev.map((value, i) =>
@@ -2842,8 +2826,8 @@ const Voucher = () => {
                         <td className="border px-2 py-1 text-sm font-normal text-right">
                           <input
                             ref={(el) => (fcBalRefs.current[index] = el)}
-                            // value={row?.FCBalAmt}
-                            value={row?.curamount ?? row?.FCBalAmt ?? ""} // value={(row.AMOUNT * selectedCurrencyRate).toFixed(2)}
+                            value={row?.curamount || row?.FCBalAmt}
+                            // value={(row.AMOUNT * selectedCurrencyRate).toFixed(2)}
                             // value={row.AMOUNT}
                             onFocus={(e) => {
                               e.target.select();
