@@ -664,7 +664,7 @@ const CubixInvoicePrint2PDF = ({
 
             <View style={styles.tableBodyContainer}>
               {lineItems.map((item, idx) => (
-                <View style={styles.tableRow} key={idx} wrap={false}>
+                <View style={styles.tableRow} key={idx}>
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
                   {hasCodeColumn && (
                     <View style={[styles.cell, styles.colCode]}>

@@ -39,7 +39,6 @@ import Modal from "../common/CommonModal";
 import CreditCustomerList from "../common/CreditCustomerList";
 
 const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
-
   const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
 
   const newDate = new Date();
@@ -73,10 +72,10 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
     if (issueStoreAccounts.length > 0) {
       // Find Credit and Debit accounts based on Scrn_code
       const creditAcc = issueStoreAccounts.find(
-        (item) => item.Scrn_code === "PDC-ISS-C"
+        (item) => item.Scrn_code === "PDC-ISS-C",
       );
       const debitAcc = issueStoreAccounts.find(
-        (item) => item.Scrn_code === "PDC-ISS-D"
+        (item) => item.Scrn_code === "PDC-ISS-D",
       );
       console.log("creditAcc::", creditAcc);
       setCrAccount(creditAcc?.ACCOUNT || "");
@@ -103,10 +102,11 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
       ? localStorage.getItem("companyCode")
       : "-";
 
-
-    let url = `${apiPaths[0]?.API_CONFIG
-      }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${bankName ? bankName : "-"
-      }/${drAcc}/-/-/-`;
+    let url = `${
+      apiPaths[0]?.API_CONFIG
+    }/api/CRMDocTransfer/${COMPANY_CODE}/PDCPENDLIST/I/${
+      bankName ? bankName : "-"
+    }/${drAcc}/-/-/-`;
     try {
       const response = await axios.get(url);
       const data = response.data;
@@ -139,7 +139,7 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -219,7 +219,7 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
       : "-";
 
     let currentSelectedDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     )
       ? localStorage.getItem("currentSelectedDepartment")
       : "-";
@@ -315,9 +315,9 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
         setSnackbarType("error");
       }
       setSnackbarOpen(true);
-      setTimeout(() => {
-        window.location.reload();
-      }, 300);
+      // setTimeout(() => {
+      //   window.location.reload();
+      // }, 300);
     } catch (error) {
       console.error("Error while Selected Accounts Transfer", error);
       setSnackbarMsg("Error while transferring accounts!");
@@ -337,15 +337,13 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
     try {
       const response = await axios.get(apiUrl);
       setAccountsF2(response.data || []);
-      console.log('response.data:', response.data)
+      console.log("response.data:", response.data);
     } catch (err) {
       console.error("Error while fetching voucher accounts", err);
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };
-
 
   const handleExport = () => {
     // Define columns with field (data key) and headerName (CSV header)
@@ -367,7 +365,6 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
     exportToCSV(columns, pdcIssuedList, "PDC_Issued_List");
   };
 
-
   const exportToCSV = (columns, exportData, exportFileName = "export") => {
     if (!columns || !exportData || exportData.length === 0) return;
 
@@ -385,7 +382,7 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
         }
 
         return `"${String(value).replace(/"/g, '""')}"`;
-      })
+      }),
     );
 
     // Combine header + data
@@ -411,7 +408,12 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
         const typeNo = (item.TYPE_NO || "").toString().toLowerCase();
         const chqNo = (item.CHQNO || "").toString().toLowerCase();
         const amount = (item.AMOUNT || "").toString().toLowerCase();
-        return name.includes(term) || typeNo.includes(term) || chqNo.includes(term) || amount.includes(term);
+        return (
+          name.includes(term) ||
+          typeNo.includes(term) ||
+          chqNo.includes(term) ||
+          amount.includes(term)
+        );
       })
     : pdcIssuedList;
 
@@ -434,14 +436,14 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
                 className="w-full px-3 py-2.5 text-sm bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200 bg-gray-100"
-              // onKeyDown={(e) => {
-              //   if (e.key === "F2") {
-              //     fetchAccountList("ALL");
-              //     // setSelectedRowIndex(index);
-              //     setPdcDrModalOpen(true);
-              //     // setDropdownOpenIndex(null);
-              //   }
-              // }}
+                // onKeyDown={(e) => {
+                //   if (e.key === "F2") {
+                //     fetchAccountList("ALL");
+                //     // setSelectedRowIndex(index);
+                //     setPdcDrModalOpen(true);
+                //     // setDropdownOpenIndex(null);
+                //   }
+                // }}
               />
             </div>
             {/* PDC Account */}
@@ -457,7 +459,6 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
                   className="w-full px-3 py-2.5 text-[0.75em] bg-gray-100  border-none  rounded-lg 
                    focus:ring-2 focus:ring-purple-500 focus:border-purple-500 
                    placeholder-gray-400 transition-all duration-200"
-
                 />
               </div>
             </Tooltip>
@@ -728,10 +729,11 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
                 disabled={selectedEntries.length === 0}
                 className={`flex-1 flex items-center justify-center gap-2 
         font-medium px-4 py-2.5 rounded-lg shadow transition-all duration-200 text-sm
-        ${selectedEntries.length === 0
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-emerald-700 text-white hover:shadow-md transform hover:scale-[1.02] active:scale-100"
-                  }`}
+        ${
+          selectedEntries.length === 0
+            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+            : "bg-emerald-700 text-white hover:shadow-md transform hover:scale-[1.02] active:scale-100"
+        }`}
               >
                 <ArrowRightLeft className="w-4 h-4" />
                 Transfer
@@ -851,7 +853,9 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
                   </td> */}
 
                     <td className="border bg-white px-2 py-1 text-right">
-                      {acc?.AMOUNT != null ? Number(acc.AMOUNT).toFixed(2) : "-"}
+                      {acc?.AMOUNT != null
+                        ? Number(acc.AMOUNT).toFixed(2)
+                        : "-"}
                     </td>
                     <td className="border bg-white px-2 py-1 text-right">
                       {acc?.CHQNO ?? "-"}
@@ -925,12 +929,12 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
           onClose={() => setPdcDrModalOpen(false)}
           // selectedAccount={drAccount}
           handleCustomerSelect={(account) => {
-            console.log("Account", account)
+            console.log("Account", account);
             setCrAccount(account.ACCOUNT);
-            setCrAccountDesc(account.DESCRIPTION)
+            setCrAccountDesc(account.DESCRIPTION);
             setPdcDrModalOpen(false);
-          }} />
-
+          }}
+        />
       </Modal>
 
       <Snackbar
