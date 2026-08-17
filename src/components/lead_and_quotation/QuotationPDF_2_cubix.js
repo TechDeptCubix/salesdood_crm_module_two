@@ -668,19 +668,7 @@ const QuotationPDF_2_cubix = ({
                 {productsInQuotationFromAPI[0].Address}
               </Text> */}
 
-              <Text>
-                {productsInQuotationFromAPI[0].Lead_email
-                  ? productsInQuotationFromAPI[0].Lead_email
-                  : selectedLead.lead_email
-                    ? selectedLead.lead_email
-                    : ""}{" "}
-                |{" "}
-                {productsInQuotationFromAPI[0].Lead_Phone
-                  ? productsInQuotationFromAPI[0].Lead_Phone
-                  : selectedLead.lead_phone
-                    ? selectedLead.lead_phone
-                    : ""}
-              </Text>
+             
               <Text>
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
