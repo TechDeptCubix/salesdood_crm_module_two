@@ -281,7 +281,12 @@ const styles = StyleSheet.create({
     borderRightColor: "#cfcfd1",
     borderBottomColor: "#cfcfd1",
   },
-
+  tableWebLink: {
+    fontSize: 8,
+    width: "100%",
+    overflowWrap: "break-word",
+    wordBreak: "break-all",
+  },
   tableWideCell: {
     flex: 3,
     padding: 5,
@@ -306,15 +311,7 @@ const styles = StyleSheet.create({
     color: "#00000040",
     fontSize: 50,
     zIndex: 100,
-  },
-  linkStyle: {
-    color: "#0563C1",
-    textDecoration: "underline",
-    fontSize: 8,
-    wordBreak: "break-all",
-    width: "100%",
-    flexShrink: 1,
-  },
+  }
 });
 
 const manipulateTextToMakenewLine = (stringReceived) => {
@@ -369,12 +366,22 @@ const arrangeSalesPersonNameArray = (arrayToBeOrdered) => {
     "arrayToBeOrdered newArray mobObject",
     newArray,
     mobObject,
-    emailObject
+    emailObject,
   );
 
   return [nameObject, mobObject, emailObject];
 };
+const formatWebLinkForPDF = (url) => {
+  if (!url) return "";
 
+  return url
+    .replace(/\//g, "/\u200B")
+    .replace(/\./g, ".\u200B")
+    .replace(/-/g, "-\u200B")
+    .replace(/\?/g, "?\u200B")
+    .replace(/&/g, "&\u200B")
+    .replace(/=/g, "=\u200B");
+};
 const QuotationPDF_2_cubix = ({
   selectedLead,
   formattedDate,
@@ -389,7 +396,7 @@ const QuotationPDF_2_cubix = ({
   console.log(
     "selectedLead in pdf_2: productsInQuotationFromAPI >>",
     selectedLead,
-    productsInQuotationFromAPI
+    productsInQuotationFromAPI,
   );
 
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
@@ -399,11 +406,11 @@ const QuotationPDF_2_cubix = ({
 
   const filteredProducts =
     productsInQuotationFromAPI?.filter(
-      (item) => item.itemCustRef !== "OPT" && item.itemCustRef !== "OPTION"
+      (item) => item.itemCustRef !== "OPT" && item.itemCustRef !== "OPTION",
     ) || [];
   const grossTotal = filteredProducts.reduce(
     (acc, curr) => acc + curr.itemQuantity * curr.itemPrice,
-    0
+    0,
   );
   const discount = discountValue || 0;
   const taxableAmount = grossTotal - discount;
@@ -463,7 +470,7 @@ const QuotationPDF_2_cubix = ({
                   }, 0) -
                   (discountValue ? discountValue : 0)) *
                   productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
-                  100
+                  100,
             )
           : setNetValueState(
               productsInQuotationFromAPI
@@ -479,17 +486,17 @@ const QuotationPDF_2_cubix = ({
                 })
                 .reduce((acc, curr) => {
                   return acc + curr.itemQuantity * curr.itemPrice;
-                }, 0) - (discountValue ? discountValue : 0)
+                }, 0) - (discountValue ? discountValue : 0),
             );
       }
     }
   }, [productsInQuotationFromAPI]);
 
   const [sunriseHeader, setSunriseHeader] = useState(
-    preloadedImages?.header ?? null
+    preloadedImages?.header ?? null,
   );
   const [sunriseFooter, setSunriseFooter] = useState(
-    preloadedImages?.footer ?? null
+    preloadedImages?.footer ?? null,
   );
 
   // 1. Get and Normalize Company Code
@@ -497,7 +504,7 @@ const QuotationPDF_2_cubix = ({
   const normalizedCode = rawCompanyCode.trim().toUpperCase();
   // Added a loading state to track image acquisition progress
   const [isLoadingImages, setIsLoadingImages] = useState(
-    preloadedImages !== undefined ? false : true
+    preloadedImages !== undefined ? false : true,
   );
 
   // useEffect(() => {
@@ -604,7 +611,7 @@ const QuotationPDF_2_cubix = ({
                   }
                 />
               ) : apiPaths_from_local_storage[0]?.REP_HEADER?.includes(
-                  "data:image/"
+                  "data:image/",
                 ) ? (
                 <Image
                   src={apiPaths_from_local_storage[0].REP_HEADER}
@@ -622,7 +629,7 @@ const QuotationPDF_2_cubix = ({
 
                 <View style={{ flexDirection: "column", marginTop: 4 }}>
                   {arrangeSalesPersonNameArray(
-                    splitText(productsInQuotationFromAPI[0].salespersonName)
+                    splitText(productsInQuotationFromAPI[0].salespersonName),
                   )?.map((item, index) => (
                     <Text
                       key={index}
@@ -665,14 +672,14 @@ const QuotationPDF_2_cubix = ({
                 {productsInQuotationFromAPI[0].Lead_email
                   ? productsInQuotationFromAPI[0].Lead_email
                   : selectedLead.lead_email
-                  ? selectedLead.lead_email
-                  : ""}{" "}
+                    ? selectedLead.lead_email
+                    : ""}{" "}
                 |{" "}
                 {productsInQuotationFromAPI[0].Lead_Phone
                   ? productsInQuotationFromAPI[0].Lead_Phone
                   : selectedLead.lead_phone
-                  ? selectedLead.lead_phone
-                  : ""}
+                    ? selectedLead.lead_phone
+                    : ""}
               </Text>
               <Text>
                 {productsInQuotationFromAPI[0].Lead_email
@@ -820,19 +827,22 @@ const QuotationPDF_2_cubix = ({
                   <Text style={styles.descriptionText}>
                     {item.itemDescription}
                   </Text>
-                  <View>
-                    {item.itemWebLink ? (
-                      <Link
-                        target="blank"
-                        src={item.itemWebLink}
-                        style={styles.linkStyle}
-                      >
-                        {item.itemWebLink}
-                      </Link>
-                    ) : null}
-                  </View>
-                </View>
 
+                  {item.itemWebLink && (
+                    <View style={{ width: "100%" }}>
+                      <Link
+                        target="_blank"
+                        src={item.itemWebLink}
+                        style={{
+                          fontSize: 8,
+                          width: "100%",
+                        }}
+                      >
+                        {formatWebLinkForPDF(item.itemWebLink)}
+                      </Link>
+                    </View>
+                  )}
+                </View>
                 {company_code_from_local_storage?.trim().toUpperCase() !=
                   "CUBIX" && (
                   <Text style={styles.tableCellProductImageBody}>
@@ -877,9 +887,9 @@ const QuotationPDF_2_cubix = ({
                   {item.itemFoc === "FOC"
                     ? 0
                     : item.itemCustRef === "OPT" ||
-                      item.itemCustRef === "OPTION"
-                    ? ""
-                    : parseFloat(item.itemAmount).toFixed(2)}
+                        item.itemCustRef === "OPTION"
+                      ? ""
+                      : parseFloat(item.itemAmount).toFixed(2)}
                 </Text>
               </View>
             ))}
@@ -908,7 +918,7 @@ const QuotationPDF_2_cubix = ({
                     AND{" "}
                     {parseInt(
                       (netValueState - Math.floor(netValueState)).toFixed(2) *
-                        100
+                        100,
                     )}{" "}
                     / 100 ONLY
                   </Text>
@@ -979,7 +989,7 @@ const QuotationPDF_2_cubix = ({
                       })
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
-                      }, 0) - (discountValue ? discountValue : 0)
+                      }, 0) - (discountValue ? discountValue : 0),
                   ).toFixed(2)}
                 </Text>
               </View>
@@ -1017,7 +1027,7 @@ const QuotationPDF_2_cubix = ({
                           }, 0) -
                           (discountValue ? discountValue : 0)) *
                           productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
-                          100
+                          100,
                       ).toFixed(2)
                     : 0}
                 </Text>
@@ -1104,7 +1114,7 @@ const QuotationPDF_2_cubix = ({
             {console.log(
               "selectedLead pro array >> prep ",
               selectedLead,
-              productsInQuotationFromAPI
+              productsInQuotationFromAPI,
             )}
 
             {productsInQuotationFromAPI[0].Coordinator?.trim() != "" &&
@@ -1112,7 +1122,7 @@ const QuotationPDF_2_cubix = ({
             productsInQuotationFromAPI[0].lead_CoordinatorName != null // confirmed only blank will come else value
               ? productsInQuotationFromAPI[0].lead_CoordinatorName &&
                 arrangeSalesPersonNameArray(
-                  splitText(productsInQuotationFromAPI[0].lead_CoordinatorName)
+                  splitText(productsInQuotationFromAPI[0].lead_CoordinatorName),
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })
@@ -1121,7 +1131,7 @@ const QuotationPDF_2_cubix = ({
                 // <Text>2nds</Text>
                 productsInQuotationFromAPI[0].salespersonName &&
                 arrangeSalesPersonNameArray(
-                  splitText(productsInQuotationFromAPI[0].salespersonName)
+                  splitText(productsInQuotationFromAPI[0].salespersonName),
                 )?.map((item) => {
                   return <Text>{item}</Text>;
                 })}
@@ -1138,7 +1148,7 @@ const QuotationPDF_2_cubix = ({
           {sunriseFooter ? (
             <Image src={sunriseFooter} style={styles.header_image} />
           ) : apiPaths_from_local_storage[0]?.REP_FOOTER?.includes(
-              "data:image/"
+              "data:image/",
             ) ? (
             <Image
               style={{ paddingHorizontal: 8 }}
