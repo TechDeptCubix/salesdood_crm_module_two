@@ -77,6 +77,7 @@ const StockManagement = () => {
         });
         if (response) {
           setProducts(response);
+          console.log("Response of the item", response);
         } else {
           setProducts([]);
         }
