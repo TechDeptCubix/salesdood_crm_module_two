@@ -3,7 +3,9 @@ import DropDownInFinanceReportComponentHeader from "./DropDownInFinanceReportCom
 
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import useDownloadPDF from "../hooks/useDownloadPDF";
-import { Loader } from "lucide-react";
+import { Loader , FileText, Printer} from "lucide-react";
+import ExportExcelButton from "../TrialBalanceModeComponentFolder/ExportExcelButton";
+import { exportTrialBalanceToExcel } from "../TrialBalanceModeComponentFolder/excelExportUtils";
 
 export default function FinancialReportBaseComponentHeader(props) {
   const {
@@ -163,7 +165,32 @@ export default function FinancialReportBaseComponentHeader(props) {
     };
   };
 
-  const handleExport = () => alert("Exporting data...");
+  const isRowEmpty = (r) => {
+    const vals = [r.OPENBAL, r.DEBIT, r.CREDIT, r.BALANCE];
+    return vals.every((v) => v === null || v === 0);
+  };
+
+  const handleExportExcel = () => {
+    const selectedModeMeta = selected_mode_table_structure?.find(
+      (item) => item.mode_table_name === parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
+    );
+
+    const visibleColumns = selectedModeMeta?.mode_table_columns?.filter(
+      (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
+    ) || [];
+
+    const filteredData = (datagetTrialBalanceReport || []).filter((r) => !isRowEmpty(r));
+
+    exportTrialBalanceToExcel({
+      data: filteredData,
+      columns: visibleColumns,
+      groupKeys: ["NODE", "GROUP CODE"],
+      valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
+      deriveFromBalance: false,
+      fileName: selectedModeMeta?.mode_table_name || "TrialBalanceReport",
+      sheetName: "Trial Balance",
+    });
+  };
 
   const isDateFromDisabled = !parentDetails.checkbox_list_array.some(
     (item) =>
@@ -203,7 +230,6 @@ export default function FinancialReportBaseComponentHeader(props) {
       {/* Filters Section */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
         {/* Mode */}
-
         <DropDownInFinanceReportComponentHeader
           label="Mode"
           options={parentDetails.mode_list_array}
@@ -221,7 +247,6 @@ export default function FinancialReportBaseComponentHeader(props) {
           <input
             type="date"
             value={parentDetails.from_date}
-            // min={parentDetails.from_date} // cannot go below from_date
             onChange={(e) => {
               let newFromDate = e.target.value;
 
@@ -252,7 +277,7 @@ export default function FinancialReportBaseComponentHeader(props) {
 
               setParentDetails((prev) => ({ ...prev, from_date: newFromDate }));
             }}
-            disabled={isDateFromDisabled} // ✅ disable dynamically
+            disabled={isDateFromDisabled}
             className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 ${isDateFromDisabled ? "bg-gray-100 cursor-not-allowed" : ""
               }`}
           />
@@ -269,7 +294,7 @@ export default function FinancialReportBaseComponentHeader(props) {
             onChange={(e) => {
               let newToDate = e.target.value;
 
-              console.log("datagetgetFinancialDateApi ", datagetgetFinancialDateApi)
+              console.log("datagetgetFinancialDateApi ", datagetgetFinancialDateApi);
 
               const fyEndDate = new Date(
                 datagetgetFinancialDateApi[0]?.ftend?.split("T")[0],
@@ -277,7 +302,6 @@ export default function FinancialReportBaseComponentHeader(props) {
               const fromDate = new Date(parentDetails.from_date);
               const todayDate = new Date();
 
-              // Maximum allowed to_date
               let maxAllowedDate =
                 fyEndDate > todayDate ? todayDate : fyEndDate;
 
@@ -311,39 +335,44 @@ export default function FinancialReportBaseComponentHeader(props) {
           valueKey="department_code"
         />
 
-        {/* Buttons */}
+
+
         <div className="md:col-span-2 flex items-end justify-end gap-2">
+          <ExportExcelButton onClick={handleExportExcel} />
+
           {canRenderPDF && datagetTrialBalanceReport?.length > 0 && (
             <button
               onClick={handleDownload}
               disabled={isGenerating}
-              className={`px-4 py-2 rounded text-white ${isGenerating ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md shadow-sm transition-all duration-150 text-white ${isGenerating
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-red-600 hover:bg-red-700 active:bg-red-800"
                 }`}
             >
               {isGenerating ? (
                 <>
-                  <Loader className=" animate-spin" size={16} /> Generating
-                  PDF...
+                  <Loader className="animate-spin" size={16} />
+                  <span>Generating PDF...</span>
                 </>
               ) : (
-                "Download PDF"
+                <>
+                  <FileText size={16} />
+                  <span>Download PDF</span>
+                </>
               )}
             </button>
           )}
 
           <button
             onClick={handlePrintPDF}
-            className="px-4 py-2 text-sm border rounded-md text-gray-700 border-gray-300 hover:bg-gray-100"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md shadow-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100 transition-all duration-150"
           >
-            Print
+            <Printer size={16} />
+            <span>Print</span>
           </button>
-          {/* <button
-            onClick={handleExport}
-            className="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Export
-          </button> */}
         </div>
+
+
       </div>
 
       <div style={{ display: "flex" }}>
@@ -351,7 +380,7 @@ export default function FinancialReportBaseComponentHeader(props) {
           {/* Checkboxes */}
           {checkbox_list_from_parent?.map((item) => {
             return (
-              <div className="mt-4 ms-2 flex flex-wrap gap-4">
+              <div key={item.checkbox_name} className="mt-4 ms-2 flex flex-wrap gap-4">
                 <label className="inline-flex items-center">
                   <input
                     type="checkbox"
@@ -373,7 +402,7 @@ export default function FinancialReportBaseComponentHeader(props) {
           {/* Toggle Switches */}
           {switches?.map((item) => {
             return (
-              <div className="mt-3 ms-2 flex flex-wrap gap-6">
+              <div key={item.toggle_name} className="mt-3 ms-2 flex flex-wrap gap-6">
                 <label className="flex items-center cursor-pointer">
                   <span className="text-sm text-gray-700 mr-2">
                     {item.toggle_name}

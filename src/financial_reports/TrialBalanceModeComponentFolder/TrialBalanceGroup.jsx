@@ -33,11 +33,22 @@ function TrialBalanceGroup(props) {
             columns: visibleColumns,
             groupKeys: ["NODE"],
             valueKeys: ["DEBIT", "CREDIT"],
-            deriveFromBalance: true,
+            deriveFromBalance: false,
+            appendBalanceColumn: true,
             fileName: selectedModeMeta?.mode_table_name || "TrialBalanceGroup",
             sheetName: "Trial Balance",
         });
     };
+
+    // Overall Debit / Credit / Balance totals, shown in the report footer
+    const reportTotals = datagetTrialBalanceReport.reduce(
+        (acc, r) => ({
+            DEBIT: acc.DEBIT + (r.DEBIT || 0),
+            CREDIT: acc.CREDIT + (r.CREDIT || 0),
+        }),
+        { DEBIT: 0, CREDIT: 0 }
+    );
+    const reportBalance = reportTotals.DEBIT - reportTotals.CREDIT;
 
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
@@ -108,17 +119,12 @@ function TrialBalanceGroup(props) {
                             const debitIndex = visibleColumns.findIndex((col) => col.column_key_from_api === "DEBIT");
                             const labelColSpan = debitIndex > 0 ? debitIndex : 1;
 
-                            // Calculate Net Grand Totals based on individual row net-balances
+                            // Grand Totals — plain sums of the DEBIT and CREDIT columns
                             const grandTotal = datagetTrialBalanceReport.reduce(
-                                (acc, r) => {
-                                    const bal = r.BALANCE || 0;
-                                    if (bal > 0) {
-                                        acc.DEBIT += bal;
-                                    } else if (bal < 0) {
-                                        acc.CREDIT += Math.abs(bal);
-                                    }
-                                    return acc;
-                                },
+                                (acc, r) => ({
+                                    DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                    CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                                }),
                                 { DEBIT: 0, CREDIT: 0 }
                             );
 
@@ -132,17 +138,12 @@ function TrialBalanceGroup(props) {
                                         }, {})
                                     ).map(([node, rows], nodeIndex) => {
 
-                                        // Calculate Net Node Subtotals based on individual row net-balances
+                                        // Node Subtotals — plain sums of the DEBIT and CREDIT columns
                                         const nodeSubtotal = rows.reduce(
-                                            (acc, r) => {
-                                                const bal = r.BALANCE || 0;
-                                                if (bal > 0) {
-                                                    acc.DEBIT += bal;
-                                                } else if (bal < 0) {
-                                                    acc.CREDIT += Math.abs(bal);
-                                                }
-                                                return acc;
-                                            },
+                                            (acc, r) => ({
+                                                DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                                CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                                            }),
                                             { DEBIT: 0, CREDIT: 0 }
                                         );
 
@@ -172,14 +173,11 @@ function TrialBalanceGroup(props) {
                                                         <tr key={i} className="hover:bg-gray-50">
                                                             {visibleColumns.map((col, ci) => {
                                                                 const key = col.column_key_from_api;
-                                                                const balance = row["BALANCE"] || 0;
                                                                 let displayValue = row[key];
 
-                                                                // Balance Display Logic
-                                                                if (key === "DEBIT") {
-                                                                    displayValue = balance > 0 ? balance.toFixed(2) : "";
-                                                                } else if (key === "CREDIT") {
-                                                                    displayValue = balance < 0 ? Math.abs(balance).toFixed(2) : "";
+                                                                if (key === "DEBIT" || key === "CREDIT") {
+                                                                    const val = row[key] || 0;
+                                                                    displayValue = val ? val.toFixed(2) : "";
                                                                 }
 
                                                                 return (
@@ -209,10 +207,10 @@ function TrialBalanceGroup(props) {
                                                             Subtotal — {node}
                                                         </td>
                                                         <td className="px-4 py-1.5 text-right tabular-nums font-mono text-blue-700 text-xs">
-                                                            {nodeSubtotal.DEBIT > 0 ? nodeSubtotal.DEBIT.toFixed(2) : ""}
+                                                            {nodeSubtotal.DEBIT.toFixed(2)}
                                                         </td>
                                                         <td className="px-4 py-1.5 text-right tabular-nums font-mono text-emerald-700 text-xs">
-                                                            {nodeSubtotal.CREDIT > 0 ? nodeSubtotal.CREDIT.toFixed(2) : ""}
+                                                            {nodeSubtotal.CREDIT.toFixed(2)}
                                                         </td>
                                                     </tr>
                                                 )}
@@ -226,10 +224,10 @@ function TrialBalanceGroup(props) {
                                             Grand Total
                                         </td>
                                         <td className="px-4 py-3 text-right tabular-nums font-mono text-blue-800">
-                                            {grandTotal.DEBIT > 0 ? grandTotal.DEBIT.toFixed(2) : ""}
+                                            {grandTotal.DEBIT.toFixed(2)}
                                         </td>
                                         <td className="px-4 py-3 text-right tabular-nums font-mono text-emerald-800">
-                                            {grandTotal.CREDIT > 0 ? grandTotal.CREDIT.toFixed(2) : ""}
+                                            {grandTotal.CREDIT.toFixed(2)}
                                         </td>
                                     </tr>
                                 </>
@@ -245,6 +243,9 @@ function TrialBalanceGroup(props) {
                     <div className="mt-4 flex justify-between items-center">
                         <p className="text-xs text-gray-400">
                             Generated: {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                        </p>
+                        <p className="text-xs font-semibold text-gray-700">
+                            Balance: <span className="font-mono tabular-nums">{reportBalance.toFixed(2)}</span>
                         </p>
                     </div>
                 </div>

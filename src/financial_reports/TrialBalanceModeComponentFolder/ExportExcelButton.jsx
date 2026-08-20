@@ -6,7 +6,7 @@ import React from "react";
  */
 function ExportExcelButton({ onClick, label = "Export to Excel" }) {
   return (
-    <div className="flex justify-end mb-3 print:hidden">
+    <div className="flex justify-end print:hidden">
       <button
         type="button"
         onClick={onClick}
