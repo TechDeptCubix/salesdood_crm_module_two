@@ -1,170 +1,143 @@
 import * as XLSX from "xlsx";
 
 /**
- * Generic Excel exporter for the Trial Balance family of reports.
+ * Utility function to export Trial Balance and financial data to Excel
  *
- * Mirrors the on-screen grouping (Node only, or Node → Group Code),
- * including subtotal rows and a grand total row, so the exported
- * workbook matches what the user sees in the table.
- *
- * @param {Object}   params
- * @param {Array}    params.data              Raw report rows to export (already filtered, if needed).
- * @param {Array}    params.columns           Visible column defs: [{ column_key_from_api, column_name }, ...]
- *                                            in the exact order they should appear in Excel.
- * @param {Array}    params.groupKeys         Row field(s) to group by, in order.
- *                                            ["NODE"] for single-level grouping,
- *                                            ["NODE", "GROUP CODE"] for two-level grouping.
- * @param {Array}    params.valueKeys         Numeric column keys that should be subtotalled
- *                                            (e.g. ["DEBIT", "CREDIT"] or ["OPENBAL","DEBIT","CREDIT","BALANCE"]).
- * @param {Boolean}  [params.deriveFromBalance=false]  When true, DEBIT/CREDIT values (for both the
- *                                            row cells and the subtotals) are derived from the sign
- *                                            of row.BALANCE instead of being read directly from
- *                                            row.DEBIT / row.CREDIT.
- * @param {String}   [params.fileName="TrialBalance"]  Base file name (date is appended automatically).
- * @param {String}   [params.sheetName="Report"]       Worksheet tab name.
- * @param {Boolean}  [params.appendBalanceColumn=false]  When true (and valueKeys includes both
- *                                            "DEBIT" and "CREDIT"), an extra "Balance" column is
- *                                            appended after the visible columns, showing DEBIT − CREDIT
- *                                            for every data row, subtotal, and the grand total.
+ * @param {Array} data - Array of row data objects from the API
+ * @param {Array} columns - Table column configurations
+ * @param {Array|null} groupKeys - Array of keys to group by (pass null or [] to disable subtotal groups)
+ * @param {Array} valueKeys - Keys to sum up for subtotals / grand total
+ * @param {boolean} deriveFromBalance - Optional toggle for balance logic
+ * @param {string} fileName - Name of the downloaded file
+ * @param {string} sheetName - Excel sheet name
+ * @param {number} decimals - Number of decimal places for totals (default: 2)
  */
-export function exportTrialBalanceToExcel({
-  data,
-  columns,
-  groupKeys,
-  valueKeys,
+export const exportTrialBalanceToExcel = ({
+  data = [],
+  columns = [],
+  groupKeys = null,
+  valueKeys = ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
   deriveFromBalance = false,
-  fileName = "TrialBalance",
-  sheetName = "Report",
-  appendBalanceColumn = false,
-}) {
-  if (!data || data.length === 0 || !columns || columns.length === 0) {
+  fileName = "TrialBalanceReport",
+  sheetName = "Trial Balance",
+  decimals = 2,
+}) => {
+  if (!data || data.length === 0) {
+    alert("No data available to export.");
     return;
   }
 
-  const round2 = (n) => Number((n || 0).toFixed(2));
-  const showBalanceCol = appendBalanceColumn && valueKeys.includes("DEBIT") && valueKeys.includes("CREDIT");
-  const rowWidth = columns.length + (showBalanceCol ? 1 : 0);
+  // Safe check for groupKeys to avoid length check errors
+  const hasGrouping = Array.isArray(groupKeys) && groupKeys.length > 0;
 
-  // Resolve the display value for a single cell of a data row
-  const getCellValue = (row, key) => {
-    if (deriveFromBalance && (key === "DEBIT" || key === "CREDIT")) {
-      const bal = row.BALANCE || 0;
-      if (key === "DEBIT") return bal > 0 ? round2(bal) : "";
-      if (key === "CREDIT") return bal < 0 ? round2(Math.abs(bal)) : "";
-    }
-    const v = row[key];
-    return typeof v === "number" ? round2(v) : v ?? "";
-  };
+  // Helpers to resolve column keys and display headers
+  const getColKey = (col) => col.column_key_from_api || col.key || col.accessor;
+  const getColHeader = (col) =>
+    col.column_name || col.header_name || col.label || getColKey(col);
 
-  // Sum a set of rows across all valueKeys
-  const sumRows = (rows) => {
-    const totals = {};
-    valueKeys.forEach((k) => (totals[k] = 0));
-    rows.forEach((row) => {
-      valueKeys.forEach((k) => {
-        if (deriveFromBalance && (k === "DEBIT" || k === "CREDIT")) {
-          const bal = row.BALANCE || 0;
-          if (k === "DEBIT" && bal > 0) totals.DEBIT += bal;
-          if (k === "CREDIT" && bal < 0) totals.CREDIT += Math.abs(bal);
-        } else {
-          totals[k] += row[k] || 0;
-        }
-      });
-    });
-    return totals;
-  };
+  // Filter columns to export
+  const activeColumns = (columns || []).filter((col) => Boolean(getColKey(col)));
 
-  const indentLabel = (label, indent) => "    ".repeat(indent) + label;
+  const exportRows = [];
 
-  const buildDataRow = (row) => {
-    const cells = columns.map((col) => getCellValue(row, col.column_key_from_api));
-    if (showBalanceCol) {
-      const debit = deriveFromBalance ? (row.BALANCE > 0 ? row.BALANCE : 0) : row.DEBIT || 0;
-      const credit = deriveFromBalance ? (row.BALANCE < 0 ? Math.abs(row.BALANCE) : 0) : row.CREDIT || 0;
-      cells.push(round2(debit - credit));
-    }
-    return cells;
-  };
-
-  const buildLabelRow = (label, indent = 0) => {
-    const row = new Array(rowWidth).fill("");
-    row[0] = indentLabel(label, indent);
-    return row;
-  };
-
-  const buildTotalsRow = (label, totals, indent = 0) => {
-    const row = new Array(rowWidth).fill("");
-    row[0] = indentLabel(label, indent);
-    columns.forEach((col, i) => {
-      const key = col.column_key_from_api;
-      if (valueKeys.includes(key)) {
-        row[i] = round2(totals[key]);
+  // Helper to generate total/subtotal object with proper decimal rounding
+  const createTotalRow = (label, rowsToCalculate) => {
+    const totalRow = {};
+    activeColumns.forEach((col, index) => {
+      const key = getColKey(col);
+      if (index === 0) {
+        totalRow[key] = label;
+      } else if (valueKeys.includes(key)) {
+        const rawSum = rowsToCalculate.reduce(
+          (sum, r) => sum + (Number(r[key]) || 0),
+          0
+        );
+        // Round to fix floating point precision issues (e.g., 0.03000003 -> 0.03)
+        totalRow[key] = Number(rawSum.toFixed(decimals));
+      } else {
+        totalRow[key] = "";
       }
     });
-    if (showBalanceCol) {
-      row[columns.length] = round2((totals.DEBIT || 0) - (totals.CREDIT || 0));
-    }
-    return row;
+    return totalRow;
   };
 
-  const headerRow = columns.map((c) => c.column_name);
-  if (showBalanceCol) headerRow.push("Balance");
-  const wsData = [headerRow];
-
-  if (groupKeys.length === 2) {
-    const [outerKey, innerKey] = groupKeys;
-    const grouped = data.reduce((acc, row) => {
-      const k1 = row[outerKey];
-      const k2 = row[innerKey];
-      if (!acc[k1]) acc[k1] = {};
-      if (!acc[k1][k2]) acc[k1][k2] = [];
-      acc[k1][k2].push(row);
+  if (hasGrouping) {
+    // --- GROUPED WITH SUB-TOTALS ---
+    const primaryGroupKey = groupKeys[0];
+    const groupedData = data.reduce((acc, row) => {
+      const groupVal = row[primaryGroupKey] || "Other";
+      if (!acc[groupVal]) acc[groupVal] = [];
+      acc[groupVal].push(row);
       return acc;
     }, {});
 
-    Object.entries(grouped).forEach(([node, groups]) => {
-      wsData.push(buildLabelRow(node));
-      const nodeRows = Object.values(groups).flat();
+    Object.keys(groupedData).forEach((groupName) => {
+      const groupRows = groupedData[groupName];
 
-      Object.entries(groups).forEach(([groupCode, rows]) => {
-        wsData.push(buildLabelRow(String(groupCode), 1));
-        rows.forEach((row) => wsData.push(buildDataRow(row)));
-        wsData.push(buildTotalsRow(`Subtotal — ${groupCode}`, sumRows(rows), 1));
+      // Add data rows for group
+      groupRows.forEach((row) => {
+        const rowData = {};
+        activeColumns.forEach((col) => {
+          const key = getColKey(col);
+          const val = row[key];
+          // Format numeric data cells to 2 decimals if they are numbers
+          rowData[key] =
+            typeof val === "number" ? Number(val.toFixed(decimals)) : (val ?? "");
+        });
+        exportRows.push(rowData);
       });
 
-      wsData.push(buildTotalsRow(`Node Total — ${node}`, sumRows(nodeRows)));
+      // Add Subtotal row for group
+      exportRows.push(createTotalRow(`Subtotal (${groupName})`, groupRows));
     });
   } else {
-    const groupKey = groupKeys[0];
-    const grouped = data.reduce((acc, row) => {
-      const k = row[groupKey];
-      if (!acc[k]) acc[k] = [];
-      acc[k].push(row);
-      return acc;
-    }, {});
-
-    Object.entries(grouped).forEach(([node, rows]) => {
-      wsData.push(buildLabelRow(node));
-      rows.forEach((row) => wsData.push(buildDataRow(row)));
-      wsData.push(buildTotalsRow(`Subtotal — ${node}`, sumRows(rows)));
+    // --- NO GROUPING (DIRECT DATA ROWS) ---
+    data.forEach((row) => {
+      const rowData = {};
+      activeColumns.forEach((col) => {
+        const key = getColKey(col);
+        const val = row[key];
+        // Format numeric data cells to 2 decimals if they are numbers
+        rowData[key] =
+          typeof val === "number" ? Number(val.toFixed(decimals)) : (val ?? "");
+      });
+      exportRows.push(rowData);
     });
   }
 
-  wsData.push(buildTotalsRow("Grand Total", sumRows(data)));
+  // --- GRAND TOTAL AT THE BOTTOM ---
+  const grandTotalRow = createTotalRow("Grand Total", data);
+  exportRows.push(grandTotalRow);
 
-  const ws = XLSX.utils.aoa_to_sheet(wsData);
-  const colWidths = columns.map((col) => ({
-    wch: ["DEBIT", "CREDIT", "BALANCE", "OPENBAL", "OPENDr", "OPENCr"].includes(col.column_key_from_api)
-      ? 16
-      : 28,
-  }));
-  if (showBalanceCol) colWidths.push({ wch: 16 });
-  ws["!cols"] = colWidths;
+  // Map rows to final key-value pairs using column header labels
+  const formattedData = exportRows.map((row) => {
+    const rowObj = {};
+    activeColumns.forEach((col) => {
+      const key = getColKey(col);
+      const headerLabel = getColHeader(col);
+      rowObj[headerLabel] = row[key];
+    });
+    return rowObj;
+  });
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31));
+  // Create sheet and workbook
+  const worksheet = XLSX.utils.json_to_sheet(formattedData);
 
-  const safeFileName = fileName.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "_");
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `${safeFileName}_${dateStamp}.xlsx`);
-}
+  // Auto-adjust column widths
+  const headers = activeColumns.map((col) => getColHeader(col));
+  worksheet["!cols"] = headers.map((header) => {
+    const maxLen = Math.max(
+      header.toString().length,
+      ...formattedData.map((r) => (r[header] !== undefined ? String(r[header]).length : 0))
+    );
+    return { wch: Math.min(Math.max(maxLen + 3, 12), 50) };
+  });
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+
+  // Trigger download
+  XLSX.writeFile(workbook, `${fileName}.xlsx`);
+};
+
+export default exportTrialBalanceToExcel;

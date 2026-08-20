@@ -135,19 +135,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 
     {/* Table Body */}
     {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
-      const nodeSubtotal = Object.values(groups)
-        .flat()
-        .reduce(
-          (acc, r) => ({
-            OPENDR: acc.OPENDR + getNumericValue(r, "OPENDR"),
-            OPENCR: acc.OPENCR + getNumericValue(r, "OPENCR"),
-            DEBIT: acc.DEBIT + getNumericValue(r, "DEBIT"),
-            CREDIT: acc.CREDIT + getNumericValue(r, "CREDIT"),
-            BALANCE: acc.BALANCE + getNumericValue(r, "BALANCE"),
-          }),
-          { OPENDR: 0, OPENCR: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-        );
-
       return (
         <React.Fragment key={nodeIndex}>
           {/* Node Header */}
@@ -159,17 +146,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 
           {/* Group Rows */}
           {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
-            const groupSubtotal = rows.reduce(
-              (acc, r) => ({
-                OPENDR: acc.OPENDR + getNumericValue(r, "OPENDR"),
-                OPENCR: acc.OPENCR + getNumericValue(r, "OPENCR"),
-                DEBIT: acc.DEBIT + getNumericValue(r, "DEBIT"),
-                CREDIT: acc.CREDIT + getNumericValue(r, "CREDIT"),
-                BALANCE: acc.BALANCE + getNumericValue(r, "BALANCE"),
-              }),
-              { OPENDR: 0, OPENCR: 0, DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-            );
-
             return (
               <React.Fragment key={groupIndex}>
                 {/* Group Header */}
@@ -197,43 +173,10 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                   </View>
                 ))}
 
-                {/* Group Subtotal Row */}
-                <View style={styles.tableRow} wrap={false}>
-                  {columns.map((col, ci) => {
-                    let value = "";
-                    const key = col.column_key_from_api;
-                    if (ci === 0) value = "Subtotal";
-                    else if (isNumericColumn(key)) {
-                      const normalizedKey = String(key).toUpperCase().trim();
-                      value = (groupSubtotal[normalizedKey] || 0).toFixed(2);
-                    }
-                    return (
-                      <View key={ci} style={[styles.tableCol, styles.subtotalRow, { flex: colWidths[ci] || 1 }]}>
-                        <Text style={isNumericColumn(key) ? styles.textRight : styles.textLeft}>
-                          {value}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
               </React.Fragment>
             );
           })}
 
-          {/* Node Total Row */}
-          <View style={styles.tableRow} wrap={false}>
-            {columns.map((col, ci) => {
-              const key = col.column_key_from_api;
-              const normalizedKey = String(key).toUpperCase().trim();
-              return (
-                <View key={ci} style={[styles.tableCol, styles.totalRow, { flex: colWidths[ci] || 1 }]}>
-                  <Text style={isNumericColumn(key) ? styles.textRight : styles.textLeft}>
-                    {ci === 0 ? "Node Total" : isNumericColumn(key) ? (nodeSubtotal[normalizedKey] || 0).toFixed(2) : ""}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
         </React.Fragment>
       );
     })}

@@ -170,6 +170,28 @@ export default function FinancialReportBaseComponentHeader(props) {
     return vals.every((v) => v === null || v === 0);
   };
 
+  // const handleExportExcel = () => {
+  //   const selectedModeMeta = selected_mode_table_structure?.find(
+  //     (item) => item.mode_table_name === parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
+  //   );
+
+  //   const visibleColumns = selectedModeMeta?.mode_table_columns?.filter(
+  //     (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
+  //   ) || [];
+
+  //   const filteredData = (datagetTrialBalanceReport || []).filter((r) => !isRowEmpty(r));
+
+  //   exportTrialBalanceToExcel({
+  //     data: filteredData,
+  //     columns: visibleColumns,
+  //     groupKeys: ["NODE", "GROUP CODE"],
+  //     valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
+  //     deriveFromBalance: false,
+  //     fileName: selectedModeMeta?.mode_table_name || "TrialBalanceReport",
+  //     sheetName: "Trial Balance",
+  //   });
+  // };
+
   const handleExportExcel = () => {
     const selectedModeMeta = selected_mode_table_structure?.find(
       (item) => item.mode_table_name === parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
@@ -184,7 +206,7 @@ export default function FinancialReportBaseComponentHeader(props) {
     exportTrialBalanceToExcel({
       data: filteredData,
       columns: visibleColumns,
-      groupKeys: ["NODE", "GROUP CODE"],
+      groupKeys: null, // Set to null so no group header/subtotal is generated
       valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
       deriveFromBalance: false,
       fileName: selectedModeMeta?.mode_table_name || "TrialBalanceReport",

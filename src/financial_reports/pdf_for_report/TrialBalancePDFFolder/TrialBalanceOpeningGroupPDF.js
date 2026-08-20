@@ -131,8 +131,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal, calcTotal }
 
       {/* Table Body */}
       {Object.entries(groupedData).map(([node, rows], nodeIndex) => {
-        const nodeSubtotal = calcTotal(rows);
-
         return (
           <React.Fragment key={nodeIndex}>
             {/* NODE Header */}
@@ -184,40 +182,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal, calcTotal }
                 })}
               </View>
             ))}
-
-            {/* NODE Subtotal */}
-            <View style={styles.tableRow} wrap={false}>
-              {columns.map((col, i) => {
-                let content = "";
-                if (col.column_key_from_api === "DEBIT")
-                  content = nodeSubtotal.DEBIT.toFixed(2);
-                else if (col.column_key_from_api === "CREDIT")
-                  content = nodeSubtotal.CREDIT.toFixed(2);
-                else if (i === 0) content = "Node Total:";
-
-                return (
-                  <View
-                    key={i}
-                    style={[
-                      styles.tableCol,
-                      styles.subtotalRow,
-                      i === 0 && styles.firstCol,
-                      { flex: colWidths[i] },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
-                          ? styles.textRight
-                          : styles.textLeft
-                      }
-                    >
-                      {content}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
           </React.Fragment>
         );
       })}
