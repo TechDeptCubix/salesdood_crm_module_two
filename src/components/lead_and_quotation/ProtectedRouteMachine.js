@@ -7,6 +7,11 @@ import axios from "axios";
 const ProtectedRouteMachine = () => {
   const location = useLocation();
   const [isMachineValid, setIsMachineValid] = useState(null);
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
   const checkIfDeviceIsValid = async () => {
     const companyCode = localStorage.getItem("masterCompanyCode") || "-";

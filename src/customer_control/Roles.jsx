@@ -3,9 +3,13 @@ import useApi from "../utils/useApi";
 import ic_no_data from "../img/ic_no_data.svg";
 import CommonTreetructure from "../components/lead_and_quotation/CommonTreeStructureMenu";
 
-
 const Roles = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "DOODDEMO";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
   const {
     data: datagetAllMenuOfClient,
@@ -68,7 +72,7 @@ const Roles = () => {
     setSelectedCompanyObjectToCreateRole,
   ] = useState(null);
   const [selectedMenusToGiveToRole, setSelectedMenusToGiveToRole] = useState(
-    []
+    [],
   );
   const [currentSelectedRoleForMenu, setCurrentSelectedRoleForMenu] =
     useState(null);
@@ -82,11 +86,11 @@ const Roles = () => {
     console.log("itemFromlick ", itemFromlick);
 
     let fillyLength = selectedMenusToGiveToRole.filter(
-      (itemFilly) => itemFilly.MENUNAME === itemFromlick.MENUNAME
+      (itemFilly) => itemFilly.MENUNAME === itemFromlick.MENUNAME,
     ).length;
     if (fillyLength > 0) {
       let fillyArray = selectedMenusToGiveToRole.filter(
-        (itemFilly) => itemFilly.MENUNAME != itemFromlick.MENUNAME
+        (itemFilly) => itemFilly.MENUNAME != itemFromlick.MENUNAME,
       );
       setSelectedMenusToGiveToRole(fillyArray);
     } else {
@@ -105,11 +109,11 @@ const Roles = () => {
 
     if (
       selectedRolesToRemove?.findIndex(
-        (itemParent) => itemParent === roleName
+        (itemParent) => itemParent === roleName,
       ) >= 0
     ) {
       setSelectedRolesToRemove(
-        selectedRolesToRemove?.filter((item) => item != roleName)
+        selectedRolesToRemove?.filter((item) => item != roleName),
       );
     } else {
       if (selectedRolesToRemove) {
@@ -121,13 +125,9 @@ const Roles = () => {
   };
 
   useEffect(() => {
-   
+    let encodedRole = encodeURIComponent(currentSelectedRoleForMenu);
 
-    
-
-    let encodedRole =  encodeURIComponent(currentSelectedRoleForMenu)
-
-    let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${encodedRole}/MAINMENU/-`;
+    let apiurl = `${BASE_URL}/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${encodedRole}/MAINMENU/-`;
 
     console.log("apiurl current_role_of_logged_in_user->>", apiurl);
 
@@ -135,7 +135,7 @@ const Roles = () => {
   }, [currentSelectedRoleForMenu]);
 
   useEffect(() => {
-    let apiurl = `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/MAINMENU/-`;
+    let apiurl = `${BASE_URL}/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/MAINMENU/-`;
 
     console.log("apiurl of client", apiurl);
 
@@ -143,7 +143,7 @@ const Roles = () => {
   }, []);
 
   const callMenuOfRoleAgain = () => {
-    let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${currentSelectedRoleForMenu}/MAINMENU/-`;
+    let apiurl = `${BASE_URL}/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${currentSelectedRoleForMenu}/MAINMENU/-`;
 
     console.log("apiurl current_role_of_logged_in_user", apiurl);
 
@@ -170,19 +170,19 @@ const Roles = () => {
     console.log("menuItems array", serializedData);
 
     postTransferMenuToRole(
-      "https://cubixweberp.com:213/api/crmmenumainclientrolereg",
+      `${BASE_URL}/api/crmmenumainclientrolereg`,
       serializedData,
       {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
   };
 
   const getSubModulesInAModule = (selectedItemFromClick) => {
     getSubmoduleListInACompany(
-      `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/SUBMODULES/${selectedItemFromClick.MODULEID}`
+      `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/SUBMODULES/${selectedItemFromClick.MODULEID}`,
     );
   };
 
@@ -194,7 +194,7 @@ const Roles = () => {
         setInputValue("");
         setLoading(false);
         getRoles(
-          `https://cubixweberp.com:213/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`
+          `${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`,
         );
       }
     }
@@ -249,13 +249,13 @@ const Roles = () => {
   useEffect(() => {
     //HERE CUBOT NO ROLE COMPANY AND COMPANY
     getRoles(
-      `https://cubixweberp.com:213/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`
+      `https://cubixweberp.com:213/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`,
     );
   }, []);
 
   const getModulesInAProduct = () => {
     getModulesAlloted(
-      `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/MODULES/SALESDOOD`
+      `https://cubixweberp.com:213/api/ClientMenuControl/CUBOT/${COMPANY_CODE}/MODULES/SALESDOOD`,
     );
   };
 
@@ -265,8 +265,7 @@ const Roles = () => {
 
   return (
     <div className=" mx-auto p-6 bg-white rounded shadow-md">
-
-{/* manoj sir told not to use special characters like + & etc because that will be problem in backend also in frontend also issue
+      {/* manoj sir told not to use special characters like + & etc because that will be problem in backend also in frontend also issue
 because + , & etc breaks the url so 404 error  comes*/}
 
       <h2 className="text-lg font-bold mb-4">Enter Role Name</h2>
@@ -307,7 +306,7 @@ because + , & etc breaks the url so 404 error  comes*/}
               onClick={() => clickedOnCheckMarkSubModule(item.ROLE)}
             >
               {selectedRolesToRemove?.findIndex(
-                (itemParent) => itemParent === item.ROLE
+                (itemParent) => itemParent === item.ROLE,
               ) >= 0 ? (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

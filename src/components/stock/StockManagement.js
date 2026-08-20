@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import ProductListing from "../salesInvoice/ProductsModal";
@@ -17,7 +17,8 @@ const StockManagement = () => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(250);
   const [totalRows, setTotalRows] = useState(0);
-
+  const productRequestIdRef = useRef(0);
+  const countRequestIdRef = useRef(0);
   const { request: dataRequest } = useApi();
   const { request: countRequest } = useApi();
 
@@ -32,24 +33,43 @@ const StockManagement = () => {
   // Fetch total count for stock listing with search filter
   const fetchTotalCount = useCallback(
     async (query = searchQuery, searchByValue = searchBy) => {
+      const requestId = ++countRequestIdRef.current;
+
       try {
         const effectiveQuery =
           query?.trim() === "" ? "-" : query?.trim() || "-";
-        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+        const formattedQuery = encodeURIComponent(effectiveQuery);
+
         const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-        const response = await countRequest({
-          url: url,
-          method: "GET",
-          // timeout: 5000,
+
+        console.log("COUNT REQUEST:", {
+          requestId,
+          query: effectiveQuery,
+          searchBy: searchByValue,
         });
+
+        const response = await countRequest({
+          url,
+          method: "GET",
+        });
+
+        // Ignore old count responses
+        if (requestId !== countRequestIdRef.current) {
+          console.log("Ignoring old count response:", requestId);
+          return;
+        }
+
         if (Array.isArray(response) && response[0]?.CNT) {
           setTotalRows(Number(response[0].CNT));
         } else {
           setTotalRows(0);
         }
       } catch (err) {
-        console.error("Failed to fetch total count", err);
-        setTotalRows(0);
+        if (requestId === countRequestIdRef.current) {
+          console.error("Failed to fetch total count", err);
+          setTotalRows(0);
+        }
       }
     },
     [BASE_URL, COMPANY_CODE, searchQuery, searchBy],
@@ -63,29 +83,51 @@ const StockManagement = () => {
       page = pageNumber,
       limit = pageSize,
     ) => {
-      // Empty string to "-"
+      const requestId = ++productRequestIdRef.current;
+
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+      const formattedQuery = encodeURIComponent(effectiveQuery);
 
       try {
         setLoading(true);
+
         const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
-        const response = await dataRequest({
-          url: url,
-          method: "GET",
-          // timeout: 5000,
+
+        console.log("PRODUCT REQUEST:", {
+          requestId,
+          query: effectiveQuery,
+          searchBy: searchByValue,
+          page,
         });
+
+        const response = await dataRequest({
+          url,
+          method: "GET",
+        });
+
+        // Ignore old responses
+        if (requestId !== productRequestIdRef.current) {
+          console.log("Ignoring old product response:", requestId);
+          return;
+        }
+
         if (response) {
           setProducts(response);
-          console.log("Response of the item", response);
+          console.log("LATEST PRODUCT RESPONSE:", response);
         } else {
           setProducts([]);
         }
       } catch (err) {
-        console.error("Failed to fetch product data", err);
-        setProducts([]);
+        // Only handle error for latest request
+        if (requestId === productRequestIdRef.current) {
+          console.error("Failed to fetch product data", err);
+          setProducts([]);
+        }
       } finally {
-        setLoading(false);
+        if (requestId === productRequestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [BASE_URL, COMPANY_CODE, DEPARTMENT_LOCATIOIN, pageNumber, pageSize],
@@ -120,24 +162,6 @@ const StockManagement = () => {
     }
   }, [location]);
 
-  const refreshProducts = useCallback(() => {
-    fetchProductData(
-      searchQuery,
-      searchBy,
-      DEPARTMENT_LOCATIOIN,
-      pageNumber,
-      pageSize,
-    );
-    fetchTotalCount(searchQuery, searchBy);
-  }, [
-    fetchProductData,
-    fetchTotalCount,
-    searchQuery,
-    searchBy,
-    DEPARTMENT_LOCATIOIN,
-    pageNumber,
-    pageSize,
-  ]);
 
   const handleProductSelect = (product) => {
     console.log("Selected Product:", product);

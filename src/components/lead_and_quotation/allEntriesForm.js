@@ -22,6 +22,11 @@ import canUserSeeThis from "../common/CheckCanUserSeeThis";
 
 const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
   const organizationInputRef = useRef(null);
   const [showDupCheckName, setShowDupCheckName] = useState(false);
   const debounceTimer = useRef(null);
@@ -29,11 +34,15 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const [modalPageSize] = useState(500);
   const [modalTotalRows, setModalTotalRows] = useState(0);
   const [modalSearchQuery, setModalSearchQuery] = useState("-");
+  const [modalLoading, setModalLoading] = useState(false);
+  const productRequestIdRef = useRef(0);
+  const countRequestIdRef = useRef(0);
 
   const [page] = useState(1);
   const PAGE_SIZE = 50;
 
-  const { request, loading } = useApi();
+  const { request: dataRequest } = useApi();
+  const { request: countRequest } = useApi();
 
   const [searchBy, setSearchBy] = useState("UNIVERSAL");
 
@@ -94,11 +103,11 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   console.log("toEditLead updated in AllEntriesForm:", toEditLead);
 
   const currentUserfromLocalStorage = JSON.parse(
-    localStorage.getItem("currentUser")
+    localStorage.getItem("currentUser"),
   );
 
   const currentDepartmentFromLocalStorage = localStorage.getItem(
-    "currentSelectedDepartment"
+    "currentSelectedDepartment",
   );
 
   let currentUserEMPID = "-";
@@ -106,13 +115,13 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   if (currentUserfromLocalStorage) {
     console.log(
       "currentUserfromLocalStorage[0] ",
-      currentUserfromLocalStorage[0]
+      currentUserfromLocalStorage[0],
     );
     currentUserEMPID = currentUserfromLocalStorage[0]?.EMPID;
   } else {
     console.log(
       "currentUserfromLocalStorage[0] else",
-      currentUserfromLocalStorage[0]
+      currentUserfromLocalStorage[0],
     );
   }
 
@@ -137,7 +146,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       .catch(console.error);
   }, []);
   const rowInputRefs = useRef({});
-  const qtyInputRefsFromParent = useRef({});  
+  const qtyInputRefsFromParent = useRef({});
 
   useEffect(() => {
     console.log("rowToFocusId ", rowToFocusId, rowInputRefs.current);
@@ -156,9 +165,9 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     }
   }, [rowToFocusId]);
 
-  let API_PATHS = localStorage.getItem("apiPaths")
-    ? JSON.parse(localStorage.getItem("apiPaths"))
-    : null;
+  // let API_PATHS = localStorage.getItem("apiPaths")
+  //   ? JSON.parse(localStorage.getItem("apiPaths"))
+  //   : null;
   const defaultCountryDecidingText = API_PATHS ? API_PATHS[0]?.ADDRESS : null;
 
   let countryName = "United Arab Emirates";
@@ -462,7 +471,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     console.log("productToDelete::", e.target.value);
 
     const remainingRows = productEntries.filter(
-      (entry) => !selectedRows.includes(entry.id)
+      (entry) => !selectedRows.includes(entry.id),
     );
 
     // Ensure at least one row exists
@@ -543,10 +552,10 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         const formattedQuery = itemCode.replace(/\//g, "%2F");
 
         const location = currentUserObject.filter(
-          (item) => item.DEPTNO === currentDepartmentFromLocalStorage
+          (item) => item.DEPTNO === currentDepartmentFromLocalStorage,
         )[0]
           ? currentUserObject.filter(
-              (item) => item.DEPTNO === currentDepartmentFromLocalStorage
+              (item) => item.DEPTNO === currentDepartmentFromLocalStorage,
             )[0].VAN
           : "-";
 
@@ -578,7 +587,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     // }
 
     const selectedProduct = productData.find(
-      (product) => product.Code === setProductCode
+      (product) => product.Code === setProductCode,
     );
 
     if (selectedProduct) {
@@ -597,8 +606,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
                 itemAmount: selectedProduct.SelPrice * entry.itemQuantity, // Example calculation
                 isSelectedItemCodeCorrect: true, // Example calculation
               }
-            : entry
-        )
+            : entry,
+        ),
       );
     }
     setIsDropdownOpen(false);
@@ -614,7 +623,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     let salesmanNameToPutInForm = "";
 
     let salesPersonNameObject = salespersonList?.find(
-      (item) => item.EMP_ID?.trim() === customer.sale_man?.trim()
+      (item) => item.EMP_ID?.trim() === customer.sale_man?.trim(),
     );
     if (salesPersonNameObject) {
       salesmanNameToPutInForm = customer.sale_man;
@@ -663,16 +672,16 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
 
     localStorage.setItem(
       "currentEdittingProductsList",
-      JSON.stringify(productEntries)
+      JSON.stringify(productEntries),
     );
     const itemCodeInProducts = productEntries.map(
-      (itemcodeProd) => itemcodeProd.itemCode
+      (itemcodeProd) => itemcodeProd.itemCode,
     );
     console.log("itemCodeInProducts:", itemCodeInProducts);
 
     // Check if any item has isSelectedItemCodeCorrect as false
     const hasIncorrectItemCode = productEntries.some(
-      (item) => !item.isSelectedItemCodeCorrect
+      (item) => !item.isSelectedItemCodeCorrect,
     );
 
     if (hasIncorrectItemCode) {
@@ -788,7 +797,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationList = async (value) => {
     console.log(
       "fetching organization list >>> ---",
-      apiPaths_from_local_storage[0].API_CONFIG
+      apiPaths_from_local_storage[0].API_CONFIG,
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -800,7 +809,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
         // );
 
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Custcrm/${value}/${userDepartment}`,
         );
         // console.log("organizationList is fetched success", response.data);
         setOrganizationList(response.data);
@@ -813,7 +822,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
   const fetchOrganizationListForF2Search = async (value) => {
     console.log(
       "fetching organization list for f2 customer >>> ",
-      apiPaths_from_local_storage[0].API_CONFIG
+      apiPaths_from_local_storage[0].API_CONFIG,
     );
     // setTimeout(async() => {
     if (!value || value.length < 1) {
@@ -821,7 +830,7 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
     } else {
       try {
         const response = await axios.get(
-          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`
+          `${apiPaths_from_local_storage[0].API_CONFIG}/api/Search_Customer/${company_code_from_local_storage}/Cust/${value}/${userDepartment}`,
         );
         // console.log("organizationList is fetched success", response.data);
         return response.data;
@@ -886,8 +895,8 @@ const AllEntriesForm = ({ onFormSubmit, toEditLead, onEditCancelLead }) => {
       let name_number_combined =
         formData.organization?.trim() + formData.phone?.trim();
 
-        const cleaned = name_number_combined.replace(/\+/g, '');          // remove the +
-const encoded = encodeURIComponent(cleaned); 
+      const cleaned = name_number_combined.replace(/\+/g, ""); // remove the +
+      const encoded = encodeURIComponent(cleaned);
 
       setShowDupCheckName(true);
 
@@ -905,8 +914,6 @@ const encoded = encodeURIComponent(cleaned);
       }
     }
 
-    
-
     console.log("e", e.target.value);
     e.preventDefault();
     console.log("isSubmittingForm:", isSubmittingForm);
@@ -916,7 +923,7 @@ const encoded = encodeURIComponent(cleaned);
       .map((prod, index) =>
         !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
           ? index + 1
-          : -1
+          : -1,
       )
       .filter((index) => index !== -1); // Filter out invalid indices (-1)
 
@@ -954,7 +961,7 @@ const encoded = encodeURIComponent(cleaned);
 
     console.log(
       "Form Data with Lead Entry Time and Title Case:",
-      formDataWithTitleCase
+      formDataWithTitleCase,
     );
 
     //onFormSubmit(formDataWithTitleCase);
@@ -996,11 +1003,8 @@ const encoded = encodeURIComponent(cleaned);
       }
     }
 
-    
-//set salesperson name if accegrp is COORDINATOR
-    if (
-      accessgroupFromLocal?.trim()?.toUpperCase() === "COORDINATOR"
-    ) {
+    //set salesperson name if accegrp is COORDINATOR
+    if (accessgroupFromLocal?.trim()?.toUpperCase() === "COORDINATOR") {
       let empIdFromLocal = localStorage.getItem("currentUserEmployeeID");
       if (empIdFromLocal) {
         setFormData({
@@ -1009,7 +1013,7 @@ const encoded = encodeURIComponent(cleaned);
         });
       }
     }
-   //set salesperson name if accegrp is other than these 2
+    //set salesperson name if accegrp is other than these 2
 
     if (
       accessgroupFromLocal != "ADMIN" &&
@@ -1053,7 +1057,7 @@ const encoded = encodeURIComponent(cleaned);
           //   accessgroupFromLocal === "COORDINATOR" ||
           //   accessgroupFromLocal === "ADMIN"
           //     ? currentUserEMPID?.trim()
-          //     : "-", // if selected coordinator is general pass - pass blank if general passed confirmed manoj sir 
+          //     : "-", // if selected coordinator is general pass - pass blank if general passed confirmed manoj sir
           lead_coordinator:
             dataForAPI.coordinator == "GENERAL" ? "" : dataForAPI.coordinator, // if selected coordinator is general pass blank string
           lead_salesperson: dataForAPI.salesperson?.trim(), //
@@ -1113,7 +1117,7 @@ const encoded = encodeURIComponent(cleaned);
           lead_entryTime: format(new Date(), "yyyy-MM-dd"),
           lead_creatorid: currentUserEMPID?.trim(),
           lead_coordinator:
-            dataForAPI.coordinator == "GENERAL" ? "" : dataForAPI.coordinator,// if selected coordinator is general pass blank string
+            dataForAPI.coordinator == "GENERAL" ? "" : dataForAPI.coordinator, // if selected coordinator is general pass blank string
           lead_salesperson: dataForAPI.salesperson?.trim(),
           lead_teamid: "0",
           lead_CampaignId: dataForAPI.campaignId,
@@ -1371,7 +1375,7 @@ const encoded = encodeURIComponent(cleaned);
       if (currentIndex !== -1 && currentIndex < fieldOrder.length - 1) {
         const nextField = fieldOrder[currentIndex + 1];
         const nextElement = document.querySelector(
-          `input[name="${nextField}"], div[id="${nextField}"]`
+          `input[name="${nextField}"], div[id="${nextField}"]`,
         );
         if (nextElement) {
           nextElement.focus();
@@ -1385,13 +1389,13 @@ const encoded = encodeURIComponent(cleaned);
 
   const handleCustomerSelect = async (customer) => {
     let customerList = await fetchOrganizationListForF2Search(
-      customer?.ACCOUNT
+      customer?.ACCOUNT,
     );
 
     console.log(
       "customer on modal select customerList",
       customer,
-      customerList
+      customerList,
     );
 
     selectCustomerOrganization(customerList[0]);
@@ -1406,14 +1410,10 @@ const encoded = encodeURIComponent(cleaned);
   }, [addProduct, productEntries.length]);
 
   const getCurrencylist = () => {
-    console.log("calling get currency list")
-    let API_PATHS = localStorage.getItem("apiPaths")
-      ? JSON.parse(localStorage.getItem("apiPaths"))
-      : "-";
-    const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-    let url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`
+    console.log("calling get currency list");
+    let url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/currency/-/-`;
 
-    console.log("calling get currency list url", url)
+    console.log("calling get currency list url", url);
 
     axios
       .get(url)
@@ -1431,17 +1431,12 @@ const encoded = encodeURIComponent(cleaned);
   // Fetch total count for modal stock listing
   const fetchModalTotalCount = useCallback(
     async (query = "-", searchByValue = searchBy) => {
-      let API_PATHS = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-
       try {
         const effectiveQuery =
           query?.trim() === "" ? "-" : query?.trim() || "-";
         const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
         const url = `${BASE_URL}/api/cpayscount/${company_code_from_local_storage}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
-        const response = await request({
+        const response = await countRequest({
           url: url,
           method: "GET",
           timeout: 5000,
@@ -1456,50 +1451,106 @@ const encoded = encodeURIComponent(cleaned);
         setModalTotalRows(0);
       }
     },
-    [company_code_from_local_storage, searchBy]
+    [company_code_from_local_storage, searchBy],
   );
+  //  const fetchProductData = useCallback(
+  //     async (
+  //       query = "-",
+  //       searchByValue = searchBy,
+  //       location = "A",
+  //       pageNum = modalPageNumber,
+  //       limit = modalPageSize
+  //     ) => {
+  //       let API_PATHS = localStorage.getItem("apiPaths")
+  //         ? JSON.parse(localStorage.getItem("apiPaths"))
+  //         : "-";
+  //       const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
+  //       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+  //       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+  //       try {
+  //         const url = `${BASE_URL}/api/CRMStockListPage/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-/${pageNum}/${limit}`;
+  //         const response = await request({
+  //           url: url,
+  //           method: "GET",
+  //           timeout: 5000,
+  //         });
+  //         if (response) {
+  //           setModalSuggestions(response);
+  //           return response;
+  //         } else {
+  //           setModalSuggestions([]);
+  //           return [];
+  //         }
+  //       } catch (err) {
+  //         console.error("Failed to fetch product data", err);
+  //         setModalSuggestions([]);
+  //         return [];
+  //       }
+  //     },
+  //     [
+  //       company_code_from_local_storage,
+  //       searchBy,
+  //       modalPageNumber,
+  //       modalPageSize,
+  //     ]
+  //   );
   const fetchProductData = useCallback(
     async (
-      query = "-",
-      searchByValue = searchBy,
-      location = "A",
-      pageNum = modalPageNumber,
-      limit = modalPageSize
+      query,
+      searchByValue,
+      location = currentDepartmentFromLocalStorage,
+      page = modalPageNumber,
+      limit = modalPageSize,
     ) => {
-      let API_PATHS = localStorage.getItem("apiPaths")
-        ? JSON.parse(localStorage.getItem("apiPaths"))
-        : "-";
-      const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+      const requestId = ++productRequestIdRef.current;
 
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+
+      const formattedQuery = encodeURIComponent(effectiveQuery);
+
       try {
-        const url = `${BASE_URL}/api/CRMStockListPage/${company_code_from_local_storage}/${searchByValue}/${formattedQuery}/${location}/-/${pageNum}/${limit}`;
-        const response = await request({
-          url: url,
-          method: "GET",
-          timeout: 5000,
+        setModalLoading(true);
+
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
+
+        console.log("PRODUCT REQUEST:", {
+          requestId,
+          query: effectiveQuery,
+          searchBy: searchByValue,
+          page,
         });
+
+        const response = await dataRequest({
+          url,
+          method: "GET",
+        });
+
+        // Ignore old responses
+        if (requestId !== productRequestIdRef.current) {
+          console.log("Ignoring old product response:", requestId);
+          return;
+        }
+
         if (response) {
           setModalSuggestions(response);
-          return response;
+          console.log("LATEST PRODUCT RESPONSE:", response);
         } else {
           setModalSuggestions([]);
-          return [];
         }
       } catch (err) {
-        console.error("Failed to fetch product data", err);
-        setModalSuggestions([]);
-        return [];
+        // Only handle error for latest request
+        if (requestId === productRequestIdRef.current) {
+          console.error("Failed to fetch product data", err);
+          setModalSuggestions([]);
+        }
+      } finally {
+        if (requestId === productRequestIdRef.current) {
+          setModalLoading(false);
+        }
       }
     },
-    [
-      company_code_from_local_storage,
-      searchBy,
-      modalPageNumber,
-      modalPageSize,
-    ]
+    [BASE_URL, COMPANY_CODE, modalPageNumber, modalPageSize],
   );
 
   const handleModalSearchQueryChange = useCallback(
@@ -1509,7 +1560,7 @@ const encoded = encodeURIComponent(cleaned);
       fetchProductData(query, searchBy, "A", 1, modalPageSize);
       fetchModalTotalCount(query, searchBy);
     },
-    [fetchProductData, fetchModalTotalCount, searchBy, modalPageSize]
+    [fetchProductData, fetchModalTotalCount, searchBy, modalPageSize],
   );
 
   useEffect(() => {
@@ -1519,7 +1570,7 @@ const encoded = encodeURIComponent(cleaned);
         searchBy,
         "A",
         modalPageNumber,
-        modalPageSize
+        modalPageSize,
       );
     }
   }, [
@@ -1531,18 +1582,16 @@ const encoded = encodeURIComponent(cleaned);
     modalSearchQuery,
   ]);
 
-  const selectedProject = (item)=>{
-    
-      console.log("Selected:", item);
+  const selectedProject = (item) => {
+    console.log("Selected:", item);
 
-      setF2PopupProjectViewToggle(false); // ← set false directly, not toggle
+    setF2PopupProjectViewToggle(false); // ← set false directly, not toggle
 
-      setFormData({
-        ...formData,
-        campaignId: item.Description,
-      });
-      
-  }
+    setFormData({
+      ...formData,
+      campaignId: item.Description,
+    });
+  };
 
   return (
     <div className="flex  justify-center items-center  mobile-only-lead-entry-form">
@@ -1573,7 +1622,7 @@ const encoded = encodeURIComponent(cleaned);
 
         {productEntries != undefined &&
         productEntries?.some(
-          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0
+          (prod) => !prod.isSelectedItemCodeCorrect && prod.itemCode.length > 0,
         ) ? (
           <Snackbar
             open={openSnackbar}
@@ -1782,9 +1831,14 @@ const encoded = encodeURIComponent(cleaned);
               fullWidth
               // required={isEmailRequired}
               variant="standard"
-              error={canUserSeeThis("ZJ") && (!formData.email || !emailRegex.test(formData.email))}
+              error={
+                canUserSeeThis("ZJ") &&
+                (!formData.email || !emailRegex.test(formData.email))
+              }
               helperText={
-                canUserSeeThis("ZJ") && formData.email && !emailRegex.test(formData.email)
+                canUserSeeThis("ZJ") &&
+                formData.email &&
+                !emailRegex.test(formData.email)
                   ? "Enter a valid email address (e.g., example@domain.com)"
                   : ""
               }
@@ -2142,7 +2196,7 @@ const encoded = encodeURIComponent(cleaned);
               required
               variant="standard"
               id="standard"
-               error={canUserSeeThis("ZH") && !formData.campaignId } // project field mandatory if accesskey has ZH
+              error={canUserSeeThis("ZH") && !formData.campaignId} // project field mandatory if accesskey has ZH
               sx={{
                 "& .MuiInputLabel-root": {
                   fontFamily: "Figtree, sans-serif",
@@ -2508,7 +2562,7 @@ const encoded = encodeURIComponent(cleaned);
             productData={productData}
             setCurrentF2ItemForSearchPopup={setCurrentF2ItemForSearchPopup}
             rowInputRefs={rowInputRefs}
-            qtyInputRefsFromParent={qtyInputRefsFromParent} 
+            qtyInputRefsFromParent={qtyInputRefsFromParent}
           />
         )}
 
@@ -2523,10 +2577,10 @@ const encoded = encodeURIComponent(cleaned);
                 formData.lead &&
                 formData.phone &&
                 formData.salesperson &&
-                formData.status && 
-                
-                (!canUserSeeThis("ZJ") || (formData.email && emailRegex.test(formData.email))) &&
-                (!canUserSeeThis("ZH") || formData.campaignId) 
+                formData.status &&
+                (!canUserSeeThis("ZJ") ||
+                  (formData.email && emailRegex.test(formData.email))) &&
+                (!canUserSeeThis("ZH") || formData.campaignId)
                   ? "bg-blue-500 hover:bg-blue-700"
                   : "bg-gray-400 hover:bg-gray-500 cursor-not-allowed"
               }`}
@@ -2536,8 +2590,9 @@ const encoded = encodeURIComponent(cleaned);
                 !formData.lead ||
                 !formData.status ||
                 !formData.salesperson ||
-                !formData.phone || 
-                (canUserSeeThis("ZJ") && (!formData.email || !emailRegex.test(formData.email))) ||
+                !formData.phone ||
+                (canUserSeeThis("ZJ") &&
+                  (!formData.email || !emailRegex.test(formData.email))) ||
                 (canUserSeeThis("ZH") && !formData.campaignId)
               }
             >
@@ -2599,8 +2654,8 @@ const encoded = encodeURIComponent(cleaned);
                         itemAmount: product.SelPrice * entry.itemQuantity, // Example calculation
                         isSelectedItemCodeCorrect: true, // Example calculation
                       }
-                    : entry
-                )
+                    : entry,
+                ),
               );
               setF2PopupViewToggle(false);
               setTimeout(() => {
@@ -2611,7 +2666,7 @@ const encoded = encodeURIComponent(cleaned);
               }, 0);
             }}
             onSearchQueryChange={handleModalSearchQueryChange}
-            loading={loading}
+            loading={modalLoading}
             setSearchBy={setSearchBy}
             searchBy={searchBy}
             pageNumber={modalPageNumber}
@@ -2625,7 +2680,7 @@ const encoded = encodeURIComponent(cleaned);
                 searchBy,
                 "A",
                 modalPageNumber,
-                modalPageSize
+                modalPageSize,
               )
             }
           />
@@ -2656,13 +2711,12 @@ const encoded = encodeURIComponent(cleaned);
         size="xxl"
         header={true}
       >
-
-        <JobCodeList 
-         onClose={() => setF2PopupProjectViewToggle(false)} // ← false directly
-        onSelect={(job)=>selectedProject(job)} 
-        BASE_URL={`${apiPaths_from_local_storage[0].API_CONFIG}`} 
-        COMPANY_CODE={company_code_from_local_storage}/>
-
+        <JobCodeList
+          onClose={() => setF2PopupProjectViewToggle(false)} // ← false directly
+          onSelect={(job) => selectedProject(job)}
+          BASE_URL={`${apiPaths_from_local_storage[0].API_CONFIG}`}
+          COMPANY_CODE={company_code_from_local_storage}
+        />
       </Modal>
     </div>
   );
