@@ -237,11 +237,13 @@ const createStyles = (showFooterOnAllPages) =>
     },
     totalsBox: {
       width: "50%",
+      // border: "1px solid red",
     },
     totalRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       marginBottom: 4,
+      // border: "1px solid red",
     },
     totalLabel: {
       fontSize: 7.5,

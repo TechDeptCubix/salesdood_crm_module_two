@@ -47,14 +47,22 @@ const useColumnManager = ({
     [baseColumns],
   );
 
+  // Build the ordered field list: default order first, then any remaining fields.
+  const buildOrderedFields = useCallback(
+    (order = defaultColumnsOrder) => {
+      if (order.length === 0) return fieldNames;
+      const remaining = fieldNames.filter((f) => !order.includes(f));
+      return [...order, ...remaining];
+    },
+    [fieldNames, defaultColumnsOrder],
+  );
+
   // Synchronize columnsOrder with fieldNames once data loads (if no API config exists yet)
   useEffect(() => {
     if (fieldNames.length > 0 && columnsOrder.length === 0) {
-      const defaultOrder =
-        defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
-      setColumnsOrder(defaultOrder);
+      setColumnsOrder(buildOrderedFields());
     }
-  }, [fieldNames, defaultColumnsOrder]);
+  }, [fieldNames, buildOrderedFields]);
 
   // Calculate column widths based on percentages
   const calculateColumnWidths = useCallback(
@@ -195,9 +203,7 @@ const useColumnManager = ({
 
   // Reset column order
   const resetColumnOrder = () => {
-    const resetOrder =
-      defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
-    setColumnsOrder(resetOrder);
+    setColumnsOrder(buildOrderedFields());
     setShowColumnManager(false);
   };
 
@@ -334,8 +340,7 @@ const useColumnManager = ({
             field.trim(),
           );
 
-          const defaultOrder =
-            defaultColumnsOrder.length > 0 ? defaultColumnsOrder : fieldNames;
+          const defaultOrder = buildOrderedFields();
           const newFields = defaultOrder.filter((f) => !orderArray.includes(f));
           setColumnsOrder([...orderArray, ...newFields]);
         }

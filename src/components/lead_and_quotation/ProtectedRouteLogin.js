@@ -49,7 +49,7 @@ const ProtectedRouteLogin = () => {
   let token = false;
 
   const loginStatus = JSON.parse(
-    localStorage.getItem("currentUserLoginStatus")
+    localStorage.getItem("currentUserLoginStatus"),
   );
 
   if (loginStatus) {
@@ -133,7 +133,7 @@ const ProtectedRouteLogin = () => {
 
         // Find or create submodule
         let submodule = module.SUBMODULES.find(
-          (sm) => sm.SUBMODULEID === item.SUBMODULEID
+          (sm) => sm.SUBMODULEID === item.SUBMODULEID,
         );
         if (!submodule) {
           submodule = {
@@ -163,7 +163,7 @@ const ProtectedRouteLogin = () => {
   useEffect(() => {
     if (groupedModuleSubmoduleMain && currentSelectedMouleObject?.MODULEID) {
       const matchedModule = groupedModuleSubmoduleMain.find(
-        (item) => item.MODULEID === currentSelectedMouleObject.MODULEID
+        (item) => item.MODULEID === currentSelectedMouleObject.MODULEID,
       );
       setCurrentSubmodules(matchedModule?.SUBMODULES || []);
     }
