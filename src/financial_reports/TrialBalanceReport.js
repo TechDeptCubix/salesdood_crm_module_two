@@ -439,17 +439,21 @@ function TrialBalanceReport() {
       parentDetails.mode_list_array?.find((item) => item.is_selected)?.mode_code
     ];
 
-  useEffect(() => {
-    if (datagetTrialBalanceReport) {
-      // Filter data
-      const cleanedData = datagetTrialBalanceReport?.filter((row) =>
-        requiredColumns.every(
-          (col) => row[col] !== null && row[col] !== undefined,
-        ),
-      );
-      setCleanedData(cleanedData);
-    }
-  }, [datagetTrialBalanceReport]);
+    useEffect(() => {
+      if (Array.isArray(datagetTrialBalanceReport)) {
+        const cleanedData = datagetTrialBalanceReport.filter((row) =>
+          requiredColumns.every(
+            (col) => row[col] !== null && row[col] !== undefined
+          )
+        );
+        setCleanedData(cleanedData);
+      } else {
+        // Fallback if production API returns an object or error
+        console.warn("Expected array but got:", datagetTrialBalanceReport);
+        setCleanedData([]);
+      }
+    }, [datagetTrialBalanceReport]);
+
 
   useEffect(() => {
     getFinancialDateApi(
