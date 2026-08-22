@@ -6,44 +6,216 @@ import {
   ArrowRightLeft,
   Users,
   CheckCircle2,
-  AlertCircle,
-  TrendingUp,
   Boxes,
   MapPin,
   ChevronRight,
-  Sparkles,
+  TrendingUp,
   ArrowRight,
+  X,
+  Filter,
+  AlertCircle,
+  Truck,
 } from "lucide-react";
 
-// --- MOCK DATA ---
+// --- DETAILED MODAL DATA ---
+const KPI_DETAILS = {
+  pending: {
+    title: "Pending Orders & Pick Lists",
+    description:
+      "Detailed list of all purchase and sales orders awaiting floor picking",
+    badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
+    data: [
+      {
+        id: "PO-9941",
+        customer: "Automax Logistics",
+        items: 14,
+        priority: "High",
+        assignedTo: "Rashid Khan",
+        time: "10 mins ago",
+        status: "Picking",
+      },
+      {
+        id: "PO-9942",
+        customer: "Cubix Trading LLC",
+        items: 8,
+        priority: "Urgent",
+        assignedTo: "Unassigned",
+        time: "25 mins ago",
+        status: "Pending",
+      },
+      {
+        id: "PO-9945",
+        customer: "Emirates Distribution",
+        items: 22,
+        priority: "Normal",
+        assignedTo: "Suresh Kumar",
+        time: "40 mins ago",
+        status: "Picking",
+      },
+      {
+        id: "PO-9948",
+        customer: "Gulf Fleet Spare Parts",
+        items: 5,
+        priority: "Normal",
+        assignedTo: "Unassigned",
+        time: "1 hr ago",
+        status: "Pending",
+      },
+      {
+        id: "PO-9952",
+        customer: "Speedy Express UAE",
+        items: 19,
+        priority: "High",
+        assignedTo: "Unassigned",
+        time: "2 hrs ago",
+        status: "Pending",
+      },
+    ],
+  },
+  unbinned: {
+    title: "Unbinned Dock Stock",
+    description:
+      "Received items currently waiting at the receiving bay for bin assignment",
+    badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
+    data: [
+      {
+        sku: "SKU-1099",
+        name: "Barcode Scanner Handheld",
+        poRef: "INV-4410",
+        qty: 45,
+        dockLocation: "Dock Bay 2",
+        suggestedBin: "BIN-D-02",
+      },
+      {
+        sku: "SKU-7720",
+        name: "LED Monitor Mounting Brackets",
+        poRef: "INV-4412",
+        qty: 120,
+        dockLocation: "Dock Bay 1",
+        suggestedBin: "BIN-A-08",
+      },
+      {
+        sku: "SKU-9901",
+        name: "Rugged Tablet Enclosures",
+        poRef: "INV-4415",
+        qty: 30,
+        dockLocation: "Dock Bay 3",
+        suggestedBin: "BIN-B-11",
+      },
+      {
+        sku: "SKU-3112",
+        name: "Thermal Transfer Ribbon Box",
+        poRef: "INV-4418",
+        qty: 200,
+        dockLocation: "Dock Bay 1",
+        suggestedBin: "BIN-C-04",
+      },
+    ],
+  },
+  transfers: {
+    title: "Active Bin-to-Bin Transfers",
+    description:
+      "Internal stock movements and inventory relocations in progress",
+    badgeColor: "bg-sky-50 text-sky-700 border-sky-200",
+    data: [
+      {
+        id: "TR-102",
+        item: "Hydraulic Pump",
+        sku: "SKU-8821",
+        fromBin: "BIN-A-12",
+        toBin: "BIN-C-05",
+        qty: 20,
+        requestedBy: "Ahmed M.",
+        status: "In Transit",
+      },
+      {
+        id: "TR-104",
+        item: "Thermal Rolls 80mm",
+        sku: "SKU-4402",
+        fromBin: "DOCK-01",
+        toBin: "BIN-B-04",
+        qty: 200,
+        requestedBy: "Suresh K.",
+        status: "Requested",
+      },
+      {
+        id: "TR-108",
+        item: "Caster Wheels Heavy Duty",
+        sku: "SKU-3321",
+        fromBin: "BIN-C-01",
+        toBin: "BIN-A-02",
+        qty: 15,
+        requestedBy: "Rashid K.",
+        status: "In Transit",
+      },
+    ],
+  },
+  staff: {
+    title: "Active Warehouse Floor Staff",
+    description: "Real-time picker activity and order assignment distribution",
+    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    data: [
+      {
+        id: "ST-01",
+        name: "Rashid Khan",
+        role: "Senior Picker",
+        activeOrder: "PO-9941",
+        pickedToday: "84 pcs",
+        status: "Active",
+      },
+      {
+        id: "ST-02",
+        name: "Suresh Kumar",
+        role: "Warehouse Associate",
+        activeOrder: "PO-9945",
+        pickedToday: "112 pcs",
+        status: "Active",
+      },
+      {
+        id: "ST-03",
+        name: "Ahmed Malik",
+        role: "Forklift Operator",
+        activeOrder: "None (Idle)",
+        pickedToday: "140 pcs",
+        status: "Available",
+      },
+      {
+        id: "ST-04",
+        name: "Tariq Mansoor",
+        role: "Warehouse Associate",
+        activeOrder: "PO-9950",
+        pickedToday: "76 pcs",
+        status: "Active",
+      },
+    ],
+  },
+};
+
+// --- BASE MOCK DATA FOR MAIN DASHBOARD ---
 const MOCK_INVENTORY = [
   {
     sku: "SKU-8821",
     name: "Industrial Hydraulic Pump",
     bin: "BIN-A-12",
     qty: 142,
-    status: "In Stock",
   },
   {
     sku: "SKU-4402",
     name: "Thermal Receipt Roll 80mm",
     bin: "BIN-B-04",
     qty: 850,
-    status: "In Stock",
   },
   {
     sku: "SKU-1099",
     name: "Barcode Scanner Handheld",
     bin: "DOCK-RECEIVING",
     qty: 45,
-    status: "Unbinned",
   },
   {
     sku: "SKU-3321",
     name: "Heavy Duty Caster Wheels",
     bin: "BIN-C-01",
     qty: 18,
-    status: "Low Stock",
   },
 ];
 
@@ -54,7 +226,6 @@ const MOCK_PICK_LISTS = [
     items: 14,
     priority: "High",
     status: "Picking",
-    progress: 75,
   },
   {
     id: "PO-9942",
@@ -62,7 +233,6 @@ const MOCK_PICK_LISTS = [
     items: 8,
     priority: "Urgent",
     status: "Pending",
-    progress: 0,
   },
   {
     id: "PO-9945",
@@ -70,7 +240,6 @@ const MOCK_PICK_LISTS = [
     items: 22,
     priority: "Normal",
     status: "Picking",
-    progress: 40,
   },
   {
     id: "PO-9948",
@@ -78,7 +247,6 @@ const MOCK_PICK_LISTS = [
     items: 5,
     priority: "Normal",
     status: "Pending",
-    progress: 0,
   },
   {
     id: "PO-9950",
@@ -86,7 +254,6 @@ const MOCK_PICK_LISTS = [
     items: 19,
     priority: "High",
     status: "Picked",
-    progress: 100,
   },
 ];
 
@@ -141,6 +308,7 @@ const MOCK_TRANSFERS = [
 export default function WmsDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [activeModalKey, setActiveModalKey] = useState(null);
 
   const filteredItems = MOCK_INVENTORY.filter(
     (item) =>
@@ -149,8 +317,10 @@ export default function WmsDashboard() {
       item.bin.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const activeDetail = activeModalKey ? KPI_DETAILS[activeModalKey] : null;
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 md:p-6">
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 md:p-6 relative">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* --- HEADER BAR --- */}
         <header className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
@@ -187,7 +357,7 @@ export default function WmsDashboard() {
 
             {/* Quick Search Dropdown Preview */}
             {showSearchDropdown && (
-              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-slate-200 shadow-xl z-50 overflow-hidden divide-y divide-slate-100">
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-slate-200 shadow-xl z-40 overflow-hidden divide-y divide-slate-100">
                 <div className="p-2 bg-slate-50 text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex justify-between">
                   <span>Search Results</span>
                   <span>Bin / Qty</span>
@@ -236,12 +406,15 @@ export default function WmsDashboard() {
           </div>
         </header>
 
-        {/* --- TOP 4 KPI METRICS --- */}
+        {/* --- TOP 4 KPI METRICS (CLICKABLE TO OPEN DETAILED LIST) --- */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1 */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          {/* Card 1: Pending */}
+          <div
+            onClick={() => setActiveModalKey("pending")}
+            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-amber-300 hover:shadow-md transition-all group"
+          >
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition-colors">
                 Pending to Pick
               </p>
               <h3 className="text-2xl font-bold text-slate-900 font-mono mt-1">
@@ -251,18 +424,21 @@ export default function WmsDashboard() {
                 </span>
               </h3>
               <p className="text-xs text-amber-600 font-medium mt-1 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" /> 142 Total SKUs remaining
+                <Clock className="w-3.5 h-3.5" /> Click to view order list
               </p>
             </div>
-            <div className="p-3 bg-amber-50 rounded-xl text-amber-600 border border-amber-100">
+            <div className="p-3 bg-amber-50 rounded-xl text-amber-600 border border-amber-100 group-hover:scale-105 transition-transform">
               <Clock className="w-6 h-6" />
             </div>
           </div>
 
-          {/* Card 2 */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          {/* Card 2: Unbinned */}
+          <div
+            onClick={() => setActiveModalKey("unbinned")}
+            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-300 hover:shadow-md transition-all group"
+          >
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-blue-600 transition-colors">
                 Unbinned Stock
               </p>
               <h3 className="text-2xl font-bold text-slate-900 font-mono mt-1">
@@ -272,18 +448,21 @@ export default function WmsDashboard() {
                 </span>
               </h3>
               <p className="text-xs text-blue-600 font-medium mt-1 flex items-center gap-1">
-                <Package className="w-3.5 h-3.5" /> At Receiving Dock
+                <Package className="w-3.5 h-3.5" /> Click to view dock items
               </p>
             </div>
-            <div className="p-3 bg-blue-50 rounded-xl text-blue-600 border border-blue-100">
+            <div className="p-3 bg-blue-50 rounded-xl text-blue-600 border border-blue-100 group-hover:scale-105 transition-transform">
               <Package className="w-6 h-6" />
             </div>
           </div>
 
-          {/* Card 3 */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          {/* Card 3: Transfers */}
+          <div
+            onClick={() => setActiveModalKey("transfers")}
+            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-sky-300 hover:shadow-md transition-all group"
+          >
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-sky-600 transition-colors">
                 Internal Transfers
               </p>
               <h3 className="text-2xl font-bold text-slate-900 font-mono mt-1">
@@ -292,19 +471,23 @@ export default function WmsDashboard() {
                   Requests
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 font-medium mt-1 flex items-center gap-1">
-                <ArrowRightLeft className="w-3.5 h-3.5" /> Active Bin-to-Bin
+              <p className="text-xs text-sky-600 font-medium mt-1 flex items-center gap-1">
+                <ArrowRightLeft className="w-3.5 h-3.5" /> Click to view
+                movements
               </p>
             </div>
-            <div className="p-3 bg-sky-50 rounded-xl text-sky-600 border border-sky-100">
+            <div className="p-3 bg-sky-50 rounded-xl text-sky-600 border border-sky-100 group-hover:scale-105 transition-transform">
               <ArrowRightLeft className="w-6 h-6" />
             </div>
           </div>
 
-          {/* Card 4 */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          {/* Card 4: Staff */}
+          <div
+            onClick={() => setActiveModalKey("staff")}
+            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all group"
+          >
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition-colors">
                 Active Staff
               </p>
               <h3 className="text-2xl font-bold text-slate-900 font-mono mt-1">
@@ -314,16 +497,16 @@ export default function WmsDashboard() {
                 </span>
               </h3>
               <p className="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> 2 Unassigned Orders
+                <CheckCircle2 className="w-3.5 h-3.5" /> Click to view roster
               </p>
             </div>
-            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-100">
+            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-100 group-hover:scale-105 transition-transform">
               <Users className="w-6 h-6" />
             </div>
           </div>
         </section>
 
-        {/* --- MAIN SPLIT VIEW (2 EQUAL COLUMNS) --- */}
+        {/* --- MAIN SPLIT VIEW --- */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* LEFT COLUMN: Pending & Active Pick Lists */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -410,7 +593,7 @@ export default function WmsDashboard() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Stacked Unbinned Queue + Bin-to-Bin Movements */}
+          {/* RIGHT COLUMN: Unbinned & Bin Movements */}
           <div className="space-y-6">
             {/* Panel A: Unbinned Stock Queue */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -478,7 +661,7 @@ export default function WmsDashboard() {
               </div>
             </div>
 
-            {/* Panel B: Active Bin-to-Bin Movements */}
+            {/* Panel B: Bin-to-Bin Movements */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white">
                 <div className="flex items-center gap-2">
@@ -539,6 +722,191 @@ export default function WmsDashboard() {
           </div>
         </div>
       </div>
+
+      {/* --- DETAILED LIST MODAL / OVERLAY --- */}
+      {activeDetail && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex justify-end transition-opacity">
+          <div className="w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col animate-in slide-in-from-right duration-200">
+            {/* Modal Header */}
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-0.5 rounded border ${activeDetail.badgeColor}`}
+                  >
+                    Detailed View
+                  </span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 mt-1">
+                  {activeDetail.title}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {activeDetail.description}
+                </p>
+              </div>
+              <button
+                onClick={() => setActiveModalKey(null)}
+                className="p-2 hover:bg-slate-200/60 rounded-lg text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Content / Table List */}
+            <div className="flex-1 overflow-y-auto p-5 space-y-3">
+              {activeModalKey === "pending" &&
+                activeDetail.data.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all flex items-center justify-between text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-blue-600 text-sm">
+                          {item.id}
+                        </span>
+                        <span className="font-medium text-slate-800">
+                          {item.customer}
+                        </span>
+                      </div>
+                      <p className="text-slate-400 text-[11px]">
+                        Assigned:{" "}
+                        <strong className="text-slate-700">
+                          {item.assignedTo}
+                        </strong>{" "}
+                        • Received {item.time}
+                      </p>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <span className="font-mono font-bold text-slate-900 block">
+                        {item.items} Items
+                      </span>
+                      <span className="inline-block px-2 py-0.5 bg-amber-50 text-amber-700 rounded border border-amber-200 text-[10px] font-semibold">
+                        {item.priority} Priority
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+              {activeModalKey === "unbinned" &&
+                activeDetail.data.map((item) => (
+                  <div
+                    key={item.sku}
+                    className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all flex items-center justify-between text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-blue-600 text-sm">
+                          {item.sku}
+                        </span>
+                        <span className="font-medium text-slate-800">
+                          {item.name}
+                        </span>
+                      </div>
+                      <p className="text-slate-400 text-[11px]">
+                        Ref:{" "}
+                        <strong className="text-slate-700 font-mono">
+                          {item.poRef}
+                        </strong>{" "}
+                        • Location:{" "}
+                        <strong className="text-slate-700">
+                          {item.dockLocation}
+                        </strong>
+                      </p>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <span className="font-mono font-bold text-slate-900 block">
+                        {item.qty} pcs
+                      </span>
+                      <span className="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-200 text-[10px] font-semibold">
+                        Target: {item.suggestedBin}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+              {activeModalKey === "transfers" &&
+                activeDetail.data.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all flex items-center justify-between text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-slate-900 text-sm">
+                          {item.id}
+                        </span>
+                        <span className="font-medium text-slate-800">
+                          {item.item}
+                        </span>
+                      </div>
+                      <p className="text-slate-400 text-[11px]">
+                        SKU:{" "}
+                        <strong className="text-slate-700 font-mono">
+                          {item.sku}
+                        </strong>{" "}
+                        • Requested by {item.requestedBy}
+                      </p>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <div className="flex items-center gap-1 font-mono text-[11px] bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
+                        <span>{item.fromBin}</span>
+                        <ArrowRight className="w-3 h-3 text-blue-600" />
+                        <span className="font-bold text-blue-600">
+                          {item.toBin}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-slate-500">
+                        {item.qty} units
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+              {activeModalKey === "staff" &&
+                activeDetail.data.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all flex items-center justify-between text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-slate-900 text-sm">
+                          {item.name}
+                        </span>
+                        <span className="text-slate-400">({item.role})</span>
+                      </div>
+                      <p className="text-slate-400 text-[11px]">
+                        Active PO:{" "}
+                        <strong className="text-blue-600 font-mono">
+                          {item.activeOrder}
+                        </strong>
+                      </p>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <span className="font-mono font-bold text-slate-900 block">
+                        {item.pickedToday} Picked Today
+                      </span>
+                      <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded border border-emerald-200 text-[10px] font-semibold">
+                        {item.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+              <button
+                onClick={() => setActiveModalKey(null)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-lg text-xs transition-colors"
+              >
+                Close Window
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
