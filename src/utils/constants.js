@@ -1,3 +1,4 @@
+import { Wrench } from "lucide-react";
 import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 import React, { useState, useRef } from "react";
 import ReactDOM from "react-dom";
@@ -405,7 +406,51 @@ export function generateColumnsFromData(data) {
           },
         };
       }
-      // console.log("baseColumn", baseColumn);
+      // Handle CODE column with dac (service item) color coding
+      const isCodeField =
+        key.toUpperCase() === "CODE" ||
+        key.toUpperCase() === "ITEM_CODE" ||
+        key.toUpperCase() === "PRODUCT_CODE" ||
+        key.toUpperCase() === "ITEMCODE";
+
+      if (isCodeField) {
+        return {
+          ...baseColumn,
+          renderCell: (params) => {
+            const value = params.value;
+            const isServiceItem =
+              params.row?.dac === true || params.row?.DAC === true;
+
+            return (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  height: "100%",
+                  fontSize: "0.85rem",
+                  fontWeight: isServiceItem ? 600 : 500,
+                  color: isServiceItem ? "#2563eb" : "#374151",
+                }}
+              >
+                <span>{value}</span>
+
+                {isServiceItem && (
+                  <Wrench
+                    size={14}
+                    strokeWidth={2}
+                    style={{
+                      color: "#2563eb",
+                      flexShrink: 0,
+                    }}
+                    title="Service Item"
+                  />
+                )}
+              </div>
+            );
+          },
+        };
+      }
       return baseColumn;
     });
 }

@@ -201,9 +201,7 @@ import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsD
 import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
-import WMS_Dashboard from "./components/test.js";
-import WmsDashboard from "./components/test.js";
-// RealEstate
+import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -317,7 +315,10 @@ function AppContent() {
                     path="quotationsListViewFull"
                     element={<QuotationsListViewFull />}
                   />
-                  <Route path="wms_dashboard" element={<WmsDashboard />} />
+                  <Route
+                    path="wms_dashboard"
+                    element={<WarehouseDashboard />}
+                  />
                   <Route
                     path="salesOrderListViewFull"
                     element={<SalesOrderListViewFull />}
