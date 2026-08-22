@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, FileText, FileSpreadsheet } from "lucide-react";
+import { ChevronDown, FileText, FileSpreadsheet, Search } from "lucide-react";
 import { DataGrid } from "@mui/x-data-grid";
 import {
   Box,
@@ -31,6 +31,8 @@ const DataGridSidebar = ({
   currentTrYear,
   departmentList = [],
   selectedDepartment,
+  searchQuery = "",
+  onSearchChange,
 }) => {
   const [isToggleOn, setIsToggleOn] = useState(false);
   const [columnVisibilityModel, setColumnVisibilityModel] = useState({});
@@ -92,7 +94,7 @@ const DataGridSidebar = ({
 
     //  table body from rows
     const tableBody = getExportData().map((row) =>
-      columns.map((col) => row[col.field] || "")
+      columns.map((col) => row[col.field] || ""),
     );
 
     autoTable(doc, {
@@ -154,6 +156,16 @@ const DataGridSidebar = ({
         </div>
 
         <div className="flex flex-wrap gap-3 items-center lg:justify-end flex-1 min-w-0">
+          <div className="relative">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search INV..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+              className="pl-8 pr-3 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-40"
+            />
+          </div>
           <button
             onClick={onToggleTrYear}
             className="bg-blue-400 p-1 rounded text-white"
@@ -182,6 +194,8 @@ const DataGridSidebar = ({
             </div>
           )} */}
 
+          {/* Search Input */}
+
           {/* Department Filter */}
           {showDepartmentFilter && (
             <FormControl
@@ -200,7 +214,9 @@ const DataGridSidebar = ({
                     key={department.DEPTNO}
                     value={department?.DEPTNO?.trim()}
                   >
-                    {department?.DEPTNO?.trim() === "-" ? "All" : department?.DEPTNO?.trim()}
+                    {department?.DEPTNO?.trim() === "-"
+                      ? "All"
+                      : department?.DEPTNO?.trim()}
                   </MenuItem>
                 ))}
               </Select>

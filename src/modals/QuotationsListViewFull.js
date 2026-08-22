@@ -78,7 +78,7 @@ const QuotationsListViewFull = () => {
     console.log("currentPageNumber ", currentPageNumber);
 
     const currentUserDepartment = localStorage.getItem(
-      "currentSelectedDepartment"
+      "currentSelectedDepartment",
     );
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
     const empIDFromUserObjectInLocalStorage = currentUserObject[0].EMPID;
@@ -96,7 +96,7 @@ const QuotationsListViewFull = () => {
     fetchQuotationList(
       userAccessGroup,
       currentUserDepartment,
-      initialFilterObject
+      initialFilterObject,
     );
   };
 
@@ -142,12 +142,12 @@ const QuotationsListViewFull = () => {
   const fetchQuotationList = async (
     userAccessGroup,
     currentUserDepartment,
-    filterObjectFromModal
+    filterObjectFromModal,
   ) => {
     console.log(
       "filterObjectFrom Modal and userAccessGroup>>",
       filterObjectFromModal,
-      userAccessGroup
+      userAccessGroup,
     );
 
     setLoading(true);
@@ -218,7 +218,7 @@ const QuotationsListViewFull = () => {
 
       // url path structure is CRMTaskMainListFilter/cmpcode/mode/task_owner_id/task_creator_id/job_code/taskid/task_owner_department/datfrom/ dateto/freetext/priority/stage in place of priority pagination number is passed
 
-      url = `${apiPaths_from_local_storage[0].API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
+      url = `${apiPaths_from_local_storage[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${company_code_from_local_storage}/ProposalFilter/${idOfSalesPersonToPassInAPI}/${idOfCreatorViewToPassInAPI}/-/-/${currentUserDepartment}/${filterObjectFromModal.fromDate}/${filterObjectFromModal.toDate}/${filterObjectFromModal.free_text}/${currentPageNumber}/${stageToPassToAPI}`;
 
       const response = await requestQuotationList({
         url: url,
@@ -426,7 +426,6 @@ const QuotationsListViewFull = () => {
             </svg>
             View Report
           </button>
-          
         </div>{" "}
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:justify-end items-center gap-3 p-2 w-full">
           {/* Stage Selector */}

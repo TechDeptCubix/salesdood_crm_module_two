@@ -95,6 +95,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [trYear, setTrYear] = useState("-");
+  const [searchQuery, setSearchQuery] = useState("");
   const isResettingTrYear = useRef(false);
 
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
@@ -247,7 +248,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       setLoading(true);
       try {
         const response = await fetch(
-          `${API_BASE_URL}/${mode}/${safeProductId}/${selectedDepartment}/${trYear}/-`,
+          `${API_BASE_URL}/${mode}/${safeProductId}/${selectedDepartment}/${trYear}/${searchQuery || "-"}`,
         );
         const data = await response.json();
         const isAllTransactions = mode === "All_Transactions";
@@ -336,7 +337,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
     };
 
     fetchData();
-  }, [selectedProduct, mode, trYear, selectedDepartment]);
+  }, [selectedProduct, mode, trYear, selectedDepartment, searchQuery]);
 
   const toggleTrYear = () => {
     setTrYear((prev) => (prev === "Prior" ? "-" : "Prior"));
@@ -369,6 +370,8 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
       onToggleTrYear={toggleTrYear}
       currentTrYear={trYear}
       title={exportFileName}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
     />
   );
 };
