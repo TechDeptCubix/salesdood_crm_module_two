@@ -200,7 +200,9 @@ import NewReceipt from "./RealEstateDirectory/Pages/NewReceipt.jsx";
 import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
-import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx"
+import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
+import WMS_Dashboard from "./components/test.js";
+import WmsDashboard from "./components/test.js";
 // RealEstate
 
 // Admin-only route guard
@@ -315,6 +317,7 @@ function AppContent() {
                     path="quotationsListViewFull"
                     element={<QuotationsListViewFull />}
                   />
+                  <Route path="wms_dashboard" element={<WmsDashboard />} />
                   <Route
                     path="salesOrderListViewFull"
                     element={<SalesOrderListViewFull />}
@@ -774,7 +777,6 @@ function AppContent() {
                     path="report_designer_page"
                     element={<ReportDesignerPage />}
                   />
-               
                 </Route>
               </Route>
 
