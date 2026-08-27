@@ -57,14 +57,12 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const [items, setItems] = useState(() =>
     purchaseData.map((item) => ({
       ...item,
-      location: 'I' || deptLocation,
+      location: "I" || deptLocation,
     })),
   );
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
   const [showSidebar, setShowSidebar] = useState(false);
-  const [currentLocation, setCurrentLocation] = useState(
-    "I",
-  );
+  const [currentLocation, setCurrentLocation] = useState("I");
   const [itemInfo, setItemInfo] = useState({
     qtyInhand: 0,
     costAvg: 0,
@@ -123,7 +121,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     productCode: "",
     productDescription: "",
     unitCost: "0",
-    location: 'K',
+    location: "K",
   });
   const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
     ? JSON.parse(localStorage.getItem("currentUser"))
@@ -163,7 +161,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           shipRef: main.shipref || prev.shipRef,
           woNo: main.CCNO || prev.woNo,
           otherCostsTotal: main.othercost || "0",
-          location: main.lcno || ""
+          location: main.lcno || "",
         }));
         setDiscountAmount(main.discount ?? main.discount ?? 0);
         setRoundOff(main.rdoff ?? 0);
@@ -184,7 +182,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           fraction: r.fraction ?? 1,
           total: Number(r.line_total ?? r.fline_tota ?? 0),
           cntrl: r.soGuid,
-          isActive: r.tr_type === "I" ? "No" : r.tr_type === "O" ? "Yes" : "Yes",
+          isActive:
+            r.tr_type === "I" ? "No" : r.tr_type === "O" ? "Yes" : "Yes",
         }));
         setItems(mappedItems);
       }
@@ -500,7 +499,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
   const refreshStockDocument = async (
     companyCode,
     documentNumber,
-    department
+    department,
   ) => {
     try {
       const url = `${BASE_URL}/api/CRMStockRefreshDoc/${companyCode}/PROD/${documentNumber}/${department}`;
@@ -556,7 +555,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     );
     const overStockItems = activeItemsForValidation.filter((item) => {
       // Skip service items
-      if (item.dac === "1" || item.dac === true || item.DAC === true) return false;
+      if (item.dac === "1" || item.dac === true || item.DAC === true)
+        return false;
       // Skip inactive items
       if (String(item.isActive || "").toLowerCase() === "no") return false;
       const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
@@ -648,7 +648,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             othercost: documentData.otherCostsTotal || "0",
             jobCode: documentData.jobCode || "",
             discount: Number(discountAmount) || "0",
-            fdiscount: documentData.unitCost || '0',
+            fdiscount: documentData.unitCost || "0",
             CCNO: documentData?.woNo || "",
             SERIALNO: "0",
             vatamt: totals.vatAmount || "0",
@@ -694,7 +694,7 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         });
 
       console.log("Payload to save:", payload);
-      // return
+      // return;
       const response = await fetch(`${BASE_URL}${config.apiEndpoints.save}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -705,10 +705,10 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       console.log("Save response:", result);
 
       if (response?.status === 200) {
-
-        const invoiceNumber = mode === "edit" || documentNoFromState
-          ? documentData.documentNo
-          : result?.invoiceNo;
+        const invoiceNumber =
+          mode === "edit" || documentNoFromState
+            ? documentData.documentNo
+            : result?.invoiceNo;
         await refreshStockDocument(COMPANY_CODE, invoiceNumber, DEPARTMENT);
         // Store the saved invoice number
         setSavedInvoiceNumber(invoiceNumber);
@@ -958,7 +958,6 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             documentType={documentType}
           />
 
-
           {checkIfUserHasAccess("FT") && (
             <FloatingItemInformation
               showSidebar={showSidebar}
@@ -978,8 +977,10 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
         try {
           const userObj = JSON.parse(localStorage.getItem("currentUser"));
           userAccess = userObj?.[0]?.useraccess || "";
-        } catch (e) { }
-        const shouldHideCost = ["-AC", "-SW", "-ST"].some((code) => userAccess.includes(code));
+        } catch (e) {}
+        const shouldHideCost = ["-AC", "-SW", "-ST"].some((code) =>
+          userAccess.includes(code),
+        );
         if (shouldHideCost) return null;
         return (
           <div className="w-full lg:px-10 p-1 mt-2 grid grid-cols-4">

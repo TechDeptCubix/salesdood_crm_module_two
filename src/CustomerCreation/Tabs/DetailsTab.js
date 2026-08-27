@@ -114,7 +114,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   useEffect(() => {
     if (detailsData?.sale_man && salesmanList.length > 0) {
       const matchedSalesman = salesmanList.find(
-        (s) => s.EMP_ID === detailsData.sale_man
+        (s) => s.EMP_ID === detailsData.sale_man,
       );
       setSelectedSalesman(matchedSalesman || null);
       if (matchedSalesman) {
@@ -147,8 +147,8 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
           email: fetched.email || "",
           whatsapp: fetched.PriWhatsapp || "",
           useTrnForAll: fetched.InvStat || "",
-          deliveryCollection: fetched.QtnStat || "",
-          transactions: fetched.RetnStat || "",
+          // deliveryCollection: fetched.RetnStat || "",
+          transactions: fetched.QtnStat || "",
           streetAddress: fetched.address3 || "",
           address2: fetched.address2 || "",
           whatsappLocation: fetched.GPSCorditate || "",
@@ -157,6 +157,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
           country: fetched.country || "",
           city: fetched.hide || "",
           note: fetched.dumpfield || "",
+
           // selectedSalesman: fetched.sale_man || "",
           creditMethod: fetched.CREDITMETHOD || "",
         }));
@@ -350,7 +351,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
             />
             <FaExchangeAlt className="mr-2 text-gray-600" />
             <span className="text-gray-700 text-sm font-semibold">
-              Transactions
+              Hide from Transcs
             </span>
           </label>
 

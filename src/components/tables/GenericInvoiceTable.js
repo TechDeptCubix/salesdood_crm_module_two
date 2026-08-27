@@ -280,7 +280,7 @@ const GenericInvoiceTable = ({
   });
 
   const validateCodeField = useCallback(() => {
-    const emptyCodeItems = items.filter(
+    const emptyCodeItems = itemsRef.current.filter(
       (item) => !item.code || item.code.trim() === "",
     );
 
@@ -302,7 +302,7 @@ const GenericInvoiceTable = ({
       return false;
     }
     return true;
-  }, [items]);
+  }, []); // ✅ no deps needed at all now — permanently stable
 
   useEffect(() => {
     if (
@@ -774,20 +774,23 @@ const GenericInvoiceTable = ({
     fetchLocationsAndSetDefault();
   }, [DEPARTMENT, BASE_URL, COMPANY_CODE]);
 
-  const insertRowAbove = () => {
+  const insertRowAbove = useCallback(() => {
     if (!validateCodeField()) {
       return;
     }
 
     if (selectedRowIds.length === 1) {
       const selectedId = selectedRowIds[0];
-      const index = items.findIndex((item) => item.id === selectedId);
+      const index = itemsRef.current.findIndex(
+        (item) => item.id === selectedId,
+      );
 
       const newRowId = Date.now();
-      const currentItemLocation = items[index]?.location || departmentLocation;
+      const currentItemLocation =
+        itemsRef.current[index]?.location || departmentLocation;
       const newItem = newItemTemplate(newRowId, index + 1, currentItemLocation);
 
-      const newItems = [...items];
+      const newItems = [...itemsRef.current];
       newItems.splice(index, 0, newItem);
 
       const reindexedItems = newItems.map((item, idx) => ({
@@ -809,7 +812,13 @@ const GenericInvoiceTable = ({
         }
       }, 100);
     }
-  };
+  }, [
+    selectedRowIds,
+    validateCodeField,
+    departmentLocation,
+    newItemTemplate,
+    onItemsChange,
+  ]);
 
   const addItem = useCallback(() => {
     if (!validateCodeField()) {
@@ -818,14 +827,16 @@ const GenericInvoiceTable = ({
 
     const newRowId = Date.now();
     const lastItemLocation =
-      items.length > 0 ? items[items.length - 1].location : departmentLocation;
+      itemsRef.current.length > 0
+        ? itemsRef.current[itemsRef.current.length - 1].location
+        : departmentLocation;
     const newItem = newItemTemplate(
       newRowId,
-      items.length + 1,
+      itemsRef.current.length + 1,
       lastItemLocation || departmentLocation,
     );
 
-    onItemsChange([...items, newItem]);
+    onItemsChange([...itemsRef.current, newItem]);
 
     setTimeout(() => {
       setFocusedCell({ rowId: newRowId, field: "code" });
@@ -838,14 +849,11 @@ const GenericInvoiceTable = ({
         newInput.focus();
       }
     }, 100);
-  }, [
-    items,
-    onItemsChange,
-    departmentLocation,
-    validateCodeField,
-    newItemTemplate,
-  ]);
-
+  }, [onItemsChange, departmentLocation, validateCodeField, newItemTemplate]); // ✅ items removed
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
   const updateItem = useCallback(
     (id, field, value) => {
       const priceField = Object.values(config.columnFieldMap).includes(
@@ -854,22 +862,14 @@ const GenericInvoiceTable = ({
         ? "unitCost"
         : "unitPrice";
 
-      const updatedItems = items.map((item) => {
+      const updatedItems = itemsRef.current.map((item) => {
         if (item.id === id) {
           const updatedItem = { ...item, [field]: value };
-
-          // If unit becomes FOC, force price to 0
           if (field === "unit" && value === "FOC") {
             updatedItem[priceField] = 0;
             delete updatedItem._manualTotalEdit;
           }
-
-          // When VAT toggle changes, force recalculation by clearing manual flag
-          if (field === "vatEnabled") {
-            delete updatedItem._manualTotalEdit;
-          }
-
-          // Clear qty when reactivating an inactive item
+          if (field === "vatEnabled") delete updatedItem._manualTotalEdit;
           if (
             field === "isActive" &&
             value === "Yes" &&
@@ -877,7 +877,6 @@ const GenericInvoiceTable = ({
           ) {
             updatedItem.qty = "";
           }
-
           return updatedItem;
         }
         return item;
@@ -885,17 +884,14 @@ const GenericInvoiceTable = ({
 
       onItemsChange(updatedItems);
 
-      // If the edited field is the location, notify parent so FloatingItemInformation refetches
       if (field === "location") {
         pendingStockCheckRef.current = id;
         const updatedRow = updatedItems.find((r) => r.id === id);
         const newLoc = (updatedRow?.location || "").toString().trim();
-        if (newLoc) {
-          setCurrentLocation(newLoc);
-        }
+        if (newLoc) setCurrentLocation(newLoc);
       }
     },
-    [items, onItemsChange, setCurrentLocation],
+    [onItemsChange, setCurrentLocation], // ✅ no more `items` — stable identity
   );
 
   const deleteSelectedItems = useCallback(() => {
@@ -978,8 +974,7 @@ const GenericInvoiceTable = ({
 
   const selectCodeSuggestion = useCallback(
     async (rowId, selectedItem) => {
-      // console.log("selectedItem", selectedItem)
-      const existingItem = items.find(
+      const existingItem = itemsRef.current.find(
         (item) =>
           item.id !== rowId &&
           item.code &&
@@ -999,15 +994,8 @@ const GenericInvoiceTable = ({
         }
       }
 
-      // MODIFIED: Don't fetch units immediately, just set the default unit
       const defaultUnit = selectedItem.Unit || "";
 
-      // PURCHASEINVOICE
-      //PURCHASE_ORDER
-      //SAMPLE_ISSUE
-      //STOCKTRANSFERIN
-
-      // Use Cost field for these screens, else SelPrice
       const screensUseCost = [
         "PURCHASEINVOICE",
         "PURCHASE_ORDER",
@@ -1025,10 +1013,10 @@ const GenericInvoiceTable = ({
         ? "unitCost"
         : "unitPrice";
 
-      const oldItem = items.find((item) => item.id === rowId);
+      const oldItem = itemsRef.current.find((item) => item.id === rowId);
       const codeHasChanged = oldItem?.code !== selectedItem.Code;
 
-      const updatedItems = items.map((item) => {
+      const updatedItems = itemsRef.current.map((item) => {
         if (item.id === rowId) {
           const assignedUnit = codeHasChanged ? defaultUnit : item.unit;
           const finalPrice =
@@ -1063,14 +1051,12 @@ const GenericInvoiceTable = ({
       onItemsChange(updatedItems);
 
       if (codeHasChanged) {
-        // Clear the cached options
         setRowUnitOptions((prev) => {
           const newState = { ...prev };
           delete newState[rowId];
           return newState;
         });
 
-        // Mark units as "not fetched"
         setUnitsFetchedForRows((prev) => {
           const newSet = new Set(prev);
           newSet.delete(rowId);
@@ -1094,7 +1080,7 @@ const GenericInvoiceTable = ({
         }
       }, 100);
     },
-    [items, onItemsChange, config.columnFieldMap, setCurrentLocation],
+    [onItemsChange, config.columnFieldMap, setCurrentLocation], // ✅ items removed
   );
 
   const getVisibleFields = useCallback(() => {
@@ -1105,17 +1091,14 @@ const GenericInvoiceTable = ({
     (currentRowId, currentField) => {
       const visibleFields = getVisibleFields();
       const currentFieldIndex = visibleFields.indexOf(currentField);
-      const currentRowIndex = items.findIndex(
+      const currentRowIndex = itemsRef.current.findIndex(
         (item) => item.id === currentRowId,
       );
 
-      // If user pressed Enter on amount/total => handle differently
       if (currentField === "amount" || currentField === "total") {
-        // If Add Row feature is disabled, do NOT auto-create a new row.
-        // Instead move focus to next row's code (if any), or no-op if last row.
         if (!hideAddButton) {
-          if (currentRowIndex < items.length - 1) {
-            const nextRowId = items[currentRowIndex + 1].id;
+          if (currentRowIndex < itemsRef.current.length - 1) {
+            const nextRowId = itemsRef.current[currentRowIndex + 1].id;
             setFocusedCell({ rowId: nextRowId, field: "code" });
             setFocusedRowId(nextRowId);
             setTimeout(() => {
@@ -1128,7 +1111,6 @@ const GenericInvoiceTable = ({
           return;
         }
 
-        // If Add Row feature is enabled, fall back to existing behavior:
         if (!validateCodeField()) {
           return;
         }
@@ -1136,11 +1118,11 @@ const GenericInvoiceTable = ({
         const newRowId = Date.now();
         const newItem = newItemTemplate(
           newRowId,
-          items.length + 1,
+          itemsRef.current.length + 1,
           currentLocation,
         );
 
-        onItemsChange([...items, newItem]);
+        onItemsChange([...itemsRef.current, newItem]);
 
         setTimeout(() => {
           setFocusedCell({ rowId: newRowId, field: "code" });
@@ -1155,7 +1137,6 @@ const GenericInvoiceTable = ({
         return;
       }
 
-      // existing navigation logic for other fields:
       if (currentFieldIndex < visibleFields.length - 1) {
         const nextField = visibleFields[currentFieldIndex + 1];
         setFocusedCell({ rowId: currentRowId, field: nextField });
@@ -1169,22 +1150,21 @@ const GenericInvoiceTable = ({
           }
         }, 50);
       } else {
-        if (currentRowIndex === items.length - 1) {
+        if (currentRowIndex === itemsRef.current.length - 1) {
           if (!validateCodeField()) {
             return;
           }
 
-          // Creating a new row here should obey hideAddButton too
           if (!hideAddButton) return;
 
           const newRowId = Date.now();
           const newItem = newItemTemplate(
             newRowId,
-            items.length + 1,
+            itemsRef.current.length + 1,
             departmentLocation,
           );
 
-          onItemsChange([...items, newItem]);
+          onItemsChange([...itemsRef.current, newItem]);
 
           setTimeout(() => {
             setFocusedCell({ rowId: newRowId, field: "code" });
@@ -1198,7 +1178,7 @@ const GenericInvoiceTable = ({
             }
           }, 100);
         } else {
-          const nextRowId = items[currentRowIndex + 1].id;
+          const nextRowId = itemsRef.current[currentRowIndex + 1].id;
           setFocusedCell({ rowId: nextRowId, field: "code" });
 
           setTimeout(() => {
@@ -1214,13 +1194,13 @@ const GenericInvoiceTable = ({
     },
     [
       getVisibleFields,
-      items,
       onItemsChange,
       departmentLocation,
       validateCodeField,
       newItemTemplate,
       hideAddButton,
-    ],
+      currentLocation,
+    ], // ✅ items removed
   );
 
   const navigateWithArrowKeys = useCallback(
@@ -1279,16 +1259,12 @@ const GenericInvoiceTable = ({
 
   const updateItemWithTotalRecalculation = useCallback(
     (id, field, value) => {
-      const updatedItems = items.map((item) => {
+      const updatedItems = itemsRef.current.map((item) => {
         if (item.id === id) {
           const updatedItem = { ...item, [field]: value };
-
           if (field === "total") {
-            // Mark that user is manually editing total
-            // This flag will be preserved and used by calculateRowValues
             updatedItem._manualTotalEdit = true;
           }
-
           return updatedItem;
         }
         return item;
@@ -1296,7 +1272,7 @@ const GenericInvoiceTable = ({
 
       onItemsChange(updatedItems);
     },
-    [items, onItemsChange],
+    [onItemsChange], // ✅ items removed
   );
 
   const pendingStockCheckRef = useRef(null);
@@ -1377,20 +1353,23 @@ const GenericInvoiceTable = ({
 
         if (isBlocked) {
           isShowingStockAlertRef.current = true;
-          alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
-          isShowingStockAlertRef.current = false;
+          setTimeout(() => {
+            alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
+            isShowingStockAlertRef.current = false;
+          }, 0);
           return false;
         } else if (isBlur) {
           isShowingStockAlertRef.current = true;
-          const confirmed = window.confirm(
-            `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
-          );
-          isShowingStockAlertRef.current = false;
-          if (!confirmed) return false;
-          // Mark this item as approved for minus qty so re-focus doesn't re-trigger
-          if (item?.id) {
-            minusQtyApprovedRowsRef.current.add(item.id);
-          }
+          setTimeout(() => {
+            const confirmed = window.confirm(
+              `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
+            );
+            isShowingStockAlertRef.current = false;
+            if (confirmed && item?.id) {
+              minusQtyApprovedRowsRef.current.add(item.id);
+            }
+          }, 0);
+          return true;
         }
       }
 
@@ -1511,16 +1490,13 @@ const GenericInvoiceTable = ({
 
   const updateItemWithFlagReset = useCallback(
     (id, field, value) => {
-      // Mark for stock re-validation if code or location changes
       if (field === "code" || field === "location") {
         pendingStockCheckRef.current = id;
         minusQtyApprovedRowsRef.current.delete(id);
         setStockRecheckTrigger((prev) => prev + 1);
       }
 
-      // Find the current item *before* updating
-      const currentItem = items.find((item) => item.id === id);
-      // Check if the code is actually changing
+      const currentItem = itemsRef.current.find((item) => item.id === id);
       const codeIsChanging = field === "code" && currentItem?.code !== value;
 
       const priceField = Object.values(config.columnFieldMap).includes(
@@ -1529,11 +1505,10 @@ const GenericInvoiceTable = ({
         ? "unitCost"
         : "unitPrice";
 
-      const updatedItems = items.map((item) => {
+      const updatedItems = itemsRef.current.map((item) => {
         if (item.id === id) {
           let newValue = value;
 
-          // If unit is FOC and we're updating a price field, force it to 0
           if (
             (field === "unitPrice" || field === "unitCost") &&
             item.unit === "FOC"
@@ -1543,7 +1518,6 @@ const GenericInvoiceTable = ({
 
           const updatedItem = { ...item, [field]: newValue };
 
-          // Clear manual edit flags when base calculation fields change
           if (
             field === "qty" ||
             field === "unitPrice" ||
@@ -1554,7 +1528,6 @@ const GenericInvoiceTable = ({
             delete updatedItem._manualTotalEdit;
           }
 
-          // Re-evaluate belowCost flag when price is manually edited
           if (field === "unitPrice" || field === "unitCost") {
             const enteredPrice = Number(newValue) || 0;
             const costAvgVal = Number(itemPricing?.costAvg) || 0;
@@ -1569,9 +1542,8 @@ const GenericInvoiceTable = ({
             }
           }
 
-          // **NEW:** If the code is changing, clear the unit
           if (codeIsChanging) {
-            updatedItem.unit = ""; // Clear the unit
+            updatedItem.unit = "";
           }
 
           return updatedItem;
@@ -1580,24 +1552,20 @@ const GenericInvoiceTable = ({
       });
       onItemsChange(updatedItems);
 
-      // **NEW:** If the code changed, invalidate the unit cache for this row
       if (codeIsChanging) {
-        // Clear the cached options
         setRowUnitOptions((prev) => {
           const newState = { ...prev };
-          delete newState[id]; // 'id' is the rowId
+          delete newState[id];
           return newState;
         });
 
-        // Mark units as "not fetched"
         setUnitsFetchedForRows((prev) => {
           const newSet = new Set(prev);
-          newSet.delete(id); // 'id' is the rowId
+          newSet.delete(id);
           return newSet;
         });
       }
 
-      // Ensure sidebar updates when code or location changes
       if (field === "code" || field === "location") {
         const updatedRow = updatedItems.find((r) => r.id === id);
         const newLoc = (updatedRow?.location || "").toString().trim();
@@ -1606,20 +1574,12 @@ const GenericInvoiceTable = ({
         }
       }
     },
-    [
-      items,
-      onItemsChange,
-      focusedRowId,
-      currentStockInhand,
-      validateStock,
-      setCurrentLocation,
-      itemPricing,
-    ],
+    [onItemsChange, setCurrentLocation, itemPricing], // ✅ items removed
   );
 
   const renderEditableCell = useCallback(
     (params, field, type = "text") => {
-      const item = items.find((item) => item.id === params.row.id);
+      const item = itemsRef.current.find((item) => item.id === params.row.id);
       const rowId = params.row.id;
       const isCodeField = field === "code";
       const isAmountField = field === "amount";
@@ -1951,14 +1911,14 @@ const GenericInvoiceTable = ({
                     constraints.length > 0 ? Math.max(...constraints) : 0;
 
                   if (minPrice > 0 && enteredPrice < minPrice) {
-                    if (!isShowingBelowCostAlertRef.current) {
-                      // guard against re-entry
-                      isShowingBelowCostAlertRef.current = true;
-                      alert(`Below cost`);
-                      isShowingBelowCostAlertRef.current = false;
-                      updateItemWithFlagReset(rowId, field, e.target.value); // keep entered value
-                    }
                     handleCellBlur();
+                    if (!isShowingBelowCostAlertRef.current) {
+                      isShowingBelowCostAlertRef.current = true;
+                      setTimeout(() => {
+                        alert(`Below cost`);
+                        isShowingBelowCostAlertRef.current = false;
+                      }, 0);
+                    }
                     return;
                   }
                 }
@@ -2042,7 +2002,7 @@ const GenericInvoiceTable = ({
       );
     },
     [
-      items,
+      // items,
       activeSuggestionRowId,
       showSuggestions,
       suggestions,
@@ -2069,7 +2029,7 @@ const GenericInvoiceTable = ({
   // MODIFIED: renderSelectCell now handles lazy loading for unit field and caps lock input fixes
   const renderSelectCell = useCallback(
     (params, field, options) => {
-      const item = items.find((item) => item.id === params.row.id);
+      const item = itemsRef.current.find((item) => item.id === params.row.id);
       const rowId = params.row.id;
       const isUnitField = field === "unit";
 
@@ -2280,7 +2240,7 @@ const GenericInvoiceTable = ({
       );
     },
     [
-      items,
+      // items,
       updateItem,
       handleCellFocus,
       handleCellBlur,
@@ -2571,7 +2531,6 @@ const GenericInvoiceTable = ({
             disableRowSelectionOnClick
             columnHeaderHeight={45}
             disableSelectionOnClick
-            autoHeight
             rowHeight={40}
             headerHeight={38}
             disableColumnMenu
@@ -2608,6 +2567,7 @@ const GenericInvoiceTable = ({
               fontFamily: "inherit",
               position: "relative",
               fontSize: "0.875rem",
+              // height: 500,
               "& .MuiDataGrid-cell": {
                 borderColor: "#e5e7eb",
                 padding: 0,

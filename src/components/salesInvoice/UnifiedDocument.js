@@ -555,13 +555,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           bin: row.batch || row.bin,
         }));
 
-        const initialRowUnitOptions = await fetchUnitOptionsForItems(
-          items,
-          BASE_URL,
-          COMPANY_CODE,
-        );
+        // const initialRowUnitOptions = await fetchUnitOptionsForItems(
+        //   items,
+        //   BASE_URL,
+        //   COMPANY_CODE,
+        // );
         setItems(items);
-        setInitialRowUnitOptions(initialRowUnitOptions);
+        // setInitialRowUnitOptions(initialRowUnitOptions);
       }
     } catch (err) {
       console.error(`Failed to fetch ${config.title} detail:`, err);
