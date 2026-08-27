@@ -5,6 +5,7 @@ import {
   generateColumnsFromData,
   generateRowsWithIds,
 } from "../../utils/constants";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 // Default Transaction type mapping and color configuration
 const TRANSACTION_TYPES = {
@@ -185,6 +186,47 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
                     fontSize: "0.9rem",
                   }}
                 >
+                  {value != null ? Number(value).toFixed(3) : "0.000"}
+                </div>
+              );
+            },
+          };
+        }
+
+        // Mask price/value columns for I, O, R transactions if user lacks AC access
+        const isPriceValueColumn =
+          col.field &&
+          /PRICE|AMOUNT|COST|VAL|TOTAL|RATE|COSTPRICE|SELLPRICE|MRP/i.test(
+            col.field,
+          );
+
+        if (isPriceValueColumn) {
+          const isCostHidden = !checkIfUserHasAccess("AC");
+          const maskedTypes = ["I", "O", "R"];
+
+          return {
+            ...col,
+            renderCell: (params) => {
+              if (
+                isCostHidden &&
+                maskedTypes.includes(params.row?.Type)
+              ) {
+                return (
+                  <div
+                    style={{
+                      textAlign: "right",
+                      width: "100%",
+                      color: "#9ca3af",
+                      fontWeight: "600",
+                    }}
+                  >
+                    ####
+                  </div>
+                );
+              }
+              const value = params.value;
+              return (
+                <div style={{ textAlign: "right", width: "100%" }}>
                   {value != null ? Number(value).toFixed(3) : "0.000"}
                 </div>
               );
