@@ -53,7 +53,6 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
 }) {
   const [localValue, setLocalValue] = useState(initialValue);
   const lastSyncedRef = useRef(initialValue);
-
   useEffect(() => {
     if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
@@ -334,6 +333,7 @@ const GenericInvoiceTable = ({
     selectedSuggestionIndex: -1,
     activeSuggestionRowId: null,
   });
+  const lastValidatedQtyRef = useRef({});
 
   useEffect(() => {
     suggestionStateRef.current = {
@@ -1168,10 +1168,13 @@ const GenericInvoiceTable = ({
   const showSidebarWithItem = useCallback(
     (item) => {
       clearHoverTimeout();
-      const targetLoc = (item?.location || currentLocation)?.trim();
+      const targetLoc = (item?.location || currentLocation || "")
+        .trim()
+        .toUpperCase();
+      const currentLocNormalized = (currentLocation || "").trim().toUpperCase();
 
-      if (targetLoc !== currentLocation) {
-        setCurrentLocation(targetLoc);
+      if (targetLoc && targetLoc !== currentLocNormalized) {
+        setCurrentLocation(item.location.trim()); // set the real value, compare normalized
       }
       setShowSidebar(true);
     },
@@ -1981,7 +1984,8 @@ const GenericInvoiceTable = ({
 
           const qtyValue = parseFloat(val) || 0;
           const stockValue = parseFloat(currentStockInhand) || 0;
-
+          if (lastValidatedQtyRef.current[rId] === qtyValue) return; // already checked this exact value
+          lastValidatedQtyRef.current[rId] = qtyValue;
           if (qtyValue < 0) {
             updateItemWithFlagReset(rId, "qty", 0);
             return;
