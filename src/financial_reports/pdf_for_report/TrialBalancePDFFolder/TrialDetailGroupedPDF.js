@@ -135,8 +135,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal, calcTotal }
 
             {/* Table Rows */}
             {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
-                const nodeSubtotal = calcTotal(Object.values(groups).flat());
-
                 return (
                     <React.Fragment key={nodeIndex}>
                         {/* Node Row */}
@@ -155,8 +153,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal, calcTotal }
 
                         {/* Groups */}
                         {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
-                            const groupSubtotal = calcTotal(rows);
-
                             return (
                                 <React.Fragment key={groupIndex}>
                                     {/* Group Header */}
@@ -207,70 +203,10 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal, calcTotal }
                                         </View>
                                     ))}
 
-                                    {/* Group Subtotal */}
-                                    <View style={styles.tableRow} wrap={false}>
-                                        {columns.map((col, i) => {
-                                            let content = "";
-                                            if (col.column_key_from_api === "DEBIT")
-                                                content = groupSubtotal.DEBIT.toFixed(2);
-                                            else if (col.column_key_from_api === "CREDIT")
-                                                content = groupSubtotal.CREDIT.toFixed(2);
-                                            else if (i === 0) content = "Subtotal:";
-
-                                            const colStyle =
-                                                col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                                            return (
-                                                <View
-                                                    key={i}
-                                                    style={[styles.tableCol, styles.subtotalRow, i === 0 && styles.firstCol, colStyle]}
-                                                >
-                                                    <Text
-                                                        style={
-                                                            ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
-                                                                ? styles.textRight
-                                                                : styles.textLeft
-                                                        }
-                                                    >
-                                                        {content}
-                                                    </Text>
-                                                </View>
-                                            );
-                                        })}
-                                    </View>
                                 </React.Fragment>
                             );
                         })}
 
-                        {/* Node Subtotal */}
-                        <View style={styles.tableRow} wrap={false}>
-                            {columns.map((col, i) => {
-                                let content = "";
-                                if (col.column_key_from_api === "DEBIT")
-                                    content = nodeSubtotal.DEBIT.toFixed(2);
-                                else if (col.column_key_from_api === "CREDIT")
-                                    content = nodeSubtotal.CREDIT.toFixed(2);
-                                else if (i === 0) content = "Node Total:";
-
-                                const colStyle =
-                                    col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                                return (
-                                    <View
-                                        key={i}
-                                        style={[styles.tableCol, styles.totalRow, i === 0 && styles.firstCol, colStyle]}
-                                    >
-                                        <Text
-                                            style={
-                                                ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
-                                                    ? styles.textRight
-                                                    : styles.textLeft
-                                            }
-                                        >
-                                            {content}
-                                        </Text>
-                                    </View>
-                                );
-                            })}
-                        </View>
                     </React.Fragment>
                 );
             })}

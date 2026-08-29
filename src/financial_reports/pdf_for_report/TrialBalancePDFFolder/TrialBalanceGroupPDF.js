@@ -130,17 +130,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
 
       {/* Table Body */}
       {Object.entries(groupedData).map(([node, rows], nodeIndex) => {
-        // Calculate subtotal from explicit net row balances
-        const nodeSubtotal = rows.reduce(
-          (acc, r) => {
-            const bal = r.BALANCE || 0;
-            if (bal > 0) acc.DEBIT += bal;
-            else if (bal < 0) acc.CREDIT += Math.abs(bal);
-            return acc;
-          },
-          { DEBIT: 0, CREDIT: 0 }
-        );
-
         return (
           <React.Fragment key={nodeIndex}>
             {/* NODE Header */}
@@ -195,40 +184,6 @@ const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
                 })}
               </View>
             ))}
-
-            {/* NODE Subtotal */}
-            <View style={styles.tableRow} wrap={false}>
-              {columns.map((col, i) => {
-                let content = "";
-                if (col.column_key_from_api === "DEBIT")
-                  content = nodeSubtotal.DEBIT > 0 ? nodeSubtotal.DEBIT.toFixed(2) : "";
-                else if (col.column_key_from_api === "CREDIT")
-                  content = nodeSubtotal.CREDIT > 0 ? nodeSubtotal.CREDIT.toFixed(2) : "";
-                else if (i === 0) content = "Node Total:";
-
-                return (
-                  <View
-                    key={i}
-                    style={[
-                      styles.tableCol,
-                      styles.subtotalRow,
-                      i === 0 && styles.firstCol,
-                      { flex: colWidths[i] },
-                    ]}
-                  >
-                    <Text
-                      style={
-                        ["DEBIT", "CREDIT"].includes(col.column_key_from_api)
-                          ? styles.textRight
-                          : styles.textLeft
-                      }
-                    >
-                      {content}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
           </React.Fragment>
         );
       })}
