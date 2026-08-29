@@ -2023,13 +2023,13 @@ const GenericInvoiceTable = ({
             const minPrice =
               constraints.length > 0 ? Math.max(...constraints) : 0;
             if (minPrice > 0 && enteredPrice < minPrice) {
-              if (!isShowingBelowCostAlertRef.current) {
-                isShowingBelowCostAlertRef.current = true;
-                setTimeout(() => {
-                  alert(`Below cost`);
-                  isShowingBelowCostAlertRef.current = false;
-                }, 0);
-              }
+              // if (!isShowingBelowCostAlertRef.current) {
+              //   isShowingBelowCostAlertRef.current = true;
+              //   setTimeout(() => {
+              //     alert(`Below cost`);
+              //     isShowingBelowCostAlertRef.current = false;
+              //   }, 0);
+              // }
               return;
             }
           }
