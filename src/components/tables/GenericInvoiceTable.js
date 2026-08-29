@@ -55,10 +55,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
   const lastSyncedRef = useRef(initialValue);
 
   useEffect(() => {
-    if (
-      initialValue !== lastSyncedRef.current &&
-      initialValue !== undefined
-    ) {
+    if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
       lastSyncedRef.current = initialValue;
     }
@@ -96,9 +93,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
       if (extraOnBlur) extraOnBlur(rowId, field, finalValue);
       onBlurCell();
       setTimeout(() => {
-        if (
-          suggestionStateRef.current.activeSuggestionRowId === rowId
-        ) {
+        if (suggestionStateRef.current.activeSuggestionRowId === rowId) {
           onSetShowSuggestions(false);
           onSetActiveSuggestionRowId(null);
         }
@@ -161,19 +156,19 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
         }
       }
 
-      if (
-        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-          e.key,
-        )
-      ) {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
-        onNavigateArrow(rowId, field, {
-          ArrowUp: "up",
-          ArrowDown: "down",
-          ArrowLeft: "left",
-          ArrowRight: "right",
-        }[e.key]);
+        onNavigateArrow(
+          rowId,
+          field,
+          {
+            ArrowUp: "up",
+            ArrowDown: "down",
+            ArrowLeft: "left",
+            ArrowRight: "right",
+          }[e.key],
+        );
         return;
       }
 
@@ -244,11 +239,10 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
             color: disabled ? "#9ca3af" : "inherit",
             cursor: disabled ? "not-allowed" : "text",
             textAlign: type === "number" ? "right" : "left",
-            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button":
-              {
-                WebkitAppearance: "none",
-                margin: 0,
-              },
+            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+              WebkitAppearance: "none",
+              margin: 0,
+            },
             "&[type=number]": {
               MozAppearance: "textfield",
             },
@@ -725,12 +719,7 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [
-      searchBy,
-      fetchSuggestionsWithPagination,
-      PAGE_SIZE,
-      departmentLocation,
-    ],
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, departmentLocation],
   );
 
   const loadMoreSuggestions = useCallback(
