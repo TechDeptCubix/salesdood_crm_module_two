@@ -555,13 +555,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           bin: row.batch || row.bin,
         }));
 
-        const initialRowUnitOptions = await fetchUnitOptionsForItems(
-          items,
-          BASE_URL,
-          COMPANY_CODE,
-        );
+        // const initialRowUnitOptions = await fetchUnitOptionsForItems(
+        //   items,
+        //   BASE_URL,
+        //   COMPANY_CODE,
+        // );
         setItems(items);
-        setInitialRowUnitOptions(initialRowUnitOptions);
+        // setInitialRowUnitOptions(initialRowUnitOptions);
       }
     } catch (err) {
       console.error(`Failed to fetch ${config.title} detail:`, err);
@@ -1226,30 +1226,30 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const totals = calculateTotals();
 
   // Update advance amount hook
-  useEffect(() => {
-    if (!config.features.showAdvance) return;
+  // useEffect(() => {
+  //   if (!config.features.showAdvance) return;
 
-    if (config.documentType === DOCUMENT_TYPES.SALES_ORDER) {
-      return;
-    }
+  //   if (config.documentType === DOCUMENT_TYPES.SALES_ORDER) {
+  //     return;
+  //   }
 
-    const advPerc = Number(advancePercentage) || 0;
+  //   const advPerc = Number(advancePercentage) || 0;
 
-    if (advPerc > 0) {
-      const taxableAmt = Number(totals.taxableAmount) || 0;
+  //   if (advPerc > 0) {
+  //     const taxableAmt = Number(totals.taxableAmount) || 0;
 
-      // Keep this state synchronized with your 'advance' math (Excl. VAT portion)
-      const advAmt = ((taxableAmt * advPerc) / 100).toFixed(2);
-      setAdvanceAmount(advAmt);
-    } else {
-      setAdvanceAmount("0.00");
-    }
-  }, [
-    advancePercentage,
-    totals.taxableAmount,
-    config.features.showAdvance,
-    config.documentType,
-  ]);
+  //     // Keep this state synchronized with your 'advance' math (Excl. VAT portion)
+  //     const advAmt = ((taxableAmt * advPerc) / 100).toFixed(2);
+  //     setAdvanceAmount(advAmt);
+  //   } else {
+  //     setAdvanceAmount("0.00");
+  //   }
+  // }, [
+  //   advancePercentage,
+  //   totals.taxableAmount,
+  //   config.features.showAdvance,
+  //   config.documentType,
+  // ]);
   // Credit limit check helper functions
   async function fetchRefCount(accountId) {
     try {

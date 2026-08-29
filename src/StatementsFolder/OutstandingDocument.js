@@ -21,9 +21,11 @@ Font.register({
 
 const styles = StyleSheet.create({
   page: {
-    padding: 20,
+    paddingTop: 20,
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingBottom: 100,
     fontSize: 10,
-    paddingBottom: 60,
     fontFamily: "Manrope",
   },
   headerSpace: {
@@ -175,7 +177,7 @@ const OutstandingDocument = ({
   outstandingDataAccountTRN,
   agingData,
 }) => {
-  console.log("outstandingDataRecordsFromAPI", outstandingDataRecordsFromAPI)
+  console.log("outstandingDataRecordsFromAPI", outstandingDataRecordsFromAPI);
   const apiPaths = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
@@ -351,12 +353,21 @@ const OutstandingDocument = ({
                 styles.cellBold,
                 {
                   textAlign: "right",
-                  color: Number(Number(totals?.debit.toFixed(2) - totals?.credit.toFixed(2)).toFixed(2)) < 0 ? "red" : "#111",
+                  color:
+                    Number(
+                      Number(
+                        totals?.debit.toFixed(2) - totals?.credit.toFixed(2),
+                      ).toFixed(2),
+                    ) < 0
+                      ? "red"
+                      : "#111",
                 },
               ]}
             >
               {/* {Math.abs(totals.balance).toFixed(2)} */}
-              {Number(totals?.debit.toFixed(2) - totals?.credit.toFixed(2)).toFixed(2)}
+              {Number(
+                totals?.debit.toFixed(2) - totals?.credit.toFixed(2),
+              ).toFixed(2)}
             </Text>
           </View>
         </View>
@@ -367,7 +378,9 @@ const OutstandingDocument = ({
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>60 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>90 Days</Text>
           <Text style={[styles.cellBold, { flex: COL.invDate }]}>120 Days</Text>
-          <Text style={[styles.cellBold, { flex: COL.invDate }]}>&gt; 120 Days</Text>
+          <Text style={[styles.cellBold, { flex: COL.invDate }]}>
+            &gt; 120 Days
+          </Text>
           {/* <Text style={[styles.cellBold, { flex: COL.invDate }]}>
             + 150 Days
           </Text> */}

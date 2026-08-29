@@ -168,12 +168,24 @@ const createStyles = (showFooterOnAllPages) =>
     },
 
     // TABLE STYLES
+    // tableContainer: {
+    //   width: "100%",
+    //   flex: 1,
+    //   display: "flex",
+    //   flexDirection: "column",
+    //   marginBottom: 10,
+    // },
     tableContainer: {
       width: "100%",
-      flex: 1,
       display: "flex",
       flexDirection: "column",
       marginBottom: 10,
+      flex: 1,
+    },
+
+    tableBodyContainer: {
+      width: "100%",
+      flex: 1,
     },
     tableHeader: {
       flexDirection: "row",
@@ -182,9 +194,9 @@ const createStyles = (showFooterOnAllPages) =>
       borderRadius: 2,
       alignItems: "center",
     },
-    tableBodyContainer: {
-      flex: 1,
-    },
+    // tableBodyContainer: {
+    //   flex: 1,
+    // },
     tableRow: {
       flexDirection: "row",
       paddingVertical: 4,
@@ -241,18 +253,20 @@ const createStyles = (showFooterOnAllPages) =>
     },
     totalRow: {
       flexDirection: "row",
-      justifyContent: "space-between",
+      alignItems: "flex-start",
       marginBottom: 4,
-      // border: "1px solid red",
     },
     totalLabel: {
+      width: "65%",
       fontSize: 7.5,
       color: "#444",
-      fontWeight: "semibold",
+      fontWeight: "bold",
     },
     totalValue: {
+      width: "35%",
       fontSize: 8,
       fontWeight: "bold",
+      textAlign: "right",
     },
 
     // Fixed Bottom Signature Section
@@ -446,8 +460,8 @@ const CubixInvoicePrint2PDF = ({
 
   const colDescStyle = hasCodeColumn
     ? hasUnitColumn
-      ? { width: "28%" }
-      : { width: "35%" }
+      ? { width: "26%" }
+      : { width: "32%" }
     : hasUnitColumn
       ? styles.colDescWithUnit
       : styles.colDescFull;
@@ -702,136 +716,140 @@ const CubixInvoicePrint2PDF = ({
           </View>
 
           {/* Combined Summary Section */}
-          <View
+          {/* <View
             render={({ pageNumber, totalPages }) => {
               if (pageNumber !== totalPages) return null;
-              return (
-                <View style={styles.summarySectionWrapper} wrap={false}>
-                  <View style={styles.summaryContainer}>
-                    <View style={styles.wordsSideBox}>
-                      <Text
-                        style={[
-                          styles.value,
-                          { fontSize: 8.5, color: "#333", marginBottom: 10 },
-                        ]}
-                      >
-                        {amountInWords}
-                      </Text>
+              return ( */}
+          <View style={styles.summarySectionWrapper} wrap={false}>
+            <View style={styles.summaryContainer}>
+              <View style={styles.wordsSideBox}>
+                <Text
+                  style={[
+                    styles.value,
+                    { fontSize: 8.5, color: "#333", marginBottom: 10 },
+                  ]}
+                >
+                  {amountInWords}
+                </Text>
 
-                      {firstItem?.terms && firstItem?.terms !== "0" && (
-                        <View>
-                          <Text style={styles.label}>Remarks / Terms</Text>
-                          <Text
-                            style={[
-                              styles.value,
-                              {
-                                fontWeight: "normal",
-                                fontSize: 8,
-                                color: "#444",
-                              },
-                            ]}
-                          >
-                            {firstItem?.terms}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-
-                    <View style={styles.totalsBox}>
-                      <View style={styles.totalRow}>
-                        <Text style={styles.totalLabel}>
-                          {"Total\n(Excl. VAT)"}
-                        </Text>
-                        <Text style={styles.totalValue}>
-                          {formatCurrency(totalExclVat)}
-                        </Text>
-                      </View>
-
-                      {specialDiscount > 0 && (
-                        <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>
-                            Special Discount
-                          </Text>
-                          <Text style={styles.totalValue}>
-                            {formatCurrency(specialDiscount)}
-                          </Text>
-                        </View>
-                      )}
-
-                      {specialDiscount > 0 && (
-                        <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>Sub Total</Text>
-                          <Text style={styles.totalValue}>
-                            {formatCurrency(subTotal)}
-                          </Text>
-                        </View>
-                      )}
-
-                      {advanceReceived > 0 && (
-                        <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>
-                            {`Advance Amount ${advancePercent}%`}
-                          </Text>
-                          <Text style={styles.totalValue}>
-                            {formatCurrency(advanceReceived)}
-                          </Text>
-                        </View>
-                      )}
-
-                      {isVatApplied && (
-                        <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>
-                            VAT ({vatPercent}%)
-                          </Text>
-                          <Text style={styles.totalValue}>
-                            {formatCurrency(vatAmount)}
-                          </Text>
-                        </View>
-                      )}
-
-                      {roundOffValue !== 0 && (
-                        <View style={styles.totalRow}>
-                          <Text style={styles.totalLabel}>Round Off</Text>
-                          <Text style={styles.totalValue}>
-                            {formatCurrency(roundOffValue)}
-                          </Text>
-                        </View>
-                      )}
-
-                      <View
-                        style={[
-                          styles.totalRow,
-                          {
-                            paddingTop: 4,
-                            marginTop: 2,
-                            borderTopWidth: 1,
-                            borderTopColor: "#eee",
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.totalLabel,
-                            { fontWeight: "bold", color: "#000" },
-                          ]}
-                        >
-                          GRAND TOTAL ({firstItem?.fc || "AED"})
-                        </Text>
-                        <Text
-                          style={[
-                            styles.totalValue,
-                            { fontSize: 9.5, color: "#000" },
-                          ]}
-                        >
-                          {formatCurrency(grandTotal)}
-                        </Text>
-                      </View>
-                    </View>
+                {firstItem?.terms && firstItem?.terms !== "0" && (
+                  <View>
+                    <Text style={styles.label}>Remarks / Terms</Text>
+                    <Text
+                      style={[
+                        styles.value,
+                        {
+                          fontWeight: "normal",
+                          fontSize: 8,
+                          color: "#444",
+                        },
+                      ]}
+                    >
+                      {firstItem?.terms}
+                    </Text>
                   </View>
+                )}
+              </View>
+
+              <View style={styles.totalsBox}>
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>{"Total\n(Excl. VAT)"}</Text>
+                  <Text style={styles.totalValue}>
+                    {formatCurrency(totalExclVat)}
+                  </Text>
                 </View>
-              );
+
+                {specialDiscount > 0 && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>Special Discount</Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(specialDiscount)}
+                    </Text>
+                  </View>
+                )}
+
+                {specialDiscount > 0 && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>Sub Total</Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(subTotal)}
+                    </Text>
+                  </View>
+                )}
+
+                {advanceReceived > 0 && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>
+                      {`Advance Amount ${advancePercent}%`}
+                    </Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(advanceReceived)}
+                    </Text>
+                  </View>
+                )}
+
+                {isVatApplied && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>VAT ({vatPercent}%)</Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(vatAmount)}
+                    </Text>
+                  </View>
+                )}
+
+                {roundOffValue !== 0 && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>Round Off</Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(roundOffValue)}
+                    </Text>
+                  </View>
+                )}
+
+                <View
+                  style={[
+                    styles.totalRow,
+                    {
+                      paddingTop: 4,
+                      marginTop: 2,
+                      borderTopWidth: 1,
+                      borderTopColor: "#eee",
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.totalLabel,
+                      {
+                        width: "65%",
+                        fontWeight: "bold",
+                        color: "#000",
+                      },
+                    ]}
+                  >
+                    GRAND TOTAL ({firstItem?.fc || "AED"})
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.totalValue,
+                      {
+                        width: "35%",
+                        fontSize: 9.5,
+                        color: "#000",
+                        textAlign: "right",
+                      },
+                    ]}
+                  >
+                    {formatCurrency(grandTotal)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          {/* );
             }}
-          />
+          /> */}
         </View>
 
         {/* Page Number */}

@@ -24,20 +24,22 @@ const ModificationCommentModal = ({
     return documentType === "SALESINVOICE"
       ? "SALESINVOICE"
       : documentType === "QUOTATION"
-      ? "QUOTATION"
-      : documentType === "SALESRETURN"
-      ? "SALESRETURN"
-      : documentType === "PURCHASEINVOICE"
-      ? "PINV"
-      : documentType === "PURCHASEORDER"
-      ? "PORD"
-      : documentType === "WORKORDER"
-      ? "WO"
-      : documentType === "SAMPLEISSUE"
-      ? "DEMOISSUE"
-      : documentType === "SAMPLERETURN"
-      ? "DEMORETURN"
-      : "DELIVERYORDER";
+        ? "QUOTATION"
+        : documentType === "SALESRETURN"
+          ? "SALESRETURN"
+          : documentType === "PURCHASEINVOICE"
+            ? "PINV"
+            : documentType === "PURCHASEORDER"
+              ? "PORD"
+              : documentType === "WORKORDER"
+                ? "WO"
+                : documentType === "SAMPLEISSUE"
+                  ? "DEMOISSUE"
+                  : documentType === "SAMPLERETURN"
+                    ? "DEMORETURN"
+                    : documentType === "PRODUCTION"
+                      ? "PROD"
+                      : "DELIVERYORDER";
   };
 
   const isValidComment = (text) => {
@@ -51,7 +53,7 @@ const ModificationCommentModal = ({
   const handleSaveWithComment = async () => {
     if (!isValidComment(comment)) {
       setErrorMessage(
-        "Comment must be meaningful and at least 2 characters long, not just spaces or a dot."
+        "Comment must be meaningful and at least 2 characters long, not just spaces or a dot.",
       );
       return;
     }

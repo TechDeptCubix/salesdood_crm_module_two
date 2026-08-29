@@ -5,6 +5,7 @@ import {
   generateColumnsFromData,
   generateRowsWithIds,
 } from "../../utils/constants";
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 // Default Transaction type mapping and color configuration
 const TRANSACTION_TYPES = {
@@ -99,6 +100,9 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
   const isResettingTrYear = useRef(false);
 
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const MASTER_COMPANY_CODE = (
+    localStorage.getItem("masterCompanyCode") || ""
+  ).toUpperCase();
   const API_PATHS = JSON.parse(localStorage.getItem("apiPaths")) || "-";
   const API_BASE_URL = `${API_PATHS[0].API_CONFIG}/api/CRMItemTransHistory/${COMPANY_CODE}`;
 
@@ -186,6 +190,82 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
                   }}
                 >
                   {value != null ? Number(value).toFixed(3) : "0.000"}
+                </div>
+              );
+            },
+          };
+        }
+
+        // Mask price/value columns for I, O, R transactions if user lacks AC access
+        const isPriceValueColumn =
+          col.field &&
+          /PRICE|AMOUNT|COST|VAL|TOTAL|RATE|COSTPRICE|SELLPRICE|MRP/i.test(
+            col.field,
+          );
+
+        // Inv column detection
+        const isInvColumn = col.field && col.field.toUpperCase() === "INV";
+
+        if (isPriceValueColumn || isInvColumn) {
+          const isCostHidden = !checkIfUserHasAccess("AC");
+          const maskedTypes = ["I", "O", "R"];
+          const isSunriseGroup = MASTER_COMPANY_CODE === "SUNRISEGROUP";
+
+          return {
+            ...col,
+            renderCell: (params) => {
+              const rowType = params.row?.Type;
+              const rowAccount = String(params.row?.Account || "").trim();
+
+              // Rule 2: SUNRISEGROUP + specific customer → hide Inv/Price for ALL types
+              // if (
+              //   isCostHidden &&
+              //   isSunriseGroup &&
+              //   (rowAccount === "12051739" || rowAccount === "12051817") &&
+              //   (isInvColumn || col.field?.toUpperCase() === "PRICE")
+              // ) {
+              //   return (
+              //     <div
+              //       style={{
+              //         textAlign: "right",
+              //         width: "100%",
+              //         color: "#9ca3af",
+              //         fontWeight: "600",
+              //       }}
+              //     >
+              //       ####
+              //     </div>
+              //   );
+              // }
+
+              // Rule 1: I/O/R transactions → hide price/value columns
+              if (
+                isCostHidden &&
+                isPriceValueColumn &&
+                maskedTypes.includes(rowType)
+              ) {
+                return (
+                  <div
+                    style={{
+                      textAlign: "right",
+                      width: "100%",
+                      color: "#9ca3af",
+                      fontWeight: "600",
+                    }}
+                  >
+                    ####
+                  </div>
+                );
+              }
+
+              const value = params.value;
+              return (
+                <div style={{ textAlign: "right", width: "100%" }}>
+                  {isInvColumn
+                    ? String(value ?? "")
+                    : value != null
+                      ? Number(value).toFixed(3)
+                      : "0.000"}
                 </div>
               );
             },
