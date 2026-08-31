@@ -321,8 +321,14 @@ const QuotationsListViewFull = () => {
       },
     });
   };
-  const quotationDetailsConfig = {
-    columns: [
+  
+  const quotationDetailsConfig = React.useMemo(() => {
+    // Check if at least one record in quotationList has an EvaluationComments value
+    const hasEvaluationComments = quotationList?.some(
+      (item) => item.EvaluationComments && item.EvaluationComments.trim() !== "" && item.EvaluationComments !== "-"
+    );
+  
+    const baseColumns = [
       { header: "Quotation Number", accessor: "Prop_No" },
       { header: "Lead Id", accessor: "Lead_ID" },
       { header: "Date", accessor: "Date", type: "date" },
@@ -343,45 +349,57 @@ const QuotationsListViewFull = () => {
       { header: "Project name", accessor: "Project" },
       { header: "Dept No", accessor: "Dept" },
       { header: "Status", accessor: "Stage", type: "status" },
-      {
-        header: "Action",
-        type: "actions",
-        headerClassName: "text-center w-[240px]",
-        actionLayout: "justify-between",
-        actions: [
-          {
-            label: "Quotation Details",
-            className:
-              "bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs",
-            condition: (item, userGroup) =>
+    ];
+  
+    // Conditionally push EvaluationComments column if present in the data
+    if (hasEvaluationComments) {
+      baseColumns.push({
+        header: "Reason",
+        accessor: "EvaluationComments",
+      });
+    }
+  
+    // Add Action column at the end
+    baseColumns.push({
+      header: "Action",
+      type: "actions",
+      headerClassName: "text-center w-[240px]",
+      actionLayout: "justify-between",
+      actions: [
+        {
+          label: "Quotation Details",
+          className:
+            "bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs",
+          condition: (item, userGroup) =>
+            userGroup?.trim().toUpperCase() === "ADMIN" ||
+            userGroup?.trim().toUpperCase() === "CADMIN",
+          onClick: (item) => goToAdminQuotationPage(item),
+        },
+        {
+          label: "Quotation Details",
+          className:
+            "bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs",
+          condition: (item, userGroup) =>
+            !(
               userGroup?.trim().toUpperCase() === "ADMIN" ||
-              userGroup?.trim().toUpperCase() === "CADMIN",
-            onClick: (item) => goToAdminQuotationPage(item),
-          },
-          {
-            label: "Quotation Details",
-            className:
-              "bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs",
-            condition: (item, userGroup) =>
-              !(
-                userGroup?.trim().toUpperCase() === "ADMIN" ||
-                userGroup?.trim().toUpperCase() === "CADMIN"
-              ),
-            onClick: (item) => goToUserQuotationPage(item),
-          },
-          {
-            label: "Convert to Sales Order",
-            loadingText: "Converting...",
-            className:
-              "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
-            condition: (item) => item.Stage === "Won -Sales Order",
-            loading: () => loadingPreCodeItemPresent,
-            onClick: (item) => handleNavigateToSalesOrderCreation(item),
-          },
-        ],
-      },
-    ],
-  };
+              userGroup?.trim().toUpperCase() === "CADMIN"
+            ),
+          onClick: (item) => goToUserQuotationPage(item),
+        },
+        {
+          label: "Convert to Sales Order",
+          loadingText: "Converting...",
+          className:
+            "bg-gray-500 text-white rounded hover:bg-gray-600 text-xs p-1",
+          condition: (item) => item.Stage === "Won -Sales Order",
+          loading: () => loadingPreCodeItemPresent,
+          onClick: (item) => handleNavigateToSalesOrderCreation(item),
+        },
+      ],
+    });
+  
+    return { columns: baseColumns };
+  }, [quotationList, loadingPreCodeItemPresent]);
 
   return (
     <div className=" px-6 overflow-x-auto lg:w-full w-[100vw]">
