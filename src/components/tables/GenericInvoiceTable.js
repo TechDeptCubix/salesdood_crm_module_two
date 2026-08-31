@@ -53,12 +53,8 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
 }) {
   const [localValue, setLocalValue] = useState(initialValue);
   const lastSyncedRef = useRef(initialValue);
-
   useEffect(() => {
-    if (
-      initialValue !== lastSyncedRef.current &&
-      initialValue !== undefined
-    ) {
+    if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
       lastSyncedRef.current = initialValue;
     }
@@ -96,9 +92,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
       if (extraOnBlur) extraOnBlur(rowId, field, finalValue);
       onBlurCell();
       setTimeout(() => {
-        if (
-          suggestionStateRef.current.activeSuggestionRowId === rowId
-        ) {
+        if (suggestionStateRef.current.activeSuggestionRowId === rowId) {
           onSetShowSuggestions(false);
           onSetActiveSuggestionRowId(null);
         }
@@ -161,19 +155,19 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
         }
       }
 
-      if (
-        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-          e.key,
-        )
-      ) {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
-        onNavigateArrow(rowId, field, {
-          ArrowUp: "up",
-          ArrowDown: "down",
-          ArrowLeft: "left",
-          ArrowRight: "right",
-        }[e.key]);
+        onNavigateArrow(
+          rowId,
+          field,
+          {
+            ArrowUp: "up",
+            ArrowDown: "down",
+            ArrowLeft: "left",
+            ArrowRight: "right",
+          }[e.key],
+        );
         return;
       }
 
@@ -244,11 +238,10 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
             color: disabled ? "#9ca3af" : "inherit",
             cursor: disabled ? "not-allowed" : "text",
             textAlign: type === "number" ? "right" : "left",
-            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button":
-              {
-                WebkitAppearance: "none",
-                margin: 0,
-              },
+            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+              WebkitAppearance: "none",
+              margin: 0,
+            },
             "&[type=number]": {
               MozAppearance: "textfield",
             },
@@ -340,6 +333,7 @@ const GenericInvoiceTable = ({
     selectedSuggestionIndex: -1,
     activeSuggestionRowId: null,
   });
+  const lastValidatedQtyRef = useRef({});
 
   useEffect(() => {
     suggestionStateRef.current = {
@@ -725,12 +719,7 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [
-      searchBy,
-      fetchSuggestionsWithPagination,
-      PAGE_SIZE,
-      departmentLocation,
-    ],
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, departmentLocation],
   );
 
   const loadMoreSuggestions = useCallback(
@@ -1179,10 +1168,13 @@ const GenericInvoiceTable = ({
   const showSidebarWithItem = useCallback(
     (item) => {
       clearHoverTimeout();
-      const targetLoc = (item?.location || currentLocation)?.trim();
+      const targetLoc = (item?.location || currentLocation || "")
+        .trim()
+        .toUpperCase();
+      const currentLocNormalized = (currentLocation || "").trim().toUpperCase();
 
-      if (targetLoc !== currentLocation) {
-        setCurrentLocation(targetLoc);
+      if (targetLoc && targetLoc !== currentLocNormalized) {
+        setCurrentLocation(item.location.trim()); // set the real value, compare normalized
       }
       setShowSidebar(true);
     },
@@ -1992,7 +1984,8 @@ const GenericInvoiceTable = ({
 
           const qtyValue = parseFloat(val) || 0;
           const stockValue = parseFloat(currentStockInhand) || 0;
-
+          if (lastValidatedQtyRef.current[rId] === qtyValue) return; // already checked this exact value
+          lastValidatedQtyRef.current[rId] = qtyValue;
           if (qtyValue < 0) {
             updateItemWithFlagReset(rId, "qty", 0);
             return;
@@ -2034,13 +2027,13 @@ const GenericInvoiceTable = ({
             const minPrice =
               constraints.length > 0 ? Math.max(...constraints) : 0;
             if (minPrice > 0 && enteredPrice < minPrice) {
-              if (!isShowingBelowCostAlertRef.current) {
-                isShowingBelowCostAlertRef.current = true;
-                setTimeout(() => {
-                  alert(`Below cost`);
-                  isShowingBelowCostAlertRef.current = false;
-                }, 0);
-              }
+              // if (!isShowingBelowCostAlertRef.current) {
+              //   isShowingBelowCostAlertRef.current = true;
+              //   setTimeout(() => {
+              //     alert(`Below cost`);
+              //     isShowingBelowCostAlertRef.current = false;
+              //   }, 0);
+              // }
               return;
             }
           }

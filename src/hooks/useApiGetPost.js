@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios'; // Assuming you use Axios for API calls
-
+import axios from 'axios';
 const useApiGetPost = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
