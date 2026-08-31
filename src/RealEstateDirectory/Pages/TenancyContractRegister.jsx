@@ -12,6 +12,12 @@ import { useContractCalculations } from './hooks/userContractCalculations'
 import { calculateFinanceTotals } from './hooks/userfinanceCalculations'
 import RecieptView from '../../RecieptFolder/RecieptView';
 import RecieptViewRE from './ReceiptViewRE';
+import RecieptViewREBackup from './ReceiptViewREBackup';
+import { PDFViewer } from '@react-pdf/renderer';
+import ContractPDF from '../components/ContractPDF';
+import ContractDetailsPDF from '../components/ContractDetailsPDF';
+import RenewalNoticePDF from '../components/RenewalNoticePDF';
+import PrintInvoicePDF from '../components/PrintInvoicePDF';
 
 export default function TenancyContractRegister() {
   const navigate = useNavigate();
@@ -43,6 +49,13 @@ export default function TenancyContractRegister() {
   const [rentAllocationDesc, setRentAllocationDesc] = useState("");
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [duplicateContractNo, setDuplicateContractNo] = useState("");
+  const [showNoContractModal, setShowNoContractModal] = useState(false);
+  const [noContractNumber, setNoContractNumber] = useState("");
+  const [showContractPDF, setShowContractPDF] = useState(false);
+  const [showContractDetailsPDF, setShowContractDetailsPDF] = useState(false);
+  const [showRenewalNoticePDF, setShowRenewalNoticePDF] = useState(false);
+  const [showPrintInvoicePDF, setShowPrintInvoicePDF] = useState(false);
+  const [savingRentAlloc, setSavingRentAlloc] = useState(false);
 
   const currentUserfromLocal = JSON.parse(localStorage.getItem("currentUser"))
   const vatPfromLocal = currentUserfromLocal[0].vatp
@@ -301,7 +314,7 @@ export default function TenancyContractRegister() {
       const url = `${apiPaths[0]?.API_CONFIG}/api/DocumentEditDetails/${companyCode}/CONTRACT/${contractNo.trim()}/-`;
       const res = await axios.get(url);
       const c = Array.isArray(res.data) ? res.data[0] : res.data;
-      if (!c) { alert("No contract found for number: " + contractNo); return; }
+      if (!c) { setNoContractNumber(contractNo); setShowNoContractModal(true); return; }
 
       const formatDate = (val) => {
         if (!val) return '';
@@ -392,9 +405,48 @@ export default function TenancyContractRegister() {
         grossTotal: Number(c.set_GrossPayable) || prev.grossTotal,
       }));
 
+      fetchContractUnits(c.contractNo);
+
     } catch (err) {
       console.error("Error fetching contract details:", err);
       alert("Failed to fetch contract details. Please check the contract number.");
+    }
+  };
+
+  const fetchContractUnits = async (contractNo) => {
+    if (!contractNo || !contractNo.trim()) return;
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/CONTRACTUNITS/-/-/-/${contractNo.trim()}/-/1900-01-01/1900-01-01/-/-/-`;
+      const res = await axios.get(url);
+      const unitsData = Array.isArray(res.data) ? res.data : [];
+      console.log("unitsData:", unitsData)
+      if (unitsData.length > 0) {
+        const mapped = unitsData.map(u => ({
+          UnitID: u.UnitID || '',
+          UnitNo: u.UnitNo || '',
+          UnitName: u.UnitName || '',
+          UnitType: u.UnitType || '',
+          AnnualRent: Number(u.RentYear) || 0,
+          ServiceCharge: Number(u.ServiceYear) || 0,
+          DailyRent: Number(u.RentDay) || 0,
+          DailyServiceCharge: Number(u.ServiceDay) || 0,
+          Close_date: u.Close_date || '',
+          statu: u.statu || '',
+          status: u.status || '',
+          details: u.details || '',
+          ParkingCount: u.parking_count || '0',
+          ParkingNo: u.parking_no || '',
+          parking_Fee: Number(u.parking_Fee) || 0,
+          Total_UnitAmt: u.Total_UnitAmt || '',
+          contractno: u.contractno || '',
+        }));
+        setSelectedUnits(mapped);
+        console.log("Contract units loaded:", mapped);
+      }
+    } catch (err) {
+      console.error("Error fetching contract units:", err);
     }
   };
 
@@ -430,17 +482,9 @@ export default function TenancyContractRegister() {
       let department = localStorage.getItem("currentSelectedDepartment") || "-";
       let currentUserName = localStorage.getItem("currentUserName") || "admin";
       const now = new Date().toISOString();
-
-
-
-
-
       const isEdit = !!location.state?.contractNo || (data.header.status === 'APPROVED' && data.header.type !== 'NEW');
-
       const unitIds = selectedUnits.map(u => u.UnitID || u.unit_id || '').filter(Boolean).join(',');
-
       const calculatedResults = calculate()
-
       const payload = [{
         CmpCode: companyCode,
         mode: isEdit ? 'EDIT' : 'ENTRY',
@@ -470,7 +514,7 @@ export default function TenancyContractRegister() {
         CURR_STATUS: "APPROVED",//pending
         RV_DATE: new Date().toISOString(),
         INVNO: invoiceNoFromAPI || "0",
-        APPROVAL:  data.header.status || '',
+        APPROVAL: data.header.status || '',
         OBS1: data.contract.observation1 || null,
         OBS2: data.contract.observation2 || null,
         OBS3: data.contract.observation3 || null,
@@ -523,7 +567,8 @@ export default function TenancyContractRegister() {
         TaxPerc: "",//pending
         DEWA: "",//pending
         commi: Number(data.contract.commissionFee) || 0, //pending
-        ejari: Number(data.contract.ejariFee) + (financeTotals.ejariVat || 0), //-->ejari with vat
+        // ejari: Number(data.contract.ejariFee) + (financeTotals.ejariVat || 0), //-->ejari with vat
+        ejari: Number(data.contract.ejariFee), //-->ejari with vat
         inclVat: "Yes", //pending 
         presettled: Number(data.contract.preSettled) || 0, //pending 
         ShopID: data.logistics.shopId || "",
@@ -536,10 +581,6 @@ export default function TenancyContractRegister() {
         WMeterCharge: Number(data.logistics.waterMeterCharge) || 0,
         WRate: Number(data.logistics.waterRate) || 0,
         invoiceDesc: rentAllocationDesc,
-
-
-        // Discount: Number(data.contract.discount) || 0,//pending
-
       }];
 
       console.log('Contract Information Save Payload:', JSON.stringify(payload, null, 2));
@@ -551,6 +592,42 @@ export default function TenancyContractRegister() {
       );
 
       console.log('Contract Information Save Response:', response.data);
+
+      if (selectedUnits.length > 0) {
+        try {
+          const companyCodeLocal = localStorage.getItem("companyCode") || "SUNRISEWEB";
+          const unitsPayload = selectedUnits.map(unit => ({
+            mode: isEdit ? 'EDIT' : 'ENTRY',
+            cmpcode: companyCodeLocal,
+            contractno: data.header.contractNo || '',
+            Unit_id: unit.UnitID || unit.unit_id || '',
+            // Unit_no: unit.UnitNo || unit.UnitNo || '',
+            Unit_name: unit.UnitName || unit.UnitNo || '',
+            Close_date: data.contract.periodTo || '',
+            statu: 'Active',
+            RentDay: Number(unit.DailyRent) || 0,
+            RentYear: Number(unit.AnnualRent) || 0,
+            ServiceDay: Number(unit.DailyServiceCharge) || 0,
+            ServiceYear: Number(unit.ServiceCharge) || 0,
+            Total_UnitAmt: String((Number(unit.AnnualRent) || 0) + (Number(unit.ServiceCharge) || 0)),
+            parking_count: String(unit.ParkingCount || '0'),
+            parking_no: unit.ParkingNo || '',
+            parking_Fee: Number(unit.parking_Fee) || 0,
+            status: 'Active',
+            details: unit.details || ''
+          }));
+
+          await axios.post(
+            `${apiPaths[0]?.API_CONFIG}/api/ContractUnitsReg`,
+            unitsPayload,
+            { headers: { 'Content-Type': 'application/json' } }
+          );
+          console.log('Contract units saved successfully');
+        } catch (unitError) {
+          console.error('Error saving contract units:', unitError);
+        }
+      }
+
       alert('Contract information saved successfully!');
     } catch (error) {
       console.error('Error saving contract information:', error);
@@ -1021,9 +1098,12 @@ export default function TenancyContractRegister() {
     ejariFee: 0,
     ejariVat: 0,
     commissionFee: 0,
-    parkingFee: 0,
+    commissionVatAmt: 0,
+    commissionFeeExlVat: 0,
     discount: 0,
     otherFee: 0,
+    otherFeeExlVat: 0,
+    
     preSettled: 0,
     totalRent: 0,
     totalService: 0,
@@ -1031,8 +1111,9 @@ export default function TenancyContractRegister() {
     serviceVatPercent: vatp,
     vatAmt: 0,
     serviceVatAmt: 0,
-    commissionVatAmt: 0,
+    parkingFee: 0,
     parkingFeeVat: 0,
+    parkingFeeExlVat: 0,
     grossTotal: 0,
     netIncome: 0,
     netRent: 0,
@@ -1040,6 +1121,14 @@ export default function TenancyContractRegister() {
     netCommission: 0,
     totalAllocation: 0,
     totalUnits: 0
+  });
+
+  const [customVatPercents, setCustomVatPercents] = useState({
+    rent: '',
+    service: '',
+    otherFee: '',
+    parking: '',
+    commission: '',
   });
 
   // Use the calculation hook
@@ -1059,14 +1148,19 @@ export default function TenancyContractRegister() {
         data.contract,
         selectedUnits,
         selectedBuilding,
-        dateMetrics
+        dateMetrics,
+        customVatPercents
       );
       setFinanceTotals(totals);
 
       const netIncome = totals.netIncome || 0;
       update('rentAlloc', 'totalIncome', netIncome);
     }
-  }, [data.contract, selectedUnits, selectedBuilding, dateMetrics]);
+  }, [data.contract, selectedUnits, selectedBuilding, dateMetrics, customVatPercents]);
+
+  const handleCustomVatChange = (field, value) => {
+    setCustomVatPercents(prev => ({ ...prev, [field]: value }));
+  };
 
 
   const handleInputChange = (section, field, value) => {
@@ -1081,7 +1175,8 @@ export default function TenancyContractRegister() {
           { ...data.contract, [field]: value },
           selectedUnits,
           selectedBuilding,
-          dateMetrics
+          dateMetrics,
+          customVatPercents
         );
         setFinanceTotals(totals);
       }, 100);
@@ -1094,10 +1189,81 @@ export default function TenancyContractRegister() {
     console.log('Calculation results:', results);
   };
 
+  const saveRentAllocation = async () => {
+    if (!data.header.contractNo || !data.header.contractNo.trim()) {
+      alert('Please enter a contract number first.');
+      return;
+    }
+    if (!rentAllocRows || rentAllocRows.length === 0) {
+      alert('No rent allocation rows to save. Please generate allocation first.');
+      return;
+    }
+    setSavingRentAlloc(true);
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+      const department = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+
+      const netIncome = Number(financeTotals.netIncome) || 1;
+
+      const payload = rentAllocRows.map((row) => ({
+        CmpCode: companyCode,
+        mode: "ENTRY",
+        contractno: data.header.contractNo || '',
+        deptno: department,
+        inv_date: row.pdate || new Date().toISOString(),
+        description: row.desc || rentAllocationDesc || '',
+        amount: Number(row.amount) || 0,
+        statu: "PENDING",
+        IB1: Number(data.contract.rent) || 0,
+        IP1: Number((Number(financeTotals.netRent) / netIncome) * 100).toFixed(1),
+        IB1_INC: selectedBuilding?.RentalIncomeAccount || '',
+        IB1_PPINC: selectedBuilding?.RentalIncomeAccountPP || '',
+        IB2: Number(data.contract.serviceCharge) || 0,
+        IP2: Number((Number(financeTotals.serviceCharge) / netIncome) * 100).toFixed(1),
+        IB2_INC: selectedBuilding?.MaintenanceIncomeAccount || '',
+        IB2_PPINC: selectedBuilding?.MaintenanceIncomeAccountPP || '',
+        IB3: Number(data.contract.ejariFee) || 0,
+        IP3: Number((Number(financeTotals.ejariFee) / netIncome) * 100).toFixed(1),
+        IB3_INC: selectedBuilding?.EjariIncomeAccount || '',
+        IB3_PPINC: selectedBuilding?.EjariIncomeAccountPP || '',
+        IB4: Number(data.contract.otherFee) || 0,
+        IP4: Number((Number(financeTotals.otherFee) / netIncome) * 100).toFixed(1),
+        IB4_INC: selectedBuilding?.EjariIncomeAccount || '',
+        IB4_PPINC: selectedBuilding?.EjariIncomeAccountPP || '',
+        IB5: Number(data.contract.parkingFee) || 0,
+        IP5: Number((Number(financeTotals.parkingFee) / netIncome) * 100).toFixed(1),
+        IB5_INC: selectedBuilding?.ParkingIncomeAccount || '',
+        IB5_PPINC: selectedBuilding?.ParkingIncomeAccountPP || '',
+        IB6: Number(data.contract.commissionFee) || 0,
+        IP6: Number((Number(financeTotals.commissionFee) / netIncome) * 100).toFixed(1),
+        IB6_INC: selectedBuilding?.CommissionIncomeAccount || '',
+        IB6_PPINC: selectedBuilding?.CommissionIncomeAccountPP || '',
+      }));
+
+      console.log('Rent Allocation Save Payload:', JSON.stringify(payload, null, 2));
+
+      const response = await axios.post(
+        `${apiPaths[0]?.API_CONFIG}/api/ContractInvSchedule`,
+        payload,
+        { headers: { 'Content-Type': 'application/json' } }
+      );
+
+      console.log('Rent Allocation Save Response:', response.data);
+      alert('Rent allocation saved successfully!');
+    } catch (error) {
+      console.error('Error saving rent allocation:', error);
+      alert('Failed to save rent allocation: ' + (error.response?.data?.message || error.message));
+    } finally {
+      setSavingRentAlloc(false);
+    }
+  };
+
 
   console.log("selectedBuilding:", selectedBuilding)
   console.log("selectedBuilding.PDCAccount:", selectedBuilding.PDCAccount)
   console.log("selectedBuilding.CashAccount:", selectedBuilding.CashAccount)
+  console.log("selectedBuilding.EjariIncomeAccount:", selectedBuilding.EjariIncomeAccount)
 
 
   ///////////////////////////////////////////////////////////
@@ -1438,7 +1604,7 @@ export default function TenancyContractRegister() {
                         <th className="p-3">S.Charge/Year</th>
                         <th className="p-3">S.Charge/Day</th>
                         <th className="p-3">Type</th>
-                        <th className="p-3">Status</th>
+                        {/* <th className="p-3">Status</th> */}
                         <th className="p-3">Parking Count</th>
                         <th className="p-3">Parking No</th>
                         <th className="p-3 text-center">Action</th>
@@ -1489,9 +1655,9 @@ export default function TenancyContractRegister() {
                             </td>
                             <td className="p-3 text-center">{totalPeriodDays > 0 ? (Number(unit.ServiceCharge || 0) / 365).toLocaleString(undefined, { minimumFractionDigits: 10, maximumFractionDigits: 10 }) : '-'}</td>
                             <td className="p-3 text-center">{unit.UnitType || '-'}</td>
-                            <td className="p-3 text-center">{unit.UnitStatus || '-'}</td>
+                            {/* <td className="p-3 text-center">{unit.UnitStatus || '-'}</td> */}
                             <td className="p-3 text-center">{unit.ParkingCount || '-'}</td>
-                            <td className="p-3 text-center">{unit.ParkingCount || '-'}</td>
+                            <td className="p-3 text-center">{unit.ParkingNo || '-'}</td>
                             <td className="p-3 text-center">
                               <button
                                 type="button"
@@ -1733,18 +1899,29 @@ export default function TenancyContractRegister() {
                           type="number"
                           value={data.contract.rent || ''}
                           readOnly
-                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none cursor-not-allowed"
+                          className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none cursor-not-allowed"
                           placeholder="0.00"
                         />
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {selectedBuilding.RentalIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.RentalIncomeAccount}</span>}
                           {selectedBuilding.RentalIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.RentalIncomeAccountPP}</span>}
+                          {financeTotals.netIncome > 0 && financeTotals.netRent > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.netRent / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-1">
-                        {/* <span className="text-slate-500">Rent VAT ({financeTotals.vatPercent}%): </span> */}
-                        <span className="text-slate-500">Rent VAT ({financeTotals.vatPercent}%): </span>
-                        <span className="font-semibold text-slate-700">{Number(financeTotals.vatAmt || 0).toLocaleString()} {currencyFromLocal}</span>
+                        <span className="text-slate-500 flex items-center gap-1">
+                          Rent VAT (
+                          <input
+                            type="number"
+                            value={customVatPercents.rent !== '' ? customVatPercents.rent : financeTotals.vatPercent}
+                            onChange={(e) => handleCustomVatChange('rent', e.target.value)}
+                            className="w-12 text-center text-[11px] bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                          />%):
+                        </span>
+                        <span className="p-2 border border-gray-300 bg-gray-200 cursor-not-allowed rounded font-semibold text-slate-700">{Number(financeTotals.vatAmt || 0).toLocaleString()} </span>
                       </div>
                       <div className="flex items-center justify-between py-1.5 px-2 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
                         <span className="text-emerald-600 font-medium">Net Rent</span>
@@ -1760,49 +1937,136 @@ export default function TenancyContractRegister() {
                       </div>
                       <div className="flex flex-col">
                         <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Deposit</label>
-                        <input
+                        {/* <input
                           type="number"
                           value={data.contract.deposit || ''}
                           onChange={(e) => update('contract', 'deposit', e.target.value)}
                           className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                           placeholder="0.00"
+                        /> */}
+
+
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={data.contract.deposit || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            // Allow only numbers with up to one decimal point
+                            if (/^\d*\.?\d*$/.test(value)) {
+                              update('contract', 'deposit', value);
+                            }
+                          }}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                          placeholder="0.00"
                         />
                       </div>
                       <div className="flex flex-col">
                         <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Ejari Fee</label>
-                        <input
+                        {/* <input
                           type="number"
                           value={data.contract.ejariFee || ''}
                           onChange={(e) => update('contract', 'ejariFee', e.target.value)}
                           className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                           placeholder="0.00"
-                        />
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {selectedBuilding.EjariIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.EjariIncomeAccount}</span>}
-                          {selectedBuilding.EjariIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.EjariIncomeAccountPP}</span>}
-                        </div>
-                      </div>
-                      <div className="flex flex-col">
-                        <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Other Fee</label>
+                        /> */}
+
+
                         <input
-                          type="number"
-                          value={data.contract.otherFee || ''}
-                          onChange={(e) => update('contract', 'otherFee', e.target.value)}
-                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                          type="text"
+                          inputMode="decimal"
+                          value={data.contract.ejariFee || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            // Allow only numbers with up to one decimal point
+                            if (/^\d*\.?\d*$/.test(value)) {
+                              update('contract', 'ejariFee', value);
+                            }
+                          }}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                           placeholder="0.00"
                         />
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {selectedBuilding.EjariIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.EjariIncomeAccount}</span>}
                           {selectedBuilding.EjariIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.EjariIncomeAccountPP}</span>}
+                          {financeTotals.netIncome > 0 && financeTotals.ejariFee > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.ejariFee / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
                         </div>
                       </div>
+                      <div className="flex flex-col">
+                        {/* <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Other Fee (Incl. VAT)</label> */}
+                        <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Other Fee incl vat </label>
+                        {/* <input
+                          type="number"
+                          value={data.contract.otherFee || ''}
+                          onChange={(e) => update('contract', 'otherFee', e.target.value)}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                          placeholder="0.00"
+                        /> */}
+
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={data.contract.otherFee || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            // Allow only numbers with up to one decimal point
+                            if (/^\d*\.?\d*$/.test(value)) {
+                              update('contract', 'otherFee', value);
+                            }
+                          }}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                          placeholder="0.00"
+                        />
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {selectedBuilding.EjariIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.EjariIncomeAccount}</span>}
+                          {selectedBuilding.EjariIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.EjariIncomeAccountPP}</span>}
+                          {financeTotals.netIncome > 0 && financeTotals.otherFee > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.otherFee / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
+                        </div>
+                      </div>
+                      <div className="flex flex-col">
+                        <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                          Other Fee VAT (
+                          <input
+                            type="number"
+                            value={customVatPercents.otherFee !== '' ? customVatPercents.otherFee : financeTotals.otherFeeVatPercent ?? financeTotals.vatPercent}
+                            onChange={(e) => handleCustomVatChange('otherFee', e.target.value)}
+                            className="w-12 text-center text-[10px] bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                          />%)
+                        </label>
+
+                        {/* <input
+                          type="number"
+                          value={Number(financeTotals.otherFeeVat || 0).toLocaleString()}
+                          // onChange={(e) => update('contract', 'otherFee', e.target.value)}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                          placeholder="0.00"
+                        /> */}
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.otherFeeVat || 0).toLocaleString()}
+                      </div>
+
+                      </div>
+                        <div className="flex flex-col">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                        Other Fee Excl VAT 
+                      </label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.otherFeeExlVat || 0).toLocaleString()}
+                      </div>
+                    </div>
                     </div>
 
                     {/* Column 3: Service Charge, Discount & Parking */}
                     <div className="space-y-3 pl-4">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Service & Extras</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Service</span>
                       </div>
                       <div className="flex flex-col">
                         <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Service Charge</label>
@@ -1810,25 +2074,64 @@ export default function TenancyContractRegister() {
                           type="number"
                           value={data.contract.serviceCharge || ''}
                           readOnly
-                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none cursor-not-allowed"
+                          className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none cursor-not-allowed"
                           placeholder="0.00"
                         />
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {selectedBuilding.MaintenanceIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.MaintenanceIncomeAccount}</span>}
                           {selectedBuilding.MaintenanceIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.MaintenanceIncomeAccountPP}</span>}
+                          {financeTotals.netIncome > 0 && financeTotals.serviceCharge > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.serviceCharge / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
                         </div>
                       </div>
+                      <div className="flex flex-col">
+                        <label className="text-slate-500 text-[10px] uppercase tracking-wider mt-1">S.C After Discount</label>
+                        <input
+                          type="number"
+                          value={data.contract.serviceCharge - data.contract.discount || ''}
+                          readOnly
+                          className="mt-1 w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none cursor-not-allowed"
+                          placeholder="0.00"
+                        />
+
+                      </div>
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-slate-500">S.C. VAT ({financeTotals.serviceVatPercent}%): </span>
-                        <span className="font-semibold text-slate-700">{Number(financeTotals.serviceVatAmt || 0).toLocaleString()} {currencyFromLocal}</span>
+                        <span className="text-slate-500 flex items-center gap-1">
+                          S.C. VAT (
+                          <input
+                            type="number"
+                            value={customVatPercents.service !== '' ? customVatPercents.service : financeTotals.serviceVatPercent}
+                            onChange={(e) => handleCustomVatChange('service', e.target.value)}
+                            className="w-12 text-center text-[11px] bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                          />%):
+                        </span>
+                        <span className="font-semibold bg-gray-200  border border-gray-300 cursor-not-allowed p-2 rounded text-slate-700">{Number(financeTotals.serviceVatAmt || 0).toLocaleString()} </span>
                       </div>
                       <div className="flex flex-col">
                         <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Discount</label>
-                        <input
+                        {/* <input
                           type="number"
                           value={data.contract.discount || ''}
                           onChange={(e) => update('contract', 'discount', e.target.value)}
                           className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-rose-400 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-rose-500/40 focus:border-rose-500/40 transition-all placeholder-slate-600"
+                          placeholder="0.00"
+                        /> */}
+
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={data.contract.discount || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            // Allow only numbers with up to one decimal point
+                            if (/^\d*\.?\d*$/.test(value)) {
+                              update('contract', 'discount', value);
+                            }
+                          }}
+                          className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                           placeholder="0.00"
                         />
                       </div>
@@ -1840,81 +2143,198 @@ export default function TenancyContractRegister() {
                   <div className="border-t border-gray-300"></div>
 
                   {/* Bottom Row: Fees, Totals & Net Income */}
-                  <div className="grid grid-cols-4 gap-3">
+                  <div className="grid grid-cols-3 gap-3 ">
 
                     {/* Parking */}
-                    <div className="flex flex-col">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Parking Fee</label>
-                      <input
+                    <div className="flex flex-col justify-end mt-2">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Parking Fee Incl vat</label>
+                      {/* <input
                         type="number"
                         value={data.contract.parkingFee || ''}
                         onChange={(e) => update('contract', 'parkingFee', e.target.value)}
+                        className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                        placeholder="0.00"
+                      /> */}
+
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={data.contract.parkingFee || ''}
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          // Allow only numbers with up to one decimal point
+                          if (/^\d*\.?\d*$/.test(value)) {
+                            update('contract', 'parkingFee', value);
+                          }
+                        }}
                         className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                         placeholder="0.00"
                       />
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {selectedBuilding.ParkingIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.ParkingIncomeAccount}</span>}
                         {selectedBuilding.ParkingIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.ParkingIncomeAccountPP}</span>}
+                        {financeTotals.netIncome > 0 && financeTotals.parkingFee > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.parkingFee / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
                       </div>
                     </div>
 
                     {/* Parking VAT */}
-                    <div className="flex flex-col">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Parking. VAT ({financeTotals.vatPercent}%)</label>
-                      <div className="w-full bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
-                        {Number(financeTotals.parkingFeeVat || 0).toLocaleString()} {currencyFromLocal}
+                    <div className="flex flex-col ">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                        Parking. VAT (
+                        <input
+                          type="number"
+                          value={customVatPercents.parking !== '' ? customVatPercents.parking : financeTotals.parkingVatPercent ?? financeTotals.vatPercent}
+                          onChange={(e) => handleCustomVatChange('parking', e.target.value)}
+                          className=" w-12 text-center text-[10px] bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                        />%)
+                      </label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.parkingFeeVat || 0).toLocaleString()}
+                      </div>
+                    </div>
+                    
+                    {/* Parking Excl VAT */}
+                    <div className="flex flex-col mt-2">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                        Parking Excl VAT 
+                      </label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.parkingFeeExlVat || 0).toLocaleString()}
                       </div>
                     </div>
 
                     {/* Commission */}
-                    <div className="flex flex-col">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Commission</label>
-                      <input
+                    <div className="flex flex-col mt-2">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Commission incl vat</label>
+                      {/* <input
                         type="number"
                         value={data.contract.commissionFee || ''}
                         onChange={(e) => update('contract', 'commissionFee', e.target.value)}
+                        className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
+                        placeholder="0.00"
+                      /> */}
+
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={data.contract.commissionFee || ''}
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          // Allow only numbers with up to one decimal point
+                          if (/^\d*\.?\d*$/.test(value)) {
+                            update('contract', 'commissionFee', value);
+                          }
+                        }}
                         className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                         placeholder="0.00"
                       />
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {selectedBuilding.CommissionIncomeAccount && <span className="px-2 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20 rounded-md">INC: {selectedBuilding.CommissionIncomeAccount}</span>}
                         {selectedBuilding.CommissionIncomeAccountPP && <span className="px-2 py-0.5 text-[9px] font-medium bg-violet-500/15 text-violet-400 border border-violet-500/20 rounded-md">PP: {selectedBuilding.CommissionIncomeAccountPP}</span>}
+                        {financeTotals.netIncome > 0 && financeTotals.commissionFee > 0 && <span className="px-2 py-0.5 text-[9px] font-medium bg-emerald-500/15  text-emerald-600 border border-emerald-500/20 rounded-md">{((financeTotals.commissionFee / financeTotals.netIncome) * 100).toFixed(1)}% of NI</span>}
                       </div>
                     </div>
 
                     {/* Commission VAT */}
+                    <div className="flex flex-col mt-1">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                        Commission VAT (
+                        <input
+                          type="number"
+                          value={customVatPercents.commission !== '' ? customVatPercents.commission : financeTotals.commissionVatPercent ?? financeTotals.vatPercent}
+                          onChange={(e) => handleCustomVatChange('commission', e.target.value)}
+                          className="w-12 text-center text-[10px] bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                        />%)
+                      </label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.commissionVatAmt || 0).toLocaleString()}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col mt-2">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                        Commission Excl VAT 
+                      </label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.commissionFeeExlVat || 0).toLocaleString()}
+                      </div>
+                    </div>
+
+                    {/* Others Total VAT */}
                     <div className="flex flex-col">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Comm. VAT ({financeTotals.vatPercent}%)</label>
-                      <div className="w-full bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
-                        {Number(financeTotals.commissionVatAmt || 0).toLocaleString()} {currencyFromLocal}
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Others Total VAT</label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.totalOthersVAT || 0).toLocaleString()}
+                      </div>
+                    </div>
+
+                    {/* Total */}
+                    <div className="flex flex-col">
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Total</label>
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.total || 0).toLocaleString()}
                       </div>
                     </div>
 
                     {/* Gross Total */}
                     <div className="flex flex-col">
                       <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Gross Total</label>
-                      <div className="w-full bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
-                        {Number(financeTotals.grossTotal || 0).toLocaleString()} {currencyFromLocal}
+                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                        {Number(financeTotals.grossTotal || 0).toLocaleString()}
                       </div>
                     </div>
+
+
 
                     {/* Pre-Settled */}
                     <div className="flex flex-col">
                       <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Pre-Settled</label>
-                      <input
+                      {/* <input
                         type="number"
                         value={data.contract.preSettled || ''}
                         onChange={(e) => update('contract', 'preSettled', e.target.value)}
-                        className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-amber-400 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500/40 focus:border-amber-500/40 transition-all placeholder-slate-600"
+                        className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-amber-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500/40 focus:border-amber-500/40 transition-all placeholder-slate-600"
+                        placeholder="0.00"
+                      /> */}
+
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={data.contract.preSettled || ''}
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          // Allow only numbers with up to one decimal point
+                          if (/^\d*\.?\d*$/.test(value)) {
+                            update('contract', 'preSettled', value);
+                          }
+                        }}
+                        className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                         placeholder="0.00"
                       />
                     </div>
 
                     {/* Net Income - Highlighted */}
                     <div className="flex flex-col col-span-2">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Net Income</label>
+                      {/* <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1">Net Income</label> */}
+                      <label className="text-slate-500 text-[10px] uppercase tracking-wider my-1"></label>
                       <div className="w-full bg-blue-500/10 border border-blue-500/30 rounded-lg text-right font-bold text-blue-400 py-2 px-3 text-lg">
-                        {Number(financeTotals.netIncome || 0).toLocaleString()} {currencyFromLocal}
+                        <div className="flex justify-between">
+
+                          <span className="text-blue-400 font-semibold font-medium">Net Income</span>
+                          <span>
+
+                            {Number(financeTotals.netIncome || 0).toLocaleString()} {currencyFromLocal}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -1962,13 +2382,27 @@ export default function TenancyContractRegister() {
                             update('rentAlloc', 'totalIncome', financeTotals.netIncome || 0);
                           }
                         }}
-                        className={`px-4 py-2 font-medium text-sm rounded-lg transition-all shadow-xs mt-6 ${
-                          data.header.status !== "APPROVED"
-                            ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                            : "bg-blue-600 hover:bg-blue-700 text-white"
-                        }`}
+                        className={`px-4 py-2 font-medium text-sm rounded-lg transition-all shadow-xs mt-6 ${data.header.status !== "APPROVED"
+                          ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                          : "bg-blue-600 hover:bg-blue-700 text-white"
+                          }`}
                       >
                         Generate
+                      </button>
+                    </span>
+                  </Tooltip>
+                  <Tooltip title={rentAllocRows.length === 0 ? "Generate allocation first" : !data.header.contractNo ? "Enter contract number first" : ""} arrow placement="top">
+                    <span>
+                      <button
+                        type="button"
+                        disabled={rentAllocRows.length === 0 || !data.header.contractNo || savingRentAlloc}
+                        onClick={saveRentAllocation}
+                        className={`px-4 py-2 font-medium text-sm rounded-lg transition-all shadow-xs mt-6 ${rentAllocRows.length === 0 || !data.header.contractNo || savingRentAlloc
+                          ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                          : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                          }`}
+                      >
+                        {savingRentAlloc ? "Saving..." : "Save Schedule"}
                       </button>
                     </span>
                   </Tooltip>
@@ -2069,6 +2503,8 @@ export default function TenancyContractRegister() {
                         </tr>
                       </tbody>
                     </table>
+
+
                   </div>
 
                   <div className="flex flex-col items-center gap-3 my-8">
@@ -2079,13 +2515,31 @@ export default function TenancyContractRegister() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 mt-8 mb-4">
-                  <button type="button" className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-all shadow-xs">Payment Voucher</button>
-                  <button type="button" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-all shadow-xs">Receipt Voucher</button>
+                  <Tooltip title={!data.header.contractNo ? "Please enter a contract number first" : ""} arrow>
+                    <span>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/settlementReciept", { state: { contractNo: data.header.contractNo } })}
+                        disabled={!data.header.contractNo}
+                        className={`px-4 py-2 text-white text-xs font-semibold rounded-lg transition-all shadow-xs ${!data.header.contractNo ? 'bg-gray-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                      >Receipt Voucher</button>
+                    </span>
+                  </Tooltip>
+                  <Tooltip title={!data.header.contractNo ? "Please enter a contract number first" : ""} arrow>
+                    <span>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/settlementPayment", { state: { contractNo: data.header.contractNo } })}
+                        disabled={!data.header.contractNo}
+                        className={`px-4 py-2 text-white text-xs font-semibold rounded-lg transition-all shadow-xs ${!data.header.contractNo ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+                      >Payment Voucher</button>
+                    </span>
+                  </Tooltip>
                   <button type="button" className="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-all shadow-xs">Settlement Print</button>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="">
+                  {/* <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                         <th className="p-3.5">Sl No</th>
@@ -2121,7 +2575,9 @@ export default function TenancyContractRegister() {
                         </tr>
                       )}
                     </tbody>
-                  </table>
+                  </table> */}
+
+                  <RecieptViewREBackup contractNo={data.header.contractNo} />
                 </div>
               </Card>
             </div>
@@ -2130,29 +2586,30 @@ export default function TenancyContractRegister() {
 
         {/* TAB 4: RECEIPT DETAILS */}
         {activeTab === 'receipt_details' && (
-          <div className="space-y-2 animate-fadeIn">
+          <div className=" animate-fadeIn">
             <Card title="Receipts">
-              <div className="flex flex-wrap items-center gap-2 ">
-                {/* <div className="flex gap-2 items-center justify-center">
+
+              {/* <div className="flex gap-2 items-center justify-center">
                   <Input label="Date" type="date" value={data.receipts.date} onChange={(e) => update('receipts', 'date', e.target.value)} />
                   <Input label="VR No" value={data.receipts.vrNo} onChange={(e) => update('receipts', 'vrNo', e.target.value)} />
                 </div> */}
-                <div className='flex justify-center items-center gap-4'>
-                  <Tooltip title={!data.contract.tenantAccount ? "Select tenancy to create receipt" : Number(data.contract.rent) <= 0 ? "Enter rent amount in contract information" : ""} arrow>
-                    <span>
-                      {/* <button type="button" onClick={() => navigate('/newReceipt', { state: { contractNo: data.header.contractNo, tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.tenantAmount) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', pdcAccount: selectedBuilding?.PDCAccount || '' } })} disabled={!data.contract.tenantAccount || Number(data.contract.rent) <= 0} className={`px-4 py-2 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs ${data.contract.tenantAccount && Number(data.contract.rent) > 0 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>New Receipt</button> */}
-                      <button type="button" onClick={() => navigate('/newReceipt', { state: { contractNo: data.header.contractNo, tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.tenantAmount) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', pdcAccount: selectedBuilding?.PDCAccount || '', cashAccount: selectedBuilding?.CashAccount || '' } })} className={`px-4 py-2 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs ${data.contract.tenantAccount && Number(data.contract.rent) > 0 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>New Receipt</button>
-                    </span>
-                  </Tooltip>
-                  <button type="button" onClick={() => navigate('/newReceipt', { state: { tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.rent) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', openModifyReceipt: true, receiptData: data.receipts, pdcAccount: selectedBuilding?.PDCAccount || '', cashAccount: selectedBuilding?.CashAccount || '' } })} className="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">View/Modify Receipt</button>
-                </div>
-                {/* <button type="button" className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Hold</button> */}
-                {/* <button type="button" className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Unhold</button> */}
-                <button type="button" className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Reverse</button>
-                <button type="button" className="px-3 py-1.5 bg-blue-60 hover:bg-blue-100 text-blue-700 border border-blue-200  text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">PDC Transfers</button>
-                {/* <button type="button" className="px-3 py-1.5 bg-green-100 hover:bg-green-200 text-green-700 border border-green-400 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs"> Bounce</button>
-                <button type="button" className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs"> Re-depo</button> */}
+              <div className='flex justify-start items-start gap-4 '>
+                <Tooltip title={!data.contract.tenantAccount ? "Select tenancy to create receipt" : Number(data.contract.rent) <= 0 ? "Enter rent amount in contract information" : ""} arrow>
+                  <span>
+                    {/* <button type="button" onClick={() => navigate('/newReceipt', { state: { contractNo: data.header.contractNo, tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.tenantAmount) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', pdcAccount: selectedBuilding?.PDCAccount || '' } })} disabled={!data.contract.tenantAccount || Number(data.contract.rent) <= 0} className={`px-4 py-2 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs ${data.contract.tenantAccount && Number(data.contract.rent) > 0 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>New Receipt</button> */}
+                    <button type="button" onClick={() => navigate('/newReceipt', { state: { contractNo: data.header.contractNo, tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.tenantAmount) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', pdcAccount: selectedBuilding?.PDCAccount || '', ejariAccount: selectedBuilding?.EjariIncomeAccount || '', depositAccount: selectedBuilding?.DepositAccount, commissionAccount: selectedBuilding?.CommissionIncomeAccount, cashAccount: selectedBuilding?.CashAccount || '', ejariAmount: Number(data.contract.ejariFee) || 0, depositAmount: Number(data.contract.deposit) || 0, commissionAmount: Number(data.contract.commissionFee) || 0 } })} className={`px-4 py-2 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs ${data.contract.tenantAccount && Number(data.contract.rent) > 0 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>New Receipt</button>
+                  </span>
+                </Tooltip>
+                <button type="button" onClick={() => navigate('/newReceipt', { state: { tenantCode: data.contract.tenantAccount, tenantName: data.contract.tenantName, fromTab: 'receipt_details', tenantAmount: Number(data.contract.rent) || 0, rent: Number(data.contract.rent) || 0, periodFrom: data.contract.periodFrom || '', periodTo: data.contract.periodTo || '', openModifyReceipt: true, receiptData: data.receipts, pdcAccount: selectedBuilding?.PDCAccount || '', cashAccount: selectedBuilding?.CashAccount || '' } })} className="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">View/Modify Receipt</button>
+                {/* <button type="button" className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Reverse</button> */}
+                {/* <button type="button" className="px-3 py-1.5 bg-blue-60 hover:bg-blue-100 text-blue-700 border border-blue-200  text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">PDC Transfers</button> */}
               </div>
+              {/* <button type="button" className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Hold</button> */}
+              {/* <button type="button" className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs">Unhold</button> */}
+
+              {/* <button type="button" className="px-3 py-1.5 bg-green-100 hover:bg-green-200 text-green-700 border border-green-400 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs"> Bounce</button>
+                <button type="button" className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm mt-6 font-semibold rounded-lg transition-all shadow-xs"> Re-depo</button> */}
+
 
 
               {/* <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -2189,6 +2646,7 @@ export default function TenancyContractRegister() {
               </div> */}
 
               <RecieptViewRE contractNo={data.header.contractNo} />
+
 
 
             </Card>
@@ -2249,10 +2707,54 @@ export default function TenancyContractRegister() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">Print Contract</button>
-            <button type="button" className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">Print Details</button>
-            <button type="button" className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">Print Invoice</button>
-            <button type="button" className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">Print Renewal Notice</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!data.header.contractNo) {
+                  alert('Please enter a contract number first.');
+                  return;
+                }
+                setShowContractPDF(true);
+              }}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5"
+            >
+              <Printer size={14} />
+              Print Contract
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!data.header.contractNo) {
+                  alert('Please enter a contract number first.');
+                  return;
+                }
+                setShowContractDetailsPDF(true);
+              }}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5"
+            >
+              <Printer size={14} />
+              Print Details
+            </button>
+            <button type="button" onClick={() => {
+                if (!data.header.contractNo) {
+                  alert('Please enter a contract number first.');
+                  return;
+                }
+                setShowPrintInvoicePDF(true);
+              }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
+              <Printer size={14} />
+              Print Invoice
+            </button>
+            <button type="button" onClick={() => {
+                if (!data.header.contractNo) {
+                  alert('Please enter a contract number first.');
+                  return;
+                }
+                setShowRenewalNoticePDF(true);
+              }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
+              <Printer size={14} />
+              Print Renewal Notice
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -2312,6 +2814,38 @@ export default function TenancyContractRegister() {
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
               >
                 Edit Existing
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {showNoContractModal && (
+        <Modal isOpen={showNoContractModal} onClose={() => { setShowNoContractModal(false); setNoContractNumber(""); }} title="Create New Contract" size="md" header={true}>
+          <div className="p-6 flex flex-col items-center gap-4">
+            <div className="text-sm text-slate-700 text-center">
+              No contract found for number: <span className="font-bold text-slate-900">{noContractNumber}</span>
+            </div>
+            <div className="text-xs text-slate-500 text-center">Would you like to create a new contract with this {noContractNumber}?</div>
+            <div className="flex gap-3 mt-2">
+              <button
+                onClick={() => {
+                  setShowNoContractModal(false);
+                  setNoContractNumber("");
+                  update("header", "contractNo", "");
+                }}
+                className="px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
+              >
+                No
+              </button>
+              <button
+                onClick={() => {
+                  setShowNoContractModal(false);
+                  setNoContractNumber("");
+                }}
+                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
+              >
+                Yes
               </button>
             </div>
           </div>
@@ -2428,6 +2962,80 @@ export default function TenancyContractRegister() {
                 </table>
               </div>
             </div>
+          </div>
+        </Modal>
+      )}
+
+      {showContractPDF && (
+        <Modal isOpen={showContractPDF} onClose={() => setShowContractPDF(false)} title="Contract PDF Preview" size="xxl" header={true}>
+          <div className="w-full h-[80vh]">
+            <PDFViewer width="100%" height="100%" showToolbar={true}>
+              <ContractPDF
+                data={data}
+                selectedUnits={selectedUnits}
+                selectedBuilding={selectedBuilding}
+                dateMetrics={dateMetrics}
+                financeTotals={financeTotals}
+                currencyFromLocal={currencyFromLocal}
+                selectedBuildingID={selectedBuildingID}
+              />
+            </PDFViewer>
+          </div>
+        </Modal>
+      )}
+
+      {showContractDetailsPDF && (
+        <Modal isOpen={showContractDetailsPDF} onClose={() => setShowContractDetailsPDF(false)} title="Contract Details PDF Preview" size="xxl" header={true}>
+          <div className="w-full h-[80vh]">
+            <PDFViewer width="100%" height="100%" showToolbar={true}>
+              <ContractDetailsPDF
+                data={data}
+                selectedUnits={selectedUnits}
+                selectedBuilding={selectedBuilding}
+                dateMetrics={dateMetrics}
+                financeTotals={financeTotals}
+                currencyFromLocal={currencyFromLocal}
+                selectedBuildingID={selectedBuildingID}
+                rentAllocRows={rentAllocRows}
+              />
+            </PDFViewer>
+          </div>
+        </Modal>
+      )}
+
+      {showRenewalNoticePDF && (
+        <Modal isOpen={showRenewalNoticePDF} onClose={() => setShowRenewalNoticePDF(false)} title="Renewal Notice PDF Preview" size="xxl" header={true}>
+          <div className="w-full h-[80vh]">
+            <PDFViewer width="100%" height="100%" showToolbar={true}>
+              <RenewalNoticePDF
+                data={data}
+                selectedUnits={selectedUnits}
+                selectedBuilding={selectedBuilding}
+                dateMetrics={dateMetrics}
+                financeTotals={financeTotals}
+                currencyFromLocal={currencyFromLocal}
+                selectedBuildingID={selectedBuildingID}
+              />
+            </PDFViewer>
+          </div>
+        </Modal>
+      )}
+
+      {showPrintInvoicePDF && (
+        <Modal isOpen={showPrintInvoicePDF} onClose={() => setShowPrintInvoicePDF(false)} title="Invoice PDF Preview" size="xxl" header={true}>
+          <div className="w-full h-[80vh]">
+            <PDFViewer width="100%" height="100%" showToolbar={true}>
+              <PrintInvoicePDF
+                data={data}
+                selectedUnits={selectedUnits}
+                selectedBuilding={selectedBuilding}
+                dateMetrics={dateMetrics}
+                financeTotals={financeTotals}
+                currencyFromLocal={currencyFromLocal}
+                selectedBuildingID={selectedBuildingID}
+                rentAllocRows={rentAllocRows}
+              />
+            </PDFViewer>
           </div>
         </Modal>
       )}

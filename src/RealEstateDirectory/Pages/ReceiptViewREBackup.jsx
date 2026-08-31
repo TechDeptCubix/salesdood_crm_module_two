@@ -17,6 +17,9 @@ const RecieptViewREBackup = ({ contractNo }) => {
     const receiptsPerPage = 50;
     const [selectedRV, setSelectedRV] = useState(null);
     const [holdStatusMap, setHoldStatusMap] = useState({});
+    const [receiptPaymentMode, setReceiptPaymentMode] = useState("receipt"); // "receipt" | "payment"
+
+    const isPayment = receiptPaymentMode === "payment";
 
     // Reset when contractNo changes
     useEffect(() => {
@@ -26,10 +29,10 @@ const RecieptViewREBackup = ({ contractNo }) => {
         setHoldStatusMap({});
     }, [contractNo]);
 
-    // Fetch receipts when contractNo, page, or search changes
+    // Fetch receipts when contractNo, page, search, or receiptPaymentMode changes
     useEffect(() => {
         fetchReceipts(currentPage, freesearch);
-    }, [contractNo, currentPage, freesearch]);
+    }, [contractNo, currentPage, freesearch, receiptPaymentMode]);
 
     const fetchReceipts = async (page = 1, search = "-") => {
         setIsLoading(true);
@@ -44,7 +47,8 @@ const RecieptViewREBackup = ({ contractNo }) => {
             const limit = isSearching ? 1000 : 100;
 
             // const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPT/-/-/-/${encodeURIComponent(search)}/-/${currentDepartment}/${page}/${limit}`;
-            const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/RECEIPTCONTRACT/${contractNo}/-/-/${encodeURIComponent(search)}/-/${currentDepartment}/${page}/${limit}`;
+            const docType = isPayment ? "PAYMENTCONTRACT" : "RECEIPTCONTRACT";
+            const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${contractNo}/-/-/${encodeURIComponent(search)}/-/${currentDepartment}/${page}/${limit}`;
 
             const response = await axios.get(apiUrl);
             setReceipts(response.data || []);
@@ -117,7 +121,24 @@ const RecieptViewREBackup = ({ contractNo }) => {
     return (
         <div className="mt-6 ">
             <div className="flex justify-between items-center gap-6">
-                <h2 className="text-xl text-gray-800 mb-4">Receipt View</h2>
+                {/* <h2 className="text-xl text-gray-800 mb-4">Receipt View</h2> */}
+
+                {/* Receipt / Payment Toggle */}
+                <div className="flex items-center gap-2 mb-4">
+                    <span className={`text-sm font-medium ${!isPayment ? 'text-blue-600' : 'text-gray-500'}`}>Receipt</span>
+                    <button
+                        onClick={() => {
+                            setReceiptPaymentMode(prev => prev === "receipt" ? "payment" : "receipt");
+                            setCurrentPage(1);
+                            setFreesearch("-");
+                            setSearchTerm("");
+                        }}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isPayment ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isPayment ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                    <span className={`text-sm font-medium ${isPayment ? 'text-blue-600' : 'text-gray-500'}`}>Payment</span>
+                </div>
 
                 <div className="relative mb-4 w-[40%]">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -149,8 +170,8 @@ const RecieptViewREBackup = ({ contractNo }) => {
                         <table className="min-w-full table-auto border-collapse">
                             <thead className="bg-gray-100 sticky top-0">
                                 <tr>
-                                    <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">RV NO</th>
-                                    <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">RV DATE</th>
+                                    <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">{isPayment ? 'PV NO' : 'RV NO'}</th>
+                                    <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">{isPayment ? 'PV DATE' : 'RV DATE'}</th>
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">CUSTOMER</th>
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">REMARKS</th>
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">AMOUNT</th>
@@ -158,8 +179,8 @@ const RecieptViewREBackup = ({ contractNo }) => {
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">CONTRACT NO</th>
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">DOCS</th>
                                     <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">TYPE</th>
-                                    <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">STATUS</th>
-                                    <th className="px-4 py-3 text-sm text-center font-medium text-gray-700 border-b">ACTION</th>
+                                    {/* <th className="px-4 py-3 text-sm text-left font-medium text-gray-700 border-b">STATUS</th> */}
+                                    {/* <th className="px-4 py-3 text-sm text-center font-medium text-gray-700 border-b">ACTION</th> */}
                                 </tr>
                             </thead>
                             <tbody>
@@ -174,7 +195,7 @@ const RecieptViewREBackup = ({ contractNo }) => {
                                             <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.COMMENTS}>{rec.COMMENTS || "-"}</td>
                                             <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.DOCS}>{rec.DOCS}</td>
                                             <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.JVTYPE}>{rec.JVTYPE}</td>
-                                            <td className="px-4 py-2 border-b text-sm text-gray-600">
+                                            {/* <td className="px-4 py-2 border-b text-sm text-gray-600">
                                                 {getEffectiveStatus(rec).toUpperCase() === "HOLD" ? (
                                                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                                                         HOLD
@@ -182,8 +203,8 @@ const RecieptViewREBackup = ({ contractNo }) => {
                                                 ) : (
                                                     <span>{getEffectiveStatus(rec) || "-"}</span>
                                                 )}
-                                            </td>
-                                            <td className="px-4 py-2 border-b text-sm text-gray-600">
+                                            </td> */}
+                                            {/* <td className="px-4 py-2 border-b text-sm text-gray-600">
                                                 <div className="flex justify-center items-center gap-2">
                                                     {getEffectiveStatus(rec).toUpperCase() === "HOLD" ? (
                                                         <button
@@ -202,12 +223,7 @@ const RecieptViewREBackup = ({ contractNo }) => {
                                                             <Pause className="text-orange-700" size={12} /> Hold
                                                         </button>
                                                     )}
-                                                    {/* <button
-                                                        onClick={() => onEdit(rec)}
-                                                        className="px-2 py-1 rounded text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center gap-1 text-sm font-medium transition-colors"
-                                                    >
-                                                        <FaEdit className="text-blue-700" size={12} /> Edit
-                                                    </button> */}
+                                                    
                                                     <button
                                                         onClick={() => onPrint(rec)}
                                                         className="px-2 py-1 rounded text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center gap-1 text-sm font-medium transition-colors"
@@ -215,12 +231,12 @@ const RecieptViewREBackup = ({ contractNo }) => {
                                                         <FaPrint className="text-slate-700" size={12} /> Print
                                                     </button>
                                                 </div>
-                                            </td>
+                                            </td> */}
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="10" className="text-center py-4 text-gray-500">No Receipts found</td>
+                                        <td colSpan="10" className="text-center py-4 text-gray-500">No {isPayment ? 'Payments' : 'Receipts'} found</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -229,7 +245,7 @@ const RecieptViewREBackup = ({ contractNo }) => {
 
                     <div className="flex justify-between items-center mt-4">
                         <div className="text-sm text-gray-600">
-                            Showing page {currentPage} ({receipts.length} receipts loaded)
+                            Showing page {currentPage} ({receipts.length} {isPayment ? 'payments' : 'receipts'} loaded)
                         </div>
                         <div className="flex gap-2">
                             <button

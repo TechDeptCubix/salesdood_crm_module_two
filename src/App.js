@@ -202,6 +202,9 @@ import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
+import SettlementReciept from "./RealEstateDirectory/Pages/SettlementRecieptFolder/Reciept.js";
+import SettlementPayment from "./RealEstateDirectory/Pages/SettlementPaymentFolder/Payment.js";
+// RealEstate
 
 // Admin-only route guard
 const AdminRoute = () => {
@@ -769,10 +772,11 @@ function AppContent() {
                     element={<ReceiptRealEstate />}
                   />
                   <Route path="newReceipt" element={<NewReceipt />} />
-                  <Route
-                    path="recieptPreviewRE"
-                    element={<RecieptPreviewRE />}
-                  />
+                  
+                  <Route path="recieptPreviewRE" element={<RecieptPreviewRE />} />
+                  <Route path="settlementReciept" element={<SettlementReciept />} />
+                  <Route path="settlementPayment" element={<SettlementPayment />} />
+
                   {/* Real Estate Module End*/}
                   <Route
                     path="report_designer_page"

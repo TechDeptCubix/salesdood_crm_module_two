@@ -110,6 +110,7 @@ const NewReceipt = () => {
   const [modifyVoucherPage, setModifyVoucherPage] = useState(false);
   const [sumOfDebit, setSumOfDebit] = useState(0);
   const [sumOfCredit, setSumOfCredit] = useState(0);
+  const [creditManuallyEdited, setCreditManuallyEdited] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState("monthly");
   const [modifyVoucherNo, setModifyVoucherNo] = useState("");
 
@@ -199,29 +200,102 @@ const NewReceipt = () => {
 
   const modifyVoucherDataFromView = location.state?.modifyVoucherData;
   const contractNo = location.state?.contractNo || 0;
-  console.log("contractNo:", contractNo)
   const tenantAmount = location.state?.tenantAmount || 0;
   const tenantCodeFromContract = location.state?.tenantCode || '';
   const tenantNameFromContract = location.state?.tenantName || '';
   const contractPeriodFrom = location.state?.periodFrom || '';
-  console.log("contractPeriodFrom:", contractPeriodFrom)
   const contractPeriodTo = location.state?.periodTo || '';
-  console.log("contractPeriodTo:", contractPeriodTo)
   const rentFromContract = location.state?.rent || 0;
-  console.log("Modify Vouchur data from view", modifyVoucherDataFromView);
-  console.log("tenantAmount:", tenantAmount);
   const pdcAccountFromContract = location.state?.pdcAccount || '';
   const cashAccountFromContract = location.state?.cashAccount || '';
-  console.log("pdcAccount:", pdcAccountFromContract);
-  console.log("cashAccount:", cashAccountFromContract);
+  const ejariAccountFromContract = location.state?.ejariAccount || '';
+  const commissionAccountFromContract = location.state?.commissionAccount || '';
+  const depositAccountFromContract = location.state?.depositAccount || '';
+  const ejariAmountFromContract = Number(location.state?.ejariAmount) || 0;
+  const commissionAmountFromContract = Number(location.state?.commissionAmount) || 0;
+  const depositAmountFromContract = Number(location.state?.depositAmount) || 0;
   const [receiptMode, setReceiptMode] = useState("cheque");
   const [chequeNO, setChequeNO] = useState("");
   const [chequeDate, setChequeDate] = useState("");
   const isChequeRequired = receiptMode === "cheque";
-  const [receiptCheckType, setReceiptCheckType] = useState(null); // "ejari" | "commission" | null
+  const [receiptCheckType, setReceiptCheckType] = useState(null); // "ejari" | "commission" | "deposit" | null
 
   const handleReceiptCheckType = (type) => {
     setReceiptCheckType((prev) => (prev === type ? null : type));
+  };
+
+  const handleAddReceiptTypeAccount = async () => {
+    if (!receiptCheckType) return;
+    const accountToAdd =
+      receiptCheckType === "ejari"
+        ? ejariAccountFromContract
+        : receiptCheckType === "commission"
+          ? commissionAccountFromContract
+          : depositAccountFromContract;
+    const amountToAdd =
+      receiptCheckType === "ejari"
+        ? ejariAmountFromContract
+        : receiptCheckType === "commission"
+          ? commissionAmountFromContract
+          : depositAmountFromContract;
+console.log("accountToAdd:",accountToAdd)
+    let accDesc = "";
+    if (accountToAdd) {
+      const matchedAccount = accounts.find(
+        (acc) => acc.ACCOUNT?.trim() === accountToAdd.trim()
+      );
+      accDesc = matchedAccount?.DESCRIPTION || "";
+      if (!accDesc) {
+        try {
+          const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+          const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+          const url = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountInfo/${companyCode}/Single_Ac/-/${accountToAdd.trim()}`;
+          const res = await axios.get(url);
+          const acc = Array.isArray(res.data) ? res.data[0] : res.data;
+          accDesc = acc?.DESCRIPTION || acc?.AccountName || "";
+        } catch (err) {
+          console.error("Error fetching account info:", err);
+        }
+      }
+    }
+
+    setEntries((prev) => [
+      ...prev,
+      {
+        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+        account: accountToAdd,
+        description: accDesc,
+        accdesc: accDesc,
+        preserveAccount: true,
+        INV: "",
+        DESCR:
+          receiptCheckType === "ejari"
+            ? "Ejari"
+            : receiptCheckType === "commission"
+              ? "Commission"
+              : receiptCheckType === "deposit"
+                ? "Deposit"
+                : "",
+        ty: "D",
+        AMOUNT: amountToAdd,
+        amount: amountToAdd,
+        FCBalAmt: amountToAdd,
+        CUR: (selectedCurrency || currencies[0])?.curno || "",
+        rate: (selectedCurrency || currencies[0])?.rate || 1,
+        chqNo: "",
+        chqDate: "",
+        docDate: contractPeriodFrom || "",
+        Bank: "",
+        pdcAcc: "",
+        x: "",
+        JOBCODE: "",
+        vatAmt: "",
+        total: "",
+        trn: "",
+      },
+    ]);
+
+    setSelectedAccountsState((prev) => [...prev, true]);
   };
   const [dataFromEdit, setDataFromEdit] = useState(false);
   //     const [jvRecurringDate, setJvRecurringDate] = useState(
@@ -230,98 +304,112 @@ const NewReceipt = () => {
   const [jvRecurringDate, setJvRecurringDate] = useState(contractPeriodFrom);
 
   useEffect(() => {
-    if (receiptMode === "cheque" && entries.length > 0) {
-      const matchedPdc = accounts.find(
-        (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
-      );
-      const pdcDesc = matchedPdc?.DESCRIPTION || "";
+    const applyModeAccount = async () => {
+      if (entries.length === 0) return;
+      if (receiptMode === "cheque") {
+        const pdcDesc =
+          (await fetchAccountDescFromApi(pdcAccountFromContract)) ||
+          accounts.find(
+            (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
+          )?.DESCRIPTION ||
+          "";
 
-      const allChequeCorrect = entries.every(entry =>
-        entry.account === pdcAccountFromContract &&
-        entry.description === pdcDesc &&
-        entry.accdesc === pdcDesc &&
-        entry.pdcAcc === tenantCodeFromContract &&
-        entry.pdc_acc === tenantCodeFromContract
-      );
+        const allChequeCorrect = entries
+          .filter((entry) => !entry.preserveAccount)
+          .every(entry =>
+            entry.account === pdcAccountFromContract &&
+            entry.description === pdcDesc &&
+            entry.accdesc === pdcDesc &&
+            entry.pdcAcc === tenantCodeFromContract &&
+            entry.pdc_acc === tenantCodeFromContract
+          );
 
-      if (allChequeCorrect) return;
+        if (allChequeCorrect) return;
 
-      setEntries((prev) =>
-        prev.map((entry, i) => {
-          if (entry.ty === "C") {
-            return {
-              ...entry,
-              account: pdcAccountFromContract,
-              description: pdcDesc,
-              accdesc: pdcDesc,
-              pdcAcc: tenantCodeFromContract,
-              pdc_acc: tenantCodeFromContract,
-            };
-          }
-          if (entry.ty === "D") {
-            return {
-              ...entry,
-              account: pdcAccountFromContract,
-              description: pdcDesc,
-              accdesc: pdcDesc,
-              pdcAcc: tenantCodeFromContract,
-              pdc_acc: tenantCodeFromContract,
-            };
-          }
-          return entry;
-        })
-      );
-      setSelectedAccountsState((prev) => {
-        const updated = prev.map(() => true);
-        return updated;
-      });
-    } else if (receiptMode === "cash" && entries.length > 0) {
-      const matchedCash = accounts.find(
-        (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
-      );
-      const cashDesc = matchedCash?.DESCRIPTION || "";
-      const expectedCashDesc = cashDesc || tenantNameFromContract || "";
+        setEntries((prev) =>
+          prev.map((entry, i) => {
+            if (entry.preserveAccount) return entry;
+            if (entry.ty === "C") {
+              return {
+                ...entry,
+                account: pdcAccountFromContract,
+                description: pdcDesc,
+                accdesc: pdcDesc,
+                pdcAcc: tenantCodeFromContract,
+                pdc_acc: tenantCodeFromContract,
+              };
+            }
+            if (entry.ty === "D") {
+              return {
+                ...entry,
+                account: pdcAccountFromContract,
+                description: pdcDesc,
+                accdesc: pdcDesc,
+                pdcAcc: tenantCodeFromContract,
+                pdc_acc: tenantCodeFromContract,
+              };
+            }
+            return entry;
+          })
+        );
+        setSelectedAccountsState((prev) => {
+          const updated = prev.map(() => true);
+          return updated;
+        });
+      } else if (receiptMode === "cash") {
+        const cashDesc =
+          (await fetchAccountDescFromApi(cashAccountFromContract)) ||
+          accounts.find(
+            (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
+          )?.DESCRIPTION ||
+          "";
+        const expectedCashDesc = cashDesc || tenantNameFromContract || "";
 
-      const allCashCorrect = entries.every(entry =>
-        entry.account === (cashAccountFromContract || "") &&
-        entry.description === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
-        entry.accdesc === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
-        entry.pdcAcc === "" &&
-        entry.pdc_acc === ""
-      );
+        const allCashCorrect = entries
+          .filter((entry) => !entry.preserveAccount)
+          .every(entry =>
+            entry.account === (cashAccountFromContract || "") &&
+            entry.description === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
+            entry.accdesc === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
+            entry.pdcAcc === tenantCodeFromContract &&
+            entry.pdc_acc === tenantCodeFromContract
+          );
 
-      if (allCashCorrect) return;
+        if (allCashCorrect) return;
 
-      setEntries((prev) =>
-        prev.map((entry, i) => {
-          if (entry.ty === "C") {
-            return {
-              ...entry,
-              account: cashAccountFromContract || "",
-              description: cashDesc || tenantNameFromContract || "",
-              accdesc: cashDesc || tenantNameFromContract || "",
-              pdcAcc: "",
-              pdc_acc: "",
-            };
-          }
-          if (entry.ty === "D") {
-            return {
-              ...entry,
-              account: cashAccountFromContract || "",
-              description: cashDesc || "",
-              accdesc: cashDesc || "",
-              pdcAcc: "",
-              pdc_acc: "",
-            };
-          }
-          return entry;
-        })
-      );
-      setSelectedAccountsState((prev) => {
-        const updated = prev.map((_, i) => i === 0);
-        return updated;
-      });
-    }
+        setEntries((prev) =>
+          prev.map((entry, i) => {
+            if (entry.preserveAccount) return entry;
+            if (entry.ty === "C") {
+              return {
+                ...entry,
+                account: cashAccountFromContract || "",
+                description: cashDesc || tenantNameFromContract || "",
+                accdesc: cashDesc || tenantNameFromContract || "",
+                pdcAcc: tenantCodeFromContract,
+                pdc_acc: tenantCodeFromContract,
+              };
+            }
+            if (entry.ty === "D") {
+              return {
+                ...entry,
+                account: cashAccountFromContract || "",
+                description: cashDesc || "",
+                accdesc: cashDesc || "",
+                pdcAcc: tenantCodeFromContract,
+                pdc_acc: tenantCodeFromContract,
+              };
+            }
+            return entry;
+          })
+        );
+        setSelectedAccountsState((prev) => {
+          const updated = prev.map((_, i) => i === 0);
+          return updated;
+        });
+      }
+    };
+    applyModeAccount();
   }, [receiptMode, entries.length, accounts, pdcAccountFromContract, cashAccountFromContract, tenantCodeFromContract, tenantNameFromContract]);
 
   useEffect(() => {
@@ -334,6 +422,7 @@ const NewReceipt = () => {
     if (voucherTypeRefs.current) {
       voucherTypeRefs.current.focus();
     }
+
   }, []);
 
   useEffect(() => {
@@ -354,88 +443,101 @@ const NewReceipt = () => {
     }
   }, [location.state?.openModifyReceipt]);
 
+  const initialSeedDoneRef = useRef(false);
+
   useEffect(() => {
-    if (tenantAmount > 0 && entries.length === 0) {
-      const matchedPdc = accounts.find(
-        (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
-      );
-      const pdcDesc = matchedPdc?.DESCRIPTION || "";
+    const seedEntries = async () => {
+      if (entries.length === 0 && !initialSeedDoneRef.current) {
+        initialSeedDoneRef.current = true;
+        const pdcDesc =
+          (await fetchAccountDescFromApi(pdcAccountFromContract)) ||
+          accounts.find(
+            (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
+          )?.DESCRIPTION ||
+          "";
 
-      const matchedCash = accounts.find(
-        (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
-      );
-      const cashDesc = matchedCash?.DESCRIPTION || "";
+        const cashDesc =
+          (await fetchAccountDescFromApi(cashAccountFromContract)) ||
+          accounts.find(
+            (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
+          )?.DESCRIPTION ||
+          "";
 
-      const initialCreditAccount = receiptMode === "cheque"
-        ? pdcAccountFromContract
-        : cashAccountFromContract || "";
-      const initialCreditDesc = receiptMode === "cheque"
-        ? pdcDesc
-        : cashDesc || tenantNameFromContract || "";
-      const initialPdcAcc = receiptMode === "cheque"
-        ? tenantCodeFromContract
-        : "";
+        const initialCreditAccount = receiptMode === "cheque"
+          ? pdcAccountFromContract
+          : cashAccountFromContract || "";
+        const initialCreditDesc = receiptMode === "cheque"
+          ? pdcDesc
+          : cashDesc || tenantNameFromContract || "";
+        const initialPdcAcc = tenantCodeFromContract;
 
-      const initialDebitAccount = receiptMode === "cheque"
-        ? pdcAccountFromContract
+        const initialDebitAccount = receiptMode === "cheque"
+          ? pdcAccountFromContract
         : cashAccountFromContract || "";
       const initialDebitDesc = receiptMode === "cheque"
         ? pdcDesc
         : cashDesc || "";
 
-      setEntries([
-        {
-          companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-          docDate: "",
-          account: initialCreditAccount,
-          description: initialCreditDesc,
-          accdesc: initialCreditDesc,
-          INV: "",
-          DESCR: "Rent",
-          ty: "C",
-          AMOUNT: tenantAmount,
-          CUR: "",
-          rate: 1,
-          FCBalAmt: 0,
-          credit: tenantAmount,
-          JOBCODE: "",
-          INVDATE: "",
-          vatOn: false,
-          chqNo: "",
-          chqDate: "",
-          Bank: "",
-          pdcAcc: initialPdcAcc,
-          x: "",
-          trn: "",
-        },
-        {
-          companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-          docDate: "",
-          account: initialDebitAccount,
-          description: initialDebitDesc,
-          accdesc: initialDebitDesc,
-          INV: "",
-          DESCR: "",
-          ty: "D",
-          AMOUNT: tenantAmount,
-          CUR: "",
-          rate: 1,
-          FCBalAmt: 0,
-          credit: 0,
-          JOBCODE: "",
-          INVDATE: "",
-          vatOn: false,
-          chqNo: "",
-          chqDate: "",
-          Bank: "",
-          pdcAcc: initialPdcAcc,
-          x: "",
-          trn: "",
-        },
-      ]);
-      setSelectedAccountsState([true, true]);
+      const creditEntry = {
+        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+        docDate: "",
+        account: initialCreditAccount,
+        description: initialCreditDesc,
+        accdesc: initialCreditDesc,
+        INV: "",
+        DESCR: "Rent",
+        ty: "C",
+        AMOUNT: tenantAmount,
+        CUR: "",
+        rate: 1,
+        FCBalAmt: 0,
+        credit: tenantAmount,
+        JOBCODE: "",
+        INVDATE: "",
+        vatOn: false,
+        chqNo: "",
+        chqDate: "",
+        Bank: "",
+        pdcAcc: initialPdcAcc,
+        x: "",
+        trn: "",
+      };
+
+      const debitEntry = {
+        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+        docDate: "",
+        account: initialDebitAccount,
+        description: initialDebitDesc,
+        accdesc: initialDebitDesc,
+        INV: "",
+        DESCR: "",
+        ty: "D",
+        AMOUNT: tenantAmount,
+        CUR: "",
+        rate: 1,
+        FCBalAmt: 0,
+        credit: 0,
+        JOBCODE: "",
+        INVDATE: "",
+        vatOn: false,
+        chqNo: "",
+        chqDate: "",
+        Bank: "",
+        pdcAcc: initialPdcAcc,
+        x: "",
+        trn: "",
+      };
+
+      const newEntries = tenantAmount > 0
+        ? [creditEntry, debitEntry]
+        : [debitEntry];
+
+      setEntries(newEntries);
+      setSelectedAccountsState(newEntries.map(() => true));
     }
-  }, [tenantAmount, pdcAccountFromContract, cashAccountFromContract, tenantCodeFromContract, tenantNameFromContract, accounts]);
+    };
+    seedEntries();
+  }, [tenantAmount, receiptMode, pdcAccountFromContract, cashAccountFromContract, tenantCodeFromContract, tenantNameFromContract, accounts]);
 
   useEffect(() => {
     if (contractPeriodFrom && contractPeriodTo && Number(frequency) > 0) {
@@ -462,7 +564,7 @@ const NewReceipt = () => {
     console.log("🚀 ~ Voucher ~ isSelectedAccount:", isSelectedAccount);
   }, [selectedAccountsState]);
 
-  const isChequeFieldsMissing = isChequeRequired && (!chequeNO.trim() || !chequeDate);
+  const isChequeFieldsMissing = isChequeRequired && entries.some((entry) => !entry?.chqNo?.trim() || !entry?.chqDate);
 
   const isDisabled =
     isCommentEmpty ||
@@ -644,6 +746,23 @@ const NewReceipt = () => {
       console.error("Error while fetching   accounts", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAccountDescFromApi = async (accountCode) => {
+    if (!accountCode) return "";
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountInfo/${companyCode}/Single_Ac/-/${accountCode.trim()}`;
+      const res = await axios.get(url);
+      const acc = Array.isArray(res.data) ? res.data[0] : res.data;
+          console.log("acc:",acc)
+
+      return acc?.accdesc || acc?.DESCRIPTION || acc?.AccountName || "";
+    } catch (err) {
+      console.error("Error fetching account info:", err);
+      return "";
     }
   };
 
@@ -1129,7 +1248,9 @@ const NewReceipt = () => {
 
   useEffect(() => {
     setSumOfDebit(Number(totalDebit.toFixed(2)));
-    setSumOfCredit(Number(totalCredit.toFixed(2)));
+    if (!creditManuallyEdited) {
+      setSumOfCredit(Number(totalCredit.toFixed(2)));
+    }
     console.log("Entries:", entries);
     console.log(
       "Entries:",
@@ -1981,6 +2102,31 @@ const NewReceipt = () => {
                   />
                   <span className="text-sm font-medium text-slate-700">Commission</span>
                 </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={receiptCheckType === "deposit"}
+                    onChange={() => handleReceiptCheckType("deposit")}
+                    className="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500"
+                  />
+                  <span className="text-sm font-medium text-slate-700">Deposit</span>
+                </label>
+                <Tooltip
+                  title={receiptCheckType ? "" : "Select Ejari or Commission first"}
+                  placement="top"
+                >
+                  <span>
+                    <button
+                      type="button"
+                      onClick={handleAddReceiptTypeAccount}
+                      disabled={!receiptCheckType}
+                      className="flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    >
+                      <Plus size={14} />
+                      Add
+                    </button>
+                  </span>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -2116,13 +2262,13 @@ const NewReceipt = () => {
                   Credit
                 </label>
                 <input
+                  type="number"
                   value={sumOfCredit}
-                  readOnly
-                  className={`w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100} `}
-                // className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100   ${disableGenerate
-                //   ? "bg-gray-200 cursor-not-allowed opacity-60"
-                //   : ""
-                //   } `}
+                  onChange={(e) => {
+                    setSumOfCredit(Number(e.target.value) || 0);
+                    setCreditManuallyEdited(true);
+                  }}
+                  className={`w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none`}
                 />
               </div>
               <div className="">
@@ -2372,12 +2518,12 @@ const NewReceipt = () => {
                 </div>
               )}
 
-              {receiptMode === "cheque" && (
+              {/* {receiptMode === "cheque" && (
                 <div className="flex items-center gap-4 mt-4">
 
                   <div>
                     <label className="text-sm font-medium">
-                      Cheque <span className="text-red-500">*</span>
+                      Cheque No<span className="text-red-500">*</span>
                     </label>
                     <input
                       value={chequeNO}
@@ -2406,7 +2552,7 @@ const NewReceipt = () => {
                     />
                   </div>
                 </div>
-              )}
+              )} */}
 
 
               {recurringJournal ? (
@@ -2970,10 +3116,10 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                                       }
                                     }
                                   }}
-                                  className={`w-full px-2 py-1 m-0 text-sm border-none rounded focus:ring-1 focus:ring-blue-400
-  ${row?.account && !selectedAccountsState[index]
-                                      ? "bg-red-400"
-                                      : "bg-transparent"
+                                  className={`w-full text-right px-2 py-1 m-0 text-sm border-none rounded focus:ring-1 focus:ring-blue-400
+  ${row?.account
+                                      ? "bg-transparent"
+                                      : "bg-red-400"
                                     }`}
                                 />
                                 {/* commented because its listing all and not correct for suggestions */}
@@ -3323,7 +3469,6 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                       className="w-full text-right px-2 py-1 text-sm border-none rounded"
                     />
                   </td> */}
-                            {receiptMode === "cheque" ? (
                               <td className="border px-2 py-1 text-sm font-normal relative">
                                 <div className="relative">
                                   <input
@@ -3400,7 +3545,7 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                                         }
                                       }
                                     }}
-                                    className="w-full px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
+                                    className="w-full text-right px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
                                   />
 
                                   {pdcDropdownOpenIndex === index && (
@@ -3458,26 +3603,8 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                                   )}
                                 </div>
                               </td>
-                            ) : (
-                              <td className="border px-2 py-1 text-sm font-normal relative"></td>
-                            )}
-                            {/* <td className="border px-2 py-1 text-sm font-normal text-right">
-                    <input
-                      ref={(el) => (xRefs.current[index] = el)}
-                      value={row.x}
-                      onFocus={(e) => {
-                        e.target.select();
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault(); // prevent form submission or newline
-                          jobCodeRefs.current[index]?.focus(); // move focus to INV input
-                        }
-                      }}
-                      onChange={(e) => handleChange(index, "x", e.target.value)}
-                      className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                    />
-                  </td> */}
+                            
+                           
                             <td className="border px-2 py-1 text-sm font-normal text-right">
                               <input
                                 ref={(el) => (jobCodeRefs.current[index] = el)}
