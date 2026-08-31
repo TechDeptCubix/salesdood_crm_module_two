@@ -8,6 +8,7 @@ const PhysicalStockEntryTable = ({
   onCellChange,
   onOpenF2Popup,
   qtyInputRefsFromParent,
+  codeInputRefsFromParent,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -108,6 +109,11 @@ const PhysicalStockEntryTable = ({
                   {/* Code Field with F2 Listener */}
                   <td className="p-2.5">
                     <input
+                      ref={(el) => {
+                        if (codeInputRefsFromParent?.current) {
+                          codeInputRefsFromParent.current[row.id] = el;
+                        }
+                      }}
                       type="text"
                       value={row.code}
                       onKeyDown={(e) => {
