@@ -46,7 +46,7 @@ const PhysicalStockEntry = () => {
   const DEPARTMENT_LOCATION = localStorage.getItem("departmentLocation") || "A";
 
   // Form Controls
-  const [srvNo, setSrvNo] = useState("5938");
+  const [srvNo, setSrvNo] = useState("");
   const [takenOnly, setTakenOnly] = useState(true);
   const [adjustStock, setAdjustStock] = useState(true);
   const [lotNo, setLotNo] = useState("");
@@ -85,17 +85,6 @@ const PhysicalStockEntry = () => {
   const codeInputRefsFromParent = useRef({});
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.altKey && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        handleAddRow();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  useEffect(() => {
     getLocationList(
       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`,
     );
@@ -115,7 +104,7 @@ const PhysicalStockEntry = () => {
 
   useEffect(() => {
     if (datagetVoucherNumber?.[0]?.NEXT_NO) {
-      setSrvNo(datagetVoucherNumber[0].NEXT_NO);
+      setSrvNo(datagetVoucherNumber[0]?.NEXT_NO);
     }
   }, [datagetVoucherNumber]);
 
@@ -260,7 +249,6 @@ const PhysicalStockEntry = () => {
     setLoading(true);
     setError(null);
 
-    
     try {
       const response = await fetch(apiUrl);
       if (!response.ok)
@@ -304,8 +292,25 @@ const PhysicalStockEntry = () => {
     }
   };
 
-  // Explicit Add Row Function
-  const handleAddRow = () => {
+  const handleAddRow = useCallback(() => {
+    if (!selectLocation || selectLocation === "") {
+      setSnack({
+        open: true,
+        message: "Please select location before adding a row",
+        type: "warning",
+      });
+      return;
+    }
+
+    if (!selectedDate || selectedDate === "") {
+      setSnack({
+        open: true,
+        message: "Please select date before adding a row",
+        type: "warning",
+      });
+      return;
+    }
+
     const newId = Date.now();
     const newRow = {
       id: newId,
@@ -322,13 +327,35 @@ const PhysicalStockEntry = () => {
       SUBGROUP: "-",
       CATEGORY: "-",
     };
+
     setData((prev) => [newRow, ...prev]);
+
     setTimeout(() => {
       if (codeInputRefsFromParent.current[newId]) {
         codeInputRefsFromParent.current[newId].focus();
         codeInputRefsFromParent.current[newId].select();
       }
     }, 0);
+  }, [
+    selectLocation,
+    selectedDate,
+    setSnack,
+    setData,
+    codeInputRefsFromParent,
+  ]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        handleAddRow();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleAddRow]);
+  const handleDeleteRow = (id) => {
+    setData((prev) => prev.filter((row) => row.id !== id));
   };
 
   const handleCellChange = (id, field, value) => {
@@ -499,8 +526,8 @@ const PhysicalStockEntry = () => {
               >
                 <option value="">Select Group</option>
                 {datagetgetgroup?.map((item) => (
-                  <option key={item.CODE} value={item.CODE}>
-                    {item.DESC}
+                  <option key={item["GRP CODE"]} value={item["GRP CODE"]}>
+                    {item.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -515,8 +542,8 @@ const PhysicalStockEntry = () => {
               >
                 <option value="">Select Sub Gr</option>
                 {datagetSubgroup?.map((item) => (
-                  <option key={item.CODE} value={item.CODE}>
-                    {item.DESC}
+                  <option key={item["GRP CODE"]} value={item["GRP CODE"]}>
+                    {item.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -531,8 +558,8 @@ const PhysicalStockEntry = () => {
               >
                 <option value="">Select Cate</option>
                 {datagetCategory?.map((item) => (
-                  <option key={item.CODE} value={item.CODE}>
-                    {item.DESC}
+                  <option key={item["GRP CODE"]} value={item["GRP CODE"]}>
+                    {item.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -547,8 +574,8 @@ const PhysicalStockEntry = () => {
               >
                 <option value="">Select Sub</option>
                 {datagetSubCategory?.map((item) => (
-                  <option key={item.CODE} value={item.CODE}>
-                    {item.DESC}
+                  <option key={item["GRP CODE"]} value={item["GRP CODE"]}>
+                    {item.DESCRIPTION}
                   </option>
                 ))}
               </select>
@@ -562,6 +589,7 @@ const PhysicalStockEntry = () => {
           loading={loading}
           error={error}
           onCellChange={handleCellChange}
+          onDeleteRow={handleDeleteRow}
           onOpenF2Popup={(rowId) => {
             const selectedRow = data.find((r) => r.id === rowId);
             setCurrentF2ItemForSearchPopup(selectedRow || { id: rowId });
