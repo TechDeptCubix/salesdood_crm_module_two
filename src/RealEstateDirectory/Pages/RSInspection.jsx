@@ -108,11 +108,11 @@ export default function RSInspection() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Lease From Date</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">From Date</label>
                   <input type="text" defaultValue="01/01/2025" className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono text-slate-600" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Lease End Date</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">To Date</label>
                   <input type="text" defaultValue="31/12/2025" className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono text-slate-600" />
                 </div>
               </div>

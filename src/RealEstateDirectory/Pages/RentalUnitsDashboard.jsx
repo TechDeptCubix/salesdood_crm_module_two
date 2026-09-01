@@ -458,6 +458,7 @@ const RentalUnitDashboard = () => {
                                     <th className="py-4 px-4">Status</th>
                                     <th className="py-4 px-4">Bedrooms</th>
                                     <th className="py-4 px-4">Bathrooms</th>
+                                    <th className="py-4 px-4">Annual Rent</th>
                                     <th className="py-4 px-4">Monthly Rent</th>
                                     <th className="py-4 px-4">Available From</th>
                                     <th className="py-4 px-4 text-center">Actions</th>
@@ -493,6 +494,7 @@ const RentalUnitDashboard = () => {
                                         const unitStatus = unit.UnitStatus;
                                         const bedrooms = unit.Bedrooms;
                                         const bathrooms = unit.Bathrooms;
+                                        const annualRent = unit.AnnualRent;
                                         const monthlyRent = unit.MonthlyRent;
                                         const availabilityDate = unit.AvailabilityDate;
 
@@ -561,6 +563,9 @@ const RentalUnitDashboard = () => {
                                                 </td>
                                                 <td className="py-4 px-4 text-sm text-slate-600 text-center">
                                                     {bathrooms || '-'}
+                                                </td>
+                                                <td className="py-4 px-4 text-sm text-slate-600 text-center">
+                                                    {annualRent || '-'}
                                                 </td>
                                                 <td className="py-4 px-4 text-sm text-slate-600 text-center">
                                                     {monthlyRent || '-'}

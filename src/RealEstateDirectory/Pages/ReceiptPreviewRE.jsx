@@ -17,8 +17,8 @@ const RecieptPreviewRE = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        if (!rvPrintData?.RV_NO) return;
         const rvNo = rvPrintData.RV_NO.trim();
-
         fetchRecieptReport(rvNo);
     }, [rvPrintData]);
 
@@ -78,8 +78,7 @@ const RecieptPreviewRE = () => {
                         <div className="mt-4 mb-6">
                             <PDFDownloadLink
                                 document={<RecieptDocumentRE accountData={receiptData} />}
-                                fileName={`ReceiptVoucher_${rvPrintData.RV_NO.trim() || "print"
-                                    }.pdf`}
+                                fileName={`ReceiptVoucher_${rvPrintData?.RV_NO?.trim() || "print"}.pdf`}
                                 className="bg-blue-500 text-white px-4 py-2 rounded"
                             >
                                 {({ loading }) =>

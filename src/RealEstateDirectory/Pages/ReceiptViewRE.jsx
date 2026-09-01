@@ -111,23 +111,59 @@ const RecieptViewRE = ({ contractNo }) => {
         navigate(`/recieptPreviewRE`, { state: { rvPrintData: data } });
     };
 
-    const handleHoldUnhold = (slNo, action) => {
-        console.log("slNo",slNo)
-        console.log("action:",action)
+    const handleHoldUnhold = async (slNo, action, rec) => {
+        console.log("slNo", slNo);
+        console.log("action:", action);
+        console.log("rec:", rec);
+
         if (!slNo) return;
-        if (action === "hold") {
-            setHoldStatusMap(prev => ({ ...prev, [slNo]: "HOLD" }));
-            setBounceStatusMap(prev => {
-                const next = { ...prev };
-                delete next[slNo];
-                return next;
-            });
-        } else {
-            setHoldStatusMap(prev => {
-                const next = { ...prev };
-                delete next[slNo];
-                return next;
-            });
+
+        const currentDepartment = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+        const userId = localStorage.getItem("userId") || "ADMIN";
+
+        const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+        try {
+            if (action === "hold") {
+                setHoldStatusMap(prev => ({ ...prev, [slNo]: "HOLD" }));
+                setBounceStatusMap(prev => {
+                    const next = { ...prev };
+                    delete next[slNo];
+                    return next;
+                });
+
+                await axios.post(`${apiPaths[0]?.API_CONFIG}/api/CRMDocStatusUpdate`, [{
+                    cmpcode: COMPANY_CODE,
+                    // doc_no: rec.RV_No?.trim(),
+                    doc_no: slNo,
+                    status: "HOLD",
+                    evaluationcomments: "Customer requested to hold",
+                    userid: userId,
+                    deptno: currentDepartment,
+                    doctype: "TEN_HOLD",
+                }]);
+            } else {
+                setHoldStatusMap(prev => {
+                    const next = { ...prev };
+                    delete next[slNo];
+                    return next;
+                });
+
+                await axios.post(`${apiPaths[0]?.API_CONFIG}/api/CRMDocStatusUpdate`, [{
+                    cmpcode: COMPANY_CODE,
+                    doc_no: slNo,
+                    status: "",
+                    evaluationcomments: "Customer requested to unhold",
+                    userid: userId,
+                    deptno: currentDepartment,
+                    doctype: "TEN_HOLD",
+                }]);
+            }
+        } catch (err) {
+            console.error("Error updating status:", err);
+        } finally {
+            setHoldStatusMap({});
+            setBounceStatusMap({});
+            fetchReceipts(currentPage, freesearch);
         }
     };
 
@@ -267,9 +303,9 @@ const RecieptViewRE = ({ contractNo }) => {
                                                             onClick={() => {
                                                                 const slNo = rec.TR_slno;
                                                                 if (isHold) {
-                                                                    handleHoldUnhold(slNo, "unhold");
+                                                                    handleHoldUnhold(slNo, "unhold", rec);
                                                                 } else {
-                                                                    handleHoldUnhold(slNo, "hold");
+                                                                    handleHoldUnhold(slNo, "hold", rec);
                                                                 }
                                                                 setActionMenuOpenIndex(null);
                                                             }}
@@ -286,7 +322,7 @@ const RecieptViewRE = ({ contractNo }) => {
                                                             {isHold ? "Unhold" : "Hold"}
                                                         </button>
 
-                                                        <button
+                                                        {/* <button
                                                             onClick={() => {
                                                                 const slNo = rec.TR_slno;
                                                                 handleBounceRedepo(slNo, "bounce");
@@ -322,7 +358,7 @@ const RecieptViewRE = ({ contractNo }) => {
                                                         >
                                                             <ArrowUpCircle size={14} />
                                                             Redepo
-                                                        </button>
+                                                        </button> */}
 
                                                                         <div className="border-t border-gray-100 my-1"></div>
 

@@ -1620,9 +1620,9 @@ export default function BuildingRegister() {
 
                 {/* Right Column: Database Grid Real-Time Overview Record Feed */}
                 <div className="lg:col-span-1 space-y-4 max-h-[92vh] overflow-auto ">
-                    <Card className="!p-4 flex flex-col  ">
+                    <Card className="!p-0 flex flex-col  ">
                         <div className="mb-3">
-                            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Registered Building</h3>
+                            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Registered Buildings</h3>
                             <p className="text-xs text-slate-400">Search and select active building records below to initialize direct adjustments.</p>
                         </div>
 
