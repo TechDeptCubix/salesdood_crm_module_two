@@ -222,25 +222,35 @@ function AppContent() {
     // Grab version from your package or environment setup
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
 
+    console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
+
     async function checkForUpdates() {
       try {
-        // Append unique timestamp to bypass IIS caching completely
         const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
-          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+          headers: {
+            "Cache-Control": "no-cache",
+            Pragma: "no-cache",
+          },
         });
+
         const serverData = await res.json();
 
-        // console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
+        console.log("SERVER VERSION:", serverData.version);
+        console.log(
+          "VERSION MATCH:",
+          serverData.version === CURRENT_RUNNING_VERSION,
+        );
 
         if (
           serverData &&
           serverData.version &&
           serverData.version !== CURRENT_RUNNING_VERSION
         ) {
+          console.log("🔥 UPDATE AVAILABLE");
           triggerForceUpdateBanner();
         }
       } catch (err) {
-        console.error("Error checking server version on route change:", err);
+        console.error("Error checking server version:", err);
       }
     }
 
@@ -777,11 +787,18 @@ function AppContent() {
                     element={<ReceiptRealEstate />}
                   />
                   <Route path="newReceipt" element={<NewReceipt />} />
-                  
-                  <Route path="recieptPreviewRE" element={<RecieptPreviewRE />} />
-                  <Route path="settlementReciept" element={<SettlementReciept />} />
-                  <Route path="settlementPayment" element={<SettlementPayment />} />
-
+                  <Route
+                    path="recieptPreviewRE"
+                    element={<RecieptPreviewRE />}
+                  />
+                  <Route
+                    path="settlementReciept"
+                    element={<SettlementReciept />}
+                  />
+                  <Route
+                    path="settlementPayment"
+                    element={<SettlementPayment />}
+                  />
                   {/* Real Estate Module End*/}
                   <Route
                     path="report_designer_page"
