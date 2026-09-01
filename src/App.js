@@ -219,14 +219,16 @@ function AppContent() {
   const location = useLocation(); // 2. Track the active page URL context
 
   useEffect(() => {
-    // Grab version from your package or environment setup
+    console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
+
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
 
     console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
 
     async function checkForUpdates() {
       try {
-        const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
+        const res = await fetch(`/version.json?t=${Date.now()}`, {
+          cache: "no-store",
           headers: {
             "Cache-Control": "no-cache",
             Pragma: "no-cache",
@@ -242,15 +244,14 @@ function AppContent() {
         );
 
         if (
-          serverData &&
-          serverData.version &&
+          serverData?.version &&
           serverData.version !== CURRENT_RUNNING_VERSION
         ) {
-          console.log("🔥 UPDATE AVAILABLE");
+          console.log("🔥🔥 UPDATE AVAILABLE");
           triggerForceUpdateBanner();
         }
       } catch (err) {
-        console.error("Error checking server version:", err);
+        console.error("Version check error:", err);
       }
     }
 
