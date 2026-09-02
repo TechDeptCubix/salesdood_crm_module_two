@@ -208,7 +208,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
 
         if (isPriceValueColumn || isInvColumn) {
           const isCostHidden = !checkIfUserHasAccess("AC");
-          const maskedTypes = ["I", "O", "R"];
+          const maskedTypes = ["I", "O", "R", "Op"];
           const isSunriseGroup = MASTER_COMPANY_CODE === "SUNRISEGROUP";
 
           return {
@@ -238,7 +238,7 @@ const AllDoSidebar = ({ selectedProduct, mode, exportFileName }) => {
               //   );
               // }
 
-              // Rule 1: I/O/R transactions → hide price/value columns
+              // Rule 1: I/O/R/Op transactions → hide price/value columns when no AC access
               if (
                 isCostHidden &&
                 isPriceValueColumn &&
