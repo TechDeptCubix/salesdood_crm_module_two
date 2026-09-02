@@ -763,22 +763,28 @@ const SalesAnalysisReport = () => {
                         </button> */}
             {currentSelectedModeObject && filteredRows && (
               <>
-                <ReportDownloadButton
-                  ReportPDF={SalesTableGroupedPDF}
-                  currentSelectedModeObject={currentSelectedModeObject}
-                  filteredRows={filteredRows}
-                  descriptiveColumnKey={descriptiveColumnKey}
-                  grandColumnTotals={grandColumnTotals}
-                  clientDetails={{
-                    name: "test",
-                    address: "test address",
-                    phone: "1234567890",
-                    email: "test@email",
-                    footerText: "test footer",
-                  }}
-                >
-                  Download
-                </ReportDownloadButton>
+                {(() => {
+                  const ReportComponent = ReportTableMap[currentSelectedModeObject.value];
+                  const PDFComponent = ReportComponent ? TableToPDFMap.get(ReportComponent) : null;
+                  return PDFComponent ? (
+                    <ReportDownloadButton
+                      ReportPDF={PDFComponent}
+                      currentSelectedModeObject={currentSelectedModeObject}
+                      filteredRows={filteredRows}
+                      descriptiveColumnKey={descriptiveColumnKey}
+                      grandColumnTotals={grandColumnTotals}
+                      clientDetails={{
+                        name: "test",
+                        address: "test address",
+                        phone: "1234567890",
+                        email: "test@email",
+                        footerText: "test footer",
+                      }}
+                    >
+                      Download
+                    </ReportDownloadButton>
+                  ) : null;
+                })()}
 
                 <ReportExcelButton
                   filteredRows={filteredRows}

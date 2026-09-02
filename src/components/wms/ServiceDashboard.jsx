@@ -24,7 +24,7 @@ const ServiceDashboard = () => {
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-
+  const currentDate = new Date().toISOString().split("T")[0];
   // API hook
   const { request } = useApi();
 
@@ -41,6 +41,7 @@ const ServiceDashboard = () => {
   const [serviceTypes, setServiceTypes] = useState([]);
   const [loadingClients, setLoadingClients] = useState(false);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [loadingEdit, setLoadingEdit] = useState(false);
 
   // Add New Service Type states
   const [isAddServiceTypeOpen, setIsAddServiceTypeOpen] = useState(false);
@@ -48,52 +49,7 @@ const ServiceDashboard = () => {
   const [savingServiceType, setSavingServiceType] = useState(false);
 
   // Initial Services Data
-  const [services, setServices] = useState([
-    {
-      id: "SRV-001",
-      clientName: "Acme Corp (12051111)",
-      contactPerson: "John Doe",
-      contactPhone: "+1 (555) 019-2834",
-      assignedEmployees: ["Sarah Jenkins", "Alex Rivera"],
-      serviceType: "",
-      amcStatus: "AMC",
-      amcScope: "In Scope",
-      outOfScopeDescription: "",
-      price: "2500",
-      totalAmount: "2500",
-      receivedAmount: "2500",
-      paymentStatus: "Received",
-      description:
-        "Installed new server racks and configured network settings.",
-      requiresFollowUp: true,
-      followUpDate: "2026-04-05",
-      followUpType: "Call",
-      followUpDescription: "Call client to check server stability post-setup.",
-      date: "2026-03-28",
-    },
-    {
-      id: "SRV-002",
-      clientName: "Global Tech Solutions (12051112)",
-      contactPerson: "Alice Smith",
-      contactPhone: "+1 (555) 014-9921",
-      assignedEmployees: ["Mike Johnson"],
-      serviceType: "Training",
-      amcStatus: "Non-AMC",
-      amcScope: "Out of Scope",
-      outOfScopeDescription:
-        "Additional hardware configuration required beyond standard AMC coverage",
-      price: "1500",
-      totalAmount: "1500",
-      receivedAmount: "500",
-      paymentStatus: "Partial",
-      description: "Conducted a 2-hour software training session for staff.",
-      requiresFollowUp: false,
-      followUpDate: "",
-      followUpType: "",
-      followUpDescription: "",
-      date: "2026-03-29",
-    },
-  ]);
+  const [services, setServices] = useState([]);
 
   // Modal & Search / Filter States
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,6 +60,8 @@ const ServiceDashboard = () => {
   const [filterAmc, setFilterAmc] = useState("All");
   const [filterServiceType, setFilterServiceType] = useState("All");
   const [filterFollowUp, setFilterFollowUp] = useState("All");
+  const [empPopupRowId, setEmpPopupRowId] = useState(null);
+  const empPopupRef = useRef(null);
 
   // Custom Searchable Client Select States
   const [isCustomClient, setIsCustomClient] = useState(false);
@@ -144,10 +102,13 @@ const ServiceDashboard = () => {
       const url = `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`;
       const response = await request({ url, method: "GET" });
       if (Array.isArray(response)) {
-        const names = response
-          .map((emp) => emp.Name || emp.EmpId || "")
-          .filter((n) => n.trim() !== "");
-        setEmployees(names);
+        const empList = response
+          .map((emp) => ({
+            id: emp.EmpId || emp.EmpID || "",
+            name: (emp.Name || "").trim(),
+          }))
+          .filter((e) => e.name !== "");
+        setEmployees(empList);
       }
     } catch (err) {
       console.error("Failed to fetch employees", err);
@@ -171,6 +132,49 @@ const ServiceDashboard = () => {
     } catch (err) {
       console.error("Failed to fetch service types", err);
       setServiceTypes([]);
+    }
+  }, [BASE_URL, COMPANY_CODE]);
+
+  // Fetch services list from API
+  const fetchServices = useCallback(async () => {
+    try {
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SERVICEREQUEST/-/-/-/-/MAIN/2025-07-31/${currentDate}/-/-/-`;
+      //  https://cubixweberp.com:213/api/CRMTaskMainListFilter/CUBIX/SERVICEREQUEST/-/-/-/-/MAIN/2026-07-31/2026-07-31/-/-/-
+      const response = await request({ url, method: "GET" });
+      if (Array.isArray(response) && response.length > 0) {
+        const mapped = response.map((item) => ({
+          id: String(item.ID || item.Id || ""),
+          clientName: item.ClientName || "",
+          contactPerson: item.ContactPerson || "",
+          contactPhone: item.ContactPhone || "",
+          assignedEmployees: (() => {
+            if (Array.isArray(item.Employees)) {
+              return item.Employees.map((e) => e.EmpName || "").filter(Boolean);
+            }
+            if (item.EmpName && typeof item.EmpName === "string") {
+              return item.EmpName.split(",").map((n) => n.trim()).filter(Boolean);
+            }
+            return [];
+          })(),
+          serviceType: item.ServiceType || "",
+          amcStatus: item.AMCStatus || "",
+          amcScope: item.AMCScope || "",
+          outOfScopeDescription: item.OutOfScopeDescription || "",
+          price: item.Price || "",
+          totalAmount: item.TotalAmount || "",
+          receivedAmount: item.ReceivedAmount || "",
+          paymentStatus: item.PaymentStatus || "",
+          description: item.Description || "",
+          requiresFollowUp: item.RequiresFollowUp || false,
+          followUpDate: item.FollowUpDate || "",
+          followUpType: item.FollowUpType || "",
+          followUpDescription: item.FollowUpDescription || "",
+          serviceDate: item.ServiceDate || "",
+        }));
+        setServices(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch services", err);
     }
   }, [BASE_URL, COMPANY_CODE]);
 
@@ -199,6 +203,7 @@ const ServiceDashboard = () => {
     fetchCustomers();
     fetchEmployees();
     fetchServiceTypes();
+    fetchServices();
   }, []);
 
   // Form State
@@ -221,6 +226,7 @@ const ServiceDashboard = () => {
     followUpDate: "",
     followUpType: "Call",
     followUpDescription: "",
+    serviceDate: "",
   };
 
   const [formData, setFormData] = useState(initialFormState);
@@ -230,6 +236,9 @@ const ServiceDashboard = () => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsClientDropdownOpen(false);
+      }
+      if (empPopupRef.current && !empPopupRef.current.contains(event.target)) {
+        setEmpPopupRowId(null);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -266,28 +275,73 @@ const ServiceDashboard = () => {
     setIsModalOpen(true);
   };
 
-  // Open Form Modal and Autofill for Editing
-  const handleEdit = (record) => {
+  // Open Form Modal and Autofill for Editing (fetches fresh data from API)
+  const handleEdit = async (record) => {
     setEditingId(record.id);
-
-    // Check if client is in standard list
-    const matchedClient = clientsList.find(
-      (c) => `${c.name} (${c.accountCode})` === record.clientName,
-    );
-
-    if (matchedClient) {
-      setIsCustomClient(false);
-      setFormData({ ...record, customClientName: "" });
-    } else {
-      setIsCustomClient(true);
-      setFormData({ ...record, customClientName: record.clientName });
-    }
-
     setIsModalOpen(true);
+    setLoadingEdit(true);
+    setFormData(initialFormState);
+
+    try {
+      const editUrl = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SERVICEREQUESTEDIT/-/-/-/${record.id}/${DEPARTMENT}/${currentDate}/${currentDate}/-/-/-`;
+      const teamUrl = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SERVICEREQUESTTEAMEDIT/-/-/-/${record.id}/${DEPARTMENT}/${currentDate}/${currentDate}/-/-/-`;
+
+      const [editRes, teamRes] = await Promise.all([
+        request({ url: editUrl, method: "GET" }),
+        request({ url: teamUrl, method: "GET" }),
+      ]);
+
+      if (Array.isArray(editRes) && editRes.length > 0) {
+        const data = editRes[0];
+        const assignedEmps = Array.isArray(teamRes)
+          ? teamRes.map((e) => e.EmpName || "")
+          : [];
+
+        const mapped = {
+          clientName: data.ClientName || "",
+          customClientName: data.CustomClientName || "",
+          contactPerson: data.ContactPerson || "",
+          contactPhone: data.ContactPhone || "",
+          assignedEmployees: assignedEmps,
+          serviceType: data.ServiceType || "",
+          amcStatus: data.AMCStatus || "AMC",
+          amcScope: data.AMCScope || "In Scope",
+          outOfScopeDescription: data.OutOfScopeDescription || "",
+          price: data.Price || "",
+          totalAmount: data.TotalAmount || "",
+          receivedAmount: data.ReceivedAmount || "",
+          paymentStatus: data.PaymentStatus || "Pending",
+          description: data.Description || "",
+          requiresFollowUp: data.RequiresFollowUp || false,
+          followUpDate: data.FollowUpDate
+            ? data.FollowUpDate.split("T")[0]
+            : "",
+          followUpType: data.FollowUpType || "Call",
+          followUpDescription: data.FollowUpDescription || "",
+          serviceDate: data.ServiceDate
+            ? data.ServiceDate.split("T")[0]
+            : "",
+        };
+
+        if (data.CustomClientName) {
+          setIsCustomClient(true);
+        } else {
+          setIsCustomClient(false);
+        }
+
+        setFormData(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch edit data", err);
+      alert("Failed to load record for editing. Please try again.");
+      setIsModalOpen(false);
+    } finally {
+      setLoadingEdit(false);
+    }
   };
 
   // Create or Update Entry
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const finalClientName = isCustomClient
@@ -304,31 +358,62 @@ const ServiceDashboard = () => {
       return;
     }
 
-    if (editingId) {
-      // Update Existing Entry
-      setServices((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? { ...formData, clientName: finalClientName }
-            : item,
-        ),
-      );
-    } else {
-      // Create New Entry
-      const newEntry = {
-        ...formData,
-        clientName: finalClientName,
-        id: `SRV-${String(services.length + 1).padStart(3, "0")}`,
-        date: new Date().toISOString().split("T")[0],
-      };
-      setServices([newEntry, ...services]);
-    }
+    // Map employee name strings to { EmpID, EmpName } objects
+    const mappedEmployees = formData.assignedEmployees.map((name) => {
+      const emp = employees.find((e) => e.name === name);
+      return { EmpID: emp?.id || "", EmpName: name };
+    });
 
-    setIsModalOpen(false);
-    setEditingId(null);
-    setFormData(initialFormState);
-    setIsCustomClient(false);
-    setClientSearchQuery("");
+    const payload = {
+      CmpCode: COMPANY_CODE,
+      mode: editingId ? "UPDATE" : "ENTRY",
+      ID: editingId || "0",
+      ClientName: finalClientName,
+      CustomClientName: isCustomClient ? formData.customClientName : "",
+      ContactPerson: formData.contactPerson,
+      ContactPhone: formData.contactPhone,
+      ServiceType: formData.serviceType,
+      AMCStatus: formData.amcStatus,
+      AMCScope: formData.amcScope,
+      OutOfScopeDescription: formData.outOfScopeDescription,
+      Price: formData.price,
+      TotalAmount: formData.totalAmount,
+      ReceivedAmount: formData.receivedAmount,
+      PaymentStatus: formData.paymentStatus,
+      Description: formData.description,
+      RequiresFollowUp: formData.requiresFollowUp,
+      FollowUpDate: formData.followUpDate,
+      FollowUpType: formData.followUpType,
+      FollowUpDescription: formData.followUpDescription,
+      ServiceDate:
+        formData.serviceDate || new Date().toISOString().split("T")[0],
+      Employees: mappedEmployees,
+    };
+
+    try {
+      const response = await request({
+        url: `${BASE_URL}/api/ServiceVoucher/SaveServiceVoucher`,
+        method: "POST",
+        data: payload,
+      });
+
+      if (response) {
+        alert(
+          editingId
+            ? "Service updated successfully!"
+            : "Service created successfully!",
+        );
+        fetchServices(); // refresh the list
+        setIsModalOpen(false);
+        setEditingId(null);
+        setFormData(initialFormState);
+        setIsCustomClient(false);
+        setClientSearchQuery("");
+      }
+    } catch (err) {
+      console.error("Save failed:", err);
+      alert("Failed to save service. Please try again.");
+    }
   };
 
   // Filter Services Logic
@@ -428,62 +513,115 @@ const ServiceDashboard = () => {
         {/* Service Records Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
-                <tr className="bg-gray-100 text-gray-700 text-sm font-semibold border-b border-gray-200">
-                  <th className="p-4">Ticket ID</th>
-                  <th className="p-4">Client</th>
-                  <th className="p-4">Contact Person</th>
-                  <th className="p-4">Assigned Tech(s)</th>
-                  <th className="p-4">Service Type</th>
-                  <th className="p-4">AMC Status</th>
-                  <th className="p-4">Price</th>
-                  <th className="p-4">Payment Status</th>
-                  <th className="p-4">Follow-Up</th>
-                  <th className="p-4">Description</th>
-                  <th className="p-4">Date</th>
-                  <th className="p-4 text-center">Actions</th>
+                <tr className="bg-gray-100 text-gray-700 text-xs font-semibold border-b border-gray-200">
+                  <th className="px-3 py-2.5 whitespace-nowrap">Ticket ID</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Client</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Contact</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap max-w-[180px]">
+                    Assigned Tech(s)
+                  </th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Type</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">AMC</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Price</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Payment</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Follow-Up</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Description</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Date</th>
+                  <th className="px-3 py-2.5 text-center whitespace-nowrap sticky right-0 bg-gray-100 z-10">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 text-sm text-gray-600">
+              <tbody className="divide-y divide-gray-200 text-xs text-gray-600">
                 {filteredServices.length > 0 ? (
                   filteredServices.map((record) => (
                     <tr key={record.id} className="hover:bg-gray-50 transition">
-                      <td className="p-4 font-semibold text-blue-600">
+                      <td className="px-3 py-2.5 font-semibold text-blue-600 whitespace-nowrap">
                         {record.id}
                       </td>
-                      <td className="p-4 font-medium text-gray-800">
+                      <td
+                        className="px-3 py-2.5 font-medium text-gray-800 max-w-[160px] truncate"
+                        title={record.clientName}
+                      >
                         {record.clientName}
                       </td>
-                      <td className="p-4">
-                        <div>{record.contactPerson}</div>
-                        <div className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                          <Phone size={12} /> {record.contactPhone || "N/A"}
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <div
+                          className="truncate max-w-[120px]"
+                          title={record.contactPerson}
+                        >
+                          {record.contactPerson}
+                        </div>
+                        <div className="text-[10px] text-gray-400 flex items-center gap-1">
+                          <Phone size={10} />{" "}
+                          <span
+                            className="truncate max-w-[110px]"
+                            title={record.contactPhone}
+                          >
+                            {record.contactPhone || "N/A"}
+                          </span>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <div className="flex flex-wrap gap-1">
+                      <td className="px-3 py-2.5 max-w-[180px] relative" ref={empPopupRowId === record.id ? empPopupRef : null}>
+                        <div className="flex gap-1 overflow-hidden">
                           {record.assignedEmployees &&
                           record.assignedEmployees.length > 0 ? (
-                            record.assignedEmployees.map((emp, i) => (
-                              <span
-                                key={i}
-                                className="bg-gray-100 border border-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                              >
-                                {emp}
-                              </span>
-                            ))
+                            <>
+                              {record.assignedEmployees
+                                .slice(0, 2)
+                                .map((emp, i) => (
+                                  <span
+                                    key={i}
+                                    className="bg-gray-100 border border-gray-200 text-gray-700 text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                                  >
+                                    {emp}
+                                  </span>
+                                ))}
+                              {record.assignedEmployees.length > 2 && (
+                                <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEmpPopupRowId(
+                                      empPopupRowId === record.id ? null : record.id,
+                                    );
+                                  }}
+                                  className="text-blue-600 hover:text-blue-800 text-[10px] whitespace-nowrap shrink-0 cursor-pointer font-medium"
+                                >
+                                  +{record.assignedEmployees.length - 2} more
+                                </span>
+                              )}
+                            </>
                           ) : (
-                            <span className="text-gray-400 text-xs">
+                            <span className="text-gray-400 text-[10px]">
                               Unassigned
                             </span>
                           )}
                         </div>
+                        {empPopupRowId === record.id && (
+                          <div className="absolute left-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 p-2 min-w-[180px]">
+                            <div className="text-[10px] font-semibold text-gray-500 px-2 pb-1 border-b border-gray-100 mb-1">
+                              Assigned Technicians
+                            </div>
+                            {record.assignedEmployees.map((emp, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-gray-700 hover:bg-gray-50 rounded"
+                              >
+                                <span className="w-1.5 h-1.5 bg-blue-500 rounded-full shrink-0"></span>
+                                {emp}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </td>
-                      <td className="p-4">{record.serviceType}</td>
-                      <td className="p-4">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {record.serviceType || "-"}
+                      </td>
+                      <td className="px-3 py-2.5">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
                             record.amcStatus === "AMC"
                               ? "bg-green-100 text-green-700"
                               : "bg-orange-100 text-orange-700"
@@ -492,14 +630,14 @@ const ServiceDashboard = () => {
                           {record.amcStatus}
                         </span>
                       </td>
-                      <td className="p-4 font-medium text-gray-800">
+                      <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">
                         {record.price
                           ? `${Number(record.price).toLocaleString()}`
                           : "-"}
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-2.5">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
                             record.paymentStatus === "Received"
                               ? "bg-green-100 text-green-700"
                               : record.paymentStatus === "Partial"
@@ -510,40 +648,44 @@ const ServiceDashboard = () => {
                           {record.paymentStatus || "Pending"}
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         {record.requiresFollowUp ? (
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md w-max">
-                            <Calendar size={12} />
+                          <div className="flex items-center gap-1 text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md w-max">
+                            <Calendar size={10} />
                             <span>
                               {record.followUpType}: {record.followUpDate}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-gray-400 text-xs">None</span>
+                          <span className="text-gray-400 text-[10px]">
+                            None
+                          </span>
                         )}
                       </td>
                       <td
-                        className="p-4 max-w-xs truncate"
+                        className="px-3 py-2.5 max-w-[140px] truncate"
                         title={record.description}
                       >
                         {record.description}
                       </td>
-                      <td className="p-4 text-gray-500">{record.date}</td>
-                      <td className="p-4">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">
+                        {record.date}
+                      </td>
+                      <td className="px-3 py-2.5 sticky right-0 bg-white z-10">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => handleEdit(record)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                            className="p-1 text-blue-600 hover:bg-blue-50 rounded transition"
                             title="Edit Service Entry"
                           >
-                            <Edit size={16} />
+                            <Edit size={14} />
                           </button>
                           <button
                             onClick={() => setPrintRecord(record)}
-                            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition"
+                            className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
                             title="Print Preview"
                           >
-                            <Printer size={16} />
+                            <Printer size={14} />
                           </button>
                         </div>
                       </td>
@@ -570,8 +712,18 @@ const ServiceDashboard = () => {
         >
           <form
             onSubmit={handleSubmit}
-            className="p-6 space-y-4 overflow-y-auto"
+            className="p-6 space-y-4 overflow-y-auto relative"
           >
+            {loadingEdit && (
+              <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-20 rounded-xl">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-sm text-gray-500 font-medium">
+                    Loading record...
+                  </span>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="relative" ref={dropdownRef}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -629,6 +781,7 @@ const ServiceDashboard = () => {
                                     setFormData((prev) => ({
                                       ...prev,
                                       clientName: fullLabel,
+                                      customClientName: client.accountCode,
                                     }));
                                     setIsClientDropdownOpen(false);
                                     setClientSearchQuery("");
@@ -827,12 +980,14 @@ const ServiceDashboard = () => {
               </label>
               <div className="flex flex-wrap gap-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
                 {employees.map((emp, index) => {
-                  const isSelected = formData.assignedEmployees.includes(emp);
+                  const isSelected = formData.assignedEmployees.includes(
+                    emp.name,
+                  );
                   return (
                     <button
                       key={index}
                       type="button"
-                      onClick={() => handleEmployeeToggle(emp)}
+                      onClick={() => handleEmployeeToggle(emp.name)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                         isSelected
                           ? "bg-blue-600 text-white border-blue-600"
@@ -840,7 +995,7 @@ const ServiceDashboard = () => {
                       }`}
                     >
                       {isSelected && <Check size={12} />}
-                      {emp}
+                      {emp.name}
                     </button>
                   );
                 })}
