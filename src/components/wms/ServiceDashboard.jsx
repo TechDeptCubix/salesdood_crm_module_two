@@ -53,8 +53,8 @@ const ServiceDashboard = () => {
 
   // Modal & Search / Filter States
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState(null); // ID of record being edited
-  const [printRecord, setPrintRecord] = useState(null); // Record for Print Preview
+  const [editingId, setEditingId] = useState(null);
+  const [printRecord, setPrintRecord] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterAmc, setFilterAmc] = useState("All");
@@ -139,7 +139,6 @@ const ServiceDashboard = () => {
   const fetchServices = useCallback(async () => {
     try {
       const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SERVICEREQUEST/-/-/-/-/MAIN/2025-07-31/${currentDate}/-/-/-`;
-      //  https://cubixweberp.com:213/api/CRMTaskMainListFilter/CUBIX/SERVICEREQUEST/-/-/-/-/MAIN/2026-07-31/2026-07-31/-/-/-
       const response = await request({ url, method: "GET" });
       if (Array.isArray(response) && response.length > 0) {
         const mapped = response.map((item) => ({
@@ -152,7 +151,9 @@ const ServiceDashboard = () => {
               return item.Employees.map((e) => e.EmpName || "").filter(Boolean);
             }
             if (item.EmpName && typeof item.EmpName === "string") {
-              return item.EmpName.split(",").map((n) => n.trim()).filter(Boolean);
+              return item.EmpName.split(",")
+                .map((n) => n.trim())
+                .filter(Boolean);
             }
             return [];
           })(),
@@ -220,11 +221,11 @@ const ServiceDashboard = () => {
     price: "",
     totalAmount: "",
     receivedAmount: "",
-    paymentStatus: "Pending",
+    paymentStatus: "",
     description: "",
     requiresFollowUp: false,
     followUpDate: "",
-    followUpType: "Call",
+    followUpType: "",
     followUpDescription: "",
     serviceDate: "",
   };
@@ -318,9 +319,7 @@ const ServiceDashboard = () => {
             : "",
           followUpType: data.FollowUpType || "Call",
           followUpDescription: data.FollowUpDescription || "",
-          serviceDate: data.ServiceDate
-            ? data.ServiceDate.split("T")[0]
-            : "",
+          serviceDate: data.ServiceDate ? data.ServiceDate.split("T")[0] : "",
         };
 
         if (data.CustomClientName) {
@@ -366,10 +365,10 @@ const ServiceDashboard = () => {
 
     const payload = {
       CmpCode: COMPANY_CODE,
-      mode: editingId ? "UPDATE" : "ENTRY",
+      mode: editingId ? "EDIT" : "ENTRY",
       ID: editingId || "0",
-      ClientName: finalClientName,
-      CustomClientName: isCustomClient ? formData.customClientName : "",
+      ClientName: formData.clientName,
+      CustomClientName: formData.customClientName,
       ContactPerson: formData.contactPerson,
       ContactPhone: formData.contactPhone,
       ServiceType: formData.serviceType,
@@ -392,7 +391,7 @@ const ServiceDashboard = () => {
 
     try {
       const response = await request({
-        url: `${BASE_URL}/api/ServiceVoucher/SaveServiceVoucher`,
+        url: `${BASE_URL}/api/ServiceRequest`,
         method: "POST",
         data: payload,
       });
@@ -564,7 +563,10 @@ const ServiceDashboard = () => {
                           </span>
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 max-w-[180px] relative" ref={empPopupRowId === record.id ? empPopupRef : null}>
+                      <td
+                        className="px-3 py-2.5 max-w-[180px] relative"
+                        ref={empPopupRowId === record.id ? empPopupRef : null}
+                      >
                         <div className="flex gap-1 overflow-hidden">
                           {record.assignedEmployees &&
                           record.assignedEmployees.length > 0 ? (
@@ -584,7 +586,9 @@ const ServiceDashboard = () => {
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setEmpPopupRowId(
-                                      empPopupRowId === record.id ? null : record.id,
+                                      empPopupRowId === record.id
+                                        ? null
+                                        : record.id,
                                     );
                                   }}
                                   className="text-blue-600 hover:text-blue-800 text-[10px] whitespace-nowrap shrink-0 cursor-pointer font-medium"
@@ -645,7 +649,7 @@ const ServiceDashboard = () => {
                                 : "bg-gray-100 text-gray-600"
                           }`}
                         >
-                          {record.paymentStatus || "Pending"}
+                          {record.paymentStatus || "-"}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
@@ -1065,6 +1069,7 @@ const ServiceDashboard = () => {
                   onChange={handleInputChange}
                   className="w-full border border-blue-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
+                  <option value="">--Select--</option>
                   <option value="Pending">Pending</option>
                   <option value="Received">Received</option>
                   <option value="Partial">Partial</option>

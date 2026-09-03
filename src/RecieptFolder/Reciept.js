@@ -209,9 +209,9 @@ const Reciept = () => {
     setIsTableVisible(false);
     setSelectedCurrency(currencies[0] || null); // Reset to default currency
     setJvDate(today);
-    setDescriptionInput("");
+    // setDescriptionInput("");
     setVNO(null);
-    setCommentsInput("");
+    // setCommentsInput("");
     setJobCodeInput("");
     setcCenterInput("");
     setSelectedSalesman(null);

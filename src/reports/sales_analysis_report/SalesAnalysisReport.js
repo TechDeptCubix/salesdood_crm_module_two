@@ -312,6 +312,13 @@ const SalesAnalysisReport = () => {
     handleChipClick({ label: "Sales Analysis", value: "SALESLIST" });
   }, []);
 
+  useEffect(() => {
+    setSalesman("-");
+    getSalesman(
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/SALESPERSONLIST/-/${currentSelectedDepartment}`,
+    );
+  }, [currentSelectedDepartment]);
+
   const handleChipClick = (chip) => {
     setCurrentSelectedModeObject(chip);
     setSelectedFilters((prev) => (prev.includes(chip) ? [] : [chip]));
@@ -1194,11 +1201,14 @@ const SalesAnalysisReport = () => {
                     <Box sx={{ width: 200 }}>
                       <Autocomplete
                         options={datagetSalesman || []}
-                        getOptionLabel={(option) =>
-                          option?.EMP_ID || ""
+                        getOptionLabel={(option) => option?.EMP_ID || ""}
+                        value={
+                          datagetSalesman?.find((s) => s.EMP_ID === salesman) ||
+                          null
                         }
-                        value={datagetSalesman?.find((s) => s.EMP_ID === salesman) || null}
-                        onChange={(event, newValue) => setSalesman(newValue ? newValue.EMP_ID : "-")}
+                        onChange={(event, newValue) =>
+                          setSalesman(newValue ? newValue.EMP_ID : "-")
+                        }
                         renderInput={(params) => (
                           <TextField
                             {...params}

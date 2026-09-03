@@ -503,7 +503,7 @@ const ServiceVoucherPDF = ({
                         : styles.paymentBadgePending,
                   ]}
                 >
-                  {record.paymentStatus || "Pending"}
+                  {record.paymentStatus || ""}
                 </Text>
               </View>
             </View>
