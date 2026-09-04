@@ -202,6 +202,7 @@ import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
+import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
 import SettlementReciept from "./RealEstateDirectory/Pages/SettlementRecieptFolder/Reciept.js";
 import SettlementPayment from "./RealEstateDirectory/Pages/SettlementPaymentFolder/Payment.js";
 // RealEstate
@@ -218,28 +219,39 @@ function AppContent() {
   const location = useLocation(); // 2. Track the active page URL context
 
   useEffect(() => {
-    // Grab version from your package or environment setup
+    console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
+
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
+
+    console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
 
     async function checkForUpdates() {
       try {
-        // Append unique timestamp to bypass IIS caching completely
-        const res = await fetch(`/version.json?t=${new Date().getTime()}`, {
-          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+        const res = await fetch(`/version.json?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache",
+            Pragma: "no-cache",
+          },
         });
+
         const serverData = await res.json();
 
-        // console.log(`[Router Check] Server: ${serverData.version} | Browser Running: ${CURRENT_RUNNING_VERSION}`);
+        console.log("SERVER VERSION:", serverData.version);
+        console.log(
+          "VERSION MATCH:",
+          serverData.version === CURRENT_RUNNING_VERSION,
+        );
 
         if (
-          serverData &&
-          serverData.version &&
+          serverData?.version &&
           serverData.version !== CURRENT_RUNNING_VERSION
         ) {
+          console.log("🔥🔥 UPDATE AVAILABLE");
           triggerForceUpdateBanner();
         }
       } catch (err) {
-        console.error("Error checking server version on route change:", err);
+        console.error("Version check error:", err);
       }
     }
 
@@ -321,6 +333,10 @@ function AppContent() {
                   <Route
                     path="wms_dashboard"
                     element={<WarehouseDashboard />}
+                  />
+                  <Route
+                    path="service_dashboard"
+                    element={<ServiceDashboard />}
                   />
                   <Route
                     path="salesOrderListViewFull"
@@ -772,11 +788,18 @@ function AppContent() {
                     element={<ReceiptRealEstate />}
                   />
                   <Route path="newReceipt" element={<NewReceipt />} />
-                  
-                  <Route path="recieptPreviewRE" element={<RecieptPreviewRE />} />
-                  <Route path="settlementReciept" element={<SettlementReciept />} />
-                  <Route path="settlementPayment" element={<SettlementPayment />} />
-
+                  <Route
+                    path="recieptPreviewRE"
+                    element={<RecieptPreviewRE />}
+                  />
+                  <Route
+                    path="settlementReciept"
+                    element={<SettlementReciept />}
+                  />
+                  <Route
+                    path="settlementPayment"
+                    element={<SettlementPayment />}
+                  />
                   {/* Real Estate Module End*/}
                   <Route
                     path="report_designer_page"

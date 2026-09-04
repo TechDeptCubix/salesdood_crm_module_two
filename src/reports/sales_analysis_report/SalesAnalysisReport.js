@@ -75,7 +75,7 @@ const formatNumber = (val) =>
   });
 const isNumericHeader = (header) =>
   ["AMT", "COMMISSION", "SALES", "RETURN", "VAT", "TOTAL", "%"].some((s) =>
-    header.toUpperCase().includes(s)
+    header.toUpperCase().includes(s),
   );
 
 // --- Helper Functions (Stubs for the original dynamic logic) ---
@@ -91,7 +91,7 @@ const getDescriptiveColumnKey = (mode, data) => {
     Object.keys(data[0]).find(
       (key) =>
         !isNumericHeader(key) &&
-        !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key)
+        !["isGroupHeader", "isSubHeader", "totalAmount"].includes(key),
     ) || "CODE"
   );
 };
@@ -127,7 +127,7 @@ const usePagination = (data) => {
   // Slice the data for the current page
   const paginatedRows = data.slice(
     page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage
+    page * rowsPerPage + rowsPerPage,
   );
 
   return {
@@ -147,7 +147,7 @@ const useScrollLoading = (data) => {
   // Function to load the next set of data
   const loadNextPage = () => {
     setRowsToDisplay((prev) =>
-      Math.min(prev + defaultRowsPerPage, data.length)
+      Math.min(prev + defaultRowsPerPage, data.length),
     );
   };
 
@@ -261,6 +261,11 @@ const SalesAnalysisReport = () => {
   const { data: datagetgetFinancialDateApi, get: getFinancialDateApi } =
     useApi();
   const { data: datagetJobList, get: getJobList } = useApi();
+  const {
+    loading: loadinggetSalesman,
+    data: datagetSalesman,
+    get: getSalesman,
+  } = useApi();
 
   const [isFilterPanelVisible, setIsFilterPanelVisible] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState([]);
@@ -269,6 +274,7 @@ const SalesAnalysisReport = () => {
   const [itemSearch, setItemSearch] = useState("");
   const [jobCode, setJobCode] = useState(null);
   const [chipSearch, setChipSearch] = useState("");
+  const [salesman, setSalesman] = useState("-");
 
   // --- Effects & Handlers ---
 
@@ -277,7 +283,7 @@ const SalesAnalysisReport = () => {
     setUserDepartment(currentUser || null);
 
     setCurrentSelectedDepartment(
-      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-"
+      currentUser?.[0]?.DEPTNO ? currentUser[0].DEPTNO : "-",
     );
 
     const today = new Date().toLocaleDateString("en-CA");
@@ -285,23 +291,33 @@ const SalesAnalysisReport = () => {
     setDateTo(today);
 
     getCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/category/-/-`,
     );
     getSubCategory(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subcategory/-/-`,
     );
     getgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/group/-/-`,
     );
     getSubgroup(
-      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/subgroup/-/-`,
     );
     getJobList(
-      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/cpayscount/${COMPANY_CODE}/joblist/-/-`,
+    );
+    getSalesman(
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/SALESPERSONLIST/-/-`,
     );
 
     handleChipClick({ label: "Sales Analysis", value: "SALESLIST" });
   }, []);
+
+  useEffect(() => {
+    setSalesman("-");
+    getSalesman(
+      `${API_PATHS[0].API_CONFIG}/api/mastercount/${COMPANY_CODE}/SALESPERSONLIST/-/${currentSelectedDepartment}`,
+    );
+  }, [currentSelectedDepartment]);
 
   const handleChipClick = (chip) => {
     setCurrentSelectedModeObject(chip);
@@ -326,10 +342,11 @@ const SalesAnalysisReport = () => {
     setCurrentSelectedSubCategory("-");
     setJobCode(null);
     setChipSearch("");
+    setSalesman("-");
   };
 
   const filteredChips = salesModes.filter((chip) =>
-    chip.label.toLowerCase().includes(chipSearch.toLowerCase())
+    chip.label.toLowerCase().includes(chipSearch.toLowerCase()),
   );
 
   useEffect(() => {
@@ -346,7 +363,7 @@ const SalesAnalysisReport = () => {
       let itemSearchToAPI =
         currentSelectedItem != "-" ? currentSelectedItem?.Code?.trim() : "-";
 
-      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMSalesAnalysis/${COMPANY_CODE}/${mode_to_pass_to_api}/${job_code_to_pass_to_api}/-/-/${dateFrom}/${dateTo}/${currentSelectedCategory}/${currentSelectedGroup}/${currentSelectedDepartment}/-/${currentSelectedSubGroup}/-/-/${currentSelectedSubCategory}/-/-/${itemSearchToAPI}`;
+      let apiUrl = `${API_PATHS[0].API_CONFIG}/api/CRMSalesAnalysis/${COMPANY_CODE}/${mode_to_pass_to_api}/${job_code_to_pass_to_api}/-/-/${dateFrom}/${dateTo}/${currentSelectedCategory}/${currentSelectedGroup}/${currentSelectedDepartment}/-/${currentSelectedSubGroup}/-/-/${currentSelectedSubCategory}/-/${salesman}/${itemSearchToAPI}`;
 
       getSalesOrderReportAPI(apiUrl);
     }
@@ -361,11 +378,12 @@ const SalesAnalysisReport = () => {
     currentSelectedSubCategory,
     currentSelectedItem,
     jobCode,
+    salesman,
   ]);
 
   useEffect(() => {
     getFinancialDateApi(
-      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`
+      `${API_PATHS[0].API_CONFIG}/api/Cpayscount/${COMPANY_CODE}/companyinfo/-/-`,
     );
   }, []);
 
@@ -380,7 +398,7 @@ const SalesAnalysisReport = () => {
   const fetchProductData = async (
     query = "-",
     searchByValue = searchBy,
-    location = "A"
+    location = "A",
   ) => {
     const formattedQuery = query.replace(/\//g, "%2F");
     try {
@@ -420,7 +438,7 @@ const SalesAnalysisReport = () => {
     // Exclude internal/helper keys used during grouping/aggregation
     const descriptiveColumnKey = getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      data
+      data,
     );
 
     const excludedKeys = [
@@ -463,8 +481,8 @@ const SalesAnalysisReport = () => {
       const search = searchTextTable.toLowerCase();
       finalData = reportData.filter((row) =>
         Object.values(row).some((value) =>
-          String(value).toLowerCase().includes(search)
-        )
+          String(value).toLowerCase().includes(search),
+        ),
       );
     }
 
@@ -479,7 +497,7 @@ const SalesAnalysisReport = () => {
   const descriptiveColumnKey = useMemo(() => {
     return getDescriptiveColumnKey(
       currentSelectedModeObject?.value,
-      reportData
+      reportData,
     );
   }, [currentSelectedModeObject, reportData]);
 
@@ -556,7 +574,7 @@ const SalesAnalysisReport = () => {
       SALES_DEPT_TRANS: SalesTableDefault, // Placeholder - use this if data structure is not grouped/aggregated
       DAILY_MOVEMENT: SalesTableDefault, // Placeholder
     }),
-    []
+    [],
   );
 
   const clickedOnPrint = async () => {
@@ -618,101 +636,10 @@ const SalesAnalysisReport = () => {
     ? ReportTableMap[currentSelectedModeObject.value]
     : null;
 
-  // --- Pagination (Remains in Parent) ---
-  // const { paginatedRows, page, rowsPerPage, handleChangePage, handleChangeRowsPerPage } = usePagination(filteredRows);
-
   const { paginatedRows, loadNextPage, hasMore, totalRows } =
     useScrollLoading(filteredRows);
 
-  // const scrollContainerRef = useRef(null);
-
-  // // --- Scroll Handler ---
-  // const handleScroll = () => {
-
-  //     console.log("handleScroll outside  --->")
-
-  //     const currentTarget = scrollContainerRef.current;
-
-  //     // Only trigger if we aren't already loading and there is more data to load
-  //     if (!currentTarget || loadinggetSalesOrderReportAPI || !hasMore) return;
-
-  //     const { scrollTop, scrollHeight, clientHeight } = currentTarget;
-
-  //     console.log("handleScroll inside --->")
-
-  //     // Check if user scrolled within 1px of the bottom
-  //     if (scrollHeight - scrollTop <= clientHeight + 10) {
-  //         loadNextPage();
-  //     }
-  // };
-
   const totalColumnsCount = getTotalColumns(paginatedRows); // Calculate the number
-
-  const clickedOnExport = async () => {
-    // Check if running on the client (browser) before attempting DOM operations
-    if (typeof document === "undefined") {
-      console.warn(
-        "PDF Export called in a non-browser environment (SSR). Skipping download."
-      );
-      return;
-    }
-
-    const currentSelectedMode = currentSelectedModeObject.value;
-
-    // A. Get the original Table Component
-    const ReportComponent = ReportTableMap[currentSelectedMode];
-
-    // B. Look up the corresponding PDF Component
-    const PDFComponent = ReportComponent
-      ? TableToPDFMap.get(ReportComponent)
-      : null;
-
-    if (!PDFComponent) {
-      console.error(`No PDF component found for mode: ${currentSelectedMode}`);
-      return;
-    }
-
-    // 1. Render the PDF Document instance using the imported component
-    const documentInstance = // Renamed to avoid confusion with browser's 'document'
-      (
-        <PDFComponent
-          rows={filteredRows}
-          descriptiveColumnKey={descriptiveColumnKey}
-          clientDetails={{
-            name: "test",
-            address: "test address",
-            phone: "1234567890",
-            email: "test@email",
-            footerText: "test footer",
-          }}
-        />
-      );
-
-    try {
-      // 2. Use the pdf() utility to generate the blob
-      const blob = await pdf(documentInstance).toBlob();
-
-      // 3. Create a temporary URL and link element to trigger the download
-      const url = URL.createObjectURL(blob);
-
-      // Use a single, correct declaration of 'link' (DOM operation is safe here)
-      const link = document.createElement("a");
-
-      // Define the file name
-      link.download = `SalesReport_${currentSelectedMode}_${
-        new Date().toISOString().split("T")[0]
-      }.pdf`;
-      link.href = url;
-
-      // 4. Append to body, click, and clean up
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url); // Clean up the URL object
-    } catch (error) {
-      console.error("Error during PDF generation or download:", error);
-    }
-  };
 
   return (
     <div style={{ height: "calc(100vh - 200px)" }}>
@@ -763,22 +690,31 @@ const SalesAnalysisReport = () => {
                         </button> */}
             {currentSelectedModeObject && filteredRows && (
               <>
-                <ReportDownloadButton
-                  ReportPDF={SalesTableGroupedPDF}
-                  currentSelectedModeObject={currentSelectedModeObject}
-                  filteredRows={filteredRows}
-                  descriptiveColumnKey={descriptiveColumnKey}
-                  grandColumnTotals={grandColumnTotals}
-                  clientDetails={{
-                    name: "test",
-                    address: "test address",
-                    phone: "1234567890",
-                    email: "test@email",
-                    footerText: "test footer",
-                  }}
-                >
-                  Download
-                </ReportDownloadButton>
+                {(() => {
+                  const ReportComponent =
+                    ReportTableMap[currentSelectedModeObject.value];
+                  const PDFComponent = ReportComponent
+                    ? TableToPDFMap.get(ReportComponent)
+                    : null;
+                  return PDFComponent ? (
+                    <ReportDownloadButton
+                      ReportPDF={PDFComponent}
+                      currentSelectedModeObject={currentSelectedModeObject}
+                      filteredRows={filteredRows}
+                      descriptiveColumnKey={descriptiveColumnKey}
+                      grandColumnTotals={grandColumnTotals}
+                      clientDetails={{
+                        name: "test",
+                        address: "test address",
+                        phone: "1234567890",
+                        email: "test@email",
+                        footerText: "test footer",
+                      }}
+                    >
+                      Download
+                    </ReportDownloadButton>
+                  ) : null;
+                })()}
 
                 <ReportExcelButton
                   filteredRows={filteredRows}
@@ -846,7 +782,7 @@ const SalesAnalysisReport = () => {
                   clickable
                   color={
                     selectedFilters.filter(
-                      (item) => item.value === chip.value
+                      (item) => item.value === chip.value,
                     )[0]?.value
                       ? "primary"
                       : "default"
@@ -1032,12 +968,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetgroup}
                         value={
                           datagetgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedGroup
+                            (g) => g["GRP CODE"] === currentSelectedGroup,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedGroup(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1081,12 +1017,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetSubgroup}
                         value={
                           datagetSubgroup?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubGroup
+                            (g) => g["GRP CODE"] === currentSelectedSubGroup,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubGroup(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1130,12 +1066,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetCategory}
                         value={
                           datagetCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedCategory
+                            (g) => g["GRP CODE"] === currentSelectedCategory,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedCategory(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1179,12 +1115,12 @@ const SalesAnalysisReport = () => {
                         loading={loadinggetSubCategory}
                         value={
                           datagetSubCategory?.find(
-                            (g) => g["GRP CODE"] === currentSelectedSubCategory
+                            (g) => g["GRP CODE"] === currentSelectedSubCategory,
                           ) || null
                         }
                         onChange={(e, newValue) =>
                           setCurrentSelectedSubCategory(
-                            newValue ? newValue["GRP CODE"] : "-"
+                            newValue ? newValue["GRP CODE"] : "-",
                           )
                         }
                         renderInput={(params) => (
@@ -1260,6 +1196,49 @@ const SalesAnalysisReport = () => {
                     </Box>
                   </Grid>
 
+                  {/* SALESMANWISE Filter */}
+                  <Grid item>
+                    <Box sx={{ width: 200 }}>
+                      <Autocomplete
+                        options={datagetSalesman || []}
+                        getOptionLabel={(option) => option?.EMP_ID || ""}
+                        value={
+                          datagetSalesman?.find((s) => s.EMP_ID === salesman) ||
+                          null
+                        }
+                        onChange={(event, newValue) =>
+                          setSalesman(newValue ? newValue.EMP_ID : "-")
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Select Salesman"
+                            placeholder="Type to search..."
+                            size="small"
+                            sx={{
+                              "& .MuiInputBase-input": {
+                                fontSize: 13,
+                                padding: "4px 8px",
+                              },
+                            }}
+                          />
+                        )}
+                        renderOption={(props, option) => (
+                          <Box component="li" {...props}>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: "#000000" }}
+                            >
+                              {option.EMP_ID}
+                            </Typography>
+                          </Box>
+                        )}
+                        isOptionEqualToValue={(option, value) =>
+                          option.EMP_ID === value.EMP_ID
+                        }
+                      />
+                    </Box>
+                  </Grid>
                   {/* Group View Checkbox */}
                   {/* <Grid item>
                                         <FormControlLabel

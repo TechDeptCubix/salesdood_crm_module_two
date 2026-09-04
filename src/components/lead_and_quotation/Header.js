@@ -352,6 +352,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
       const grouped = [];
       datagetAllMenuOfThisRole.forEach((item) => {
         let module = grouped.find((m) => m.MODULEID === item.MODULEID);
+        // console.log("module", module);
         if (!module) {
           module = {
             MODULEID: item.MODULEID,
@@ -360,9 +361,11 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
           };
           grouped.push(module);
         }
+        // console.log("datagetAllMenuOfThisRole", datagetAllMenuOfThisRole);
         let submodule = module.SUBMODULES.find(
           (sm) => sm.SUBMODULEID === item.SUBMODULEID,
         );
+        // console.log("submodule", submodule);
         if (!submodule) {
           submodule = {
             SUBMODULEID: item.SUBMODULEID,

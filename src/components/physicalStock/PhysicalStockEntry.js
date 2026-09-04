@@ -45,6 +45,9 @@ const PhysicalStockEntry = () => {
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
   const DEPARTMENT_LOCATION = localStorage.getItem("departmentLocation") || "A";
 
+  // Entry Mode: "stockCounting" or "manual"
+  const [entryMode, setEntryMode] = useState("stockCounting");
+
   // Form Controls
   const [srvNo, setSrvNo] = useState("");
   const [takenOnly, setTakenOnly] = useState(true);
@@ -239,6 +242,11 @@ const PhysicalStockEntry = () => {
       return;
     }
 
+    if (entryMode === "manual") {
+      fetchManualData();
+      return;
+    }
+
     let modeToPassToApi = takenOnly
       ? "PHYSTKVARIATION_TAKENONLY"
       : "PHYSTKVARIATION";
@@ -280,12 +288,142 @@ const PhysicalStockEntry = () => {
           grp: item.grp || "-",
           SUBGROUP: item.SUBGROUP || "-",
           CATEGORY: item.CATEGORY || "-",
+          SOURCE: "stockCounting",
         };
       });
 
       setData(mapData);
     } catch (err) {
       setError(err.message || "Failed to fetch data");
+      setData([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Dummy API for manual entry mode
+  const fetchManualData = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Dummy JSON response simulating manual entry API
+      const dummyResponse = [
+        {
+          id: 1,
+          code: "ITEM001",
+          desc: "Laptop HP ProBook 450 G8",
+          unit: "PCS",
+          sys_qty: 50,
+          phy_qty: 48,
+          unitcost: 2500.0,
+          bin: "A1",
+          grp: "ELECTRONICS",
+          SUBGROUP: "COMPUTERS",
+          CATEGORY: "IT EQUIPMENT",
+          SCATEGORY: "LAPTOPS",
+          LOTNO: "LOT-2026-001",
+          cr_account: "5000-001",
+          cr_accdesc: "Cost of Goods Sold",
+          dr_account: "1200-001",
+          dr_accdesc: "Inventory Adjustment",
+          entry_date: selectedDate,
+          entry_number: srvNo || "MAN-001",
+          entry_user: localStorage.getItem("currentUserName") || "admin",
+          taken_only: takenOnly ? "YES" : "NO",
+          adjust_stock: adjustStock ? "YES" : "NO",
+          entry_type: "MANUAL",
+        },
+        {
+          id: 2,
+          code: "ITEM002",
+          desc: "Dell Monitor 24 inch",
+          unit: "PCS",
+          sys_qty: 100,
+          phy_qty: 102,
+          unitcost: 450.0,
+          bin: "A2",
+          grp: "ELECTRONICS",
+          SUBGROUP: "MONITORS",
+          CATEGORY: "IT EQUIPMENT",
+          SCATEGORY: "LCD MONITORS",
+          LOTNO: "LOT-2026-002",
+          cr_account: "5000-001",
+          cr_accdesc: "Cost of Goods Sold",
+          dr_account: "1200-001",
+          dr_accdesc: "Inventory Adjustment",
+          entry_date: selectedDate,
+          entry_number: srvNo || "MAN-001",
+          entry_user: localStorage.getItem("currentUserName") || "admin",
+          taken_only: takenOnly ? "YES" : "NO",
+          adjust_stock: adjustStock ? "YES" : "NO",
+          entry_type: "MANUAL",
+        },
+        {
+          id: 3,
+          code: "ITEM003",
+          desc: "Keyboard Logitech MK270",
+          unit: "SET",
+          sys_qty: 200,
+          phy_qty: 195,
+          unitcost: 35.0,
+          bin: "B1",
+          grp: "ACCESSORIES",
+          SUBGROUP: "KEYBOARDS",
+          CATEGORY: "IT EQUIPMENT",
+          SCATEGORY: "WIRELESS KEYBOARDS",
+          LOTNO: "LOT-2026-003",
+          cr_account: "5000-001",
+          cr_accdesc: "Cost of Goods Sold",
+          dr_account: "1200-001",
+          dr_accdesc: "Inventory Adjustment",
+          entry_date: selectedDate,
+          entry_number: srvNo || "MAN-001",
+          entry_user: localStorage.getItem("currentUserName") || "admin",
+          taken_only: takenOnly ? "YES" : "NO",
+          adjust_stock: adjustStock ? "YES" : "NO",
+          entry_type: "MANUAL",
+        },
+      ];
+
+      const mapData = dummyResponse.map((item, idx) => {
+        const sysQty = Number(item.sys_qty || 0);
+        const phyQty = Number(item.phy_qty || 0);
+        const variation = phyQty - sysQty;
+        const unitCost = Number(item.unitcost || 0);
+        return {
+          id: item.id || Date.now() + idx,
+          code: item.code || "",
+          desc: item.desc || "",
+          unit: item.unit || "",
+          sys_qty: sysQty,
+          phy_qty: phyQty,
+          variation: variation.toFixed(2),
+          unitcost: unitCost,
+          total: Number((variation * unitCost).toFixed(2)),
+          bin: item.bin || "-",
+          grp: item.grp || "-",
+          SUBGROUP: item.SUBGROUP || "-",
+          CATEGORY: item.CATEGORY || "-",
+          SCATEGORY: item.SCATEGORY || "-",
+          LOTNO: item.LOTNO || "-",
+          cr_account: item.cr_account || "",
+          cr_accdesc: item.cr_accdesc || "",
+          dr_account: item.dr_account || "",
+          dr_accdesc: item.dr_accdesc || "",
+          entry_date: item.entry_date || "",
+          entry_number: item.entry_number || "",
+          entry_user: item.entry_user || "",
+          taken_only: item.taken_only || "NO",
+          adjust_stock: item.adjust_stock || "NO",
+          entry_type: item.entry_type || "MANUAL",
+          SOURCE: "manual",
+        };
+      });
+
+      setData(mapData);
+    } catch (err) {
+      setError(err.message || "Failed to fetch manual data");
       setData([]);
     } finally {
       setLoading(false);
@@ -395,6 +533,27 @@ const PhysicalStockEntry = () => {
         accdescdr: drAccount?.accdesc,
         accountcr: crAccount?.ACCOUNT,
         accdesccr: crAccount?.accdesc,
+        entry_mode: entryMode,
+        entry_type: entryMode === "manual" ? "MANUAL" : "STOCK_COUNTING",
+        items: data.map((row) => ({
+          code: row.code,
+          desc: row.desc,
+          unit: row.unit,
+          sys_qty: row.sys_qty,
+          phy_qty: row.phy_qty,
+          variation: row.variation,
+          unitcost: row.unitcost,
+          total: row.total,
+          bin: row.bin,
+          grp: row.grp,
+          SUBGROUP: row.SUBGROUP,
+          CATEGORY: row.CATEGORY,
+          SCATEGORY: row.SCATEGORY || "-",
+          LOTNO: row.LOTNO || "-",
+          cr_account: row.cr_account || crAccount?.ACCOUNT || "",
+          dr_account: row.dr_account || drAccount?.ACCOUNT || "",
+          SOURCE: row.SOURCE || entryMode,
+        })),
       },
     ];
 
@@ -428,6 +587,28 @@ const PhysicalStockEntry = () => {
                 <div className="bg-white w-3.5 h-3.5 rounded-full shadow" />
               </button>
             </div>
+
+            {/* Entry Mode Selector */}
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <span>Mode:</span>
+              <select
+                value={entryMode}
+                onChange={(e) => {
+                  setEntryMode(e.target.value);
+                  setData([]);
+                }}
+                className="px-2 py-1 bg-white text-black rounded text-xs font-medium focus:outline-none"
+              >
+                <option value="stockCounting">Stock Counting</option>
+                <option value="manual">Manual Entry</option>
+              </select>
+            </div>
+
+            {entryMode === "manual" && (
+              <div className="bg-yellow-400/20 text-yellow-200 text-[10px] font-bold px-2 py-0.5 rounded border border-yellow-400/40">
+                MANUAL MODE
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -443,7 +624,9 @@ const PhysicalStockEntry = () => {
               onClick={fetchData}
               className="bg-[#1fc5e6] hover:bg-cyan-400 text-white font-semibold text-xs px-4 py-2 rounded shadow-sm transition"
             >
-              Transfer From Stock Counting
+              {entryMode === "manual"
+                ? "Load Manual Entry"
+                : "Transfer From Stock Counting"}
             </button>
           </div>
         </div>
@@ -597,6 +780,7 @@ const PhysicalStockEntry = () => {
           }}
           qtyInputRefsFromParent={qtyInputRefsFromParent}
           codeInputRefsFromParent={codeInputRefsFromParent}
+          entryMode={entryMode}
         />
 
         {/* Footer Bar */}

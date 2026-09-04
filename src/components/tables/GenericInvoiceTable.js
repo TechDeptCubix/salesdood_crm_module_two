@@ -1196,10 +1196,10 @@ const GenericInvoiceTable = ({
     (item) => {
       isInteractingRef.current = true;
       showSidebarWithItem(item);
-      console.log(
-        "[GenericInvoiceTable] handleCellFocus. Item code is:",
-        item.code,
-      );
+      // console.log(
+      //   "[GenericInvoiceTable] handleCellFocus. Item code is:",
+      //   item.code,
+      // );
       if (setFocusedProductCode) {
         setFocusedProductCode(item.code ? item.code : null);
       }
@@ -1561,11 +1561,21 @@ const GenericInvoiceTable = ({
 
       //  Prevent duplicate alerts
       if (isShowingStockAlertRef.current) return false;
+      console.log("item", item);
+      console.log("requestedQty", requestedQty);
+      console.log("availableStock", availableStock);
+      console.log("mode", mode);
+      // console.log("item", item);
+      console.log("originalQty", item.originalQty);
 
       if (requestedQty > availableStock) {
         let effectiveStock = availableStock;
         if (mode === "edit") {
+          console.log(mode);
           const originalQty = parseFloat(item.originalQty) || 0;
+          console.log("Original Qty", originalQty);
+          console.log("Available Stock", availableStock);
+          console.log("Effective Stock", effectiveStock);
           effectiveStock = originalQty + availableStock;
         }
         if (requestedQty <= effectiveStock) return true;

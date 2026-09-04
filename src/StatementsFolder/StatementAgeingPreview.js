@@ -56,47 +56,7 @@ const StatementAgeingPreview = ({
     year: "numeric",
   });
 
-  // // Mock data
-  const statementData = {
-    period: "Nov 01 2022 – Nov 05 2022",
-    customer: {
-      name: "Andrea Pitatini",
-      address: "East Low",
-      city: "City, Country - Zip",
-    },
-    account: {
-      holder: "Nick Jonas",
-      iban: "GB00P0556666HH92922",
-      currency: "GBP",
-    },
-    summary: {
-      opening: "GBP 500.00",
-      closing: "GBP 10618.00",
-    },
-    transactions: [
-      {
-        date: "26/02/2024 03:08 PM",
-        party: "Monzo (CLR8999559595)",
-        type: "debit",
-        amount: "GBP 4000",
-        balance: "GBP 8000.00",
-      },
-      {
-        date: "26/02/2024 03:08 PM",
-        party: "Monzo (CLR8999559595)",
-        type: "credit",
-        amount: "GBP 2000",
-        balance: "GBP 10000.00",
-      },
-      {
-        date: "26/02/2024 03:08 PM",
-        party: "Monzo (CLR8999559595)",
-        type: "credit",
-        amount: "GBP 2000",
-        balance: "GBP 12000.00",
-      },
-    ],
-  };
+ 
 
   const navigate = useNavigate();
 
@@ -114,8 +74,48 @@ const StatementAgeingPreview = ({
         return;
       }
   
+      // Map API keys to PDF display headers
+      const columnMapping = [
+        { key: "ACCOUNT", label: "Account" },
+        { key: "NAME", label: "Name" },
+        { key: "Contact_Info", label: "Contact" },
+        { key: "P1", label: "0-30" },
+        { key: "P2", label: "31-60" },
+        { key: "P3", label: "61-90" },
+        { key: "P4", label: "91-120" },
+        { key: "P5", label: "121-150" },
+        { key: "P6", label: "150 >" },
+        { key: "AMOUNT", label: "Amount" },
+      ];
+
+      const headers = columnMapping.map((col) => col.label);
+
+      // Build data rows with display headers
+      const dataRows = apiData.map((row) =>
+        columnMapping.reduce((acc, col) => {
+          acc[col.label] = row[col.key] ?? "";
+          return acc;
+        }, {}),
+      );
+
+      // Build grand total row
+      const totalsRow = columnMapping.reduce((acc, col, index) => {
+        if (index === 0) {
+          acc[col.label] = "Total";
+        } else if (["P1", "P2", "P3", "P4", "P5", "P6", "AMOUNT"].includes(col.key)) {
+          acc[col.label] = Number(
+            apiData.reduce((sum, item) => sum + (Number(item[col.key]) || 0), 0),
+          ).toFixed(2);
+        } else {
+          acc[col.label] = "";
+        }
+        return acc;
+      }, {});
+
+      dataRows.push(totalsRow);
+
       // Create a new workbook and worksheet
-      const worksheet = XLSX.utils.json_to_sheet(apiData);
+      const worksheet = XLSX.utils.json_to_sheet(dataRows, { header: headers });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Statement");
   

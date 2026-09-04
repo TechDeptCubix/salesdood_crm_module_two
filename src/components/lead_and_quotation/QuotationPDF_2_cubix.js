@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   logo: { width: 110, height: 80 },
   header_image: { width: "100%" },
   header_image_sunrise: { width: "100%", marginHorizontal: -8 },
-  prodImage: { width: 40, height: 40 },
+  prodImage: { width: 40, height: 40, objectFit: "contain" },
   prodImage_No_image: { width: 20, height: 20 },
   sectionAbove: { marginTop: 4 },
   section: { marginBottom: 10, paddingTop: 10 },
