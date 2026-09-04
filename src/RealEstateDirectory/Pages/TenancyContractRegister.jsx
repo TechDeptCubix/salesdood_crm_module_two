@@ -24,6 +24,14 @@ export default function TenancyContractRegister() {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState(location.state?.activeTab || 'contract_info');
   const [saving, setSaving] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(!!location.state?.contractNo);
+
+
+  useEffect(()=>{
+    console.log("isEditMode:",isEditMode)
+  },[isEditMode])
+
+
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeModalField, setActiveModalField] = useState(null);
@@ -315,6 +323,7 @@ export default function TenancyContractRegister() {
       const res = await axios.get(url);
       const c = Array.isArray(res.data) ? res.data[0] : res.data;
       if (!c) { setNoContractNumber(contractNo); setShowNoContractModal(true); return; }
+      setIsEditMode(true);
 
       const formatDate = (val) => {
         if (!val) return '';
@@ -328,7 +337,7 @@ export default function TenancyContractRegister() {
           contractNo: c.contractNo || prev.header.contractNo,
           date: formatDate(c.ContDate) || prev.header.date,
           status: c.Status || prev.header.status,
-          type: prev.header.type || 'NEW',
+          type: 'EXISTING', // Mark as existing contract for edit mode
           oldServiceCharge: String(c.oldService || 0),
         },
         contract: {
@@ -413,6 +422,8 @@ export default function TenancyContractRegister() {
     }
   };
 
+
+
   const fetchContractUnits = async (contractNo) => {
     if (!contractNo || !contractNo.trim()) return;
     try {
@@ -482,7 +493,7 @@ export default function TenancyContractRegister() {
       let department = localStorage.getItem("currentSelectedDepartment") || "-";
       let currentUserName = localStorage.getItem("currentUserName") || "admin";
       const now = new Date().toISOString();
-      const isEdit = !!location.state?.contractNo || (data.header.status === 'APPROVED' && data.header.type !== 'NEW');
+      const isEdit = isEditMode;
       const unitIds = selectedUnits.map(u => u.UnitID || u.unit_id || '').filter(Boolean).join(',');
       const calculatedResults = calculate()
       const payload = [{
@@ -597,7 +608,8 @@ export default function TenancyContractRegister() {
         try {
           const companyCodeLocal = localStorage.getItem("companyCode") || "SUNRISEWEB";
           const unitsPayload = selectedUnits.map(unit => ({
-            mode: isEdit ? 'EDIT' : 'ENTRY',
+            // mode: isEdit ? 'EDIT' : 'ENTRY',
+            mode: 'ENTRY',
             cmpcode: companyCodeLocal,
             contractno: data.header.contractNo || '',
             Unit_id: unit.UnitID || unit.unit_id || '',
@@ -2798,7 +2810,8 @@ export default function TenancyContractRegister() {
                 onClick={() => {
                   setShowDuplicateModal(false);
                   setDuplicateContractNo("");
-                  update("header", "contractNo", "");
+                  // fetchContractDetails(cNo);
+                  setIsEditMode(false);
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
               >
@@ -2809,6 +2822,7 @@ export default function TenancyContractRegister() {
                   const cNo = duplicateContractNo;
                   setShowDuplicateModal(false);
                   setDuplicateContractNo("");
+                  setIsEditMode(true);
                   fetchContractDetails(cNo);
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
@@ -2833,6 +2847,7 @@ export default function TenancyContractRegister() {
                   setShowNoContractModal(false);
                   setNoContractNumber("");
                   update("header", "contractNo", "");
+                   setIsEditMode(false);
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
               >
@@ -2842,6 +2857,7 @@ export default function TenancyContractRegister() {
                 onClick={() => {
                   setShowNoContractModal(false);
                   setNoContractNumber("");
+                   setIsEditMode(false);
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
               >
