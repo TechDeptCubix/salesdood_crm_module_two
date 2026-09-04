@@ -10,6 +10,7 @@ const PhysicalStockEntryTable = ({
   onOpenF2Popup,
   qtyInputRefsFromParent,
   codeInputRefsFromParent,
+  entryMode,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -154,6 +155,13 @@ const PhysicalStockEntryTable = ({
               <th className="p-2.5 font-bold">Group</th>
               <th className="p-2.5 font-bold">SubGroup</th>
               <th className="p-2.5 font-bold">Category</th>
+              {entryMode === "manual" && (
+                <>
+                  <th className="p-2.5 font-bold">SubCategory</th>
+                  <th className="p-2.5 font-bold">Lot No</th>
+                  <th className="p-2.5 font-bold">Source</th>
+                </>
+              )}
               <th className="p-2.5 font-bold">Action</th>
             </tr>
           </thead>
@@ -234,6 +242,23 @@ const PhysicalStockEntryTable = ({
                   <td className="p-2.5">{row.grp || "-"}</td>
                   <td className="p-2.5">{row.SUBGROUP || "-"}</td>
                   <td className="p-2.5">{row.CATEGORY || "-"}</td>
+                  {entryMode === "manual" && (
+                    <>
+                      <td className="p-2.5">{row.SCATEGORY || "-"}</td>
+                      <td className="p-2.5">{row.LOTNO || "-"}</td>
+                      <td className="p-2.5">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            row.SOURCE === "manual"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
+                          {row.SOURCE === "manual" ? "MANUAL" : "COUNTING"}
+                        </span>
+                      </td>
+                    </>
+                  )}
                   <td className="p-2.5">
                     <button
                       onClick={() => onDeleteRow(row.id)}
@@ -248,7 +273,7 @@ const PhysicalStockEntryTable = ({
             ) : (
               <tr>
                 <td
-                  colSpan={14}
+                  colSpan={entryMode === "manual" ? 17 : 14}
                   className="py-12 text-center text-gray-500 font-medium"
                 >
                   No data available
