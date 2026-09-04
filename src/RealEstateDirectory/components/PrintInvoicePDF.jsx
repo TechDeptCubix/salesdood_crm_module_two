@@ -6,6 +6,7 @@ import {
   View,
   StyleSheet,
   Font,
+  Image
 } from '@react-pdf/renderer';
 
 Font.register({
@@ -19,13 +20,40 @@ Font.register({
 const styles = StyleSheet.create({
   page: {
     size: 'A4',
-    paddingTop: 35,
-    paddingBottom: 30,
+    paddingTop: 80,
+    paddingBottom: 100,
     paddingLeft: 40,
     paddingRight: 40,
     fontFamily: 'Helvetica',
     fontSize: 8,
     color: '#111111',
+  },
+  headerAbsolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  footerContainer: {
+
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 20,
+  },
+  printedOnText: {
+    fontSize: 6,
+    color: '#888888',
+    textAlign: 'center',
+    marginTop: 2,
+    marginBottom: 5,
+  },
+  paginationText: {
+    fontSize: 6,
+    color: '#888888',
+    textAlign: 'center',
+    marginTop: 2,
   },
   companyHeader: {
     marginBottom: 6,
@@ -44,6 +72,11 @@ const styles = StyleSheet.create({
     borderBottomColor: '#111111',
     marginTop: 5,
     marginBottom: 7,
+    width: '100%',
+  },
+  customerSection: {
+    width: '100%',
+    marginBottom: 8,
   },
   titleContainer: {
     alignItems: 'center',
@@ -78,11 +111,11 @@ const styles = StyleSheet.create({
   refLabel: {
     fontSize: 7,
     fontWeight: 'bold',
-    width: '30%',
+    width: '25%',
   },
   refValue: {
     fontSize: 7,
-    width: '70%',
+    width: '75%',
   },
   highlightBox: {
     backgroundColor: '#f5f5f5',
@@ -110,7 +143,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 6,
     marginTop: 8,
-    borderBottomWidth: 0.5,
+     borderBottomWidth: 1,
+    // borderBottomWidth: 0.5,
     borderBottomColor: '#999999',
     paddingBottom: 2,
   },
@@ -227,154 +261,226 @@ const PrintInvoicePDF = ({
   const periodFrom = contract.periodFrom || '-';
   const periodTo = contract.periodTo || '-';
 
-  const rent = Number(contract.rent) || 0;
+  const rent = Number(financeTotals?.rent) || 0;
   const deposit = Number(contract.deposit) || 0;
-  const serviceCharge = Number(contract.serviceCharge) || 0;
-  const ejariFee = Number(contract.ejariFee) || 0;
-  const parkingFee = Number(contract.parkingFee) || 0;
-  const commissionFee = Number(contract.commissionFee) || 0;
-  const otherFee = Number(contract.otherFee) || 0;
-  const discount = Number(contract.discount) || 0;
+  const serviceCharge = Number(financeTotals?.serviceCharge) || 0;
+  const ejariFee = Number(financeTotals?.ejariFee) || 0;
+  const parkingFee = Number(financeTotals?.parkingFeeExlVat) || 0;
+  const commissionFee = Number(financeTotals?.commissionFeeExlVat) || 0;
+  const otherFee = Number(financeTotals?.otherFeeExlVat) || 0;
+  const discount = Number(financeTotals?.discount) || 0;
   const preSettled = Number(contract.preSettled) || 0;
+  const vatPercent = Number(financeTotals?.vatPercent) || 0;
   const vatAmt = Number(financeTotals?.vatAmt) || 0;
-  const serviceVatAmt = Number(financeTotals?.serviceVatAmt) || 0;
   const ejariVat = Number(financeTotals?.ejariVat) || 0;
   const parkingFeeVat = Number(financeTotals?.parkingFeeVat) || 0;
   const commissionVatAmt = Number(financeTotals?.commissionVatAmt) || 0;
   const otherFeeVat = Number(financeTotals?.otherFeeVat) || 0;
   const grossTotal = Number(financeTotals?.grossTotal) || 0;
   const netIncome = Number(financeTotals?.netIncome) || 0;
+  const discountedServiceCharge = serviceCharge - discount;
+  const serviceVatAmt = discountedServiceCharge * (vatPercent / 100);
+  const serviceChargeTotal = discountedServiceCharge + serviceVatAmt;
 
   const totalVAT = vatAmt + serviceVatAmt + ejariVat + parkingFeeVat + commissionVatAmt + otherFeeVat;
   const grandTotal = grossTotal;
 
+  const lineTotalAmount = rent + discountedServiceCharge + ejariFee + parkingFee + commissionFee + otherFee;
+  const lineTotalVAT = vatAmt + serviceVatAmt + ejariVat + parkingFeeVat + commissionVatAmt + otherFeeVat;
+  const lineGrandTotal = (rent + vatAmt) + serviceChargeTotal + ejariFee + (parkingFee + parkingFeeVat) + (commissionFee + commissionVatAmt) + (otherFee + otherFeeVat);
+
+
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+
+
+  const userFromLocal = JSON.parse(localStorage.getItem('currentUser'))
+  console.log("user from local:", userFromLocal[0]?.user)
+  const createdBy = userFromLocal[0]?.user
   return (
     <Document>
       <Page size="A4" style={styles.page}>
 
+        <Image
+          src={apiPaths_from_local_storage[0].REP_HEADER}
+          style={styles.headerAbsolute}
+        />
+
         {/* COMPANY HEADER */}
-        <View style={styles.companyHeader}>
+        {/* <View style={styles.companyHeader}>
           <Text style={styles.companyName}>CUBIX PROPERTIES LLC</Text>
           <Text style={styles.companyText}>Al-Qusais, Dubai, UAE</Text>
           <Text style={styles.companyText}>Tel: 04 2644667</Text>
-        </View>
+        </View> */}
         <View style={styles.headerLine} />
 
         {/* TITLE */}
         <View style={styles.titleContainer}>
           <Text style={styles.title}>TENANCY INVOICE</Text>
-          <Text style={styles.invoiceNumber}>Invoice No: {invoiceNo}</Text>
+          {/* <Text style={styles.invoiceNumber}>Invoice No: {invoiceNo}</Text> */}
         </View>
 
         {/* REFERENCE INFO */}
         <View style={styles.referenceContainer}>
           <View style={styles.referenceLeft}>
             <View style={styles.refRow}>
-              <Text style={styles.refLabel}>Contract No:</Text>
-              <Text style={styles.refValue}>{contractNo}</Text>
-            </View>
-            <View style={styles.refRow}>
               <Text style={styles.refLabel}>Invoice Date:</Text>
               <Text style={styles.refValue}>{invoiceDate}</Text>
             </View>
             <View style={styles.refRow}>
-              <Text style={styles.refLabel}>Building:</Text>
-              <Text style={styles.refValue}>{buildingName}</Text>
+              <Text style={styles.refLabel}>TC No:</Text>
+              <Text style={styles.refValue}>{contractNo}</Text>
             </View>
-          </View>
-          <View style={styles.referenceRight}>
             <View style={styles.refRow}>
-              <Text style={styles.refLabel}>Period From:</Text>
+              <Text style={styles.refLabel}>Contract Start:</Text>
               <Text style={styles.refValue}>{periodFrom}</Text>
             </View>
             <View style={styles.refRow}>
-              <Text style={styles.refLabel}>Period To:</Text>
+              <Text style={styles.refLabel}>Contract End:</Text>
               <Text style={styles.refValue}>{periodTo}</Text>
             </View>
+
+            {/* <Text style={styles.sectionTitle}></Text> */}
+
+          </View>
+          <View style={styles.referenceRight}>
             <View style={styles.refRow}>
-              <Text style={styles.refLabel}>Currency:</Text>
-              <Text style={styles.refValue}>{currencyFromLocal || 'AED'}</Text>
+              <Text style={styles.refLabel}>Invoice No:</Text>
+              <Text style={styles.refValue}>{invoiceNo || '-'}</Text>
             </View>
+            <View style={styles.refRow}>
+              <Text style={styles.refLabel}>Building:</Text>
+              <Text style={styles.refValue}>{buildingName || '-'}</Text>
+            </View>
+            <View style={styles.refRow}>
+              <Text style={styles.refLabel}>Building Code:</Text>
+              <Text style={styles.refValue}>{selectedBuildingID || '-'}</Text>
+            </View>
+            {/* <View style={styles.refRow}>
+              <Text style={styles.refLabel}>Unit No:</Text>
+              <Text style={styles.refValue}>{selectedUnits?.UnitNo || contract.unitNo || '-'}</Text>
+            </View> */}
+            <View style={styles.refRow}>
+              <Text style={styles.refLabel}>Prepared By:</Text>
+              <Text style={styles.refValue}>{createdBy || '-'}</Text>
+            </View>
+          </View>
+
+        </View>
+
+        {/* CUSTOMER INFO - Full Width */}
+        <View style={styles.customerSection}>
+          <View style={styles.headerLine} />
+          <View style={styles.refRow}>
+            <Text style={styles.refLabel}>Customer Name:</Text>
+            <Text style={styles.refValue}>{tenantName}</Text>
+          </View>
+          <View style={styles.refRow}>
+            <Text style={styles.refLabel}>Customer No:</Text>
+            <Text style={styles.refValue}>{contract.tenantAccount || '-'}</Text>
+          </View>
+          <View style={styles.refRow}>
+            <Text style={styles.refLabel}>TRN:</Text>
+            <Text style={styles.refValue}>{contract.tenantTRN || '-'}</Text>
           </View>
         </View>
 
         {/* TENANT INFO */}
-        <View style={styles.highlightBox}>
+        {/* <View style={styles.highlightBox}>
           <View style={styles.highlightRow}>
-            <Text style={styles.highlightLabel}>Bill To:</Text>
+            <Text style={styles.highlightLabel}>Customer Name:</Text>
             <Text style={styles.highlightValue}>{tenantName}</Text>
           </View>
           <View style={styles.highlightRow}>
-            <Text style={styles.highlightLabel}>Account:</Text>
+            <Text style={styles.highlightLabel}>Customer No:</Text>
             <Text style={styles.highlightValue}>{contract.tenantAccount || '-'}</Text>
           </View>
           <View style={styles.highlightRow}>
             <Text style={styles.highlightLabel}>TRN:</Text>
             <Text style={styles.highlightValue}>{contract.tenantTRN || '-'}</Text>
           </View>
-        </View>
+        </View> */}
 
         {/* CHARGES TABLE */}
-        <Text style={styles.sectionTitle}>Invoice Breakdown</Text>
+        {/* <Text style={styles.sectionTitle}>Invoice Breakdown</Text> */}
 
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <Text style={[styles.tableHeaderCell, { width: '35%' }]}>Description</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Discount</Text>
             <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Amount</Text>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>VAT</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>VAT %</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>VAT Amount</Text>
             <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Total</Text>
-            <Text style={[styles.tableHeaderCell, { width: '20%' }]}>% of Net Income</Text>
+            {/* <Text style={[styles.tableHeaderCell, { width: '20%' }]}>% of Net Income</Text> */}
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Rent</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Rent</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(rent)}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(vatAmt)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(rent + vatAmt)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${((financeTotals?.netRent || 0) / netIncome * 100).toFixed(1)}%` : '-'}</Text>
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Service Charge</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(serviceCharge)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(serviceVatAmt)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(serviceCharge + serviceVatAmt)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${((serviceCharge) / netIncome * 100).toFixed(1)}%` : '-'}</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>
+              {periodFrom}-{periodTo} S.C After Discount
+            </Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
+              {fmt(discount)}
+            </Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
+              {fmt(serviceCharge)}
+            </Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
+              {fmt(serviceVatAmt)}
+            </Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
+              {fmt(serviceChargeTotal)}
+            </Text>
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Ejari Fee</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Ejari Fee</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariFee)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariVat)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariFee + ejariVat)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${(ejariFee / netIncome * 100).toFixed(1)}%` : '-'}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>Exempted</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(0)}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariFee)}</Text>
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Parking Fee</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Parking Excl VAT</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFee)}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFeeVat)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFee + parkingFeeVat)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${(parkingFee / netIncome * 100).toFixed(1)}%` : '-'}</Text>
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Commission Fee</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Commission Excl VAT</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionFee)}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionVatAmt)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionFee + commissionVatAmt)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${(commissionFee / netIncome * 100).toFixed(1)}%` : '-'}</Text>
           </View>
 
           <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, { width: '35%' }]}>Other Fee</Text>
+            <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Other Fee Excl VAT</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFee)}</Text>
+            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFeeVat)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFee + otherFeeVat)}</Text>
-            <Text style={[styles.tableCell, { width: '20%', textAlign: 'right' }]}>{netIncome > 0 ? `${(otherFee / netIncome * 100).toFixed(1)}%` : '-'}</Text>
           </View>
 
-          {discount > 0 && (
+          {/* {discount > 0 && (
             <View style={styles.tableRow}>
               <Text style={[styles.tableCell, { width: '35%', color: '#cc0000' }]}>Discount</Text>
               <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(discount)})</Text>
@@ -382,9 +488,9 @@ const PrintInvoicePDF = ({
               <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(discount)})</Text>
               <Text style={[styles.tableCell, { width: '20%' }]}></Text>
             </View>
-          )}
+          )} */}
 
-          {preSettled > 0 && (
+          {/* {preSettled > 0 && (
             <View style={styles.tableRow}>
               <Text style={[styles.tableCell, { width: '35%', color: '#cc0000' }]}>Pre-Settled</Text>
               <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(preSettled)})</Text>
@@ -392,27 +498,27 @@ const PrintInvoicePDF = ({
               <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(preSettled)})</Text>
               <Text style={[styles.tableCell, { width: '20%' }]}></Text>
             </View>
-          )}
+          )} */}
         </View>
 
         {/* TOTALS */}
         <View style={styles.totalsBox}>
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Sub Total (Excl. VAT):</Text>
-            <Text style={styles.totalValue}>{fmt(rent + serviceCharge + ejariFee + parkingFee + commissionFee + otherFee - discount - preSettled)}</Text>
+            <Text style={styles.totalLabel}>Total Amount:</Text>
+            <Text style={styles.totalValue}>{fmt(lineTotalAmount)}</Text>
           </View>
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Total VAT:</Text>
-            <Text style={styles.totalValue}>{fmt(totalVAT)}</Text>
+            <Text style={styles.totalValue}>{fmt(lineTotalVAT)}</Text>
           </View>
           <View style={styles.grandTotalRow}>
             <Text style={[styles.totalLabel, { fontSize: 9 }]}>GRAND TOTAL:</Text>
-            <Text style={[styles.totalValue, { fontSize: 9 }]}>{fmt(grandTotal)} {currencyFromLocal}</Text>
+            <Text style={[styles.totalValue, { fontSize: 9 }]}>{fmt(lineGrandTotal)} {currencyFromLocal}</Text>
           </View>
         </View>
 
         {/* RENT ALLOCATION SCHEDULE */}
-        {rentAllocRows && rentAllocRows.length > 0 && (
+        {/* {rentAllocRows && rentAllocRows.length > 0 && (
           <>
             <Text style={styles.sectionTitle}>Payment Schedule</Text>
             <View style={styles.table}>
@@ -440,28 +546,38 @@ const PrintInvoicePDF = ({
               </View>
             </View>
           </>
-        )}
+        )} */}
 
         {/* NOTES */}
         <View style={styles.noteSection}>
-          <Text style={styles.sectionTitle}>Notes</Text>
-          <Text style={styles.noteText}>1. Payment is due within the terms specified in the tenancy contract.</Text>
+          <Text style={styles.tableCell}>Notes:</Text>
+          {/* <Text style={styles.noteText}>1. Payment is due within the terms specified in the tenancy contract.</Text>
           <Text style={styles.noteText}>2. Please reference invoice number {invoiceNo} on all payments.</Text>
           <Text style={styles.noteText}>3. For any queries, contact the accounts department.</Text>
           {contract.observation1 && (
             <Text style={styles.noteText}>4. {contract.observation1}</Text>
-          )}
+          )} */}
         </View>
 
-        {/* FOOTER */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Invoice - {invoiceNo} | Contract: {contractNo}</Text>
-          <Text style={styles.footerText}>Page 1</Text>
-        </View>
+        <View style={styles.footerContainer}>
+          <Image
+            style={{ paddingHorizontal: 8, width: '100%' }}
+            src={apiPaths_from_local_storage[0].REP_FOOTER}
+          />
+          <Text style={styles.printedOnText}>
+            Printed on: {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          </Text>
+          <Text style={styles.paginationText}>Page 1 of 1</Text>
 
+        </View>
       </Page>
     </Document>
   );
 };
 
 export default PrintInvoicePDF;
+
+
+
+
+
