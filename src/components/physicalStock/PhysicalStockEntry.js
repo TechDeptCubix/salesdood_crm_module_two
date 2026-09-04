@@ -46,7 +46,7 @@ const PhysicalStockEntry = () => {
   const DEPARTMENT_LOCATION = localStorage.getItem("departmentLocation") || "A";
 
   // Entry Mode: "stockCounting" or "manual"
-  const [entryMode, setEntryMode] = useState("stockCounting");
+  const [entryMode, setEntryMode] = useState("manual");
 
   // Form Controls
   const [srvNo, setSrvNo] = useState("");
@@ -70,6 +70,8 @@ const PhysicalStockEntry = () => {
   const [selectedDate, setSelectedDate] = useState(getTodayDate);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [fetchingData, setFetchingData] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
   // ProductsModal / F2 States
@@ -163,11 +165,13 @@ const PhysicalStockEntry = () => {
     async (
       query,
       searchByValue,
-      location = DEPARTMENT_LOCATION,
+      location,
       page = modalPageNumber,
       limit = modalPageSize,
     ) => {
       const requestId = ++productRequestIdRef.current;
+      const effectiveLocation =
+        location || selectLocation || DEPARTMENT_LOCATION;
 
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
 
@@ -176,7 +180,7 @@ const PhysicalStockEntry = () => {
       try {
         setModalLoading(true);
 
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${effectiveLocation}/-/${page}/${limit}`;
 
         const response = await dataRequest({
           url,
@@ -205,6 +209,7 @@ const PhysicalStockEntry = () => {
     [
       BASE_URL,
       COMPANY_CODE,
+      selectLocation,
       DEPARTMENT_LOCATION,
       modalPageNumber,
       modalPageSize,
@@ -217,18 +222,24 @@ const PhysicalStockEntry = () => {
       fetchProductData(
         modalSearchQuery,
         searchBy,
-        DEPARTMENT_LOCATION,
+        selectLocation,
         modalPageNumber,
         modalPageSize,
       );
       fetchTotalCount(modalSearchQuery, searchBy);
     }
-  }, [f2PopupViewToggle, modalPageNumber, modalPageSize, searchBy]);
+  }, [
+    f2PopupViewToggle,
+    modalPageNumber,
+    modalPageSize,
+    searchBy,
+    selectLocation,
+  ]);
 
   const handleModalSearchQueryChange = (query) => {
     setModalSearchQuery(query);
     setModalPageNumber(1);
-    fetchProductData(query, searchBy, DEPARTMENT_LOCATION, 1, modalPageSize);
+    fetchProductData(query, searchBy, selectLocation, 1, modalPageSize);
     fetchTotalCount(query, searchBy);
   };
 
@@ -254,7 +265,7 @@ const PhysicalStockEntry = () => {
     let group_to_pass = group || "-";
     let apiUrl = `${BASE_URL}/api/Crmphysicalstockreg/${COMPANY_CODE}/${modeToPassToApi}/${location_to_pass}/${group_to_pass}/-/${selectedDate}`;
 
-    setLoading(true);
+    setFetchingData(true);
     setError(null);
 
     try {
@@ -288,7 +299,7 @@ const PhysicalStockEntry = () => {
           grp: item.grp || "-",
           SUBGROUP: item.SUBGROUP || "-",
           CATEGORY: item.CATEGORY || "-",
-          SOURCE: "stockCounting",
+          // SOURCE: "stockCounting",
         };
       });
 
@@ -297,13 +308,13 @@ const PhysicalStockEntry = () => {
       setError(err.message || "Failed to fetch data");
       setData([]);
     } finally {
-      setLoading(false);
+      setFetchingData(false);
     }
   };
 
   // Dummy API for manual entry mode
   const fetchManualData = async () => {
-    setLoading(true);
+    setFetchingData(true);
     setError(null);
 
     try {
@@ -417,7 +428,7 @@ const PhysicalStockEntry = () => {
           taken_only: item.taken_only || "NO",
           adjust_stock: item.adjust_stock || "NO",
           entry_type: item.entry_type || "MANUAL",
-          SOURCE: "manual",
+          // SOURCE: "manual",
         };
       });
 
@@ -426,7 +437,7 @@ const PhysicalStockEntry = () => {
       setError(err.message || "Failed to fetch manual data");
       setData([]);
     } finally {
-      setLoading(false);
+      setFetchingData(false);
     }
   };
 
@@ -515,52 +526,109 @@ const PhysicalStockEntry = () => {
     );
   };
 
-  const handleSave = () => {
-    let apiUrl = `${BASE_URL}/api/PhysicalStockRegCRM`;
+  const handleSave = async () => {
+    if (saving) return;
     let currentUserName = localStorage.getItem("currentUserName") || "-";
+    setSaving(true);
 
-    let arraytopass = [
-      {
-        cmpcode: COMPANY_CODE,
-        modeop: takenOnly ? "PHYSTKVARIATION_TAKENONLY" : "PHYSTKVARIATION",
-        phy_no: srvNo,
-        phy_date: selectedDate,
-        userid: currentUserName,
-        locn: selectLocation || "-",
-        deptno: DEPARTMENT,
-        status: adjustStock ? "1" : "0",
-        accountdr: drAccount?.ACCOUNT,
-        accdescdr: drAccount?.accdesc,
-        accountcr: crAccount?.ACCOUNT,
-        accdesccr: crAccount?.accdesc,
-        entry_mode: entryMode,
-        entry_type: entryMode === "manual" ? "MANUAL" : "STOCK_COUNTING",
-        items: data.map((row) => ({
+    try {
+      if (entryMode === "manual") {
+        // Direct entry mode - flat structure, one entry per item
+        const apiUrl = `${BASE_URL}/api/PhysicalStockRegCRMDIRECT`;
+        const arraytopass = data.map((row) => ({
+          cmpcode: COMPANY_CODE,
+          modeop: "PHYSTKDIRECT",
+          phy_no: srvNo || "0",
+          phy_date: selectedDate,
+          userid: currentUserName,
+          locn: selectLocation || "-",
+          deptno: DEPARTMENT,
+          status: adjustStock ? "1" : "0",
+          accountdr: drAccount?.ACCOUNT || "",
+          accdescdr: drAccount?.accdesc || "",
+          accountcr: crAccount?.ACCOUNT || "",
+          accdesccr: crAccount?.accdesc || "",
           code: row.code,
           desc: row.desc,
           unit: row.unit,
-          sys_qty: row.sys_qty,
-          phy_qty: row.phy_qty,
-          variation: row.variation,
-          unitcost: row.unitcost,
-          total: row.total,
-          bin: row.bin,
-          grp: row.grp,
-          SUBGROUP: row.SUBGROUP,
-          CATEGORY: row.CATEGORY,
-          SCATEGORY: row.SCATEGORY || "-",
-          LOTNO: row.LOTNO || "-",
-          cr_account: row.cr_account || crAccount?.ACCOUNT || "",
-          dr_account: row.dr_account || drAccount?.ACCOUNT || "",
-          SOURCE: row.SOURCE || entryMode,
-        })),
-      },
-    ];
+          phy_qty: Number(row.phy_qty) || 0,
+          sys_qty: Number(row.sys_qty) || 0,
+          variation: Number(row.variation) || 0,
+          unitcost: Number(row.unitcost) || 0,
+          total: Number(row.total) || 0,
+          bin: row.bin || "-",
+          grp: row.grp || "-",
+          SUBGROUP: row.SUBGROUP || "-",
+          CATEGORY: row.CATEGORY || "-",
+        }));
 
-    postPhysicalStockEntry(apiUrl, JSON.stringify(arraytopass), {
-      headers: { "Content-Type": "application/json" },
-    });
-    setSnack({ open: true, message: "Saved successfully!", type: "success" });
+        await postPhysicalStockEntry(apiUrl, JSON.stringify(arraytopass), {
+          headers: { "Content-Type": "application/json" },
+        });
+        setSnack({
+          open: true,
+          message: "Saved successfully!",
+          type: "success",
+        });
+      } else {
+        // Stock counting mode - nested items structure
+        const apiUrl = `${BASE_URL}/api/PhysicalStockRegCRM`;
+        const arraytopass = [
+          {
+            cmpcode: COMPANY_CODE,
+            modeop: takenOnly ? "PHYSTKVARIATION_TAKENONLY" : "PHYSTKVARIATION",
+            phy_no: srvNo,
+            phy_date: selectedDate,
+            userid: currentUserName,
+            locn: selectLocation || "-",
+            deptno: DEPARTMENT,
+            status: adjustStock ? "1" : "0",
+            accountdr: drAccount?.ACCOUNT,
+            accdescdr: drAccount?.accdesc,
+            accountcr: crAccount?.ACCOUNT,
+            accdesccr: crAccount?.accdesc,
+            entry_mode: entryMode,
+            entry_type: "STOCK_COUNTING",
+            items: data.map((row) => ({
+              code: row.code,
+              desc: row.desc,
+              unit: row.unit,
+              sys_qty: row.sys_qty,
+              phy_qty: row.phy_qty,
+              variation: row.variation,
+              unitcost: row.unitcost,
+              total: row.total,
+              bin: row.bin,
+              grp: row.grp,
+              SUBGROUP: row.SUBGROUP,
+              CATEGORY: row.CATEGORY,
+              SCATEGORY: row.SCATEGORY || "-",
+              LOTNO: row.LOTNO || "-",
+              cr_account: row.cr_account || crAccount?.ACCOUNT || "",
+              dr_account: row.dr_account || drAccount?.ACCOUNT || "",
+              // SOURCE: row.SOURCE || "stockCounting",
+            })),
+          },
+        ];
+
+        await postPhysicalStockEntry(apiUrl, JSON.stringify(arraytopass), {
+          headers: { "Content-Type": "application/json" },
+        });
+        setSnack({
+          open: true,
+          message: "Saved successfully!",
+          type: "success",
+        });
+      }
+    } catch (err) {
+      setSnack({
+        open: true,
+        message: "Save failed. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -620,14 +688,22 @@ const PhysicalStockEntry = () => {
               <Plus className="w-4 h-4" /> Add Row
             </button>
 
-            <button
-              onClick={fetchData}
-              className="bg-[#1fc5e6] hover:bg-cyan-400 text-white font-semibold text-xs px-4 py-2 rounded shadow-sm transition"
-            >
-              {entryMode === "manual"
-                ? "Load Manual Entry"
-                : "Transfer From Stock Counting"}
-            </button>
+            {entryMode === "stockCounting" && (
+              <button
+                onClick={fetchData}
+                disabled={fetchingData}
+                className="bg-[#1fc5e6] hover:bg-cyan-400 text-white font-semibold text-xs px-4 py-2 rounded shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {fetchingData ? (
+                  <>
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Loading...
+                  </>
+                ) : (
+                  "Transfer From Stock Counting"
+                )}
+              </button>
+            )}
           </div>
         </div>
 
@@ -809,9 +885,17 @@ const PhysicalStockEntry = () => {
 
           <button
             onClick={handleSave}
-            className="px-8 py-2 bg-white text-[#0e6175] font-bold text-sm rounded hover:bg-cyan-50 shadow-sm transition"
+            disabled={saving}
+            className="px-8 py-2 bg-white text-[#0e6175] font-bold text-sm rounded hover:bg-cyan-50 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            SAVE
+            {saving ? (
+              <>
+                <div className="w-4 h-4 border-2 border-[#0e6175] border-t-transparent rounded-full animate-spin"></div>
+                Saving...
+              </>
+            ) : (
+              "SAVE"
+            )}
           </button>
         </div>
       </div>
@@ -833,13 +917,9 @@ const PhysicalStockEntry = () => {
               setData((prevEntries) =>
                 prevEntries.map((entry) => {
                   if (entry.id === rowId) {
-                    const sysQty = Number(
-                      product.Ttl_Stk || product.Stick || 0,
-                    );
+                    const sysQty = Number(product.Br_Stk || 0);
                     const phyQty = Number(entry.phy_qty || 0);
-                    const unitCost = Number(
-                      product.SelPrice || product.Cost || 0,
-                    );
+                    const unitCost = Number(product.Cost || 0);
                     const variation = phyQty - sysQty;
 
                     return {
@@ -882,7 +962,7 @@ const PhysicalStockEntry = () => {
               fetchProductData(
                 modalSearchQuery,
                 searchBy,
-                DEPARTMENT_LOCATION,
+                selectLocation,
                 modalPageNumber,
                 modalPageSize,
               )
