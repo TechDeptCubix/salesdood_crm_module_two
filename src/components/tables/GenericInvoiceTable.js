@@ -1525,6 +1525,7 @@ const GenericInvoiceTable = ({
           "DELIVERYORDER",
           "LOCATIONTRANSFER",
           "SAMPLEISSUE",
+          "BRANCHTRANSFER",
         ].includes(documentType)
       )
         return true;
@@ -1635,6 +1636,7 @@ const GenericInvoiceTable = ({
         "DELIVERYORDER",
         "LOCATIONTRANSFER",
         "SAMPLEISSUE",
+        "BRANCHTRANSFER",
       ].includes(documentType)
     )
       return;
