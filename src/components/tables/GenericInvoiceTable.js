@@ -53,6 +53,16 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
 }) {
   const [localValue, setLocalValue] = useState(initialValue);
   const lastSyncedRef = useRef(initialValue);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || type !== "number") return;
+    const preventWheel = (e) => e.preventDefault();
+    el.addEventListener("wheel", preventWheel, { passive: false });
+    return () => el.removeEventListener("wheel", preventWheel);
+  }, [type]);
+
   useEffect(() => {
     if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
@@ -207,6 +217,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
         type={type}
         value={localValue}
         disabled={disabled}
+        inputRef={inputRef}
         inputProps={{
           min: type === "number" ? 0 : undefined,
           title: String(localValue),
