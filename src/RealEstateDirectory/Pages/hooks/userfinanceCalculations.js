@@ -10,12 +10,16 @@ export const calculateFinanceTotals = (contract, selectedUnits, selectedBuilding
   const otherFee = parseFloat(contract.otherFee) || 0;
   const preSettled = parseFloat(contract.preSettled) || 0;
   const currentUserfromLocal = localStorage.getItem("currentUser")
-  const vatPfromLocal = currentUserfromLocal
-  console.log("vatPfromLocal:", vatPfromLocal)
+  const parsedUserFromLocal = JSON.parse(currentUserfromLocal)
+  const vatPfromLocal = parsedUserFromLocal?.[0]?.vatp
+  // const vatPfromLocal = currentUserfromLocal?.[0]?.vatp ? JSON.parse(currentUserfromLocal?.[0]?.vatp) : 0
+  // console.log("vatPfromLocal:", vatPfromLocal)
 
   const isResidential = (contract.tenancyType || '').trim().toUpperCase() === 'RESIDENTIAL';
   const buildingVatPercent = parseFloat(selectedBuilding?.VATPercentage);
-  const defaultVatPercent = isResidential ? 0 : (isNaN(buildingVatPercent) ? 5 : buildingVatPercent);
+  // const defaultVatPercent = isResidential ? 0 : (isNaN(buildingVatPercent) ? 5 : buildingVatPercent);
+  const defaultVatPercent = isResidential ? 0 : (isNaN(buildingVatPercent) ? vatPfromLocal : buildingVatPercent);
+  // console.log("defaultVatPercent:", defaultVatPercent)
   const defaultServiceVatPercent = isResidential ? 0 : defaultVatPercent;
 
   const vatPercent = customVatPercents.rent !== '' && customVatPercents.rent !== undefined && customVatPercents.rent !== null
@@ -60,20 +64,20 @@ export const calculateFinanceTotals = (contract, selectedUnits, selectedBuilding
   const scAfterDiscount = serviceCharge - discount;
   // const total = scAfterDiscount + commissionFeeExlVat + parkingFeeExlVat + otherFeeExlVat + ejariFee + rent;
   // const total = rent + ejariFee + otherFeeExlVat + parkingFeeExlVat + commissionFeeExlVat + scAfterDiscount ;
-  
+
   // console.log("VAT Calculation:", {
-    //   ejariVat,
-    //   otherFeeVat,
-    //   parkingFeeVat,
-    //   commissionVat,
-    //   serviceVat,
-    //   totalOthersVAT,
-    // });
-    
-    // rent + deposit + commission + parkingExclVAT + ejari + otherExclVAT + scExclVAT
-    // 4500+100+220+46+285+380
-    // rent+deposit+scAfterdiscount+othervattotal+othereclvat+parkingfeeexclvat
-    const total = scAfterDiscount + commissionFeeExlVat + parkingFeeExlVat + otherFeeExlVat + deposit + rent + totalOthersVAT ;
+  //   ejariVat,
+  //   otherFeeVat,
+  //   parkingFeeVat,
+  //   commissionVat,
+  //   serviceVat,
+  //   totalOthersVAT,
+  // });
+
+  // rent + deposit + commission + parkingExclVAT + ejari + otherExclVAT + scExclVAT
+  // 4500+100+220+46+285+380
+  // rent+deposit+scAfterdiscount+othervattotal+othereclvat+parkingfeeexclvat
+  const total = scAfterDiscount + commissionFeeExlVat + parkingFeeExlVat + otherFeeExlVat + deposit + rent + totalOthersVAT;
 
   return {
     otherFeeExlVat,

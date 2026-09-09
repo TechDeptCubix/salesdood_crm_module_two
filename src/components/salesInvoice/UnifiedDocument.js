@@ -850,7 +850,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           areacode: main.area_code || main.lead_area,
           duedate: main.due_date?.slice(0, 10),
           terms: "",
-          date: main.so_date?.slice(0, 10),
+          // date: main.so_date?.slice(0, 10),
           paymentType: main.cashcred?.trim() === "C" ? "cash" : "credit",
           currency: main.fc || main.lead_currencycode,
           currencyRate: main.so_fcrate || main.lead_currencyrate || 1,

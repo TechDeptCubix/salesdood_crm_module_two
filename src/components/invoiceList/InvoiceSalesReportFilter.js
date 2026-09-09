@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { Clock, FileSpreadsheet, FileText, Loader2, Printer } from "lucide-react";
+import {
+  Clock,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  Printer,
+} from "lucide-react";
 import { getTodayDate } from "../../utils/constants";
 import useApi from "../../hooks/useApi";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
@@ -30,7 +36,9 @@ const InvoiceSalesReportFilter = ({
     : "-";
   // console.log("CURRENT_USER_OBJECT", CURRENT_USER_OBJECT)
   const SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
-  const salesmanParam = checkIfUserHasAccess("MP") ? selectedSalesman || "-" : SALESMAN;
+  const salesmanParam = checkIfUserHasAccess("MP")
+    ? selectedSalesman || "-"
+    : SALESMAN;
 
   const getPaymentModes = () => {
     const baseModes = [
@@ -117,7 +125,10 @@ const InvoiceSalesReportFilter = ({
     const marginX = 12;
 
     // --- Data Calculations ---
-    const totalAmount = data.reduce((s, inv) => s + Number(inv["AMOUNT"] || 0), 0);
+    const totalAmount = data.reduce(
+      (s, inv) => s + Number(inv["AMOUNT"] || 0),
+      0,
+    );
     const totalVAT = data.reduce((s, inv) => s + Number(inv["VATAMT"] || 0), 0);
     const netSales = totalAmount - totalVAT;
 
@@ -145,7 +156,9 @@ const InvoiceSalesReportFilter = ({
     ]);
 
     const getPaymentSubHeading = () => {
-      const baseType = paymentType.replace("SALESREPORT_", "").replace("_RET", "");
+      const baseType = paymentType
+        .replace("SALESREPORT_", "")
+        .replace("_RET", "");
       const typeText =
         baseType === "CASH"
           ? "Cash Sales Statement"
@@ -181,11 +194,18 @@ const InvoiceSalesReportFilter = ({
       month: "short",
       year: "numeric",
     });
-    doc.text(`Generated: ${currentDateTime}`, pageWidth - marginX, currentY, { align: "right" });
+    doc.text(`Generated: ${currentDateTime}`, pageWidth - marginX, currentY, {
+      align: "right",
+    });
     //user name
     doc.setFontSize(9.5);
     doc.setTextColor(100, 110, 125);
-    doc.text(`Username : ${CURRENT_USER_OBJECT[0]?.user}`, pageWidth - marginX + 10, currentY + 6, { align: "right" });
+    doc.text(
+      `Username : ${CURRENT_USER_OBJECT[0]?.user}`,
+      pageWidth - marginX + 10,
+      currentY + 6,
+      { align: "right" },
+    );
     currentY += 4;
     // Premium, Executive Divider Line
     currentY += 9;
@@ -195,15 +215,27 @@ const InvoiceSalesReportFilter = ({
 
     // --- Executive Financial Summary Metrics Block ---
     currentY += 6;
-    const totalAvailableWidth = pageWidth - (marginX * 2);
+    const totalAvailableWidth = pageWidth - marginX * 2;
     const gap = 5;
-    const cardWidth = (totalAvailableWidth - (gap * 2)) / 3;
+    const cardWidth = (totalAvailableWidth - gap * 2) / 3;
     const cardHeight = 16;
 
     const summaryCards = [
-      { label: "Net Revenue", val: netSales.toFixed(2), barColor: [71, 85, 105] },       // Slate Grey
-      { label: "Value Added Tax", val: totalVAT.toFixed(2), barColor: [194, 120, 3] },   // Muted Ochre
-      { label: "Gross Balance", val: totalAmount.toFixed(2), barColor: [30, 58, 138] },  // Navy
+      {
+        label: "Net Revenue",
+        val: netSales.toFixed(2),
+        barColor: [71, 85, 105],
+      }, // Slate Grey
+      {
+        label: "Value Added Tax",
+        val: totalVAT.toFixed(2),
+        barColor: [194, 120, 3],
+      }, // Muted Ochre
+      {
+        label: "Gross Balance",
+        val: totalAmount.toFixed(2),
+        barColor: [30, 58, 138],
+      }, // Navy
     ];
 
     summaryCards.forEach((card, idx) => {
@@ -273,7 +305,10 @@ const InvoiceSalesReportFilter = ({
       },
 
       didParseCell: function (cellData) {
-        if (cellData.section === "head" && [0, 1, 2, 3, 6].includes(cellData.column.index)) {
+        if (
+          cellData.section === "head" &&
+          [0, 1, 2, 3, 6].includes(cellData.column.index)
+        ) {
           cellData.cell.styles.halign = "center";
         }
         if (cellData.section === "body" && cellData.column.index === 6) {
@@ -299,14 +334,16 @@ const InvoiceSalesReportFilter = ({
         0,
         footerImgY,
         pageWidth,
-        footerImgHeight
+        footerImgHeight,
       );
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.5);
       doc.setTextColor(120, 120, 120);
       const pageText = `Page ${i} of ${totalPages}`;
-      doc.text(pageText, pageWidth - marginX, footerImgY - 3, { align: "right" });
+      doc.text(pageText, pageWidth - marginX, footerImgY - 3, {
+        align: "right",
+      });
     }
 
     const pdfBlob = doc.output("bloburl");
@@ -378,10 +415,11 @@ const InvoiceSalesReportFilter = ({
                 className="sr-only"
               />
               <div
-                className={`w-4 h-4 rounded border-2 transition-all duration-200 flex items-center justify-center ${includeReturn
-                  ? "bg-gradient-to-br from-orange-500 to-orange-600 border-orange-500 shadow-sm"
-                  : "bg-white border-gray-300 group-hover:border-orange-400"
-                  }`}
+                className={`w-4 h-4 rounded border-2 transition-all duration-200 flex items-center justify-center ${
+                  includeReturn
+                    ? "bg-gradient-to-br from-orange-500 to-orange-600 border-orange-500 shadow-sm"
+                    : "bg-white border-gray-300 group-hover:border-orange-400"
+                }`}
               >
                 {includeReturn && (
                   <svg
@@ -401,10 +439,11 @@ const InvoiceSalesReportFilter = ({
               </div>
             </div>
             <span
-              className={`text-xs font-medium transition-colors duration-200 ${includeReturn
-                ? "text-orange-700"
-                : "text-slate-600 group-hover:text-slate-700"
-                }`}
+              className={`text-xs font-medium transition-colors duration-200 ${
+                includeReturn
+                  ? "text-orange-700"
+                  : "text-slate-600 group-hover:text-slate-700"
+              }`}
             >
               Include Return
             </span>
@@ -429,43 +468,46 @@ const InvoiceSalesReportFilter = ({
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-2">          <div className="flex items-center bg-white/60 backdrop-blur-sm rounded-lg p-1 gap-1 border border-gray-200">
-          {paymentModes?.map((type) => (
-            <label key={type.value} className="relative cursor-pointer">
-              <input
-                type="radio"
-                name="payment"
-                value={type.value}
-                checked={paymentType === type.value}
-                onChange={(e) => setPaymentType(e.target.value)}
-                className="sr-only"
-              />
-              <div
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-300 ease-linear ${paymentType === type.value
-                  ? "bg-orange-500 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-orange-100"
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-2">
+          {" "}
+          <div className="flex items-center bg-white/60 backdrop-blur-sm rounded-lg p-1 gap-1 border border-gray-200">
+            {paymentModes?.map((type) => (
+              <label key={type.value} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment"
+                  value={type.value}
+                  checked={paymentType === type.value}
+                  onChange={(e) => setPaymentType(e.target.value)}
+                  className="sr-only"
+                />
+                <div
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-300 ease-linear ${
+                    paymentType === type.value
+                      ? "bg-orange-500 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-orange-100"
                   }`}
-              >
-                {type.label}
-              </div>
-            </label>
-          ))}
-        </div>
-
+                >
+                  {type.label}
+                </div>
+              </label>
+            ))}
+          </div>
           <select
             value={selectedSalesman}
             onChange={(e) => setSelectedSalesman(e.target.value)}
             disabled={!checkIfUserHasAccess("MP")}
             className="w-32 flex-1 px-2 py-1.5 text-sm border border-orange-200 bg-white/60 backdrop-blur-sm rounded-lg focus:ring-2 focus:ring-orange-500/50 focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {checkIfUserHasAccess("MP") && <option value="-">All Salesmen</option>}
+            {checkIfUserHasAccess("MP") && (
+              <option value="-">All Salesmen</option>
+            )}
             {salesmanList.map((s) => (
               <option key={s.EMP_ID} value={s.EMP_ID}>
                 {s.NAME}
               </option>
             ))}
           </select>
-
           <div className="flex items-center gap-1.5">
             <button
               onClick={exportToExcel}
@@ -473,7 +515,11 @@ const InvoiceSalesReportFilter = ({
               title="Export to Excel"
               className="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200/60 transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileSpreadsheet className="w-4 h-4" />
+              )}
             </button>
             <button
               onClick={exportToPDFPreview}
@@ -481,7 +527,11 @@ const InvoiceSalesReportFilter = ({
               title="Export to PDF"
               className={`p-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/60 transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileText className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>

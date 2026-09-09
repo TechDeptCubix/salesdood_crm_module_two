@@ -201,17 +201,20 @@ const createStyles = (showFooterOnAllPages) =>
       flexDirection: "row",
       paddingVertical: 4,
       minHeight: 18,
-      alignItems: "center",
-      borderBottomWidth: 0,
+      alignItems: "flex-start", // Changed from "center" to prevents vertical overlaps
+      // borderBottomWidth: 0.5,
+      // borderBottomColor: "#f0f0f0",
     },
     cell: {
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
       fontSize: 8,
+      wordBreak: "break-word", // Ensures long alphanumeric strings soft-wrap
     },
     cellRight: {
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
       fontSize: 8,
       textAlign: "right",
+      wordBreak: "break-word",
     },
 
     // Column Sizes
@@ -387,11 +390,20 @@ const CubixInvoicePrint2PDF = ({
     );
 
   const lineItems = filteredData.map((item, index) => {
-    const qty = item.tr_qty || 0;
-    const unitPrice = item.funit_pric || 0;
+    const qty = Number(item.tr_qty) || 0;
+    const unitPrice = Number(item.funit_pric) || 0;
+
     const lineTotalExclVat = qty * unitPrice;
     const lineVat = Math.round(lineTotalExclVat * vatPercent) / 100;
     const lineTotalWithVat = lineTotalExclVat + lineVat;
+
+    console.log("PDF ITEM PRICE:", {
+      code: item.code || item.tr_code,
+      rawPrice: item.funit_pric,
+      convertedPrice: unitPrice,
+      qty,
+      calculatedTotal: lineTotalExclVat,
+    });
 
     return {
       slNo: index + 1,
@@ -407,7 +419,8 @@ const CubixInvoicePrint2PDF = ({
   });
 
   const totalExclVat = calcData.reduce(
-    (sum, item) => sum + (item.funit_pric || 0) * (item.tr_qty || 0),
+    (sum, item) =>
+      sum + (Number(item.funit_pric) || 0) * (Number(item.tr_qty) || 0),
     0,
   );
   const specialDiscount = firstItem?.disc_amt || firstItem?.fdisc_amt || 0;
@@ -680,7 +693,7 @@ const CubixInvoicePrint2PDF = ({
 
             <View style={styles.tableBodyContainer}>
               {lineItems.map((item, idx) => (
-                <View style={styles.tableRow} key={idx}>
+                <View style={styles.tableRow} key={idx} wrap={false}>
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
                   {hasCodeColumn && (
                     <View style={[styles.cell, styles.colCode]}>

@@ -1,263 +1,371 @@
-import React from 'react';
+import React from "react";
 import {
   Document,
   Page,
   Text,
   View,
   StyleSheet,
+  Image,
   Font,
-} from '@react-pdf/renderer';
+} from "@react-pdf/renderer";
 
 Font.register({
   family: 'Helvetica',
   fonts: [
-    {
-      src: 'Helvetica',
-      fontWeight: 'normal',
-    },
-    {
-      src: 'Helvetica-Bold',
-      fontWeight: 'bold',
-    },
+    { src: 'Helvetica' },
+    { src: 'Helvetica-Bold', fontWeight: 'bold' },
   ],
 });
 
 const styles = StyleSheet.create({
   page: {
-    size: 'A4',
-    paddingTop: 35,
-    paddingBottom: 30,
-    paddingLeft: 40,
-    paddingRight: 40,
-    fontFamily: 'Helvetica',
-    fontSize: 7,
-    color: '#111111',
+    size: "A4",
+    paddingTop: 80,
+    paddingBottom: 100,
+    paddingLeft: 38,
+    paddingRight: 38,
+    fontFamily: "Helvetica",
+    fontSize: 8,
+    color: "#111111",
   },
 
-  /* =====================================================
-     COMPANY HEADER
-  ===================================================== */
-
-  companyHeader: {
-    marginBottom: 6,
+  headerAbsolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
 
-  companyName: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    marginBottom: 2,
+  footerContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 20,
   },
 
-  companyText: {
-    fontSize: 6.5,
-    lineHeight: 1.35,
+  printedOnText: {
+    fontSize: 6,
+    color: '#888888',
+    textAlign: 'center',
+    marginTop: 2,
+    marginBottom: 5,
   },
 
-  companyEmail: {
-    fontSize: 6.5,
-    marginTop: 1,
+  paginationText: {
+    fontSize: 6,
+    color: '#888888',
+    textAlign: 'center',
+    marginTop: 2,
   },
 
   headerLine: {
     borderBottomWidth: 1,
-    borderBottomColor: '#111111',
+    borderBottomColor: "#222222",
     marginTop: 5,
-    marginBottom: 7,
-  },
-
-  /* =====================================================
-     REFERENCE INFORMATION
-  ===================================================== */
-
-  referenceContainer: {
-    flexDirection: 'row',
-    marginBottom: 5,
-  },
-
-  referenceLeft: {
-    width: '50%',
-  },
-
-  referenceRight: {
-    width: '50%',
-  },
-
-  referenceRow: {
-    flexDirection: 'row',
-    minHeight: 13,
-    alignItems: 'center',
-  },
-
-  referenceLabel: {
-    width: '28%',
-    fontSize: 6.5,
-    fontWeight: 'bold',
-  },
-
-  referenceValue: {
-    width: '72%',
-    fontSize: 6.5,
-  },
-
-  referenceRightLabel: {
-    width: '22%',
-    fontSize: 6.5,
-    fontWeight: 'bold',
-  },
-
-  referenceRightValue: {
-    width: '78%',
-    fontSize: 6.5,
-  },
-
-  /* =====================================================
-     MAIN ACCOUNTING TABLE
-  ===================================================== */
-
-  table: {
+    marginBottom: 10,
     width: '100%',
-    borderWidth: 0.7,
-    borderColor: '#777777',
   },
 
-  tableHeader: {
-    flexDirection: 'row',
-    minHeight: 20,
-    backgroundColor: '#eeeeee',
-    borderBottomWidth: 0.7,
-    borderBottomColor: '#777777',
+  titleContainer: {
     alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 15,
   },
 
-  headerCell: {
-    fontSize: 6.5,
+  title: {
+    fontSize: 14,
     fontWeight: 'bold',
-    textAlign: 'center',
-  },
-
-  tableRow: {
-    flexDirection: 'row',
-    minHeight: 38,
-    borderBottomWidth: 0.4,
-    borderBottomColor: '#cccccc',
-  },
-
-  accountCell: {
-    width: '13%',
-    padding: 4,
-    fontSize: 6.3,
-    borderRightWidth: 0.4,
-    borderRightColor: '#cccccc',
-  },
-
-  descriptionCell: {
-    width: '29%',
-    padding: 4,
-    fontSize: 6.3,
-    borderRightWidth: 0.4,
-    borderRightColor: '#cccccc',
-  },
-
-  narrationCell: {
-    width: '25%',
-    padding: 4,
-    fontSize: 6.3,
-    borderRightWidth: 0.4,
-    borderRightColor: '#cccccc',
-  },
-
-  debitCell: {
-    width: '16.5%',
-    padding: 4,
-    fontSize: 6.3,
-    textAlign: 'right',
-    borderRightWidth: 0.4,
-    borderRightColor: '#cccccc',
-  },
-
-  creditCell: {
-    width: '16.5%',
-    padding: 4,
-    fontSize: 6.3,
-    textAlign: 'right',
-  },
-
-  /* =====================================================
-     DESCRIPTION / NARRATION
-  ===================================================== */
-
-  mainDescription: {
-    fontSize: 6.3,
+    textDecoration: 'underline',
     marginBottom: 3,
   },
 
-  secondaryDescription: {
-    fontSize: 5.8,
-    marginTop: 2,
+  infoContainer: {
+    flexDirection: "row",
+    marginBottom: 12,
   },
 
-  /* =====================================================
-     TOTALS
-  ===================================================== */
+  infoColumn: {
+    width: "50%",
+  },
 
-  totalsRow: {
-    flexDirection: 'row',
+  infoRow: {
+    flexDirection: "row",
+    minHeight: 16,
+    alignItems: "center",
+  },
+
+  infoLabel: {
+    width: "31%",
+    fontSize: 7.5,
+  },
+
+  infoColon: {
+    width: "5%",
+    fontSize: 7.5,
+  },
+
+  infoValue: {
+    width: "64%",
+    fontSize: 7.5,
+  },
+
+  receiptTable: {
+    width: "100%",
+    borderWidth: 0.8,
+    borderColor: "#333333",
+  },
+
+  receiptHeader: {
+    flexDirection: "row",
+    minHeight: 24,
+    backgroundColor: "#eeeeee",
+    borderBottomWidth: 0.8,
+    borderBottomColor: "#333333",
+    alignItems: "center",
+  },
+
+  receiptHeaderCell: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+
+  receiptRow: {
+    flexDirection: "row",
+    minHeight: 19,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#555555",
+    alignItems: "center",
+  },
+
+  serialCell: {
+    width: "7%",
+    padding: 4,
+    fontSize: 7,
+    textAlign: "center",
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
+  },
+
+  descriptionCell: {
+    width: "68%",
+    padding: 4,
+    fontSize: 7,
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
+  },
+
+  amountCell: {
+    width: "25%",
+    padding: 4,
+    fontSize: 7,
+    textAlign: "right",
+  },
+
+  grandTotalRow: {
+    flexDirection: "row",
+    minHeight: 22,
+    alignItems: "center",
+  },
+
+  grandTotalLabel: {
+    width: "75%",
+    paddingRight: 5,
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "right",
+  },
+
+  grandTotalAmount: {
+    width: "25%",
+    paddingRight: 5,
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "right",
+  },
+
+  amountWordsContainer: {
+    flexDirection: "row",
+    marginTop: 13,
+    marginBottom: 7,
+  },
+
+  amountWordsLabel: {
+    width: "18%",
+    fontSize: 7.5,
+  },
+
+  amountWordsColon: {
+    width: "3%",
+    fontSize: 7.5,
+  },
+
+  amountWordsValue: {
+    width: "79%",
+    fontSize: 7.5,
+  },
+
+  receivedContainer: {
+    flexDirection: "row",
+    marginBottom: 16,
+  },
+
+  receivedLabel: {
+    width: "25%",
+    fontSize: 7.5,
+  },
+
+  receivedColon: {
+    width: "3%",
+    fontSize: 7.5,
+  },
+
+  receivedValue: {
+    width: "72%",
+    fontSize: 7.5,
+  },
+
+  chequeTable: {
+    width: "100%",
+    borderWidth: 0.8,
+    borderColor: "#333333",
     marginTop: 3,
-    width: '100%',
   },
 
-  totalsSpacer: {
-    width: '67%',
+  chequeHeader: {
+    flexDirection: "row",
+    minHeight: 22,
+    backgroundColor: "#eeeeee",
+    borderBottomWidth: 0.8,
+    borderBottomColor: "#333333",
+    alignItems: "center",
   },
 
-  totalDebit: {
-    width: '16.5%',
-    textAlign: 'right',
+  chequeHeaderCell: {
     fontSize: 7,
-    fontWeight: 'bold',
-    paddingRight: 4,
+    fontWeight: "bold",
+    textAlign: "center",
   },
 
-  totalCredit: {
-    width: '16.5%',
-    textAlign: 'right',
+  chequeRow: {
+    flexDirection: "row",
+    minHeight: 19,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#555555",
+    alignItems: "center",
+  },
+
+  chequeSerial: {
+    width: "7%",
+    textAlign: "center",
     fontSize: 7,
-    fontWeight: 'bold',
-    paddingRight: 4,
+    padding: 3,
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
   },
 
-  /* =====================================================
-     FOOTER
-  ===================================================== */
+  chequeNumber: {
+    width: "21%",
+    textAlign: "center",
+    fontSize: 7,
+    padding: 3,
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
+  },
+
+  chequeDate: {
+    width: "20%",
+    textAlign: "center",
+    fontSize: 7,
+    padding: 3,
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
+  },
+
+  chequeBank: {
+    width: "30%",
+    textAlign: "center",
+    fontSize: 7,
+    padding: 3,
+    borderRightWidth: 0.5,
+    borderRightColor: "#555555",
+  },
+
+  chequeAmount: {
+    width: "22%",
+    textAlign: "right",
+    fontSize: 7,
+    padding: 3,
+  },
+
+  chequeTotalRow: {
+    flexDirection: "row",
+    minHeight: 20,
+    alignItems: "center",
+  },
+
+  chequeTotalLabel: {
+    width: "78%",
+    textAlign: "right",
+    paddingRight: 5,
+    fontSize: 7,
+    fontWeight: "bold",
+  },
+
+  chequeTotalAmount: {
+    width: "22%",
+    textAlign: "right",
+    paddingRight: 5,
+    fontSize: 7,
+    fontWeight: "bold",
+  },
 
   footer: {
-    position: 'absolute',
-    left: 40,
-    right: 40,
-    bottom: 30,
+    position: "absolute",
+    left: 38,
+    right: 38,
+    bottom: 25,
   },
 
-  footerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  notesContainer: {
+    marginBottom: 16,
   },
 
-  preparedBy: {
-    width: '30%',
+  notesTitle: {
+    fontSize: 7.5,
+    marginBottom: 4,
+  },
+
+  notesText: {
     fontSize: 7,
-    fontWeight: 'bold',
+    lineHeight: 1.4,
   },
 
-  approvedBy: {
-    width: '30%',
+  footerTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+
+  printedOn: {
     fontSize: 7,
-    fontWeight: 'bold',
-    textAlign: 'right',
+  },
+
+  companySign: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "right",
+  },
+
+  footerCompany: {
+    textAlign: "center",
+    fontSize: 6.5,
+    lineHeight: 1.35,
   },
 });
 
-
-const ContractReceiptPDF = ({
+const ContractDetailsPDF = ({
   data,
   selectedUnits,
   selectedBuilding,
@@ -266,532 +374,266 @@ const ContractReceiptPDF = ({
   currencyFromLocal,
   selectedBuildingID,
   rentAllocRows,
+  logoSrc,
 }) => {
-
-  /* =====================================================
-     HELPERS
-  ===================================================== */
-
   const fmt = (value) => {
     const number = Number(value);
-
     if (Number.isNaN(number)) {
-      return '0.00';
+      return "0.00";
     }
-
     return number.toLocaleString(undefined, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
   };
 
-  const text = (value, fallback = '') => {
-    if (
-      value === undefined ||
-      value === null ||
-      value === ''
-    ) {
+  const text = (value, fallback = "-") => {
+    if (value === undefined || value === null || value === "") {
       return fallback;
     }
-
     return String(value);
   };
 
-
-  /* =====================================================
-     BASIC INFORMATION
-  ===================================================== */
+  const formatDate = (value) => {
+    if (!value) return "-";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
 
   const contract = data?.contract || {};
   const header = data?.header || {};
 
-  const tenantName =
-    contract.tenantName ||
-    '-';
+  const tenantName = contract.tenantName || header.name || data?.tenantName || "-";
+  const buildingName = selectedBuilding?.BuildingName || contract.buildingName || selectedBuildingID || "-";
 
-  const buildingName =
-    selectedBuilding?.BuildingName ||
-    contract.buildingName ||
-    selectedBuildingID ||
-    '-';
+  const documentNo = header.documentNo || header.docNo || data?.documentNo || data?.docNo || "-";
+  const receiptDate = header.receiptDate || header.refDate || data?.receiptDate || new Date();
+  const paymentMode = header.paymentMode || data?.paymentMode || "Cheque";
+  const contractNo = header.contractNo || header.refNo || contract.contractNo || "-";
+  const contractPeriod = header.contractPeriod || data?.contractPeriod || dateMetrics?.contractPeriod || "-";
+  const unit = header.unit || contract.unit || selectedUnits?.map?.((u) => u?.UnitName || u?.UnitNo || u?.unit)?.join(", ") || "-";
+  const buildingCode = header.buildingCode || selectedBuilding?.BuildingCode || "-";
+  const invoiceRefNo = header.invoiceRefNo || header.invoiceNo || data?.invoiceRefNo || "-";
+  const documentDate = header.documentDate || header.date || data?.documentDate || null;
+  const code = header.code || data?.code || "-";
 
-  /*
-   * Change these according to the actual fields
-   * coming from your receipt API.
-   */
+  const rent = Number(contract.rent) || 0;
+  const deposit = Number(contract.deposit) || 0;
+  const ejariFee = Number(contract.ejariFee) || 0;
+  const rentVat = Number(financeTotals?.vatAmt) || 0;
 
-  const refNo =
-    header.refNo ||
-    header.referenceNo ||
-    header.contractNo ||
-    contract.contractNo ||
-    '-';
+  const grandTotal = Number(financeTotals?.grandTotal ?? financeTotals?.total ?? data?.grandTotal) || rent + deposit + ejariFee + rentVat;
 
-  const refDate =
-    header.refDate ||
-    header.referenceDate ||
-    '-';
+  const receiptItems = data?.receiptItems || data?.items || data?.details || [
+    { description: "Basic Rent", amount: rent + rentVat },
+    { description: "Refundable Deposit", amount: deposit },
+    { description: "EJARI", amount: ejariFee },
+  ];
 
-  const user =
-    header.user ||
-    header.userId ||
-    'ADMIN';
+  const chequeDetails = data?.cheques || data?.chequeDetails || header?.cheques || [];
+  const chequeTotal = chequeDetails.reduce((sum, cheque) => sum + (Number(cheque?.amount) || 0), 0);
 
-  const documentDate =
-    header.date ||
-    new Date().toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+  const amountInWords = data?.amountInWords || financeTotals?.amountInWords || `${fmt(grandTotal)} AED`;
 
+  let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
 
-  /* =====================================================
-     FINANCIAL VALUES
-  ===================================================== */
-
-  const rent =
-    Number(contract.rent) || 0;
-
-  const deposit =
-    Number(contract.deposit) || 0;
-
-  const ejariFee =
-    Number(contract.ejariFee) || 0;
-
-  const rentVat =
-    Number(financeTotals?.vatAmt) || 0;
-
-  /*
-   * Debit total
-   */
-
-  const totalDebit =
-    rent +
-    deposit +
-    ejariFee +
-    rentVat;
-
-  /*
-   * Credit side normally mirrors the
-   * unearned income / liability accounts.
-   *
-   * For the sample:
-   *
-   * Rent             75,000
-   * Deposit           1,000
-   * EJARI               300
-   * VAT                   0
-   *
-   * Total            76,300
-   */
-
-  const totalCredit =
-    totalDebit;
-
-
-  /* =====================================================
-     REUSABLE ACCOUNT ROW
-  ===================================================== */
-
-  const AccountRow = ({
-    account,
-    description,
-    narration,
-    debit,
-    credit,
-    descriptionSub,
-    narrationSub,
-  }) => (
-    <View style={styles.tableRow}>
-
-      {/* ACCOUNT */}
-
-      <Text style={styles.accountCell}>
-        {text(account)}
-      </Text>
-
-
-      {/* DESCRIPTION */}
-
-      <View style={styles.descriptionCell}>
-
-        <Text style={styles.mainDescription}>
-          {text(description)}
-        </Text>
-
-        {descriptionSub && (
-          <Text style={styles.secondaryDescription}>
-            {descriptionSub}
-          </Text>
-        )}
-
-      </View>
-
-
-      {/* NARRATION */}
-
-      <View style={styles.narrationCell}>
-
-        <Text style={styles.mainDescription}>
-          {text(narration)}
-        </Text>
-
-        {narrationSub && (
-          <Text style={styles.secondaryDescription}>
-            {narrationSub}
-          </Text>
-        )}
-
-      </View>
-
-
-      {/* DEBIT */}
-
-      <Text style={styles.debitCell}>
-        {debit !== undefined && debit !== null
-          ? fmt(debit)
-          : ''}
-      </Text>
-
-
-      {/* CREDIT */}
-
-      <Text style={styles.creditCell}>
-        {credit !== undefined && credit !== null
-          ? fmt(credit)
-          : ''}
-      </Text>
-
-    </View>
-  );
-
+  const userFromLocal = JSON.parse(localStorage.getItem('currentUser'));
+  const createdBy = userFromLocal?.[0]?.user || '-';
 
   return (
     <Document>
+      <Page size="A4" style={styles.page}>
 
-      <Page
-        size="A4"
-        style={styles.page}
-      >
-
-        {/* =================================================
-            COMPANY HEADER
-        ================================================= */}
-
-        <View style={styles.companyHeader}>
-
-          <Text style={styles.companyName}>
-            CUBIX PROPERTIES LLC
-          </Text>
-
-          <Text style={styles.companyText}>
-            Al-Qusais
-          </Text>
-
-          <Text style={styles.companyText}>
-            Tel.No : 04 2644667
-          </Text>
-
-          <Text style={styles.companyText}>
-            Fax No : 04 2644667
-          </Text>
-
-          <Text style={styles.companyEmail}>
-            Email : lease.properties@gmail.com
-          </Text>
-
-        </View>
+        <Image
+          src={apiPaths_from_local_storage[0]?.REP_HEADER}
+          style={styles.headerAbsolute}
+        />
 
         <View style={styles.headerLine} />
 
-
-        {/* =================================================
-            REFERENCE INFORMATION
-        ================================================= */}
-
-        <View style={styles.referenceContainer}>
-
-          {/* LEFT */}
-
-          <View style={styles.referenceLeft}>
-
-            <View style={styles.referenceRow}>
-
-              <Text style={styles.referenceLabel}>
-                Ref No
-              </Text>
-
-              <Text style={styles.referenceValue}>
-                :
-              </Text>
-
-              <Text style={styles.referenceValue}>
-                {refNo}
-              </Text>
-
-            </View>
-
-
-            <View style={styles.referenceRow}>
-
-              <Text style={styles.referenceLabel}>
-                Ref Date
-              </Text>
-
-              <Text style={styles.referenceValue}>
-                :
-              </Text>
-
-              <Text style={styles.referenceValue}>
-                {refDate}
-              </Text>
-
-            </View>
-
-          </View>
-
-
-          {/* RIGHT */}
-
-          <View style={styles.referenceRight}>
-
-            <View style={styles.referenceRow}>
-
-              <Text style={styles.referenceRightLabel}>
-                User
-              </Text>
-
-              <Text style={styles.referenceRightValue}>
-                :
-              </Text>
-
-              <Text style={styles.referenceRightValue}>
-                {user}
-              </Text>
-
-            </View>
-
-
-            <View style={styles.referenceRow}>
-
-              <Text style={styles.referenceRightLabel}>
-                Date
-              </Text>
-
-              <Text style={styles.referenceRightValue}>
-                :
-              </Text>
-
-              <Text style={styles.referenceRightValue}>
-                {documentDate}
-              </Text>
-
-            </View>
-
-          </View>
-
+        {/* TITLE */}
+        <View style={styles.titleContainer}>
+          <Text style={styles.title}>RECEIPT VOUCHER</Text>
         </View>
 
-
-        {/* =================================================
-            ACCOUNTING TABLE
-        ================================================= */}
-
-        <View style={styles.table}>
-
-          {/* TABLE HEADER */}
-
-          <View style={styles.tableHeader}>
-
-            <View
-              style={{
-                width: '13%',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.headerCell}>
-                Account
-              </Text>
+        <View style={styles.infoContainer}>
+          <View style={styles.infoColumn}>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Document No</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{documentNo}</Text>
             </View>
-
-
-            <View
-              style={{
-                width: '29%',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.headerCell}>
-                Description
-              </Text>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Receipt Date</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{formatDate(receiptDate)}</Text>
             </View>
-
-
-            <View
-              style={{
-                width: '25%',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.headerCell}>
-                Narration
-              </Text>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Payment Mode</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{paymentMode}</Text>
             </View>
-
-
-            <View
-              style={{
-                width: '16.5%',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.headerCell}>
-                Debit
-              </Text>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Towards Rent for Contract No</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{contractNo}</Text>
             </View>
-
-
-            <View
-              style={{
-                width: '16.5%',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.headerCell}>
-                Credit
-              </Text>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Contract Period</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{contractPeriod}</Text>
             </View>
-
           </View>
 
-
-          {/* =================================================
-              DEBIT ENTRIES
-          ================================================= */}
-
-          <AccountRow
-            account={
-              contract.tenantAccount ||
-              '12050193'
-            }
-            description={tenantName}
-            descriptionSub=" "
-            narration="Rent Amount"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            debit={rent}
-          />
-
-
-          <AccountRow
-            account={
-              contract.tenantAccount ||
-              '12050193'
-            }
-            description={tenantName}
-            narration="Credit Refundable, Deposit"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            debit={deposit}
-          />
-
-
-          <AccountRow
-            account={
-              contract.tenantAccount ||
-              '12050193'
-            }
-            description={tenantName}
-            narration="EJARI"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            debit={ejariFee}
-          />
-
-
-          <AccountRow
-            account="20070001"
-            description="Vat Output Sales"
-            narration="Vat"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            debit={rentVat}
-          />
-
-
-          {/* =================================================
-              CREDIT ENTRIES
-          ================================================= */}
-
-          <AccountRow
-            account=""
-            description=""
-            narration="Unearned Income"
-            narrationSub=""
-            credit={rent}
-          />
-
-
-          <AccountRow
-            account=""
-            description=""
-            narration="Credit Refundable, Deposit"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            credit={deposit}
-          />
-
-
-          <AccountRow
-            account=""
-            description=""
-            narration="EJARI"
-            narrationSub={`${selectedBuildingID || 'P001'}    ${buildingName}`}
-            credit={ejariFee}
-          />
-
+          <View style={styles.infoColumn}>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Unit</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{unit}</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Building Code</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{buildingCode}</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Invoice Ref. No</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{invoiceRefNo}</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Document Date</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{formatDate(documentDate)}</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Code</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{code}</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Name</Text>
+              <Text style={styles.infoColon}>:</Text>
+              <Text style={styles.infoValue}>{tenantName}</Text>
+            </View>
+          </View>
         </View>
 
+        <View style={styles.receiptTable}>
+          <View style={styles.receiptHeader}>
+            <View style={{ width: "7%" }}>
+              <Text style={styles.receiptHeaderCell}>Sr.No.</Text>
+            </View>
+            <View style={{ width: "68%" }}>
+              <Text style={styles.receiptHeaderCell}>Description</Text>
+            </View>
+            <View style={{ width: "25%" }}>
+              <Text style={styles.receiptHeaderCell}>Amount in AED (Incl. VAT)</Text>
+            </View>
+          </View>
 
-        {/* =================================================
-            TOTALS
-        ================================================= */}
+          {receiptItems?.map((item, index) => (
+            <View style={styles.receiptRow} key={index}>
+              <Text style={styles.serialCell}>{index + 1}</Text>
+              <Text style={styles.descriptionCell}>{text(item?.description)}</Text>
+              <Text style={styles.amountCell}>
+                {fmt(item?.amount ?? item?.total ?? item?.value)}
+              </Text>
+            </View>
+          ))}
 
-        <View style={styles.totalsRow}>
+          {Array.from({ length: Math.max(0, 7 - (receiptItems?.length || 0)) }).map((_, index) => (
+            <View style={styles.receiptRow} key={`empty-${index}`}>
+              <Text style={styles.serialCell}>{(receiptItems?.length || 0) + index + 1}</Text>
+              <Text style={styles.descriptionCell}> </Text>
+              <Text style={styles.amountCell}> </Text>
+            </View>
+          ))}
 
-          <View style={styles.totalsSpacer} />
+          <View style={styles.grandTotalRow}>
+            <Text style={styles.grandTotalLabel}>Grand Total</Text>
+            <Text style={styles.grandTotalAmount}>{fmt(grandTotal)}</Text>
+          </View>
+        </View>
 
-          <Text style={styles.totalDebit}>
-            {fmt(totalDebit)}
+        <View style={styles.amountWordsContainer}>
+          <Text style={styles.amountWordsLabel}>Amount in Words</Text>
+          <Text style={styles.amountWordsColon}>:</Text>
+          <Text style={styles.amountWordsValue}>{amountInWords}</Text>
+        </View>
+
+        <View style={styles.receivedContainer}>
+          <Text style={styles.receivedLabel}>Received (Cheque) from Mr./Mrs./M/s.</Text>
+          <Text style={styles.receivedColon}>:</Text>
+          <Text style={styles.receivedValue}>{tenantName}</Text>
+        </View>
+
+        {chequeDetails.length > 0 && (
+          <View style={styles.chequeTable}>
+            <View style={styles.chequeHeader}>
+              <View style={{ width: "7%" }}>
+                <Text style={styles.chequeHeaderCell}>Sr.No.</Text>
+              </View>
+              <View style={{ width: "21%" }}>
+                <Text style={styles.chequeHeaderCell}>Cheque No.</Text>
+              </View>
+              <View style={{ width: "20%" }}>
+                <Text style={styles.chequeHeaderCell}>Cheque Date</Text>
+              </View>
+              <View style={{ width: "30%" }}>
+                <Text style={styles.chequeHeaderCell}>Bank</Text>
+              </View>
+              <View style={{ width: "22%" }}>
+                <Text style={styles.chequeHeaderCell}>Amount in AED</Text>
+              </View>
+            </View>
+
+            {chequeDetails.map((cheque, index) => (
+              <View style={styles.chequeRow} key={index}>
+                <Text style={styles.chequeSerial}>{index + 1}</Text>
+                <Text style={styles.chequeNumber}>{text(cheque?.chequeNo || cheque?.ChequeNo)}</Text>
+                <Text style={styles.chequeDate}>{formatDate(cheque?.chequeDate || cheque?.ChequeDate)}</Text>
+                <Text style={styles.chequeBank}>{text(cheque?.bank || cheque?.Bank)}</Text>
+                <Text style={styles.chequeAmount}>{fmt(cheque?.amount || cheque?.Amount)}</Text>
+              </View>
+            ))}
+
+            <View style={styles.chequeTotalRow}>
+              <Text style={styles.chequeTotalLabel}>Grand Total</Text>
+              <Text style={styles.chequeTotalAmount}>{fmt(chequeTotal)}</Text>
+            </View>
+          </View>
+        )}
+
+        {/* NOTES */}
+        <View style={styles.notesContainer}>
+          <Text style={styles.notesTitle}>Notes :</Text>
+          <Text style={styles.notesText}>{text(data?.notes, "Cheque subject to realization")}</Text>
+        </View>
+
+        <View style={styles.footerContainer}>
+          <Image
+            style={{ paddingHorizontal: 8, width: '100%' }}
+            src={apiPaths_from_local_storage[0]?.REP_FOOTER}
+          />
+          <Text style={styles.printedOnText}>
+            Printed on: {formatDate(data?.printedOn || new Date())}
           </Text>
-
-          <Text style={styles.totalCredit}>
-            {fmt(totalCredit)}
-          </Text>
-
-        </View>
-
-
-        {/* =================================================
-            FOOTER
-        ================================================= */}
-
-        <View style={styles.footer}>
-
-          <View style={styles.footerContainer}>
-
-            <Text style={styles.preparedBy}>
-              Prepared By
-            </Text>
-
-            <Text style={styles.approvedBy}>
-              Approved By
-            </Text>
-
-          </View>
-
+          <Text style={styles.paginationText}>Page 1 of 1</Text>
         </View>
 
       </Page>
-
     </Document>
   );
 };
 
-export default ContractReceiptPDF;
+export default ContractDetailsPDF;

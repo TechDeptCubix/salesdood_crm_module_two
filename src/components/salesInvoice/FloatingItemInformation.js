@@ -46,11 +46,11 @@ const FloatingItemInformation = ({
 
       try {
         const url = `${API_BASE_URL}/api/CRMItemInfo/${companyCode}/${encodeURIComponent(productCode)}/${(currentLocation || "-").trim()}/-`;
-        console.log("URL FLOATING", url)
+        // console.log("URL FLOATING", url)
         const response = await request({
           url: url,
           method: "GET",
-          timeout: 5000,
+          // timeout: 5000,
         });
 
         if (response && response.length > 0) {
@@ -80,11 +80,11 @@ const FloatingItemInformation = ({
       // const encodedProductCode = encodeURIComponent(productCode);
       try {
         const url = `${API_BASE_URL}/api/CRMStockList/${companyCode}/LOCATIONSTOCK/${encodeURIComponent(productCode)}/-/-`;
-        console.log("URL STOCK FLOATING", url)
+        // console.log("URL STOCK FLOATING", url)
         const response = await request({
           url: url,
           method: "GET",
-          timeout: 5000,
+          // timeout: 5000,
         });
         setBranchData(response || []);
         console.log("Location stock LOC", response)

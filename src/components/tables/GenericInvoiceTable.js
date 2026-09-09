@@ -53,6 +53,16 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
 }) {
   const [localValue, setLocalValue] = useState(initialValue);
   const lastSyncedRef = useRef(initialValue);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || type !== "number") return;
+    const preventWheel = (e) => e.preventDefault();
+    el.addEventListener("wheel", preventWheel, { passive: false });
+    return () => el.removeEventListener("wheel", preventWheel);
+  }, [type]);
+
   useEffect(() => {
     if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
@@ -207,6 +217,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
         type={type}
         value={localValue}
         disabled={disabled}
+        inputRef={inputRef}
         inputProps={{
           min: type === "number" ? 0 : undefined,
           title: String(localValue),
@@ -1196,10 +1207,10 @@ const GenericInvoiceTable = ({
     (item) => {
       isInteractingRef.current = true;
       showSidebarWithItem(item);
-      console.log(
-        "[GenericInvoiceTable] handleCellFocus. Item code is:",
-        item.code,
-      );
+      // console.log(
+      //   "[GenericInvoiceTable] handleCellFocus. Item code is:",
+      //   item.code,
+      // );
       if (setFocusedProductCode) {
         setFocusedProductCode(item.code ? item.code : null);
       }
@@ -1525,6 +1536,7 @@ const GenericInvoiceTable = ({
           "DELIVERYORDER",
           "LOCATIONTRANSFER",
           "SAMPLEISSUE",
+          "BRANCHTRANSFER",
         ].includes(documentType)
       )
         return true;
@@ -1561,11 +1573,21 @@ const GenericInvoiceTable = ({
 
       //  Prevent duplicate alerts
       if (isShowingStockAlertRef.current) return false;
+      console.log("item", item);
+      console.log("requestedQty", requestedQty);
+      console.log("availableStock", availableStock);
+      console.log("mode", mode);
+      // console.log("item", item);
+      console.log("originalQty", item.originalQty);
 
       if (requestedQty > availableStock) {
         let effectiveStock = availableStock;
         if (mode === "edit") {
+          console.log(mode);
           const originalQty = parseFloat(item.originalQty) || 0;
+          console.log("Original Qty", originalQty);
+          console.log("Available Stock", availableStock);
+          console.log("Effective Stock", effectiveStock);
           effectiveStock = originalQty + availableStock;
         }
         if (requestedQty <= effectiveStock) return true;
@@ -1625,6 +1647,7 @@ const GenericInvoiceTable = ({
         "DELIVERYORDER",
         "LOCATIONTRANSFER",
         "SAMPLEISSUE",
+        "BRANCHTRANSFER",
       ].includes(documentType)
     )
       return;

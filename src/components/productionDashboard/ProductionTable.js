@@ -23,6 +23,7 @@ const ProductionTable = ({
   documentType,
   setFocusedProductCode,
   currentStockInhand,
+  mode,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -95,6 +96,7 @@ const ProductionTable = ({
       documentType={documentType}
       setFocusedProductCode={setFocusedProductCode}
       currentStockInhand={currentStockInhand}
+      mode={mode}
       disabledFields={["location"]}
     // disabledFields={mode === 'edit' ? [] : ["location"]}
 

@@ -18,16 +18,11 @@ const LocationTransferGeneral = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
-  type = "SAMPLEISSUE",
+  type = "LOCATIONTRANSFER",
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
-  const isSampleIssue = type === "SAMPLERETURN";
 
-  const displayDrAccount = isSampleIssue ? crAccount : drAccount;
-  const displayDrDesc = isSampleIssue ? crDesc : drDesc;
-  const displayCrAccount = isSampleIssue ? drAccount : crAccount;
-  const displayCrDesc = isSampleIssue ? drDesc : crDesc;
 
   const fetchList = async (url, setter) => {
     try {
@@ -85,6 +80,7 @@ const LocationTransferGeneral = ({
                 date: e.target.value,
               })
             }
+            
             className="border border-gray-300 px-3 py-1.5 rounded text-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none text-gray-700 transition-all"
           />
         </div>

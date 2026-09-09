@@ -38,7 +38,7 @@ export const exportInvoiceToExcel = (
   const getUnitCost = (item) => {
     if ((item.unit || "").toUpperCase() === "FOC") return 0;
     return (
-      item.unit_cost ?? item.unit_ppric ?? item.rate ?? item.unit_price ?? 0
+      item.unit_price ?? item.unit_ppric ?? item.rate ?? item.unit_cost ?? 0
     );
   };
   const getItemCode = (item) =>

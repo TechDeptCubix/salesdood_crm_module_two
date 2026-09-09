@@ -10,10 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  generateColumnsFromData,
-  generateRowsWithIds,
-} from "../../utils/constants";
+
 import useApi from "../../hooks/useApi";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import InvoiceDataGrid from "../invoiceList/InvoiceDataGrid";

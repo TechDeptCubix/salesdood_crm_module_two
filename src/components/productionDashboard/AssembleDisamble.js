@@ -153,22 +153,26 @@ const AssembleDisamble = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       }
 
       if (detailData && detailData.length > 0) {
-        const mappedItems = detailData.map((r, idx) => ({
-          id: idx + 1,
-          sino: idx + 1,
-          code: r.code || "",
-          description: r.idesc || r.Description || "",
-          location: r.locn || "A",
-          unit: r.unit || "PCS",
-          qty: Number(r.tr_qty2 ?? r.tr_qty ?? r.tr_qty2) || 0,
-          unitCost: Number(r.unit_cost ?? r.unit_price ?? r.funit_cost ?? 0),
-          amount: Number(r.line_total ?? r.fline_tota ?? 0),
-          unitBCCost: Number(r.funit_cost ?? r.unit_cost ?? 0),
-          fraction: r.fraction ?? 1,
-          total: Number(r.line_total ?? r.fline_tota ?? 0),
-          cntrl: r.soGuid,
-          isActive: r.Slno === "N" ? "No" : r.Slno === "Y" ? "Yes" : "Yes",
-        }));
+        const mappedItems = detailData.map((r, idx) => {
+          const loadedQty = Number(r.tr_qty2 ?? r.tr_qty ?? r.tr_qty2) || 0;
+          return {
+            id: idx + 1,
+            sino: idx + 1,
+            code: r.code || "",
+            description: r.idesc || r.Description || "",
+            location: r.locn || "A",
+            unit: r.unit || "PCS",
+            qty: loadedQty,
+            originalQty: loadedQty,
+            unitCost: Number(r.unit_cost ?? r.unit_price ?? r.funit_cost ?? 0),
+            amount: Number(r.line_total ?? r.fline_tota ?? 0),
+            unitBCCost: Number(r.funit_cost ?? r.unit_cost ?? 0),
+            fraction: r.fraction ?? 1,
+            total: Number(r.line_total ?? r.fline_tota ?? 0),
+            cntrl: r.soGuid,
+            isActive: r.Slno === "N" ? "No" : r.Slno === "Y" ? "Yes" : "Yes",
+          };
+        });
         setItems(mappedItems);
       }
     } catch (err) {
@@ -815,6 +819,7 @@ const AssembleDisamble = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             COMPANY_CODE={COMPANY_CODE}
             DEPARTMENT_NO={DEPARTMENT}
             hideAddButton={true}
+            mode={mode}
           />
         </main>
       </div>
