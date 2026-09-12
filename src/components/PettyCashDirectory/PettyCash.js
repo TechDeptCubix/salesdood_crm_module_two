@@ -266,14 +266,14 @@ const PettyCash = () => {
     setFilteredAccounts(
       searchVoucherAccountTerm
         ? accounts.filter(
-          (acc) =>
-            acc.ACCOUNT.toLowerCase().includes(
-              searchVoucherAccountTerm.toLowerCase(),
-            ) ||
-            acc.DESCRIPTION.toLowerCase().includes(
-              searchVoucherAccountTerm.toLowerCase(),
-            ),
-        )
+            (acc) =>
+              acc.ACCOUNT.toLowerCase().includes(
+                searchVoucherAccountTerm.toLowerCase(),
+              ) ||
+              acc.DESCRIPTION.toLowerCase().includes(
+                searchVoucherAccountTerm.toLowerCase(),
+              ),
+          )
         : accounts,
     );
   }, [accounts, searchVoucherAccountTerm]);
@@ -282,14 +282,14 @@ const PettyCash = () => {
     setFilteredPDCAccounts(
       pdcSearchTerm
         ? accounts?.filter(
-          (acc) =>
-            acc.ACCOUNT?.toLowerCase().includes(
-              pdcSearchTerm.toLowerCase(),
-            ) ||
-            acc.DESCRIPTION?.toLowerCase().includes(
-              pdcSearchTerm.toLowerCase(),
-            ),
-        )
+            (acc) =>
+              acc.ACCOUNT?.toLowerCase().includes(
+                pdcSearchTerm.toLowerCase(),
+              ) ||
+              acc.DESCRIPTION?.toLowerCase().includes(
+                pdcSearchTerm.toLowerCase(),
+              ),
+          )
         : accounts,
     );
   }, [pdcSearchTerm, accounts]);
@@ -1033,7 +1033,8 @@ const PettyCash = () => {
         chqno: row.chqNo || "",
         chqdate: row.chqDate || null,
         // rate: row.rate + "" || "1",
-        rate: row.rate || "1",
+        rate:
+          (row.rate || (selectedCurrency || currencies[0])?.rate) + "" || "1",
         pdcstatus: "",
 
         pdc_acc: row.pdcAcc || "0",
@@ -1043,7 +1044,11 @@ const PettyCash = () => {
         ref: row.INV || "0",
         entry_ref: row.DESCR || "",
         type: "D",
-        curno: row.curno || "AED",
+        curno:
+          row.curno ||
+          row.CUR ||
+          (selectedCurrency || currencies[0])?.curno ||
+          "",
         curamount: row?.curamount || row?.FCBalAmt,
         user_id: user_from_local_storage?.trim() || "",
         accountype: row.ty || "",
@@ -1096,7 +1101,7 @@ const PettyCash = () => {
         costc: "",
         chqno: "",
         chqdate: null,
-        rate: "1",
+        rate: ((selectedCurrency || currencies[0])?.rate || 1) + "" || "1",
         pdcstatus: "",
         pdc_acc: "0",
         reason: "",
@@ -1105,7 +1110,7 @@ const PettyCash = () => {
         ref: "",
         entry_ref: comment,
         type: "C",
-        curno: "AED",
+        curno: (selectedCurrency || currencies[0])?.curno || "AED",
         curamount: "0",
         user_id: user_from_local_storage?.trim() || "",
         accountype: "0",
@@ -1222,7 +1227,8 @@ const PettyCash = () => {
         chqno: row.chqno || "",
         // chqdate: row.chqdate || null,
         chqdate: cleanDate(row.chqdate),
-        rate: row.rate + "" || "1",
+        rate:
+          (row.rate || (selectedCurrency || currencies[0])?.rate) + "" || "1",
         pdcstatus: "",
         pdc_acc: row.pdc_acc || "0",
         reason: "",
@@ -1231,7 +1237,11 @@ const PettyCash = () => {
         ref: row.ref || "",
         entry_ref: row.DESCR || "",
         type: row.type || "",
-        curno: row.curno || "AED",
+        curno:
+          row.curno ||
+          row.CUR ||
+          (selectedCurrency || currencies[0])?.curno ||
+          "AED",
         curamount: row?.curamount || row?.FCBalAmt,
         user_id: user_from_local_storage?.trim() || "",
         // accountype: row.type || "",
@@ -1368,22 +1378,22 @@ const PettyCash = () => {
         const rawDate =
           selectedPlan === "daily"
             ? new Date(
-              new Date(jvRecurringDate).setDate(
-                new Date(jvRecurringDate).getDate() + i,
-              ),
-            )
-            : selectedPlan === "monthly"
-              ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i,
+                new Date(jvRecurringDate).setDate(
+                  new Date(jvRecurringDate).getDate() + i,
                 ),
               )
-              : selectedPlan === "yearly"
-                ? new Date(
-                  new Date(jvRecurringDate).setFullYear(
-                    new Date(jvRecurringDate).getFullYear() + i,
+            : selectedPlan === "monthly"
+              ? new Date(
+                  new Date(jvRecurringDate).setMonth(
+                    new Date(jvRecurringDate).getMonth() + i,
                   ),
                 )
+              : selectedPlan === "yearly"
+                ? new Date(
+                    new Date(jvRecurringDate).setFullYear(
+                      new Date(jvRecurringDate).getFullYear() + i,
+                    ),
+                  )
                 : new Date(jvRecurringDate);
 
         // Format as DD/MM/YYYY
@@ -1918,8 +1928,9 @@ const PettyCash = () => {
                           value={selectedAccount}
                           // readOnly
                           placeholder="Select Account"
-                          className={`w-full px-3 text-sm border border-gray-300 rounded bg-gray-100 text-left ${selectedAccount.length > 0 ? "py-2" : "py-1.5"
-                            }`}
+                          className={`w-full px-3 text-sm border border-gray-300 rounded bg-gray-100 text-left ${
+                            selectedAccount.length > 0 ? "py-2" : "py-1.5"
+                          }`}
                         />
                       </div>
                     </Tooltip>
@@ -1932,10 +1943,11 @@ const PettyCash = () => {
 
                         {selectedAccountBal && (
                           <span
-                            className={`ml-2 text-xs px-2 py-1 rounded-full shadow-sm bg-white font-medium ${selectedAccountBal < 0
-                              ? "text-red-600"
-                              : "text-green-600"
-                              } `}
+                            className={`ml-2 text-xs px-2 py-1 rounded-full shadow-sm bg-white font-medium ${
+                              selectedAccountBal < 0
+                                ? "text-red-600"
+                                : "text-green-600"
+                            } `}
                           >
                             {selectedAccountBal}
                           </span>
@@ -2032,9 +2044,7 @@ const PettyCash = () => {
                   </p>
                 )}
               </div>
-              <div className="flex justify-between items-end my-4  gap-4">
-
-              </div>
+              <div className="flex justify-between items-end my-4  gap-4"></div>
             </div>
           </div>
         </div>
@@ -2110,8 +2120,6 @@ const PettyCash = () => {
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[50px]">
                         X
                       </th>
-
-
                     </tr>
                   </thead>
                   <tbody>
@@ -2141,8 +2149,6 @@ const PettyCash = () => {
                         <td className="border px-2 py-1 text-sm font-normal text-center">
                           {index + 1}
                         </td>
-
-
 
                         <td className="border text-sm font-normal relative">
                           <div ref={accountContainerRef} className="relative">
@@ -2234,10 +2240,11 @@ const PettyCash = () => {
                                 }
                               }}
                               className={`w-full px-2 py-1 m-0 text-sm border-none rounded focus:ring-1 focus:ring-blue-400
-  ${row?.account && !selectedAccountsState[index]
-                                  ? "bg-red-400"
-                                  : "bg-transparent"
-                                }`}
+  ${
+    row?.account && !selectedAccountsState[index]
+      ? "bg-red-400"
+      : "bg-transparent"
+  }`}
                             />
 
                             {dropdownOpenIndex === index && (
@@ -2254,10 +2261,11 @@ const PettyCash = () => {
                                       onClick={() => {
                                         handleDropdownSelectAccount(index, acc);
                                       }}
-                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${i === highlightedIndex
-                                        ? "bg-blue-100 hover:bg-blue-200"
-                                        : "hover:bg-gray-100"
-                                        }`}
+                                      className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${
+                                        i === highlightedIndex
+                                          ? "bg-blue-100 hover:bg-blue-200"
+                                          : "hover:bg-gray-100"
+                                      }`}
                                     >
                                       <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
                                         {acc.ACCOUNT}
@@ -2469,9 +2477,10 @@ const PettyCash = () => {
                             value={
                               row?.v_amt || row.vatOn
                                 ? (
-                                  (Number(row?.amount ?? row?.AMOUNT) * (USER.vatp || 0)) /
-                                  100
-                                ).toFixed(2)
+                                    (Number(row?.amount ?? row?.AMOUNT) *
+                                      (USER.vatp || 0)) /
+                                    100
+                                  ).toFixed(2)
                                 : ""
                             }
                             onChange={(e) =>
@@ -2496,7 +2505,9 @@ const PettyCash = () => {
                             value={
                               row?.vatOn
                                 ? Number(row?.amount ?? row?.AMOUNT) +
-                                Number(row?.amount ?? row?.AMOUNT) * (USER?.vatp || 0) / 100
+                                  (Number(row?.amount ?? row?.AMOUNT) *
+                                    (USER?.vatp || 0)) /
+                                    100
                                 : Number(row?.amount ?? row?.AMOUNT)
                             }
                             onChange={(e) =>
@@ -2606,10 +2617,11 @@ const PettyCash = () => {
                       </span> */}
                   <span className="font-medium">Difference:</span>{" "}
                   <span
-                    className={`font-semibold ${Number(difference) === 0
-                      ? "text-green-600"
-                      : "text-red-600"
-                      }`}
+                    className={`font-semibold ${
+                      Number(difference) === 0
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }`}
                   >
                     {difference}
                   </span>
@@ -2696,10 +2708,10 @@ const PettyCash = () => {
                     isCommentEmpty
                       ? "Please enter description"
                       : // : isCreditZero
-                      // ? "Credit must not be zero"
-                      // : isDebitZero
-                      // ? "Debit must not be zero"
-                      !isDifferenceZero
+                        // ? "Credit must not be zero"
+                        // : isDebitZero
+                        // ? "Debit must not be zero"
+                        !isDifferenceZero
                         ? "Credit and Debit must be equal"
                         : isAnyAccountEmpty
                           ? "Account must not be empty"
@@ -2708,8 +2720,8 @@ const PettyCash = () => {
                             : isSelectedAccount
                               ? "Select Account from list"
                               : // : isCorrectLength
-                              // ? "Account length is not 8"
-                              ""
+                                // ? "Account length is not 8"
+                                ""
                   }
                   arrow
                 >
@@ -2720,10 +2732,11 @@ const PettyCash = () => {
                       onClick={onModifyVoucher}
                       disabled={isDisabled}
                       className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition
-                       ${isDisabled
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-gray-700 hover:bg-black"
-                        }`}
+                       ${
+                         isDisabled
+                           ? "bg-gray-400 cursor-not-allowed"
+                           : "bg-gray-700 hover:bg-black"
+                       }`}
                     >
                       Modify
                     </button>
@@ -2765,10 +2778,11 @@ const PettyCash = () => {
                     <button
                       onClick={onSaveVoucher}
                       disabled={isDisabled}
-                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${isDisabled
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-gray-700 hover:bg-black"
-                        }`}
+                      className={`px-3 py-2 text-white text-sm border rounded w-[270px] transition ${
+                        isDisabled
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : "bg-gray-700 hover:bg-black"
+                      }`}
                     >
                       Save
                     </button>
@@ -2836,10 +2850,11 @@ const PettyCash = () => {
                       <button
                         key={name}
                         onClick={() => setValue(name.toUpperCase())}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${value === name.toUpperCase()
-                          ? "bg-blue-100 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-100"
-                          }`}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          value === name.toUpperCase()
+                            ? "bg-blue-100 text-blue-700 border border-blue-200"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
                       >
                         <div className="flex items-center">
                           <Icon className="w-4 h-4 mr-3" />
@@ -2956,12 +2971,13 @@ const PettyCash = () => {
                                   {acc.DESCRIPTION}
                                 </td>
                                 <td
-                                  className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
-                                    ? "text-green-600"
-                                    : acc.BALANCE < 0
-                                      ? "text-red-600"
-                                      : "text-gray-700"
-                                    }`}
+                                  className={`px-5 py-3 text-sm text-right font-medium ${
+                                    acc.BALANCE > 0
+                                      ? "text-green-600"
+                                      : acc.BALANCE < 0
+                                        ? "text-red-600"
+                                        : "text-gray-700"
+                                  }`}
                                 >
                                   {formatBalance(acc.BALANCE)}
                                 </td>
@@ -3104,12 +3120,13 @@ const PettyCash = () => {
                                 {acc.DESCRIPTION}
                               </td>
                               <td
-                                className={`px-5 py-3 text-sm text-right font-medium ${acc.BALANCE > 0
-                                  ? "text-green-600"
-                                  : acc.BALANCE < 0
-                                    ? "text-red-600"
-                                    : "text-gray-700"
-                                  }`}
+                                className={`px-5 py-3 text-sm text-right font-medium ${
+                                  acc.BALANCE > 0
+                                    ? "text-green-600"
+                                    : acc.BALANCE < 0
+                                      ? "text-red-600"
+                                      : "text-gray-700"
+                                }`}
                               >
                                 {formatBalance(acc.BALANCE)}
                               </td>

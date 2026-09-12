@@ -218,7 +218,8 @@ export function generateColumnsFromData(data) {
         key.toLowerCase().includes("doc no") ||
         key.toLowerCase().includes("voucher no") ||
         key.toLowerCase().includes("slno") ||
-        key.toLowerCase().includes("serial");
+        key.toLowerCase().includes("serial") ||
+        key.toLowerCase().includes("so no");
 
       const baseColumn = {
         field: key,
@@ -249,9 +250,14 @@ export function generateColumnsFromData(data) {
             const cleanValue = String(params?.value ?? "").replace(/\.0$/, "");
 
             // 2. Specific color injection if this exact field is INVNO
-            if (key.toUpperCase() === "INVNO") {
+            if (
+              key.toUpperCase() === "INVNO" ||
+              key.toUpperCase() === "SO NO"
+            ) {
               const cashcred = String(
-                params.row?.cashcred || params.row?.CASHCRED || "",
+                params.row?.cashcred?.trim() ||
+                  params.row?.CASHCRED?.trim() ||
+                  "",
               )
                 .trim()
                 .toUpperCase();
