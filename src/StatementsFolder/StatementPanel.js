@@ -107,6 +107,7 @@ export default function StatementPanel({
   const [statementToAPI, setStatementToAPI] = useState("STMT_ACC1");
   const [outStatementToAPI, setOutStatementToAPI] = useState("OUT_ACC1");
   const [ageingStatementToAPI, setAgeingStatementToAPI] = useState("AGE_ACC1");
+  const [isFCOn, setIsFCOn] = useState(false);
   // const [statementToAPI, setStatementToAPI] = useState("-");
   // const [outStatementToAPI, setOutStatementToAPI] = useState("-");
   // const [ageingStatementToAPI, setAgeingStatementToAPI] = useState("-");
@@ -115,9 +116,6 @@ export default function StatementPanel({
   const [ageingCheckedState, setAgeingCheckedState] = useState({});
   const [isSummary, setIsSummary] = useState(true);
   const [isDetails, setIsDetails] = useState(false);
-  const [accountsAll, setAccountsAll] = useState(false);
-  const [accountsDebit, setAccountsDebit] = useState(false);
-  const [accountsCredit, setAccountsCredit] = useState(false);
   const [ageingShowDisabled, setAgeingShowDisabled] = useState(false);
   const [departmentList, setDepartmentList] = useState([]);
   const [salesPersonList, setSalesPersonList] = useState([]);
@@ -252,7 +250,7 @@ export default function StatementPanel({
         // }
 
         // For all other cases (Enable filter dropdown, Grid Export, Group Summary, or none)
-        return isGroup ? "STMT_GRP1" : "STMT_ACC1";
+        return isGroup ? "STMT_GRP1" : (isFCOn ? "STMT_ACC4" : "STMT_ACC1");
       };
 
       // Set the API endpoint based on the current state
@@ -551,6 +549,15 @@ export default function StatementPanel({
     onShowStatement();
     console.log("ageingStatementToAPI:", ageingStatementToAPI);
   }, [isGroup]);
+
+  useEffect(() => {
+    if (!isGroup) {
+      setStatementToAPI(isFCOn ? "STMT_ACC4" : "STMT_ACC1");
+      if (selectedAccountToAPI && selectedAccountToAPI !== "-") {
+        onShowStatement();
+      }
+    }
+  }, [isFCOn]);
 
   // https://cubixweberp.com:213/api/CRMAgeing/SUNRISEWEB/AGE_GRP1/1205/-/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-
 
@@ -1253,7 +1260,7 @@ export default function StatementPanel({
                 onChange={(e) => {
                   const newValue = e.target.checked;
                   setIsGroup(newValue);
-                  setStatementToAPI(newValue ? "STMT_GRP1" : "STMT_ACC1");
+                  setStatementToAPI(newValue ? "STMT_GRP1" : (isFCOn ? "STMT_ACC4" : "STMT_ACC1"));
                   setOutStatementToAPI(newValue ? "OUT_GRP1" : "OUT_ACC1");
                   // setOutStatementToAPI(newValue ? "OUT_GRP1" : "OUT_ACC1");
                 }}
@@ -1541,7 +1548,15 @@ export default function StatementPanel({
             {/* Toggle Switch */}
             <Box>
               <FormControlLabel
-                control={<Switch />}
+                control={
+                  <Switch
+                    checked={isFCOn}
+                    onChange={(e) => {
+                      const newValue = e.target.checked;
+                      setIsFCOn(newValue);
+                    }}
+                  />
+                }
                 label="FC On/Off"
                 sx={{
                   "& .MuiFormControlLabel-label": {
