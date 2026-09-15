@@ -203,6 +203,7 @@ import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
+import SalesPersonRequirement from "./components/wms/SalesPersonRequirement.jsx";
 import SettlementReciept from "./RealEstateDirectory/Pages/SettlementRecieptFolder/Reciept.js";
 import SettlementPayment from "./RealEstateDirectory/Pages/SettlementPaymentFolder/Payment.js";
 // RealEstate
@@ -337,6 +338,10 @@ function AppContent() {
                   <Route
                     path="service_dashboard"
                     element={<ServiceDashboard />}
+                  />
+                  <Route
+                    path="salesperson_requirement"
+                    element={<SalesPersonRequirement />}
                   />
                   <Route
                     path="salesOrderListViewFull"

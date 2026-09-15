@@ -93,10 +93,6 @@ export default function StatementPanel({
     color: "#9ca3af",
   };
 
-  // const [isGroup, setIsGroup] = useState(false);
-
-  // const [isGroupOutstanding, setIsGroupOutstanding] = useState(false);
-  // const [isGroupAgeing, setIsGroupAgeing] = useState(false);
   const [accountListFromAPI, setAccountListFromAPI] = useState(null);
   const [searchTerm, setSearchTerm] = useState("-");
   const [selectedAccountToAPI, setSelectedAccountToAPI] = useState("-");
@@ -120,8 +116,6 @@ export default function StatementPanel({
   const [departmentList, setDepartmentList] = useState([]);
   const [salesPersonList, setSalesPersonList] = useState([]);
 
-
-  // Common checkboxes except "Group Summary"
   const commonCheckboxes = [
     "Exclude opening",
     "Consolidate",

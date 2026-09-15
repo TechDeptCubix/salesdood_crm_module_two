@@ -42,6 +42,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 import { decryptParams } from "../utils/urlCrypto";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 const Voucher = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
@@ -1954,7 +1955,23 @@ const Voucher = () => {
                   <input
                     type="date"
                     value={jvDate}
-                    onChange={(e) => setJvDate(e.target.value)}
+                    onChange={(e) => {
+                      const selectedDate = e.target.value;
+                      const today = new Date().toISOString().split("T")[0];
+
+                      if (
+                        checkIfUserHasAccess("->AC") &&
+                        selectedDate > today
+                      ) {
+                        return;
+                      }
+                      setJvDate(selectedDate);
+                    }}
+                    max={
+                      checkIfUserHasAccess("->AC")
+                        ? new Date().toISOString().split("T")[0]
+                        : undefined
+                    }
                     className="w-full px-3 py-2 text-sm border-none rounded bg-gray-100"
                   />
                 </div>

@@ -1,7 +1,7 @@
-const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
-  ? JSON.parse(localStorage.getItem("currentUser"))
-  : "";
-const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
+// const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+//   ? JSON.parse(localStorage.getItem("currentUser"))
+//   : "";
+// const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
 
 export const defaultColumnsOrder = [
   "Slno",
@@ -69,13 +69,13 @@ export const getBaseColumn = (
   renderers,
   locationOptions,
   unitOptions,
-  salespersonOptions
+  salespersonOptions,
 ) => {
   const baseConfig = {
     field,
     headerName:
       Object.entries(columnFieldMap).find(
-        ([, value]) => value === field
+        ([, value]) => value === field,
       )?.[0] || field,
     width: widthMap?.[field] || 100,
     sortable: false,
@@ -182,11 +182,7 @@ export const defaultColumnPercents = {
   actions: 5,
 };
 
-export const calculateRowValues = (
-  item,
-  purchaseData,
-  context = {},
-) => {
+export const calculateRowValues = (item, purchaseData, context = {}) => {
   const { items = [], otherCosts = [] } = context;
 
   const qty = Number(item.qty) || 0;
@@ -206,33 +202,23 @@ export const calculateRowValues = (
   }
 
   const documentVatPercent =
-    purchaseData?.vatStatus === "VAT Applied"
-      ? VATPERCENTAGE
-      : 0;
-
+    purchaseData?.vatStatus === "VAT Applied" ? getVatPercentage() : 0;
+    
   const lineVatEnabled = item.vatEnabled !== false;
   const vatPercent = lineVatEnabled ? documentVatPercent : 0;
 
   // Manual total edit
-  if (
-    item._manualTotalEdit &&
-    item.total !== undefined &&
-    item.total !== ""
-  ) {
+  if (item._manualTotalEdit && item.total !== undefined && item.total !== "") {
     const manualTotal = Number(item.total);
 
     const amount =
-      vatPercent > 0
-        ? manualTotal / (1 + vatPercent / 100)
-        : manualTotal;
+      vatPercent > 0 ? manualTotal / (1 + vatPercent / 100) : manualTotal;
 
     const vatAmount = manualTotal - amount;
 
-    const grossBeforeDiscount =
-      amount + (amount * discountPercent) / 100;
+    const grossBeforeDiscount = amount + (amount * discountPercent) / 100;
 
-    const newUnitCost =
-      qty > 0 ? grossBeforeDiscount / qty : 0;
+    const newUnitCost = qty > 0 ? grossBeforeDiscount / qty : 0;
 
     return {
       ...item,
@@ -246,71 +232,42 @@ export const calculateRowValues = (
   }
 
   // Discount
-  const lineDiscountPerUnit =
-    unitCost * (discountPercent / 100);
+  const lineDiscountPerUnit = unitCost * (discountPercent / 100);
 
-  const unitCostAfterDiscount =
-    unitCost - lineDiscountPerUnit;
+  const unitCostAfterDiscount = unitCost - lineDiscountPerUnit;
 
   // Line Amount
-  const amount =
-    qty * unitCostAfterDiscount;
+  const amount = qty * unitCostAfterDiscount;
 
   // Other Cost Distribution
   const totalOtherCosts = otherCosts
-    .filter(
-      (oc) =>
-        oc.drAcc?.trim() &&
-        oc.crAcc?.trim(),
-    )
-    .reduce(
-      (sum, oc) =>
-        sum +
-        (Number(
-          oc.total || oc.amount,
-        ) || 0),
-      0,
-    );
+    .filter((oc) => oc.drAcc?.trim() && oc.crAcc?.trim())
+    .reduce((sum, oc) => sum + (Number(oc.total || oc.amount) || 0), 0);
 
-  const distributionBase = items.reduce(
-    (sum, it) => {
-      const q = Number(it.qty) || 0;
-      const uc = Number(it.unitCost) || 0;
-      const disc =
-        Number(it["Discount%"]) || 0;
+  const distributionBase = items.reduce((sum, it) => {
+    const q = Number(it.qty) || 0;
+    const uc = Number(it.unitCost) || 0;
+    const disc = Number(it["Discount%"]) || 0;
 
-      const amountAfterDisc =
-        q * (uc - (uc * disc) / 100);
+    const amountAfterDisc = q * (uc - (uc * disc) / 100);
 
-      return sum + amountAfterDisc;
-    },
-    0,
-  );
+    return sum + amountAfterDisc;
+  }, 0);
 
   let distributedOtherCost = 0;
 
-  if (
-    distributionBase > 0 &&
-    totalOtherCosts > 0
-  ) {
-    distributedOtherCost =
-      (amount / distributionBase) *
-      totalOtherCosts;
+  if (distributionBase > 0 && totalOtherCosts > 0) {
+    distributedOtherCost = (amount / distributionBase) * totalOtherCosts;
   }
 
-  const othCostPerUnit =
-    qty > 0
-      ? distributedOtherCost / qty
-      : 0;
+  const othCostPerUnit = qty > 0 ? distributedOtherCost / qty : 0;
 
   // VAT
-  const vatAmount =
-    (amount * vatPercent) / 100;
+  const vatAmount = (amount * vatPercent) / 100;
 
   // Total
   const isImport = purchaseData?.purchaseType === "Import";
-  const total =
-    isImport ? amount : amount + vatAmount;
+  const total = isImport ? amount : amount + vatAmount;
 
   return {
     ...item,
@@ -322,8 +279,13 @@ export const calculateRowValues = (
   };
 };
 
-export const getVatPercent = (purchaseData) => {
-  return purchaseData?.vatStatus === "VAT Applied" ? VATPERCENTAGE : 0;
+export const getVatPercentage = () => {
+  try {
+    const userObj = JSON.parse(localStorage.getItem("currentUser") || "[]");
+    return userObj[0]?.vatp || 0;
+  } catch {
+    return 0;
+  }
 };
 
 export const requiredFields = [
@@ -351,7 +313,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   cntrl: 0,
   fraction: 0,
   vatEnabled: true, // Default VAT enabled (will use document VAT %)
-  vatPercent: VATPERCENTAGE,
+  vatPercent: getVatPercentage(),
   vatAmount: 0,
   mastInfo: "",
   pono: "",
@@ -374,7 +336,7 @@ export const purchaseConfig = {
   defaultColumnsOrder,
   getBaseColumn,
   calculateRowValues,
-  getVatPercent,
+  getVatPercentage,
   screenCode,
   defaultColumnPercents,
   requiredFields,

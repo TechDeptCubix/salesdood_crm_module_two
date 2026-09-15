@@ -26,6 +26,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import Modal from "../components/common/CommonModal";
 import CreditCustomerList from "../components/common/CreditCustomerList";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 const Payment = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
@@ -258,7 +259,7 @@ const Payment = () => {
 
   useEffect(() => {
     const rate = (selectedCurrency || currencies[0])?.rate ?? 1;
-    setDifferenceAmount((amtPaid * rate) - sumOfAmounts);
+    setDifferenceAmount(amtPaid * rate - sumOfAmounts);
   }, [amtPaid, sumOfAmounts, selectedCurrency, currencies]);
 
   useEffect(() => {
@@ -427,9 +428,11 @@ const Payment = () => {
   };
 
   const fetchAccountList = async (valueToAPI) => {
-    let apiUrl = `${apiPaths_from_local_storage[0].API_CONFIG
-      }/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${valueToAPI || "SUPPLIERS"
-      }/-/-`;
+    let apiUrl = `${
+      apiPaths_from_local_storage[0].API_CONFIG
+    }/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${currentSelectedDepartment}/${
+      valueToAPI || "SUPPLIERS"
+    }/-/-`;
     try {
       const response = await axios.get(apiUrl);
       setAccounts(response.data);
@@ -560,7 +563,8 @@ const Payment = () => {
       setinputCreditValue(`${selectedCr || ""} | ${selectedCrDesc || ""}`);
     } else if (selectedCreditAccount) {
       setinputCreditValue(
-        `${selectedCreditAccount.ACCOUNT} | ${selectedCreditAccount.DESCRIPTION || ""
+        `${selectedCreditAccount.ACCOUNT} | ${
+          selectedCreditAccount.DESCRIPTION || ""
         }`,
       );
     } else {
@@ -835,8 +839,14 @@ const Payment = () => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: diffType,
-          rate: diffType === "D" ? "1.000000" : ((selectedCurrency || currencies[0])?.rate?.toFixed(6) || ""),
-          curno: diffType === "D" ? (defaultCurrency?.curno || "") : ((selectedCurrency || currencies[0])?.curno || ""),
+          rate:
+            diffType === "D"
+              ? "1.000000"
+              : (selectedCurrency || currencies[0])?.rate?.toFixed(6) || "",
+          curno:
+            diffType === "D"
+              ? defaultCurrency?.curno || ""
+              : (selectedCurrency || currencies[0])?.curno || "",
           accountype: "3",
         };
       }
@@ -902,38 +912,38 @@ const Payment = () => {
 
   const filteredSearchedCreditAccounts = searchCreditAccountTerm
     ? filteredCreditAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchCreditAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchCreditAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchCreditAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchCreditAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const filteredSearchedAccounts = searchDebitAccountTerm
     ? filteredCreditAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchDebitAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchDebitAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDebitAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDebitAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const filteredSearchedDifferenceAccounts = searchDifferenceAccountTerm
     ? filteredCreditAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchDifferenceAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchDifferenceAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDifferenceAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDifferenceAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const navigate = useNavigate();
@@ -981,7 +991,7 @@ const Payment = () => {
     setinputDifferenceValueDescription(data.DESCRIPTION);
     setselectedDifferenceAccount(data);
     setSearchDifferenceAccountTerm("");
-  }
+  };
   const isChequeRequired = paymentMethod === "cheque";
 
   const isChequeInvalid =
@@ -1104,7 +1114,20 @@ const Payment = () => {
             <input
               type="date"
               value={jvDate}
-              onChange={(e) => setJvDate(e.target.value)}
+              onChange={(e) => {
+                const selectedDate = e.target.value;
+                const today = new Date().toISOString().split("T")[0];
+
+                if (checkIfUserHasAccess("->AC") && selectedDate > today) {
+                  return;
+                }
+                setJvDate(e.target.value);
+              }}
+              max={
+                checkIfUserHasAccess("->AC")
+                  ? new Date().toISOString().split("T")[0]
+                  : undefined
+              }
               className="w-full text-gray-700 border border-gray-300 focus:ring-blue-500 focus:border-blue-500 px-2 py-1 rounded mt-1"
             />
           </div>
@@ -1138,14 +1161,14 @@ const Payment = () => {
               />
               {(selectedCreditAccount ||
                 (inputCreditValue && inputCreditValue !== "-")) && (
-                  <button
-                    type="button"
-                    className="ml-2 text-gray-700 hover:text-gray-900"
-                    onClick={clearCreditAccounts}
-                  >
-                    <ClearIcon fontSize="small" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="ml-2 text-gray-700 hover:text-gray-900"
+                  onClick={clearCreditAccounts}
+                >
+                  <ClearIcon fontSize="small" />
+                </button>
+              )}
             </div>
             {creditDropdownOpen &&
               inputCreditValue?.length > 0 &&
@@ -1185,8 +1208,9 @@ const Payment = () => {
             <label className="text-sm font-medium">Dr</label>
             <div
               ref={drInputWrapperRef}
-              className={`flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2 focus:ring-blue-500 ${drWrapperFocus ? "ring-2 ring-blue-500 border-blue-500" : ""
-                }`}
+              className={`flex items-center bg-white w-full border border-gray-300 rounded px-3 py-2 focus:ring-blue-500 ${
+                drWrapperFocus ? "ring-2 ring-blue-500 border-blue-500" : ""
+              }`}
             >
               <input
                 ref={drInputRef}
@@ -1212,14 +1236,14 @@ const Payment = () => {
               />
               {(selectedDebitAccount ||
                 (inputDebitValue && inputDebitValue !== "-")) && (
-                  <button
-                    type="button"
-                    className="ml-2 text-gray-700 hover:text-gray-900"
-                    onClick={clearDebitAccounts}
-                  >
-                    <ClearIcon fontSize="small" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="ml-2 text-gray-700 hover:text-gray-900"
+                  onClick={clearDebitAccounts}
+                >
+                  <ClearIcon fontSize="small" />
+                </button>
+              )}
             </div>
             {debitDropdownOpen &&
               inputDebitValue?.length > 0 &&
@@ -1306,10 +1330,11 @@ const Payment = () => {
                     <input
                       value={chequeNO}
                       onChange={(e) => setChequeNO(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeNO && isChequeRequired
-                        ? "border-red-500"
-                        : "border-gray-300"
-                        }`}
+                      className={`w-full px-2 py-1 rounded mt-1 border ${
+                        !chequeNO && isChequeRequired
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1322,10 +1347,11 @@ const Payment = () => {
                       type="date"
                       value={chequeDate}
                       onChange={(e) => setChequeDate(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeDate && isChequeRequired
-                        ? "border-red-500"
-                        : "border-gray-300"
-                        }`}
+                      className={`w-full px-2 py-1 rounded mt-1 border ${
+                        !chequeDate && isChequeRequired
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1338,10 +1364,11 @@ const Payment = () => {
                       type="text"
                       value={chequeBank}
                       onChange={(e) => setChequeBank(e.target.value)}
-                      className={`w-full px-2 py-1 rounded mt-1 border ${!chequeBank && isChequeRequired
-                        ? "border-red-500"
-                        : "border-gray-300"
-                        }`}
+                      className={`w-full px-2 py-1 rounded mt-1 border ${
+                        !chequeBank && isChequeRequired
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
                       required={isChequeRequired}
                     />
                   </div>
@@ -1461,8 +1488,8 @@ const Payment = () => {
                     value={
                       transferAccountBlock
                         ? (
-                          sumOfAmounts + Number(differenceAmount || 0)
-                        )?.toFixed(2)
+                            sumOfAmounts + Number(differenceAmount || 0)
+                          )?.toFixed(2)
                         : sumOfAmounts?.toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
@@ -1493,11 +1520,15 @@ const Payment = () => {
                     readOnly
                     value={
                       transferAccountBlock
-                        ? (Number(sumOfAmounts || 0) + Number(differenceAmount || 0) - Number(amtPaid || 0)).toFixed(2)
+                        ? (
+                            Number(sumOfAmounts || 0) +
+                            Number(differenceAmount || 0) -
+                            Number(amtPaid || 0)
+                          ).toFixed(2)
                         : (differenceAmount < 0
-                          ? Math.abs(Number(differenceAmount || 0))
-                          : -(Number(differenceAmount || 0))
-                        ).toFixed(2)
+                            ? Math.abs(Number(differenceAmount || 0))
+                            : -Number(differenceAmount || 0)
+                          ).toFixed(2)
                     }
                     className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
                   />
@@ -1549,14 +1580,14 @@ const Payment = () => {
                   />
                   {(selectedDifferenceAccount ||
                     (inputDifferenceValue && inputDifferenceValue !== "-")) && (
-                      <button
-                        type="button"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                        onClick={clearDifferenceAccounts}
-                      >
-                        <ClearIcon fontSize="small" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                      onClick={clearDifferenceAccounts}
+                    >
+                      <ClearIcon fontSize="small" />
+                    </button>
+                  )}
                 </div>
                 {differenceDropdownOpen &&
                   filteredCreditAccounts?.length > 0 && (
@@ -1634,7 +1665,9 @@ const Payment = () => {
           "
                 ></span>
               </label>
-              <span className="text-sm font-medium whitespace-nowrap">Filter By Date</span>
+              <span className="text-sm font-medium whitespace-nowrap">
+                Filter By Date
+              </span>
             </div>
 
             {/* Search Input */}
@@ -1655,7 +1688,9 @@ const Payment = () => {
         {isTableVisible && isFilterByDate && (
           <div className="flex items-center gap-3 bg-gray-50 p-1.5 rounded-md border border-gray-100">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">From:</label>
+              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">
+                From:
+              </label>
               <input
                 type="date"
                 value={fromDate}
@@ -1664,7 +1699,9 @@ const Payment = () => {
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">To:</label>
+              <label className="text-xs font-medium text-gray-600 whitespace-nowrap">
+                To:
+              </label>
               <input
                 type="date"
                 value={toDate}
@@ -1698,25 +1735,33 @@ const Payment = () => {
             <button
               onClick={onSavePayment}
               disabled={
-                (!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
+                (!isOnAc &&
+                  transferAccountBlock &&
+                  inputDifferenceValue?.length < 1) ||
+                isChequeInvalid
               }
               className={`relative font-medium text-sm px-4 py-1.5 pl-5 h-[2.5em] rounded-[0.7em] flex items-center overflow-hidden cursor-pointer group transition
-          ${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
-                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  : "bg-blue-500 text-white hover:bg-blue-600"
-                }`}
+          ${
+            (!isOnAc &&
+              transferAccountBlock &&
+              inputDifferenceValue?.length < 1) ||
+            isChequeInvalid
+              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
             >
               <span className="mr-8 whitespace-nowrap">
                 {isEditMode ? "Save Edit" : "Save"}
               </span>
-              <div
-                className="absolute right-[0.2em] bg-white h-[2.1em] w-[2.1em] rounded-[0.5em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.4em)] active:scale-95"
-              >
+              <div className="absolute right-[0.2em] bg-white h-[2.1em] w-[2.1em] rounded-[0.5em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.4em)] active:scale-95">
                 <FaSave
-                  className={`${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1)
-                    ? "text-gray-300 cursor-not-allowed"
-                    : "text-blue-500"
-                    }`}
+                  className={`${
+                    !isOnAc &&
+                    transferAccountBlock &&
+                    inputDifferenceValue?.length < 1
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-blue-500"
+                  }`}
                 />
               </div>
             </button>
@@ -1786,51 +1831,68 @@ const Payment = () => {
             </thead>
             <tbody>
               {(() => {
-                const filtered = (outstandingPV || []).reduce((acc, item, idx) => {
-                  if (!outstandingSearchTerm) { acc.push({ item, idx }); return acc; }
-                  const term = outstandingSearchTerm.toLowerCase();
-                  if (
-                    String(item.INV || "").toLowerCase().includes(term) ||
-                    String(item.DESCR || "").toLowerCase().includes(term) ||
-                    String(item.BalAmt || "").toLowerCase().includes(term) ||
-                    String(item.JOBCODE || "").toLowerCase().includes(term) ||
-                    String(item.CUR || "").toLowerCase().includes(term)
-                  ) {
-                    acc.push({ item, idx });
-                  }
-                  return acc;
-                }, []);
-                return filtered.length > 0 ? filtered.map(({ item: outPV, idx: index }) => (
-                  <tr key={index}>
-                    <td className="border w-24 bg-white ">
-                      {/* <div className="flex justify-right items-center"> */}
+                const filtered = (outstandingPV || []).reduce(
+                  (acc, item, idx) => {
+                    if (!outstandingSearchTerm) {
+                      acc.push({ item, idx });
+                      return acc;
+                    }
+                    const term = outstandingSearchTerm.toLowerCase();
+                    if (
+                      String(item.INV || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.DESCR || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.BalAmt || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.JOBCODE || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.CUR || "")
+                        .toLowerCase()
+                        .includes(term)
+                    ) {
+                      acc.push({ item, idx });
+                    }
+                    return acc;
+                  },
+                  [],
+                );
+                return filtered.length > 0 ? (
+                  filtered.map(({ item: outPV, idx: index }) => (
+                    <tr key={index}>
+                      <td className="border w-24 bg-white ">
+                        {/* <div className="flex justify-right items-center"> */}
 
-                      <input
-                        type="number"
-                        value={amounts[index] ?? ""}
-                        onChange={(e) =>
-                          handleAmountChange(index, e.target.value)
-                        }
-                        className="w-full  border-none text-right rounded"
-                      />
-                      {/* </div> */}
-                    </td>
-                    <td className="border w-24  bg-white px-2 py-1 text-center">
-                      <label className="relative inline-block w-[3.5em] h-[2em]">
                         <input
-                          type="checkbox"
-                          className="peer sr-only"
-                          checked={!!selectedToggle[index]}
+                          type="number"
+                          value={amounts[index] ?? ""}
                           onChange={(e) =>
-                            handleSelectToggle(
-                              index,
-                              e.target.checked,
-                              outPV?.BalAmt,
-                            )
+                            handleAmountChange(index, e.target.value)
                           }
+                          className="w-full  border-none text-right rounded"
                         />
-                        <span
-                          className="absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
+                        {/* </div> */}
+                      </td>
+                      <td className="border w-24  bg-white px-2 py-1 text-center">
+                        <label className="relative inline-block w-[3.5em] h-[2em]">
+                          <input
+                            type="checkbox"
+                            className="peer sr-only"
+                            checked={!!selectedToggle[index]}
+                            onChange={(e) =>
+                              handleSelectToggle(
+                                index,
+                                e.target.checked,
+                                outPV?.BalAmt,
+                              )
+                            }
+                          />
+                          <span
+                            className="absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
                             after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
                             after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
                             after:transition-all after:duration-300 after:ease-in-out
@@ -1840,55 +1902,55 @@ const Payment = () => {
                             peer-checked:after:shadow-[-10px_0_40px_rgba(0,0,0,0.1)]
                             peer-active:after:w-[3em]
                             peer-checked:peer-active:after:translate-x-[0.5em]"
-                        ></span>
-                      </label>
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-right">
-                      {outPV?.BalAmt}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {outPV?.INV}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {dayjs(outPV?.INVDATE).format("DD/MM/YYYY")}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-left">
-                      {outPV?.DESCR}
-                    </td>
-                    {isExtendTable && (
-                      <>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outPV?.JOBCODE}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outPV?.COSTC}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outPV?.CUR}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outPV?.RATE}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outPV?.FCBalAmt}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outPV?.deptno}
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))
-                  : (
-                    <tr>
-                      <td
-                        colSpan={isExtendTable ? 11 : 6}
-                        className="text-center py-4 text-gray-500"
-                      >
-                        No outstanding data available
+                          ></span>
+                        </label>
                       </td>
+                      <td className="border bg-white px-2 py-1 text-right">
+                        {outPV?.BalAmt}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-center">
+                        {outPV?.INV}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-center">
+                        {dayjs(outPV?.INVDATE).format("DD/MM/YYYY")}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-left">
+                        {outPV?.DESCR}
+                      </td>
+                      {isExtendTable && (
+                        <>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outPV?.JOBCODE}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outPV?.COSTC}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outPV?.CUR}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outPV?.RATE}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outPV?.FCBalAmt}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outPV?.deptno}
+                          </td>
+                        </>
+                      )}
                     </tr>
-                  );
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={isExtendTable ? 11 : 6}
+                      className="text-center py-4 text-gray-500"
+                    >
+                      No outstanding data available
+                    </td>
+                  </tr>
+                );
               })()}
             </tbody>
           </table>
@@ -2561,7 +2623,6 @@ const Payment = () => {
           title={"Customer List"}
           size="xxl"
           header={true}
-
         >
           <CreditCustomerList
             defaultType="All"

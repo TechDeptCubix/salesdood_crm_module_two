@@ -787,7 +787,7 @@ const PhysicalStockEntry = () => {
                 <option value="">Select Loca</option>
                 {datagetLocationList?.map((item) => (
                   <option key={item.loc_code} value={item.loc_code}>
-                    {item.DESC}
+                    {item.DESC} - {item.loc_code}
                   </option>
                 ))}
               </select>

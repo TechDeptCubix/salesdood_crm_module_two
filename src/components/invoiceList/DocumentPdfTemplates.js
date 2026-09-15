@@ -254,19 +254,22 @@ const drawHeader = (doc, pageWidth, headerImage) => {
   if (!headerImage) return 0;
 
   const padding = 5;
-  const headerHeight = 35;
   const imgWidth = pageWidth - padding * 2;
-  const imgHeight = headerHeight - padding * 2;
 
   try {
+    const imgProps = doc.getImageProperties(headerImage);
+
+    const ratio = imgProps.height / imgProps.width;
+    const imgHeight = imgWidth * ratio;
+
     doc.addImage(headerImage, "PNG", padding, padding, imgWidth, imgHeight);
+
+    return imgHeight + padding * 2;
   } catch (error) {
     console.error("Error adding header image:", error);
+    return 0;
   }
-
-  return headerHeight;
 };
-
 const drawFooter = (doc, pageWidth, pageHeight, footerImage) => {
   if (!footerImage) return 0;
 

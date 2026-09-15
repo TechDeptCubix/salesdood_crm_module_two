@@ -30,7 +30,9 @@ const PurchaseGeneral = ({
   selectedSupplier,
   setSelectedSupplier,
   supplierData,
-  mode, glSettings, setGlSettings
+  mode,
+  glSettings,
+  setGlSettings,
 }) => {
   // console.log("selected Supplier", selectedSupplier)
   const [modalState, setModalState] = useState({
@@ -226,8 +228,6 @@ const PurchaseGeneral = ({
     };
   };
 
-
-
   const fetchNextNumber = useCallback(async () => {
     const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/GRVSERIAL/I/-/-/-/-/${DEPARTMENT_NO}/0/0`;
 
@@ -254,8 +254,6 @@ const PurchaseGeneral = ({
       console.error("Failed to fetch NextNumber", error);
     }
   }, [BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
-
-
 
   useEffect(() => {
     if (!glSettings.length) return;
@@ -344,9 +342,7 @@ const PurchaseGeneral = ({
               supplier: match,
               trn: match?.TRN || "",
               creditAcc:
-                prev.paymentMode === "cash"
-                  ? ""
-                  : match?.ACCOUNT || "",
+                prev.paymentMode === "cash" ? "" : match?.ACCOUNT || "",
             }));
           }
         }
@@ -384,7 +380,7 @@ const PurchaseGeneral = ({
       );
       alert(
         "Failed to save supplier: " +
-        (error.response ? error.response.data : error.message),
+          (error.response ? error.response.data : error.message),
       );
     }
   };
@@ -536,12 +532,23 @@ const PurchaseGeneral = ({
               purchaseInvoiceData.date || new Date().toISOString().split("T")[0]
             }
             onChange={(e) => {
+              const selectedDate = e.target.value;
+              const today = new Date().toISOString().split("T")[0];
+
+              if (checkIfUserHasAccess("->AB") && selectedDate > today) {
+                return;
+              }
               const newDate = e.target.value;
               setPurchaseInvoiceData({
                 ...purchaseInvoiceData,
                 date: newDate,
               });
             }}
+            max={
+              checkIfUserHasAccess("->AB")
+                ? new Date().toISOString().split("T")[0]
+                : undefined
+            }
             InputLabelProps={{ shrink: true }}
             fullWidth
           />
@@ -740,7 +747,7 @@ const PurchaseGeneral = ({
           {/* Row 1: Internal Reference (Conditional) */}
           {(COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
             COMPANY_CODE?.toUpperCase() === "SUNRISEWEB") &&
-            purchaseInvoiceData.purchaseType === "Import" ? (
+          purchaseInvoiceData.purchaseType === "Import" ? (
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col justify-center px-3 py-2 bg-slate-50 border border-dashed border-slate-200 rounded-lg">
                 <div className="flex items-baseline gap-1 font-mono font-bold text-sm">
@@ -799,7 +806,7 @@ const PurchaseGeneral = ({
           {/* Row 3: Additional Details */}
           <div className="grid grid-cols-2 gap-4">
             {COMPANY_CODE?.toUpperCase() === "SUNRISEJP" ||
-              COMPANY_CODE?.toUpperCase() === "SUNRISEWEB" ? (
+            COMPANY_CODE?.toUpperCase() === "SUNRISEWEB" ? (
               <TextField
                 select
                 label="Status"
