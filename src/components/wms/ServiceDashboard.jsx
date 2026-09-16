@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Edit,
   Printer,
+  ClipboardList,
 } from "lucide-react";
 import useApi from "../../hooks/useApi";
 import ServiceVoucherPDF from "./ServiceVoucherPDF";
@@ -68,6 +69,12 @@ const ServiceDashboard = () => {
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [isClientDropdownOpen, setIsClientDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Import from Salesperson Requirement States
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [importSearchTerm, setImportSearchTerm] = useState("");
+  const [selectedReqIds, setSelectedReqIds] = useState([]);
+  const [transferredRequirements, setTransferredRequirements] = useState([]);
 
   // Fetch customers from API
   const fetchCustomers = useCallback(
@@ -200,6 +207,109 @@ const ServiceDashboard = () => {
     }
   };
 
+  // Read requirements from localStorage
+  const getStoredRequirements = () => {
+    try {
+      const saved = localStorage.getItem("salesperson_requirements");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Filter requirements for import modal
+  const filteredImportRequirements = getStoredRequirements().filter((req) => {
+    const matchesSearch = req.clientName
+      ?.toLowerCase()
+      .includes(importSearchTerm.toLowerCase());
+    return matchesSearch;
+  });
+
+  // Toggle requirement selection for import
+  const handleToggleReqSelection = (reqId) => {
+    setSelectedReqIds((prev) =>
+      prev.includes(reqId)
+        ? prev.filter((id) => id !== reqId)
+        : [...prev, reqId],
+    );
+  };
+
+  // Select/deselect all visible requirements
+  const handleToggleAllReqs = () => {
+    const allIds = filteredImportRequirements.map((r) => r.id);
+    setSelectedReqIds((prev) => (prev.length === allIds.length ? [] : allIds));
+  };
+
+  // Transfer selected requirements into form and open modal
+  const handleTransferRequirements = () => {
+    const allReqs = getStoredRequirements();
+    const selected = allReqs.filter((r) => selectedReqIds.includes(r.id));
+
+    if (selected.length === 0) {
+      alert("Please select at least one requirement to transfer.");
+      return;
+    }
+
+    const firstReq = selected[0];
+    const clientName = firstReq.clientName || "";
+
+    // Build per-requirement items with editable comments
+    const reqItems = selected.flatMap((r) =>
+      (r.requirements || []).map((req) => ({
+        reqId: r.id,
+        module: req.module || "",
+        description: req.description || "",
+        comment: "",
+      })),
+    );
+
+    // Merge assigned employees (unique)
+    const allEmps = [
+      ...new Set(selected.flatMap((r) => r.assignedEmployees || [])),
+    ];
+
+    // Build initial description from requirements
+    const reqDescriptions = reqItems
+      .filter((r) => r.module || r.description)
+      .map((r) => `${r.module ? r.module + ": " : ""}${r.description}`)
+      .join("\n");
+
+    setFormData((prev) => ({
+      ...prev,
+      clientName: clientName,
+      contactPerson: firstReq.contactPerson || prev.contactPerson,
+      contactPhone: firstReq.contactPhone || prev.contactPhone,
+      serviceType: firstReq.serviceType || prev.serviceType,
+      assignedEmployees: allEmps.length > 0 ? allEmps : prev.assignedEmployees,
+      description: reqDescriptions || prev.description,
+    }));
+
+    setTransferredRequirements(reqItems);
+    setIsImportModalOpen(false);
+    setSelectedReqIds([]);
+    setImportSearchTerm("");
+    setIsModalOpen(true);
+  };
+
+  // Update a comment on a transferred requirement
+  const handleTransferredReqCommentChange = (index, comment) => {
+    setTransferredRequirements((prev) => {
+      const updated = prev.map((item, i) =>
+        i === index ? { ...item, comment } : item,
+      );
+      // Rebuild description from all requirements + comments
+      const desc = updated
+        .filter((r) => r.module || r.description || r.comment)
+        .map((r) => {
+          const base = `${r.module ? r.module + ": " : ""}${r.description}`;
+          return r.comment ? `${base} — ${r.comment}` : base;
+        })
+        .join("\n");
+      setFormData((f) => ({ ...f, description: desc }));
+      return updated;
+    });
+  };
+
   useEffect(() => {
     fetchCustomers();
     fetchEmployees();
@@ -273,6 +383,7 @@ const ServiceDashboard = () => {
     setEditingId(null);
     setFormData(initialFormState);
     setIsCustomClient(false);
+    setTransferredRequirements([]);
     setIsModalOpen(true);
   };
 
@@ -408,6 +519,7 @@ const ServiceDashboard = () => {
         setFormData(initialFormState);
         setIsCustomClient(false);
         setClientSearchQuery("");
+        setTransferredRequirements([]);
       }
     } catch (err) {
       console.error("Save failed:", err);
@@ -448,13 +560,22 @@ const ServiceDashboard = () => {
               Manage client site visits, AMC status, and service logs.
             </p>
           </div>
-          <button
-            onClick={handleOpenCreateModal}
-            className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
-          >
-            <Plus size={18} />
-            Log New Service Visit
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setIsImportModalOpen(true)}
+              className="flex items-center justify-center gap-2 bg-white border border-blue-300 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg font-medium transition"
+            >
+              <ClipboardList size={18} />
+              Import from Salesperson Request
+            </button>
+            <button
+              onClick={handleOpenCreateModal}
+              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
+            >
+              <Plus size={18} />
+              Log New Service Visit
+            </button>
+          </div>
         </div>
 
         {/* Filter and Search Bar */}
@@ -711,7 +832,10 @@ const ServiceDashboard = () => {
           isOpen={isModalOpen}
           title={editingId ? "Edit Entry" : "Add Service Entry"}
           size="xxl"
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => {
+            setIsModalOpen(false);
+            setTransferredRequirements([]);
+          }}
           className=""
         >
           <form
@@ -1006,6 +1130,41 @@ const ServiceDashboard = () => {
               </div>
             </div>
 
+            {transferredRequirements.length > 0 && (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <ClipboardList size={16} className="text-emerald-600" />
+                  <label className="text-sm font-semibold text-emerald-800">
+                    Transferred Requirements — Add Comments
+                  </label>
+                </div>
+                {transferredRequirements.map((req, index) => (
+                  <div
+                    key={index}
+                    className="bg-white p-3 rounded-lg border border-emerald-200 space-y-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                        {req.module || "General"}
+                      </span>
+                      <span className="text-xs text-gray-600 truncate flex-1">
+                        {req.description}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Add comment for this requirement..."
+                      value={req.comment}
+                      onChange={(e) =>
+                        handleTransferredReqCommentChange(index, e.target.value)
+                      }
+                      className="w-full border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Work Description *
@@ -1219,6 +1378,136 @@ const ServiceDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* Import from Salesperson Requirement Modal */}
+      <Modal
+        isOpen={isImportModalOpen}
+        title="Import from Salesperson Requirement"
+        size="lg"
+        onClose={() => {
+          setIsImportModalOpen(false);
+          setSelectedReqIds([]);
+          setImportSearchTerm("");
+        }}
+      >
+        <div className="p-5 space-y-4">
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={16}
+            />
+            <input
+              type="text"
+              placeholder="Search by client name..."
+              value={importSearchTerm}
+              onChange={(e) => setImportSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {filteredImportRequirements.length > 0 && (
+            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={
+                  selectedReqIds.length === filteredImportRequirements.length &&
+                  filteredImportRequirements.length > 0
+                }
+                onChange={handleToggleAllReqs}
+                className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+              />
+              Select all ({filteredImportRequirements.length})
+            </label>
+          )}
+
+          <div className="max-h-80 overflow-y-auto space-y-2">
+            {filteredImportRequirements.length > 0 ? (
+              filteredImportRequirements.map((req) => (
+                <div
+                  key={req.id}
+                  onClick={() => handleToggleReqSelection(req.id)}
+                  className={`p-3 rounded-lg border cursor-pointer transition ${
+                    selectedReqIds.includes(req.id)
+                      ? "bg-blue-50 border-blue-400"
+                      : "bg-white border-gray-200 hover:bg-gray-50"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedReqIds.includes(req.id)}
+                      onChange={() => handleToggleReqSelection(req.id)}
+                      className="mt-0.5 w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-blue-600">
+                          {req.id}
+                        </span>
+                        <span className="text-xs font-medium text-gray-800 truncate">
+                          {req.clientName}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
+                            req.status === "Completed"
+                              ? "bg-green-100 text-green-700"
+                              : req.status === "In Progress"
+                                ? "bg-blue-100 text-blue-700"
+                                : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {req.status}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-gray-500 mt-1 truncate">
+                        {req.serviceType && <span>{req.serviceType}</span>}
+                        {req.requirements?.length > 0 && (
+                          <span>
+                            {" "}
+                            | {req.requirements.length} requirement(s)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center text-gray-400 text-sm py-8">
+                No salesperson requirements found.
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-between items-center pt-3 border-t border-gray-200">
+            <span className="text-xs text-gray-500">
+              {selectedReqIds.length} requirement(s) selected
+            </span>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsImportModalOpen(false);
+                  setSelectedReqIds([]);
+                  setImportSearchTerm("");
+                }}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleTransferRequirements}
+                disabled={selectedReqIds.length === 0}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Transfer to Service Form
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
       <Modal
         isOpen={printRecord}
         onClose={() => setPrintRecord(null)}

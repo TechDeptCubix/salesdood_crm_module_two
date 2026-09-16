@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 import { Search } from "lucide-react"; // Or your preferred icon pack
+import checkIfUserHasAccess from "../common/UserCheckAccess";
 
 const LocationTransferGeneral = ({
   mode,
@@ -23,7 +24,6 @@ const LocationTransferGeneral = ({
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
 
-
   const fetchList = async (url, setter) => {
     try {
       const response = await request({
@@ -41,7 +41,7 @@ const LocationTransferGeneral = ({
   useEffect(() => {
     fetchList(
       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/-/-`,
-      setSalesmanList
+      setSalesmanList,
     );
   }, []);
 
@@ -59,7 +59,6 @@ const LocationTransferGeneral = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 text-sm mx-auto w-full bg-white rounded-lg border border-gray-100 shadow-sm items-start">
-
       {/* Left Section: Document Info & Date */}
       <div className="lg:col-span-4 col-span-1 flex items-center justify-between gap-4 h-full min-h-[38px]">
         <div className="flex items-center gap-2">
@@ -70,17 +69,32 @@ const LocationTransferGeneral = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-gray-600 whitespace-nowrap">Trfr Date:</label>
+          <label className="text-xs font-medium text-gray-600 whitespace-nowrap">
+            Trfr Date:
+          </label>
           <input
             type="date"
-            value={WorkOrderData?.date || new Date().toISOString().split("T")[0]}
-            onChange={(e) =>
+            value={
+              WorkOrderData?.date || new Date().toISOString().split("T")[0]
+            }
+            onChange={(e) => {
+              const selectedDate = e.target.value;
+              const today = new Date().toISOString().split("T")[0];
+
+              if (checkIfUserHasAccess("->AD") && selectedDate > today) {
+                return;
+              }
+
               setWorkOrderData({
                 ...WorkOrderData,
-                date: e.target.value,
-              })
+                date: selectedDate,
+              });
+            }}
+            max={
+              checkIfUserHasAccess("->AD")
+                ? new Date().toISOString().split("T")[0]
+                : undefined
             }
-            
             className="border border-gray-300 px-3 py-1.5 rounded text-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none text-gray-700 transition-all"
           />
         </div>
@@ -99,13 +113,17 @@ const LocationTransferGeneral = ({
                   ...WorkOrderData,
                   salespersonId: selectedLocation,
                   from_location_name:
-                    salesmanList?.find((item) => item.loc_code === selectedLocation)?.DESC || "",
+                    salesmanList?.find(
+                      (item) => item.loc_code === selectedLocation,
+                    )?.DESC || "",
                 });
                 setCurrentLocation(selectedLocation);
               }}
               className="w-full bg-white border border-gray-300 text-gray-700 rounded px-3 py-1.5 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 cursor-pointer transition-all pr-8"
             >
-              <option value="" disabled hidden>From Location</option>
+              <option value="" disabled hidden>
+                From Location
+              </option>
               {salesmanList?.map((person) => (
                 <option key={person.loc_code} value={person.loc_code}>
                   {person.loc_code} - {person.DESC}
@@ -113,7 +131,11 @@ const LocationTransferGeneral = ({
               ))}
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <svg
+                className="fill-current h-4 w-4"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+              >
                 <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
               </svg>
             </div>
@@ -127,14 +149,18 @@ const LocationTransferGeneral = ({
                 setWorkOrderData({
                   ...WorkOrderData,
                   cordinatorid: e.target.value,
-                  to_location_name: salesmanList?.filter(
-                    (itemForFilter) => itemForFilter.loc_code === e.target.value
-                  )[0]?.DESC || "",
+                  to_location_name:
+                    salesmanList?.filter(
+                      (itemForFilter) =>
+                        itemForFilter.loc_code === e.target.value,
+                    )[0]?.DESC || "",
                 })
               }
               className="w-full bg-white border border-gray-300 text-gray-700 rounded px-3 py-1.5 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 cursor-pointer transition-all pr-8"
             >
-              <option value="" disabled hidden>To Location</option>
+              <option value="" disabled hidden>
+                To Location
+              </option>
               {salesmanList?.map((coord) => (
                 <option key={coord.loc_code} value={coord.loc_code}>
                   {coord.DESC}
@@ -142,7 +168,11 @@ const LocationTransferGeneral = ({
               ))}
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <svg
+                className="fill-current h-4 w-4"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+              >
                 <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
               </svg>
             </div>
@@ -165,7 +195,6 @@ const LocationTransferGeneral = ({
           placeholder="Enter remarks..."
         />
       </div>
-
     </div>
   );
 };

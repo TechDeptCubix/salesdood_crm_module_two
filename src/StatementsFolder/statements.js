@@ -9,10 +9,8 @@ import GroupStatementTable from "./GroupStatementTable";
 import { useLocation } from "react-router-dom";
 
 const Statements = () => {
-  const [fromDate, setFromDate] = useState(null);
   const [soNumber, setSONumber] = useState(null);
-  const [toDate, setToDate] = useState(null);
-  const [value, setValue] = useState(0);
+ 
   const [statementDataMain, setStatementDataMain] = useState(null);
   const [outstandingStatementDataMain, setOutstandingStatementDataMain] =
     useState(null);

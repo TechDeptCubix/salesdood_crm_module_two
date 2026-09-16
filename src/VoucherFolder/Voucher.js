@@ -42,6 +42,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
 import { decryptParams } from "../utils/urlCrypto";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 const Voucher = () => {
   const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "-";
@@ -105,8 +106,6 @@ const Voucher = () => {
   const [openModifyPopup, setOpenModifiedPopup] = useState(false);
   const [openErrorSnackbar, setOpenErrorSnackbar] = useState(false);
   const [openErrorModifySnackbar, setOpenErrorModifySnackbar] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-
   const [isCheckedRepeatAmount, setIsCheckedRepeatAmount] = useState(false);
   const [isCheckedRepeatDesc, setIsCheckedRepeatDesc] = useState(false);
   const [isVatOn, setIsVatOn] = useState(false);
@@ -117,6 +116,7 @@ const Voucher = () => {
   const [sumOfCredit, setSumOfCredit] = useState(0);
   const [selectedPlan, setSelectedPlan] = useState("daily");
   const [modifyVoucherNo, setModifyVoucherNo] = useState("");
+  const [deleteDescription, setDeleteDescription] = useState("");
 
   const [savedVNO, setSavedVNO] = useState("");
   const [modifiedVNO, setModifiedVNO] = useState("");
@@ -224,7 +224,7 @@ const Voucher = () => {
     modifyVoucherDataFromView = location.state?.modifyVoucherData;
   }
 
-  console.log("Modify Vouchur data from view", modifyVoucherDataFromView);
+  // console.log("Modify Vouchur data from view", modifyVoucherDataFromView);
   const [dataFromEdit, setDataFromEdit] = useState(false);
 
   useEffect(() => {
@@ -470,6 +470,25 @@ const Voucher = () => {
     handleChange(rowIndex, "account", acc.ACCOUNT);
     handleChange(rowIndex, "accdesc", acc.DESCRIPTION);
     handleChange(rowIndex, "description", acc.DESCRIPTION);
+
+    // Set currency and rate from account's currency
+    if (acc.currency) {
+      const matchedCurrency = currencies.find(
+        (cur) => cur.curno?.toLowerCase() === acc.currency?.toLowerCase(),
+      );
+      if (matchedCurrency) {
+        setEntries((prev) => {
+          const updated = [...prev];
+          updated[rowIndex] = {
+            ...updated[rowIndex],
+            curno: matchedCurrency.curno,
+            CUR: matchedCurrency.curno,
+            rate: matchedCurrency.rate,
+          };
+          return updated;
+        });
+      }
+    }
 
     // Mark this row's account as selected (remove red background)
     setSelectedAccountsState((prev) => {
@@ -780,13 +799,14 @@ const Voucher = () => {
   const handleChangeRate = (index, value) => {
     setEntries((prevEntries) => {
       const updated = [...prevEntries];
-      const rate = parseFloat(value) || 1;
+      const rate = value === "" || value === "." ? value : value;
+      const parsedRate = parseFloat(value) || 1;
       const fcBalAmt = parseFloat(updated[index].FCBalAmt) || 0;
 
       updated[index] = {
         ...updated[index],
         rate,
-        AMOUNT: Number(fcBalAmt * rate).toFixed(2),
+        AMOUNT: Number(fcBalAmt * parsedRate).toFixed(2),
       };
       return updated;
     });
@@ -947,6 +967,26 @@ const Voucher = () => {
     handleChange(rowIndex, "account", acc.ACCOUNT);
     handleChange(rowIndex, "accdesc", acc.DESCRIPTION);
     handleChange(rowIndex, "description", acc.DESCRIPTION);
+
+    // Set currency and rate from account's currency
+    if (acc.currency) {
+      const matchedCurrency = currencies.find(
+        (cur) => cur.curno?.toLowerCase() === acc.currency?.toLowerCase(),
+      );
+      if (matchedCurrency) {
+        setEntries((prev) => {
+          const updated = [...prev];
+          updated[rowIndex] = {
+            ...updated[rowIndex],
+            curno: matchedCurrency.curno,
+            CUR: matchedCurrency.curno,
+            rate: matchedCurrency.rate,
+          };
+          return updated;
+        });
+      }
+    }
+
     setDropdownOpenIndex(null);
     setHighlightedIndex(-1);
     invRefs.current[rowIndex]?.focus(); // focus reference input
@@ -1427,18 +1467,17 @@ const Voucher = () => {
     // navigate("/voucher", { replace: true });
     navigate("/voucher");
   };
-  const onDelete = () => {
-    setPdcDropdownOpenIndex(null);
-    // window.location.reload();
-    setDeletePopup(true);
-  };
 
-  const onSubmitVoucherDeleteNo = async (deleteVoucherNo) => {
-    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  };
+  const onSubmitVoucherDeleteNo = async (modifyVoucherNo) => {
+    console.log("deleteVoucherNo", modifyVoucherNo);
+    console.log("deleteDescription", deleteDescription);
+    //description required
+    if (!deleteDescription.trim()) {
+      alert("Please enter a description for deletion.");
+      return;
+    }
 
-  const onModifyClose = () => {
-    setModifyPopup(false);
+    //call the api for deletion
   };
 
   const navigate = useNavigate();
@@ -1751,7 +1790,10 @@ const Voucher = () => {
                     <button
                       // disabled={disableModify}
                       // onClick={onDelete}
-                      onClick={() => setShowDeleteConfirm(true)}
+                      onClick={() => {
+                        setDeleteDescription("");
+                        setDeletePopup(true);
+                      }}
                       className={`group p-[2px] rounded-[8px] shadow-[0_1px_1px_rgba(0,0,0,0.5)] active:shadow-[0_0px_1px_rgba(0,0,0,0.5)] active:scale-[0.995]`}
                     >
                       <div className="bg-gradient-to-b from-stone-200/40 to-white/80 rounded-[8px] px-2 py-1">
@@ -1913,7 +1955,23 @@ const Voucher = () => {
                   <input
                     type="date"
                     value={jvDate}
-                    onChange={(e) => setJvDate(e.target.value)}
+                    onChange={(e) => {
+                      const selectedDate = e.target.value;
+                      const today = new Date().toISOString().split("T")[0];
+
+                      if (
+                        checkIfUserHasAccess("->AC") &&
+                        selectedDate > today
+                      ) {
+                        return;
+                      }
+                      setJvDate(selectedDate);
+                    }}
+                    max={
+                      checkIfUserHasAccess("->AC")
+                        ? new Date().toISOString().split("T")[0]
+                        : undefined
+                    }
                     className="w-full px-3 py-2 text-sm border-none rounded bg-gray-100"
                   />
                 </div>
@@ -3561,56 +3619,65 @@ const Voucher = () => {
           </div>
         )}
 
-        {deletePopup && (
-          <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white w-[25%] h-[25%] rounded p-4">
-              <div className="flex justify-between items-center">
-                <h2 className="font-semibold">Delete Voucher</h2>
-                <button
-                  className="p-1 rounded hover:bg-[#E4E7EB] ml-4"
-                  onClick={() => setDeletePopup(false)}
-                >
-                  <ClearIcon fontSize="small" />
-                </button>
-              </div>
+        <Modal
+          isOpen={deletePopup}
+          onClose={() => setDeletePopup(false)}
+          title="Delete Voucher"
+          size="sm"
+          showFullScreen={false}
+        >
+          <div className="p-6 flex flex-col items-center">
+            <div className="flex justify-center items-center bg-red-100 rounded-full p-3 mb-4">
+              <Trash2 className="w-6 h-6 text-red-600" />
+            </div>
 
-              <div className="flex flex-col justify-center items-center h-32 mt-4">
-                {/* Delete Icon */}
-                <div className="flex justify-center items-center bg-red-100 rounded-full p-3 mb-3">
-                  <Trash2 className="w-6 h-6 text-red-600" />
-                </div>
+            <p className="text-sm text-gray-700 text-center mb-4">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold">
+                {selectedVoucherType}: {pvnoFromAPI}
+              </span>
+              ?
+            </p>
 
-                {/* Confirmation Text */}
-                <p className="text-sm text-gray-700 text-center">
-                  Are you sure you want to delete{" "}
-                  <span className="font-semibold">
-                    {selectedVoucherType}: {pvnoFromAPI}
-                  </span>{" "}
-                  ?
-                </p>
+            <div className="w-full mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description *
+              </label>
+              <textarea
+                value={deleteDescription}
+                onChange={(e) => setDeleteDescription(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    onSubmitVoucherDeleteNo(modifyVoucherNo);
+                    // setDeletePopup(false);
+                  }
+                }}
+                placeholder="Enter reason for deletion..."
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 resize-none"
+                rows={3}
+              />
+            </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-3 mt-8">
-                  <button
-                    onClick={() => setDeletePopup(false)}
-                    className="px-3 py-1 text-sm border rounded bg-gray-100 hover:bg-gray-200"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => {
-                      onSubmitVoucherDeleteNo(modifyVoucherNo);
-                    }}
-                    // disabled={!modifyVoucherNo.trim()}
-                    className={`bg-red-600 hover:bg-red-700 px-3 py-1 text-white text-sm border rounded transition-colors duration-200`}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
+            <div className="flex gap-3 w-full">
+              <button
+                onClick={() => setDeletePopup(false)}
+                className="flex-1 px-3 py-2 text-sm border rounded bg-gray-100 hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  onSubmitVoucherDeleteNo(modifyVoucherNo);
+                  // setDeletePopup(false);
+                }}
+                className="flex-1 bg-red-600 hover:bg-red-700 px-3 py-2 text-white text-sm rounded transition-colors duration-200"
+              >
+                Delete
+              </button>
             </div>
           </div>
-        )}
+        </Modal>
 
         {openSavePopup && (
           <div
@@ -3716,38 +3783,6 @@ const Voucher = () => {
             </div>
           </div>
         )}
-        {showDeleteConfirm && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-            <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-sm p-6 text-center">
-              <h2 className="text-lg font-semibold mb-4 text-gray-800">
-                Confirm Delete
-              </h2>
-              <p className="text-sm text-gray-600 mb-6">
-                Are you sure you want to delete the selected rows? This action
-                cannot be undone.
-              </p>
-              <div className="flex justify-center gap-3">
-                <button
-                  onClick={() => {
-                    // setEntries((prev) => prev.filter((row) => !row.selected));
-                    onDelete();
-                    setShowDeleteConfirm(false);
-                  }}
-                  className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
-                >
-                  Yes, Delete
-                </button>
-                <button
-                  onClick={() => setShowDeleteConfirm(false)}
-                  className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 transition"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         <Snackbar
           open={openSnackbar}
           autoHideDuration={3000}

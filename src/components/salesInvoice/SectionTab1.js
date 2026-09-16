@@ -78,10 +78,9 @@ const SectionTab1 = ({
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
-  const CURRENT_USER_OBJECT =
-    localStorage.getItem("currentUser")
-      ? JSON.parse(localStorage.getItem("currentUser"))
-      : null;
+  const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
+    ? JSON.parse(localStorage.getItem("currentUser"))
+    : null;
   const DEFAULT_SALESMAN = CURRENT_USER_OBJECT[0]?.sales_man || "-";
   // console.log("DEFAULT_SALESMAN", DEFAULT_SALESMAN);
 
@@ -171,7 +170,9 @@ const SectionTab1 = ({
       axios
         .get(apiUrl)
         .then((res) => {
-          const match = res.data?.find((item) => item.mastercode === mastercode);
+          const match = res.data?.find(
+            (item) => item.mastercode === mastercode,
+          );
           if (match) {
             setPaymentState(match.description || "");
             setSelectedTemplateName(mastercode);
@@ -181,9 +182,9 @@ const SectionTab1 = ({
             }));
           }
         })
-        .catch(() => { });
+        .catch(() => {});
     },
-    [BASE_URL, COMPANY_CODE, setInvoiceData]
+    [BASE_URL, COMPANY_CODE, setInvoiceData],
   );
 
   const loadDefaultTemplate = useCallback(async () => {
@@ -191,7 +192,7 @@ const SectionTab1 = ({
       const apiUrl = `${BASE_URL}/api/Proposal/${COMPANY_CODE}/TERMSTEMPLATELIST/-/-`;
       const response = await axios.get(apiUrl);
       const defaultTemplate = response.data?.find(
-        (item) => item.mastercode?.trim().toLowerCase() === "default"
+        (item) => item.mastercode?.trim().toLowerCase() === "default",
       );
       if (defaultTemplate) {
         getTermsTemplateDetails(defaultTemplate.mastercode);
@@ -202,9 +203,7 @@ const SectionTab1 = ({
   }, [BASE_URL, COMPANY_CODE, getTermsTemplateDetails]);
 
   useEffect(() => {
-    if (
-      documentType === DOCUMENT_TYPES.QUOTATION
-    ) {
+    if (documentType === DOCUMENT_TYPES.QUOTATION) {
       getTemplatelist();
     }
   }, [getTemplatelist, documentType]);
@@ -259,7 +258,7 @@ const SectionTab1 = ({
           getTemplatelist();
         } else {
           alert(
-            "Something went wrong, please try a different name or try later"
+            "Something went wrong, please try a different name or try later",
           );
         }
       })
@@ -414,10 +413,16 @@ const SectionTab1 = ({
           }));
         }
       }
-      // If DEFAULT_SALESMAN is "-" or missing, it will bypass this 
+      // If DEFAULT_SALESMAN is "-" or missing, it will bypass this
       // and remain blank (""), displaying "Select Salesman..."
     }
-  }, [salesmanList, invoiceNoFromState, DEFAULT_SALESMAN, invoiceData.salesman, setInvoiceData]);
+  }, [
+    salesmanList,
+    invoiceNoFromState,
+    DEFAULT_SALESMAN,
+    invoiceData.salesman,
+    setInvoiceData,
+  ]);
 
   const fetchSuggestions = useCallback(async () => {
     const freetext = searchQuery.trim() || "-";
@@ -707,7 +712,10 @@ const SectionTab1 = ({
                     name="subject"
                     value={invoiceData.subject || ""}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, subject: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        subject: e.target.value,
+                      })
                     }
                     placeholder="Subject"
                     fullWidth
@@ -720,7 +728,10 @@ const SectionTab1 = ({
                     name="attention"
                     value={invoiceData.nextAction || ""}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, nextAction: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        nextAction: e.target.value,
+                      })
                     }
                     placeholder="Attention"
                     fullWidth
@@ -766,10 +777,12 @@ const SectionTab1 = ({
                     size="small"
                     inputProps={{ maxLength: 15 }}
                     error={
-                      invoiceData?.governor && invoiceData.governor.length !== 15
+                      invoiceData?.governor &&
+                      invoiceData.governor.length !== 15
                     }
                     helperText={
-                      invoiceData?.governor && invoiceData.governor.length !== 15
+                      invoiceData?.governor &&
+                      invoiceData.governor.length !== 15
                         ? "TRN must be exactly 15 characters"
                         : ""
                     }
@@ -787,7 +800,9 @@ const SectionTab1 = ({
                 {/* QUOTATION: Date + VAT Applied */}
                 <div className="grid grid-cols-2 gap-5 items-center text-sm">
                   <div className="flex flex-col">
-                    <label className="mb-1 font-medium text-gray-700">Date</label>
+                    <label className="mb-1 font-medium text-gray-700">
+                      Date
+                    </label>
                     <input
                       type="date"
                       value={invoiceData.date || ""}
@@ -808,7 +823,10 @@ const SectionTab1 = ({
                     label="VAT Applied"
                     value={invoiceData.vatStatus}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, vatStatus: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        vatStatus: e.target.value,
+                      })
                     }
                     size="small"
                     InputLabelProps={{ shrink: true }}
@@ -847,7 +865,10 @@ const SectionTab1 = ({
                     size="small"
                     value={invoiceData.salesman || ""}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, salesman: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        salesman: e.target.value,
+                      })
                     }
                   >
                     <MenuItem value="">
@@ -911,16 +932,32 @@ const SectionTab1 = ({
                 {/* DEFAULT: Date & Due Date */}
                 <div className="grid  grid-cols-2 gap-5 items-center text-sm">
                   <div className="flex flex-col">
-                    <label className="mb-1 font-medium text-gray-700">Date</label>
+                    <label className="mb-1 font-medium text-gray-700">
+                      Date
+                    </label>
                     <input
                       type="date"
                       value={invoiceData.date || ""}
                       onChange={(e) => {
+                        const selectedDate = e.target.value;
+                        const today = new Date().toISOString().split("T")[0];
+
+                        if (
+                          checkIfUserHasAccess("->AA") &&
+                          selectedDate > today
+                        ) {
+                          return;
+                        }
                         setInvoiceData((prev) => ({
                           ...prev,
                           date: e.target.value,
                         }));
                       }}
+                      max={
+                        checkIfUserHasAccess("->AA")
+                          ? new Date().toISOString().split("T")[0]
+                          : undefined
+                      }
                       className="px-3 py-2  border border-gray-300  border-b-gray-500 bg-gray-100 rounded-b-none rounded-t-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                   </div>
@@ -933,7 +970,10 @@ const SectionTab1 = ({
                       type="date"
                       value={todayDate}
                       onChange={(e) =>
-                        setInvoiceData({ ...invoiceData, duedate: e.target.value })
+                        setInvoiceData({
+                          ...invoiceData,
+                          duedate: e.target.value,
+                        })
                       }
                       className="px-3 py-2  border border-gray-300  border-b-gray-500 bg-gray-100 rounded-b-none rounded-t-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
@@ -1012,7 +1052,10 @@ const SectionTab1 = ({
                     label="VAT Status"
                     value={invoiceData.vatStatus}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, vatStatus: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        vatStatus: e.target.value,
+                      })
                     }
                     size="small"
                     InputLabelProps={{ shrink: true }}
@@ -1031,7 +1074,10 @@ const SectionTab1 = ({
                     size="small"
                     value={invoiceData.salesman || ""} // Ensure it defaults safely to an empty string if null/undefined
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, salesman: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        salesman: e.target.value,
+                      })
                     }
                   >
                     <MenuItem value="">

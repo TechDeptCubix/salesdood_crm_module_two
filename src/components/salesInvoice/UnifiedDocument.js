@@ -858,7 +858,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           jv_num: docType,
           job: main.job_code || "",
           lpo_no: main.lpo_no,
-          governor: main.governor,
+          // governor: main.governor,
           tr_refno: docType,
           project: main.insurance || "",
           lpo_no: main.so_ref || main.lpo_no || "",
