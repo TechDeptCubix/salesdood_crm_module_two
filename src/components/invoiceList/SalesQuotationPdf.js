@@ -374,7 +374,7 @@ const QuotationPDF_2_cubix = ({
     (item) => item.itemCustRef !== "OPT" && item.itemCustRef !== "OPTION"
   ) || [];
   const grossTotal = filteredProducts.reduce((acc, curr) => acc + curr.itemQuantity * curr.itemPrice, 0);
-  const discount = discountValue || 0;
+  const discount = productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0
   const taxableAmount = grossTotal - discount;
   const vatRate = productsInQuotationFromAPI?.[0]?.dynamicVatFromAPI || 0;
   const vatAmount = (taxableAmount * vatRate) / 100;
@@ -387,7 +387,7 @@ const QuotationPDF_2_cubix = ({
 
   useEffect(() => {
     if (preloadedImages !== undefined) return;
-    console.log("Quotation pdf values vatValue ", vatValue, discountValue);
+    console.log("Quotation pdf values vatValue ", vatValue);
 
     if (productsInQuotationFromAPI) {
       if (vatValue > 0) {
@@ -415,7 +415,7 @@ const QuotationPDF_2_cubix = ({
               .reduce((acc, curr) => {
                 return acc + curr.itemQuantity * curr.itemPrice;
               }, 0) -
-            (discountValue ? discountValue : 0) +
+            (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0) +
             ((productsInQuotationFromAPI
               ?.filter((item) => {
                 if (
@@ -430,7 +430,7 @@ const QuotationPDF_2_cubix = ({
               .reduce((acc, curr) => {
                 return acc + curr.itemQuantity * curr.itemPrice;
               }, 0) -
-              (discountValue ? discountValue : 0)) *
+              (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)) *
               productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
             100
           )
@@ -448,7 +448,7 @@ const QuotationPDF_2_cubix = ({
               })
               .reduce((acc, curr) => {
                 return acc + curr.itemQuantity * curr.itemPrice;
-              }, 0) - (discountValue ? discountValue : 0)
+              }, 0) - (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)
           );
       }
     }
@@ -874,7 +874,7 @@ const QuotationPDF_2_cubix = ({
               </Text>
             </View>
 
-            {discountValue && (
+            {productsInQuotationFromAPI[0]?.fdisc_amt && (
               <View
                 style={{
                   flexDirection: "row",
@@ -882,12 +882,12 @@ const QuotationPDF_2_cubix = ({
                   marginTop: 4,
                 }}
               >
-                <Text>Special Discount: </Text>
-                <Text>{discountValue}</Text>
+                <Text> Discount: </Text>
+                <Text>{productsInQuotationFromAPI[0]?.fdisc_amt}</Text>
               </View>
             )}
 
-            {discountValue && (
+            {productsInQuotationFromAPI[0]?.fdisc_amt  && (
               <View
                 style={{
                   flexDirection: "row",
@@ -911,7 +911,7 @@ const QuotationPDF_2_cubix = ({
                       })
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
-                      }, 0) - (discountValue ? discountValue : 0)
+                      }, 0) - (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)
                   ).toFixed(2)}
                 </Text>
               </View>
@@ -947,7 +947,7 @@ const QuotationPDF_2_cubix = ({
                         .reduce((acc, curr) => {
                           return acc + curr.itemQuantity * curr.itemPrice;
                         }, 0) -
-                        (discountValue ? discountValue : 0)) *
+                        (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)) *
                         productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
                       100
                     ).toFixed(2)
@@ -981,7 +981,7 @@ const QuotationPDF_2_cubix = ({
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
                       }, 0) -
-                    (discountValue ? discountValue : 0) +
+                    (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0) +
                     ((productsInQuotationFromAPI
                       ?.filter((item) => {
                         if (
@@ -996,7 +996,7 @@ const QuotationPDF_2_cubix = ({
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
                       }, 0) -
-                      (discountValue ? discountValue : 0)) *
+                      (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)) *
                       productsInQuotationFromAPI[0]?.dynamicVatFromAPI) /
                     100
                   ).toFixed(2)
@@ -1014,7 +1014,7 @@ const QuotationPDF_2_cubix = ({
                       })
                       .reduce((acc, curr) => {
                         return acc + curr.itemQuantity * curr.itemPrice;
-                      }, 0) - (discountValue ? discountValue : 0)
+                      }, 0) - (productsInQuotationFromAPI[0]?.fdisc_amt  ? productsInQuotationFromAPI[0]?.fdisc_amt  : 0)
                   ).toFixed(2)}
               </Text>
             </View>

@@ -120,6 +120,7 @@ const QuotationList = () => {
         project_name_from_details: item.insurance,
         soUid1: item.soUid1,
         fc: item.fc,
+        fdisc_amt:item.fdisc_amt,
         dynamicVatFromAPI: dynamicVatFromAPI,
         Address: item.Address,
         Sales_Person: item.Sales_Person || item.sale_man,
