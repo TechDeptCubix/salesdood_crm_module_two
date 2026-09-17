@@ -1245,6 +1245,28 @@ const GenericInvoiceTable = ({
         }
       }
 
+      const currentScreenCode = (config?.screenCode || "").toUpperCase();
+      if (currentScreenCode.includes("PURCHASEINVOICE") && selectedItem.Code) {
+        try {
+          const purchaseCheckResp = await request({
+            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem.Code)}/-`,
+            method: "GET",
+          });
+          const cnt = Number(purchaseCheckResp?.[0]?.CNT ?? 0);
+          if (cnt > 0) {
+            alert(
+              `"${selectedItem.Code}" is a production item and cannot be added to Purchase Invoice.`,
+            );
+            setShowSuggestions(false);
+            setSelectedSuggestionIndex(-1);
+            setActiveSuggestionRowId(null);
+            return;
+          }
+        } catch (err) {
+          console.error("Failed to check purchase item validity:", err);
+        }
+      }
+
       const defaultUnit = selectedItem.Unit || "";
 
       const screensUseCost = [

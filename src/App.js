@@ -486,6 +486,14 @@ function AppContent() {
                     }
                   />
                   <Route
+                    path="/material_issue"
+                    element={
+                      <StockTransfer
+                        documentType={DOCUMENT_TYPES.MATERIAL_ISSUE}
+                      />
+                    }
+                  />
+                  <Route
                     path="/branch_transfer_in"
                     element={
                       <StockTransfer

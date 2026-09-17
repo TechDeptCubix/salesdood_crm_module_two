@@ -263,8 +263,8 @@ const ServiceDashboard = () => {
       })),
     );
 
-    // Merge assigned employees (unique)
-    const allEmps = [
+    // Merge assigned employees
+    const allEmps = [ 
       ...new Set(selected.flatMap((r) => r.assignedEmployees || [])),
     ];
 

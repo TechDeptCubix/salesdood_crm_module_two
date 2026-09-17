@@ -3532,13 +3532,6 @@ const GenericWithoutHeaderLayoutPrint = (
 
     const termsHeight = 20;
 
-    /*
-     * Signature starts around pageHeight - 40.
-     *
-     * We need totals + terms to finish BEFORE
-     * the signature area.
-     */
-
     const signatureAreaTop = pageHeight - 40;
 
     const requiredHeight = boxHeight + termsHeight + 8;
@@ -3825,7 +3818,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     doc.setFontSize(8);
 
-    doc.text("Received all goods in good condition", startX, startY - 3);
+    doc.text("Received all goods in good condition TEST", startX, startY - 3);
 
     // Outer box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
@@ -3850,7 +3843,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     const textOffset = 4.5;
 
-    doc.text("Receiver Name:", startX + 2, startY + textOffset);
+    doc.text("Receiver Name TEST:", startX + 2, startY + textOffset);
 
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
 
