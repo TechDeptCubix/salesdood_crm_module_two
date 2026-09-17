@@ -205,6 +205,15 @@ import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
 import SettlementReciept from "./RealEstateDirectory/Pages/SettlementRecieptFolder/Reciept.js";
 import SettlementPayment from "./RealEstateDirectory/Pages/SettlementPaymentFolder/Payment.js";
+import VacancyLossAnalysis from "./RealEstateDirectory/Pages/VacancyLossAnalysis.jsx";
+import MaintenanceRegister from "./RealEstateDirectory/Pages/MaintenanceRegister.jsx";
+import MaintenanceRequestFormPage from "./RealEstateDirectory/Pages/MaintenanceRequestFormPage.jsx";
+import StaffAssignments from "./RealEstateDirectory/Pages/StaffAssignments.jsx";
+import ItemRequestPage from "./RealEstateDirectory/Pages/ItemRequestPage.jsx";
+import StoreDashboard from "./RealEstateDirectory/Pages/StoreDashboard.jsx";
+import TeamManagementDashboard from "./RealEstateDirectory/TeamManagementDirectory/TeamManagementDashboard.js";
+
+
 // RealEstate
 
 // Admin-only route guard
@@ -800,6 +809,36 @@ function AppContent() {
                     path="settlementPayment"
                     element={<SettlementPayment />}
                   />
+                  <Route
+                    path="vacancyLossAnalysis"
+                    element={<VacancyLossAnalysis />}
+                  />
+                  <Route
+                    path="maintenanceRegister"
+                    element={<MaintenanceRegister />}
+                  />
+                  <Route
+                    path="maintenanceRequestForm"
+                    element={<MaintenanceRequestFormPage />}
+                  />
+                 
+                  <Route
+                    path="staffAssignments"
+                    element={<StaffAssignments />}
+                  />
+                  <Route
+                    path="itemRequest"
+                    element={<ItemRequestPage />}
+                  />
+                  <Route
+                    path="storeDashboard"
+                    element={<StoreDashboard />}
+                  />
+                  <Route
+                    path="teamManagementDashboard"
+                    element={<TeamManagementDashboard />}
+                  />
+                
                   {/* Real Estate Module End*/}
                   <Route
                     path="report_designer_page"

@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { buildingTypes, defaultUnitForm } from '../data/unitData';
-import StatusBadge from '../components/StatusBadge';
 import MetricCard from '../components/MetricCard';
 import Toast from '../components/Toast';
 import UnitFormPage from '../components/UnitFormPage';
@@ -70,10 +69,11 @@ const RentalUnitDashboard = () => {
             setLoading(true);
             setError(null);
 
-            let url;
-            url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/UNITBUILDING/${selectedPropertyType}/-/${selectedStatus}/${selectedBuilding}/-/1900-01-01/1900-01-01/-/${selectedUnitType}/1`;
-            // https://localhost:7063/api/CRMTaskMainListFilter/SUNRISEWEB/UNITBUILDING/Apartment/-/Vacant/12/-/1900-01-01/1900-01-01/Freshly%20painted/2BHK/1
+            const propType = selectedPropertyType !== "-" ? selectedPropertyType : "-";
+            const status = selectedStatus !== "-" ? selectedStatus : "-";
+            const unitType = selectedUnitType !== "-" ? selectedUnitType : "-";
 
+            let url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/UNITBUILDING/${propType}/-/${status}/${selectedBuilding}/-/1900-01-01/1900-01-01/-/${unitType}/1`;
 
             const { data } = await axios.get(url);
             setUnits(Array.isArray(data) ? data : []);
@@ -197,20 +197,55 @@ const RentalUnitDashboard = () => {
     }, [units]);
 
     const filteredUnits = useMemo(() => {
-        if (!searchTerm) return units;
+        let result = units;
 
-        return units.filter(unit => {
-            const unitId = String(unit.UnitID || "");
-            const buildingId = String(unit.BuildingID || "").toLowerCase();
-            const location = String(unit.BlockName || "");
-            const unitType = String(unit.UnitType || "");
+        if (selectedBuildingType && selectedBuildingType !== "All") {
+            result = result.filter(unit => {
+                const category = String(unit.Category || "").toLowerCase();
+                return category === selectedBuildingType.toLowerCase();
+            });
+        }
 
-            return unitId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                buildingId.includes(searchTerm.toLowerCase()) ||
-                location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                unitType.toLowerCase().includes(searchTerm.toLowerCase());
-        });
-    }, [units, searchTerm]);
+        if (selectedPropertyType && selectedPropertyType !== "-") {
+            result = result.filter(unit => {
+                const propType = String(unit.PropertyType || "").toLowerCase();
+                return propType === selectedPropertyType.toLowerCase();
+            });
+        }
+
+        if (selectedStatus && selectedStatus !== "-") {
+            result = result.filter(unit => {
+                const status = String(unit.UnitStatus || "").toLowerCase();
+                return status === selectedStatus.toLowerCase();
+            });
+        }
+
+        if (selectedUnitType && selectedUnitType !== "-") {
+            result = result.filter(unit => {
+                const unitType = String(unit.UnitType || "").toLowerCase();
+                return unitType === selectedUnitType.toLowerCase();
+            });
+        }
+
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            result = result.filter(unit => {
+                const fields = [
+                    unit.UnitID, unit.UnitNo, unit.UnitName,
+                    unit.BuildingID, unit.BlockName, unit.Wing,
+                    unit.PropertyType, unit.UnitType, unit.Category,
+                    unit.UnitStatus, unit.Remarks,
+                    unit.Bedrooms, unit.Bathrooms,
+                    unit.FloorNo, unit.UnitView
+                ];
+                return fields.some(val =>
+                    String(val || "").toLowerCase().includes(term)
+                );
+            });
+        }
+
+        return result;
+    }, [units, searchTerm, selectedBuildingType, selectedPropertyType, selectedStatus, selectedUnitType]);
 
     if (loading) {
         return (
@@ -295,7 +330,7 @@ const RentalUnitDashboard = () => {
                         <MetricCard title="Open (Vacant)" value={metrics.vacant} color="emerald" />
                         <MetricCard title="Occupied" value={metrics.occupied} color="blue" />
                         <MetricCard title="In Maintenance" value={metrics.maintenance} color="amber" />
-                        <MetricCard title="Total Projected Rent" value={metrics.totalValue} gradient />
+                        <MetricCard title="Total Projected Monthly Rent" value={metrics.totalValue}  />
                     </div>
                 </div>
             </section>
@@ -393,7 +428,7 @@ const RentalUnitDashboard = () => {
                                     >
                                         {/* Studio, 1BHK, 2BHK, Office... */}
                                         <option value="-">All Types</option>
-                                        <option value="Office">Office</option>
+                                        {/* <option value="Office">Office</option> */}
                                         <option value="Studio">Studio</option>
                                         <option value="1BHK">1BHK</option>
                                         <option value="2BHK">2BHK</option>
@@ -402,14 +437,14 @@ const RentalUnitDashboard = () => {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Global Unit Search</label>
+                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Search</label>
                                 <div className="relative">
                                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                                         <Search className="w-3.5 h-3.5" />
                                     </span>
                                     <input
                                         type="text"
-                                        placeholder="Search by unit ID, Block"
+                                        placeholder="Search unit ID, name, type, status..."
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
@@ -429,7 +464,7 @@ const RentalUnitDashboard = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex-1 flex flex-col overflow-hidden">
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm  flex flex-col overflow-hidden">
                     <div className="flex-1 overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead className='bg-slate-200/60'>
@@ -570,10 +605,13 @@ const RentalUnitDashboard = () => {
                                                 <td className="py-4 px-4 text-sm text-slate-600 text-center">
                                                     {monthlyRent || '-'}
                                                 </td>
-                                                <td className="py-4 px-4 text-sm text-slate-600 text-center">
-                                                    {availabilityDate ? (isNaN(Date.parse(availabilityDate)) ? availabilityDate : new Date(availabilityDate).toLocaleDateString()) : '-'}
-
-                                                </td>
+                 <td className="py-4 px-4 text-sm text-slate-600 text-center">
+  {availabilityDate
+    ? isNaN(Date.parse(availabilityDate))
+      ? availabilityDate
+      : new Date(availabilityDate).toLocaleDateString("en-GB")
+    : "-"}
+</td>
 
                                                 <td className="py-4 px-4 text-center flex gap-2">
                                                     <button

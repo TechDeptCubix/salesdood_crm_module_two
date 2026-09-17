@@ -48,6 +48,8 @@ function Home() {
     }
   }, [groupedModuleSubmoduleMain, currentSelectedMouleObject]);
 
+
+
   return (
     <div className="  px-4 py-8 md:px-6">
       {loadinggetAllMenuOfThisRole ? (
@@ -95,7 +97,9 @@ function Home() {
                       (m) =>
                         m.menu_id.trim().toUpperCase() ===
                         itemMenu.MENUID?.trim().toUpperCase(),
-                    );
+                      );
+                      console.log("matchedMenu & currentSubmodules:", matchedMenu ,currentSubmodules)
+
                     const isActive =
                       matchedMenu?.url_path.trim().toUpperCase() ===
                       prevRoute.trim().toUpperCase();
@@ -109,14 +113,14 @@ function Home() {
                             : alert("Path not found")
                         }
                         className={`group relative flex flex-col items-start p-4 rounded-2xl transition-all duration-300 text-left hover:-translate-y-1 ${isActive
-                            ? "bg-blue-600 shadow-lg shadow-blue-200 ring-4 ring-blue-50"
-                            : "bg-white border border-slate-100 hover:border-blue-200 hover:shadow-md"
+                          ? "bg-blue-600 shadow-lg shadow-blue-200 ring-4 ring-blue-50"
+                          : "bg-white border border-slate-100 hover:border-blue-200 hover:shadow-md"
                           }`}
                       >
                         <div
                           className={`mb-3 p-2 rounded-lg transition-colors ${isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+                            ? "bg-white/20 text-white"
+                            : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
                             }`}
                         >
                           <FileText size={18} strokeWidth={2.5} />
@@ -132,8 +136,8 @@ function Home() {
                         <ArrowUpRight
                           size={14}
                           className={`absolute top-3 right-3 transition-opacity ${isActive
-                              ? "text-white opacity-60"
-                              : "text-slate-300 opacity-0 group-hover:opacity-100"
+                            ? "text-white opacity-60"
+                            : "text-slate-300 opacity-0 group-hover:opacity-100"
                             }`}
                         />
                       </button>

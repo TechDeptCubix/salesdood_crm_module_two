@@ -55,9 +55,11 @@ function TenantListView({ tenants, loading, onNew, onEdit }) {
             <Building2 size={20} />
           </span> */}
                     <div>
-                        {/* <h1 className="text-xl font-semibold tracking-tight text-slate-900">Tenant Register</h1> */}
-                        <h2 className="text-2xl font-normal text-slate-900 tracking-tight">Tenant Register</h2>
-                        <p className="text-xs text-slate-500">{tenants.length} tenants on file</p>
+                        {/* <h2 className="text-2xl font-normal text-slate-900 tracking-tight">Tenant Register</h2> */}
+                        <h2 className="text-2xl font-normal text-slate-900 tracking-tight">
+                            Tenant Register
+                        </h2>
+                        <p className="pl-1 text-xs text-slate-500">{tenants.length} tenants on file</p>
                     </div>
                 </div>
                 <button
@@ -86,12 +88,13 @@ function TenantListView({ tenants, loading, onNew, onEdit }) {
                     <table className="w-full min-w-[760px] border-collapse text-sm">
                         <thead>
                             <tr className="border-b border-slate-100 bg-slate-50/80 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
-                                <th className="px-5 py-3">Tenant</th>
+                                {/* <th className="px-5 py-3">Tenant</th> */}
                                 <th className="px-5 py-3">Account</th>
+                                <th className="px-5 py-3">Description</th>
                                 <th className="px-5 py-3">Address</th>
                                 <th className="px-5 py-3 text-right">Opening bal.</th>
                                 <th className="px-5 py-3 text-right">Balance</th>
-                                <th className="px-5 py-3"></th>
+                                <th className="px-5 py-3 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -105,36 +108,46 @@ function TenantListView({ tenants, loading, onNew, onEdit }) {
                             ) : filtered.map((t, i) => (
                                 <tr
                                     key={t.account}
-                                    onClick={() => onEdit(t)}
+
                                     className="group cursor-pointer transition hover:bg-blue-50/40"
                                 >
-                                    <td className="px-5 py-3.5">
+                                    {/* <td className="px-5 py-3.5">
                                         <div className="flex items-center gap-3">
                                             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${toneFor(i)}`}>
                                                 {initials(t.name)}
                                             </span>
                                             <span className="font-medium text-slate-800">{t.name}</span>
                                         </div>
-                                    </td>
-                                    <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{t.account}</td>
-                                    <td className="px-5 py-3.5 text-slate-500">
+                                    </td> */}
+                                    <td className="px-5 py-3.5  text-slate-500">{t.account}</td>
+                                    <td className="px-5 py-3.5  text-slate-500 text-center">{t.DESCRIPTION || (
+                                        <span className="text-slate-300">—</span>
+                                    )}</td>
+                                    <td className="px-5 py-3.5 text-slate-500 text-center">
                                         {[t.address1, t.address2].filter(Boolean).join(", ") || (
                                             <span className="text-slate-300">—</span>
                                         )}
                                     </td>
                                     <td className="px-5 py-3.5 text-right tabular-nums text-slate-600">{money(t.opBal)}</td>
-                                    <td className="px-5 py-3.5 text-right">
+                                    {/* <td className="px-5 py-3.5 text-right">
                                         <span
-                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium tabular-nums ${t.balance > 0
-                                                ? "bg-amber-50 text-amber-700"
-                                                : "bg-slate-50 text-slate-500"
-                                                }`}
+                                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium tabular-nums ${t.balance > 0
+                                        ? "bg-amber-50 text-amber-700"
+                                        : "bg-slate-50 text-slate-500"
+                                        }`}
                                         >
-                                            {money(t.balance)}
+                                        {money(t.balance)}
                                         </span>
-                                    </td>
+                                        </td> */}
+                                    <td className="px-5 py-3.5 text-right tabular-nums text-slate-600">{money(t.balance)}</td>
                                     <td className="px-5 py-3.5 text-right">
-                                        <ChevronRight size={16} className="ml-auto text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-500" />
+                                        <button
+                                            type="button"
+                                            onClick={() => onEdit(t)}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                                        >
+                                            Edit
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -203,7 +216,7 @@ export default function TenantRegisterApp() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-8">
+        <div className="min-h-screen  px-4 py-8 sm:px-8">
             <TenantListView tenants={tenants} loading={loading} onNew={goNew} onEdit={goEdit} />
         </div>
     );
