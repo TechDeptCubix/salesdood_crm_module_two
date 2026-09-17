@@ -21,6 +21,7 @@ export const DOCUMENT_TYPES = {
   BRANCH_TRANSFER: "BRANCHTRANSFER",
   BRANCH_TRANSFER_IN: "BRANCHTRANSFERIN",
   PURCHASE_ENQUIRY: "PURCHASEENQUIRY",
+  MATERIAL_ISSUE: "MATERIALISSUE",
 };
 export const MODIFICATION_TYPES = {
   [DOCUMENT_TYPES.SALES_INVOICE]: "INVOICETIMELINE",
@@ -1078,6 +1079,18 @@ export const STOCK_TRANSFER_CONFIG = {
     glSettingKeys: {
       debit: "BT-IN-D",
       credit: "BT-IN-C",
+    },
+    accountDirection: {
+      drAccount: "salespersonAcc",
+      crAccount: "glSetting",
+    },
+  },
+  MATERIALISSUE: {
+    title: "Material Issue",
+    apiPath: "MI",
+    glSettingKeys: {
+      debit: "MI-D",
+      credit: "MI-C",
     },
     accountDirection: {
       drAccount: "salespersonAcc",

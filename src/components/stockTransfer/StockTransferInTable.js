@@ -20,6 +20,8 @@ const StockTransferInTable = ({
   BASE_URL,
   COMPANY_CODE,
   DEPARTMENT_NO,
+  documentType,
+  mode,
 }) => {
   const { request, loading } = useApi();
   const [salesmanList, setSalesmanList] = useState([]);
@@ -66,6 +68,8 @@ const StockTransferInTable = ({
       otherCosts={otherCosts}
       setOtherCosts={setOtherCosts}
       salesmanOptions={salesmanList}
+      documentType={documentType}
+      mode={mode}
     />
   );
 };

@@ -53,6 +53,16 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
 }) {
   const [localValue, setLocalValue] = useState(initialValue);
   const lastSyncedRef = useRef(initialValue);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || type !== "number") return;
+    const preventWheel = (e) => e.preventDefault();
+    el.addEventListener("wheel", preventWheel, { passive: false });
+    return () => el.removeEventListener("wheel", preventWheel);
+  }, [type]);
+
   useEffect(() => {
     if (initialValue !== lastSyncedRef.current && initialValue !== undefined) {
       setLocalValue(initialValue);
@@ -207,6 +217,7 @@ const MemoizedEditableCell = React.memo(function MemoizedEditableCell({
         type={type}
         value={localValue}
         disabled={disabled}
+        inputRef={inputRef}
         inputProps={{
           min: type === "number" ? 0 : undefined,
           title: String(localValue),
@@ -1234,6 +1245,28 @@ const GenericInvoiceTable = ({
         }
       }
 
+      const currentScreenCode = (config?.screenCode || "").toUpperCase();
+      if (currentScreenCode.includes("PURCHASEINVOICE") && selectedItem.Code) {
+        try {
+          const purchaseCheckResp = await request({
+            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem.Code)}/-`,
+            method: "GET",
+          });
+          const cnt = Number(purchaseCheckResp?.[0]?.CNT ?? 0);
+          if (cnt > 0) {
+            alert(
+              `"${selectedItem.Code}" is a production item and cannot be added to Purchase Invoice.`,
+            );
+            setShowSuggestions(false);
+            setSelectedSuggestionIndex(-1);
+            setActiveSuggestionRowId(null);
+            return;
+          }
+        } catch (err) {
+          console.error("Failed to check purchase item validity:", err);
+        }
+      }
+
       const defaultUnit = selectedItem.Unit || "";
 
       const screensUseCost = [
@@ -1525,6 +1558,7 @@ const GenericInvoiceTable = ({
           "DELIVERYORDER",
           "LOCATIONTRANSFER",
           "SAMPLEISSUE",
+          "BRANCHTRANSFER",
         ].includes(documentType)
       )
         return true;
@@ -1635,6 +1669,7 @@ const GenericInvoiceTable = ({
         "DELIVERYORDER",
         "LOCATIONTRANSFER",
         "SAMPLEISSUE",
+        "BRANCHTRANSFER",
       ].includes(documentType)
     )
       return;

@@ -32,6 +32,7 @@ import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
 import OutstandingPreview from "./OutstandingPreview";
 import StatementAgeingPreview from "./StatementAgeingPreview";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 export default function StatementPanel({
   onStatementDataFetched,
@@ -93,10 +94,6 @@ export default function StatementPanel({
     color: "#9ca3af",
   };
 
-  // const [isGroup, setIsGroup] = useState(false);
-
-  // const [isGroupOutstanding, setIsGroupOutstanding] = useState(false);
-  // const [isGroupAgeing, setIsGroupAgeing] = useState(false);
   const [accountListFromAPI, setAccountListFromAPI] = useState(null);
   const [searchTerm, setSearchTerm] = useState("-");
   const [selectedAccountToAPI, setSelectedAccountToAPI] = useState("-");
@@ -107,6 +104,7 @@ export default function StatementPanel({
   const [statementToAPI, setStatementToAPI] = useState("STMT_ACC1");
   const [outStatementToAPI, setOutStatementToAPI] = useState("OUT_ACC1");
   const [ageingStatementToAPI, setAgeingStatementToAPI] = useState("AGE_ACC1");
+  const [isFCOn, setIsFCOn] = useState(false);
   // const [statementToAPI, setStatementToAPI] = useState("-");
   // const [outStatementToAPI, setOutStatementToAPI] = useState("-");
   // const [ageingStatementToAPI, setAgeingStatementToAPI] = useState("-");
@@ -115,15 +113,10 @@ export default function StatementPanel({
   const [ageingCheckedState, setAgeingCheckedState] = useState({});
   const [isSummary, setIsSummary] = useState(true);
   const [isDetails, setIsDetails] = useState(false);
-  const [accountsAll, setAccountsAll] = useState(false);
-  const [accountsDebit, setAccountsDebit] = useState(false);
-  const [accountsCredit, setAccountsCredit] = useState(false);
   const [ageingShowDisabled, setAgeingShowDisabled] = useState(false);
   const [departmentList, setDepartmentList] = useState([]);
   const [salesPersonList, setSalesPersonList] = useState([]);
 
-
-  // Common checkboxes except "Group Summary"
   const commonCheckboxes = [
     "Exclude opening",
     "Consolidate",
@@ -252,7 +245,7 @@ export default function StatementPanel({
         // }
 
         // For all other cases (Enable filter dropdown, Grid Export, Group Summary, or none)
-        return isGroup ? "STMT_GRP1" : "STMT_ACC1";
+        return isGroup ? "STMT_GRP1" : (isFCOn ? "STMT_ACC4" : "STMT_ACC1");
       };
 
       // Set the API endpoint based on the current state
@@ -552,6 +545,15 @@ export default function StatementPanel({
     console.log("ageingStatementToAPI:", ageingStatementToAPI);
   }, [isGroup]);
 
+  useEffect(() => {
+    if (!isGroup) {
+      setStatementToAPI(isFCOn ? "STMT_ACC4" : "STMT_ACC1");
+      if (selectedAccountToAPI && selectedAccountToAPI !== "-") {
+        onShowStatement();
+      }
+    }
+  }, [isFCOn]);
+
   // https://cubixweberp.com:213/api/CRMAgeing/SUNRISEWEB/AGE_GRP1/1205/-/-/2024-01-01/2026-12-31/30/60/90/120/130/-/-
 
   useEffect(() => {
@@ -722,18 +724,12 @@ export default function StatementPanel({
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
 
-      if (companyInfoData && companyInfoData.fystart) {
-        const parsedFrom = dayjs(companyInfoData.fystart);
-        if (parsedFrom.isValid()) setFromDate(parsedFrom.format("YYYY-MM-DD"));
+      if (!checkIfUserHasAccess("VH")) {
+        setFromDate(dayjs().format("YYYY-MM-DD"));
+      } else {
+        setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       }
-
-      if (companyInfoData && companyInfoData.ftend) {
-        const parsedTo = dayjs(companyInfoData.ftend);
-        if (parsedTo.isValid()) setToDate(parsedTo.format("YYYY-MM-DD"));
-      }
-      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       setSystemFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
       setToDate(dayjs().format("YYYY-MM-DD"));
       setSystemToDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
     } catch (err) {
@@ -1253,7 +1249,7 @@ export default function StatementPanel({
                 onChange={(e) => {
                   const newValue = e.target.checked;
                   setIsGroup(newValue);
-                  setStatementToAPI(newValue ? "STMT_GRP1" : "STMT_ACC1");
+                  setStatementToAPI(newValue ? "STMT_GRP1" : (isFCOn ? "STMT_ACC4" : "STMT_ACC1"));
                   setOutStatementToAPI(newValue ? "OUT_GRP1" : "OUT_ACC1");
                   // setOutStatementToAPI(newValue ? "OUT_GRP1" : "OUT_ACC1");
                 }}
@@ -1541,7 +1537,15 @@ export default function StatementPanel({
             {/* Toggle Switch */}
             <Box>
               <FormControlLabel
-                control={<Switch />}
+                control={
+                  <Switch
+                    checked={isFCOn}
+                    onChange={(e) => {
+                      const newValue = e.target.checked;
+                      setIsFCOn(newValue);
+                    }}
+                  />
+                }
                 label="FC On/Off"
                 sx={{
                   "& .MuiFormControlLabel-label": {

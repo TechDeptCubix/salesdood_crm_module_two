@@ -203,6 +203,7 @@ import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
 import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
+import SalesPersonRequirement from "./components/wms/SalesPersonRequirement.jsx";
 import SettlementReciept from "./RealEstateDirectory/Pages/SettlementRecieptFolder/Reciept.js";
 import SettlementPayment from "./RealEstateDirectory/Pages/SettlementPaymentFolder/Payment.js";
 import VacancyLossAnalysis from "./RealEstateDirectory/Pages/VacancyLossAnalysis.jsx";
@@ -348,6 +349,10 @@ function AppContent() {
                     element={<ServiceDashboard />}
                   />
                   <Route
+                    path="salesperson_requirement"
+                    element={<SalesPersonRequirement />}
+                  />
+                  <Route
                     path="salesOrderListViewFull"
                     element={<SalesOrderListViewFull />}
                   />
@@ -486,6 +491,14 @@ function AppContent() {
                     element={
                       <StockTransfer
                         documentType={DOCUMENT_TYPES.BRANCH_TRANSFER}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/material_issue"
+                    element={
+                      <StockTransfer
+                        documentType={DOCUMENT_TYPES.MATERIAL_ISSUE}
                       />
                     }
                   />

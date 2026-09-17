@@ -967,7 +967,7 @@ const QuotationPDF_2_cubix = ({
                 }}
               >
                 <Text>Special Discount: </Text>
-                <Text>{discountValue}</Text>
+                <Text>{discountValue.toFixed(2)}</Text>
               </View>
             )}
 

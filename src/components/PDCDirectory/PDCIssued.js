@@ -43,7 +43,6 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
 
   const newDate = new Date();
   const today = newDate.toISOString().split("T")[0];
-  const [selectedToggle, setSelectedToggle] = useState([]);
   const [transferDate, setTransferDate] = useState(today);
   const [openPDC, setOpenPDC] = useState(false);
   const [pdcDrModalOpen, setPdcDrModalOpen] = useState(false);
@@ -59,6 +58,7 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState(today);
   const [selectedEntries, setSelectedEntries] = useState([]);
+  const [selectedIds, setSelectedIds] = useState(new Set());
   const [banks, setBanks] = useState([]);
   const [bankName, setBankName] = useState("");
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -182,28 +182,29 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
     }
   };
 
-  const handleSelectToggle = (index, checked) => {
-    console.log("index:", index);
-    console.log("checked:", checked);
+  const getItemId = (item) => `${item.TR_SLNO}_${item.TYPE_NO}_${item.CHQNO}`;
 
-    setSelectedToggle((prev) => {
-      const updated = [...prev];
-      updated[index] = checked;
+  const handleSelectToggle = (item, checked) => {
+    const id = getItemId(item);
 
-      // selectedEntries
+    setSelectedIds((prev) => {
+      const updated = new Set(prev);
+      if (checked) {
+        updated.add(id);
+      } else {
+        updated.delete(id);
+      }
 
-      const total = pdcIssuedList.reduce((sum, item, i) => {
-        if (updated[i]) {
-          return sum + Number(item.AMOUNT || 0);
-        }
-        return sum;
-      }, 0);
+      const selectedItems = pdcIssuedList.filter((entry) =>
+        updated.has(getItemId(entry)),
+      );
+      const total = selectedItems.reduce(
+        (sum, entry) => sum + Number(entry.AMOUNT || 0),
+        0,
+      );
 
       setSumOfAmounts(total);
-
-      const selectedItems = pdcIssuedList.filter((_, i) => updated[i]);
       setSelectedEntries(selectedItems);
-      console.log("selectedItems:", selectedItems);
 
       return updated;
     });
@@ -809,9 +810,9 @@ const PDCIssued = ({ issueStoreAccounts, searchTerm }) => {
                         <input
                           type="checkbox"
                           className="peer sr-only"
-                          checked={!!selectedToggle[index]}
+                          checked={selectedIds.has(getItemId(acc))}
                           onChange={(e) =>
-                            handleSelectToggle(index, e.target.checked)
+                            handleSelectToggle(acc, e.target.checked)
                           }
                         />
                         <span

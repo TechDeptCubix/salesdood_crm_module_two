@@ -40,6 +40,7 @@ import { HiOutlineOfficeBuilding } from "react-icons/hi";
 
 import CreditCustomerList from "../components/common/CreditCustomerList";
 import Modal from "../components/common/CommonModal";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 const Reciept = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode");
@@ -262,7 +263,7 @@ const Reciept = () => {
 
   useEffect(() => {
     const rate = (selectedCurrency || currencies[0])?.rate ?? 1;
-    setDifferenceAmount((amtRecieved * rate) - sumOfAmounts);
+    setDifferenceAmount(amtRecieved * rate - sumOfAmounts);
   }, [amtRecieved, sumOfAmounts, selectedCurrency, currencies]);
 
   useEffect(() => {
@@ -646,7 +647,8 @@ const Reciept = () => {
     } else if (selectedDebitAccount) {
       // Otherwise, fallback to the selected account object
       setInputDebitValue(
-        `${selectedDebitAccount.ACCOUNT} | ${selectedDebitAccount.DESCRIPTION || ""
+        `${selectedDebitAccount.ACCOUNT} | ${
+          selectedDebitAccount.DESCRIPTION || ""
         }`,
       );
     } else {
@@ -960,8 +962,14 @@ const Reciept = () => {
           account: inputDifferenceValueAccount || "",
           ref: "ON A/C",
           type: diffType2,
-          rate: diffType2 === "D" ? ((selectedCurrency || currencies[0])?.rate?.toFixed(6) || "") : "1.000000",
-          curno: diffType2 === "D" ? ((selectedCurrency || currencies[0])?.curno || "") : (defaultCurrency?.curno || ""),
+          rate:
+            diffType2 === "D"
+              ? (selectedCurrency || currencies[0])?.rate?.toFixed(6) || ""
+              : "1.000000",
+          curno:
+            diffType2 === "D"
+              ? (selectedCurrency || currencies[0])?.curno || ""
+              : defaultCurrency?.curno || "",
           accountype: "3",
         };
       }
@@ -1058,38 +1066,38 @@ const Reciept = () => {
 
   const filteredSearchedDebitAccounts = searchDebitAccountTerm
     ? filteredAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchDebitAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchDebitAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDebitAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDebitAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const filteredSearchedAccounts = searchCreditAccountTerm
     ? filteredAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchCreditAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchCreditAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchCreditAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchCreditAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const filteredSearchedDifferenceAccounts = searchDifferenceAccountTerm
     ? filteredCreditAccounts.filter(
-      (acc) =>
-        acc.ACCOUNT.toString()
-          .toLowerCase()
-          .includes(searchDifferenceAccountTerm.toLowerCase()) ||
-        acc.DESCRIPTION.toLowerCase().includes(
-          searchDifferenceAccountTerm.toLowerCase(),
-        ),
-    )
+        (acc) =>
+          acc.ACCOUNT.toString()
+            .toLowerCase()
+            .includes(searchDifferenceAccountTerm.toLowerCase()) ||
+          acc.DESCRIPTION.toLowerCase().includes(
+            searchDifferenceAccountTerm.toLowerCase(),
+          ),
+      )
     : filteredAccounts;
 
   const navigate = useNavigate();
@@ -1318,7 +1326,20 @@ const Reciept = () => {
               <input
                 type="date"
                 value={jvDate}
-                onChange={(e) => setJvDate(e.target.value)} // update state
+                onChange={(e) => {
+                  const selectedDate = e.target.value;
+                  const today = new Date().toISOString().split("T")[0];
+
+                  if (checkIfUserHasAccess("->AC") && selectedDate > today) {
+                    return;
+                  }
+                  setJvDate(e.target.value);
+                }}
+                max={
+                  checkIfUserHasAccess("->AC")
+                    ? new Date().toISOString().split("T")[0]
+                    : undefined
+                }
                 className="w-full bg-white  text-gray-700 border border-gray-300 focus:ring-blue-500 focus:border-blue-500 px-2 py-1 rounded mt-1"
               />
             </div>
@@ -1410,7 +1431,7 @@ const Reciept = () => {
                 filteredAccounts?.length > 0 && (
                   <ul
                     className="absolute bg-white border border-gray-300 w-full mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
-                  // onMouseDown={(e) => e.preventDefault()}
+                    // onMouseDown={(e) => e.preventDefault()}
                   >
                     {filteredAccounts?.map((acc, i) => (
                       <li
@@ -1451,10 +1472,11 @@ const Reciept = () => {
               </label>
               <div
                 ref={crInputWrapperRef}
-                className={`flex items-center border border-gray-300 w-full   rounded px-3 py-2 ${crInputWrapperFocus
-                  ? "ring-2 ring-blue-500 border-blue-500"
-                  : ""
-                  }`}
+                className={`flex items-center border border-gray-300 w-full   rounded px-3 py-2 ${
+                  crInputWrapperFocus
+                    ? "ring-2 ring-blue-500 border-blue-500"
+                    : ""
+                }`}
               >
                 <input
                   ref={crInputRef}
@@ -1484,14 +1506,14 @@ const Reciept = () => {
 
                 {(selectedCreditAccount ||
                   (inputCreditValue && inputCreditValue !== "-")) && (
-                    <button
-                      type="button"
-                      className="ml-2 text-gray-700 hover:text-gray-900"
-                      onClick={clearCreditAccounts}
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="ml-2 text-gray-700 hover:text-gray-900"
+                    onClick={clearCreditAccounts}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </button>
+                )}
               </div>
               {/* Dropdown */}
               {creditDropdownOpen &&
@@ -1499,7 +1521,7 @@ const Reciept = () => {
                 filteredCreditAccounts?.length > 0 && (
                   <ul
                     className="absolute bg-white border border-gray-300 mt-1 max-h-44 shadow-lg overflow-y-auto z-10"
-                  // onMouseDown={(e) => e.preventDefault()}
+                    // onMouseDown={(e) => e.preventDefault()}
                   >
                     {filteredCreditAccounts?.map((acc, i) => (
                       <li
@@ -1587,10 +1609,11 @@ const Reciept = () => {
                       <input
                         value={chequeNO}
                         onChange={(e) => setChequeNO(e.target.value)}
-                        className={`w-full px-2 py-1 rounded mt-1 border ${!chequeNO && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
-                          }`}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeNO && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
                         required={isChequeRequired}
                       />
                     </div>
@@ -1603,10 +1626,11 @@ const Reciept = () => {
                         type="date"
                         value={chequeDate}
                         onChange={(e) => setChequeDate(e.target.value)}
-                        className={`w-full px-2 py-1 rounded mt-1 border ${!chequeDate && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
-                          }`}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeDate && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
                         required={isChequeRequired}
                       />
                     </div>
@@ -1619,10 +1643,11 @@ const Reciept = () => {
                         type="text"
                         value={chequeBank}
                         onChange={(e) => setChequeBank(e.target.value)}
-                        className={`w-full px-2 py-1 rounded mt-1 border ${!chequeBank && isChequeRequired
-                          ? "border-red-500"
-                          : "border-gray-300"
-                          }`}
+                        className={`w-full px-2 py-1 rounded mt-1 border ${
+                          !chequeBank && isChequeRequired
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
                         required={isChequeRequired}
                       />
                     </div>
@@ -1839,7 +1864,7 @@ const Reciept = () => {
                         // :
                         (differenceAmount < 0
                           ? Math.abs(Number(differenceAmount || 0))
-                          : -(Number(differenceAmount || 0))
+                          : -Number(differenceAmount || 0)
                         ).toFixed(2)
                       }
                       className="cursor-not-allowed w-[55%] border-none text-right bg-transparent px-2 py-1 rounded"
@@ -1862,7 +1887,6 @@ const Reciept = () => {
 
         {/* Totals & Controls Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 text-sm my-2 max-w-7xl mx-auto w-full bg-white p-2 rounded-lg">
-
           {/* Left Section: Filter toggle and Search input */}
           {isTableVisible && !isOnAc && (
             <div className="flex items-center gap-4 flex-1 min-w-[280px]">
@@ -1890,7 +1914,9 @@ const Reciept = () => {
           "
                   ></span>
                 </label>
-                <span className="text-sm font-medium whitespace-nowrap">Filter By Date</span>
+                <span className="text-sm font-medium whitespace-nowrap">
+                  Filter By Date
+                </span>
               </div>
 
               {/* Search Input */}
@@ -1911,7 +1937,9 @@ const Reciept = () => {
           {isTableVisible && isFilterByDate && (
             <div className="flex items-center gap-3 bg-gray-50 p-1.5 rounded-md border border-gray-100">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-medium text-gray-600 whitespace-nowrap">From:</label>
+                <label className="text-xs font-medium text-gray-600 whitespace-nowrap">
+                  From:
+                </label>
                 <input
                   type="date"
                   value={fromDate}
@@ -1920,7 +1948,9 @@ const Reciept = () => {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-xs font-medium text-gray-600 whitespace-nowrap">To:</label>
+                <label className="text-xs font-medium text-gray-600 whitespace-nowrap">
+                  To:
+                </label>
                 <input
                   type="date"
                   value={toDate}
@@ -1954,25 +1984,33 @@ const Reciept = () => {
               <button
                 onClick={onSaveReceipt}
                 disabled={
-                  (!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
+                  (!isOnAc &&
+                    transferAccountBlock &&
+                    inputDifferenceValue?.length < 1) ||
+                  isChequeInvalid
                 }
                 className={`relative font-medium text-sm px-4 py-1.5 pl-5 h-[2.5em] rounded-[0.7em] flex items-center overflow-hidden cursor-pointer group transition disabled:opacity-100 disabled:cursor-not-allowed
-          ${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1) || isChequeInvalid
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-blue-500 text-white hover:bg-blue-600"
-                  }`}
+          ${
+            (!isOnAc &&
+              transferAccountBlock &&
+              inputDifferenceValue?.length < 1) ||
+            isChequeInvalid
+              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
               >
                 <span className="mr-8 whitespace-nowrap">
                   {isEditMode ? "Save Edit" : "Save"}
                 </span>
-                <div
-                  className="absolute right-[0.2em] bg-white h-[2.1em] w-[2.1em] rounded-[0.5em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.4em)] active:scale-95"
-                >
+                <div className="absolute right-[0.2em] bg-white h-[2.1em] w-[2.1em] rounded-[0.5em] flex items-center justify-center transition-all duration-300 group-hover:w-[calc(100%-0.4em)] active:scale-95">
                   <FaSave
-                    className={`${(!isOnAc && transferAccountBlock && inputDifferenceValue?.length < 1)
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-blue-500"
-                      }`}
+                    className={`${
+                      !isOnAc &&
+                      transferAccountBlock &&
+                      inputDifferenceValue?.length < 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-blue-500"
+                    }`}
                   />
                 </div>
               </button>
@@ -2032,14 +2070,14 @@ const Reciept = () => {
                 />
                 {(selectedDifferenceAccount ||
                   (inputDifferenceValue && inputDifferenceValue !== "-")) && (
-                    <button
-                      type="button"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                      onClick={clearDifferenceAccounts}
-                    >
-                      <ClearIcon fontSize="small" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    onClick={clearDifferenceAccounts}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </button>
+                )}
               </div>
               {/* Dropdown */}
               {differenceDropdownOpen && filteredCreditAccounts?.length > 0 && (
@@ -2094,8 +2132,6 @@ const Reciept = () => {
       )}
 
       {/* Outstanding Table */}
-
-
 
       {isTableVisible && !isOnAc && (
         <div className="max-h-[800px] max-w-7xl mx-auto overflow-y-auto border rounded mb-20 bg-white">
@@ -2158,49 +2194,66 @@ const Reciept = () => {
             </thead>
             <tbody>
               {(() => {
-                const filtered = (outstandingRV || []).reduce((acc, item, idx) => {
-                  if (!outstandingSearchTerm) { acc.push({ item, idx }); return acc; }
-                  const term = outstandingSearchTerm.toLowerCase();
-                  if (
-                    String(item.INV || "").toLowerCase().includes(term) ||
-                    String(item.DESCR || "").toLowerCase().includes(term) ||
-                    String(item.BALAMT || "").toLowerCase().includes(term) ||
-                    String(item.JOBCODE || "").toLowerCase().includes(term) ||
-                    String(item.CUR || "").toLowerCase().includes(term)
-                  ) {
-                    acc.push({ item, idx });
-                  }
-                  return acc;
-                }, []);
-                return filtered.length > 0 ? filtered.map(({ item: outRV, idx: index }) => (
-                  <tr key={index}>
-                    <td className="border w-24 bg-white ">
-                      <input
-                        type="number"
-                        value={amounts[index] ?? ""}
-                        onChange={(e) =>
-                          handleAmountChange(index, e.target.value)
-                        }
-                        className="w-full border-none  text-right rounded"
-                      />
-                    </td>
-                    {/* <td className="border bg-white px-2 py-1 text-right">{outRV?.SELECT}</td> */}
-                    <td className="border w-24  bg-white px-2 py-1 text-center">
-                      <label className="relative inline-block w-[3.5em] h-[2em]">
+                const filtered = (outstandingRV || []).reduce(
+                  (acc, item, idx) => {
+                    if (!outstandingSearchTerm) {
+                      acc.push({ item, idx });
+                      return acc;
+                    }
+                    const term = outstandingSearchTerm.toLowerCase();
+                    if (
+                      String(item.INV || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.DESCR || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.BALAMT || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.JOBCODE || "")
+                        .toLowerCase()
+                        .includes(term) ||
+                      String(item.CUR || "")
+                        .toLowerCase()
+                        .includes(term)
+                    ) {
+                      acc.push({ item, idx });
+                    }
+                    return acc;
+                  },
+                  [],
+                );
+                return filtered.length > 0 ? (
+                  filtered.map(({ item: outRV, idx: index }) => (
+                    <tr key={index}>
+                      <td className="border w-24 bg-white ">
                         <input
-                          type="checkbox"
-                          className="peer sr-only"
-                          checked={!!selectedToggle[index]}
+                          type="number"
+                          value={amounts[index] ?? ""}
                           onChange={(e) =>
-                            handleSelectToggle(
-                              index,
-                              e.target.checked,
-                              outRV?.BALAMT,
-                            )
+                            handleAmountChange(index, e.target.value)
                           }
+                          className="w-full border-none  text-right rounded"
                         />
-                        <span
-                          className="
+                      </td>
+                      {/* <td className="border bg-white px-2 py-1 text-right">{outRV?.SELECT}</td> */}
+                      <td className="border w-24  bg-white px-2 py-1 text-center">
+                        <label className="relative inline-block w-[3.5em] h-[2em]">
+                          <input
+                            type="checkbox"
+                            className="peer sr-only"
+                            checked={!!selectedToggle[index]}
+                            onChange={(e) =>
+                              handleSelectToggle(
+                                index,
+                                e.target.checked,
+                                outRV?.BALAMT,
+                              )
+                            }
+                          />
+                          <span
+                            className="
       absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all duration-300 ease-in-out
       after:content-[''] after:absolute after:top-[4px] after:left-[4px] 
       after:w-[1.5em] after:h-[1.5em] after:bg-white after:rounded-full
@@ -2212,67 +2265,67 @@ const Reciept = () => {
       peer-active:after:w-[3em]
       peer-checked:peer-active:after:translate-x-[0.5em]
     "
-                        ></span>
-                      </label>
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-right">
-                      {outRV?.BALAMT}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {outRV?.INV}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-center">
-                      {dayjs(outRV?.INVDATE).format("DD/MM/YYYY")}
-                    </td>
-                    <td className="border bg-white px-2 py-1 text-left">
-                      {outRV?.DESCR}
-                    </td>
-                    {isExtendTable && (
-                      <>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outRV?.JOBCODE}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outRV?.COSTC}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.CUR}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.RATE}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.FCBalAmt}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.INVAMOUNT}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.RETAMT}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-right">
-                          {outRV?.ReturnDt}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outRV?.SALESMAN}
-                        </td>
-                        <td className="border bg-white px-2 py-1 text-center">
-                          {outRV?.DEPTNO}
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))
-                  : (
-                    <tr>
-                      <td
-                        colSpan={isExtendTable ? 11 : 6}
-                        className="text-center py-4 text-gray-500"
-                      >
-                        No outstanding data available
+                          ></span>
+                        </label>
                       </td>
+                      <td className="border bg-white px-2 py-1 text-right">
+                        {outRV?.BALAMT}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-center">
+                        {outRV?.INV}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-center">
+                        {dayjs(outRV?.INVDATE).format("DD/MM/YYYY")}
+                      </td>
+                      <td className="border bg-white px-2 py-1 text-left">
+                        {outRV?.DESCR}
+                      </td>
+                      {isExtendTable && (
+                        <>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outRV?.JOBCODE}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outRV?.COSTC}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.CUR}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.RATE}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.FCBalAmt}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.INVAMOUNT}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.RETAMT}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-right">
+                            {outRV?.ReturnDt}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outRV?.SALESMAN}
+                          </td>
+                          <td className="border bg-white px-2 py-1 text-center">
+                            {outRV?.DEPTNO}
+                          </td>
+                        </>
+                      )}
                     </tr>
-                  );
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={isExtendTable ? 11 : 6}
+                      className="text-center py-4 text-gray-500"
+                    >
+                      No outstanding data available
+                    </td>
+                  </tr>
+                );
               })()}
             </tbody>
           </table>

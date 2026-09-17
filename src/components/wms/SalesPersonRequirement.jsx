@@ -1,0 +1,1422 @@
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { PDFViewer } from "@react-pdf/renderer";
+import {
+  Search,
+  Plus,
+  X,
+  Edit,
+  Printer,
+  Check,
+  ChevronDown,
+  Users,
+  Upload,
+  ClipboardList,
+  Trash2,
+} from "lucide-react";
+import useApi from "../../hooks/useApi";
+import SalesPersonRequirementPDF from "./SalesPersonRequirementPDF";
+import Modal from "../common/CommonModal";
+
+const MODULE_OPTIONS = [
+  "Sales Invoice",
+  "Quotation",
+  "Sales Order",
+  "Purchase Invoice",
+  "Purchase Order",
+  "Inventory",
+  "Accounting",
+  "Payroll",
+  "CRM",
+  "POS",
+  "Warehouse",
+  "Fixed Assets",
+];
+
+const PRODUCT_OPTIONS = [
+  { key: "mobileApp", label: "Mobile App" },
+  { key: "bondtime", label: "Bondtime" },
+  { key: "topline", label: "Topline" },
+  { key: "salesdoodWeb", label: "Salesdood Web" },
+];
+
+const SERVICE_CATEGORIES = ["Software", "Hardware"];
+
+const SalesPersonRequirement = () => {
+  const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
+  const API_PATHS_DATA = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : [];
+  const REPORT_HEADER_IMAGE = API_PATHS_DATA[0]?.REP_HEADER || "";
+
+  const { request } = useApi();
+
+  // --- Data states ---
+  const [requirements, setRequirements] = useState(() => {
+    try {
+      const saved = localStorage.getItem("salesperson_requirements");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [employees, setEmployees] = useState([]);
+  const [loadingEmployees, setLoadingEmployees] = useState(false);
+
+  const [serviceTypes, setServiceTypes] = useState([]);
+  const [loadingServiceTypes, setLoadingServiceTypes] = useState(false);
+
+  const [clientsList, setClientsList] = useState([]);
+  const [loadingClients, setLoadingClients] = useState(false);
+
+  // --- UI states ---
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [printRecord, setPrintRecord] = useState(null);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
+
+  const [newEmpName, setNewEmpName] = useState("");
+  const [showAddEmp, setShowAddEmp] = useState(false);
+
+  const [isAddServiceTypeOpen, setIsAddServiceTypeOpen] = useState(false);
+  const [newServiceTypeName, setNewServiceTypeName] = useState("");
+
+  const [isCustomClient, setIsCustomClient] = useState(false);
+  const [clientSearchQuery, setClientSearchQuery] = useState("");
+  const [isClientDropdownOpen, setIsClientDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // --- Fetch Customers from API ---
+  const fetchCustomers = useCallback(
+    async (query = "-") => {
+      setLoadingClients(true);
+      try {
+        const url = `${BASE_URL}/api/CRMAccountList/${COMPANY_CODE}/ACCOUNTLIST/${DEPARTMENT}/Customers/-/${query}`;
+        const response = await request({ url, method: "GET" });
+        if (Array.isArray(response)) {
+          const mapped = response.map((item) => ({
+            name: (item.DESCRIPTION || "").trim(),
+            accountCode: item.ACCOUNT || "",
+            contactNo: item.Contact_No || "",
+          }));
+          setClientsList(mapped);
+        }
+      } catch (err) {
+        console.error("Failed to fetch customers", err);
+        setClientsList([]);
+      } finally {
+        setLoadingClients(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
+  );
+
+  // --- Fetch Employees from API ---
+  const fetchEmployees = useCallback(async () => {
+    setLoadingEmployees(true);
+    try {
+      const url = `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`;
+      const response = await request({ url, method: "GET" });
+      if (Array.isArray(response)) {
+        const empList = response
+          .map((emp) => (emp.Name || "").trim())
+          .filter((n) => n !== "");
+        setEmployees(empList);
+      }
+    } catch (err) {
+      console.error("Failed to fetch employees", err);
+      setEmployees([]);
+    } finally {
+      setLoadingEmployees(false);
+    }
+  }, [BASE_URL, COMPANY_CODE]);
+
+  // --- Fetch Service Types from API ---
+  const fetchServiceTypes = useCallback(async (category = "") => {
+    setLoadingServiceTypes(true);
+    try {
+      const endpoint = category === "Software"
+        ? "SOFTWARESERVICES"
+        : category === "Hardware"
+          ? "HARDWARESERVICES"
+          : "SERVICES";
+      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
+      const response = await request({ url, method: "GET" });
+      if (Array.isArray(response)) {
+        const names = response
+          .map((item) => item.Description || item.Name || "")
+          .filter((n) => n.trim() !== "");
+        setServiceTypes(names);
+      }
+    } catch (err) {
+      console.error("Failed to fetch service types", err);
+      setServiceTypes([]);
+    } finally {
+      setLoadingServiceTypes(false);
+    }
+  }, [BASE_URL, COMPANY_CODE]);
+
+  // --- Effects ---
+  useEffect(() => {
+    fetchCustomers();
+    fetchEmployees();
+    fetchServiceTypes(formData.serviceCategory);
+  }, []);
+
+  useEffect(() => {
+    if (formData.serviceCategory) {
+      fetchServiceTypes(formData.serviceCategory);
+    }
+  }, [formData.serviceCategory]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsClientDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "salesperson_requirements",
+      JSON.stringify(requirements),
+    );
+  }, [requirements]);
+
+  // --- Form State ---
+  const initialFormState = {
+    clientName: "",
+    customClientName: "",
+    contactPerson: "",
+    contactPhone: "",
+    serviceType: "",
+    serviceCategory: "",
+    branchCount: "",
+    locationCount: "",
+    usersCount: "",
+    requirements: [{ module: "", description: "" }],
+    hasNewRequirements: false,
+    dataTransfer: "No",
+    dataTransferOldSoftware: "",
+    dataTransferVolume: "",
+    estimatedLiveDate: "",
+    assignedEmployees: [],
+    details: "",
+    nextScheduleDate: "",
+    status: "Pending",
+    modulesAgreed: [],
+    productsCommitted: {
+      mobileApp: { committed: false, description: "" },
+      bondtime: { committed: false, description: "" },
+      topline: { committed: false, description: "" },
+      salesdoodWeb: { committed: false, description: "" },
+    },
+  };
+
+  const [formData, setFormData] = useState(initialFormState);
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      };
+      if (name === "serviceCategory") {
+        updated.serviceType = "";
+      }
+      if (name === "nextScheduleDate" && value) {
+        const conflicts = [];
+        for (const emp of prev.assignedEmployees) {
+          const conflict = requirements.find(
+            (req) =>
+              req.id !== editingId &&
+              req.nextScheduleDate === value &&
+              req.assignedEmployees?.includes(emp),
+          );
+          if (conflict) {
+            conflicts.push(
+              `${emp} (Client: ${conflict.clientName}, ID: ${conflict.id})`,
+            );
+          }
+        }
+        if (conflicts.length > 0) {
+          alert(
+            `The following employees already have a schedule on ${value}:\n${conflicts.join("\n")}`,
+          );
+        }
+      }
+      return updated;
+    });
+  };
+
+  const checkEmployeeScheduleConflict = (empName, scheduleDate) => {
+    if (!scheduleDate) return null;
+    const conflict = requirements.find(
+      (req) =>
+        req.id !== editingId &&
+        req.nextScheduleDate === scheduleDate &&
+        req.assignedEmployees?.includes(empName),
+    );
+    return conflict || null;
+  };
+
+  const handleEmployeeToggle = (empName) => {
+    setFormData((prev) => {
+      const exists = prev.assignedEmployees.includes(empName);
+      if (!exists && prev.nextScheduleDate) {
+        const conflict = checkEmployeeScheduleConflict(
+          empName,
+          prev.nextScheduleDate,
+        );
+        if (conflict) {
+          alert(
+            `${empName} already has a schedule on ${prev.nextScheduleDate} (Client: ${conflict.clientName}, ID: ${conflict.id}).`,
+          );
+        }
+      }
+      return {
+        ...prev,
+        assignedEmployees: exists
+          ? prev.assignedEmployees.filter((e) => e !== empName)
+          : [...prev.assignedEmployees, empName],
+      };
+    });
+  };
+
+  const handleAddRequirement = () => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: [...prev.requirements, { module: "", description: "" }],
+    }));
+  };
+
+  const handleModuleAgreedToggle = (module) => {
+    setFormData((prev) => {
+      const exists = prev.modulesAgreed.includes(module);
+      return {
+        ...prev,
+        modulesAgreed: exists
+          ? prev.modulesAgreed.filter((m) => m !== module)
+          : [...prev.modulesAgreed, module],
+      };
+    });
+  };
+
+  const handleProductCommittedChange = (productKey, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      productsCommitted: {
+        ...prev.productsCommitted,
+        [productKey]: {
+          ...prev.productsCommitted[productKey],
+          [field]: value,
+        },
+      },
+    }));
+  };
+
+  const handleRemoveRequirement = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: prev.requirements.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleRequirementChange = (index, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: prev.requirements.map((r, i) =>
+        i === index ? { ...r, [field]: value } : r,
+      ),
+    }));
+  };
+
+  const handleAddServiceType = () => {
+    if (!newServiceTypeName.trim()) return;
+    if (serviceTypes.includes(newServiceTypeName.trim())) {
+      alert("Service type already exists.");
+      return;
+    }
+    setServiceTypes((prev) => [...prev, newServiceTypeName.trim()]);
+    setNewServiceTypeName("");
+    setIsAddServiceTypeOpen(false);
+  };
+
+  const handleAddEmployee = () => {
+    if (!newEmpName.trim()) return;
+    if (employees.includes(newEmpName.trim())) {
+      alert("Employee already exists.");
+      return;
+    }
+    setEmployees((prev) => [...prev, newEmpName.trim()]);
+    setNewEmpName("");
+    setShowAddEmp(false);
+  };
+
+  const handleRemoveEmployee = (name) => {
+    setEmployees((prev) => prev.filter((e) => e !== name));
+  };
+
+  const handleOpenCreateModal = () => {
+    setEditingId(null);
+    setFormData(initialFormState);
+    setIsCustomClient(false);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (record) => {
+    setEditingId(record.id);
+    setFormData({
+      ...record,
+      assignedEmployees: record.assignedEmployees || [],
+      requirements:
+        record.requirements && record.requirements.length > 0
+          ? record.requirements
+          : [{ module: "", description: "" }],
+      hasNewRequirements: record.hasNewRequirements || false,
+      serviceCategory: record.serviceCategory || "",
+      modulesAgreed: record.modulesAgreed || [],
+      productsCommitted: record.productsCommitted || {
+        mobileApp: { committed: false, description: "" },
+        bondtime: { committed: false, description: "" },
+        topline: { committed: false, description: "" },
+        salesdoodWeb: { committed: false, description: "" },
+      },
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm("Are you sure you want to delete this requirement?")) {
+      setRequirements((prev) => prev.filter((r) => r.id !== id));
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const finalClientName = isCustomClient
+      ? formData.customClientName
+      : formData.clientName;
+
+    if (!finalClientName.trim()) {
+      alert("Please select or enter a client name.");
+      return;
+    }
+
+    if (formData.assignedEmployees.length === 0) {
+      alert("Please select at least one assigned person.");
+      return;
+    }
+
+    const record = {
+      ...formData,
+      clientName: finalClientName,
+    };
+
+    if (editingId) {
+      setRequirements((prev) =>
+        prev.map((r) =>
+          r.id === editingId ? { ...record, id: editingId } : r,
+        ),
+      );
+      console.log("Updated payload:", { ...record, id: editingId });
+      alert("Requirement updated successfully!");
+    } else {
+      const newId = `REQ-${Date.now().toString(36).toUpperCase()}`;
+      setRequirements((prev) => [{ ...record, id: newId }, ...prev]);
+      console.log("Created payload:", { ...record, id: newId });
+      alert("Requirement created successfully!");
+    }
+
+    setIsModalOpen(false);
+    setEditingId(null);
+    setFormData(initialFormState);
+    setIsCustomClient(false);
+    setClientSearchQuery("");
+  };
+
+  // --- Filtered clients from API ---
+  const filteredClients = clientsList.filter(
+    (c) =>
+      c.name.toLowerCase().includes(clientSearchQuery.toLowerCase()) ||
+      c.accountCode.toLowerCase().includes(clientSearchQuery.toLowerCase()),
+  );
+
+  const filteredRequirements = requirements.filter((item) => {
+    const matchesSearch = item.clientName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      filterStatus === "All" || item.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="p-4 relative">
+      <div className="">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">
+              Salesperson Requirements
+            </h1>
+            <p className="text-sm text-gray-500">
+              Track client requirements, customizations, data transfer, and
+              implementation details.
+            </p>
+          </div>
+          <button
+            onClick={handleOpenCreateModal}
+            className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
+          >
+            <Plus size={18} />
+            Log New Requirement
+          </button>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={18}
+            />
+            <input
+              type="text"
+              placeholder="Search by Client Name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm"
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 items-center">
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-gray-700"
+            >
+              <option value="All">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+            <button
+              onClick={() => setShowAddEmp(true)}
+              className="flex items-center gap-1 px-3 py-2 text-sm text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 transition"
+            >
+              <Users size={14} />
+              Manage Team
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[1000px]">
+              <thead>
+                <tr className="bg-gray-100 text-gray-700 text-xs font-semibold border-b border-gray-200">
+                  <th className="px-3 py-2.5 whitespace-nowrap">ID</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Client</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">
+                    Service Type
+                  </th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Branches</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Locations</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Users</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap max-w-[180px]">
+                    Assigned To
+                  </th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">
+                    Data Transfer
+                  </th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Est. Live</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                  <th className="px-3 py-2.5 text-center whitespace-nowrap sticky right-0 bg-gray-100 z-10">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200 text-xs text-gray-600">
+                {filteredRequirements.length > 0 ? (
+                  filteredRequirements.map((record) => (
+                    <tr key={record.id} className="hover:bg-gray-50 transition">
+                      <td className="px-3 py-2.5 font-semibold text-blue-600 whitespace-nowrap">
+                        {record.id}
+                      </td>
+                      <td
+                        className="px-3 py-2.5 font-medium text-gray-800 max-w-[150px] truncate"
+                        title={record.clientName}
+                      >
+                        {record.clientName}
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {record.serviceType || "-"}
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {record.branchCount || "-"}
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {record.locationCount || "-"}
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {record.usersCount || "-"}
+                      </td>
+                      <td className="px-3 py-2.5 max-w-[180px]">
+                        <div className="flex gap-1 overflow-hidden flex-wrap">
+                          {record.assignedEmployees &&
+                          record.assignedEmployees.length > 0 ? (
+                            record.assignedEmployees
+                              .slice(0, 2)
+                              .map((emp, i) => (
+                                <span
+                                  key={i}
+                                  className="bg-gray-100 border border-gray-200 text-gray-700 text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                                >
+                                  {emp}
+                                </span>
+                              ))
+                          ) : (
+                            <span className="text-gray-400 text-[10px]">
+                              Unassigned
+                            </span>
+                          )}
+                          {record.assignedEmployees &&
+                            record.assignedEmployees.length > 2 && (
+                              <span className="text-blue-600 text-[10px] whitespace-nowrap shrink-0 font-medium">
+                                +{record.assignedEmployees.length - 2} more
+                              </span>
+                            )}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
+                            record.dataTransfer === "Yes"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {record.dataTransfer || "No"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">
+                        {record.estimatedLiveDate || "-"}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
+                            record.status === "Completed"
+                              ? "bg-green-100 text-green-700"
+                              : record.status === "In Progress"
+                                ? "bg-blue-100 text-blue-700"
+                                : record.status === "On Hold"
+                                  ? "bg-yellow-100 text-yellow-700"
+                                  : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {record.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 sticky right-0 bg-white z-10">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => handleEdit(record)}
+                            className="p-1 text-blue-600 hover:bg-blue-50 rounded transition"
+                            title="Edit Entry"
+                          >
+                            <Edit size={14} />
+                          </button>
+                          <button
+                            onClick={() => setPrintRecord(record)}
+                            className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
+                            title="Print Preview"
+                          >
+                            <Printer size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(record.id)}
+                            className="p-1 text-red-500 hover:bg-red-50 rounded transition"
+                            title="Delete Entry"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="11" className="p-6 text-center text-gray-400">
+                      No matching requirement records found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Add/Edit Modal */}
+        <Modal
+          isOpen={isModalOpen}
+          title={editingId ? "Edit Requirement" : "Add New Requirement"}
+          size="xxl"
+          onClose={() => setIsModalOpen(false)}
+        >
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 overflow-y-auto"
+          >
+            {/* Client, Contact, Service Type */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="relative" ref={dropdownRef}>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Client Name *
+                </label>
+                {!isCustomClient ? (
+                  <div>
+                    <div
+                      onClick={() =>
+                        setIsClientDropdownOpen(!isClientDropdownOpen)
+                      }
+                      className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white cursor-pointer flex justify-between items-center focus:ring-2 focus:ring-blue-500"
+                    >
+                      <span
+                        className={
+                          formData.clientName
+                            ? "text-gray-800 font-medium"
+                            : "text-gray-400"
+                        }
+                      >
+                        {formData.clientName || "Select Client..."}
+                      </span>
+                      <ChevronDown size={16} className="text-gray-400" />
+                    </div>
+
+                    {isClientDropdownOpen && (
+                      <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-hidden flex flex-col">
+                        <div className="p-2 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
+                          <Search size={14} className="text-gray-400" />
+                          <input
+                            type="text"
+                            autoFocus
+                            placeholder="Search Name or Code..."
+                            value={clientSearchQuery}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setClientSearchQuery(val);
+                              fetchCustomers(val || "-");
+                            }}
+                            className="w-full bg-transparent text-xs focus:outline-none"
+                          />
+                        </div>
+                        <div className="overflow-y-auto max-h-48">
+                          {loadingClients ? (
+                            <div className="p-3 text-xs text-gray-400 text-center">
+                              Loading clients...
+                            </div>
+                          ) : filteredClients.length > 0 ? (
+                            filteredClients.map((client, index) => (
+                              <div
+                                key={index}
+                                onClick={() => {
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    clientName: `${client.name} (${client.accountCode})`,
+                                    customClientName: client.accountCode,
+                                    contactPerson:
+                                      prev.contactPerson ||
+                                      client.contactNo ||
+                                      "",
+                                  }));
+                                  setIsClientDropdownOpen(false);
+                                  setClientSearchQuery("");
+                                }}
+                                className="p-2.5 text-xs hover:bg-blue-50 cursor-pointer flex justify-between items-center border-b border-gray-50 last:border-0"
+                              >
+                                <span className="font-medium text-gray-800">
+                                  {client.name}
+                                </span>
+                                <span className="text-gray-400 font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">
+                                  {client.accountCode}
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="p-3 text-xs text-gray-400 text-center">
+                              No clients match.
+                            </div>
+                          )}
+                          <div
+                            onClick={() => {
+                              setIsCustomClient(true);
+                              setIsClientDropdownOpen(false);
+                              setClientSearchQuery("");
+                            }}
+                            className="p-2.5 text-xs text-blue-600 hover:bg-blue-50 cursor-pointer font-medium border-t border-gray-100"
+                          >
+                            + Add New Customer Name
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      name="customClientName"
+                      required
+                      placeholder="Enter new customer name"
+                      value={formData.customClientName}
+                      onChange={handleInputChange}
+                      className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomClient(false);
+                        setFormData((prev) => ({
+                          ...prev,
+                          customClientName: "",
+                        }));
+                      }}
+                      className="px-2 py-1 text-xs text-gray-500 hover:text-gray-700 underline shrink-0"
+                    >
+                      Search List
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Contact Person
+                </label>
+                <input
+                  type="text"
+                  name="contactPerson"
+                  placeholder="e.g. Jane Doe"
+                  value={formData.contactPerson}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  name="contactPhone"
+                  placeholder="e.g. +1 (555) 000-0000"
+                  value={formData.contactPhone}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Service Category & Type */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Service Category *
+                </label>
+                <select
+                  name="serviceCategory"
+                  value={formData.serviceCategory}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Select Category</option>
+                  {SERVICE_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Service Type
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    name="serviceType"
+                    value={formData.serviceType}
+                    onChange={handleInputChange}
+                    disabled={!formData.serviceCategory}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-gray-100"
+                  >
+                    <option value="">
+                      {loadingServiceTypes
+                        ? "Loading..."
+                        : formData.serviceCategory
+                          ? "Select Service Type"
+                          : "Select Category first"}
+                    </option>
+                    {serviceTypes.map((st, i) => (
+                      <option key={i} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddServiceTypeOpen(true)}
+                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1 shrink-0"
+                    title="Add New Service Type"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+              </div>
+
+              <div></div>
+            </div>
+
+            {/* Users Count, Branch, Location */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Branch Count
+                </label>
+                <input
+                  type="number"
+                  name="branchCount"
+                  min="0"
+                  placeholder="e.g. 3"
+                  value={formData.branchCount}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Location Count
+                </label>
+                <input
+                  type="number"
+                  name="locationCount"
+                  min="0"
+                  placeholder="e.g. 5"
+                  value={formData.locationCount}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Users Count
+                </label>
+                <input
+                  type="number"
+                  name="usersCount"
+                  min="0"
+                  placeholder="e.g. 15"
+                  value={formData.usersCount}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Dates */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Estimated Live Date
+                </label>
+                <input
+                  type="date"
+                  name="estimatedLiveDate"
+                  value={formData.estimatedLiveDate}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Next Schedule Date
+                </label>
+                <input
+                  type="date"
+                  name="nextScheduleDate"
+                  value={formData.nextScheduleDate}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Has New Requirements Toggle */}
+            <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.hasNewRequirements}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      hasNewRequirements: e.target.checked,
+                      requirements: e.target.checked
+                        ? prev.requirements.length > 0
+                          ? prev.requirements
+                          : [{ module: "", description: "" }]
+                        : [{ module: "", description: "" }],
+                    }))
+                  }
+                  className="w-4 h-4 accent-emerald-600 rounded"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Has New Requirements?
+                </span>
+              </label>
+              <span className="text-xs text-gray-400">
+                Check if there are new module requirements to add
+              </span>
+            </div>
+
+            {/* Requirements & Customizations (Dynamic List) - only if hasNewRequirements */}
+            {formData.hasNewRequirements && (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList size={16} className="text-emerald-600" />
+                    <label className="text-sm font-semibold text-emerald-800">
+                      Requirements & Customizations
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddRequirement}
+                    className="flex items-center gap-1 px-2 py-1 text-xs text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-md transition font-medium"
+                  >
+                    <Plus size={12} />
+                    Add Module
+                  </button>
+                </div>
+                {formData.requirements.map((req, index) => (
+                  <div
+                    key={index}
+                    className="flex gap-2 items-start bg-white p-2 rounded-lg border border-emerald-200"
+                  >
+                    <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
+                      <select
+                        value={req.module}
+                        onChange={(e) =>
+                          handleRequirementChange(
+                            index,
+                            "module",
+                            e.target.value,
+                          )
+                        }
+                        className="border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                      >
+                        <option value="">Select Module</option>
+                        {MODULE_OPTIONS.map((m, i) => (
+                          <option key={i} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Small description..."
+                        value={req.description}
+                        onChange={(e) =>
+                          handleRequirementChange(
+                            index,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        className="md:col-span-2 border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    {formData.requirements.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRequirement(index)}
+                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition shrink-0"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Data Transfer (Compact) */}
+            <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <Upload size={16} className="text-purple-600" />
+                <label className="text-sm font-semibold text-purple-800">
+                  Data Transfer
+                </label>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label className="block text-xs font-medium text-purple-700 mb-1">
+                    Required?
+                  </label>
+                  <select
+                    name="dataTransfer"
+                    value={formData.dataTransfer}
+                    onChange={handleInputChange}
+                    className="w-full border border-purple-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  >
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                {formData.dataTransfer === "Yes" && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-medium text-purple-700 mb-1">
+                        Old Software
+                      </label>
+                      <input
+                        type="text"
+                        name="dataTransferOldSoftware"
+                        placeholder="Software name"
+                        value={formData.dataTransferOldSoftware}
+                        onChange={handleInputChange}
+                        className="w-full border border-purple-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-medium text-purple-700 mb-1">
+                        Volume / Details
+                      </label>
+                      <input
+                        type="text"
+                        name="dataTransferVolume"
+                        placeholder="e.g. 5000 records, SQL Server"
+                        value={formData.dataTransferVolume}
+                        onChange={handleInputChange}
+                        className="w-full border border-purple-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Modules Agreed */}
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <ClipboardList size={16} className="text-blue-600" />
+                <label className="text-sm font-semibold text-blue-800">
+                  Modules Agreed
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {MODULE_OPTIONS.map((module) => {
+                  const isSelected = formData.modulesAgreed.includes(module);
+                  return (
+                    <button
+                      key={module}
+                      type="button"
+                      onClick={() => handleModuleAgreedToggle(module)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                        isSelected
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                    >
+                      {isSelected && <Check size={12} />}
+                      {module}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Products Committed */}
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <ClipboardList size={16} className="text-amber-600" />
+                <label className="text-sm font-semibold text-amber-800">
+                  Products Committed
+                </label>
+              </div>
+              <div className="space-y-3">
+                {PRODUCT_OPTIONS.map(({ key, label }) => {
+                  const product = formData.productsCommitted[key] || {
+                    committed: false,
+                    description: "",
+                  };
+                  return (
+                    <div
+                      key={key}
+                      className="flex flex-col md:flex-row md:items-center gap-2 bg-white p-3 rounded-lg border border-amber-200"
+                    >
+                      <label className="flex items-center gap-2 min-w-[160px]">
+                        <input
+                          type="checkbox"
+                          checked={product.committed}
+                          onChange={(e) =>
+                            handleProductCommittedChange(
+                              key,
+                              "committed",
+                              e.target.checked,
+                            )
+                          }
+                          className="w-4 h-4 accent-amber-600 rounded"
+                        />
+                        <span className="text-sm font-medium text-gray-700">
+                          {label}
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Committed description..."
+                        value={product.description}
+                        onChange={(e) =>
+                          handleProductCommittedChange(
+                            key,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        className="flex-1 border border-amber-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Assigned Employees (Multi-Select Checkboxes) */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                Assigned Person(s) *
+              </label>
+              {loadingEmployees ? (
+                <div className="text-xs text-gray-400 py-2">
+                  Loading employees...
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                  {employees.map((emp, index) => {
+                    const isSelected = formData.assignedEmployees.includes(emp);
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => handleEmployeeToggle(emp)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                          isSelected
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                        }`}
+                      >
+                        {isSelected && <Check size={12} />}
+                        {emp}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Details & Status */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Details / Notes
+                </label>
+                <textarea
+                  name="details"
+                  rows="3"
+                  placeholder="Additional details, observations, or notes..."
+                  value={formData.details}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Status
+                </label>
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="On Hold">On Hold</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+              >
+                {editingId ? "Update Entry" : "Save Entry"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+
+        {/* Add Service Type Modal */}
+        {isAddServiceTypeOpen && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+              <div className="flex justify-between items-center p-4 border-b border-gray-200 bg-gray-50">
+                <h2 className="text-base font-bold text-gray-800">
+                  Add New Service Type
+                </h2>
+                <button
+                  onClick={() => {
+                    setIsAddServiceTypeOpen(false);
+                    setNewServiceTypeName("");
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Service Type Name *
+                  </label>
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="e.g. Installation"
+                    value={newServiceTypeName}
+                    onChange={(e) => setNewServiceTypeName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleAddServiceType();
+                    }}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddServiceTypeOpen(false);
+                      setNewServiceTypeName("");
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddServiceType}
+                    disabled={!newServiceTypeName.trim()}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Add Service Type
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Manage Employees Modal */}
+        <Modal
+          isOpen={showAddEmp}
+          title="Manage Team Members"
+          size="md"
+          onClose={() => setShowAddEmp(false)}
+        >
+          <div className="p-5 space-y-4">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Enter employee name"
+                value={newEmpName}
+                onChange={(e) => setNewEmpName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAddEmployee()}
+                className="flex-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              />
+              <button
+                onClick={handleAddEmployee}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+              >
+                Add
+              </button>
+            </div>
+            <div className="space-y-1 max-h-60 overflow-y-auto">
+              {employees.map((emp, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-50 group"
+                >
+                  <span className="text-sm text-gray-700">{emp}</span>
+                  <button
+                    onClick={() => handleRemoveEmployee(emp)}
+                    className="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+              {employees.length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-4">
+                  No team members added yet.
+                </p>
+              )}
+            </div>
+          </div>
+        </Modal>
+
+        {/* Print Modal */}
+        <Modal
+          isOpen={printRecord}
+          onClose={() => setPrintRecord(null)}
+          title={`Requirement Voucher - ${printRecord?.id || ""}`}
+          size="xl"
+        >
+          <div style={{ height: "75vh", minHeight: "500px" }}>
+            <PDFViewer width="100%" height="100%" showToolbar>
+              <SalesPersonRequirementPDF
+                record={printRecord}
+                REPORT_HEADER_IMAGE={REPORT_HEADER_IMAGE}
+              />
+            </PDFViewer>
+          </div>
+        </Modal>
+      </div>
+    </div>
+  );
+};
+
+export default SalesPersonRequirement;

@@ -201,17 +201,20 @@ const createStyles = (showFooterOnAllPages) =>
       flexDirection: "row",
       paddingVertical: 4,
       minHeight: 18,
-      alignItems: "center",
-      borderBottomWidth: 0,
+      alignItems: "flex-start", // Changed from "center" to prevents vertical overlaps
+      // borderBottomWidth: 0.5,
+      // borderBottomColor: "#f0f0f0",
     },
     cell: {
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
       fontSize: 8,
+      wordBreak: "break-word", // Ensures long alphanumeric strings soft-wrap
     },
     cellRight: {
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
       fontSize: 8,
       textAlign: "right",
+      wordBreak: "break-word",
     },
 
     // Column Sizes
@@ -690,7 +693,7 @@ const CubixInvoicePrint2PDF = ({
 
             <View style={styles.tableBodyContainer}>
               {lineItems.map((item, idx) => (
-                <View style={styles.tableRow} key={idx}>
+                <View style={styles.tableRow} key={idx} wrap={false}>
                   <Text style={[styles.cell, styles.colSl]}>{item.slNo}</Text>
                   {hasCodeColumn && (
                     <View style={[styles.cell, styles.colCode]}>

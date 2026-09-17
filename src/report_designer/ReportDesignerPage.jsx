@@ -1,22 +1,16 @@
 import React from 'react';
 
-const ReportDesignerPage = () => {
-  // Update this to match your running ASP.NET Core API base URL
-  const apiBaseUrl = 'http://192.168.70.203:7027'; 
+export default function ReportDesignerPage() {
+  const erpApiUrl = "https://cubixweberp.com:213/api/CRMStockReport/SUNRISEWEB/STK_MAIN_QTY_COST_ASON/2026-08-20/-/-/-/-/All/-/1/1000"; // Your ERP API
+  const designerUrl = `http://localhost:5144/api/reports/designer?apiUrl=${encodeURIComponent(erpApiUrl)}`;
 
   return (
-    <div style={{ width: '100vw', height: '100vh', margin: 0, padding: 0, overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100vh' }}>
       <iframe
-        src={`${apiBaseUrl}/report-designer`}
-        title="FastReport Online Designer"
-        style={{
-          width: '100%',
-          height: '100%',
-          border: 'none',
-        }}
+        src={designerUrl}
+        title="FastReport Designer"
+        style={{ width: '100%', height: '100%', border: 'none' }}
       />
     </div>
   );
-};
-
-export default ReportDesignerPage;
+}

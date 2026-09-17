@@ -17,7 +17,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import { getTodayDate } from "../../utils/constants";
 import { stockTransferInData } from "../salesInvoice/data";
-import { calculateStockTransferInRow as calculateRowValues, BRANCH_TRANSFER_MARGIN_PERCENT } from "../config/StockTransferInTableConfig";
+import {
+  calculateStockTransferInRow as calculateRowValues,
+  BRANCH_TRANSFER_MARGIN_PERCENT,
+} from "../config/StockTransferInTableConfig";
 import TimelineTab from "../salesInvoice/TimelineTab";
 import ModificationCommentModal from "../salesInvoice/ModificationCommentModal";
 import Modal from "../common/CommonModal";
@@ -34,6 +37,7 @@ import checkIfUserHasAccess from "../common/UserCheckAccess";
 import FloatingItemInformation from "../salesInvoice/FloatingItemInformation";
 
 const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
+  // console.log("documentType", documentType);
   const transferConfig = STOCK_TRANSFER_CONFIG[documentType];
 
   const location = useLocation();
@@ -55,13 +59,11 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const INVMETHOD = CURRENT_USER_OBJECT[0]?.invMethod;
   const defaultLocation = localStorage.getItem("departmentLocation") || "A";
 
-
   const todayDate = getTodayDate();
   const documentNoFromState = location?.state?.docNo || null;
   const modeFromState = location?.state?.mode || "new";
   const transferredData = location?.state;
   // console.log("Transferred Data to Sample Issue:", transferredData);
-
 
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState(modeFromState);
@@ -69,7 +71,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
   const [items, setItems] = useState(stockTransferInData);
-  console.log("items after state", items)
+  console.log("items after state", items);
   const [currentLocation, setCurrentLocation] = useState(defaultLocation);
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
@@ -96,13 +98,12 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     customer: null,
   });
   const [branchTransferRef, setBranchTransferRef] = useState({
-    troutNo: "",   // saved as tr_refno
+    troutNo: "", // saved as tr_refno
     originDept: "", // saved as origin
   });
   const [focusedProductCode, setFocusedProductCode] = useState(null);
   const [currentStockInhand, setCurrentStockInhand] = useState(null);
   const [itemPricing, setItemPricing] = useState({ blockPrice: 0, costAvg: 0 });
-
 
   const handleParentTabChange = (event, newValue) => {
     setParentTabValue(newValue);
@@ -147,7 +148,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
   const [showBranchTransferModal, setShowBranchTransferModal] = useState(false);
   // Handle branch transfer doc selection
   const handleBranchTransferSelected = (row, fetchedItems) => {
-    console.log("Modal data from branch transfer in", fetchedItems)
+    console.log("Modal data from branch transfer in", fetchedItems);
     // Store the ref fields for the save payload
     setBranchTransferRef({
       troutNo: row.TROUT_NO || "",
@@ -181,8 +182,6 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     setItems(mappedItems);
   };
 
-
-
   const calculateTotals = () => {
     const round = (val) => Math.round(Number(val) * 100) / 100;
 
@@ -191,7 +190,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         items,
       }),
     );
-    console.log("Items Data in Totals", processedItems)
+    console.log("Items Data in Totals", processedItems);
 
     const rowTaxableSum = round(
       processedItems.reduce(
@@ -232,7 +231,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     );
 
     const simpleTotal = round(
-      processedItems.reduce((sum, item) => sum + (Number(item.unitPrice) * Number(item.qty) || 0), 0),
+      processedItems.reduce(
+        (sum, item) => sum + (Number(item.unitPrice) * Number(item.qty) || 0),
+        0,
+      ),
     );
 
     return {
@@ -333,26 +335,21 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         const incomeAccount = settings.find(
           (item) => item.Scrn_code === "SI-CR-C",
         );
-        const stkAcc = settings.find(
-          (item) => item.Scrn_code === "SI-STK-C",
-        );
+        const stkAcc = settings.find((item) => item.Scrn_code === "SI-STK-C");
         setCosAccount(cosAccount?.ACCOUNT || "");
-        setIncomeAccount(incomeAccount?.ACCOUNT || "")
-        setCrAccount(stkAcc?.ACCOUNT || "")
-        setCrDesc(stkAcc?.accdesc || "")
+        setIncomeAccount(incomeAccount?.ACCOUNT || "");
+        setCrAccount(stkAcc?.ACCOUNT || "");
+        setCrDesc(stkAcc?.accdesc || "");
       }
       if (documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN) {
         const brInAccount = settings.find(
           (item) => item.Scrn_code === "BT-IN-C",
         );
-        setCrAccount(brInAccount?.ACCOUNT || "")
-        setCrDesc(brInAccount?.accdesc || "")
-        const stkAcc = settings.find(
-          (item) => item.Scrn_code === "BT-IN-D",
-        );
-        setDrAccount(stkAcc?.ACCOUNT || "")
-        setDrDesc(stkAcc?.accdesc || "")
-
+        setCrAccount(brInAccount?.ACCOUNT || "");
+        setCrDesc(brInAccount?.accdesc || "");
+        const stkAcc = settings.find((item) => item.Scrn_code === "BT-IN-D");
+        setDrAccount(stkAcc?.ACCOUNT || "");
+        setDrDesc(stkAcc?.accdesc || "");
       } else {
         // setDrAccount(dr?.ACCOUNT || "");
         // setDrDesc(dr?.accdesc || "");
@@ -382,7 +379,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/LOCATONLIST_ALL/${DEPARTMENT}/-`;
         const res = await request({ url, method: "GET", timeout: 10000 });
         setLocationList(res || []);
-      } catch (_) { }
+      } catch (_) {}
     };
     fetchLocations();
   }, [BASE_URL, COMPANY_CODE, DEPARTMENT]);
@@ -455,15 +452,16 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
       // Determine cap value based on document type
       const capValue =
-        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT ? "OT" :
-          documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ?
-            "BO" :
-            documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ?
-              "BI" :
-              "IN";
+        documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+          ? "OT"
+          : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+            ? "BO"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+              ? "BI"
+              : "IN";
       // Calculate margin and billedPrice for each item before building payload
       const processedFilteredItems = filteredItems.map((item) =>
-        calculateRowValues(item, documentData, { items })
+        calculateRowValues(item, documentData, { items }),
       );
       console.log("Items Data in Payload", processedFilteredItems);
       // Map line items to payload format
@@ -478,14 +476,17 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         "Disc%": Number(item.discountPercent) || 0,
         Ldisc_amt:
           Number(item.qty) *
-          Number(item.unitPrice) *
-          (Number(item.discountPercent) / 100) || 0,
+            Number(item.unitPrice) *
+            (Number(item.discountPercent) / 100) || 0,
         Amount: Number(item.amount?.toFixed(2)) || 0,
         x: "",
         cntrl: item.cntrl || "",
         Fraction: Number(item.fraction) || 1,
         "vat%": Number(item.vatPercent) || 0,
-        "Unit Cost": documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (Number(Number(item.unitPrice).toFixed(3)) || 0) : (Number(Number(item.unitCost).toFixed(3)) || 0),
+        "Unit Cost":
+          documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+            ? Number(Number(item.unitPrice).toFixed(3)) || 0
+            : Number(Number(item.unitCost).toFixed(3)) || 0,
         dono: "0",
         sono: "0",
         quotno: "0",
@@ -497,7 +498,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         Bin: "",
         rcvd_mode1: "",
         rcvd_mode1_acc: "",
-        rcvd_mode1_amt: ((Number(item.unitCost) * Number(item.margin || 0)) / 100)?.toFixed(2) || 0, //margin
+        rcvd_mode1_amt:
+          ((Number(item.unitCost) * Number(item.margin || 0)) / 100)?.toFixed(
+            2,
+          ) || 0, //margin
         rcvd_mode2: "",
         rcvd_mode2_acc: "",
         rcvd_mode2_amt: item.margin?.toFixed(2) || "",
@@ -516,7 +520,10 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         inv_no: documentData.documentNo || "",
         cust_acc: drAccount || "",
         inv_total: totals.netAmount || "0.00",
-        inv_cost: documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (totals.netAmount || "0.00") : totals.costAmountTotal,
+        inv_cost:
+          documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+            ? totals.netAmount || "0.00"
+            : totals.costAmountTotal,
         jv_num: "0",
         comments: documentData.remarks || "",
         disc_amt: discountAmount || "0",
@@ -525,9 +532,12 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         do_no: "0",
         due_date: documentData.date || todayDate,
         area_code: "",
-        type: documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
-          ? "O" : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
-            ? "O" : "I",
+        type:
+          documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+            ? "O"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+              ? "O"
+              : "I",
         do_data: documentData.requestedBy || "",
         q_no: "0",
         inv_type: "",
@@ -536,7 +546,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         costc: documentData.costCenter || "",
         job_code: documentData.job || "",
         inv_fctota: totals.netAmount || "0.00",
-        fc: documentData.currency || 'AED',
+        fc: documentData.currency || "AED",
         awb: "",
         blno: "",
         pkg: "",
@@ -545,7 +555,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         invcurr: "",
         supl_code: incomeAccount || "", //income account SI-CR-C
         status: "",
-        tr_refno: branchTransferRef.troutNo || "",   // TROUT_NO from selected doc
+        tr_refno: branchTransferRef.troutNo || "", // TROUT_NO from selected doc
         payment: "",
         manuf: "",
         origin: branchTransferRef.originDept || "", //DEPT
@@ -608,7 +618,8 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         vehicleno: "",
         drivername: "",
         deliv_site: "",
-        head1: documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ? cosAccount : "", //SI-COG-D
+        head1:
+          documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ? cosAccount : "", //SI-COG-D
         cap: capValue,
         salesacc: crAccount || "",
         salesAccDesc: crDesc || "",
@@ -631,25 +642,30 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       if (response && response.result === "Saved") {
         const transferNumber = response.invoiceNo;
         alert(`${documentType} ${transferNumber} saved successfully!`);
-        navigate(documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
-          ? "/sample_issue_list"
-          : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
-            ? "/branch_transfer_list"
-            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
-              ? "/branch_transfer_in_list"
-              : "/stock_transfer_in_list");
+        navigate(
+          documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+            ? "/sample_issue_list"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+              ? "/branch_transfer_list"
+              : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                ? "/branch_transfer_in_list"
+                : "/stock_transfer_in_list",
+        );
       } else if (response && response.result) {
         alert(`${documentType} saved successfully!`);
-        navigate(documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
-          ? "/sample_issue_list"
-          : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
-            ? "/branch_transfer_list"
-            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
-              ? "/branch_transfer_in_list"
-              : "/stock_transfer_in_list");
+        navigate(
+          documentType === DOCUMENT_TYPES.STOCKTRANSFEROUT
+            ? "/sample_issue_list"
+            : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
+              ? "/branch_transfer_list"
+              : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                ? "/branch_transfer_in_list"
+                : "/stock_transfer_in_list",
+        );
       } else {
         alert(
-          `Failed to save ${documentType}: ${response?.message || "Unknown error"
+          `Failed to save ${documentType}: ${
+            response?.message || "Unknown error"
           }`,
         );
       }
@@ -661,7 +677,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
     }
   };
 
-  const handlePrint = () => { };
+  const handlePrint = () => {};
   const fetchDocumentDetail = async (documentNo) => {
     try {
       const url = config.apiEndpoints.detail(
@@ -717,11 +733,14 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           "vat%": row.bcdisc || 0,
           cntrl: row.soGuid || row.it_slno || "",
           amount: row.line_total || row.fline_tota || 0,
-          margin: Number(row.rcvd_mode2_amt) || Number(main.rcvd_mode2_amt) || BRANCH_TRANSFER_MARGIN_PERCENT,
+          margin:
+            Number(row.rcvd_mode2_amt) ||
+            Number(main.rcvd_mode2_amt) ||
+            BRANCH_TRANSFER_MARGIN_PERCENT,
           rcvd_qty: row.rcvd_qty,
           rcvd_amt: row.rcvd_mode1_amt,
           billed_amt: row.billed_amt,
-          billed_qty: row.billed_qty
+          billed_qty: row.billed_qty,
         }));
 
         setItems(mappedItems);
@@ -747,7 +766,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           voucherType,
         }));
       }
-      console.log("Voucher Type:", voucherType, documentNo);
+      // console.log("Voucher Type:", voucherType, documentNo);
     } catch (err) {
       console.error("Error initializing document:", err);
     }
@@ -779,7 +798,6 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
       <div className="flex items-center justify-between lg:px-10 px-2 mb-2 gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold">{transferConfig.title}</h1>
-
         </div>
 
         <Tooltip title={tooltipContent} sx={{ margin: 0, padding: 0 }}>
@@ -818,7 +836,8 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
                             ? "/sample_issue_list"
                             : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
                               ? "/branch_transfer_list"
-                              : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                              : documentType ===
+                                  DOCUMENT_TYPES.BRANCH_TRANSFER_IN
                                 ? "/branch_transfer_in_list"
                                 : "/stock_transfer_in_list",
                         );
@@ -907,6 +926,8 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
               BASE_URL={BASE_URL}
               COMPANY_CODE={COMPANY_CODE}
               DEPARTMENT_NO={DEPARTMENT}
+              documentType={documentType}
+              mode={mode}
             />
             {checkIfUserHasAccess("FT") && (
               <FloatingItemInformation
@@ -924,77 +945,98 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         )}
         {/* Modal Data */}
 
-
         {/* Branch Transfer IN selected items table */}
-        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN && items && items.length > 0 && (
-          <div className="w-full lg:px-10 p-1 mt-2">
-            <div className="bg-white rounded-lg shadow border border-gray-200 p-4">
-              <h2 className="text-lg font-semibold mb-2">Selected Branch Transfer Items</h2>
-              <div className="overflow-x-auto">
-                <table className="min-w-full border text-sm">
-                  <thead>
-                    <tr className="bg-gray-100">
-                      <th className="border px-2 py-1">SI No</th>
-                      <th className="border px-2 py-1">Code</th>
-                      <th className="border px-2 py-1">Description</th>
-                      <th className="border px-2 py-1">Unit Price</th>
-                      <th className="border px-2 py-1">Location</th>
-                      <th className="border px-2 py-1">Unit</th>
-                      <th className="border px-2 py-1">Qty</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((item, idx) => (
-                      <tr key={item.id || idx}>
-                        <td className="border px-2 py-1 text-center">{item.sino || idx + 1}</td>
-                        <td className="border px-2 py-1">{item.code}</td>
-                        <td className="border px-2 py-1">{item.description}</td>
-                        <td className="border px-2 py-1 text-right">{item.unitPrice ?? item["unitPrice"] ?? item["Unit Price"] ?? 0}</td>
-                        <td className="border px-2 py-1">
-                          <select
-                            value={item.location || currentLocation}
-                            onChange={(e) => {
-                              const updated = items.map((it) =>
-                                it.id === item.id ? { ...it, location: e.target.value } : it,
-                              );
-                              setItems(updated);
-                            }}
-                            className="border border-gray-300 rounded px-1 py-0.5 text-sm w-full"
-                          >
-                            {locationList.map((loc) => (
-                              <option key={loc.loc_code} value={loc.loc_code}>
-                                {loc.loc_code} - {loc.DESC}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="border px-2 py-1">{item.unit}</td>
-                        <td className="border px-2 py-1 text-right">{item.qty}</td>
+        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN &&
+          items &&
+          items.length > 0 && (
+            <div className="w-full lg:px-10 p-1 mt-2">
+              <div className="bg-white rounded-lg shadow border border-gray-200 p-4">
+                <h2 className="text-lg font-semibold mb-2">
+                  Selected Branch Transfer Items
+                </h2>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full border text-sm">
+                    <thead>
+                      <tr className="bg-gray-100">
+                        <th className="border px-2 py-1">SI No</th>
+                        <th className="border px-2 py-1">Code</th>
+                        <th className="border px-2 py-1">Description</th>
+                        <th className="border px-2 py-1">Unit Price</th>
+                        <th className="border px-2 py-1">Location</th>
+                        <th className="border px-2 py-1">Unit</th>
+                        <th className="border px-2 py-1">Qty</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {items.map((item, idx) => (
+                        <tr key={item.id || idx}>
+                          <td className="border px-2 py-1 text-center">
+                            {item.sino || idx + 1}
+                          </td>
+                          <td className="border px-2 py-1">{item.code}</td>
+                          <td className="border px-2 py-1">
+                            {item.description}
+                          </td>
+                          <td className="border px-2 py-1 text-right">
+                            {item.unitPrice ??
+                              item["unitPrice"] ??
+                              item["Unit Price"] ??
+                              0}
+                          </td>
+                          <td className="border px-2 py-1">
+                            <select
+                              value={item.location || currentLocation}
+                              onChange={(e) => {
+                                const updated = items.map((it) =>
+                                  it.id === item.id
+                                    ? { ...it, location: e.target.value }
+                                    : it,
+                                );
+                                setItems(updated);
+                              }}
+                              className="border border-gray-300 rounded px-1 py-0.5 text-sm w-full"
+                            >
+                              {locationList.map((loc) => (
+                                <option key={loc.loc_code} value={loc.loc_code}>
+                                  {loc.loc_code} - {loc.DESC}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="border px-2 py-1">{item.unit}</td>
+                          <td className="border px-2 py-1 text-right">
+                            {item.qty}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Modal Data */}
 
-        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER || documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (
+        {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER ||
+        documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? (
           <div className="w-full lg:px-10 p-1 mt-2">
             <div className="flex flex-col md:flex-row items-center justify-between p-4 bg-white rounded-lg shadow border border-gray-200 gap-4">
               <div className="flex flex-row items-center gap-4">
                 <div className="text-lg font-semibold text-gray-700">
                   Total Amount:{" "}
                   <span className="text-2xl font-bold text-blue-600">
-                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? totals.simpleTotal : totals.netAmount}
+                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                      ? totals.simpleTotal
+                      : totals.netAmount}
                   </span>
                 </div>
                 <div className="text-lg font-semibold text-gray-700">
                   Total Cost:{" "}
                   <span className="text-2xl font-bold text-green-600">
-                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN ? totals.simpleTotal : totals.costAmountTotal}
+                    {documentType === DOCUMENT_TYPES.BRANCH_TRANSFER_IN
+                      ? totals.simpleTotal
+                      : totals.costAmountTotal}
                   </span>
                 </div>
               </div>
@@ -1159,8 +1201,6 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
           onBranchTransferSelected={handleBranchTransferSelected}
         />
       </Modal>
-
-
     </div>
   );
 };
