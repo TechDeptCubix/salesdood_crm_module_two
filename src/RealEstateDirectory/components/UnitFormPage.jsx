@@ -654,7 +654,8 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                             <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Building</label>
                                             <select value={formState.building_id || ''} onChange={(e) => updateField('building_id', e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 cursor-pointer">
                                                 <option value="">Select Building</option>
-                                                {buildings.map(b => <option key={b.BuildingID} value={b.BuildingID}>{b.BuildingID} ({b.BuildingName})</option>)}
+                                                {/* {buildings.map(b => <option key={b.BuildingID} value={b.BuildingID}>{b.BuildingID} ({b.BuildingName}-{b.BuildingCode})</option>)} */}
+                                                {buildings.map(b => <option key={b.BuildingID} value={b.BuildingID}>{b.BuildingCode} ({b.BuildingName})</option>)}
                                             </select>
                                         </div>
                                         <div>
@@ -809,7 +810,7 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                                     <span className="bg-slate-200 h-px flex-1"></span>
                                     Area Details
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                                     <div>
                                         <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Floor Area</label>
                                         <input type="number" step="0.01" placeholder="1150.50" value={formState.floor_area || ''} onChange={(e) => updateField('floor_area', e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500" />
@@ -1014,24 +1015,24 @@ const UnitFormPage = ({ onClose, onSave, mode, initialData }) => {
                         </div>
 
                         {/* Footer Actions */}
-                        <div className="bg-slate-50 border-t border-slate-100 p-4 flex items-center justify-between gap-3 flex-wrap">
-                            <div className="text-xs text-slate-400">
+                        <div className="bg-slate-50 border-t border-slate-100 p-4 flex items-center justify-center gap-3 flex-wrap">
+                            {/* <div className="text-xs text-slate-400">
                                 {mode === "edit" ? "Updating existing unit record" : "Creating new unit record"}
-                            </div>
+                            </div> */}
                             <div className="flex items-center gap-3">
-                                <button
+                                {/* <button
                                     type="button"
                                     onClick={onClose}
                                     className="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-600 font-semibold text-xs uppercase tracking-wider rounded-xl transition-all border border-slate-200 flex items-center gap-2 shadow-sm"
                                 >
                                     Close
-                                </button>
+                                </button> */}
                                 <button
                                     type="submit"
                                     className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md shadow-slate-900/10 flex items-center gap-2"
                                 >
                                     <CloudUpload className="w-4 h-4" />
-                                    {mode === "edit" ? "Update Entity" : "Create Unit"}
+                                    {mode === "edit" ? "Update Unit" : "Create Unit"}
                                 </button>
                             </div>
                         </div>

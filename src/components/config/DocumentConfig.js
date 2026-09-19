@@ -370,7 +370,7 @@ export const documentConfigs = {
     },
   },
   [DOCUMENT_TYPES.PURCHASE_ENQUIRY]: {
-    title: "Pruchase Enquiry",
+    title: "Purchase Enquiry",
     apiEndpoints: {
       save: "/api/PurchaseEnquiryCRM",
       detail: (companyCode, orderNo, department) =>

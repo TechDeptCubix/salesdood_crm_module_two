@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import axios from "axios";
-import { Search, Pause, Play, ArrowDownCircle, ArrowUpCircle, MoreVertical } from "lucide-react";
+import { Search, Pause, Play, ArrowDownCircle, ArrowUpCircle, MoreVertical, X, FileText, Receipt } from "lucide-react";
 import { FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
+import { PDFViewer } from '@react-pdf/renderer';
+import ReceiptPrintPDF from '../components/ReceiptPrintPDF';
+import ReceiptWithInvoicePDF from '../components/ReceiptWithInvoicePDF';
 
 const RecieptViewRE = ({ contractNo }) => {
     const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
@@ -19,6 +22,10 @@ const RecieptViewRE = ({ contractNo }) => {
     const [bounceStatusMap, setBounceStatusMap] = useState({});
     const [actionMenuOpenIndex, setActionMenuOpenIndex] = useState(null);
     const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+    const [showReceiptPDF, setShowReceiptPDF] = useState(false);
+    const [showPrintChoiceModal, setShowPrintChoiceModal] = useState(false);
+    const [printType, setPrintType] = useState(null); // 'receipt' or 'invoice'
+    const [contractDetails, setContractDetails] = useState(null);
 
     // Close action menu on outside click
     useEffect(() => {
@@ -108,7 +115,29 @@ const RecieptViewRE = ({ contractNo }) => {
     const onPrint = (data) => {
         console.log("Print RV :", data);
         setSelectedRV(data);
-        navigate(`/recieptPreviewRE`, { state: { rvPrintData: data } });
+        setShowPrintChoiceModal(true);
+    };
+
+    const handlePrintChoice = async (type) => {
+        setPrintType(type);
+        setShowPrintChoiceModal(false);
+
+        if (type === 'invoice' && selectedRV?.contractno) {
+            try {
+                const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+                const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+                const url = `${apiPaths[0]?.API_CONFIG}/api/DocumentEditDetails/${companyCode}/CONTRACT/${selectedRV.contractno}/-`;
+                const res = await axios.get(url);
+                const contractData = Array.isArray(res.data) ? res.data[0] : res.data;
+                setContractDetails(contractData);
+            } catch (err) {
+                console.error("Error fetching contract details:", err);
+                alert("Failed to fetch contract details for invoice.");
+                return;
+            }
+        }
+
+        setShowReceiptPDF(true);
     };
 
     const handleHoldUnhold = async (slNo, action, rec) => {
@@ -189,8 +218,98 @@ const RecieptViewRE = ({ contractNo }) => {
         return "";
     };
 
+    const sortedReceipts = useMemo(() => {
+        return [...receipts].sort((a, b) => {
+            const dateA = new Date(a.Date || 0);
+            const dateB = new Date(b.Date || 0);
+            return dateB - dateA;
+        });
+    }, [receipts]);
+
     return (
         <div className="mt-6 ">
+            {/* Print Choice Modal */}
+            {showPrintChoiceModal && selectedRV && (
+                <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                            <h3 className="text-base font-semibold text-slate-800">Print Receipt</h3>
+                            <p className="text-sm text-slate-500 mt-1">Choose print format for RV: {selectedRV.RV_No}</p>
+                        </div>
+                        <div className="p-6 space-y-3">
+                            <button
+                                onClick={() => handlePrintChoice('receipt')}
+                                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"
+                            >
+                                <div className="p-3 rounded-lg bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200 transition-colors">
+                                    <Receipt size={24} />
+                                </div>
+                                <div className="text-left">
+                                    <p className="text-sm font-semibold text-slate-800">Print Receipt Only</p>
+                                    <p className="text-xs text-slate-500">Receipt voucher without invoice details</p>
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => handlePrintChoice('invoice')}
+                                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"
+                            >
+                                <div className="p-3 rounded-lg bg-blue-100 text-blue-600 group-hover:bg-blue-200 transition-colors">
+                                    <FileText size={24} />
+                                </div>
+                                <div className="text-left">
+                                    <p className="text-sm font-semibold text-slate-800">Print Receipt with Invoice</p>
+                                    <p className="text-xs text-slate-500">Receipt voucher along with contract invoice</p>
+                                </div>
+                            </button>
+                        </div>
+                        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+                            <button
+                                onClick={() => {
+                                    setShowPrintChoiceModal(false);
+                                    setSelectedRV(null);
+                                }}
+                                className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* PDF Preview Modal */}
+            {showReceiptPDF && selectedRV && (
+                <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+                            <h3 className="text-sm font-semibold text-slate-700">
+                                {printType === 'invoice' ? 'Receipt with Invoice' : 'Receipt'} - {selectedRV.RV_No}
+                            </h3>
+                            <button
+                                onClick={() => {
+                                    setShowReceiptPDF(false);
+                                    setSelectedRV(null);
+                                    setPrintType(null);
+                                    setContractDetails(null);
+                                }}
+                                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 transition-colors"
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                            <PDFViewer width="100%" height="100%" showToolbar={true}>
+                                {printType === 'invoice' ? (
+                                    <ReceiptWithInvoicePDF receiptData={selectedRV} contractData={contractDetails} />
+                                ) : (
+                                    <ReceiptPrintPDF data={selectedRV} />
+                                )}
+                            </PDFViewer>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="flex justify-between items-center gap-6">
                 <h2 className="text-xl text-gray-800 mb-4">Receipt View</h2>
 
@@ -236,8 +355,8 @@ const RecieptViewRE = ({ contractNo }) => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {receipts.length > 0 ? (
-                                    receipts.map((rec, index) => (
+                                {sortedReceipts.length > 0 ? (
+                                    sortedReceipts.map((rec, index) => (
                                         <tr key={rec.TR_slno || index} className={`transition-colors ${getEffectiveStatus(rec).toUpperCase() === "HOLD" ? "bg-amber-50 hover:bg-amber-100" : getEffectiveBounceStatus(rec) === "BOUNCE" ? "bg-red-50 hover:bg-red-100" : getEffectiveBounceStatus(rec) === "RE-DEPO" ? "bg-green-50 hover:bg-green-100" : "hover:bg-blue-50"}`}>
                                             <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.RV_No}>{rec.RV_No?.trim()}</td>
                                             <td className="px-4 py-2 border-b text-sm text-gray-600" title={rec.Date}>{dayjs(rec.Date).format("DD/MM/YYYY")}</td>

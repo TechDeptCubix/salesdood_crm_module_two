@@ -32,8 +32,8 @@ import {
   HandCoins,
 } from "lucide-react";
 import { format, set } from "date-fns";
-import ic_timeline_circle_indicator from "../../utils/ic_timeline_icon.svg";
 import ic_checkmark from "../../utils/ic_checkmark_button.png";
+import ic_timeline_circle_indicator from "../../utils/ic_timeline_icon.svg";
 import ic_no_data from "../../utils/ic_no_data_to_show.svg";
 import { useLocation, useNavigate } from "react-router-dom";
 import Modal from "../../components/common/CommonModal";
