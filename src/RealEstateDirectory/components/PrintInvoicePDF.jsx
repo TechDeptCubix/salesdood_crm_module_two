@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 6,
     marginTop: 8,
-     borderBottomWidth: 1,
+    borderBottomWidth: 1,
     // borderBottomWidth: 0.5,
     borderBottomColor: '#999999',
     paddingBottom: 2,
@@ -409,19 +409,21 @@ const PrintInvoicePDF = ({
           <View style={styles.tableHeader}>
             <Text style={[styles.tableHeaderCell, { width: '35%' }]}>Description</Text>
             <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Discount</Text>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Amount</Text>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>VAT %</Text>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>VAT Amount</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Taxable Amount</Text>
+            <Text style={[styles.tableHeaderCell, { width: '10%' }]}>VAT %</Text>
+            <View style={[styles.tableHeaderCell, { width: '10%', flexDirection: 'column' }]}>
+              <Text>VAT</Text>
+              <Text>Amount</Text>
+            </View>
             <Text style={[styles.tableHeaderCell, { width: '15%' }]}>Total</Text>
-            {/* <Text style={[styles.tableHeaderCell, { width: '20%' }]}>% of Net Income</Text> */}
           </View>
 
           <View style={styles.tableRow}>
             <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Rent</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(rent)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(vatAmt)}</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{fmt(vatAmt)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(rent + vatAmt)}</Text>
           </View>
 
@@ -435,8 +437,8 @@ const PrintInvoicePDF = ({
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
               {fmt(serviceCharge)}
             </Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>
               {fmt(serviceVatAmt)}
             </Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>
@@ -448,8 +450,8 @@ const PrintInvoicePDF = ({
             <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Ejari Fee</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariFee)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>Exempted</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(0)}</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>Exempted</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{fmt(0)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(ejariFee)}</Text>
           </View>
 
@@ -457,8 +459,8 @@ const PrintInvoicePDF = ({
             <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Parking Excl VAT</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFee)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFeeVat)}</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{fmt(parkingFeeVat)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(parkingFee + parkingFeeVat)}</Text>
           </View>
 
@@ -466,8 +468,8 @@ const PrintInvoicePDF = ({
             <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Commission Excl VAT</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionFee)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionVatAmt)}</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{fmt(commissionVatAmt)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(commissionFee + commissionVatAmt)}</Text>
           </View>
 
@@ -475,30 +477,12 @@ const PrintInvoicePDF = ({
             <Text style={[styles.tableCell, { width: '35%' }]}>{periodFrom}-{periodTo} Other Fee Excl VAT</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>-</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFee)}</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
-            <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFeeVat)}</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{(vatPercent)}%</Text>
+            <Text style={[styles.tableCell, { width: '10%', textAlign: 'right' }]}>{fmt(otherFeeVat)}</Text>
             <Text style={[styles.tableCell, { width: '15%', textAlign: 'right' }]}>{fmt(otherFee + otherFeeVat)}</Text>
           </View>
 
-          {/* {discount > 0 && (
-            <View style={styles.tableRow}>
-              <Text style={[styles.tableCell, { width: '35%', color: '#cc0000' }]}>Discount</Text>
-              <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(discount)})</Text>
-              <Text style={[styles.tableCell, { width: '15%' }]}></Text>
-              <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(discount)})</Text>
-              <Text style={[styles.tableCell, { width: '20%' }]}></Text>
-            </View>
-          )} */}
-
-          {/* {preSettled > 0 && (
-            <View style={styles.tableRow}>
-              <Text style={[styles.tableCell, { width: '35%', color: '#cc0000' }]}>Pre-Settled</Text>
-              <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(preSettled)})</Text>
-              <Text style={[styles.tableCell, { width: '15%' }]}></Text>
-              <Text style={[styles.tableCell, { width: '15%', textAlign: 'right', color: '#cc0000' }]}>({fmt(preSettled)})</Text>
-              <Text style={[styles.tableCell, { width: '20%' }]}></Text>
-            </View>
-          )} */}
+          
         </View>
 
         {/* TOTALS */}

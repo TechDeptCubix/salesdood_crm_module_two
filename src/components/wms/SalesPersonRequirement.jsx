@@ -32,6 +32,15 @@ const MODULE_OPTIONS = [
   "Fixed Assets",
 ];
 
+const PRODUCT_OPTIONS = [
+  { key: "mobileApp", label: "Mobile App" },
+  { key: "bondtime", label: "Bondtime" },
+  { key: "topline", label: "Topline" },
+  { key: "salesdoodWeb", label: "Salesdood Web" },
+];
+
+const SERVICE_CATEGORIES = ["Software", "Hardware"];
+
 const SalesPersonRequirement = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const DEPARTMENT =
@@ -133,10 +142,15 @@ const SalesPersonRequirement = () => {
   }, [BASE_URL, COMPANY_CODE]);
 
   // --- Fetch Service Types from API ---
-  const fetchServiceTypes = useCallback(async () => {
+  const fetchServiceTypes = useCallback(async (category = "") => {
     setLoadingServiceTypes(true);
     try {
-      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/SERVICES/-`;
+      const endpoint = category === "Software"
+        ? "SOFTWARESERVICES"
+        : category === "Hardware"
+          ? "HARDWARESERVICES"
+          : "SERVICES";
+      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
       const response = await request({ url, method: "GET" });
       if (Array.isArray(response)) {
         const names = response
@@ -156,8 +170,14 @@ const SalesPersonRequirement = () => {
   useEffect(() => {
     fetchCustomers();
     fetchEmployees();
-    fetchServiceTypes();
+    fetchServiceTypes(formData.serviceCategory);
   }, []);
+
+  useEffect(() => {
+    if (formData.serviceCategory) {
+      fetchServiceTypes(formData.serviceCategory);
+    }
+  }, [formData.serviceCategory]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -170,7 +190,10 @@ const SalesPersonRequirement = () => {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("salesperson_requirements", JSON.stringify(requirements));
+    localStorage.setItem(
+      "salesperson_requirements",
+      JSON.stringify(requirements),
+    );
   }, [requirements]);
 
   // --- Form State ---
@@ -180,10 +203,12 @@ const SalesPersonRequirement = () => {
     contactPerson: "",
     contactPhone: "",
     serviceType: "",
+    serviceCategory: "",
     branchCount: "",
     locationCount: "",
     usersCount: "",
     requirements: [{ module: "", description: "" }],
+    hasNewRequirements: false,
     dataTransfer: "No",
     dataTransferOldSoftware: "",
     dataTransferVolume: "",
@@ -192,21 +217,77 @@ const SalesPersonRequirement = () => {
     details: "",
     nextScheduleDate: "",
     status: "Pending",
+    modulesAgreed: [],
+    productsCommitted: {
+      mobileApp: { committed: false, description: "" },
+      bondtime: { committed: false, description: "" },
+      topline: { committed: false, description: "" },
+      salesdoodWeb: { committed: false, description: "" },
+    },
   };
 
   const [formData, setFormData] = useState(initialFormState);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      };
+      if (name === "serviceCategory") {
+        updated.serviceType = "";
+      }
+      if (name === "nextScheduleDate" && value) {
+        const conflicts = [];
+        for (const emp of prev.assignedEmployees) {
+          const conflict = requirements.find(
+            (req) =>
+              req.id !== editingId &&
+              req.nextScheduleDate === value &&
+              req.assignedEmployees?.includes(emp),
+          );
+          if (conflict) {
+            conflicts.push(
+              `${emp} (Client: ${conflict.clientName}, ID: ${conflict.id})`,
+            );
+          }
+        }
+        if (conflicts.length > 0) {
+          alert(
+            `The following employees already have a schedule on ${value}:\n${conflicts.join("\n")}`,
+          );
+        }
+      }
+      return updated;
+    });
+  };
+
+  const checkEmployeeScheduleConflict = (empName, scheduleDate) => {
+    if (!scheduleDate) return null;
+    const conflict = requirements.find(
+      (req) =>
+        req.id !== editingId &&
+        req.nextScheduleDate === scheduleDate &&
+        req.assignedEmployees?.includes(empName),
+    );
+    return conflict || null;
   };
 
   const handleEmployeeToggle = (empName) => {
     setFormData((prev) => {
       const exists = prev.assignedEmployees.includes(empName);
+      if (!exists && prev.nextScheduleDate) {
+        const conflict = checkEmployeeScheduleConflict(
+          empName,
+          prev.nextScheduleDate,
+        );
+        if (conflict) {
+          alert(
+            `${empName} already has a schedule on ${prev.nextScheduleDate} (Client: ${conflict.clientName}, ID: ${conflict.id}).`,
+          );
+        }
+      }
       return {
         ...prev,
         assignedEmployees: exists
@@ -220,6 +301,31 @@ const SalesPersonRequirement = () => {
     setFormData((prev) => ({
       ...prev,
       requirements: [...prev.requirements, { module: "", description: "" }],
+    }));
+  };
+
+  const handleModuleAgreedToggle = (module) => {
+    setFormData((prev) => {
+      const exists = prev.modulesAgreed.includes(module);
+      return {
+        ...prev,
+        modulesAgreed: exists
+          ? prev.modulesAgreed.filter((m) => m !== module)
+          : [...prev.modulesAgreed, module],
+      };
+    });
+  };
+
+  const handleProductCommittedChange = (productKey, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      productsCommitted: {
+        ...prev.productsCommitted,
+        [productKey]: {
+          ...prev.productsCommitted[productKey],
+          [field]: value,
+        },
+      },
     }));
   };
 
@@ -281,6 +387,15 @@ const SalesPersonRequirement = () => {
         record.requirements && record.requirements.length > 0
           ? record.requirements
           : [{ module: "", description: "" }],
+      hasNewRequirements: record.hasNewRequirements || false,
+      serviceCategory: record.serviceCategory || "",
+      modulesAgreed: record.modulesAgreed || [],
+      productsCommitted: record.productsCommitted || {
+        mobileApp: { committed: false, description: "" },
+        bondtime: { committed: false, description: "" },
+        topline: { committed: false, description: "" },
+        salesdoodWeb: { committed: false, description: "" },
+      },
     });
     setIsModalOpen(true);
   };
@@ -315,7 +430,9 @@ const SalesPersonRequirement = () => {
 
     if (editingId) {
       setRequirements((prev) =>
-        prev.map((r) => (r.id === editingId ? { ...record, id: editingId } : r)),
+        prev.map((r) =>
+          r.id === editingId ? { ...record, id: editingId } : r,
+        ),
       );
       console.log("Updated payload:", { ...record, id: editingId });
       alert("Requirement updated successfully!");
@@ -341,8 +458,9 @@ const SalesPersonRequirement = () => {
   );
 
   const filteredRequirements = requirements.filter((item) => {
-    const matchesSearch =
-      item.clientName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = item.clientName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const matchesStatus =
       filterStatus === "All" || item.status === filterStatus;
     return matchesSearch && matchesStatus;
@@ -413,14 +531,18 @@ const SalesPersonRequirement = () => {
                 <tr className="bg-gray-100 text-gray-700 text-xs font-semibold border-b border-gray-200">
                   <th className="px-3 py-2.5 whitespace-nowrap">ID</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Client</th>
-                  <th className="px-3 py-2.5 whitespace-nowrap">Service Type</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">
+                    Service Type
+                  </th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Branches</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Locations</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Users</th>
                   <th className="px-3 py-2.5 whitespace-nowrap max-w-[180px]">
                     Assigned To
                   </th>
-                  <th className="px-3 py-2.5 whitespace-nowrap">Data Transfer</th>
+                  <th className="px-3 py-2.5 whitespace-nowrap">
+                    Data Transfer
+                  </th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Est. Live</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
                   <th className="px-3 py-2.5 text-center whitespace-nowrap sticky right-0 bg-gray-100 z-10">
@@ -617,7 +739,9 @@ const SalesPersonRequirement = () => {
                                     clientName: `${client.name} (${client.accountCode})`,
                                     customClientName: client.accountCode,
                                     contactPerson:
-                                      prev.contactPerson || client.contactNo || "",
+                                      prev.contactPerson ||
+                                      client.contactNo ||
+                                      "",
                                   }));
                                   setIsClientDropdownOpen(false);
                                   setClientSearchQuery("");
@@ -666,7 +790,10 @@ const SalesPersonRequirement = () => {
                       type="button"
                       onClick={() => {
                         setIsCustomClient(false);
-                        setFormData((prev) => ({ ...prev, customClientName: "" }));
+                        setFormData((prev) => ({
+                          ...prev,
+                          customClientName: "",
+                        }));
                       }}
                       className="px-2 py-1 text-xs text-gray-500 hover:text-gray-700 underline shrink-0"
                     >
@@ -705,8 +832,27 @@ const SalesPersonRequirement = () => {
               </div>
             </div>
 
-            {/* Service Type */}
+            {/* Service Category & Type */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Service Category *
+                </label>
+                <select
+                  name="serviceCategory"
+                  value={formData.serviceCategory}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Select Category</option>
+                  {SERVICE_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Service Type
@@ -716,12 +862,15 @@ const SalesPersonRequirement = () => {
                     name="serviceType"
                     value={formData.serviceType}
                     onChange={handleInputChange}
-                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    disabled={!formData.serviceCategory}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-gray-100"
                   >
                     <option value="">
                       {loadingServiceTypes
                         ? "Loading..."
-                        : "Select Service Type"}
+                        : formData.serviceCategory
+                          ? "Select Service Type"
+                          : "Select Category first"}
                     </option>
                     {serviceTypes.map((st, i) => (
                       <option key={i} value={st}>
@@ -740,6 +889,11 @@ const SalesPersonRequirement = () => {
                 </div>
               </div>
 
+              <div></div>
+            </div>
+
+            {/* Users Count, Branch, Location */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Branch Count
@@ -754,7 +908,6 @@ const SalesPersonRequirement = () => {
                   className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Location Count
@@ -769,10 +922,6 @@ const SalesPersonRequirement = () => {
                   className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
-            </div>
-
-            {/* Users Count */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Users Count
@@ -787,6 +936,10 @@ const SalesPersonRequirement = () => {
                   className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
+            </div>
+
+            {/* Dates */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Estimated Live Date
@@ -813,70 +966,104 @@ const SalesPersonRequirement = () => {
               </div>
             </div>
 
-            {/* Requirements & Customizations (Dynamic List) */}
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <ClipboardList size={16} className="text-emerald-600" />
-                  <label className="text-sm font-semibold text-emerald-800">
-                    Requirements & Customizations
-                  </label>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddRequirement}
-                  className="flex items-center gap-1 px-2 py-1 text-xs text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-md transition font-medium"
-                >
-                  <Plus size={12} />
-                  Add Module
-                </button>
-              </div>
-              {formData.requirements.map((req, index) => (
-                <div
-                  key={index}
-                  className="flex gap-2 items-start bg-white p-2 rounded-lg border border-emerald-200"
-                >
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
-                    <select
-                      value={req.module}
-                      onChange={(e) =>
-                        handleRequirementChange(index, "module", e.target.value)
-                      }
-                      className="border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
-                    >
-                      <option value="">Select Module</option>
-                      {MODULE_OPTIONS.map((m, i) => (
-                        <option key={i} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="text"
-                      placeholder="Small description..."
-                      value={req.description}
-                      onChange={(e) =>
-                        handleRequirementChange(
-                          index,
-                          "description",
-                          e.target.value,
-                        )
-                      }
-                      className="md:col-span-2 border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                  {formData.requirements.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRequirement(index)}
-                      className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition shrink-0"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
-                </div>
-              ))}
+            {/* Has New Requirements Toggle */}
+            <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.hasNewRequirements}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      hasNewRequirements: e.target.checked,
+                      requirements: e.target.checked
+                        ? prev.requirements.length > 0
+                          ? prev.requirements
+                          : [{ module: "", description: "" }]
+                        : [{ module: "", description: "" }],
+                    }))
+                  }
+                  className="w-4 h-4 accent-emerald-600 rounded"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Has New Requirements?
+                </span>
+              </label>
+              <span className="text-xs text-gray-400">
+                Check if there are new module requirements to add
+              </span>
             </div>
+
+            {/* Requirements & Customizations (Dynamic List) - only if hasNewRequirements */}
+            {formData.hasNewRequirements && (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList size={16} className="text-emerald-600" />
+                    <label className="text-sm font-semibold text-emerald-800">
+                      Requirements & Customizations
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddRequirement}
+                    className="flex items-center gap-1 px-2 py-1 text-xs text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-md transition font-medium"
+                  >
+                    <Plus size={12} />
+                    Add Module
+                  </button>
+                </div>
+                {formData.requirements.map((req, index) => (
+                  <div
+                    key={index}
+                    className="flex gap-2 items-start bg-white p-2 rounded-lg border border-emerald-200"
+                  >
+                    <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
+                      <select
+                        value={req.module}
+                        onChange={(e) =>
+                          handleRequirementChange(
+                            index,
+                            "module",
+                            e.target.value,
+                          )
+                        }
+                        className="border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                      >
+                        <option value="">Select Module</option>
+                        {MODULE_OPTIONS.map((m, i) => (
+                          <option key={i} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Small description..."
+                        value={req.description}
+                        onChange={(e) =>
+                          handleRequirementChange(
+                            index,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        className="md:col-span-2 border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    {formData.requirements.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRequirement(index)}
+                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition shrink-0"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Data Transfer (Compact) */}
             <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
@@ -931,6 +1118,91 @@ const SalesPersonRequirement = () => {
                     </div>
                   </>
                 )}
+              </div>
+            </div>
+
+            {/* Modules Agreed */}
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <ClipboardList size={16} className="text-blue-600" />
+                <label className="text-sm font-semibold text-blue-800">
+                  Modules Agreed
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {MODULE_OPTIONS.map((module) => {
+                  const isSelected = formData.modulesAgreed.includes(module);
+                  return (
+                    <button
+                      key={module}
+                      type="button"
+                      onClick={() => handleModuleAgreedToggle(module)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                        isSelected
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                    >
+                      {isSelected && <Check size={12} />}
+                      {module}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Products Committed */}
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <ClipboardList size={16} className="text-amber-600" />
+                <label className="text-sm font-semibold text-amber-800">
+                  Products Committed
+                </label>
+              </div>
+              <div className="space-y-3">
+                {PRODUCT_OPTIONS.map(({ key, label }) => {
+                  const product = formData.productsCommitted[key] || {
+                    committed: false,
+                    description: "",
+                  };
+                  return (
+                    <div
+                      key={key}
+                      className="flex flex-col md:flex-row md:items-center gap-2 bg-white p-3 rounded-lg border border-amber-200"
+                    >
+                      <label className="flex items-center gap-2 min-w-[160px]">
+                        <input
+                          type="checkbox"
+                          checked={product.committed}
+                          onChange={(e) =>
+                            handleProductCommittedChange(
+                              key,
+                              "committed",
+                              e.target.checked,
+                            )
+                          }
+                          className="w-4 h-4 accent-amber-600 rounded"
+                        />
+                        <span className="text-sm font-medium text-gray-700">
+                          {label}
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Committed description..."
+                        value={product.description}
+                        onChange={(e) =>
+                          handleProductCommittedChange(
+                            key,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        className="flex-1 border border-amber-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

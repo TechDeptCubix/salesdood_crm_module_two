@@ -113,9 +113,7 @@ const InvoicePrintPreview = ({
   const saudiTemplates = [
     { id: "template1", name: "Saudi Template with Header" },
   ];
-  const detailedPrintTemplates = [
-    { id: "template1", name: "Detailed Print (Default)" },
-  ];
+
   const fetchInvoiceData = useCallback(async () => {
     setLoading(true);
     setError(null);

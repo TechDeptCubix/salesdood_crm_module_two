@@ -56,7 +56,13 @@ const PurchaseEnquiry = ({ documentType = DOCUMENT_TYPES.PURCHASE_ENQUIRY }) => 
   const [supplierData, setSupplierData] = useState(null);
   console.log("Supplier Data in Purchase Order", supplierData);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
-  const [items, setItems] = useState(purchaseData);
+  const itemsFromState = location?.state?.items || null;
+  const [items, setItems] = useState(() => {
+    if (itemsFromState && itemsFromState.length > 0) {
+      return itemsFromState;
+    }
+    return purchaseData;
+  });
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});

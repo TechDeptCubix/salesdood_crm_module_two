@@ -639,6 +639,32 @@ const PurchaseInvoice = ({
           ...prev,
           jobCode: detailData[0]?.job_code || "",
         }));
+
+        // --- PRODUCTION ITEM CHECK (block production items from PO transfer) ---
+        const blockedItems = [];
+        for (const item of items) {
+          if (item.code) {
+            try {
+              const resp = await request({
+                url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(item.code)}/-`,
+                method: "GET",
+              });
+              const cnt = Number(resp?.[0]?.CNT ?? 0);
+              if (cnt > 0) {
+                blockedItems.push(item.code);
+              }
+            } catch (err) {
+              console.error(`Failed to check item ${item.code}:`, err);
+            }
+          }
+        }
+        if (blockedItems.length > 0) {
+          alert(
+            `The following items are production items and cannot be added to Purchase Invoice:\n${blockedItems.join(", ")}`,
+          );
+          return;
+        }
+
         const initialRowUnitOptions = await fetchUnitOptionsForItems(
           items,
           BASE_URL,

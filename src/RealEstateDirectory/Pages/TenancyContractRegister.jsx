@@ -18,6 +18,10 @@ import ContractPDF from '../components/ContractPDF';
 import ContractDetailsPDF from '../components/ContractDetailsPDF';
 import RenewalNoticePDF from '../components/RenewalNoticePDF';
 import PrintInvoicePDF from '../components/PrintInvoicePDF';
+import ModificationCommentModal from '../../components/salesInvoice/ModificationCommentModal';
+import ic_timeline_circle_indicator from "../../utils/ic_timeline_icon.svg";
+import ic_no_data from "../../utils/ic_no_data_to_show.svg";
+import { format } from "date-fns";
 
 export default function TenancyContractRegister() {
   const navigate = useNavigate();
@@ -25,13 +29,6 @@ export default function TenancyContractRegister() {
   const [activeTab, setActiveTab] = useState(location.state?.activeTab || 'contract_info');
   const [saving, setSaving] = useState(false);
   const [isEditMode, setIsEditMode] = useState(!!location.state?.contractNo);
-
-
-  useEffect(()=>{
-    console.log("isEditMode:",isEditMode)
-  },[isEditMode])
-
-
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeModalField, setActiveModalField] = useState(null);
@@ -48,8 +45,8 @@ export default function TenancyContractRegister() {
   const [showSplitPanel, setShowSplitPanel] = useState(false);
   const [hasUnits, setHasUnits] = useState(false);
   const [buildings, setBuildings] = useState([]);
-
-  const [selectedBuildingID, setSelectedBuildingID] = useState(location.state?.buildingId || '1');
+  // const [selectedBuildingID, setSelectedBuildingID] = useState(location.state?.buildingId || '');
+  const [selectedBuildingID, setSelectedBuildingID] = useState('');
   const [selectedBuilding, setSelectedBuilding] = useState([]);
   const [loadingBuildings, setLoadingBuildings] = useState(false);
   const [incomeBreakupModalOpen, setIncomeBreakupModalOpen] = useState(false);
@@ -64,24 +61,42 @@ export default function TenancyContractRegister() {
   const [showRenewalNoticePDF, setShowRenewalNoticePDF] = useState(false);
   const [showPrintInvoicePDF, setShowPrintInvoicePDF] = useState(false);
   const [savingRentAlloc, setSavingRentAlloc] = useState(false);
-
+  const [isModificationModalOpen, setIsModificationModalOpen] = useState(false);
+  const [contractTimeLineList, setContractTimeLineList] = useState([]);
   const currentUserfromLocal = JSON.parse(localStorage.getItem("currentUser"))
   const vatPfromLocal = currentUserfromLocal[0].vatp
   const currencyFromLocal = currentUserfromLocal[0].CURRENCY
+
   const vatp = vatPfromLocal;
+  const DEPARTMENT =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
+  let API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const CURRENT_USER = localStorage?.getItem("currentUserName") || "admin";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG
+
+  const [contractNo, setContractNo] = useState(
+    location.state?.contractNo || ""
+  );
+
+  const today = new Date().toISOString().split('T')[0];
+  const oneYearLater = new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0];
   const [data, setData] = useState({
     header: {
       contractNo: location.state?.contractNo || '',
       date: new Date().toISOString().split("T")[0],
       status: 'APPROVED',
       type: 'NEW',
+      contractType: 'New',
       oldServiceCharge: '0.00',
     },
     contract: {
-      building: 'Al Manarah',
+      building: '',
       tenancyType: 'RESIDENTIAL',
-      periodFrom: '2026-01-01',
-      periodTo: '2027-01-01',
+      periodFrom: today,
+      periodTo: today,
       subject: '',
       terms: '',
       modeOfPay: '',
@@ -167,11 +182,20 @@ export default function TenancyContractRegister() {
     fetchBuildings();
   }, []);
 
+
+
   useEffect(() => {
-    if (location.state?.contractNo) {
-      fetchContractDetails(location.state.contractNo);
+    const contractNoFromState = location.state?.contractNo;
+
+    if (contractNoFromState) {
+      setContractNo(contractNoFromState);
+      fetchContractDetails(contractNoFromState);
     }
   }, [location.state?.contractNo]);
+
+  const documentData = { documentNo: contractNo }
+  console.log("documentData:", documentData)
+  console.log("contractNo:", contractNo)
 
   useEffect(() => {
     console.log("selectedUnits:", selectedUnits)
@@ -337,7 +361,8 @@ export default function TenancyContractRegister() {
           contractNo: c.contractNo || prev.header.contractNo,
           date: formatDate(c.ContDate) || prev.header.date,
           status: c.Status || prev.header.status,
-          type: 'EXISTING', // Mark as existing contract for edit mode
+          type: 'EXISTING',
+          contractType: c.CURR_STATUS || 'New',
           oldServiceCharge: String(c.oldService || 0),
         },
         contract: {
@@ -415,10 +440,25 @@ export default function TenancyContractRegister() {
       }));
 
       fetchContractUnits(c.contractNo);
+      fetchContractTimeLine(c.contractNo);
 
     } catch (err) {
       console.error("Error fetching contract details:", err);
       alert("Failed to fetch contract details. Please check the contract number.");
+    }
+  };
+
+  const fetchContractTimeLine = async (contractNo) => {
+    if (!contractNo) return;
+    try {
+      const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+      const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
+      const url = `${apiPaths[0]?.API_CONFIG}/api/CRMTaskHistoryList/${companyCode}/TENANCYCONTRACT/MAIN/${contractNo.trim()}`;
+      const res = await axios.get(url);
+      setContractTimeLineList(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Error fetching contract timeline:", err);
+      setContractTimeLineList([]);
     }
   };
 
@@ -522,7 +562,8 @@ export default function TenancyContractRegister() {
         RvNum: "0",
         InvNum: String(data.contract.selectedUnits || "0"),
         comments: currentUserName,
-        CURR_STATUS: "APPROVED",//pending
+        // CURR_STATUS: "APPROVED",//pending
+        CURR_STATUS: data.header.contractType || 'New',
         RV_DATE: new Date().toISOString(),
         INVNO: invoiceNoFromAPI || "0",
         APPROVAL: data.header.status || '',
@@ -538,7 +579,7 @@ export default function TenancyContractRegister() {
         ENDDT: data.contract.endingDate || data.contract.periodTo || '',
         oldService: Number(data.header.oldServiceCharge) || 0, //pending
         RentUnit: Number(data.contract.rent) || 0,
-        DepositUnit: Number(data.contract.discount) || 0,
+        DepositUnit: Number(data.contract.discount) || 0, // discount
         CommissionUnit: Number(data.contract.commissionFee) || 0,
         RentSplit: Number(data.contract.rent) || 0, //---->Rent without VAT
         TaxSplit: Number(data.contract.serviceCharge) || 0, //---> service charge without vat  
@@ -577,7 +618,7 @@ export default function TenancyContractRegister() {
         no_rooms: "",//pending
         TaxPerc: "",//pending
         DEWA: "",//pending
-        commi: Number(data.contract.commissionFee) || 0, //pending
+        commi: Number(data.contract.commissionFee) || 0, //commissionFee
         // ejari: Number(data.contract.ejariFee) + (financeTotals.ejariVat || 0), //-->ejari with vat
         ejari: Number(data.contract.ejariFee), //-->ejari with vat
         inclVat: "Yes", //pending 
@@ -592,6 +633,14 @@ export default function TenancyContractRegister() {
         WMeterCharge: Number(data.logistics.waterMeterCharge) || 0,
         WRate: Number(data.logistics.waterRate) || 0,
         invoiceDesc: rentAllocationDesc,
+        NetRent: Number(financeTotals.netRent) || 0,
+        OtherFeeExcl: Number(financeTotals.otherFeeExlVat) || 0,
+        ParkingFeeExcl: Number(financeTotals.parkingFeeExlVat) || 0,
+        CommissionFeeExcl: Number(financeTotals.commissionFeeExlVat) || 0,
+        NetIncome: Number(financeTotals.netIncome) || 0,
+        OthersTotalVAT: Number(financeTotals.totalOthersVAT) || 0,
+        Total: Number(financeTotals.total) || 0,
+        GrossTotal: Number(financeTotals.grossTotal) || 0,
       }];
 
       console.log('Contract Information Save Payload:', JSON.stringify(payload, null, 2));
@@ -641,6 +690,8 @@ export default function TenancyContractRegister() {
       }
 
       alert('Contract information saved successfully!');
+      setIsModificationModalOpen(false)
+      fetchContractTimeLine(data.header.contractNo)
     } catch (error) {
       console.error('Error saving contract information:', error);
       alert('Failed to save contract information: ' + (error.response?.data?.message || error.message));
@@ -761,6 +812,269 @@ export default function TenancyContractRegister() {
     update('contract', 'tenantAccount', '');
     update('contract', 'tenantAccountCode', '');
     update('contract', 'tenantTRN', '');
+  };
+
+  const resetFormForNewContract = () => {
+    setIsEditMode(false);
+    setSelectedBuildingID('');
+    setSelectedUnits([]);
+    setSelectedUnitForSplit(null);
+    setShowSplitPanel(false);
+    setContractTimeLineList([]);
+    setIncomeBreakupEdits({});
+    setFinanceTotals({
+      rent: 0,
+      serviceCharge: 0,
+      deposit: 0,
+      ejariFee: 0,
+      ejariVat: 0,
+      commissionFee: 0,
+      commissionVatAmt: 0,
+      commissionFeeExlVat: 0,
+      discount: 0,
+      otherFee: 0,
+      otherFeeExlVat: 0,
+      preSettled: 0,
+      totalRent: 0,
+      totalService: 0,
+      vatPercent: vatp,
+      serviceVatPercent: vatp,
+      vatAmt: 0,
+      serviceVatAmt: 0,
+      parkingFee: 0,
+      parkingFeeVat: 0,
+      parkingFeeExlVat: 0,
+      grossTotal: 0,
+      netIncome: 0,
+      netRent: 0,
+      netService: 0,
+      netCommission: 0,
+      totalAllocation: 0,
+      totalUnits: 0
+    });
+    setCustomVatPercents({
+      rent: '',
+      service: '',
+      otherFee: '',
+      parking: '',
+      commission: '',
+    });
+    setRentAllocationDesc("");
+    setData({
+      header: {
+        contractNo: '',
+        date: today,
+        status: 'APPROVED',
+        type: 'NEW',
+        contractType: 'New',
+        oldServiceCharge: '0.00',
+      },
+      contract: {
+        building: '',
+        tenancyType: 'RESIDENTIAL',
+        periodFrom: today,
+        periodTo: today,
+        subject: '',
+        terms: '',
+        modeOfPay: '',
+        tenantName: '',
+        tenantAccount: '',
+        tenantTRN: '',
+        rent: 0,
+        vatPercent: vatp,
+        deposit: 0,
+        serviceCharge: 0,
+        serviceVatPercent: 0,
+        discount: 0,
+        ejariFee: 0,
+        ejariVat: 0,
+        otherFee: 0,
+        parkingFee: 0,
+        commissionFee: 0,
+        preSettled: 0,
+        rentVat: 0,
+        commissionVat: 0,
+        grossPayable: '',
+        observation1: '',
+        observation2: '',
+        observation3: '',
+        observation4: '',
+        observation5: '',
+        observation6: '',
+        observation7: '',
+        observation8: ''
+      },
+      rentAlloc: {
+        totalIncome: '',
+        invoiceNumber: invoiceNoFromAPI || 'INV-1',
+        rows: []
+      },
+      settlement: {
+        settlementDate: '',
+        vacatingDate: '',
+        total: '',
+        rent: '',
+        grossPeriod: '',
+        cancellationFee: '0.00',
+        cancellationRef: '',
+        repairingCharge: '0.00',
+        repairingRef: '',
+        electricityWaterDue: '0.00',
+        elecWaterRef: '',
+        otherCharges: '0.00',
+        otherRef: '',
+        settleAmount: '0.00',
+        accountMap: '2900',
+        balance: '',
+        settle: '',
+        account: '',
+        ledger: []
+      },
+      receipts: {
+        date: new Date().toISOString().split("T")[0],
+        vrNo: '',
+        printFormat: 'receipt_single',
+        rows: []
+      },
+      logistics: {
+        shopId: '',
+        elecMeterNo: '', elecOpenReading: '0', elecMeterCharge: '0.00', elecRate: '0.00',
+        waterMeterNo: '', waterOpenReading: '0', waterMeterCharge: '0.00', waterRate: '0.00'
+      },
+      printSelection: 'P1',
+      relatedDocs: []
+    });
+  };
+  const createFormForNewContract = () => {
+    setIsEditMode(false);
+    setSelectedBuildingID('');
+    setSelectedUnits([]);
+    setSelectedUnitForSplit(null);
+    setShowSplitPanel(false);
+    setContractTimeLineList([]);
+    setIncomeBreakupEdits({});
+    setFinanceTotals({
+      rent: 0,
+      serviceCharge: 0,
+      deposit: 0,
+      ejariFee: 0,
+      ejariVat: 0,
+      commissionFee: 0,
+      commissionVatAmt: 0,
+      commissionFeeExlVat: 0,
+      discount: 0,
+      otherFee: 0,
+      otherFeeExlVat: 0,
+      preSettled: 0,
+      totalRent: 0,
+      totalService: 0,
+      vatPercent: vatp,
+      serviceVatPercent: vatp,
+      vatAmt: 0,
+      serviceVatAmt: 0,
+      parkingFee: 0,
+      parkingFeeVat: 0,
+      parkingFeeExlVat: 0,
+      grossTotal: 0,
+      netIncome: 0,
+      netRent: 0,
+      netService: 0,
+      netCommission: 0,
+      totalAllocation: 0,
+      totalUnits: 0
+    });
+    setCustomVatPercents({
+      rent: '',
+      service: '',
+      otherFee: '',
+      parking: '',
+      commission: '',
+    });
+    setRentAllocationDesc("");
+    setData({
+      header: {
+        contractNo: data.header.contractNo || '',
+        date: today,
+        status: 'APPROVED',
+        type: 'NEW',
+        contractType: 'New',
+        oldServiceCharge: '0.00',
+      },
+      contract: {
+        building: '',
+        tenancyType: 'RESIDENTIAL',
+        periodFrom: today,
+        periodTo: today,
+        subject: '',
+        terms: '',
+        modeOfPay: '',
+        tenantName: '',
+        tenantAccount: '',
+        tenantTRN: '',
+        rent: 0,
+        vatPercent: vatp,
+        deposit: 0,
+        serviceCharge: 0,
+        serviceVatPercent: 0,
+        discount: 0,
+        ejariFee: 0,
+        ejariVat: 0,
+        otherFee: 0,
+        parkingFee: 0,
+        commissionFee: 0,
+        preSettled: 0,
+        rentVat: 0,
+        commissionVat: 0,
+        grossPayable: '',
+        observation1: '',
+        observation2: '',
+        observation3: '',
+        observation4: '',
+        observation5: '',
+        observation6: '',
+        observation7: '',
+        observation8: ''
+      },
+      rentAlloc: {
+        totalIncome: '',
+        invoiceNumber: invoiceNoFromAPI || 'INV-1',
+        rows: []
+      },
+      settlement: {
+        settlementDate: '',
+        vacatingDate: '',
+        total: '',
+        rent: '',
+        grossPeriod: '',
+        cancellationFee: '0.00',
+        cancellationRef: '',
+        repairingCharge: '0.00',
+        repairingRef: '',
+        electricityWaterDue: '0.00',
+        elecWaterRef: '',
+        otherCharges: '0.00',
+        otherRef: '',
+        settleAmount: '0.00',
+        accountMap: '2900',
+        balance: '',
+        settle: '',
+        account: '',
+        ledger: []
+      },
+      receipts: {
+        date: new Date().toISOString().split("T")[0],
+        vrNo: '',
+        printFormat: 'receipt_single',
+        rows: []
+      },
+      logistics: {
+        shopId: '',
+        elecMeterNo: '', elecOpenReading: '0', elecMeterCharge: '0.00', elecRate: '0.00',
+        waterMeterNo: '', waterOpenReading: '0', waterMeterCharge: '0.00', waterRate: '0.00'
+      },
+      printSelection: 'P1',
+      relatedDocs: []
+    });
   };
 
   useEffect(() => {
@@ -896,9 +1210,6 @@ export default function TenancyContractRegister() {
       const res = await axios.get(`${apiPaths[0]?.API_CONFIG}/api/CRMTaskMainListFilter/${companyCode}/BUILDING/-/-/-/-/-/1900-01-01/1900-01-01/-/-/-`);
       const data = Array.isArray(res.data) ? res.data : [];
       setBuildings(data);
-      if (data.length > 0 && !selectedBuildingID) {
-        setSelectedBuildingID(data[0].BuildingID);
-      }
     } catch (err) {
       console.error('Failed to fetch buildings:', err);
     } finally {
@@ -1115,7 +1426,7 @@ export default function TenancyContractRegister() {
     discount: 0,
     otherFee: 0,
     otherFeeExlVat: 0,
-    
+
     preSettled: 0,
     totalRent: 0,
     totalService: 0,
@@ -1272,10 +1583,10 @@ export default function TenancyContractRegister() {
   };
 
 
-  console.log("selectedBuilding:", selectedBuilding)
-  console.log("selectedBuilding.PDCAccount:", selectedBuilding.PDCAccount)
-  console.log("selectedBuilding.CashAccount:", selectedBuilding.CashAccount)
-  console.log("selectedBuilding.EjariIncomeAccount:", selectedBuilding.EjariIncomeAccount)
+  // console.log("selectedBuilding:", selectedBuilding)
+  // console.log("selectedBuilding.PDCAccount:", selectedBuilding.PDCAccount)
+  // console.log("selectedBuilding.CashAccount:", selectedBuilding.CashAccount)
+  // console.log("selectedBuilding.EjariIncomeAccount:", selectedBuilding.EjariIncomeAccount)
 
 
   ///////////////////////////////////////////////////////////
@@ -1323,6 +1634,29 @@ export default function TenancyContractRegister() {
                   Contract number is required
                 </span>
               )}
+            </div>
+
+            {/* Contract Type */}
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Contract Type
+              </label>
+              <select
+                id="g_contractType"
+                value={data.header.contractType || 'New'}
+                onChange={(e) => update("header", "contractType", e.target.value)}
+                disabled={!isEditMode}
+                className={`w-[200px] px-3 py-2 text-sm border rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none ${!isEditMode
+                  ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
+                  : "border-gray-200"
+                  }`}
+              >
+                <option value="New">New</option>
+                <option value="Renewal">Renewal</option>
+                <option value="Case">Case</option>
+                <option value="Terminated">Terminated</option>
+                <option value="Closed">Closed</option>
+              </select>
             </div>
 
             {/* Date */}
@@ -1399,6 +1733,9 @@ export default function TenancyContractRegister() {
               )}
             </div>
 
+
+
+
           </div>
         </div>
       </div>
@@ -1453,19 +1790,26 @@ export default function TenancyContractRegister() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Building ID</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Building</label>
                     <div className="relative">
                       <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                         <Building2 className="w-3.5 h-3.5" />
                       </span>
                       <select
                         value={selectedBuildingID}
-                        onChange={(e) => setSelectedBuildingID(e.target.value)}
+                        onChange={(e) => {
+                          setSelectedBuildingID(e.target.value);
+                          setSelectedUnits([]);
+                        }}
                         className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
                       >
-                        {buildings.length === 0 && <option value="">No buildings found</option>}
+                        {/* {buildings.length === 0 && <option value="">No buildings found</option>} */}
+
+                        <option value="">
+                          {buildings.length === 0 ? "No buildings found" : "Select Building"}
+                        </option>
                         {buildings.map(b => (
-                          <option key={b.BuildingID} value={b.BuildingID}>{b.BuildingID} ({b.BuildingName})</option>
+                          <option key={b.BuildingID} value={b.BuildingID}>{b.BuildingCode} ({b.BuildingName})</option>
                         ))}
                       </select>
                     </div>
@@ -1588,8 +1932,6 @@ export default function TenancyContractRegister() {
                   <Input label="Mode of Pay" id="modeOfPay" value={data.contract.modeOfPay} onChange={(e) => update('contract', 'modeOfPay', e.target.value)} />
                 </div>
               </Card>
-
-
 
               {/* CARD 3: Units Table */}
               <Card title={
@@ -1773,15 +2115,107 @@ export default function TenancyContractRegister() {
                 </div>
               </Card>
 
+              <Card title="Observations">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-3"> */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                    <Input
+                      key={num}
+                      label={`Observation ${num}`}
+                      id={`observation${num}`}
+                      value={data.contract[`observation${num}`] || ''}
+                      onChange={(e) => update('contract', `observation${num}`, e.target.value)}
+                    />
+                  ))}
+                </div>
+              </Card>
 
             </div>
 
             {/* Right Sidebar Columns */}
 
-
             <div className="space-y-6">
-
               {/* CARD 2: Tenant Parameters */}
+
+              {isEditMode && (
+
+                <Card title="Contract Timeline">
+                  <div
+                    className="bg-[#F3F4F6]  rounded border"
+                    style={{
+                      height: "160px",
+                      overflowY: "scroll",
+                      padding: "6px",
+                      // marginRight: "10px",
+                    }}
+                  >
+                    {contractTimeLineList ? (
+                      contractTimeLineList.length > 0 ? (
+                        contractTimeLineList?.map((item) => {
+                          return (
+                            <div className=" bg-white border rounded shadow p-1 m-2">
+                              <p className="flex">
+                                <div>
+                                  <img src={ic_timeline_circle_indicator} />
+                                </div>
+                                <div className="ms-2  w-full">
+                                  <div className="flex justify-between items-center">
+                                    {/* <div> */}
+                                    <span
+                                      className="text-xs font-semibold"
+                                      style={{ marginLeft: "5px" }}
+                                    >
+                                      {format(item.create_date, "hh:mm a")}{" "}
+                                    </span>
+                                    <span
+                                      className="text-xs font-semibold"
+                                    >{item.Comments}</span>
+
+                                    <span
+                                      className="text-xs font-semibold"
+                                      style={{ marginLeft: "5px" }}
+                                    >
+                                      User: {item.userid}
+                                    </span>
+                                    {/* </div> */}
+                                    <div className="px-1">
+                                      <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
+                                        {" "}
+                                        {item.status}{" "}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div>
+
+                                    <span className="text-xs font-semibold">
+                                      {format(item.create_date, "dd-MM-yyyy")}{" "}
+                                    </span>
+
+                                  </div>
+                                </div>
+                              </p>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div style={{ display: "flex", alignItems: "center" }}>
+                          <img style={{ width: "90px" }} src={ic_no_data} />
+                          <p className="p-2 text-slate-500">
+                            {" "}
+                            No data in timeline
+                          </p>
+                        </div>
+                      )
+                    ) : (
+                      <p>
+                        Unable to fetch timeline, please contact support
+                        team.
+                      </p>
+                    )}
+                  </div>
+                </Card>
+              )}
+
               <Card title="Tenant Profile">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2">
@@ -2059,19 +2493,19 @@ export default function TenancyContractRegister() {
                           className="w-full bg-gray-100 border border-gray-300 rounded-lg text-right font-semibold  text-gray-600  py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all placeholder-slate-600"
                           placeholder="0.00"
                         /> */}
-                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
-                        {Number(financeTotals.otherFeeVat || 0).toLocaleString()}
-                      </div>
+                        <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                          {Number(financeTotals.otherFeeVat || 0).toLocaleString()}
+                        </div>
 
                       </div>
-                        <div className="flex flex-col">
-                      <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                        Other Fee Excl VAT 
-                      </label>
-                      <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
-                        {Number(financeTotals.otherFeeExlVat || 0).toLocaleString()}
+                      <div className="flex flex-col">
+                        <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                          Other Fee Excl VAT
+                        </label>
+                        <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
+                          {Number(financeTotals.otherFeeExlVat || 0).toLocaleString()}
+                        </div>
                       </div>
-                    </div>
                     </div>
 
                     {/* Column 3: Service Charge, Discount & Parking */}
@@ -2208,11 +2642,11 @@ export default function TenancyContractRegister() {
                         {Number(financeTotals.parkingFeeVat || 0).toLocaleString()}
                       </div>
                     </div>
-                    
+
                     {/* Parking Excl VAT */}
                     <div className="flex flex-col mt-2">
                       <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                        Parking Excl VAT 
+                        Parking Excl VAT
                       </label>
                       <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
                         {Number(financeTotals.parkingFeeExlVat || 0).toLocaleString()}
@@ -2273,7 +2707,7 @@ export default function TenancyContractRegister() {
 
                     <div className="flex flex-col mt-2">
                       <label className="text-slate-500 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                        Commission Excl VAT 
+                        Commission Excl VAT
                       </label>
                       <div className="w-full cursor-not-allowed bg-gray-200 border border-gray-300 rounded-lg text-right font-semibold text-gray-600 py-2 px-3 text-sm">
                         {Number(financeTotals.commissionFeeExlVat || 0).toLocaleString()}
@@ -2355,21 +2789,11 @@ export default function TenancyContractRegister() {
                 </div>
               </Card>
 
-              <Card title="Observations">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                    <Input
-                      key={num}
-                      label={`Observation ${num}`}
-                      id={`observation${num}`}
-                      value={data.contract[`observation${num}`] || ''}
-                      onChange={(e) => update('contract', `observation${num}`, e.target.value)}
-                    />
-                  ))}
-                </div>
-              </Card>
+
 
             </div>
+
+
           </div>
         )}
 
@@ -2701,10 +3125,46 @@ export default function TenancyContractRegister() {
           </div>
         )}
 
+
       </div>
 
       {/* Persistent Global Control Execution Footer Bar */}
-      <div className="mx-auto mt-8 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 pb-12">
+      <div className=" mt-8 pt-4 border-t border-slate-200 flex  items-center justify-left gap-4 pb-12">
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          {(() => {
+            const isSaveDisabled = saving || !data.header.contractNo || !selectedBuildingID || selectedUnits.length === 0 || !data.contract.tenantName || !data.contract.tenantAccount;
+            let tooltipMsg = "";
+            if (!data.header.contractNo) tooltipMsg = "Please enter a contract number";
+            else if (!selectedBuildingID) tooltipMsg = "Please select a building";
+            else if (!data.contract.tenantName || !data.contract.tenantAccount) tooltipMsg = "Please select a tenant";
+            else if (selectedUnits.length === 0) tooltipMsg = "Please add units to the contract";
+
+            return (
+              <Tooltip title={isSaveDisabled ? tooltipMsg : ""} arrow placement="top">
+                <span className="block">
+                  <button
+                    onClick={() => {
+                      if (isEditMode) {
+                        setIsModificationModalOpen(true);
+                      } else {
+                        saveContractInformation()
+                      }
+                    }}
+                    disabled={isSaveDisabled} type="button" className={`px-6 py-2 text-xs font-bold rounded-lg shadow-sm transition-all ${isSaveDisabled ? 'bg-slate-400 text-slate-200 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 text-white'}`}>
+                    {saving
+                      ? isEditMode
+                        ? "Updating..."
+                        : "Saving..."
+                      : isEditMode
+                        ? "Update Contract"
+                        : "Save Contract"}
+                  </button>
+
+                </span>
+              </Tooltip>
+            );
+          })()}
+        </div>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-slate-600">Select Print Mode:</span>
@@ -2733,7 +3193,7 @@ export default function TenancyContractRegister() {
               <Printer size={14} />
               Print Contract
             </button>
-            <button
+            {/* <button
               type="button"
               onClick={() => {
                 if (!data.header.contractNo) {
@@ -2746,30 +3206,30 @@ export default function TenancyContractRegister() {
             >
               <Printer size={14} />
               Print Details
-            </button>
+            </button> */}
             <button type="button" onClick={() => {
-                if (!data.header.contractNo) {
-                  alert('Please enter a contract number first.');
-                  return;
-                }
-                setShowPrintInvoicePDF(true);
-              }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
+              if (!data.header.contractNo) {
+                alert('Please enter a contract number first.');
+                return;
+              }
+              setShowPrintInvoicePDF(true);
+            }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
               <Printer size={14} />
               Print Invoice
             </button>
             <button type="button" onClick={() => {
-                if (!data.header.contractNo) {
-                  alert('Please enter a contract number first.');
-                  return;
-                }
-                setShowRenewalNoticePDF(true);
-              }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
+              if (!data.header.contractNo) {
+                alert('Please enter a contract number first.');
+                return;
+              }
+              setShowRenewalNoticePDF(true);
+            }} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
               <Printer size={14} />
               Print Renewal Notice
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             <label className="text-xs font-semibold text-slate-600">Related Documents:</label>
             <label className="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
@@ -2779,17 +3239,10 @@ export default function TenancyContractRegister() {
             {data.relatedDocs.length > 0 && (
               <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">{data.relatedDocs.length} file(s) attached</span>
             )}
-          </div>
+          </div> */}
         </div>
 
-        <div className="flex items-center gap-3 ml-auto w-full sm:w-auto justify-end">
-          <button type="button" className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">Discard</button>
-          <button onClick={saveContractInformation} disabled={saving || !data.header.contractNo} type="button" className={`px-6 py-2 text-xs font-bold rounded-lg shadow-sm transition-all ${saving || !data.header.contractNo ? 'bg-slate-400 text-slate-200 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 text-white'}`}>
-            <Tooltip title={!data.header.contractNo ? "Please enter a contract number" : ""} arrow placement="top">
-              <span className="block">{saving ? "Saving..." : "Save Contract"}</span>
-            </Tooltip>
-          </button>
-        </div>
+
       </div>
 
       {tenantModalOpen && (
@@ -2810,8 +3263,8 @@ export default function TenancyContractRegister() {
                 onClick={() => {
                   setShowDuplicateModal(false);
                   setDuplicateContractNo("");
-                  // fetchContractDetails(cNo);
-                  setIsEditMode(false);
+                  resetFormForNewContract();
+                  setContractNo("")
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
               >
@@ -2824,6 +3277,7 @@ export default function TenancyContractRegister() {
                   setDuplicateContractNo("");
                   setIsEditMode(true);
                   fetchContractDetails(cNo);
+                  setContractNo(cNo)
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
               >
@@ -2847,7 +3301,9 @@ export default function TenancyContractRegister() {
                   setShowNoContractModal(false);
                   setNoContractNumber("");
                   update("header", "contractNo", "");
-                   setIsEditMode(false);
+                  setIsEditMode(false);
+                  resetFormForNewContract()
+                  setContractNo("")
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
               >
@@ -2857,7 +3313,9 @@ export default function TenancyContractRegister() {
                 onClick={() => {
                   setShowNoContractModal(false);
                   setNoContractNumber("");
-                   setIsEditMode(false);
+                  setIsEditMode(false);
+                  createFormForNewContract()
+                  setContractNo(noContractNumber)
                 }}
                 className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
               >
@@ -3055,6 +3513,29 @@ export default function TenancyContractRegister() {
           </div>
         </Modal>
       )}
+
+
+      <Modal
+        isOpen={isModificationModalOpen}
+        onClose={() => setIsModificationModalOpen(false)}
+        size="md"
+        header={true}
+        title="Update Tenancy Contract"
+        showFullScreen={false}
+      >
+        <ModificationCommentModal
+          isOpen={isModificationModalOpen}
+          onClose={() => setIsModificationModalOpen(false)}
+          handleSave={saveContractInformation}
+          documentData={documentData}
+          documentType="TENANCYCONTRACT"
+          COMPANY_CODE={COMPANY_CODE}
+          DEPARTMENT={DEPARTMENT}
+          CURRENT_USER={CURRENT_USER}
+          BASE_URL={BASE_URL}
+          setIsModificationModalOpen={setIsModificationModalOpen}
+        />
+      </Modal>
 
     </div>
   );

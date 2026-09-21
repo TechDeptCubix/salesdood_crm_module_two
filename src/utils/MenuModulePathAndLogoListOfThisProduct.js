@@ -615,6 +615,38 @@ const menu_list = [
     url_path: "/receiptRealEstate",
     image: view_sales_order_list,
   },
+  {
+    menu_id: "Vacancy_Loss_Analysis",
+    url_path: "/vacancyLossAnalysis",
+    image: view_sales_order_list,
+  },
+  
+  {
+    menu_id: "Maintenance_Register",
+    url_path: "/maintenanceRegister",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Staff_Assignments",
+    url_path: "/staffAssignments",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Item_Request",
+    url_path: "/itemRequest",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Store_Dashboard",
+    url_path: "/storeDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Team_Management",
+    url_path: "/teamManagementDashboard",
+    image: view_sales_order_list,
+  },
+
   // Real Estate modules
 ];
 

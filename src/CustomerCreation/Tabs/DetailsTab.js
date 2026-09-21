@@ -46,11 +46,13 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
   const [detailsData, setDetailsData] = useState(null);
   const [salesmanList, setSalesmanList] = useState([]);
   const [selectedSalesman, setSelectedSalesman] = useState(null);
+  const [countriesList, setCountriesList] = useState([]);
 
   // --- Fetch area list & sample data ---
   useEffect(() => {
     fetchAreaList();
     fetchSalesmanList();
+    fetchCountriesList();
     // fetchDetailsDataList();
   }, []);
 
@@ -192,6 +194,21 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
       console.error("Error while loading salesman List data:", err);
       setSalesmanList([]);
     }
+  };
+
+  const fetchCountriesList = () => {
+    fetch("https://cdn.jsdelivr.net/npm/world-countries/countries.json")
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data
+          .map((country) => ({
+            label: country.name.common,
+            value: country.name.common,
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+        setCountriesList(formatted);
+      })
+      .catch((err) => console.error("Error fetching countries list", err));
   };
 
   useEffect(() => {
@@ -511,11 +528,11 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
               className="w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
             >
               <option value="">--Select Country--</option>
-              <option value="UAE">UAE</option>
-              <option value="Oman">Oman</option>
-              <option value="Saudi">Saudi</option>
-              <option value="Kuwait">Kuwait</option>
-              <option value="Qatar">Qatar</option>
+              {countriesList?.map((country) => (
+                <option key={country.value} value={country.value}>
+                  {country.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -523,7 +540,7 @@ const DetailsTab = ({ onDetailsChange, accountNoEdit, selectedAccountNo }) => {
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaCity className="mr-2 text-gray-600" /> City/Town
             </label>
-            {form.country === "UAE" ? (
+            {form?.country === "United Arab Emirates" ? (
               <select
                 value={form.city}
                 onChange={(e) => updateField("city", e.target.value)}

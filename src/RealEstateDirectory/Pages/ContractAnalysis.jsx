@@ -35,9 +35,11 @@ const sidebarItems = [
   { label: "Receipt Analysis", icon: ClipboardList, apiMode: "RECEIPTANALYSIS" },
   { label: "Payment Analysis", icon: Wallet, apiMode: "PAYMENTANALYSIS" },
   { label: "Renewal List", icon: RefreshCw, apiMode: "RENEWALLIST" },
+  { label: "Deferred Income", icon: CalendarDays, apiMode: "DEFERREDINCOME" },
 ];
 
-const statusFilters = ["All", "Active", "Expiring", "Expired"];
+// const statusFilters = ["All", "Active", "Expiring", "Expired"];
+const statusFilters = ["All","APPROVED", "FOR APPROVAL"];
 
 function Field({ label, children }) {
   return (
@@ -63,7 +65,7 @@ function formatCurrency(val) {
   return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-const amountKeys = ["Rent", "RentVat", "Deposit", "Service Charge", "Rent_Per_Month", "Total_Taxable_Rent", "VAT", "DIPTax(@15%)"];
+const amountKeys = ["Rent", "RentVat", "Rent VAT", "Deposit", "Service Charge", "Service VAT", "Rent_Per_Month", "Total_Taxable_Rent", "VAT", "DIPTax(@15%)", "Monthly Rent", "Deferred Amount", "Commission", "Total Income"];
 
 function getColumnSum(data, key) {
   return data.reduce((acc, row) => {
@@ -75,29 +77,55 @@ function getColumnSum(data, key) {
 const contractListColumns = [
   { key: "contractNo", label: "Contract No" },
   { key: "Contract Date", label: "Date", render: formatDate },
+  { key: "CURR_STATUS", label: "Contract Type" },
   { key: "Status", label: "Status" },
   { key: "Building", label: "Building" },
   { key: "Type", label: "Type" },
-  { key: "Units", label: "Units" },
+  { key: "Units", label: "Unit ID" },
   { key: "Tenant", label: "Tenant" },
+  { key: "Account", label: "Account" },
   { key: "Rent", label: "Rent", render: formatCurrency },
-  { key: "RentVat", label: "VAT", render: formatCurrency },
+  { key: "RentVat", label: "Rent VAT", render: formatCurrency },
+  { key: "NetRent", label: "Net Rent", render: formatCurrency },
+  { key: "ejari", label: "Ejari", render: formatCurrency },
+  { key: "OthersSplit", label: "Other Fee (Incl VAT)", render: formatCurrency },
+  { key: "OtherFeeExcl", label: "Other Fee (Excl VAT)", render: formatCurrency },
   { key: "Deposit", label: "Deposit", render: formatCurrency },
   { key: "Service Charge", label: "Service Chg", render: formatCurrency },
+  { key: "DepositUnit", label: "Discount", render: formatCurrency },
+  { key: "SCafterDiscount", label: "SC After Discount", render: formatCurrency },
+  { key: "GasSplit", label: "Parking Fee (Incl VAT)", render: formatCurrency },
+  { key: "ParkingFeeExcl", label: "Parking Fee (Excl VAT)", render: formatCurrency },
+  { key: "commi", label: "Commission Fee (Incl VAT)", render: formatCurrency },
+  { key: "CommissionFeeExcl", label: "Commission Fee (Excl VAT)", render: formatCurrency },
+  { key: "presettled", label: "Presettled", render: formatCurrency },
+  { key: "GrossTotal", label: "Gross Total", render: formatCurrency },
   { key: "PeriodFrom", label: "From", render: formatDate },
   { key: "PeriodTo", label: "To", render: formatDate },
   { key: "INVNO", label: "Invoice No" },
-  { key: "CURR_STATUS", label: "Approval" },
 ];
 
 const contractExpiryColumns = [
-  { key: "contractNo", label: "Contract No" },
-  { key: "Contract Date", label: "Date", render: formatDate },
+  { key: "Contract No", label: "Contract No" },
+  { key: "Contract Date", label: "Contract Date", render: formatDate },
   { key: "Building", label: "Building" },
   { key: "Type", label: "Type" },
+  { key: "Units", label: "Unit ID" },
   { key: "Tenant", label: "Tenant" },
-  { key: "PeriodTo", label: "Expiry Date", render: formatDate },
+  { key: "Account", label: "Account" },
+  { key: "Period From", label: "Period From", render: formatDate },
+  { key: "Period To", label: "Period To", render: formatDate },
+  { key: "EXP_DAYS", label: "Expiry Days" },
   { key: "Rent", label: "Rent", render: formatCurrency },
+  { key: "Rent VAT", label: "Rent VAT", render: formatCurrency },
+  { key: "Service Charge", label: "Service Chg", render: formatCurrency },
+  { key: "Service VAT", label: "Service VAT", render: formatCurrency },
+  { key: "Deposit", label: "Deposit", render: formatCurrency },
+  { key: "Invoice No", label: "Invoice No" },
+  { key: "Receipt No", label: "Receipt No" },
+  { key: "Receipt Date", label: "Receipt Date", render: formatDate },
+  { key: "Vacating Date", label: "Vacating Date", render: formatDate },
+  { key: "Current Status", label: "Current Status" },
   { key: "Status", label: "Status" },
 ];
 
@@ -157,6 +185,61 @@ const paymentDetailsColumns = [
   { key: "INVNO", label: "Invoice No" },
 ];
 
+const deferredIncomeColumns = [
+  { key: "Contract No", label: "Contract No" },
+  { key: "Contract Date", label: "Contract Date", render: formatDate },
+  { key: "Status", label: "Status" },
+  { key: "Current Status", label: "Current Status" },
+  { key: "Building", label: "Building" },
+  { key: "Property Type", label: "Property Type" },
+  { key: "Tenant", label: "Tenant" },
+  { key: "Account", label: "Account" },
+  { key: "Period From", label: "Period From", render: formatDate },
+  { key: "Period To", label: "Period To", render: formatDate },
+  { key: "Contract Rent", label: "Yearly Rent", render: formatCurrency },
+  { key: "Monthly Rent", label: "Monthly Rent", render: formatCurrency },
+  { key: "Contract Months", label: "Contract Months" },
+  { key: "Deferred Months", label: "Deferred Months" },
+  { key: "Deferred Amount", label: "Deferred Amount", render: formatCurrency },
+  { key: "Deposit", label: "Deposit", render: formatCurrency },
+  { key: "Commission", label: "Commission", render: formatCurrency },
+  { key: "Deferred From", label: "Deferred From", render: formatDate },
+  { key: "Deferred To", label: "Deferred To", render: formatDate },
+];
+
+const incomeAnalysisColumns = [
+  { key: "Contract No", label: "Contract No" },
+  { key: "Contract Date", label: "Contract Date", render: formatDate },
+  { key: "Building", label: "Building" },
+  { key: "Type", label: "Type" },
+  { key: "Units", label: "Unit ID" },
+  { key: "Tenant", label: "Tenant" },
+  { key: "Account", label: "Account" },
+  { key: "Period From", label: "Period From", render: formatDate },
+  { key: "Period To", label: "Period To", render: formatDate },
+  { key: "Rent", label: "Rent", render: formatCurrency },
+  { key: "Rent VAT", label: "Rent VAT", render: formatCurrency },
+  { key: "Service Charge", label: "Service Chg", render: formatCurrency },
+  { key: "Service VAT", label: "Service VAT", render: formatCurrency },
+  { key: "Deposit", label: "Deposit", render: formatCurrency },
+  { key: "Total Income", label: "Total Income", render: formatCurrency },
+  { key: "TRN", label: "TRN" },
+  { key: "No of Units", label: "No of Units" },
+  { key: "Status", label: "Status" },
+];
+
+const monthwiseIncomeColumns = [
+  { key: "Year", label: "Year" },
+  { key: "Month", label: "Month" },
+  { key: "Month No", label: "Month No" },
+  { key: "Rent", label: "Rent", render: formatCurrency },
+  { key: "Rent VAT", label: "Rent VAT", render: formatCurrency },
+  { key: "Service Charge", label: "Service Chg", render: formatCurrency },
+  { key: "Service VAT", label: "Service VAT", render: formatCurrency },
+  { key: "Deposit", label: "Deposit", render: formatCurrency },
+  { key: "Total Income", label: "Total Income", render: formatCurrency },
+];
+
 const defaultColumns = [
   { key: "contractNo", label: "Contract No" },
   { key: "Contract Date", label: "Date", render: formatDate },
@@ -179,6 +262,12 @@ function getColumnsForItem(apiMode) {
     case "RECEIPTANALYSIS":
     case "PAYMENTANALYSIS":
       return paymentDetailsColumns;
+    case "DEFERREDINCOME":
+      return deferredIncomeColumns;
+    case "INCOMEANALYSIS":
+      return incomeAnalysisColumns;
+    case "MONTHWISEINCOME":
+      return monthwiseIncomeColumns;
     default:
       return defaultColumns;
   }
@@ -194,13 +283,17 @@ export default function ContractAnalysis() {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [fromDate, setFromDate] = useState("2024-01-01");
-  const [toDate, setToDate] = useState("2026-09-01");
+  const today = new Date().toISOString().split("T")[0];
+
+  const [fromDate, setFromDate] = useState(today);
+  const [toDate, setToDate] = useState(today);
   const [buildingFilter, setBuildingFilter] = useState("");
   const [contractNoFilter, setContractNoFilter] = useState("");
   const [contractTypeFilter, setContractTypeFilter] = useState("");
   const [tenantFilter, setTenantFilter] = useState("");
   const [buildings, setBuildings] = useState([]);
+  const [showMonthsAccordion, setShowMonthsAccordion] = useState(false);
+  const [expiryMonths, setExpiryMonths] = useState(null);
 
   const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
   const BASE_URL = apiPaths[0]?.API_CONFIG;
@@ -229,9 +322,20 @@ export default function ContractAnalysis() {
     setLoading(true);
     setError(null);
     try {
-      const url = `${BASE_URL}/api/CRMSalesReport/${COMPANY_CODE}/${activeItemConfig.apiMode}/${fromDate}/${toDate}/-/-`;
-      const res = await axios.get(url);
-      setData(Array.isArray(res.data) ? res.data : []);
+      let url;
+      let rawData;
+
+      if (activeItemConfig.apiMode === "DEFERREDINCOME") {
+        url = `${BASE_URL}/api/CRMSalesReport/${COMPANY_CODE}/DEFERREDAMOUNT/${fromDate}/${toDate}/-/-`;
+        const res = await axios.get(url);
+        rawData = Array.isArray(res.data) ? res.data : [];
+        setData(rawData);
+      } else {
+        url = `${BASE_URL}/api/CRMSalesReport/${COMPANY_CODE}/${activeItemConfig.apiMode}/${fromDate}/${toDate}/-/-`;
+        const res = await axios.get(url);
+        rawData = Array.isArray(res.data) ? res.data : [];
+        setData(rawData);
+      }
     } catch (err) {
       console.error("Failed to fetch report:", err);
       setError("Failed to load data. Please try again.");
@@ -255,12 +359,16 @@ export default function ContractAnalysis() {
           String(val).toLowerCase().includes(searchQuery.toLowerCase())
       );
 
+    // const matchesStatus =
+    //   status === "All" ||
+    //   (status === "Active" && row.Status?.toLowerCase() === "active") ||
+    //   (status === "Expired" && row.Status?.toLowerCase() === "expired") ||
+    //   (status === "Expiring" &&
+    //     row.Status?.toLowerCase()?.includes("expir"));
     const matchesStatus =
       status === "All" ||
-      (status === "Active" && row.Status?.toLowerCase() === "active") ||
-      (status === "Expired" && row.Status?.toLowerCase() === "expired") ||
-      (status === "Expiring" &&
-        row.Status?.toLowerCase()?.includes("expir"));
+      (status === "FOR APPROVAL" && row.Status?.toLowerCase() === "for approval") ||
+      (status === "APPROVED" && row.Status?.toLowerCase() === "approved");
 
     const matchesBuilding =
       !buildingFilter ||
@@ -268,7 +376,7 @@ export default function ContractAnalysis() {
 
     const matchesContractNo =
       !contractNoFilter ||
-      String(row.contractNo)?.toLowerCase().includes(contractNoFilter.toLowerCase());
+      String(row["Contract No"] || row.contractNo || "")?.toLowerCase().includes(contractNoFilter.toLowerCase());
 
     const matchesContractType =
       !contractTypeFilter ||
@@ -278,13 +386,28 @@ export default function ContractAnalysis() {
       !tenantFilter ||
       String(row.Tenant)?.toLowerCase().includes(tenantFilter.toLowerCase());
 
+    let matchesExpiryMonths = true;
+    if (expiryMonths && activeItemConfig?.apiMode === "EXPIRYLIST") {
+      const periodTo = row["Period To"] || row.PeriodTo;
+      if (periodTo) {
+        const expiryDate = new Date(periodTo);
+        const today = new Date();
+        const cutoffDate = new Date();
+        cutoffDate.setMonth(cutoffDate.getMonth() + expiryMonths);
+        matchesExpiryMonths = expiryDate >= today && expiryDate <= cutoffDate;
+      } else {
+        matchesExpiryMonths = false;
+      }
+    }
+
     return (
       matchesSearch &&
       matchesStatus &&
       matchesBuilding &&
       matchesContractNo &&
       matchesContractType &&
-      matchesTenant
+      matchesTenant &&
+      matchesExpiryMonths
     );
   });
 
@@ -314,10 +437,12 @@ export default function ContractAnalysis() {
                         if (label === activeItem) return;
                         setActiveItem(label);
                         setSearchQuery("");
+                        setExpiryMonths(null);
+                        setShowMonthsAccordion(false);
                       }}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium ${isActive
-                          ? "bg-blue-50 text-blue-700"
-                          : "text-slate-600 hover:bg-slate-50"
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-slate-600 hover:bg-slate-50"
                         }`}
                     >
                       <Icon
@@ -344,8 +469,8 @@ export default function ContractAnalysis() {
                 >
                   <span
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${status === s
-                        ? "border-blue-600"
-                        : "border-slate-300"
+                      ? "border-blue-600"
+                      : "border-slate-300"
                       }`}
                   >
                     {status === s && (
@@ -361,8 +486,8 @@ export default function ContractAnalysis() {
                   />
                   <span
                     className={`text-sm ${status === s
-                        ? "text-slate-900 font-medium"
-                        : "text-slate-500"
+                      ? "text-slate-900 font-medium"
+                      : "text-slate-500"
                       }`}
                   >
                     {s}
@@ -392,6 +517,56 @@ export default function ContractAnalysis() {
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
                 />
               </Field>
+              {activeItemConfig?.apiMode === "EXPIRYLIST" && (
+                <div className="relative">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+                    Expiring In
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowMonthsAccordion(!showMonthsAccordion)}
+                    className="h-[38px] px-4 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all shadow-sm hover:shadow-md whitespace-nowrap flex items-center gap-1.5"
+                  >
+                    {expiryMonths ? `${expiryMonths} Month${expiryMonths > 1 ? "s" : ""}` : "Months"}
+                    <svg className={`w-3 h-3 transition-transform ${showMonthsAccordion ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  {showMonthsAccordion && (
+                    <div className="absolute z-50 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg p-2 w-48">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpiryMonths(null);
+                          setShowMonthsAccordion(false);
+                        }}
+                        className="w-full h-7 text-[10px] font-semibold rounded bg-slate-100 hover:bg-red-100 hover:text-red-700 text-slate-500 transition-colors mb-1"
+                      >
+                        Clear Selection
+                      </button>
+                      <div className="grid grid-cols-4 gap-1">
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((months) => (
+                          <button
+                            key={months}
+                            type="button"
+                            onClick={() => {
+                              setExpiryMonths(months);
+                              setShowMonthsAccordion(false);
+                            }}
+                            className={`h-7 text-[10px] font-semibold rounded transition-colors ${expiryMonths === months
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-slate-700"
+                              }`}
+                          >
+                            {months}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               <Field label="Building">
                 <div className="relative">
                   <select
@@ -453,6 +628,8 @@ export default function ContractAnalysis() {
                 </div>
               </Field>
 
+
+
               <div className="flex gap-2 ml-auto">
                 <button
                   onClick={fetchReport}
@@ -471,6 +648,8 @@ export default function ContractAnalysis() {
                     setTenantFilter("");
                     setStatus("All");
                     setSearchQuery("");
+                    setExpiryMonths(null);
+                    setShowMonthsAccordion(false);
                   }}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-medium px-4 py-2 transition-colors"
                 >
@@ -615,81 +794,3 @@ export default function ContractAnalysis() {
     </div>
   );
 }
-
-
-
-
-
-         
- {/* Property Locations Section 
-          <FadeInCard delay={670}>
-            <div className="bg-gradient-to-br from-white to-slate-50 border border-indigo-100/80 rounded-2xl p-5 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <span className="w-1.5 h-5 bg-gradient-to-b from-blue-300 to-indigo-400 rounded-full" />
-                    PROPERTY LOCATIONS · LIVE
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Last updated 09:56</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">TOTAL INVENTORY</span>
-                  <span className="text-sm font-bold text-emerald-600 flex items-center gap-1">
-                    <TrendingUp size={14} />
-                    120 Properties
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                <div className="bg-indigo-50/50 rounded-xl p-3 border border-indigo-100">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">For Sale</span>
-                    <span className="text-sm font-bold text-slate-900">85</span>
-                  </div>
-                </div>
-                <div className="bg-indigo-50/50 rounded-xl p-3 border border-indigo-100">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">For Rent</span>
-                    <span className="text-sm font-bold text-slate-900">35</span>
-                  </div>
-                </div>
-                <div className="bg-indigo-50/50 rounded-xl p-3 border border-indigo-100">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">Avg Days on Market</span>
-                    <span className="text-sm font-bold text-slate-900">24</span>
-                  </div>
-                </div>
-                <div className="bg-indigo-50/50 rounded-xl p-3 border border-indigo-100">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">Total Sq Ft</span>
-                    <span className="text-sm font-bold text-slate-900">185K</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                <button className={`time-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedBranch === '1H' ? 'active' : 'bg-indigo-50 text-slate-600 hover:bg-indigo-100'}`}>
-                  1H
-                </button>
-                <button className={`time-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedBranch === '4H' ? 'active' : 'bg-indigo-50 text-slate-600 hover:bg-indigo-100'}`}>
-                  4H
-                </button>
-                <button className={`time-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedBranch === 'TODAY' ? 'active' : 'bg-indigo-50 text-slate-600 hover:bg-indigo-100'}`}>
-                  TODAY
-                </button>
-                <button className={`time-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedBranch === 'ALL' ? 'active' : 'bg-indigo-50 text-slate-600 hover:bg-indigo-100'}`}>
-                  ALL
-                </button>
-                <div className="w-px h-6 bg-slate-200 mx-1" />
-                {branches.map((branch) => (
-                  <button
-                    key={branch.code}
-                    className={`branch-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${selectedBranch === branch.code ? 'active' : 'bg-indigo-50 text-slate-600 hover:bg-indigo-100'}`}
-                    onClick={() => setSelectedBranch(branch.code)}
-                  >
-                    <span className={`branch-dot w-1.5 h-1.5 rounded-full ${branch.color}`} />
-                    {branch.code}
-                  </button>
-                ))}
-              </div> */}

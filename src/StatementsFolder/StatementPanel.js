@@ -32,6 +32,7 @@ import { useNavigate } from "react-router-dom";
 import StatementPreview from "./StatementPreview";
 import OutstandingPreview from "./OutstandingPreview";
 import StatementAgeingPreview from "./StatementAgeingPreview";
+import checkIfUserHasAccess from "../components/common/UserCheckAccess";
 
 export default function StatementPanel({
   onStatementDataFetched,
@@ -723,18 +724,12 @@ export default function StatementPanel({
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
 
-      if (companyInfoData && companyInfoData.fystart) {
-        const parsedFrom = dayjs(companyInfoData.fystart);
-        if (parsedFrom.isValid()) setFromDate(parsedFrom.format("YYYY-MM-DD"));
+      if (!checkIfUserHasAccess("VH")) {
+        setFromDate(dayjs().format("YYYY-MM-DD"));
+      } else {
+        setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       }
-
-      if (companyInfoData && companyInfoData.ftend) {
-        const parsedTo = dayjs(companyInfoData.ftend);
-        if (parsedTo.isValid()) setToDate(parsedTo.format("YYYY-MM-DD"));
-      }
-      setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
       setSystemFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
-      // setToDate(dayjs(companyInfoData.ftend).format("YYYY-MM-DD"));
       setToDate(dayjs().format("YYYY-MM-DD"));
       setSystemToDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));
     } catch (err) {
