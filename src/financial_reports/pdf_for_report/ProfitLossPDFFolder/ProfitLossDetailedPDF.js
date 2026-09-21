@@ -61,6 +61,15 @@ const styles = StyleSheet.create({
     headerImage: { padding: 2 },
 });
 
+// Columns that hold amounts (right aligned)
+const AMOUNT_KEYS = ["DEBIT", "CREDIT"];
+
+// Row amounts: blank when zero, otherwise 2 decimals
+const formatRowAmount = (value) => {
+    const n = Number(value) || 0;
+    return n === 0 ? "" : n.toFixed(2);
+};
+
 // =======================
 // HEADER COMPONENT
 // =======================
@@ -137,190 +146,197 @@ const Footer = ({ clientDetails }) => (
 // =======================
 // TABLE CONTENT COMPONENT
 // =======================
-const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => (
-    <View style={{ flexGrow: 1 }} wrap>
+const TableContent = ({ groupedData, columns, colWidths, grandTotal }) => {
+    // Net = DEBIT - CREDIT: negative = profit (credit side), positive = loss (debit side)
+    const net = grandTotal.DEBIT - grandTotal.CREDIT;
+    const isNetProfit = net < 0;
 
-        <View style={{ padding: 10 }}>
-            {/* Table Header */}
-            <View style={styles.tableRow} fixed>
-                {columns.map((col, i) => {
-                    const colStyle =
-                        col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                    return (
-                        <View
-                            key={i}
-                            style={[
-                                styles.tableCol,
-                                styles.tableColHeader,
-                                styles.topBorder,
-                                i === 0 && styles.firstCol,
-                                colStyle,
-                            ]}
-                        >
-                            <Text>{col.column_name}</Text>
-                        </View>
-                    );
-                })}
-            </View>
+    // Label goes in the column just before DEBIT
+    const debitIndex = columns.findIndex((c) => c.column_key_from_api === "DEBIT");
+    const labelIndex = debitIndex > 0 ? debitIndex - 1 : 0;
 
-            {/* Table Rows */}
-            {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
-                const nodeSubtotal = Object.values(groups)
-                    .flat()
-                    .reduce(
-                        (acc, r) => ({
-                            DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                            CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                            BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                        }),
-                        { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-                    );
+    return (
+        <View style={{ flexGrow: 1 }} wrap>
 
-                return (
-                    <React.Fragment key={nodeIndex}>
-                        {/* Node Row */}
-                        <View style={styles.tableRow} wrap={false}>
+            <View style={{ padding: 10 }}>
+                {/* Table Header */}
+                <View style={styles.tableRow} fixed>
+                    {columns.map((col, i) => {
+                        const colStyle =
+                            col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
+                        return (
                             <View
+                                key={i}
                                 style={[
                                     styles.tableCol,
-                                    styles.nodeRow,
-                                    styles.firstCol,
-                                    { flex: colWidths.reduce((a, b) => a + b) },
+                                    styles.tableColHeader,
+                                    styles.topBorder,
+                                    i === 0 && styles.firstCol,
+                                    colStyle,
                                 ]}
                             >
-                                <Text>{node}</Text>
+                                <Text>{col.column_name}</Text>
                             </View>
-                        </View>
+                        );
+                    })}
+                </View>
 
-                        {/* Groups */}
-                        {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
-                            const groupSubtotal = rows.reduce(
-                                (acc, r) => ({
-                                    DEBIT: acc.DEBIT + (r.DEBIT || 0),
-                                    CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                                    BALANCE: acc.BALANCE + (r.BALANCE || 0),
-                                }),
-                                { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
-                            );
+                {/* Table Rows */}
+                {Object.entries(groupedData).map(([node, groups], nodeIndex) => {
+                    const nodeSubtotal = Object.values(groups)
+                        .flat()
+                        .reduce(
+                            (acc, r) => ({
+                                DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                            }),
+                            { DEBIT: 0, CREDIT: 0 }
+                        );
 
-                            return (
-                                <React.Fragment key={groupIndex}>
-                                    {/* Group Header */}
-                                    <View style={styles.tableRow} wrap={false}>
-                                        <View
-                                            style={[
-                                                styles.tableCol,
-                                                styles.groupRow,
-                                                styles.firstCol,
-                                                { flex: colWidths.reduce((a, b) => a + b) },
-                                            ]}
-                                        >
-                                            <Text>{groupCode}</Text>
+                    return (
+                        <React.Fragment key={nodeIndex}>
+                            {/* Node Row */}
+                            <View style={styles.tableRow} wrap={false}>
+                                <View
+                                    style={[
+                                        styles.tableCol,
+                                        styles.nodeRow,
+                                        styles.firstCol,
+                                        { flex: colWidths.reduce((a, b) => a + b) },
+                                    ]}
+                                >
+                                    <Text>{node}</Text>
+                                </View>
+                            </View>
+
+                            {/* Groups */}
+                            {Object.entries(groups).map(([groupCode, rows], groupIndex) => {
+                                const groupSubtotal = rows.reduce(
+                                    (acc, r) => ({
+                                        DEBIT: acc.DEBIT + (r.DEBIT || 0),
+                                        CREDIT: acc.CREDIT + (r.CREDIT || 0),
+                                    }),
+                                    { DEBIT: 0, CREDIT: 0 }
+                                );
+
+                                return (
+                                    <React.Fragment key={groupIndex}>
+                                        {/* Group Header */}
+                                        <View style={styles.tableRow} wrap={false}>
+                                            <View
+                                                style={[
+                                                    styles.tableCol,
+                                                    styles.groupRow,
+                                                    styles.firstCol,
+                                                    { flex: colWidths.reduce((a, b) => a + b) },
+                                                ]}
+                                            >
+                                                <Text>{groupCode}</Text>
+                                            </View>
                                         </View>
-                                    </View>
 
-                                    {/* Rows */}
-                                    {rows.map((row, i) => (
-                                        <View style={styles.tableRow} key={i} wrap={false}>
-                                            {columns.map((col, ci) => {
-                                                const colStyle =
-                                                    col.column_key_from_api === "ACCOUNT"
-                                                        ? { width: 70 }
-                                                        : { flex: colWidths[ci] };
-                                                return (
-                                                    <View
-                                                        key={ci}
-                                                        style={[styles.tableCol, ci === 0 && styles.firstCol, colStyle]}
-                                                    >
-                                                        <Text
-                                                            style={["DEBIT", "CREDIT", "BALANCE"].includes(
-                                                                col.column_key_from_api
-                                                            )
-                                                                ? styles.textRight
-                                                                : styles.textLeft}
+                                        {/* Rows */}
+                                        {rows.map((row, i) => (
+                                            <View style={styles.tableRow} key={i} wrap={false}>
+                                                {columns.map((col, ci) => {
+                                                    const key = col.column_key_from_api;
+                                                    const isAmount = AMOUNT_KEYS.includes(key);
+                                                    const colStyle =
+                                                        key === "ACCOUNT"
+                                                            ? { width: 70 }
+                                                            : { flex: colWidths[ci] };
+                                                    return (
+                                                        <View
+                                                            key={ci}
+                                                            style={[styles.tableCol, ci === 0 && styles.firstCol, colStyle]}
                                                         >
-                                                            {row[col.column_key_from_api]}
+                                                            <Text style={isAmount ? styles.textRight : styles.textLeft}>
+                                                                {isAmount ? formatRowAmount(row[key]) : row[key]}
+                                                            </Text>
+                                                        </View>
+                                                    );
+                                                })}
+                                            </View>
+                                        ))}
+
+                                        {/* Group Subtotal */}
+                                        <View style={styles.tableRow} wrap={false}>
+                                            {columns.map((col, i) => {
+                                                let content = "";
+                                                if (col.column_key_from_api === "DEBIT") content = groupSubtotal.DEBIT.toFixed(2);
+                                                else if (col.column_key_from_api === "CREDIT") content = groupSubtotal.CREDIT.toFixed(2);
+                                                else if (i === 0) content = "Subtotal:";
+
+                                                const colStyle = col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
+                                                return (
+                                                    <View key={i} style={[styles.tableCol, styles.subtotalRow, i === 0 && styles.firstCol, colStyle]}>
+                                                        <Text style={AMOUNT_KEYS.includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
+                                                            {content}
                                                         </Text>
                                                     </View>
                                                 );
                                             })}
                                         </View>
-                                    ))}
-
-                                    {/* Group Subtotal */}
-                                    <View style={styles.tableRow} wrap={false}>
-                                        {columns.map((col, i) => {
-                                            let content = "";
-                                            if (col.column_key_from_api === "DEBIT") content = groupSubtotal.DEBIT.toFixed(2);
-                                            else if (col.column_key_from_api === "CREDIT") content = groupSubtotal.CREDIT.toFixed(2);
-                                            else if (col.column_key_from_api === "BALANCE") content = groupSubtotal.BALANCE.toFixed(2);
-                                            else if (i === 0) content = "Subtotal:";
-
-                                            const colStyle = col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                                            return (
-                                                <View key={i} style={[styles.tableCol, styles.subtotalRow, i === 0 && styles.firstCol, colStyle]}>
-                                                    <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
-                                                        {content}
-                                                    </Text>
-                                                </View>
-                                            );
-                                        })}
-                                    </View>
-                                </React.Fragment>
-                            );
-                        })}
-
-                        {/* Node Subtotal */}
-                        <View style={styles.tableRow} wrap={false}>
-                            {columns.map((col, i) => {
-                                let content = "";
-                                if (col.column_key_from_api === "DEBIT") content = nodeSubtotal.DEBIT.toFixed(2);
-                                else if (col.column_key_from_api === "CREDIT") content = nodeSubtotal.CREDIT.toFixed(2);
-                                else if (col.column_key_from_api === "BALANCE") content = nodeSubtotal.BALANCE.toFixed(2);
-                                else if (i === 0) content = "Node Total:";
-
-                                const colStyle = col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                                return (
-                                    <View key={i} style={[styles.tableCol, styles.totalRow, i === 0 && styles.firstCol, colStyle]}>
-                                        <Text style={["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
-                                            {content}
-                                        </Text>
-                                    </View>
+                                    </React.Fragment>
                                 );
                             })}
-                        </View>
-                    </React.Fragment>
-                );
-            })}
 
-            {/* GRAND TOTAL -> NET PROFIT/LOSS */}
-            <View style={styles.tableRow} wrap={false}>
-                {columns.map((col, i, arr) => {
-                    const isBalance = col.column_key_from_api === "BALANCE";
-                    const balanceIndex = arr.findIndex(c => c.column_key_from_api === "BALANCE");
-                    const textIndex = balanceIndex > 0 ? balanceIndex - 1 : 0;
+                            {/* Node Subtotal */}
+                            <View style={styles.tableRow} wrap={false}>
+                                {columns.map((col, i) => {
+                                    let content = "";
+                                    if (col.column_key_from_api === "DEBIT") content = nodeSubtotal.DEBIT.toFixed(2);
+                                    else if (col.column_key_from_api === "CREDIT") content = nodeSubtotal.CREDIT.toFixed(2);
+                                    else if (i === 0) content = "Node Total:";
 
-                    let content = "";
-                    if (i === textIndex) {
-                        content = grandTotal.BALANCE < 0 ? 'Net Profit:' : 'Net Loss:';
-                    } else if (isBalance) {
-                        content = Math.abs(grandTotal.BALANCE).toFixed(2);
-                    }
-
-                    const colStyle = col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
-                    return (
-                        <View key={i} style={[styles.tableCol, styles.totalRow, i === 0 && styles.firstCol, colStyle]}>
-                            <Text style={isBalance || i === textIndex ? styles.textRight : styles.textLeft}>
-                                {content}
-                            </Text>
-                        </View>
+                                    const colStyle = col.column_key_from_api === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
+                                    return (
+                                        <View key={i} style={[styles.tableCol, styles.totalRow, i === 0 && styles.firstCol, colStyle]}>
+                                            <Text style={AMOUNT_KEYS.includes(col.column_key_from_api) ? styles.textRight : styles.textLeft}>
+                                                {content}
+                                            </Text>
+                                        </View>
+                                    );
+                                })}
+                            </View>
+                        </React.Fragment>
                     );
                 })}
-            </View>
-        </View>
 
-    </View>
-);
+                {/* GRAND TOTAL -> NET PROFIT/LOSS (loss in DEBIT, profit in CREDIT) */}
+                <View style={styles.tableRow} wrap={false}>
+                    {columns.map((col, i) => {
+                        const key = col.column_key_from_api;
+
+                        let content = "";
+                        let alignRight = false;
+
+                        if (i === labelIndex) {
+                            content = isNetProfit ? "Net Profit:" : "Net Loss:";
+                            alignRight = true;
+                        } else if (
+                            (key === "DEBIT" && !isNetProfit) ||
+                            (key === "CREDIT" && isNetProfit)
+                        ) {
+                            content = Math.abs(net).toFixed(2);
+                            alignRight = true;
+                        }
+
+                        const colStyle = key === "ACCOUNT" ? { width: 70 } : { flex: colWidths[i] };
+                        return (
+                            <View key={i} style={[styles.tableCol, styles.totalRow, i === 0 && styles.firstCol, colStyle]}>
+                                <Text style={alignRight ? styles.textRight : styles.textLeft}>
+                                    {content}
+                                </Text>
+                            </View>
+                        );
+                    })}
+                </View>
+            </View>
+
+        </View>
+    );
+};
 
 // =======================
 // MAIN PDF COMPONENT
@@ -337,11 +353,11 @@ const ProfitLossDetailedPDF = ({
     const columns = selected_mode_table_structure
         .find((item) => item.mode_table_code === selectedMode?.mode_code)
         ?.mode_table_columns.filter(
-            (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
+            (col) => !["NODE", "GROUP CODE", "BALANCE"].includes(col.column_key_from_api)
         );
 
     const colWidths = columns.map((col) =>
-        ["DEBIT", "CREDIT", "BALANCE"].includes(col.column_key_from_api) ? 1 : 2
+        AMOUNT_KEYS.includes(col.column_key_from_api) ? 1 : 2
     );
 
     const groupedData = reportData.reduce((acc, row) => {
@@ -355,9 +371,8 @@ const ProfitLossDetailedPDF = ({
         (acc, r) => ({
             DEBIT: acc.DEBIT + (r.DEBIT || 0),
             CREDIT: acc.CREDIT + (r.CREDIT || 0),
-            BALANCE: acc.BALANCE + (r.BALANCE || 0),
         }),
-        { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+        { DEBIT: 0, CREDIT: 0 }
     );
 
     return (

@@ -18,8 +18,6 @@ function ProfitAndLossReport() {
   const [isFinancialDataReady, setIsFinancialDataReady] = useState(false);
   const [hasCalledInitialAPI, setHasCalledInitialAPI] = useState(false);
 
-  const requiredColumns = ["DEBIT", "CREDIT", "BALANCE"];
-
   const modeComponentMap = {
     PLGROUP: ProfitLossGroup,
     PLACC: ProfitLossDetailed,
@@ -122,7 +120,7 @@ function ProfitAndLossReport() {
   const [parentDetails, setParentDetails] = useState(parentInitialObject);
   const [selectedMode, setSelectedMode] = useState(
     parentInitialObject.mode_list_array?.find((item) => item.is_selected)
-      ?.mode_code,
+      ?.mode_code
   );
 
   // 1️⃣ Fetch financial API on mount
@@ -162,7 +160,7 @@ function ProfitAndLossReport() {
   useEffect(() => {
     if (isFinancialDataReady && !hasCalledInitialAPI) {
       console.log(
-        "🚀 Financial data ready — calling initial Profit & Loss API...",
+        "🚀 Financial data ready — calling initial Profit & Loss API..."
       );
       callAPIToGetTrialBalance();
       setHasCalledInitialAPI(true);
@@ -174,7 +172,7 @@ function ProfitAndLossReport() {
   useEffect(() => {
     if (hasCalledInitialAPI) {
       console.log(
-        "🔄 User changed filters or dates — refreshing Profit & Loss API...",
+        "🔄 User changed filters or dates — refreshing Profit & Loss API..."
       );
       const debounceTimeout = setTimeout(() => {
         callAPIToGetTrialBalance();
@@ -201,24 +199,24 @@ function ProfitAndLossReport() {
     } = parentDetails;
 
     const zero = checkbox_list_array.find(
-      (item) => item.checkbox_name === "Include Zero Balance",
+      (item) => item.checkbox_name === "Include Zero Balance"
     )?.is_selected
       ? "y"
       : "-";
     const include_stock = toggle_button_list_array.find(
-      (item) => item.toggle_name === "Include Stock",
+      (item) => item.toggle_name === "Include Stock"
     )?.is_selected
       ? "y"
       : "-";
     const plus_qty = toggle_button_list_array.find(
-      (item) => item.toggle_name === "Plus Qty Only",
+      (item) => item.toggle_name === "Plus Qty Only"
     )?.is_selected
       ? "y"
       : "-";
     const selected_department = "ALL";
     const period = "-";
     const selectedMode = mode_list_array.find(
-      (item) => item.is_selected,
+      (item) => item.is_selected
     )?.mode_code;
 
     const apiURL = `${API_PATHS[0].API_CONFIG}/api/CRMProfitLoss/${COMPANY_CODE}/${selectedMode}/${from_date}/${to_date}/${zero}/${period}/${selected_department}/${include_stock}/${plus_qty}`;
@@ -227,31 +225,35 @@ function ProfitAndLossReport() {
     getTrialBalanceReport(apiURL);
   };
 
-  // 5️⃣ Clean report data
+  // 5️⃣ Process & Transform Data:
+  // - Show Positive Balance in DEBIT, Negative in CREDIT (absolute value)
+  // - Replaces zeros (0) with empty string "" to hide zeros completely
+  // - Removes BALANCE key completely
   useEffect(() => {
     if (datagetTrialBalanceReport) {
-      console.log(
-        `🧹 before Cleaning  ${datagetTrialBalanceReport}`,
-        parentDetails.mode_list_array?.find((item) => item.is_selected)
-          ?.mode_code,
-      );
+      const currentMode = parentDetails.mode_list_array?.find(
+        (item) => item.is_selected
+      )?.mode_code;
 
-      if (
-        parentDetails.mode_list_array?.find((item) => item.is_selected)
-          ?.mode_code === "PLMONTH"
-      ) {
+      if (currentMode === "PLMONTH" || currentMode === "PLMONTHGRP") {
         setCleanedData(datagetTrialBalanceReport);
       } else {
-        const cleaned = datagetTrialBalanceReport.filter((row) =>
-          requiredColumns.every(
-            (col) => row[col] !== null && row[col] !== undefined,
-          ),
-        );
-        console.log(`🧹 Cleaned ${cleaned.length} rows`);
-        setCleanedData(cleaned);
+        const transformedData = datagetTrialBalanceReport.map((row) => {
+          const { BALANCE, ...rest } = row;
+          const balanceVal = BALANCE ?? 0;
+
+          return {
+            ...rest,
+            DEBIT: balanceVal > 0 ? balanceVal : "",
+            CREDIT: balanceVal < 0 ? Math.abs(balanceVal) : "",
+          };
+        });
+
+        console.log(`🧹 Processed ${transformedData.length} rows`);
+        setCleanedData(transformedData);
       }
     }
-  }, [datagetTrialBalanceReport]);
+  }, [datagetTrialBalanceReport, parentDetails.mode_list_array]);
 
   const selected_mode_table_structure = [
     {
@@ -262,7 +264,6 @@ function ProfitAndLossReport() {
         { column_name: "GROUP CODE", column_key_from_api: "GROUP CODE" },
         { column_name: "DEBIT", column_key_from_api: "DEBIT" },
         { column_name: "CREDIT", column_key_from_api: "CREDIT" },
-        { column_name: "BALANCE", column_key_from_api: "BALANCE" },
       ],
     },
     {
@@ -275,7 +276,6 @@ function ProfitAndLossReport() {
         { column_name: "DESCRIPTION", column_key_from_api: "DESCRIPTION" },
         { column_name: "DEBIT", column_key_from_api: "DEBIT" },
         { column_name: "CREDIT", column_key_from_api: "CREDIT" },
-        { column_name: "BALANCE", column_key_from_api: "BALANCE" },
       ],
     },
     {
@@ -289,21 +289,17 @@ function ProfitAndLossReport() {
         { column_name: "Feb", column_key_from_api: "Feb" },
         { column_name: "Mar", column_key_from_api: "Mar" },
         { column_name: "Apr", column_key_from_api: "Apr" },
-
         { column_name: "May", column_key_from_api: "May" },
         { column_name: "Jun", column_key_from_api: "Jun" },
         { column_name: "Jul", column_key_from_api: "Jul" },
         { column_name: "Aug", column_key_from_api: "Aug" },
         { column_name: "Sep", column_key_from_api: "Sep" },
         { column_name: "Oct", column_key_from_api: "Oct" },
-
         { column_name: "Nov", column_key_from_api: "Nov" },
         { column_name: "Dec", column_key_from_api: "Dec" },
-
         { column_name: "Total", column_key_from_api: "Total" },
       ],
     },
-
     {
       mode_table_name: "Profit Loss Month (Group)",
       mode_table_code: "PLMONTHGRP",
@@ -315,17 +311,14 @@ function ProfitAndLossReport() {
         { column_name: "Feb", column_key_from_api: "Feb" },
         { column_name: "Mar", column_key_from_api: "Mar" },
         { column_name: "Apr", column_key_from_api: "Apr" },
-
         { column_name: "May", column_key_from_api: "May" },
         { column_name: "Jun", column_key_from_api: "Jun" },
         { column_name: "Jul", column_key_from_api: "Jul" },
         { column_name: "Aug", column_key_from_api: "Aug" },
         { column_name: "Sep", column_key_from_api: "Sep" },
         { column_name: "Oct", column_key_from_api: "Oct" },
-
         { column_name: "Nov", column_key_from_api: "Nov" },
         { column_name: "Dec", column_key_from_api: "Dec" },
-
         { column_name: "Total", column_key_from_api: "Total" },
       ],
     },
@@ -357,8 +350,6 @@ function ProfitAndLossReport() {
       </div>
     );
   }
-  console.log("🧩 Selected Mode:", selectedMode);
-  console.log("🧩 Using component:", ModeComponent?.name);
 
   return (
     <div className="p-2">
