@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import DropDownInFinanceReportComponentHeader from "./DropDownInFinanceReportComponentHeader";
 
-import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
+import { pdf } from "@react-pdf/renderer";
 import useDownloadPDF from "../hooks/useDownloadPDF";
-import { Loader , FileText, Printer} from "lucide-react";
+import { Loader, FileText, Printer } from "lucide-react";
 import ExportExcelButton from "../TrialBalanceModeComponentFolder/ExportExcelButton";
 import { exportTrialBalanceToExcel } from "../TrialBalanceModeComponentFolder/excelExportUtils";
 
@@ -18,25 +18,13 @@ export default function FinancialReportBaseComponentHeader(props) {
     datagetgetFinancialDateApi,
   } = props;
 
-  console.log("PDFComponent--> parentDetails--", parentDetails);
-
-  const canRenderPDF = PDFComponent && typeof PDFComponent === "function"; // ✅ check if it's a valid component
-
-  console.log(
-    "datagetTrialBalanceReport in Fin header",
-    datagetTrialBalanceReport,
-  );
-  console.log(
-    "parentDetails array",
-    parentDetails,
-    parentDetails.mode_list_array.filter((item) => item.is_selected),
-  );
+  const canRenderPDF = PDFComponent && typeof PDFComponent === "function";
 
   let default_mode = "";
   if (parentDetails.mode_list_array) {
     if (parentDetails.mode_list_array.filter((item) => item.is_selected)) {
       default_mode = parentDetails.mode_list_array.filter(
-        (item) => item.is_selected,
+        (item) => item.is_selected
       )[0]?.mode_code;
     }
   }
@@ -48,17 +36,17 @@ export default function FinancialReportBaseComponentHeader(props) {
       parentDetails.department_list_array.filter((item) => item.is_selected)
     ) {
       default_department = parentDetails.department_list_array.filter(
-        (item) => item.is_selected,
+        (item) => item.is_selected
       )[0].department_name;
     }
   }
 
   const [dept, setDept] = useState(default_department);
   const [checkbox_list_from_parent, setCheckbox_list_from_parent] = useState(
-    parentDetails.checkbox_list_array,
+    parentDetails.checkbox_list_array
   );
   const [switches, setSwitches] = useState(
-    parentDetails.toggle_button_list_array,
+    parentDetails.toggle_button_list_array
   );
 
   useEffect(() => {
@@ -70,13 +58,6 @@ export default function FinancialReportBaseComponentHeader(props) {
           return { ...item, is_selected: false };
         }
       });
-
-      console.log(
-        "parent clicked_mode new_mode_array ",
-        parentDetails.mode_list_array,
-        mode,
-        new_mode_array,
-      );
 
       setParentDetails((prev) => ({
         ...prev,
@@ -102,7 +83,7 @@ export default function FinancialReportBaseComponentHeader(props) {
     let newArray = switches.map((item) =>
       item.toggle_name === e.target.name
         ? { ...item, is_selected: !item.is_selected }
-        : item,
+        : item
     );
     setSwitches(newArray);
 
@@ -119,19 +100,12 @@ export default function FinancialReportBaseComponentHeader(props) {
       return;
     if (!PDFComponent) return;
 
-    console.log(
-      "datagetTrialBalanceReport handlePrintPDF!!",
-      datagetTrialBalanceReport,
-    );
-
-    // Open a blank window first to avoid popup block
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       alert("Popup blocked! Please allow popups for this site.");
       return;
     }
 
-    // Render your PDF component
     const doc = (
       <PDFComponent
         key={selectedMode}
@@ -148,79 +122,90 @@ export default function FinancialReportBaseComponentHeader(props) {
       />
     );
 
-    // Generate PDF as blob
     const asPdf = pdf(doc);
     const blob = await asPdf.toBlob();
-
-    // Create blob URL
     const blobUrl = URL.createObjectURL(blob);
 
-    // Load the PDF in the blank window
     printWindow.location.href = blobUrl;
 
-    // Optional: wait until the PDF loads, then print
     printWindow.onload = () => {
       printWindow.focus();
       printWindow.print();
     };
   };
 
-  const isRowEmpty = (r) => {
-    const vals = [r.OPENBAL, r.DEBIT, r.CREDIT, r.BALANCE];
-    return vals.every((v) => v === null || v === 0);
+  // 1. Determine configuration for active mode
+  const currentModeConfig = selected_mode_table_structure?.find(
+    (item) =>
+      item.mode_table_name ===
+      parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
+  );
+
+  const modeColumns = currentModeConfig?.mode_table_columns || [];
+
+  // Descriptive text label keys to ignore when checking numeric values
+  const nonValueKeys = [
+    "NODE",
+    "GROUP CODE",
+    "ACCOUNT",
+    "Account",
+    "DESCRIPTION",
+    "Descriptiion",
+    "year",
+  ];
+
+  // 2. Automatically derive monetary/numeric keys for any financial report
+  const dynamicValueKeys = modeColumns
+    .map((col) => col.column_key_from_api)
+    .filter((key) => !nonValueKeys.includes(key));
+
+  // 3. Filter rows where all dynamic numeric keys are zero or empty
+  const isRowEmpty = (row) => {
+    if (!dynamicValueKeys.length) return false;
+    return dynamicValueKeys.every((key) => {
+      const val = row[key];
+      return (
+        val === null ||
+        val === undefined ||
+        val === 0 ||
+        val === "" ||
+        val === "0.00"
+      );
+    });
   };
 
-  // const handleExportExcel = () => {
-  //   const selectedModeMeta = selected_mode_table_structure?.find(
-  //     (item) => item.mode_table_name === parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
-  //   );
-
-  //   const visibleColumns = selectedModeMeta?.mode_table_columns?.filter(
-  //     (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
-  //   ) || [];
-
-  //   const filteredData = (datagetTrialBalanceReport || []).filter((r) => !isRowEmpty(r));
-
-  //   exportTrialBalanceToExcel({
-  //     data: filteredData,
-  //     columns: visibleColumns,
-  //     groupKeys: ["NODE", "GROUP CODE"],
-  //     valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
-  //     deriveFromBalance: false,
-  //     fileName: selectedModeMeta?.mode_table_name || "TrialBalanceReport",
-  //     sheetName: "Trial Balance",
-  //   });
-  // };
-
   const handleExportExcel = () => {
-    const selectedModeMeta = selected_mode_table_structure?.find(
-      (item) => item.mode_table_name === parentDetails?.mode_list_array?.find((m) => m.is_selected)?.mode_name
+    if (!datagetTrialBalanceReport || datagetTrialBalanceReport.length === 0)
+      return;
+
+    const filteredData = datagetTrialBalanceReport.filter(
+      (row) => !isRowEmpty(row)
     );
 
-    const visibleColumns = selectedModeMeta?.mode_table_columns?.filter(
-      (col) => col.column_key_from_api !== "NODE" && col.column_key_from_api !== "GROUP CODE"
-    ) || [];
-
-    const filteredData = (datagetTrialBalanceReport || []).filter((r) => !isRowEmpty(r));
+    // Keep "GROUP CODE" visible; only strip "NODE"
+    const visibleColumns = modeColumns.filter(
+      (col) => col.column_key_from_api !== "NODE"
+    );
 
     exportTrialBalanceToExcel({
       data: filteredData,
-      columns: visibleColumns,
-      groupKeys: null, // Set to null so no group header/subtotal is generated
-      valueKeys: ["OPENBAL", "DEBIT", "CREDIT", "BALANCE"],
+      columns: visibleColumns.length > 0 ? visibleColumns : modeColumns,
+      groupKeys: null, // Generates clean flat structure with summary total row
+      valueKeys: dynamicValueKeys, // Dynamically calculates totals for active monetary columns
       deriveFromBalance: false,
-      fileName: selectedModeMeta?.mode_table_name || "TrialBalanceReport",
-      sheetName: "Trial Balance",
+      fileName:
+        parentDetails?.report_name ||
+        currentModeConfig?.mode_table_name ||
+        "FinancialReport",
+      sheetName: parentDetails?.report_name || "Financial Report",
     });
   };
 
   const isDateFromDisabled = !parentDetails.checkbox_list_array.some(
     (item) =>
       item?.checkbox_name === "Activate From Date For Movement" &&
-      item?.is_selected,
+      item?.is_selected
   );
-
-  console.log("isDateFromDisabled ", isDateFromDisabled);
 
   const handleDownload = () => {
     if (!PDFComponent || !datagetTrialBalanceReport?.length) return;
@@ -273,7 +258,7 @@ export default function FinancialReportBaseComponentHeader(props) {
               let newFromDate = e.target.value;
 
               const fyStartDate = new Date(
-                datagetgetFinancialDateApi[0]?.fystart?.split("T")[0],
+                datagetgetFinancialDateApi[0]?.fystart?.split("T")[0]
               );
               const toDate = new Date(parentDetails.to_date);
               const todayDate = new Date();
@@ -282,17 +267,23 @@ export default function FinancialReportBaseComponentHeader(props) {
 
               if (selectedDate < fyStartDate) {
                 alert(
-                  `From Date cannot be before Fiscal Start (${fyStartDate.toISOString().split("T")[0]})`,
+                  `From Date cannot be before Fiscal Start (${
+                    fyStartDate.toISOString().split("T")[0]
+                  })`
                 );
                 newFromDate = fyStartDate.toISOString().split("T")[0];
               } else if (selectedDate > toDate) {
                 alert(
-                  `From Date cannot be after To Date (${toDate.toISOString().split("T")[0]})`,
+                  `From Date cannot be after To Date (${
+                    toDate.toISOString().split("T")[0]
+                  })`
                 );
                 newFromDate = toDate.toISOString().split("T")[0];
               } else if (selectedDate > todayDate) {
                 alert(
-                  `From Date cannot be in the future (${todayDate.toISOString().split("T")[0]})`,
+                  `From Date cannot be in the future (${
+                    todayDate.toISOString().split("T")[0]
+                  })`
                 );
                 newFromDate = todayDate.toISOString().split("T")[0];
               }
@@ -300,8 +291,9 @@ export default function FinancialReportBaseComponentHeader(props) {
               setParentDetails((prev) => ({ ...prev, from_date: newFromDate }));
             }}
             disabled={isDateFromDisabled}
-            className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 ${isDateFromDisabled ? "bg-gray-100 cursor-not-allowed" : ""
-              }`}
+            className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
+              isDateFromDisabled ? "bg-gray-100 cursor-not-allowed" : ""
+            }`}
           />
         </div>
 
@@ -316,10 +308,8 @@ export default function FinancialReportBaseComponentHeader(props) {
             onChange={(e) => {
               let newToDate = e.target.value;
 
-              console.log("datagetgetFinancialDateApi ", datagetgetFinancialDateApi);
-
               const fyEndDate = new Date(
-                datagetgetFinancialDateApi[0]?.ftend?.split("T")[0],
+                datagetgetFinancialDateApi[0]?.ftend?.split("T")[0]
               );
               const fromDate = new Date(parentDetails.from_date);
               const todayDate = new Date();
@@ -331,12 +321,16 @@ export default function FinancialReportBaseComponentHeader(props) {
 
               if (selectedDate > maxAllowedDate) {
                 alert(
-                  `Selected date cannot be after ${maxAllowedDate.toISOString().split("T")[0]}`,
+                  `Selected date cannot be after ${
+                    maxAllowedDate.toISOString().split("T")[0]
+                  }`
                 );
                 newToDate = maxAllowedDate.toISOString().split("T")[0];
               } else if (selectedDate < fromDate) {
                 alert(
-                  `Selected date cannot be before From Date (${fromDate.toISOString().split("T")[0]})`,
+                  `Selected date cannot be before From Date (${
+                    fromDate.toISOString().split("T")[0]
+                  })`
                 );
                 newToDate = fromDate.toISOString().split("T")[0];
               }
@@ -357,8 +351,6 @@ export default function FinancialReportBaseComponentHeader(props) {
           valueKey="department_code"
         />
 
-
-
         <div className="md:col-span-2 flex items-end justify-end gap-2">
           <ExportExcelButton onClick={handleExportExcel} />
 
@@ -366,10 +358,11 @@ export default function FinancialReportBaseComponentHeader(props) {
             <button
               onClick={handleDownload}
               disabled={isGenerating}
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md shadow-sm transition-all duration-150 text-white ${isGenerating
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md shadow-sm transition-all duration-150 text-white ${
+                isGenerating
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-red-600 hover:bg-red-700 active:bg-red-800"
-                }`}
+              }`}
             >
               {isGenerating ? (
                 <>
@@ -393,8 +386,6 @@ export default function FinancialReportBaseComponentHeader(props) {
             <span>Print</span>
           </button>
         </div>
-
-
       </div>
 
       <div style={{ display: "flex" }}>
@@ -402,7 +393,10 @@ export default function FinancialReportBaseComponentHeader(props) {
           {/* Checkboxes */}
           {checkbox_list_from_parent?.map((item) => {
             return (
-              <div key={item.checkbox_name} className="mt-4 ms-2 flex flex-wrap gap-4">
+              <div
+                key={item.checkbox_name}
+                className="mt-4 ms-2 flex flex-wrap gap-4"
+              >
                 <label className="inline-flex items-center">
                   <input
                     type="checkbox"
@@ -424,7 +418,10 @@ export default function FinancialReportBaseComponentHeader(props) {
           {/* Toggle Switches */}
           {switches?.map((item) => {
             return (
-              <div key={item.toggle_name} className="mt-3 ms-2 flex flex-wrap gap-6">
+              <div
+                key={item.toggle_name}
+                className="mt-3 ms-2 flex flex-wrap gap-6"
+              >
                 <label className="flex items-center cursor-pointer">
                   <span className="text-sm text-gray-700 mr-2">
                     {item.toggle_name}
