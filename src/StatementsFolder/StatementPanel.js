@@ -724,7 +724,9 @@ export default function StatementPanel({
       const companyInfoData = data[0];
       console.log("companyInfoData :", companyInfoData);
 
-      if (!checkIfUserHasAccess("VH")) {
+      if (checkIfUserHasAccess("->AE")) {
+        setFromDate(dayjs().startOf("month").format("YYYY-MM-DD"));
+      } else if (!checkIfUserHasAccess("VH")) {
         setFromDate(dayjs().format("YYYY-MM-DD"));
       } else {
         setFromDate(dayjs(companyInfoData.fystart).format("YYYY-MM-DD"));

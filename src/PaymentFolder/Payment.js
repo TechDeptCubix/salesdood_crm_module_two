@@ -719,7 +719,7 @@ const Payment = () => {
         DESCRIPT: descriptionInput || "",
         DEPTNO: DEPARTMENT || "",
         COMMENTS: commentsInput || "",
-        USERID: selectedCr || inputCreditValueAccount || "",
+        USERID: selectedCr || "",
         job_code: jobCodeInput || "",
         sman_code: selectedSalesman?.EMP_ID || "",
         costc: cCenterInput || "",
