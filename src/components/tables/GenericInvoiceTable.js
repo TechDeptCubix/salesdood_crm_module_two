@@ -1604,7 +1604,7 @@ const GenericInvoiceTable = ({
 
       if (requestedQty > availableStock) {
         let effectiveStock = availableStock;
-        if (mode === "edit") {
+        if (mode === "edit" || mode === "view") {
           console.log(mode);
           const originalQty = parseFloat(item.originalQty) || 0;
           console.log("Original Qty", originalQty);
@@ -1715,7 +1715,7 @@ const GenericInvoiceTable = ({
     const stock = parseFloat(currentStockInhand) || 0;
 
     let effectiveStock = stock;
-    if (mode === "edit") {
+    if (mode === "edit" || mode === "view") {
       const originalQty = parseFloat(focusedItem.originalQty) || 0;
       effectiveStock = originalQty + stock;
     }
