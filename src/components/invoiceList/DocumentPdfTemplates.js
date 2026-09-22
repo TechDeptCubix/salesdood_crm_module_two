@@ -4,7 +4,9 @@ import AmiriRegular from "../../utils/Amri-Regular";
 const CURRENT_USER_OBJECT = localStorage.getItem("currentUser")
   ? JSON.parse(localStorage.getItem("currentUser"))
   : "";
-
+const COMPANY_CODE = localStorage.getItem("companyCode")
+  ? localStorage.getItem("companyCode")
+  : "";
 const getDocumentConfig = (docType) => {
   const configs = {
     delivery_order: {
@@ -54,7 +56,11 @@ const getDocumentConfig = (docType) => {
       showPricing: true,
       detailFields: [
         { label: "SALESMAN:", field: "sale_man" },
-        { label: "Lpo No:", field: "so_ref" },
+        {
+          label:
+            COMPANY_CODE?.toUpperCase() === "SHENGEE" ? "Enq. No:" : "Lpo No:",
+          field: "so_ref",
+        },
       ],
       columns: {
         withCode: [
@@ -1746,15 +1752,17 @@ const GoodsInTransitTemplate = (
   );
 
   doc.setFont(undefined, "bold");
-  doc.text(
-    `${
-      VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
-        ? "Client Vat Reg No"
-        : "CLIENT TRN"
-    }: ${firstItem.governor || "-"}`,
-    margin + 2,
-    yPosition + 21,
-  );
+  if (firstItem.governor?.trim()) {
+    doc.text(
+      `${
+        VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
+          ? "Client Vat Reg No"
+          : "CLIENT TRN"
+      }: ${firstItem.governor || "-"}`,
+      margin + 2,
+      yPosition + 21,
+    );
+  }
 
   const rightX = margin + leftBoxWidth + boxGap;
   doc.rect(rightX, yPosition, rightBoxWidth, boxHeight);
@@ -3232,15 +3240,17 @@ const GenericWithoutHeaderLayoutPrint = (
 
   const trnY = addressY + addressLines.length * lineHeight;
 
-  doc.text(
-    `${
-      VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
-        ? "Client Vat Reg No"
-        : "CLIENT TRN"
-    }: ${firstItem.governor || "-"}`,
-    margin + 2,
-    trnY,
-  );
+  if (firstItem.governor?.trim()) {
+    doc.text(
+      `${
+        VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
+          ? "Client Vat Reg No"
+          : "CLIENT TRN"
+      }: ${firstItem.governor || "-"}`,
+      margin + 2,
+      trnY,
+    );
+  }
 
   // =========================================================
   // DOCUMENT DETAILS
@@ -3637,7 +3647,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
       doc.setFont(undefined, "normal");
 
-      doc.text(firstItem.payment_terms || "-", leftX + 20, leftY);
+      doc.text(firstItem.payment_terms || "", leftX + 20, leftY);
 
       leftY += 5;
 
@@ -3647,7 +3657,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
       doc.setFont(undefined, "normal");
 
-      doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
+      doc.text(firstItem.delivery_terms || "", leftX + 20, leftY);
     }
 
     // =======================================================
@@ -3767,7 +3777,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     doc.line(margin + 18, termsStartY + 6, margin + 80, termsStartY + 6);
 
-    doc.text(firstItem.payment_terms || "-", margin + 20, termsStartY + 5);
+    doc.text(firstItem.payment_terms || "", margin + 20, termsStartY + 5);
 
     doc.setFont(undefined, "bold");
 
@@ -3777,7 +3787,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     doc.line(margin + 20, termsStartY + 14, margin + 80, termsStartY + 14);
 
-    doc.text(firstItem.delivery_terms || "-", margin + 22, termsStartY + 13);
+    doc.text(firstItem.delivery_terms || "", margin + 22, termsStartY + 13);
 
     currentY = termsStartY + termsHeight;
   }
@@ -3998,15 +4008,17 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
 
   doc.setFont(undefined, "bold");
   const trnY = addressY + addressLines.length * lineHeight;
-  doc.text(
-    `${
-      VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
-        ? "Client Vat Reg No"
-        : "CLIENT TRN"
-    }: ${firstItem.governor || "-"}`,
-    margin + 2,
-    trnY,
-  );
+  if (firstItem.governor?.trim()) {
+    doc.text(
+      `${
+        VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
+          ? "Client Vat Reg No"
+          : "CLIENT TRN"
+      }: ${firstItem.governor || "-"}`,
+      margin + 2,
+      trnY,
+    );
+  }
 
   const detailsX = margin + companyBoxWidth + boxGap;
   const labelX = detailsX + 2;
@@ -4194,13 +4206,13 @@ const GenericWithoutHeaderLayoutPrintNoBalance = (
     doc.setFont(undefined, "bold");
     doc.text("Payment:", leftX, leftY);
     doc.setFont(undefined, "normal");
-    doc.text(firstItem.payment_terms || "-", leftX + 20, leftY);
+    doc.text(firstItem.payment_terms || "", leftX + 20, leftY);
 
     leftY += 5;
     doc.setFont(undefined, "bold");
     doc.text("Delivery:", leftX, leftY);
     doc.setFont(undefined, "normal");
-    doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
+    doc.text(firstItem.delivery_terms || "", leftX + 20, leftY);
 
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;
@@ -4411,15 +4423,17 @@ const GenericWithHeaderLayoutPrint = (
   doc.text(firstItem.address2 || "-", margin + 2, yPosition + 20);
 
   doc.setFont(undefined, "bold");
-  doc.text(
-    `${
-      VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
-        ? "Client Vat Reg No"
-        : "CLIENT TRN"
-    }: ${firstItem.governor || "-"}`,
-    margin + 2,
-    yPosition + 27,
-  );
+  if (firstItem.governor?.trim()) {
+    doc.text(
+      `${
+        VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2"
+          ? "Client Vat Reg No"
+          : "CLIENT TRN"
+      }: ${firstItem.governor}`,
+      margin + 2,
+      yPosition + 27,
+    );
+  }
 
   const detailsX = margin + companyBoxWidth + boxGap;
   const labelX = detailsX + 2;
@@ -4595,13 +4609,13 @@ const GenericWithHeaderLayoutPrint = (
     doc.setFont(undefined, "bold");
     doc.text("Payment:", leftX, leftY);
     doc.setFont(undefined, "normal");
-    doc.text(firstItem.payment_terms || "-", leftX + 20, leftY);
+    doc.text(firstItem.payment_terms || "", leftX + 20, leftY);
 
     leftY += 5;
     doc.setFont(undefined, "bold");
     doc.text("Delivery:", leftX, leftY);
     doc.setFont(undefined, "normal");
-    doc.text(firstItem.delivery_terms || "-", leftX + 20, leftY);
+    doc.text(firstItem.delivery_terms || "", leftX + 20, leftY);
 
     const rightLabelX = pageWidth / 2 + 10;
     const rightValueX = pageWidth - boxMargin - 3;
@@ -5428,7 +5442,7 @@ const SalesReturnTemplate = (
   doc.setFontSize(7);
   doc.setFont(undefined, "normal");
   doc.setTextColor(120, 120, 120);
-  doc.text(`Payment: ${firstItem.payment || "N/A"}`, leftX, leftY);
+  doc.text(`Payment: ${firstItem.payment || ""}`, leftX, leftY);
 
   // Right section - Totals with modern styling
   const rightLabelX = pageWidth / 2 + 8;
@@ -5823,7 +5837,7 @@ const PurchaseReturnTemplate = (
   doc.setFontSize(7);
   doc.setFont(undefined, "normal");
   doc.setTextColor(120, 120, 120);
-  doc.text(`Payment: ${firstItem.payment || "N/A"}`, leftX, leftY);
+  doc.text(`Payment: ${firstItem.payment || ""}`, leftX, leftY);
 
   const rightLabelX = pageWidth / 2 + 8;
   const rightValueX = pageWidth - boxMargin - 3;

@@ -1525,6 +1525,7 @@ const PurchaseInvoice = ({
                     mode={mode}
                     glSettings={glSettings}
                     setGlSettings={setGlSettings}
+                    VATPERCENTAGE={VATPERCENTAGE}
                   />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0, paddingX: 0 }}>

@@ -540,7 +540,8 @@ const SectionTab1 = ({
   useEffect(() => {
     // Default VAT status based on company code
     const defaultVatStatus =
-      COMPANY_CODE === "SHENGEE" ? "0% VAT" : invoiceData.vatStatus;
+      // COMPANY_CODE === "SHENGEE" ? "0% VAT" : invoiceData.vatStatus;
+      CURRENT_USER_OBJECT[0]?.vatp > 0 ? "VAT Applied" : "0% VAT";
 
     setInvoiceData((prev) => ({
       ...prev,
@@ -723,6 +724,7 @@ const SectionTab1 = ({
                     autoComplete="off"
                     size="small"
                   />
+
                   <TextField
                     label="Attention"
                     name="attention"
@@ -740,29 +742,70 @@ const SectionTab1 = ({
                     size="small"
                   />
                 </>
+              ) : COMPANY_CODE?.toUpperCase() === "SHENGEE" ? (
+                <>
+                  <TextField
+                    label="ENQ. No"
+                    name="Lpono"
+                    value={invoiceData.lpo_no || ""}
+                    onChange={(e) =>
+                      setInvoiceData({
+                        ...invoiceData,
+                        lpo_no: e.target.value,
+                      })
+                    }
+                    placeholder="ENQ. No"
+                    fullWidth
+                    variant="standard"
+                    autoComplete="off"
+                    size="small"
+                  />
+
+                  <TextField
+                    label="Remarks"
+                    name="remarks"
+                    value={invoiceData?.terms || ""}
+                    onChange={(e) => {
+                      const value = e.target.value;
+
+                      setInvoiceData((prev) => ({
+                        ...prev,
+                        terms: value,
+                      }));
+                    }}
+                    placeholder="REMARKS"
+                    fullWidth
+                    variant="standard"
+                    autoComplete="off"
+                    size="small"
+                  />
+                </>
               ) : (
                 <>
                   <TextField
                     label="LPO No"
                     name="Lpono"
-                    // required
-                    value={invoiceData.lpo_no}
+                    value={invoiceData.lpo_no || ""}
                     onChange={(e) =>
-                      setInvoiceData({ ...invoiceData, lpo_no: e.target.value })
+                      setInvoiceData({
+                        ...invoiceData,
+                        lpo_no: e.target.value,
+                      })
                     }
                     placeholder="LPO No"
                     fullWidth
                     variant="standard"
-                    // id="filled"
                     autoComplete="off"
                     size="small"
                   />
+
                   <TextField
                     label="TRN"
                     name="trn"
                     value={invoiceData?.governor || ""}
                     onChange={(e) => {
                       const value = e.target.value;
+
                       setInvoiceData((prev) => ({
                         ...prev,
                         governor: value,
@@ -772,7 +815,6 @@ const SectionTab1 = ({
                     placeholder="TRN"
                     fullWidth
                     variant="standard"
-                    // id="filled"
                     autoComplete="off"
                     size="small"
                     inputProps={{ maxLength: 15 }}

@@ -1695,9 +1695,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             INVMETHOD === "COS" &&
             (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
               documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
                 ""
-              : "",
+              : "", //previously it was COGS account changed to stock accoutn on 21/09/26 by Athul
           fruprice: "0",
           framt: "0",
           fob: "",
@@ -1705,9 +1705,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             INVMETHOD === "COS" &&
             (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
               documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
                 ""
-              : "",
+              : "", //previously it was stock accoutn changed to COGS account on 21/09/26 by Athul
           comm: "0",
           date_paid: `${todayDate}`,
           commdue: "0",
