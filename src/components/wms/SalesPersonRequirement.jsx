@@ -41,6 +41,35 @@ const PRODUCT_OPTIONS = [
 
 const SERVICE_CATEGORIES = ["Software", "Hardware"];
 
+const initialFormState = {
+  clientName: "",
+  customClientName: "",
+  contactPerson: "",
+  contactPhone: "",
+  serviceType: "",
+  serviceCategory: "",
+  branchCount: "",
+  locationCount: "",
+  usersCount: "",
+  requirements: [{ module: "", description: "" }],
+  hasNewRequirements: false,
+  dataTransfer: "No",
+  dataTransferOldSoftware: "",
+  dataTransferVolume: "",
+  estimatedLiveDate: "",
+  assignedEmployees: [],
+  details: "",
+  nextScheduleDate: "",
+  status: "Pending",
+  modulesAgreed: [],
+  productsCommitted: {
+    mobileApp: { committed: false, description: "" },
+    bondtime: { committed: false, description: "" },
+    topline: { committed: false, description: "" },
+    salesdoodWeb: { committed: false, description: "" },
+  },
+};
+
 const SalesPersonRequirement = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const DEPARTMENT =
@@ -95,6 +124,7 @@ const SalesPersonRequirement = () => {
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [isClientDropdownOpen, setIsClientDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [formData, setFormData] = useState(initialFormState);
 
   // --- Fetch Customers from API ---
   const fetchCustomers = useCallback(
@@ -195,38 +225,6 @@ const SalesPersonRequirement = () => {
       JSON.stringify(requirements),
     );
   }, [requirements]);
-
-  // --- Form State ---
-  const initialFormState = {
-    clientName: "",
-    customClientName: "",
-    contactPerson: "",
-    contactPhone: "",
-    serviceType: "",
-    serviceCategory: "",
-    branchCount: "",
-    locationCount: "",
-    usersCount: "",
-    requirements: [{ module: "", description: "" }],
-    hasNewRequirements: false,
-    dataTransfer: "No",
-    dataTransferOldSoftware: "",
-    dataTransferVolume: "",
-    estimatedLiveDate: "",
-    assignedEmployees: [],
-    details: "",
-    nextScheduleDate: "",
-    status: "Pending",
-    modulesAgreed: [],
-    productsCommitted: {
-      mobileApp: { committed: false, description: "" },
-      bondtime: { committed: false, description: "" },
-      topline: { committed: false, description: "" },
-      salesdoodWeb: { committed: false, description: "" },
-    },
-  };
-
-  const [formData, setFormData] = useState(initialFormState);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;

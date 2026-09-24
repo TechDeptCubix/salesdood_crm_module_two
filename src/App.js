@@ -213,6 +213,7 @@ import StaffAssignments from "./RealEstateDirectory/Pages/StaffAssignments.jsx";
 import ItemRequestPage from "./RealEstateDirectory/Pages/ItemRequestPage.jsx";
 import StoreDashboard from "./RealEstateDirectory/Pages/StoreDashboard.jsx";
 import TeamManagementDashboard from "./RealEstateDirectory/TeamManagementDirectory/TeamManagementDashboard.js";
+import ServiceScheduler from "./components/wms/ServiceScheduler.js";
 
 
 // RealEstate
@@ -347,6 +348,10 @@ function AppContent() {
                   <Route
                     path="service_dashboard"
                     element={<ServiceDashboard />}
+                  />
+                   <Route
+                    path="service_scheduler"
+                    element={<ServiceScheduler />}
                   />
                   <Route
                     path="salesperson_requirement"
