@@ -11,12 +11,15 @@ import {
   Edit,
   Printer,
   ClipboardList,
+  CalendarClock,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import ServiceVoucherPDF from "./ServiceVoucherPDF";
 import Modal from "../common/CommonModal";
 
 const ServiceDashboard = () => {
+  const navigate = useNavigate();
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const DEPARTMENT =
     localStorage.getItem("currentSelectedDepartment") || "MAIN";
@@ -560,7 +563,14 @@ const ServiceDashboard = () => {
               Manage client site visits, AMC status, and service logs.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={() => navigate("/service_scheduler")}
+              className="flex items-center justify-center gap-2 bg-white border border-indigo-300 text-indigo-600 hover:bg-indigo-50 px-4 py-2 rounded-lg font-medium transition"
+            >
+              <CalendarClock size={18} />
+              Open Scheduler
+            </button>
             <button
               onClick={() => setIsImportModalOpen(true)}
               className="flex items-center justify-center gap-2 bg-white border border-blue-300 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg font-medium transition"

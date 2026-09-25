@@ -20,12 +20,9 @@ const ProductInfoSidebar = ({
       return;
     }
     console.log("selectedProduct", selectedProduct);
-    const safeProductId =
-      selectedProduct?.Code?.toString().replace(/\//g, "%2F") || "";
-
     const fetchBranchData = async () => {
       try {
-        const url = `${API_BASE_URL}/LOCATIONSTOCK/${safeProductId}/-/-`;
+        const url = `${API_BASE_URL}/LOCATIONSTOCK/${encodeURIComponent(selectedProduct?.Code)}/-/-`;
         const response = await request({
           url: url,
           method: "GET",

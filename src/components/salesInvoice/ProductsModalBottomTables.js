@@ -19,7 +19,7 @@ const ProductsModalBottomTables = ({ selectedProduct, BASE_URL }) => {
   const fetchData = async (endpoint, setter) => {
     try {
       const safeProductId = getSafeProductId(selectedProduct);
-      const url = `${API_BASE_URL}/${endpoint}/${safeProductId}/-/-`;
+      const url = `${API_BASE_URL}/${endpoint}/${encodeURIComponent(selectedProduct?.Code)}/-/-`;
       const response = await request({
         url,
         method: "GET",

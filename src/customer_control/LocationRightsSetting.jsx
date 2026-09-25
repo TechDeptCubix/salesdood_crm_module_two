@@ -2,18 +2,11 @@ import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
 import "../css/User.css";
 import { useLocation } from "react-router-dom";
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
 
 import ic_no_data from "../img/ic_no_data.svg";
 import "../css/toggle_switch.css";
 import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import ic_user from "../img/ic_user.png";
-import UserRightsSetting from "./UserRightsSetting";
 
 function LocationRightsSetting() {
   // const COMPANY_CODE = localStorage.getItem("companyCode");
@@ -64,7 +57,8 @@ function LocationRightsSetting() {
   useEffect(() => {
     if (datapostUpdateDepartmentRights) {
       if (
-        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() === "SAVED"
+        datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() ===
+        "SAVED"
       ) {
         alert("Updated Location rights");
       }
@@ -103,11 +97,11 @@ function LocationRightsSetting() {
   return (
     <div>
       <div>
-        <div className="p-4">
+        <div className="p-2 flex items-center justify-between">
           <h4>Location Access</h4>
           {datagetgetLocationList && (
             <button
-              className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4"
+              className="bg-blue-600 text-white font-semibold rounded p-2 my-4"
               onClick={() => saveDepartmentRights()}
             >
               Update Location Rights

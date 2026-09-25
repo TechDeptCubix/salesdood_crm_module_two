@@ -736,7 +736,7 @@ const ItemCreation = () => {
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
-      const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${departmentLocation}/-/${page}/${limit}`;
+      const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${departmentLocation}/-/${page}/${limit}`;
       const response = await axios.get(url);
       if (response.data) {
         setModalSuggestions(response.data);

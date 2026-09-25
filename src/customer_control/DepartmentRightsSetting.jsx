@@ -41,7 +41,7 @@ function DepartmentRightsSetting() {
           return { ...item, ordord_Id: value };
         }
         return item;
-      })
+      }),
     );
   };
 
@@ -56,7 +56,7 @@ function DepartmentRightsSetting() {
           };
         }
         return item;
-      })
+      }),
     );
   };
 
@@ -64,7 +64,7 @@ function DepartmentRightsSetting() {
   useEffect(() => {
     if (user_name) {
       getDepartmentList(
-        `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`
+        `https://cubixweberp.com:213/api/CpaysCount/${COMPANY_CODE}/DEPTACCESSUSER/${encodeURIComponent(user_name)}/-`,
       );
     }
   }, [user_name]);
@@ -75,24 +75,27 @@ function DepartmentRightsSetting() {
       setUpdatedDepartmentRights(
         datagetgetDepartmentList.map((item) => {
           // Trim out string spaces so <input type="number" /> reads it cleanly
-          const cleanOrdId = item.ord_id && typeof item.ord_id === "string"
-            ? item.ord_id.trim()
-            : item.ord_id;
+          const cleanOrdId =
+            item.ord_id && typeof item.ord_id === "string"
+              ? item.ord_id.trim()
+              : item.ord_id;
 
           return {
             ...item,
             Deptno: item.Deptno?.trim() || "", // Cleans up "ALQ       " -> "ALQ"
-            ordord_Id: cleanOrdId ?? "",       // Maps API's ord_id to your state's ordord_Id
-            AccessStatus: item.AccessStatus?.trim() || "F"
+            ordord_Id: cleanOrdId ?? "", // Maps API's ord_id to your state's ordord_Id
+            AccessStatus: item.AccessStatus?.trim() || "F",
           };
-        })
+        }),
       );
     }
   }, [datagetgetDepartmentList]);
 
   // Alert on success
   useEffect(() => {
-    if (datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() === "SAVED") {
+    if (
+      datapostUpdateDepartmentRights?.result?.trim()?.toUpperCase() === "SAVED"
+    ) {
       alert("Updated Department rights");
     }
   }, [datapostUpdateDepartmentRights]);
@@ -120,17 +123,17 @@ function DepartmentRightsSetting() {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
   };
 
   return (
     <div>
-      <div className="p-4">
+      <div className="p-2 flex justify-between items-center">
         <h4>Department Access</h4>
         {updatedDepartmentRights && (
           <button
-            className="bg-blue-100 text-blue-700 font-semibold rounded p-2 my-4"
+            className="bg-blue-700 text-white font-semibold rounded p-2"
             onClick={saveDepartmentRights}
           >
             Update Department Rights
@@ -144,17 +147,31 @@ function DepartmentRightsSetting() {
           <p className="mt-3">No data found</p>
         </div>
       ) : (
-        <div className="overflow-x-auto mt-2" style={{ height: "50vh", overflowY: "scroll" }}>
+        <div
+          className="overflow-x-auto mt-2"
+          style={{ height: "50vh", overflowY: "scroll" }}
+        >
           <table
             className="min-w-full divide-y divide-gray-200 border border-gray-300"
             style={{ borderCollapse: "collapse" }}
           >
             <thead>
-              <tr className="bg-gray-100" style={{ position: "sticky", top: "0px", zIndex: 3 }}>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Has Access</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Order</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Deptno</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Description</th>
+              <tr
+                className="bg-gray-100"
+                style={{ position: "sticky", top: "0px", zIndex: 3 }}
+              >
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Has Access
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Order
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Deptno
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Description
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -164,7 +181,9 @@ function DepartmentRightsSetting() {
                     <FormControlLabel
                       control={<Switch checked={item.AccessStatus === "T"} />}
                       label={item.AccessStatus === "T" ? "On" : "Off"}
-                      onChange={() => handleChangeSwitch(item.Deptno, item.AccessStatus)}
+                      onChange={() =>
+                        handleChangeSwitch(item.Deptno, item.AccessStatus)
+                      }
                     />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -173,12 +192,18 @@ function DepartmentRightsSetting() {
                       min="1"
                       step="1"
                       value={item.ordord_Id}
-                      onChange={(e) => handleOrderChange(item.Deptno, e.target.value)}
+                      onChange={(e) =>
+                        handleOrderChange(item.Deptno, e.target.value)
+                      }
                       className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center"
                     />
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.Deptno}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.Description}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {item.Deptno}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {item.Description}
+                  </td>
                 </tr>
               ))}
             </tbody>

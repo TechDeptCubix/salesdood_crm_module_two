@@ -576,10 +576,10 @@ const GenericInvoiceTable = ({
   const fetchModalTotalCount = useCallback(
     async (query = "-", searchByValue = searchBy) => {
       try {
-        const effectiveQuery =
-          query?.trim() === "" ? "-" : query?.trim() || "-";
-        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
-        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        // const effectiveQuery =
+        //   query?.trim() === "" ? "-" : query?.trim() || "-";
+        // const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${encodeURIComponent(query)}`;
         const response = await modalRequest({
           url: url,
           method: "GET",
@@ -607,14 +607,14 @@ const GenericInvoiceTable = ({
       page = modalPageNumber,
       limit = modalPageSize,
     ) => {
-      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+      // const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      // const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${location}/-/${page}/${limit}`;
 
         const response = await modalRequest({
           url: url,
@@ -660,7 +660,7 @@ const GenericInvoiceTable = ({
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const url = `${BASE_URL}/api/CRMStocksubList/${COMPANY_CODE}/${searchBy}/${formattedQuery}/${location}/-/${page}/${PAGE_SIZE}`;
+        const url = `${BASE_URL}/api/CRMStocksubList/${COMPANY_CODE}/${searchBy}/${encodeURIComponent(query)}/${location}/-/${page}/${PAGE_SIZE}`;
 
         const response = await request({
           url: url,
@@ -1634,23 +1634,21 @@ const GenericInvoiceTable = ({
 
         if (isBlocked) {
           isShowingStockAlertRef.current = true;
-          setTimeout(() => {
-            alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
-            isShowingStockAlertRef.current = false;
-          }, 0);
+          alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
+          isShowingStockAlertRef.current = false;
           return false;
         } else if (isBlur) {
           isShowingStockAlertRef.current = true;
-          setTimeout(() => {
-            const confirmed = window.confirm(
-              `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
-            );
-            isShowingStockAlertRef.current = false;
-            if (confirmed && item?.id) {
-              minusQtyApprovedRowsRef.current.add(item.id);
-            }
-          }, 0);
-          return true;
+          const confirmed = window.confirm(
+            `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
+          );
+          isShowingStockAlertRef.current = false;
+
+          if (confirmed) {
+            if (item?.id) minusQtyApprovedRowsRef.current.add(item.id);
+            return true;
+          }
+          return false; // user declined -> caller should block/reset
         }
       }
 
@@ -1707,13 +1705,17 @@ const GenericInvoiceTable = ({
     }
 
     const qty = parseFloat(focusedItem.qty) || 0;
-    if (qty <= 0) return; //  Don't validate if qty not entered
+    if (qty <= 0) return;
 
-    // Skip re-validation if this row was already approved for minus qty
+    // per-row, per-(qty+stock) guard so switching rows re-checks correctly
+    // but re-renders of the same row/qty/stock don't re-alert
+    const validationKey = `${qty}_${currentStockInhand}`;
+    if (lastValidatedQtyRef.current[focusedRowId] === validationKey) return;
+    lastValidatedQtyRef.current[focusedRowId] = validationKey;
+
     if (minusQtyApprovedRowsRef.current.has(focusedRowId)) return;
 
     const stock = parseFloat(currentStockInhand) || 0;
-
     let effectiveStock = stock;
     if (mode === "edit" || mode === "view") {
       const originalQty = parseFloat(focusedItem.originalQty) || 0;
@@ -2041,9 +2043,11 @@ const GenericInvoiceTable = ({
           if (qtyValue > 0 && qtyValue > stockValue) {
             const isValid = validateStock(item, qtyValue, stockValue, true);
             if (!isValid) {
-              if (stockValue > 0) {
-                updateItemWithFlagReset(rId, "qty", stockValue);
-              }
+              updateItemWithFlagReset(
+                rId,
+                "qty",
+                stockValue > 0 ? stockValue : 0,
+              );
               return;
             }
           }

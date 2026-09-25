@@ -1,34 +1,31 @@
 import React, { useEffect, useState } from "react";
 import useApi from "../utils/useApi";
+import {
+  UserPlus,
+  Pencil,
+  XCircle,
+  Save,
+  AlertCircle,
+  Copy,
+} from "lucide-react";
 
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import "../css/User.css";
-import { Autocomplete, TextField } from "@mui/material";
 import CloneUser from "./CloneUser";
-import ic_new_user from "../img/ic_new_user.png";
-import ic_list from "../img/ic_list.png";
 import ListOfUsers from "./ListOfUsers";
-import ic_edit_user from "../img/ic_edit_user.png";
 import UploadSealSignPopup from "./UploadSealSignPopup";
 import ViewUploadedSealSignPopup from "./ViewUploadedSealSignPopup";
+
 const Users = () => {
-  // const COMPANY_CODE = localStorage?.getItem("companyCode") || "-";
   const [showUploadPopup, setShowUploadPopup] = useState(false);
   const [showViewPopup, setShowViewPopup] = useState(false);
-
   const [currentDetailsForImageUpload, setCurrentDetailsForImageUpload] =
     useState(null);
 
-  let API_PATHS = localStorage.getItem("apiPaths")
+  const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
-    : "-";
+    : [];
 
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
-  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment");
+  const DEPARTMENT = localStorage.getItem("currentSelectedDepartment") || "";
   const [COMPANY_CODE, setCompanyCode] = useState(
     localStorage.getItem("companyCode") || "-",
   );
@@ -37,225 +34,49 @@ const Users = () => {
     const code = localStorage.getItem("companyCode") || "-";
     setCompanyCode(code);
   }, []);
+
   const [clickedUserFromList, setClickedUserFromList] = useState(null);
-  const [
-    selectedEmployeeObjectFromAutoComplete,
-    setSelectedEmployeeObjectFromAutoComplete,
-  ] = useState(null);
-
   const [currentUserToBeEdited, setCurrentUserToBeEdited] = useState(null);
-  const [selectedUserName, setSelectedUserName] = useState(null);
-  const [selectedEmployeeCode, setSelectedEmployeeCode] = useState(null);
 
-  const [showListOfRolesFoRCreation, setShowListOfRolesFoRCreation] =
-    useState(false);
   const [typedUsername, setTypedUsername] = useState("");
   const [typedPassword, setTypedPassword] = useState("");
   const [typedSalesmanCode, setTypedSalesmanCode] = useState("");
-  const [typedEmployeeCode, setTypedEmployeeCode] = useState(null);
-  const [typedUserRole, setTypedUserRole] = useState("");
+  const [typedEmployeeCode, setTypedEmployeeCode] = useState("");
+  const [typedUserRole, setTypedUserRole] = useState("ALL");
 
   const [showClonePopup, setShowClonePopup] = useState(false);
   const [selectedRoleForUserCreation, setSelectedRoleForUserCreation] =
     useState("ALL");
+  const [arrayORoles, setArrayORoles] = useState([]);
 
-  const [arrayORoles, setArrayORoles] = useState(null);
-  const [selectedRole, setSelectedRole] = useState("ALL");
+  const { data: getDataforDuplicateCheck } = useApi();
+  const { get: getUsersForDuplicateCheckOnSave } = useApi();
+  const { data: getDataSalesmanList, get: getSalesmanList } = useApi();
+  const { data: getDataEmployeeList, get: getEmployeeList } = useApi();
+  const { data: getDataRoles, get: getRoles } = useApi();
 
-  useEffect(() => {
-    console.log("selectedEmployeeCode ", selectedEmployeeCode);
-  }, [selectedEmployeeCode]);
+  const { data: postData, loading: postLoading, post: postUsers } = useApi();
 
-  const {
-    data: getDataUserRights,
-    loading: getLoadingUserRights,
-    error: getErrorUserRights,
-    get: getUsersUserRights,
-  } = useApi();
-
-  const {
-    data: getDataforDuplicateCheck,
-    loading: getLoadingforDuplicateCheck,
-    error: getErrorforDuplicateCheck,
-    get: getUsersForDuplicateCheck,
-  } = useApi();
-  const {
-    data: datagetUsersForDuplicateCheckOnSave,
-    loading: loadinggetUsersForDuplicateCheckOnSave,
-    error: errorgetUsersForDuplicateCheckOnSave,
-    get: getUsersForDuplicateCheckOnSave,
-  } = useApi();
-
-  const {
-    data: getDataSalesmanList,
-    loading: getLoadingSalesmanList,
-    error: getErrorSalesmanList,
-    get: getSalesmanList,
-  } = useApi();
-  const {
-    data: getDataEmployeeList,
-    loading: getLoadingEmployeeList,
-    error: getErrorEmployeeList,
-    get: getEmployeeList,
-  } = useApi();
-  const {
-    data: getDataRoles,
-    loading: getLoadingRoles,
-    error: getErrorRoles,
-    get: getRoles,
-  } = useApi();
-
-  const {
-    data: getDatagetAllUsersUnderARole,
-    loading: getLoadinggetAllUsersUnderARole,
-    error: getErrorgetAllUsersUnderARole,
-    get: getAllUsersUnderARole,
-  } = useApi();
-
-  const {
-    data: postData,
-    loading: postLoading,
-    error: postError,
-    post: postUsers,
-  } = useApi();
-
-  const [inputValue, setInputValue] = useState("");
-  const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     if (postData) {
-      console.log("post data", postData);
       if (postData.result?.trim()?.toUpperCase() === "SAVED") {
         alert("Success");
-        setInputValue("");
-        setLoading(false);
-
         window.location.reload();
-      } else {
-        setLoading(false);
       }
     }
   }, [postData]);
 
-  const handleSave = async () => {
-    if (currentUserToBeEdited) {
-      if (typedUserRole?.trim()?.toUpperCase() === "ALL") {
-        alert("please select a role");
-        return;
-      }
-      console.log(
-        "handleSave",
-        typedUsername,
-        typedPassword,
-        typedSalesmanCode,
-        typedEmployeeCode,
-      );
-
-      // removed harcoded checking of role SALESPERSON if they didnt choose salesperson pass blank
-      if (
-        !typedUsername.trim() ||
-        !typedPassword.trim() ||
-        !typedEmployeeCode?.trim()
-      ) {
-        setStatusMessage("Please enter all fields.");
-        return;
-      }
-
-      setLoading(true);
-      setStatusMessage("");
-
-      let arrayToPass = [
-        {
-          CmpCode: COMPANY_CODE,
-          mode: "EDIT",
-          loginame: typedUsername,
-          loginpwd: typedPassword,
-          sales_man: typedSalesmanCode ? typedSalesmanCode?.trim() : "", // pass id of salsperson selected from list ,no need to check role no connection if no salesperson selected from list just pass blank same case when editing if no salesperson selected pass blank
-          accessgrp: typedUserRole,
-          empcode: typedEmployeeCode,
-        },
-      ];
-
-      let serializedData = JSON.stringify(arrayToPass);
-
-      postUsers(`${BASE_URL}/api/CRMUserReg`, serializedData, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    } else {
-      if (selectedRoleForUserCreation?.trim()?.toUpperCase() === "ALL") {
-        alert("please select a role");
-        return;
-      }
-      console.log(
-        "handleSave",
-        typedUsername,
-        typedPassword,
-        typedSalesmanCode,
-        typedEmployeeCode,
-      );
-
-      if (
-        !typedUsername.trim() ||
-        !typedPassword.trim() ||
-        !typedEmployeeCode?.trim()
-      ) {
-        setStatusMessage("Please enter all fields.");
-        return;
-      }
-
-      getUsersForDuplicateCheckOnSave(
-        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`,
-      )
-        .then((res) => {
-          console.log("res of user dupe check", res);
-          if (res.data?.length > 0) {
-            alert("username already exists, please change username and SAVE");
-            return;
-          } else {
-            setLoading(true);
-            setStatusMessage("");
-
-            let arrayToPass = [
-              {
-                CmpCode: COMPANY_CODE,
-                mode: "ENTRY",
-                loginame: typedUsername,
-                loginpwd: typedPassword,
-                sales_man: typedSalesmanCode ? typedSalesmanCode?.trim() : "",
-                accessgrp: selectedRoleForUserCreation,
-                empcode: typedEmployeeCode,
-              },
-            ];
-
-            let serializedData = JSON.stringify(arrayToPass);
-
-            postUsers(`${BASE_URL}/api/CRMUserReg`, serializedData, {
-              headers: {
-                "Content-Type": "application/json",
-              },
-            });
-          }
-        })
-        .catch((err) => {
-          console.log("res of user dupe check", err);
-        });
-    }
-  };
-
   useEffect(() => {
-    if (!COMPANY_CODE) return;
+    if (!COMPANY_CODE || COMPANY_CODE === "-") return;
 
     getRoles(
       `${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`,
     );
-
     getEmployeeList(
       `${BASE_URL}/api/PersonalInfoList/${COMPANY_CODE}/ALL/YES/ALL/ALL/ALL/ALL`,
     );
-
     getSalesmanList(
       `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
     );
@@ -268,99 +89,101 @@ const Users = () => {
   }, [getDataRoles]);
 
   useEffect(() => {
-    console.log("array of roles ", arrayORoles);
-    if (arrayORoles) {
-    }
-  }, [arrayORoles]);
-
-  // useEffect(() => {
-  //   if (!typedUsername || currentUserToBeEdited) return;
-
-  //   const timer = setTimeout(() => {
-  //     getUsersForDuplicateCheck(
-  //       `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`,
-  //     );
-  //   }, 500); // wait 500ms
-
-  //   return () => clearTimeout(timer);
-  // }, [typedUsername, COMPANY_CODE]);
-
-  useEffect(() => {
-    if (getDataforDuplicateCheck?.length > 0) {
-      alert("username already exists");
-    }
-  }, [getDataforDuplicateCheck]);
-
-  useEffect(() => {
-    console.log(
-      "currentUserToBeEdited arrayORoles",
-      currentUserToBeEdited,
-      arrayORoles,
-    );
     if (currentUserToBeEdited) {
-      setTypedUsername(currentUserToBeEdited.loginame);
-      setTypedPassword(currentUserToBeEdited.loginpwd);
-      setTypedEmployeeCode(currentUserToBeEdited.empcode);
-      setTypedUserRole(currentUserToBeEdited.accessgrp?.trim());
-
-      let filteredEmployee = getDataEmployeeList?.filter(
-        (itemFil) => itemFil.EmpId === currentUserToBeEdited.empcode,
-      );
-
-      console.log("filteredEmployee ", filteredEmployee);
-      setSelectedEmployeeObjectFromAutoComplete(
-        filteredEmployee ? filteredEmployee[0] : null,
-      );
-
-      setTypedSalesmanCode(currentUserToBeEdited.sales_man?.trim());
+      setTypedUsername(currentUserToBeEdited.loginame || "");
+      setTypedPassword(currentUserToBeEdited.loginpwd || "");
+      setTypedEmployeeCode(currentUserToBeEdited.empcode || "");
+      setTypedUserRole(currentUserToBeEdited.accessgrp?.trim() || "ALL");
+      setTypedSalesmanCode(currentUserToBeEdited.sales_man?.trim() || "");
+    } else {
+      resetForm();
     }
   }, [currentUserToBeEdited]);
 
-  useEffect(() => {
-    if (selectedEmployeeObjectFromAutoComplete) {
-      setTypedEmployeeCode(selectedEmployeeObjectFromAutoComplete.EmpId);
-    }
-  }, [selectedEmployeeObjectFromAutoComplete]);
+  const resetForm = () => {
+    setTypedUsername("");
+    setTypedPassword("");
+    setTypedSalesmanCode("");
+    setTypedEmployeeCode("");
+    setSelectedRoleForUserCreation("ALL");
+    setTypedUserRole("ALL");
+    setStatusMessage("");
+  };
 
-  const uploadImage = async (doctype_from_button_click, doctype_from_click) => {
-    // if (!selectedFile) {
-    //   console.error("No file selected");
-    //   return;
-    // }
-    // try {
-    //   const companyCode = localStorage.getItem("companyCode") || "-";
-    //   const apiPaths = JSON.parse(localStorage.getItem("apiPaths")) || [];
-    //   const formDataObject = new FormData();
-    //   formDataObject.append("DOC_CODE", itemCode || "");
-    //   formDataObject.append("DOC_TYPE", "USERSEAL");
-    //   formDataObject.append("file", selectedFile);
-    //   formDataObject.append("cmpcode", companyCode);
-    //   formDataObject.append("IMGBASE64", "test");
-    //   formDataObject.append(
-    //     "IMAGEPATH",
-    //     `${apiPaths[0].IMG_SERVERPATH}\\DOCUMENT_UPLOAD`
-    //   );
-    //   formDataObject.append("description", "test");
-    //   const response = await axios.post(
-    //     `${apiPaths[0].IMG_POST_PATH}/api/Image/upload`,
-    //     formDataObject,
-    //     {
-    //       headers: { "Content-Type": "multipart/form-data" },
-    //     }
-    //   );
-    //   showSnackbar("Image uploaded successfully!", "success");
-    // } catch (error) {
-    //   console.error("Image Upload Failed:", error);
-    //   showSnackbar("Failed to upload image!", "error");
-    // }
+  const handleSave = async () => {
+    const activeRole = currentUserToBeEdited
+      ? typedUserRole
+      : selectedRoleForUserCreation;
+
+    if (activeRole?.trim()?.toUpperCase() === "ALL") {
+      alert("Please select a valid role");
+      return;
+    }
+
+    if (
+      !typedUsername.trim() ||
+      !typedPassword.trim() ||
+      (!currentUserToBeEdited && !typedEmployeeCode?.trim())
+    ) {
+      setStatusMessage("Please fill in all required fields.");
+      return;
+    }
+
+    setStatusMessage("");
+
+    if (currentUserToBeEdited) {
+      const arrayToPass = [
+        {
+          CmpCode: COMPANY_CODE,
+          mode: "EDIT",
+          loginame: typedUsername,
+          loginpwd: typedPassword,
+          sales_man: typedSalesmanCode ? typedSalesmanCode.trim() : "",
+          accessgrp: typedUserRole,
+          empcode: typedEmployeeCode,
+        },
+      ];
+
+      postUsers(`${BASE_URL}/api/CRMUserReg`, JSON.stringify(arrayToPass), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } else {
+      getUsersForDuplicateCheckOnSave(
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${typedUsername}/-`,
+      )
+        .then((res) => {
+          if (res.data?.length > 0) {
+            alert("Username already exists, please choose another one.");
+          } else {
+            const arrayToPass = [
+              {
+                CmpCode: COMPANY_CODE,
+                mode: "ENTRY",
+                loginame: typedUsername,
+                loginpwd: typedPassword,
+                sales_man: typedSalesmanCode ? typedSalesmanCode.trim() : "",
+                accessgrp: selectedRoleForUserCreation,
+                empcode: typedEmployeeCode,
+              },
+            ];
+
+            postUsers(
+              `${BASE_URL}/api/CRMUserReg`,
+              JSON.stringify(arrayToPass),
+              {
+                headers: { "Content-Type": "application/json" },
+              },
+            );
+          }
+        })
+        .catch((err) => console.error("Duplicate check error:", err));
+    }
   };
 
   return (
-    <div className=" mx-auto p-6 bg-white rounded shadow-md">
+    <div className=" space-y-4 text-slate-800">
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300  ${
-          showClonePopup ? "" : "hidden"
-        }`}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm ${showClonePopup ? "" : "hidden"}`}
       >
         <CloneUser
           setShowClonePopup={setShowClonePopup}
@@ -368,214 +191,157 @@ const Users = () => {
         />
       </div>
 
-      {currentUserToBeEdited ? (
-        <div className="flex items-center mt-6">
-          <h2
-            className="flex items-center text-xl text-blue-500 "
-            style={{ color: "#00ACC1" }}
-          >
-            <img className="w-10 me-2" src={ic_edit_user} />
-            Edit User
-          </h2>
-          <button
-            onClick={() => setCurrentUserToBeEdited(null)}
-            className="ms-5 bg-gray-100 text-gray-500 p-2 rounded"
-          >
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <h2
-          className="flex items-center text-xl text-blue-500 mt-6"
-          style={{ color: "#209254" }}
-        >
-          <img className="w-10 me-2" src={ic_new_user} /> Create User
-        </h2>
-      )}
-
-      <div className="flex flex-wrap mt-4">
-        {currentUserToBeEdited ? (
-          <div className="flex items-center">
-            <label>{currentUserToBeEdited.loginame}</label>
+      {/* Form Card */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+        <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            {currentUserToBeEdited ? (
+              <Pencil className="w-5 h-5 text-blue-600" />
+            ) : (
+              <UserPlus className="w-5 h-5 text-emerald-600" />
+            )}
+            <h2 className="text-lg font-semibold text-slate-900">
+              {currentUserToBeEdited
+                ? `Edit User: ${currentUserToBeEdited.loginame}`
+                : "Create New User"}
+            </h2>
           </div>
-        ) : (
-          <div className="flex">
-            <div
-              style={{ minWidth: "200px" }}
-              className="flex relative flex-col"
+
+          {currentUserToBeEdited && (
+            <button
+              onClick={() => {
+                setCurrentUserToBeEdited(null);
+                resetForm();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
             >
-              <h3
-                className="text-gray-500 flex"
-                style={{ width: "100px", padding: "   0px" }}
-              >
-                Select Role
-              </h3>
+              <XCircle className="w-4 h-4" />
+              Cancel Edit
+            </button>
+          )}
+        </div>
 
-              <span
-                className="border rounded border-gray-500 text-gray-500 px-2 flex items-center justify-between mt-2"
-                onClick={() => setShowListOfRolesFoRCreation((prev) => !prev)}
-              >
-                {selectedRoleForUserCreation}
-                <svg
-                  className="ms-1"
-                  width="20"
-                  height="10"
-                  viewBox="0 0 10 6"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M1 1L5 5L9 1"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+        {/* Input Fields Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* Role */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
+              Select Role <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={
+                currentUserToBeEdited
+                  ? typedUserRole
+                  : selectedRoleForUserCreation
+              }
+              onChange={(e) => {
+                if (currentUserToBeEdited) setTypedUserRole(e.target.value);
+                else setSelectedRoleForUserCreation(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+              {arrayORoles?.map((item, idx) => (
+                <option key={idx} value={item.ROLE?.trim()}>
+                  {item.ROLE}
+                </option>
+              ))}
+            </select>
+          </div>
 
-              {showListOfRolesFoRCreation && (
-                <div
-                  className="shadow border"
-                  style={{
-                    backgroundColor: "#ffffff",
-                    width: "200px",
-                    height: "200px",
-                    position: "absolute",
-                    padding: "10px",
-                    left: "0px",
-                    top: "60px",
-                    overflowY: "scroll",
-                    zIndex: 3,
-                  }}
-                >
-                  <div>
-                    {arrayORoles?.map((item) => {
-                      return (
-                        <p
-                          className="border-b p-2"
-                          onClick={() => {
-                            setShowListOfRolesFoRCreation(false);
-                            setSelectedRoleForUserCreation(item.ROLE);
-                          }}
-                        >
-                          {item.ROLE}
-                        </p>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+          {/* Username */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
+              Username <span className="text-red-500">*</span>
+            </label>
             <input
               type="text"
+              disabled={Boolean(currentUserToBeEdited)}
               placeholder="Enter username"
               value={typedUsername}
               onChange={(e) => setTypedUsername(e.target.value)}
-              className=" border border-gray-300 rounded px-3 py-2 ms-2"
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-slate-100 disabled:text-slate-400"
             />
           </div>
-        )}
 
-        <input
-          type="text"
-          placeholder="Enter Password"
-          value={typedPassword}
-          onChange={(e) => setTypedPassword(e.target.value)}
-          className=" border border-gray-300 rounded px-3 py-2 ms-4"
-        />
-
-        {currentUserToBeEdited && (
-          <div className="ms-2">
-            <Box sx={{ minWidth: 150 }}>
-              <FormControl fullWidth size="small">
-                <InputLabel id="editt-role-label">Role</InputLabel>
-                <Select
-                  sx={{ height: 55 }}
-                  labelId="editt-role-label"
-                  id="ROLE"
-                  value={typedUserRole ? typedUserRole?.trim() : ""}
-                  label="Salesman"
-                  onChange={(event) =>
-                    setTypedUserRole(event.target.value?.trim())
-                  }
-                >
-                  {arrayORoles?.map((item) => {
-                    return (
-                      <MenuItem value={item.ROLE?.trim()}>{item.ROLE}</MenuItem>
-                    );
-                  })}
-                </Select>
-              </FormControl>
-            </Box>
+          {/* Password */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
+              Password <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={typedPassword}
+              onChange={(e) => setTypedPassword(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            />
           </div>
-        )}
 
-        {
-          <div className="ms-2">
-            <Box sx={{ minWidth: 150 }}>
-              <FormControl fullWidth size="small">
-                <InputLabel id="saleman-label">Sales person</InputLabel>
-                <Select
-                  sx={{ height: 55 }}
-                  labelId="saleman-label"
-                  id="EMP_ID"
-                  value={typedSalesmanCode ? typedSalesmanCode : ""}
-                  label="Salesman"
-                  onChange={(event) => setTypedSalesmanCode(event.target.value)}
-                >
-                  <MenuItem value="">
-                    <em>Select employee</em>
-                  </MenuItem>
-                  {getDataSalesmanList?.map((item) => {
-                    return <MenuItem value={item.EMP_ID}>{item.NAME}</MenuItem>;
-                  })}
-                </Select>
-              </FormControl>
-            </Box>
+          {/* Salesperson */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
+              Sales Person
+            </label>
+            <select
+              value={typedSalesmanCode}
+              onChange={(e) => setTypedSalesmanCode(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+              <option value="">-- None --</option>
+              {getDataSalesmanList?.map((item, idx) => (
+                <option key={idx} value={item.EMP_ID}>
+                  {item.NAME}
+                </option>
+              ))}
+            </select>
           </div>
-        }
 
-        <div className="ms-2">
-          <Autocomplete
-            sx={{ width: "300px" }}
-            options={getDataEmployeeList}
-            value={selectedEmployeeObjectFromAutoComplete}
-            getOptionLabel={(option) => (option.Name ? option.Name : "")}
-            onChange={(event, newValue) => {
-              console.log("selected employee", newValue);
-              setSelectedEmployeeObjectFromAutoComplete(newValue);
-            }}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select Employee"
-                variant="outlined"
-              />
-            )}
-            filterOptions={(options, { inputValue }) =>
-              options.filter(
-                (option) =>
-                  option.EmpId.toLowerCase().includes(
-                    inputValue.toLowerCase(),
-                  ) ||
-                  option.Name.toLowerCase().includes(inputValue.toLowerCase()),
-              )
-            }
-          />
+          {/* Employee Selection */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
+              Employee <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={typedEmployeeCode || ""}
+              onChange={(e) => setTypedEmployeeCode(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+              <option value="">-- Select Employee --</option>
+              {getDataEmployeeList?.map((emp, idx) => (
+                <option key={idx} value={emp.EmpId}>
+                  {emp.Name} ({emp.EmpId})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <button
-          onClick={handleSave}
-          disabled={loading}
-          className="ms-3 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? "Saving..." : "Save"}
-        </button>
-      </div>
-      {statusMessage && (
-        <div className="mt-4 text-bold text-red-700">{statusMessage}</div>
-      )}
 
+        {/* Form Error Notification */}
+        {statusMessage && (
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+            <span>{statusMessage}</span>
+          </div>
+        )}
+
+        {/* Form Action Buttons */}
+        <div className="flex justify-end mt-6">
+          <button
+            onClick={handleSave}
+            disabled={postLoading}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-blue-300 rounded-lg shadow-sm transition"
+          >
+            <Save className="w-4 h-4" />
+            {postLoading
+              ? "Saving..."
+              : currentUserToBeEdited
+                ? "Update User"
+                : "Save User"}
+          </button>
+        </div>
+      </div>
+
+      {/* List Section */}
       <ListOfUsers
         setCurrentUserToBeEdited={setCurrentUserToBeEdited}
         setShowClonePopup={setShowClonePopup}
@@ -585,6 +351,7 @@ const Users = () => {
         setShowViewPopup={setShowViewPopup}
       />
 
+      {/* Popups */}
       <UploadSealSignPopup
         isOpen={showUploadPopup}
         onClose={() => setShowUploadPopup(false)}
@@ -595,7 +362,7 @@ const Users = () => {
         isOpen={showViewPopup}
         onClose={() => setShowViewPopup(false)}
         currentDetailsForImageUpload={currentDetailsForImageUpload}
-        title="View Seal"
+        title="View Signature"
       />
     </div>
   );

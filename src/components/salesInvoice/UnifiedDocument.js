@@ -915,8 +915,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             sono,
             quotno,
             costAvg: row.cost_Avg || "",
+            itemCost: row.cost_Avg || "",
           };
         });
+        console.log("SORD transfer Item info", items);
         // CostAvg price highlighting for all users
         const itemsWithBelowCostFlag = items.map((item) => {
           const code = (item?.code || "").toString().trim();
@@ -1827,7 +1829,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       });
 
     console.log(`${config.title} Rows:`, documentRows);
-    // return
+    // return;
 
     try {
       const response = await fetch(`${BASE_URL}${config.apiEndpoints.save}`, {
