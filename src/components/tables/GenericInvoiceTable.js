@@ -1193,14 +1193,12 @@ const GenericInvoiceTable = ({
   );
 
   const hideSidebarWithDelay = useCallback(() => {
-    if (!isInteractingRef.current) {
-      hoverTimeoutRef.current = setTimeout(() => {
+    hoverTimeoutRef.current = setTimeout(() => {
+      if (!isInteractingRef.current) {
         setShowSidebar(false);
-        if (setFocusedProductCode) {
-          setFocusedProductCode(null);
-        }
-      }, 200);
-    }
+        if (setFocusedProductCode) setFocusedProductCode(null);
+      }
+    }, 200);
   }, [setShowSidebar, setFocusedProductCode]);
 
   const handleCellFocus = useCallback(
@@ -1249,7 +1247,7 @@ const GenericInvoiceTable = ({
       if (currentScreenCode.includes("PURCHASEINVOICE") && selectedItem.Code) {
         try {
           const purchaseCheckResp = await request({
-            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem.Code)}/-`,
+            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem?.Code)}/-`,
             method: "GET",
           });
           const cnt = Number(purchaseCheckResp?.[0]?.CNT ?? 0);
@@ -1634,27 +1632,53 @@ const GenericInvoiceTable = ({
 
         if (isBlocked) {
           isShowingStockAlertRef.current = true;
-          alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
-          isShowingStockAlertRef.current = false;
+
+          const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+
+          // Immediately correct the invalid quantity
+          if (item?.id) {
+            lastValidatedQtyRef.current[item.id] = fallbackQty;
+
+            onItemsChange(
+              itemsRef.current.map((it) =>
+                it.id === item.id ? { ...it, qty: fallbackQty } : it,
+              ),
+            );
+          }
+
+          setTimeout(() => {
+            alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
+            isShowingStockAlertRef.current = false;
+          }, 0);
+
           return false;
         } else if (isBlur) {
           isShowingStockAlertRef.current = true;
-          const confirmed = window.confirm(
-            `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
-          );
-          isShowingStockAlertRef.current = false;
-
-          if (confirmed) {
-            if (item?.id) minusQtyApprovedRowsRef.current.add(item.id);
-            return true;
-          }
-          return false; // user declined -> caller should block/reset
+          setTimeout(() => {
+            const confirmed = window.confirm(
+              `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
+            );
+            isShowingStockAlertRef.current = false;
+            if (confirmed && item?.id) {
+              minusQtyApprovedRowsRef.current.add(item.id);
+            } else if (item?.id) {
+              // Declined — roll qty back so the invalid state stops re-triggering
+              const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+              lastValidatedQtyRef.current[item.id] = fallbackQty;
+              onItemsChange(
+                itemsRef.current.map((it) =>
+                  it.id === item.id ? { ...it, qty: fallbackQty } : it,
+                ),
+              );
+            }
+          }, 0);
+          return true;
         }
       }
 
       return true;
     },
-    [documentType, locationOptions, mode, itemPricing],
+    [documentType, locationOptions, mode, itemPricing, onItemsChange],
   );
 
   useEffect(() => {
@@ -1705,17 +1729,13 @@ const GenericInvoiceTable = ({
     }
 
     const qty = parseFloat(focusedItem.qty) || 0;
-    if (qty <= 0) return;
+    if (qty <= 0) return; //  Don't validate if qty not entered
 
-    // per-row, per-(qty+stock) guard so switching rows re-checks correctly
-    // but re-renders of the same row/qty/stock don't re-alert
-    const validationKey = `${qty}_${currentStockInhand}`;
-    if (lastValidatedQtyRef.current[focusedRowId] === validationKey) return;
-    lastValidatedQtyRef.current[focusedRowId] = validationKey;
-
+    // Skip re-validation if this row was already approved for minus qty
     if (minusQtyApprovedRowsRef.current.has(focusedRowId)) return;
 
     const stock = parseFloat(currentStockInhand) || 0;
+
     let effectiveStock = stock;
     if (mode === "edit" || mode === "view") {
       const originalQty = parseFloat(focusedItem.originalQty) || 0;
@@ -2043,11 +2063,11 @@ const GenericInvoiceTable = ({
           if (qtyValue > 0 && qtyValue > stockValue) {
             const isValid = validateStock(item, qtyValue, stockValue, true);
             if (!isValid) {
-              updateItemWithFlagReset(
-                rId,
-                "qty",
-                stockValue > 0 ? stockValue : 0,
-              );
+              const fallbackQty = stockValue > 0 ? stockValue : 0;
+
+              updateItemWithFlagReset(rId, "qty", fallbackQty);
+              lastValidatedQtyRef.current[rId] = fallbackQty;
+
               return;
             }
           }
@@ -2092,6 +2112,7 @@ const GenericInvoiceTable = ({
       return (
         <MemoizedEditableCell
           rowId={rowId}
+          key={`${rowId}-${field}`}
           field={field}
           initialValue={displayValue}
           type={type}
