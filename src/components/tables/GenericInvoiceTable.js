@@ -2067,7 +2067,6 @@ const GenericInvoiceTable = ({
 
               updateItemWithFlagReset(rId, "qty", fallbackQty);
               lastValidatedQtyRef.current[rId] = fallbackQty;
-
               return;
             }
           }
