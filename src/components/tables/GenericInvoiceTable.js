@@ -309,6 +309,112 @@ const GenericInvoiceTable = ({
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const masterCompanyCode = localStorage.getItem("masterCompanyCode") || "-";
 
+  const LOGGED_IN_SALESMAN = (CURRENT_USER_OBJECT[0]?.sales_man || "")
+    .toString()
+    .trim();
+  const isSalesmanLocationDoc =
+    documentType === "SALESORDER" || documentType === "PURCHASEORDER";
+  const useSalesmanLocation =
+    isSalesmanLocationDoc && !checkIfUserHasAccess("->AF");
+  const salesmanCodeForLocation =
+    documentType === "PURCHASEORDER"
+      ? LOGGED_IN_SALESMAN
+      : (documentData?.salesman || "").toString().trim() || LOGGED_IN_SALESMAN;
+
+  const [defaultLocation, setDefaultLocation] = useState(departmentLocation);
+  const [isDefaultLocationReady, setIsDefaultLocationReady] = useState(
+    !useSalesmanLocation,
+  );
+  const previousDefaultLocationRef = useRef(departmentLocation);
+
+  useEffect(() => {
+    if (!useSalesmanLocation) {
+      previousDefaultLocationRef.current = departmentLocation;
+      setDefaultLocation(departmentLocation);
+      setIsDefaultLocationReady(true);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveSalesmanLocation = async () => {
+      let location = "";
+      if (salesmanCodeForLocation) {
+        try {
+          const response = await fetch(
+            `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
+          );
+          const salesmanList = await response.json();
+          const matched = (Array.isArray(salesmanList) ? salesmanList : []).find(
+            (salesman) =>
+              (salesman?.EMP_ID || "").toString().trim() ===
+              salesmanCodeForLocation,
+          );
+          location = (
+            matched?.Loc ??
+            matched?.locn ??
+            matched?.LOCATION ??
+            ""
+          )
+            .toString()
+            .trim();
+        } catch (err) {
+          console.error("Failed to resolve salesman location:", err);
+          location = "";
+        }
+      }
+
+      if (cancelled) return;
+      setDefaultLocation(location || departmentLocation);
+      setIsDefaultLocationReady(true);
+    };
+
+    resolveSalesmanLocation();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    useSalesmanLocation,
+    salesmanCodeForLocation,
+    departmentLocation,
+    BASE_URL,
+    COMPANY_CODE,
+    DEPARTMENT,
+  ]);
+
+  // Apply the resolved default to rows that are still blank or still holding the previous default
+  useEffect(() => {
+    if (!useSalesmanLocation || !isDefaultLocationReady) return;
+
+    const previousDefault = previousDefaultLocationRef.current;
+    const defaultChanged = defaultLocation !== previousDefault;
+
+    const pendingRows = (items || []).filter((item) => {
+      const location = (item?.location || "").toString().trim();
+      if (location === "") return true;
+      return defaultChanged && location === previousDefault;
+    });
+
+    previousDefaultLocationRef.current = defaultLocation;
+    if (pendingRows.length === 0) return;
+
+    const pendingRowIds = new Set(pendingRows.map((item) => item.id));
+    onItemsChange(
+      (items || []).map((item) =>
+        pendingRowIds.has(item.id)
+          ? { ...item, location: defaultLocation }
+          : item,
+      ),
+    );
+  }, [
+    useSalesmanLocation,
+    isDefaultLocationReady,
+    defaultLocation,
+    items,
+    onItemsChange,
+  ]);
+
   // Destructure config with defaults
   const {
     columnFieldMap,
@@ -603,7 +709,7 @@ const GenericInvoiceTable = ({
     async (
       query = "-",
       searchByValue = searchBy,
-      location = departmentLocation,
+      location = defaultLocation,
       page = modalPageNumber,
       limit = modalPageSize,
     ) => {
@@ -647,13 +753,13 @@ const GenericInvoiceTable = ({
       COMPANY_CODE,
       modalPageNumber,
       modalPageSize,
-      departmentLocation,
+      defaultLocation,
     ],
   );
 
   // For Suggestions (with pagination)
   const fetchSuggestionsWithPagination = useCallback(
-    async (query = "", page = 1, location = departmentLocation) => {
+    async (query = "", page = 1, location = defaultLocation) => {
       const formattedQuery = query.replace(/\//g, "%2F");
 
       try {
@@ -680,7 +786,7 @@ const GenericInvoiceTable = ({
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE, PAGE_SIZE],
+    [searchBy, BASE_URL, COMPANY_CODE, PAGE_SIZE, defaultLocation],
   );
 
   const debouncedFetchSuggestions = useCallback(
@@ -700,7 +806,7 @@ const GenericInvoiceTable = ({
       }
 
       const currentRow = itemsRef.current.find((r) => r.id === rowId);
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
 
       const cacheKey = `${searchBy}_${query.toLowerCase()}_${rowLocation}_page1`;
 
@@ -730,7 +836,7 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, departmentLocation],
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, defaultLocation],
   );
 
   const loadMoreSuggestions = useCallback(
@@ -743,7 +849,7 @@ const GenericInvoiceTable = ({
       const currentRow = itemsRef.current.find(
         (r) => r.id === activeSuggestionRowId,
       );
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
 
       try {
         const data = await fetchSuggestionsWithPagination(
@@ -772,7 +878,7 @@ const GenericInvoiceTable = ({
       hasMoreSuggestions,
       fetchSuggestionsWithPagination,
       activeSuggestionRowId,
-      departmentLocation,
+      defaultLocation,
     ],
   );
 
@@ -797,7 +903,7 @@ const GenericInvoiceTable = ({
   useEffect(() => {
     if (isModalOpen) {
       const currentRow = items.find((r) => r.id === focusedRowId);
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
       fetchProductDataForModal(
         modalSearchQuery,
         searchBy,
@@ -813,7 +919,7 @@ const GenericInvoiceTable = ({
     searchBy,
     fetchProductDataForModal,
     modalSearchQuery,
-    departmentLocation,
+    defaultLocation,
     focusedRowId,
     items,
   ]);
@@ -1035,7 +1141,7 @@ const GenericInvoiceTable = ({
 
       const newRowId = Date.now();
       const currentItemLocation =
-        itemsRef.current[index]?.location || departmentLocation;
+        itemsRef.current[index]?.location || defaultLocation;
       const newItem = newItemTemplate(newRowId, index + 1, currentItemLocation);
 
       const newItems = [...itemsRef.current];
@@ -1063,7 +1169,7 @@ const GenericInvoiceTable = ({
   }, [
     selectedRowIds,
     validateCodeField,
-    departmentLocation,
+    defaultLocation,
     newItemTemplate,
     onItemsChange,
   ]);
@@ -1077,11 +1183,11 @@ const GenericInvoiceTable = ({
     const lastItemLocation =
       itemsRef.current.length > 0
         ? itemsRef.current[itemsRef.current.length - 1].location
-        : departmentLocation;
+        : defaultLocation;
     const newItem = newItemTemplate(
       newRowId,
       itemsRef.current.length + 1,
-      lastItemLocation || departmentLocation,
+      lastItemLocation || defaultLocation,
     );
 
     onItemsChange([...itemsRef.current, newItem]);
@@ -1097,7 +1203,7 @@ const GenericInvoiceTable = ({
         newInput.focus();
       }
     }, 100);
-  }, [onItemsChange, departmentLocation, validateCodeField, newItemTemplate]); // ✅ items removed
+  }, [onItemsChange, defaultLocation, validateCodeField, newItemTemplate]); // ✅ items removed
   const itemsRef = useRef(items);
   useEffect(() => {
     itemsRef.current = items;
@@ -1387,7 +1493,7 @@ const GenericInvoiceTable = ({
         const newItem = newItemTemplate(
           newRowId,
           itemsRef.current.length + 1,
-          currentLocation,
+          currentLocation || defaultLocation,
         );
 
         onItemsChange([...itemsRef.current, newItem]);
@@ -1429,7 +1535,7 @@ const GenericInvoiceTable = ({
           const newItem = newItemTemplate(
             newRowId,
             itemsRef.current.length + 1,
-            departmentLocation,
+            defaultLocation,
           );
 
           onItemsChange([...itemsRef.current, newItem]);
@@ -1463,7 +1569,7 @@ const GenericInvoiceTable = ({
     [
       getVisibleFields,
       onItemsChange,
-      departmentLocation,
+      defaultLocation,
       validateCodeField,
       newItemTemplate,
       hideAddButton,
@@ -2894,7 +3000,7 @@ const GenericInvoiceTable = ({
               searchQuery={modalSearchQuery}
               onRefresh={() => {
                 const currentRow = items.find((r) => r.id === focusedRowId);
-                const rowLocation = currentRow?.location || departmentLocation;
+                const rowLocation = currentRow?.location || defaultLocation;
                 fetchProductDataForModal(
                   modalSearchQuery,
                   searchBy,
