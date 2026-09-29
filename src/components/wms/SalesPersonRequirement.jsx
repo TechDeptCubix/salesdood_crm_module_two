@@ -17,7 +17,7 @@ import useApi from "../../hooks/useApi";
 import SalesPersonRequirementPDF from "./SalesPersonRequirementPDF";
 import Modal from "../common/CommonModal";
 
-const MODULE_OPTIONS = [
+const DEFAULT_MODULE_OPTIONS = [
   "Sales Invoice",
   "Quotation",
   "Sales Order",
@@ -40,6 +40,13 @@ const PRODUCT_OPTIONS = [
 ];
 
 const SERVICE_CATEGORIES = ["Software", "Hardware"];
+
+const getServiceEndpoint = (category) =>
+  category === "Software"
+    ? "SOFTWARESERVICES"
+    : category === "Hardware"
+      ? "HARDWARESERVICES"
+      : "SERVICES";
 
 const initialFormState = {
   clientName: "",
@@ -103,6 +110,20 @@ const SalesPersonRequirement = () => {
   const [serviceTypes, setServiceTypes] = useState([]);
   const [loadingServiceTypes, setLoadingServiceTypes] = useState(false);
 
+  const [moduleOptions, setModuleOptions] = useState([]);
+  const [loadingModules, setLoadingModules] = useState(false);
+  const [customModules, setCustomModules] = useState(() => {
+    try {
+      const saved = localStorage.getItem("salesperson_custom_modules");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
+  const [newModuleName, setNewModuleName] = useState("");
+  const [addModuleTarget, setAddModuleTarget] = useState(null);
+
   const [clientsList, setClientsList] = useState([]);
   const [loadingClients, setLoadingClients] = useState(false);
 
@@ -119,6 +140,7 @@ const SalesPersonRequirement = () => {
 
   const [isAddServiceTypeOpen, setIsAddServiceTypeOpen] = useState(false);
   const [newServiceTypeName, setNewServiceTypeName] = useState("");
+  const [savingServiceType, setSavingServiceType] = useState(false);
 
   const [isCustomClient, setIsCustomClient] = useState(false);
   const [clientSearchQuery, setClientSearchQuery] = useState("");
@@ -172,27 +194,48 @@ const SalesPersonRequirement = () => {
   }, [BASE_URL, COMPANY_CODE]);
 
   // --- Fetch Service Types from API ---
-  const fetchServiceTypes = useCallback(async (category = "") => {
-    setLoadingServiceTypes(true);
+  const fetchServiceTypes = useCallback(
+    async (category = "") => {
+      setLoadingServiceTypes(true);
+      try {
+        const endpoint = getServiceEndpoint(category);
+        const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
+        const response = await request({ url, method: "GET" });
+        if (Array.isArray(response)) {
+          const names = response
+            .map((item) => item.Description || item.Name || "")
+            .filter((n) => n.trim() !== "");
+          setServiceTypes(names);
+        }
+      } catch (err) {
+        console.error("Failed to fetch service types", err);
+        setServiceTypes([]);
+      } finally {
+        setLoadingServiceTypes(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE],
+  );
+
+  // --- Fetch Modules (master list) ---
+  const fetchModules = useCallback(async () => {
+    setLoadingModules(true);
     try {
-      const endpoint = category === "Software"
-        ? "SOFTWARESERVICES"
-        : category === "Hardware"
-          ? "HARDWARESERVICES"
-          : "SERVICES";
-      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
+      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/MODULES/-`;
       const response = await request({ url, method: "GET" });
       if (Array.isArray(response)) {
         const names = response
-          .map((item) => item.Description || item.Name || "")
-          .filter((n) => n.trim() !== "");
-        setServiceTypes(names);
+          .map((item) =>
+            (item.Description || item.Name || item.MODULEID || "").trim(),
+          )
+          .filter((n) => n !== "");
+        setModuleOptions(Array.from(new Set(names)));
       }
     } catch (err) {
-      console.error("Failed to fetch service types", err);
-      setServiceTypes([]);
+      console.error("Failed to fetch modules", err);
+      setModuleOptions([]);
     } finally {
-      setLoadingServiceTypes(false);
+      setLoadingModules(false);
     }
   }, [BASE_URL, COMPANY_CODE]);
 
@@ -201,6 +244,7 @@ const SalesPersonRequirement = () => {
     fetchCustomers();
     fetchEmployees();
     fetchServiceTypes(formData.serviceCategory);
+    fetchModules();
   }, []);
 
   useEffect(() => {
@@ -225,6 +269,20 @@ const SalesPersonRequirement = () => {
       JSON.stringify(requirements),
     );
   }, [requirements]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "salesperson_custom_modules",
+      JSON.stringify(customModules),
+    );
+  }, [customModules]);
+
+  // Master list of modules (API-driven with fallback), merged with user-added ones
+  const baseModules =
+    moduleOptions.length > 0 ? moduleOptions : DEFAULT_MODULE_OPTIONS;
+  const allModuleOptions = Array.from(
+    new Set([...baseModules, ...customModules].filter(Boolean)),
+  );
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -343,15 +401,44 @@ const SalesPersonRequirement = () => {
     }));
   };
 
-  const handleAddServiceType = () => {
-    if (!newServiceTypeName.trim()) return;
-    if (serviceTypes.includes(newServiceTypeName.trim())) {
+  const getServiceEndpoint = (category = formData.serviceCategory) =>
+    category === "Software"
+      ? "SOFTWARESERVICES"
+      : category === "Hardware"
+        ? "HARDWARESERVICES"
+        : "SERVICES";
+
+  const handleAddServiceType = async () => {
+    const name = newServiceTypeName.trim();
+    if (!name) return;
+    if (!formData.serviceCategory) {
+      alert("Please select a service category first.");
+      return;
+    }
+    if (serviceTypes.some((st) => st.toLowerCase() === name.toLowerCase())) {
       alert("Service type already exists.");
       return;
     }
-    setServiceTypes((prev) => [...prev, newServiceTypeName.trim()]);
-    setNewServiceTypeName("");
-    setIsAddServiceTypeOpen(false);
+    setSavingServiceType(true);
+    try {
+      const randomId = crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substring(2);
+      const endpoint = getServiceEndpoint(formData.serviceCategory);
+      const url = `${BASE_URL}/api/MasterReg/ENTRY/${COMPANY_CODE}/${endpoint}/${encodeURIComponent(
+        name,
+      )}/${randomId}`;
+      await request({ url, method: "POST" });
+      setNewServiceTypeName("");
+      setIsAddServiceTypeOpen(false);
+      await fetchServiceTypes(formData.serviceCategory);
+      setFormData((prev) => ({ ...prev, serviceType: name }));
+    } catch (err) {
+      console.error("Failed to add service type", err);
+      alert("Failed to add service type. Please try again.");
+    } finally {
+      setSavingServiceType(false);
+    }
   };
 
   const handleAddEmployee = () => {
@@ -363,6 +450,38 @@ const SalesPersonRequirement = () => {
     setEmployees((prev) => [...prev, newEmpName.trim()]);
     setNewEmpName("");
     setShowAddEmp(false);
+  };
+
+  const handleOpenAddModule = (target) => {
+    setAddModuleTarget(target);
+    setNewModuleName("");
+    setIsAddModuleOpen(true);
+  };
+
+  const handleAddModule = () => {
+    const name = newModuleName.trim();
+    if (!name) return;
+    const exists = allModuleOptions.some(
+      (m) => m.toLowerCase() === name.toLowerCase(),
+    );
+    if (exists) {
+      alert("Module already exists in the list.");
+      return;
+    }
+    setCustomModules((prev) => [...prev, name]);
+    if (typeof addModuleTarget === "number") {
+      handleRequirementChange(addModuleTarget, "module", name);
+    } else if (addModuleTarget === "agreed") {
+      setFormData((prev) => ({
+        ...prev,
+        modulesAgreed: prev.modulesAgreed.includes(name)
+          ? prev.modulesAgreed
+          : [...prev.modulesAgreed, name],
+      }));
+    }
+    setNewModuleName("");
+    setIsAddModuleOpen(false);
+    setAddModuleTarget(null);
   };
 
   const handleRemoveEmployee = (name) => {
@@ -378,6 +497,19 @@ const SalesPersonRequirement = () => {
 
   const handleEdit = (record) => {
     setEditingId(record.id);
+    const recordModules = [
+      ...(record.requirements || []).map((r) => r.module),
+      ...(record.modulesAgreed || []),
+    ].filter(Boolean);
+    const missingModules = recordModules.filter(
+      (m) => !allModuleOptions.some((o) => o.toLowerCase() === m.toLowerCase()),
+    );
+    if (missingModules.length > 0) {
+      setModuleOptions((prev) => [
+        ...(prev.length > 0 ? prev : DEFAULT_MODULE_OPTIONS),
+        ...missingModules,
+      ]);
+    }
     setFormData({
       ...record,
       assignedEmployees: record.assignedEmployees || [],
@@ -875,11 +1007,18 @@ const SalesPersonRequirement = () => {
                         {st}
                       </option>
                     ))}
+                    {formData.serviceType &&
+                      !serviceTypes.includes(formData.serviceType) && (
+                        <option value={formData.serviceType}>
+                          {formData.serviceType}
+                        </option>
+                      )}
                   </select>
                   <button
                     type="button"
                     onClick={() => setIsAddServiceTypeOpen(true)}
-                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1 shrink-0"
+                    disabled={!formData.serviceCategory}
+                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Add New Service Type"
                   >
                     <Plus size={16} />
@@ -1017,24 +1156,36 @@ const SalesPersonRequirement = () => {
                     className="flex gap-2 items-start bg-white p-2 rounded-lg border border-emerald-200"
                   >
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
-                      <select
-                        value={req.module}
-                        onChange={(e) =>
-                          handleRequirementChange(
-                            index,
-                            "module",
-                            e.target.value,
-                          )
-                        }
-                        className="border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
-                      >
-                        <option value="">Select Module</option>
-                        {MODULE_OPTIONS.map((m, i) => (
-                          <option key={i} value={m}>
-                            {m}
+                      <div className="flex gap-1">
+                        <select
+                          value={req.module}
+                          onChange={(e) =>
+                            handleRequirementChange(
+                              index,
+                              "module",
+                              e.target.value,
+                            )
+                          }
+                          className="w-full border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        >
+                          <option value="">
+                            {loadingModules ? "Loading..." : "Select Module"}
                           </option>
-                        ))}
-                      </select>
+                          {allModuleOptions.map((m, i) => (
+                            <option key={i} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenAddModule(index)}
+                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition shrink-0"
+                          title="Add New Module to Master List"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
                       <input
                         type="text"
                         placeholder="Small description..."
@@ -1121,32 +1272,46 @@ const SalesPersonRequirement = () => {
 
             {/* Modules Agreed */}
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <ClipboardList size={16} className="text-blue-600" />
-                <label className="text-sm font-semibold text-blue-800">
-                  Modules Agreed
-                </label>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <ClipboardList size={16} className="text-blue-600" />
+                  <label className="text-sm font-semibold text-blue-800">
+                    Modules Agreed
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAddModule("agreed")}
+                  className="flex items-center gap-1 px-2 py-1 text-xs text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition font-medium"
+                >
+                  <Plus size={12} />
+                  Add Module
+                </button>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {MODULE_OPTIONS.map((module) => {
-                  const isSelected = formData.modulesAgreed.includes(module);
-                  return (
-                    <button
-                      key={module}
-                      type="button"
-                      onClick={() => handleModuleAgreedToggle(module)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
-                        isSelected
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
-                      }`}
-                    >
-                      {isSelected && <Check size={12} />}
-                      {module}
-                    </button>
-                  );
-                })}
-              </div>
+              {loadingModules && allModuleOptions.length === 0 ? (
+                <p className="text-xs text-gray-400 py-2">Loading modules...</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {allModuleOptions.map((module) => {
+                    const isSelected = formData.modulesAgreed.includes(module);
+                    return (
+                      <button
+                        key={module}
+                        type="button"
+                        onClick={() => handleModuleAgreedToggle(module)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                          isSelected
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                        }`}
+                      >
+                        {isSelected && <Check size={12} />}
+                        {module}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Products Committed */}
@@ -1314,14 +1479,23 @@ const SalesPersonRequirement = () => {
                   <input
                     type="text"
                     autoFocus
+                    disabled={savingServiceType}
                     placeholder="e.g. Installation"
                     value={newServiceTypeName}
                     onChange={(e) => setNewServiceTypeName(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") handleAddServiceType();
+                      if (e.key === "Enter" && !savingServiceType)
+                        handleAddServiceType();
                     }}
                     className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Will be saved under{" "}
+                    <span className="font-medium text-gray-600">
+                      {getServiceEndpoint(formData.serviceCategory)}
+                    </span>{" "}
+                    for {formData.serviceCategory || "-"} category.
+                  </p>
                 </div>
                 <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
                   <button
@@ -1330,17 +1504,85 @@ const SalesPersonRequirement = () => {
                       setIsAddServiceTypeOpen(false);
                       setNewServiceTypeName("");
                     }}
-                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                    disabled={savingServiceType}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleAddServiceType}
-                    disabled={!newServiceTypeName.trim()}
+                    disabled={savingServiceType || !newServiceTypeName.trim()}
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Add Service Type
+                    {savingServiceType ? "Saving..." : "Add Service Type"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Module Modal */}
+        {isAddModuleOpen && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+              <div className="flex justify-between items-center p-4 border-b border-gray-200 bg-gray-50">
+                <h2 className="text-base font-bold text-gray-800">
+                  Add New Module
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddModuleOpen(false);
+                    setNewModuleName("");
+                    setAddModuleTarget(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Module Name *
+                  </label>
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="e.g. Production"
+                    value={newModuleName}
+                    onChange={(e) => setNewModuleName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleAddModule();
+                    }}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    New modules are added to the module master list and shared
+                    across both sections.
+                  </p>
+                </div>
+                <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddModuleOpen(false);
+                      setNewModuleName("");
+                      setAddModuleTarget(null);
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddModule}
+                    disabled={!newModuleName.trim()}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Add Module
                   </button>
                 </div>
               </div>

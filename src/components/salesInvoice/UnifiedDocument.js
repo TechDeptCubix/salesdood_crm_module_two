@@ -1825,9 +1825,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           paid_amt: advancePercentage || "0", // advance percentage
           client_pd: documentData.vatStatus || "",
           tel: documentData.contactNo || accountData?.phone || "",
-          fax: documentData.fax || "",
-          email: documentData.email || "",
-          address1: documentData.address || "",
+          // fax: documentData.fax || "",
+          // email: documentData.email || "",
+          // address1: documentData.address || "",
           custref: accountData?.accdesc || "",
           [fieldMap.customerRef]: accountData?.accdesc || "",
           terms: documentData.terms || "",
