@@ -786,7 +786,7 @@ const GenericInvoiceTable = ({
         return [];
       }
     },
-    [searchBy, BASE_URL, COMPANY_CODE, PAGE_SIZE, defaultLocation],
+    [searchBy, BASE_URL, COMPANY_CODE, PAGE_SIZE],
   );
 
   const debouncedFetchSuggestions = useCallback(
