@@ -2147,6 +2147,193 @@ const BranchTransferOutTemplate = (
     }
   }
 };
+const BranchTransferInTemplate = (
+  doc,
+  pageWidth,
+  pageHeight,
+  data,
+  COMPANY_NAME,
+  REPORT_HEADER_IMAGE = null,
+  REPORT_FOOTER_IMAGE = null,
+  VATPERCENTAGE,
+  VATMODE,
+) => {
+  // 1. Setup Header & Basic Constants
+  const headerHeight = REPORT_HEADER_IMAGE
+    ? drawHeader(doc, pageWidth, REPORT_HEADER_IMAGE)
+    : 0;
+  let yPosition = headerHeight + 12;
+  const margin = 15;
+
+  const contentWidth = pageWidth - 2 * margin;
+  const firstItem = data[0] || {};
+  const centerX = pageWidth / 2;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.setTextColor(30, 41, 59);
+  doc.text("BRANCH TRANSFER IN", centerX, yPosition, { align: "center" });
+  yPosition += 5;
+
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.2);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += 8;
+
+  // 3. Two-Column Metadata Block (Standard Invoice Information Layout)
+  const col1_X = margin;
+  const col2_X = pageWidth * 0.58;
+  const valueOffset = 30;
+
+  doc.setFontSize(9);
+
+  // --- Left Side: Transfer Destination Routing ---
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(30, 41, 59);
+  doc.text("TRANSFER TO", col1_X, yPosition);
+
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(15, 23, 42);
+  doc.text(firstItem.DrAccDesc || "-", col1_X, yPosition + 5);
+
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    `Account Code :  ${firstItem.cust_acc || "-"}`,
+    col1_X,
+    yPosition + 10,
+  );
+  if (firstItem.deptno) {
+    doc.text(
+      `Department   :  ${firstItem.deptno.trim()}`,
+      col1_X,
+      yPosition + 14,
+    );
+  }
+
+  // --- Right Side: Structured Document References ---
+  let rightY = yPosition;
+  const voucherDetails = [
+    { label: "Voucher No", value: firstItem.inv_no || "-" },
+    {
+      label: "Transfer Date",
+      value: firstItem.inv_date
+        ? new Date(firstItem.inv_date).toLocaleDateString("en-GB")
+        : "-",
+    },
+    { label: "Prepared By", value: firstItem.user_id || "-" },
+  ];
+
+  voucherDetails.forEach((row) => {
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(30, 41, 59);
+    doc.text(`${row.label}:`, col2_X, rightY);
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(15, 23, 42);
+    doc.text(String(row.value), col2_X + valueOffset, rightY);
+    rightY += 4.5;
+  });
+
+  // Smooth layout buffering prior to rendering line items
+  yPosition = Math.max(yPosition + 18, rightY) + 6;
+
+  // 4. Line Items Table Mapping (Purely Inventory Focus)
+  const tableData = data.map((item, index) => [
+    index + 1,
+    item.code || "",
+    item.idesc || "",
+    item.unit || "",
+    Number(item.tr_qty || 0).toFixed(2),
+  ]);
+
+  autoTable(doc, {
+    startY: yPosition,
+    head: [["S.NO", "ITEM CODE", "ITEM DESCRIPTION", "UNIT", "QTY"]],
+    body: tableData,
+    theme: "plain",
+    headStyles: {
+      fillColor: false,
+      textColor: [30, 41, 59],
+      fontStyle: "bold",
+      fontSize: 8.5,
+      lineWidth: { top: 0.5, bottom: 0.5, left: 0, right: 0 },
+      borderColor: [30, 41, 59],
+    },
+    styles: {
+      fontSize: 8,
+      cellPadding: { left: 4, right: 4, top: 4, bottom: 4 },
+      font: "helvetica",
+      textColor: [30, 41, 59],
+    },
+    // Aligned headers perfectly over the matching data positions below them
+    columnStyles: {
+      0: { cellWidth: 15, halign: "center" }, // Serial
+      1: { cellWidth: 42, halign: "left" }, // Item Code (Left aligned)
+      2: { cellWidth: "auto", halign: "left" }, // Description (Left aligned)
+      3: { cellWidth: 20, halign: "center" }, // Unit
+      4: { cellWidth: 22, halign: "right" }, // Quantity (Right aligned)
+    },
+    // Inject subtle row dividers to keep readability without relying on ugly zebra stripes
+    didDrawCell: (data) => {
+      if (data.section === "body") {
+        doc.setDrawColor(30, 41, 59);
+        doc.setLineWidth(0.3);
+        doc.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height,
+        );
+      }
+    },
+    margin: { left: margin, right: margin, bottom: 45 },
+    tableWidth: contentWidth,
+  });
+
+  // 5. Grand Total Summary Line
+  let currentY = doc.lastAutoTable.finalY + 8;
+  const totalQty = data.reduce(
+    (sum, item) => sum + Number(item.tr_qty || 0),
+    0,
+  );
+
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(30, 41, 59);
+
+  doc.text("Total Quantities Transferred:", pageWidth - margin - 35, currentY, {
+    align: "right",
+  });
+  doc.text(totalQty.toFixed(2), pageWidth - margin, currentY, {
+    align: "right",
+  });
+
+  // 6. Signatures Section Base Alignment
+  currentY = Math.max(currentY + 25, pageHeight - 35);
+
+  doc.setFontSize(8);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(30, 41, 59);
+
+  // Modern clean line anchor separating line elements from authorized signature fields
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.5);
+  doc.line(margin, currentY - 5, pageWidth - margin, currentY - 5);
+
+  doc.text("PREPARED BY", margin + 2, currentY);
+  doc.text("CHECKED BY", pageWidth / 2, currentY, { align: "center" });
+  doc.text("RECEIVED BY", pageWidth - margin - 2, currentY, { align: "right" });
+
+  // 7. Footer Page Injection Loop
+  if (REPORT_FOOTER_IMAGE) {
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      drawFooter(doc, pageWidth, pageHeight, REPORT_FOOTER_IMAGE);
+    }
+  }
+};
 
 // ==================== LOCATION TRANSFER TEMPLATE ====================
 const LocationTransferTemplate = (
@@ -7146,6 +7333,38 @@ const generatePDF = (
         return;
       default:
         BranchTransferOutTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+        );
+        return;
+    }
+  }
+  if (docType === "branch_transfer_in") {
+    switch (templateId) {
+      case "branch_transfer_in_template1":
+        BranchTransferInTemplate(
+          doc,
+          pageWidth,
+          pageHeight,
+          data,
+          COMPANY_NAME,
+          REPORT_HEADER_IMAGE,
+          REPORT_FOOTER_IMAGE,
+          VATPERCENTAGE,
+          VATMODE,
+          REPORT_SEAL_IMAGE,
+        );
+        return;
+      default:
+        BranchTransferInTemplate(
           doc,
           pageWidth,
           pageHeight,

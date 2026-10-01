@@ -518,6 +518,14 @@ const SectionTab1 = ({
 
     onAccountSelect?.(accountIdentifier, invoiceData.paymentType);
 
+    // Reset the TRN manual-edit lock so the newly selected customer's
+    // TRN from the account API can seed the field again.
+    setInvoiceData((prev) => ({
+      ...prev,
+      governor: "",
+      governorModified: false,
+    }));
+
     setSearchQuery("");
     setLastSearchQuery("");
     setSuggestions([]);

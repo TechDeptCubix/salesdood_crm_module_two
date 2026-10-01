@@ -56,7 +56,7 @@ import ProductListing from "./components/salesInvoice/ProductsModal.js";
 import Roles from "./customer_control/Roles";
 import Users from "./customer_control/Users";
 import UserRights from "./customer_control/UserRights";
-import HtmlEditor from "./customer_control/HtmlEditor";
+// import HtmlEditor from "./customer_control/HtmlEditor";
 import GLVoucherSettings from "./customer_control/GLVoucherSettings";
 import GroupAndLedgerManagement from "./customer_control/GroupAndLedgerManagement";
 import BusinessPartner from "./customer_control/BusinessPartner";
@@ -214,7 +214,7 @@ import ItemRequestPage from "./RealEstateDirectory/Pages/ItemRequestPage.jsx";
 import StoreDashboard from "./RealEstateDirectory/Pages/StoreDashboard.jsx";
 import TeamManagementDashboard from "./RealEstateDirectory/TeamManagementDirectory/TeamManagementDashboard.js";
 import ServiceScheduler from "./components/wms/ServiceScheduler.js";
-
+import JobDashboard from "./JobDashboard/JobDashboard.jsx";
 
 // RealEstate
 
@@ -230,11 +230,11 @@ function AppContent() {
   const location = useLocation(); // 2. Track the active page URL context
 
   useEffect(() => {
-    console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
+    // console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
 
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
 
-    console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
+    // console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
 
     async function checkForUpdates() {
       try {
@@ -258,7 +258,7 @@ function AppContent() {
           serverData?.version &&
           serverData.version !== CURRENT_RUNNING_VERSION
         ) {
-          console.log("🔥🔥 UPDATE AVAILABLE");
+          // console.log("🔥🔥 UPDATE AVAILABLE");
           triggerForceUpdateBanner();
         }
       } catch (err) {
@@ -349,7 +349,7 @@ function AppContent() {
                     path="service_dashboard"
                     element={<ServiceDashboard />}
                   />
-                   <Route
+                  <Route
                     path="service_scheduler"
                     element={<ServiceScheduler />}
                   />
@@ -574,10 +574,10 @@ function AppContent() {
                       path="/customer_control/user_rights"
                       element={<UserRights />}
                     />
-                    <Route
+                    {/* <Route
                       path="/customer_control/report_editor"
                       element={<HtmlEditor />}
-                    />
+                    /> */}
                     <Route
                       path="/customer_control/gl_voucher_settings"
                       element={<GLVoucherSettings />}
@@ -606,7 +606,7 @@ function AppContent() {
                   <Route path="/stock_upload" element={<StockUpload />} />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
-                  <Route path="jobs" element={<JobsDashboard />} />
+                  <Route path="job_dashboard" element={<JobDashboard />} />
                   <Route path="statements" element={<Statements />} />
                   <Route path="reciept" element={<Reciept />} />
                   <Route path="recieptView" element={<RecieptView />} />
@@ -839,24 +839,16 @@ function AppContent() {
                     path="maintenanceRequestForm"
                     element={<MaintenanceRequestFormPage />}
                   />
-                 
                   <Route
                     path="staffAssignments"
                     element={<StaffAssignments />}
                   />
-                  <Route
-                    path="itemRequest"
-                    element={<ItemRequestPage />}
-                  />
-                  <Route
-                    path="storeDashboard"
-                    element={<StoreDashboard />}
-                  />
+                  <Route path="itemRequest" element={<ItemRequestPage />} />
+                  <Route path="storeDashboard" element={<StoreDashboard />} />
                   <Route
                     path="teamManagementDashboard"
                     element={<TeamManagementDashboard />}
                   />
-                
                   {/* Real Estate Module End*/}
                   <Route
                     path="report_designer_page"

@@ -44,7 +44,8 @@ const buildAddressFromAccount = (account) => {
     .filter((key) => ACCOUNT_ADDRESS_KEY.test(key))
     .sort(
       (a, b) =>
-        (Number(a.replace(/\D/g, "")) || 0) - (Number(b.replace(/\D/g, "")) || 0),
+        (Number(a.replace(/\D/g, "")) || 0) -
+        (Number(b.replace(/\D/g, "")) || 0),
     )
     .map((key) => (account[key] ?? "").toString().trim())
     .filter(Boolean);
@@ -213,17 +214,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
           );
           const salesmanList = await response.json();
-          const matched = (Array.isArray(salesmanList) ? salesmanList : []).find(
+          const matched = (
+            Array.isArray(salesmanList) ? salesmanList : []
+          ).find(
             (salesman) =>
               (salesman?.EMP_ID || "").toString().trim() ===
               salesmanCodeForLocation,
           );
-          location = (
-            matched?.Loc ??
-            matched?.locn ??
-            matched?.LOCATION ??
-            ""
-          )
+          location = (matched?.Loc ?? matched?.locn ?? matched?.LOCATION ?? "")
             .toString()
             .trim();
         } catch (err) {
@@ -277,6 +275,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [accountNumber, setAccountNumber] = useState(null);
   const [accountData, setAccountData] = useState(null);
   const [accountType, setAccountType] = useState("cash");
+  // Bumped on every explicit account selection so the account fetch effect
+  // re-runs even when the same customer is picked again (setAccountNumber
+  // bails out on an unchanged value, so deps alone are not enough).
+  const [accountSelectSeq, setAccountSelectSeq] = useState(0);
   const [glSettings, setGlSettings] = useState([]);
   const seededAccountRef = useRef(null);
 
@@ -583,7 +585,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         setAccountType(main.cashcred?.trim() === "C" ? "cash" : "credit");
         handleAccountSelect(
           main.cashcred?.trim() === "C"
-          ? main.type_no || main.autoid
+            ? main.type_no || main.autoid
             : main.cust_acc,
           main.cashcred?.trim() === "C" ? "cash" : "credit",
         );
@@ -1053,12 +1055,15 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const handleAccountSelect = (accountNumber, type) => {
     setAccountNumber(accountNumber);
     setAccountType(type);
+    setAccountSelectSeq((prev) => prev + 1);
     console.log("Selected Account:", accountNumber, "Type:", type);
   };
 
   // Fetch account information
   useEffect(() => {
     if (!accountNumber || !accountType) return;
+
+    let cancelled = false;
 
     const fetchData = async () => {
       try {
@@ -1072,6 +1077,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           method: "GET",
           timeout: 10000,
         });
+
+        // Ignore responses that arrive after another account was picked,
+        // otherwise a slow previous request overwrites the current one.
+        if (cancelled) return;
 
         const account = response[0];
         setAccountData(account);
@@ -1088,6 +1097,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             contactNo: account?.phone || "",
             fax: account?.fax || "",
             email: account?.email || "",
+            // governor: account?.TRN || "",
           }));
         }
 
@@ -1105,12 +1115,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentData.governorModified,
         );
       } catch (error) {
+        if (cancelled) return;
         console.error("Error fetching account data:", error);
       }
     };
 
     fetchData();
-  }, [accountNumber, accountType]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountNumber, accountType, accountSelectSeq]);
 
   // Fetch area codes
   useEffect(() => {

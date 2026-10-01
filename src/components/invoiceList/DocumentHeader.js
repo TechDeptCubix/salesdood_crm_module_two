@@ -23,7 +23,7 @@ const DocumentHeader = ({
   searchTerm,
   setSearchTerm,
   showType,
-  setShowType = () => { },
+  setShowType = () => {},
   onExport,
   total,
   documentType,
@@ -34,8 +34,8 @@ const DocumentHeader = ({
   billedQuotationsCount = 0,
   doctype = "DO NO",
   showFilter = true,
-  onBarcodeClick = () => { },
-  onNewArrivalClick = () => { },
+  onBarcodeClick = () => {},
+  onNewArrivalClick = () => {},
   showPrint = true,
   showActivitySidebar = true,
   onQuotationPrint,
@@ -141,15 +141,17 @@ const DocumentHeader = ({
                               ? "STOCKTRANSFERIN"
                               : documentType === "BRANCHTRANSFER"
                                 ? "BTOUT"
-                                : documentType === "GOODSINTRANSIT"
-                                  ? "GIT"
-                                  : documentType === "LOCATIONTRANSFER"
-                                    ? "LOC"
-                                    : documentType === "PURCHASE_ENQUIRY"
-                                      ? "PENQ"
-                                      : documentType === "PURCHASERETURN"
-                                        ? "PRET"
-                                        : "DORD";
+                                : documentType === "BRANCHTRANSFERIN"
+                                  ? "BTIN"
+                                  : documentType === "GOODSINTRANSIT"
+                                    ? "GIT"
+                                    : documentType === "LOCATIONTRANSFER"
+                                      ? "LOC"
+                                      : documentType === "PURCHASE_ENQUIRY"
+                                        ? "PENQ"
+                                        : documentType === "PURCHASERETURN"
+                                          ? "PRET"
+                                          : "DORD";
       const dataKey =
         documentType === "SALES_ORDER"
           ? "SO NO"
@@ -175,15 +177,17 @@ const DocumentHeader = ({
                               ? "GIT NO"
                               : documentType === "BRANCHTRANSFER"
                                 ? "TROUT_NO"
-                                : documentType === "GOODSINTRANSIT"
-                                  ? "GIT NO"
-                                  : documentType === "LOCATIONTRANSFER"
-                                    ? "TRFRNO"
-                                    : documentType === "PURCHASE_ENQUIRY"
-                                      ? "PO NO"
-                                      : documentType === "PURCHASERETURN"
-                                        ? "PR NO"
-                                        : "DO NO";
+                                : documentType === "BRANCHTRANSFERIN"
+                                  ? "TRIN_NO"
+                                  : documentType === "GOODSINTRANSIT"
+                                    ? "GIT NO"
+                                    : documentType === "LOCATIONTRANSFER"
+                                      ? "TRFRNO"
+                                      : documentType === "PURCHASE_ENQUIRY"
+                                        ? "PO NO"
+                                        : documentType === "PURCHASERETURN"
+                                          ? "PR NO"
+                                          : "DO NO";
       const url = `${config?.BASE_URL}/api/DocumentEditDetails/${config?.COMPANY_CODE}/${apiDocType}/${selectedRowData?.[dataKey]}/${config?.DEPARTMENT_NO}`;
       const response = await fetch(url);
 
@@ -217,7 +221,10 @@ const DocumentHeader = ({
       }
 
       let qrCodeImage = null;
-      if (documentType === "SALES_RETURN" && selectedTemplate === "sret_template_saudi") {
+      if (
+        documentType === "SALES_RETURN" &&
+        selectedTemplate === "sret_template_saudi"
+      ) {
         try {
           const srNo = selectedRowData?.["SR_NO"] || "";
           const qrUrl = `${config?.BASE_URL}/api/CRMZatcaQRGen/${config?.COMPANY_CODE}/RETURN/${srNo}/${config?.DEPARTMENT_NO}`;
@@ -244,7 +251,7 @@ const DocumentHeader = ({
       }
 
       const doc = new jsPDF({
-        compress: true
+        compress: true,
       });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
@@ -267,9 +274,11 @@ const DocumentHeader = ({
                       ? "purchase_return"
                       : documentType === "BRANCHTRANSFER"
                         ? "branch_transfer_out"
-                        : (documentType === "SAMPLEISSUE" || documentType === "SAMPLE_ISSUE")
+                        : documentType === "SAMPLEISSUE" ||
+                            documentType === "SAMPLE_ISSUE"
                           ? "sample_issue"
-                          : (documentType === "SAMPLERETURN" || documentType === "SAMPLE_RETURN")
+                          : documentType === "SAMPLERETURN" ||
+                              documentType === "SAMPLE_RETURN"
                             ? "sample_return"
                             : documentType === "WORKORDER"
                               ? "work_order"
@@ -279,8 +288,8 @@ const DocumentHeader = ({
                                   ? "stock_transfer_out"
                                   : documentType === "STOCKTRANSFERIN"
                                     ? "stock_transfer_in"
-                                    : documentType === "BRANCHTRANSFER"
-                                      ? "branch_transfer_out"
+                                    : documentType === "BRANCHTRANSFERIN"
+                                      ? "branch_transfer_in"
                                       : documentType === "GOODSINTRANSIT"
                                         ? "goodsin_transit"
                                         : documentType === "LOCATIONTRANSFER"
@@ -414,16 +423,17 @@ const DocumentHeader = ({
                               ? "TRFRPRINT"
                               : documentType === "BRANCHTRANSFER"
                                 ? "BTPRINT"
-                                // : documentType === "QUOTATION"
-                                //   ? "QTPRINT"
-                                : "DELIVERYPRINT";
+                                : // : documentType === "QUOTATION"
+                                  //   ? "QTPRINT"
+                                  "DELIVERYPRINT";
       const logPayload = [
         {
           cmpcode: config.COMPANY_CODE,
           doc_no: deliveryData[0]?.[payloadDocNo] || "",
           status: "printed",
-          evaluationcomments: `Printed ${templateLabels[selectedTemplate] || selectedTemplate
-            }`,
+          evaluationcomments: `Printed ${
+            templateLabels[selectedTemplate] || selectedTemplate
+          }`,
           userid: config.CURRENT_USER,
           deptno: config.DEPARTMENT_NO,
           doctype: payloadDocType,
@@ -447,8 +457,9 @@ const DocumentHeader = ({
     <div className={` bg-gradient-to-r ${gradientClass} shadow-lg rounded-lg`}>
       <div className="px-4 py-4">
         <div
-          className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${documentType === "QUOTATION" ? "mb-4" : ""
-            }`}
+          className={`flex lg:flex-row flex-col items-center justify-between gap-4 ${
+            documentType === "QUOTATION" ? "mb-4" : ""
+          }`}
         >
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -463,10 +474,11 @@ const DocumentHeader = ({
             {showActivitySidebar && (
               <button
                 onClick={() => setShowSidebar(!showSidebar)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${showSidebar
-                  ? "bg-white text-indigo-700 shadow-md"
-                  : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
-                  }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                  showSidebar
+                    ? "bg-white text-indigo-700 shadow-md"
+                    : "bg-white/10 text-white hover:bg-white/20 border border-white/30"
+                }`}
               >
                 <Activity className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">
@@ -550,10 +562,11 @@ const DocumentHeader = ({
                     <button
                       key={opt}
                       onClick={() => setShowType(valueToPass)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${isActive
-                        ? "bg-white text-indigo-700 shadow-sm"
-                        : "text-white/90 hover:text-white hover:bg-white/10"
-                        }`}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                        isActive
+                          ? "bg-white text-indigo-700 shadow-sm"
+                          : "text-white/90 hover:text-white hover:bg-white/10"
+                      }`}
                     >
                       {opt}
                     </button>
@@ -576,8 +589,11 @@ const DocumentHeader = ({
                   {documentType === "SALES_RETURN" ? (
                     <>
                       <option value="sret_template1">Sales Return Note</option>
-                      {(VATMODE === "SAUDIPHASE1" || VATMODE === "SAUDIPHASE2") && (
-                        <option value="sret_template_saudi">Sales Return - Saudi</option>
+                      {(VATMODE === "SAUDIPHASE1" ||
+                        VATMODE === "SAUDIPHASE2") && (
+                        <option value="sret_template_saudi">
+                          Sales Return - Saudi
+                        </option>
                       )}
                     </>
                   ) : documentType === "PURCHASE_INVOICE" ? (
@@ -615,44 +631,50 @@ const DocumentHeader = ({
                     <option value="stock_transfer_in_template1">
                       Stock Transfer In
                     </option>
+                  ) : documentType === "BRANCHTRANSFERIN" ? (
+                    <option value="branch_transfer_in_template1">
+                      Branch Transfer In
+                    </option>
                   ) : documentType === "BRANCHTRANSFER" ? (
                     <option value="branch_transfer_out_template1">
-                      Branch Transfer 1
+                      Branch Transfer Out
                     </option>
                   ) : documentType === "PURCHASE_ORDER" ? (
-                    <option value="po_template1">Purchase Order</option>)
-                    : documentType === "PURCHASE_ENQUIRY" ? (
-                      <option value="enq_template1">Purchase Enquiry</option>
-                    ) : documentType === "PURCHASERETURN" ? (
-                      <option value="pr_template1">Purchase Return</option>
-                    ) : documentType === "LOCATIONTRANSFER" ? (
-                      <option value="location_transfer_template1">Location Transfer</option>
-                    ) : documentType === "QUOTATION" ? (
-                      <option value="quotation_print_cubix">
-                        Print Quotation
+                    <option value="po_template1">Purchase Order</option>
+                  ) : documentType === "PURCHASE_ENQUIRY" ? (
+                    <option value="enq_template1">Purchase Enquiry</option>
+                  ) : documentType === "PURCHASERETURN" ? (
+                    <option value="pr_template1">Purchase Return</option>
+                  ) : documentType === "LOCATIONTRANSFER" ? (
+                    <option value="location_transfer_template1">
+                      Location Transfer
+                    </option>
+                  ) : documentType === "QUOTATION" ? (
+                    <option value="quotation_print_cubix">
+                      Print Quotation
+                    </option>
+                  ) : (
+                    <>
+                      <option value={`${prefix.toLowerCase()}_template1`}>
+                        {prefix} - Without Header (Plain)
                       </option>
-                    ) : (
-                      <>
-                        <option value={`${prefix.toLowerCase()}_template1`}>
-                          {prefix} - Without Header (Plain)
-                        </option>
-                        <option value={`${prefix.toLowerCase()}_template2`}>
-                          {prefix} - With Header (Pre-printed)
-                        </option>
-                        <option value={`${prefix.toLowerCase()}_template3`}>
-                          {prefix} - Without Header + Code
-                        </option>
-                        <option value={`${prefix.toLowerCase()}_template4`}>
-                          {prefix} - With Header + Code
-                        </option>
+                      <option value={`${prefix.toLowerCase()}_template2`}>
+                        {prefix} - With Header (Pre-printed)
+                      </option>
+                      <option value={`${prefix.toLowerCase()}_template3`}>
+                        {prefix} - Without Header + Code
+                      </option>
+                      <option value={`${prefix.toLowerCase()}_template4`}>
+                        {prefix} - With Header + Code
+                      </option>
 
-                        {documentType === "SALES_ORDER" && (
-                          <option value={`${prefix.toLowerCase()}_template5`}>
-                            {prefix} - No Balance
-                          </option>
-                        )}
-                      </>
-                    )}
+                      {documentType === "SALES_ORDER" && (
+                        <option value={`${prefix.toLowerCase()}_template5`}>
+                          {prefix} - No Balance
+                        </option>
+                      )}
+                    </>
+                  )}
                 </select>
               </div>
             )}

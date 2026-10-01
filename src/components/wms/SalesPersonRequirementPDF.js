@@ -302,7 +302,100 @@ const styles = StyleSheet.create({
     color: "#0369a1",
     fontWeight: "bold",
   },
+  eInvoiceBox: {
+    backgroundColor: "#ecfeff",
+    borderWidth: 1,
+    borderColor: "#a5f3fc",
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 12,
+  },
+  eInvoiceTitle: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#155e75",
+    marginBottom: 6,
+    textTransform: "uppercase",
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: "#a5f3fc",
+  },
+  agreedBox: {
+    backgroundColor: "#eff6ff",
+    borderWidth: 1,
+    borderColor: "#bfdbfe",
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 12,
+  },
+  agreedTitle: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#1e40af",
+    marginBottom: 6,
+    textTransform: "uppercase",
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: "#bfdbfe",
+  },
+  addOnBox: {
+    backgroundColor: "#fffbeb",
+    borderWidth: 1,
+    borderColor: "#fde68a",
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 12,
+  },
+  addOnTitle: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#92400e",
+    marginBottom: 6,
+    textTransform: "uppercase",
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: "#fde68a",
+  },
+  addOnRow: {
+    flexDirection: "row",
+    marginBottom: 4,
+    paddingBottom: 4,
+  },
+  addOnName: {
+    width: "30%",
+    fontSize: 8,
+    fontWeight: "bold",
+    color: "#92400e",
+  },
+  addOnDesc: {
+    width: "70%",
+    fontSize: 8,
+    color: "#444",
+  },
+  moduleChip: {
+    display: "inline",
+    backgroundColor: "#dbeafe",
+    borderWidth: 1,
+    borderColor: "#93c5fd",
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginRight: 6,
+    marginBottom: 4,
+  },
+  moduleChipText: {
+    fontSize: 8,
+    color: "#1e40af",
+    fontWeight: "bold",
+  },
 });
+
+const PRODUCT_LABELS = {
+  mobileApp: "Mobile App",
+  bondtime: "Bondtime",
+  topline: "Topline",
+  salesdoodWeb: "Salesdood Web",
+};
 
 const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
   if (!record) return <Document />;
@@ -321,7 +414,16 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
   };
 
   const assigned = record.assignedEmployees || [];
-  const requirements = record.requirements || [];
+  const requirements = record.hasNewRequirements ? record.requirements || [] : [];
+  const modulesAgreed = record.modulesAgreed || [];
+  const productsCommitted = record.productsCommitted || {};
+  const committedProducts = Object.keys(PRODUCT_LABELS)
+    .map((key) => ({
+      key,
+      label: PRODUCT_LABELS[key],
+      ...(productsCommitted[key] || {}),
+    }))
+    .filter((p) => p.committed || (p.description || "").trim() !== "");
 
   return (
     <Document>
@@ -374,6 +476,15 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
                   </Text>
                 </View>
               </View> */}
+
+              <View style={styles.metaRow}>
+                <View style={styles.metaLabelCell}>
+                  <Text>Service Category</Text>
+                </View>
+                <View style={styles.metaValueCell}>
+                  <Text>{record.serviceCategory || "-"}</Text>
+                </View>
+              </View>
 
               <View style={styles.metaRow}>
                 <View style={styles.metaLabelCell}>
@@ -487,25 +598,85 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
           </View>
 
           {/* Requirements */}
-          <View style={styles.requirementBox}>
-            <Text style={styles.requirementTitle}>
-              Requirements & Customizations
-            </Text>
-            {requirements.length > 0 ? (
-              requirements.map((req, i) => (
-                <View key={i} style={styles.reqRow}>
-                  <Text style={styles.reqModule}>{req.module || "-"}:</Text>
-                  <Text style={styles.reqDesc}>
-                    {req.description || "No description"}
+          {record.hasNewRequirements && (
+            <View style={styles.requirementBox}>
+              <Text style={styles.requirementTitle}>
+                Requirements &amp; Customizations
+              </Text>
+              {requirements.length > 0 ? (
+                requirements.map((req, i) => (
+                  <View key={i} style={styles.reqRow}>
+                    <Text style={styles.reqModule}>{req.module || "-"}:</Text>
+                    <Text style={styles.reqDesc}>
+                      {req.description || "No description"}
+                    </Text>
+                  </View>
+                ))
+              ) : (
+                <Text style={styles.descriptionText}>
+                  No requirements specified.
+                </Text>
+              )}
+            </View>
+          )}
+
+          {/* Modules Agreed */}
+          {modulesAgreed.length > 0 && (
+            <View style={styles.agreedBox}>
+              <Text style={styles.agreedTitle}>Modules Agreed</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                {modulesAgreed.map((module, i) => (
+                  <View key={i} style={styles.moduleChip}>
+                    <Text style={styles.moduleChipText}>{module}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Add on Committed */}
+          {committedProducts.length > 0 && (
+            <View style={styles.addOnBox}>
+              <Text style={styles.addOnTitle}>Add on Committed</Text>
+              {committedProducts.map((product) => (
+                <View key={product.key} style={styles.addOnRow}>
+                  <Text style={styles.addOnName}>
+                    {product.committed ? `${product.label}:` : `${product.label} (Optional):`}
+                  </Text>
+                  <Text style={styles.addOnDesc}>
+                    {product.description || "Committed"}
                   </Text>
                 </View>
-              ))
-            ) : (
-              <Text style={styles.descriptionText}>
-                No requirements specified.
-              </Text>
-            )}
-          </View>
+              ))}
+            </View>
+          )}
+
+          {/* E-Invoicing */}
+          {(record.eInvoiceAgreedRate ||
+            record.eInvoiceCount ||
+            record.eInvoiceDescription) && (
+            <View style={styles.eInvoiceBox}>
+              <Text style={styles.eInvoiceTitle}>E-Invoicing</Text>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Agreed Rate / Invoice:</Text>
+                <Text style={styles.infoValue}>
+                  {record.eInvoiceAgreedRate || "-"}
+                </Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Invoice Count:</Text>
+                <Text style={styles.infoValue}>
+                  {record.eInvoiceCount || "-"}
+                </Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Description:</Text>
+                <Text style={styles.infoValue}>
+                  {record.eInvoiceDescription || "-"}
+                </Text>
+              </View>
+            </View>
+          )}
 
           {/* Data Transfer */}
           {record.dataTransfer === "Yes" && (

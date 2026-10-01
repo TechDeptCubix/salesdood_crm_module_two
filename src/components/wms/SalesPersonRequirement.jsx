@@ -12,6 +12,7 @@ import {
   Upload,
   ClipboardList,
   Trash2,
+  Receipt,
 } from "lucide-react";
 import useApi from "../../hooks/useApi";
 import SalesPersonRequirementPDF from "./SalesPersonRequirementPDF";
@@ -63,6 +64,9 @@ const initialFormState = {
   dataTransfer: "No",
   dataTransferOldSoftware: "",
   dataTransferVolume: "",
+  eInvoiceAgreedRate: "",
+  eInvoiceCount: "",
+  eInvoiceDescription: "",
   estimatedLiveDate: "",
   assignedEmployees: [],
   details: "",
@@ -519,6 +523,9 @@ const SalesPersonRequirement = () => {
           : [{ module: "", description: "" }],
       hasNewRequirements: record.hasNewRequirements || false,
       serviceCategory: record.serviceCategory || "",
+      eInvoiceAgreedRate: record.eInvoiceAgreedRate ?? "",
+      eInvoiceCount: record.eInvoiceCount ?? "",
+      eInvoiceDescription: record.eInvoiceDescription ?? "",
       modulesAgreed: record.modulesAgreed || [],
       productsCommitted: record.productsCommitted || {
         mobileApp: { committed: false, description: "" },
@@ -1270,6 +1277,64 @@ const SalesPersonRequirement = () => {
               </div>
             </div>
 
+            {/* E-Invoicing (single row - keeps the form compact) */}
+            <div className="p-4 bg-cyan-50 border border-cyan-200 rounded-lg">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3">
+                <Receipt size={16} className="text-cyan-600 shrink-0" />
+                <label className="text-sm font-semibold text-cyan-800">
+                  E-Invoicing
+                </label>
+                <span className="text-xs text-cyan-700/70">
+                  Agreed rate per invoice, expected invoice count and a short
+                  note for this scope.
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Agreed Rate / Invoice
+                  </label>
+                  <input
+                    type="number"
+                    name="eInvoiceAgreedRate"
+                    min="0"
+                    step="0.01"
+                    placeholder="e.g. 0.50"
+                    value={formData.eInvoiceAgreedRate}
+                    onChange={handleInputChange}
+                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Invoice Count
+                  </label>
+                  <input
+                    type="number"
+                    name="eInvoiceCount"
+                    min="0"
+                    placeholder="e.g. 500"
+                    value={formData.eInvoiceCount}
+                    onChange={handleInputChange}
+                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    name="eInvoiceDescription"
+                    placeholder="e.g. ZATCA Phase 2, monthly bulk upload"
+                    value={formData.eInvoiceDescription}
+                    onChange={handleInputChange}
+                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Modules Agreed */}
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-center justify-between mb-3">
@@ -1319,7 +1384,7 @@ const SalesPersonRequirement = () => {
               <div className="flex items-center gap-2 mb-3">
                 <ClipboardList size={16} className="text-amber-600" />
                 <label className="text-sm font-semibold text-amber-800">
-                  Products Committed
+                  Add on Committed
                 </label>
               </div>
               <div className="space-y-3">

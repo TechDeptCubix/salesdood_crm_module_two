@@ -28,8 +28,8 @@ const StatementTable = ({ tableData, initialAccountData }) => {
       Object.values(row).some(
         (val) =>
           val != null &&
-          String(val).toLowerCase().includes(searchAccountTerm.toLowerCase())
-      )
+          String(val).toLowerCase().includes(searchAccountTerm.toLowerCase()),
+      ),
     );
     setFilteredTableData(searchedTableData);
   }, [searchAccountTerm, tableData]);
@@ -45,12 +45,12 @@ const StatementTable = ({ tableData, initialAccountData }) => {
 
   const debitTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.DEBIT || 0),
-    0
+    0,
   );
 
   const creditTotal = filteredTableData?.reduce(
     (sum, row) => sum + Number(row.CREDIT || 0),
-    0
+    0,
   );
 
   // Helper function to handle variable hyphens
@@ -154,7 +154,7 @@ const StatementTable = ({ tableData, initialAccountData }) => {
       const url = `${routePath}?t=${token}`;
       window.open(url, "_blank", "noopener,noreferrer");
     } else if (voucherType.includes("PV")) {
-      routePath = "/purchase"; // Adjust path name to match your routes
+      routePath = "/voucher";
       const url = `${routePath}?t=${token}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -313,10 +313,11 @@ const StatementTable = ({ tableData, initialAccountData }) => {
                       title={`Click to view : ${row.DESCRIPTION}`}
                     >
                       <div
-                        className={`transition-all ${isExpanded
-                          ? "whitespace-normal break-words max-w-[160px]"
-                          : "max-w-[160px] truncate"
-                          } group-hover:text-blue-600`}
+                        className={`transition-all ${
+                          isExpanded
+                            ? "whitespace-normal break-words max-w-[160px]"
+                            : "max-w-[160px] truncate"
+                        } group-hover:text-blue-600`}
                       >
                         {row.DESCRIPTION}
                       </div>
@@ -396,9 +397,7 @@ const StatementTable = ({ tableData, initialAccountData }) => {
               <td
                 colSpan={4}
                 className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-slate-300 border-r border-slate-800 text-right"
-              >
-
-              </td>
+              ></td>
               <td className="px-3 py-3 text-right whitespace-nowrap font-mono border-r border-slate-800">
                 <span className="block text-[10px] uppercase font-sans tracking-wide text-slate-600">
                   Total Debit
@@ -420,10 +419,11 @@ const StatementTable = ({ tableData, initialAccountData }) => {
                   Total Balance
                 </span>
                 <span
-                  className={`text-sm font-bold ${debitTotal - creditTotal >= 0
-                    ? "text-gray-700"
-                    : "text-rose-400"
-                    }`}
+                  className={`text-sm font-bold ${
+                    debitTotal - creditTotal >= 0
+                      ? "text-gray-700"
+                      : "text-rose-400"
+                  }`}
                 >
                   {(debitTotal - creditTotal).toFixed(2)}
                 </span>

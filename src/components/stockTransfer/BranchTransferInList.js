@@ -66,10 +66,10 @@ const BranchTransferInList = () => {
                 setShowType={setP1Value}
                 total={totalCount}
                 onExport={handleExport}
-                documentType={"BRANCHTRANSFER"}
+                documentType={"BRANCHTRANSFERIN"}
                 config={config}
                 selectedRowData={selectedRowData}
-                doctype="TROUT_NO"
+                doctype="TRIN_NO"
                 showFilter={false}
             />
             <div className="max-w-full mx-auto py-0 space-y-1">
@@ -106,7 +106,7 @@ const BranchTransferInList = () => {
                             currentEnd={currentEnd}
                             totalCount={totalCount}
                             showSidebar={showSidebar}
-                            docLabel={"TROUT_NO"}
+                            docLabel={"TRIN_NO"}
                             enableF5Action={false}
                             config={config}
                             refreshDocumentList={refreshDocumentList}
