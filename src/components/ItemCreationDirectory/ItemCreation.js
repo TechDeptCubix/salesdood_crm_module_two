@@ -1462,7 +1462,7 @@ const ItemCreation = () => {
           <PackagingExport formData={formData} setFormData={setFormData} />
         </div>
         <div hidden={tabIndex !== 4}>
-          <SpecoficationBarcode formData={formData} setFormData={setFormData} />
+          <SpecoficationBarcode formData={formData} setFormData={setFormData} codeFromItemCreationEdit={formData.code} />
         </div>
       </div>
 

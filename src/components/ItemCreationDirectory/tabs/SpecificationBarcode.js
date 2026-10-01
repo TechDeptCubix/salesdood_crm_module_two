@@ -1,11 +1,23 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Barcode from "react-barcode";
 import { QRCodeSVG } from "qrcode.react";
 
-const SpecificationBarcode = ({ formData, setFormData }) => {
+const SpecificationBarcode = ({ formData, setFormData ,codeFromItemCreationEdit}) => {
+
+  console.log("codeFromItemCreationEdit", codeFromItemCreationEdit)
+  
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
   };
+
+
+    // Sync the item code into formData when it has a value
+    useEffect(() => {
+      if (codeFromItemCreationEdit) {
+        handleChange("desc1", codeFromItemCreationEdit);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [codeFromItemCreationEdit]);
 
   const [type, setType] = useState("barcode");
   const printRef = useRef(null);
