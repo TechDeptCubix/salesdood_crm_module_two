@@ -9,7 +9,7 @@ import Select from "@mui/material/Select";
 import "../css/User.css";
 import { Autocomplete, TextField } from "@mui/material";
 import ic_clone from "../img/ic_clone.png";
-import { data } from "react-router-dom";
+
 
 function CloneUser(props) {
     const COMPANY_CODE = localStorage.getItem("companyCode") || "-";

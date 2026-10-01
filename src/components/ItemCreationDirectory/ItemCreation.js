@@ -1,7 +1,7 @@
 import BasicInformation from "./tabs/BasicInformation";
 import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
-import { data, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import axios from "axios";
 import { Category, Inventory } from "@mui/icons-material";
@@ -1462,7 +1462,7 @@ const ItemCreation = () => {
           <PackagingExport formData={formData} setFormData={setFormData} />
         </div>
         <div hidden={tabIndex !== 4}>
-          <SpecoficationBarcode formData={formData} setFormData={setFormData} />
+          <SpecoficationBarcode formData={formData} setFormData={setFormData} codeFromItemCreationEdit={formData.code} />
         </div>
       </div>
 

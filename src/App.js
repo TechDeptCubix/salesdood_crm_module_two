@@ -200,7 +200,6 @@ import NewReceipt from "./RealEstateDirectory/Pages/NewReceipt.jsx";
 import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
-import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
 import SalesPersonRequirement from "./components/wms/SalesPersonRequirement.jsx";
@@ -215,6 +214,10 @@ import StoreDashboard from "./RealEstateDirectory/Pages/StoreDashboard.jsx";
 import TeamManagementDashboard from "./RealEstateDirectory/TeamManagementDirectory/TeamManagementDashboard.js";
 import ServiceScheduler from "./components/wms/ServiceScheduler.js";
 import JobDashboard from "./JobDashboard/JobDashboard.jsx";
+
+import ReportViewerScreen from "./components/stimulsoftreport/ReportViewerScreen.jsx";
+import ReportDesignerScreen from "./components/stimulsoftreport/ReportDesigner";
+import ReportListScreen from "./components/stimulsoftreport/ReportListScreen";
 
 // RealEstate
 
@@ -251,7 +254,7 @@ function AppContent() {
         console.log("SERVER VERSION:", serverData.version);
         console.log(
           "VERSION MATCH:",
-          serverData.version === CURRENT_RUNNING_VERSION,
+          serverData.version === CURRENT_RUNNING_VERSION
         );
 
         if (
@@ -850,10 +853,22 @@ function AppContent() {
                     element={<TeamManagementDashboard />}
                   />
                   {/* Real Estate Module End*/}
+                  {/* Stimulsoft section  start*/}
                   <Route
-                    path="report_designer_page"
-                    element={<ReportDesignerPage />}
+                    path="/all-company-report-list"
+                    element={<ReportListScreen />}
                   />
+                 
+                  <Route
+                    path="/report-viewer-screen"
+                    element={<ReportViewerScreen />}
+                  />
+                  <Route
+                    path="/report-editor-screen"
+                    element={<ReportDesignerScreen />}
+                  />
+                  {/* Stimulsoft section  end*/}
+
                 </Route>
               </Route>
 
