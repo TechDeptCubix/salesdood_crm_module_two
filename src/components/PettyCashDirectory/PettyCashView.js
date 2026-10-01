@@ -7,36 +7,42 @@ import dayjs from "dayjs";
 
 const PettyCashView = () => {
   const [pettyCashList, setPettyCashList] = useState([]);
-  const [filteredList, setFilteredList] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [freesearch, setFreesearch] = useState("-");
   const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
   const [error, setError] = useState(null);
   const navigate = useNavigate();
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
 
+  // Consolidated to fire cleanly whenever page or search keyword updates
   useEffect(() => {
-    fetchPettyCashList();
-  }, []);
+    fetchPettyCashList(currentPage, freesearch);
+  }, [currentPage, freesearch]);
 
-  const fetchPettyCashList = async () => {
+  const fetchPettyCashList = async (page = 1, search = "-") => {
     setIsLoading(true);
     setError(null);
 
     try {
       const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-      const companyCode = localStorage.getItem("companyCode") || "-";
       const currentDepartment =
         localStorage.getItem("currentSelectedDepartment") || "MAIN";
 
-      // Replace with your petty cash API endpoint
-      //   const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${companyCode}/JOURNAL/PC/-/-/-/-/${currentDepartment}/1/50`;
-      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/JOURNAL/PC/-/-/-/-/${currentDepartment}/1/50`;
+      // Dynamically toggle payload sizing bounds based on search engagement
+      const isSearching = search !== "-" && search.trim() !== "";
+      const limit = isSearching ? 1000 : 100;
+
+      const apiUrl = `${apiPaths[0]?.API_CONFIG}/api/CRMDocListView/${COMPANY_CODE}/JOURNAL/PC/-/-/${encodeURIComponent(search)}/-/${currentDepartment}/${page}/${limit}`;
 
       const response = await axios.get(apiUrl);
-      console.log("Fetched Petty Cash List:", response.data);
+      console.log(
+        `Fetched petty cash list for page ${page} with limit ${limit}:`,
+        response.data
+      );
 
-      setPettyCashList(response.data);
-      setFilteredList(response.data);
+      setPettyCashList(response.data || []);
     } catch (err) {
       console.error("Error fetching petty cash list:", err);
       setError("Failed to fetch petty cash list. Please try again.");
@@ -45,25 +51,25 @@ const PettyCashView = () => {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(pettyCashList.length / 100));
+
+  const paginate = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
+      setCurrentPage(pageNumber);
+    }
+  };
+
   const handleSearch = (e) => {
-    const term = e.target.value.toLowerCase();
+    const term = e.target.value;
     setSearchTerm(term);
 
-    const filtered = pettyCashList.filter((item) => {
-      const formattedDate = dayjs(item.V_DATE).format("DD/MM/YYYY");
-      const formattedAmount = item.AMOUNT?.toFixed(2) ?? "";
-
-      return (
-        item.DESRIPTION?.toLowerCase().includes(term) ||
-        item.V_NO?.toLowerCase().includes(term) ||
-        item.USER?.toLowerCase().includes(term) ||
-        item.JVTYPE?.toLowerCase().includes(term) ||
-        formattedDate.includes(term) ||
-        formattedAmount.includes(term)
-      );
-    });
-
-    setFilteredList(filtered);
+    // Fall back to server wildcard flag '-' if search bar is cleared
+    if (term.trim() === "") {
+      setFreesearch("-");
+    } else {
+      setFreesearch(term);
+    }
+    setCurrentPage(1);
   };
 
   const onBack = () => {
@@ -162,7 +168,8 @@ const PettyCashView = () => {
           <div className="w-10 h-10 border-4 border-t-blue-500 border-gray-300 rounded-full animate-spin"></div>
         </div>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-lg shadow max-h-[70vh]">
+        <>
+          <div className="overflow-x-auto bg-white rounded-lg shadow max-h-[70vh]">
           <table className="min-w-full border-collapse">
             <thead className="bg-gray-100 sticky top-0">
               <tr>
@@ -194,8 +201,8 @@ const PettyCashView = () => {
             </thead>
 
             <tbody>
-              {filteredList.length > 0 ? (
-                filteredList.map((item, index) => (
+              {pettyCashList.length > 0 ? (
+                pettyCashList.map((item, index) => (
                   <tr
                     key={index}
                     className="hover:bg-blue-50 transition-colors border-b"
@@ -244,7 +251,7 @@ const PettyCashView = () => {
               ) : (
                 <tr>
                   <td
-                    colSpan="6"
+                    colSpan="7"
                     className="text-center py-4 text-gray-500 text-sm"
                   >
                     No Petty Cash records found
@@ -253,7 +260,32 @@ const PettyCashView = () => {
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+      <div className="flex justify-between items-center mt-4">
+            <div className="text-sm text-gray-600">
+              Showing page {currentPage} ({pettyCashList.length} records loaded)
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => paginate(currentPage - 1)}
+                disabled={currentPage === 1}
+                className={`px-3 py-1 rounded-lg ${currentPage === 1 ? "bg-gray-200 cursor-not-allowed" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+              >
+                Previous
+              </button>
+              <span className="px-3 py-1 text-sm text-gray-700">
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                onClick={() => paginate(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className={`px-3 py-1 rounded-lg ${currentPage === totalPages ? "bg-gray-200 cursor-not-allowed" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
