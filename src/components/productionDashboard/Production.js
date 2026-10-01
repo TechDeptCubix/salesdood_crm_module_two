@@ -272,6 +272,9 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
           const qty = perUnitQty * qtyMultiplier;
           const unitCost = Number(r.Cost || 0) || 0;
           const amount = Number((qty * unitCost).toFixed(2));
+          const brQtyRaw =
+            r.Br_Qty ?? r.br_qty ?? r.BrQty ?? r.Br_Stk ?? r.br_stk ?? r.BrStk ??
+            0;
           return {
             id: idx + 1,
             sino: idx + 1,
@@ -307,8 +310,8 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
             dcp: "",
             isActive: "Yes",
             dac: r.DAC ?? r.dac ?? "0",
-            Br_Stk: Number(r.Br_Stk ?? r.br_stk ?? r.BrStk ?? 0),
-            Br_Qty: Number(r.Br_Qty ?? r.br_qty ?? r.BrQty ?? 0),
+            Br_Stk: Number(brQtyRaw),
+            Br_Qty: Number(brQtyRaw),
           };
         });
 
@@ -531,6 +534,12 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
       return { error: error.message };
     }
   };
+  const getAvailableStock = (item) => {
+    const raw = item?.Br_Qty ?? item?.Br_Stk ?? 0;
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : 0;
+  };
+
   const handleSave = async () => {
     const productCode = documentData.productCode?.toString()?.trim();
     const productDesc = documentData.productDescription?.toString()?.trim();
@@ -553,50 +562,51 @@ const Production = ({ documentType = DOCUMENT_TYPES.PRODUCTION }) => {
     }
 
     // ── Save-time stock validation ───────────────────────────────────────────
-    const isBlocked = checkIfUserHasAccess("SX");
     const activeItemsForValidation = items.filter(
       (item) => item.code && item.code.toString().trim() !== "",
     );
+
+    // ── Block rows with zero/negative quantity ───────────────────────────────
+    const zeroQtyItems = activeItemsForValidation.filter((item) => {
+      if (String(item.isActive || "").toLowerCase() === "no") return false;
+      return Number(item.qty ?? 0) <= 0;
+    });
+
+    if (zeroQtyItems.length > 0) {
+      const itemList = zeroQtyItems
+        .map(
+          (it) =>
+            `• ${it.code} — qty: ${it.qty === "" || it.qty == null ? "(empty)" : it.qty}`,
+        )
+        .join("\n");
+      alert(
+        `Cannot save. The following item(s) have zero or no quantity:\n${itemList}\n\nPlease update the quantity or mark the row inactive before saving.`,
+      );
+      return;
+    }
+
     const overStockItems = activeItemsForValidation.filter((item) => {
       // Skip service items
       if (item.dac === "1" || item.dac === true || item.DAC === true)
         return false;
       // Skip inactive items
       if (String(item.isActive || "").toLowerCase() === "no") return false;
-      const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
+      const available = getAvailableStock(item);
       const requested = Number(item.qty ?? 0);
-      return available > 0 && requested > available;
+      return requested > available;
     });
 
     if (overStockItems.length > 0) {
-      if (isBlocked) {
-        const adjusted = items.map((item) => {
-          // Skip inactive items
-          if (String(item.isActive || "").toLowerCase() === "no") return item;
-          const available = Number(item.Br_Stk ?? item.Br_Qty ?? 0);
-          const requested = Number(item.qty ?? 0);
-          if (requested > available) {
-            return { ...item, qty: available > 0 ? available : 0 };
-          }
-          return item;
-        });
-        setItems(adjusted);
-        alert(
-          `Qty exceeded available stock for one or more items. They have been adjusted to available stock.`,
-        );
-        return;
-      } else {
-        const itemList = overStockItems
-          .map(
-            (it) =>
-              `• ${it.code} — requested: ${it.qty}, available: ${Number(it.Br_Stk ?? it.Br_Qty ?? 0)}`,
-          )
-          .join("\n");
-        const confirmed = window.confirm(
-          `The following items exceed available stock:\n${itemList}\n\nDo you want to save anyway with minus quantity?`,
-        );
-        if (!confirmed) return;
-      }
+      const itemList = overStockItems
+        .map(
+          (it) =>
+            `• ${it.code} — requested: ${it.qty}, available: ${getAvailableStock(it)}`,
+        )
+        .join("\n");
+      alert(
+        `Qty exceeded available stock for one or more items:\n${itemList}\n\nCannot save. Please correct the quantity before saving.`,
+      );
+      return;
     }
     // ────────────────────────────────────────────────────────────────────────
 
