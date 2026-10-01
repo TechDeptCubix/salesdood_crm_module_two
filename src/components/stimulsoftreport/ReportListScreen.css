@@ -1,0 +1,304 @@
+/* src/screens/ReportListScreen.css
+ *
+ * Inherits font and colour from your app, so it matches your existing theme.
+ * Override the variables below on .rls (or a parent) to restyle.
+ */
+
+.rls {
+  --rls-accent: #2f5fb3;
+  --rls-accent-soft: rgba(47, 95, 179, 0.12);
+  --rls-line: rgba(127, 127, 127, 0.28);
+  --rls-hover: rgba(127, 127, 127, 0.1);
+  --rls-muted: rgba(127, 127, 127, 0.95);
+  --rls-error: #c0392b;
+  --rls-body-height: calc(100vh - 150px);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  font: inherit;
+  color: inherit;
+}
+
+.rls *,
+.rls *::before,
+.rls *::after {
+  box-sizing: inherit;
+}
+
+.rls button,
+.rls input {
+  font: inherit;
+  color: inherit;
+}
+
+.rls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rls-head h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------- layout */
+.rls-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* single column now */
+  gap: 16px;
+  height: var(--rls-body-height);
+  min-height: 360px;
+}
+
+.rls-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--rls-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.rls-pane-top {
+  padding: 12px;
+  border-bottom: 1px solid var(--rls-line);
+}
+
+.rls-reports-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rls-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rls-reports-top .rls-input {
+  flex: 0 1 24px;
+}
+
+.rls-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------------------- controls */
+
+.rls-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rls-line);
+  border-radius: 6px;
+  background: transparent;
+}
+
+.rls-input:focus-visible,
+.rls-btn:focus-visible,
+.rls-row:focus-visible {
+  outline: 2px solid var(--rls-accent);
+  outline-offset: -2px;
+}
+
+.rls-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--rls-line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rls-btn:hover {
+  background: var(--rls-hover);
+}
+
+/* ---------------------------------------------------------- rows */
+
+.rls-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--rls-line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rls-list li:last-child .rls-row {
+  border-bottom: 0;
+}
+
+.rls-row:hover {
+  background: var(--rls-hover);
+}
+
+.rls-company.is-active {
+  background: var(--rls-accent-soft);
+  box-shadow: inset 3px 0 0 var(--rls-accent);
+  font-weight: 600;
+}
+
+.rls-company.is-active .rls-icon {
+  color: var(--rls-accent);
+}
+
+.rls-icon {
+  flex: 0 0 auto;
+  color: var(--rls-muted);
+}
+
+.rls-company .rls-icon {
+  transition: color 120ms ease;
+}
+
+.rls-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rls-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rls-count {
+  flex: 0 0 auto;
+  min-width: 1.6em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--rls-hover);
+  color: var(--rls-muted);
+  font-size: 0.8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------- reports */
+
+.rls-group + .rls-group {
+  margin-top: 4px;
+}
+
+.rls-group-title {
+  margin: 0;
+  padding: 10px 14px 6px;
+  border-bottom: 1px solid var(--rls-line);
+  color: var(--rls-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.rls-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rls-report-name {
+  font-weight: 500;
+}
+
+.rls-sub {
+  color: var(--rls-muted);
+  font-size: 0.82rem;
+}
+
+.rls-meta {
+  flex: 0 0 auto;
+  min-width: 5.5em;
+  color: var(--rls-muted);
+  font-size: 0.85rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------- messages */
+
+.rls-note {
+  margin: 0;
+  padding: 16px 14px;
+  color: var(--rls-muted);
+  line-height: 1.5;
+}
+
+.rls-note code {
+  font-size: 0.9em;
+}
+
+.rls-error {
+  color: var(--rls-error);
+}
+
+.rls-placeholder {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- small screens */
+
+@media (max-width: 760px) {
+  .rls {
+    padding: 16px;
+  }
+
+  .rls-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* single column now */
+    gap: 16px;
+    height: var(--rls-body-height);
+    min-height: 360px;
+  }
+
+  .rls-companies .rls-scroll {
+    max-height: 240px;
+  }
+
+  .rls-reports {
+    min-height: 260px;
+  }
+
+  .rls-reports-top {
+    flex-wrap: wrap;
+  }
+
+  .rls-reports-top .rls-input {
+    flex: 1 1 100%;
+  }
+
+  .rls-size {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rls-company .rls-icon {
+    transition: none;
+  }
+}
