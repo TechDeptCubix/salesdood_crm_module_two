@@ -2,13 +2,16 @@ import React, { useEffect, useState } from "react";
 import {
   Button,
   CircularProgress,
+  InputAdornment,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from "@mui/material";
+import { Search } from "lucide-react";
 import useApi from "../../hooks/useApi";
 
 const BranchTransferDocListModal = ({
@@ -26,25 +29,37 @@ const BranchTransferDocListModal = ({
   const [loadingList, setLoadingList] = useState(false);
   const [loadingItemsFor, setLoadingItemsFor] = useState(null); // TROUT_NO being fetched
 
-  // Fetch document list when modal opens
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // Debounce search input before hitting the API
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch document list when modal opens / search changes
   useEffect(() => {
     if (!isOpen) {
       setDocList([]);
+      setSearchQuery("");
+      setDebouncedSearch("");
       return;
     }
 
     const account = crAccount || "-";
     const dept = DEPARTMENT || "-";
+    const query = debouncedSearch ? encodeURIComponent(debouncedSearch) : "-";
 
     setLoadingList(true);
     request({
-      url: `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/BTOUTINTERBRANCH/${account}/${dept}/-/-/-/${dept}/1/50`,
+      url: `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/BTOUTINTERBRANCH/${account}/${dept}/-/${query}/-/${dept}/1/100`,
       method: "GET",
     })
       .then((res) => setDocList(Array.isArray(res) ? res : []))
       .catch(() => setDocList([]))
       .finally(() => setLoadingList(false));
-  }, [isOpen, BASE_URL, COMPANY_CODE, DEPARTMENT, crAccount]);
+  }, [isOpen, BASE_URL, COMPANY_CODE, DEPARTMENT, crAccount, debouncedSearch]);
 
   // Clicking a row: fetch items, send both to parent, close modal
   const handleRowClick = async (row) => {
@@ -69,6 +84,26 @@ const BranchTransferDocListModal = ({
       <Typography variant="subtitle2" className="text-gray-500 mb-3">
         Click a row to import its items into the document
       </Typography>
+
+      <div className="mb-3">
+        <TextField
+          fullWidth
+          size="small"
+          placeholder="Search transfer no, branch, comments..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") setDebouncedSearch(searchQuery.trim());
+          }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <Search size={16} className="text-gray-400" />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
 
       {loadingList ? (
         <div className="flex justify-center items-center py-10">

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import ClearIcon from "@mui/icons-material/Clear";
-import { Search } from "lucide-react";
+import { Search, Sheet } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
 import { encryptParams } from "../utils/urlCrypto";
 import { ArrowUpRight } from "lucide-react";
 
@@ -35,6 +36,82 @@ const StatementTable = ({ tableData, initialAccountData }) => {
   }, [searchAccountTerm, tableData]);
 
   const clearSearch = () => setSearchAccountTerm("");
+
+  const BASE_COLUMNS = [
+    { header: "Date", key: "DATE", width: 12 },
+    { header: "Type", key: "TYPE", width: 12 },
+    { header: "Ref", key: "REF", width: 14 },
+    { header: "Description", key: "DESCRIPTION", width: 45 },
+    { header: "Debit", key: "DEBIT", width: 14 },
+    { header: "Credit", key: "CREDIT", width: 14 },
+    { header: "Balance", key: "BALANCE", width: 14 },
+  ];
+
+  const EXTRA_COLUMNS = [
+    { header: "Bank", key: "BANK", width: 16 },
+    { header: "Cheque No", key: "CHQNO", width: 14 },
+    { header: "Cheque Date", key: "CHQDATE", width: 14 },
+    { header: "Job Code", key: "JOBCODE", width: 14 },
+    { header: "Cost Center", key: "COSTCENTER", width: 14 },
+    { header: "JV Type", key: "JVTYPE", width: 12 },
+    { header: "VR No", key: "VRNO", width: 14 },
+    { header: "LPO", key: "LPO", width: 14 },
+    { header: "TRN", key: "TRN", width: 14 },
+  ];
+
+  const exportToExcel = () => {
+    if (!filteredTableData?.length) {
+      alert("No transactions available to export.");
+      return;
+    }
+
+    const columns = viewMore
+      ? [...BASE_COLUMNS, ...EXTRA_COLUMNS]
+      : BASE_COLUMNS;
+
+    const exportRows = filteredTableData.map((row) => {
+      const mapped = {};
+      columns.forEach(({ header, key }) => {
+        const value = row[key];
+        if (["DEBIT", "CREDIT", "BALANCE"].includes(key)) {
+          mapped[header] = value == null || value === "" ? "" : Number(value);
+        } else if (key === "DATE") {
+          mapped[header] = value ? dayjs(value).format("DD-MMM-YYYY") : "";
+        } else {
+          mapped[header] = value == null || value === "" ? "" : value;
+        }
+      });
+      return mapped;
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(exportRows, {
+      header: columns.map((c) => c.header),
+    });
+
+    worksheet["!cols"] = columns.map((c) => ({ wch: c.width }));
+
+    const totalRow = {
+      Date: "",
+      Type: "",
+      Ref: "",
+      Description: "Total",
+      Debit: Number(debitTotal.toFixed(2)),
+      Credit: Number(creditTotal.toFixed(2)),
+      Balance: Number((debitTotal - creditTotal).toFixed(2)),
+    };
+    XLSX.utils.sheet_add_aoa(worksheet, [
+      columns.map((c) => totalRow[c.header] ?? ""),
+    ]);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Statement");
+
+    const account = initialAccountData?.ACCOUNT;
+    XLSX.writeFile(
+      workbook,
+      `statement_export${account ? `_${account}` : ""}.xlsx`,
+    );
+  };
 
   const toggleExpandDescription = (idx) => {
     setExpandedRows((prev) => ({
@@ -198,6 +275,16 @@ const StatementTable = ({ tableData, initialAccountData }) => {
               {(debitTotal - creditTotal).toFixed(2)}
             </span>
           </div>
+
+          <button
+            onClick={exportToExcel}
+            disabled={!filteredTableData?.length}
+            title="Export filtered transactions to Excel"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-lg text-xs tracking-wide uppercase shadow-sm transition-all active:scale-95 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Sheet className="w-3.5 h-3.5" />
+            Excel
+          </button>
 
           <button
             onClick={() => setViewMore(!viewMore)}

@@ -99,14 +99,8 @@ const SalesPersonRequirement = () => {
   const { request } = useApi();
 
   // --- Data states ---
-  const [requirements, setRequirements] = useState(() => {
-    try {
-      const saved = localStorage.getItem("salesperson_requirements");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // TODO: replace with the SalesRequest list GET endpoint once available.
+  const [requirements, setRequirements] = useState([]);
 
   const [employees, setEmployees] = useState([]);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
@@ -134,6 +128,7 @@ const SalesPersonRequirement = () => {
   // --- UI states ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [savingRequirement, setSavingRequirement] = useState(false);
   const [printRecord, setPrintRecord] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -266,13 +261,6 @@ const SalesPersonRequirement = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem(
-      "salesperson_requirements",
-      JSON.stringify(requirements),
-    );
-  }, [requirements]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -543,7 +531,39 @@ const SalesPersonRequirement = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const buildRequirementPayload = (record) => ({
+    cmpcode: COMPANY_CODE,
+    mode: editingId ? "UPDATE" : "SAVE",
+    clientName: record.clientName,
+    customClientName: record.customClientName,
+    contactPerson: record.contactPerson,
+    contactPhone: record.contactPhone,
+    serviceType: record.serviceType,
+    serviceCategory: record.serviceCategory,
+    branchCount: record.branchCount,
+    locationCount: record.locationCount,
+    usersCount: record.usersCount,
+    requirements: (record.requirements || [])
+      .filter((r) => r.module || r.description)
+      .map((r) => ({ module: r.module, description: r.description })),
+    hasNewRequirements: record.hasNewRequirements,
+    dataTransfer: record.dataTransfer,
+    dataTransferOldSoftware: record.dataTransferOldSoftware,
+    dataTransferVolume: record.dataTransferVolume,
+    eInvoiceAgreedRate: record.eInvoiceAgreedRate,
+    eInvoiceCount: record.eInvoiceCount,
+    eInvoiceDescription: record.eInvoiceDescription,
+    estimatedLiveDate: record.estimatedLiveDate,
+    assignedEmployees: record.assignedEmployees,
+    details: record.details,
+    nextScheduleDate: record.nextScheduleDate,
+    status: record.status,
+    modulesAgreed: record.modulesAgreed,
+    productsCommitted: record.productsCommitted,
+    id: editingId || "",
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const finalClientName = isCustomClient
@@ -565,26 +585,50 @@ const SalesPersonRequirement = () => {
       clientName: finalClientName,
     };
 
-    if (editingId) {
-      setRequirements((prev) =>
-        prev.map((r) =>
-          r.id === editingId ? { ...record, id: editingId } : r,
-        ),
-      );
-      console.log("Updated payload:", { ...record, id: editingId });
-      alert("Requirement updated successfully!");
-    } else {
-      const newId = `REQ-${Date.now().toString(36).toUpperCase()}`;
-      setRequirements((prev) => [{ ...record, id: newId }, ...prev]);
-      console.log("Created payload:", { ...record, id: newId });
-      alert("Requirement created successfully!");
-    }
+    setSavingRequirement(true);
+    try {
+      const url = `${BASE_URL}/api/SalesRequest`;
+      const response = await request({
+        url,
+        method: "POST",
+        data: buildRequirementPayload(record),
+        headers: { "Content-Type": "application/json" },
+      });
 
-    setIsModalOpen(false);
-    setEditingId(null);
-    setFormData(initialFormState);
-    setIsCustomClient(false);
-    setClientSearchQuery("");
+      if (response?.result !== "Saved") {
+        throw new Error(response?.result || "Save failed");
+      }
+
+      const savedId = response?.id || editingId;
+
+      if (editingId) {
+        setRequirements((prev) =>
+          prev.map((r) =>
+            r.id === editingId ? { ...record, id: savedId } : r,
+          ),
+        );
+      } else {
+        setRequirements((prev) => [{ ...record, id: savedId }, ...prev]);
+      }
+
+      console.log("SalesRequest saved:", response);
+      alert(`Requirement saved successfully! (${savedId})`);
+
+      setIsModalOpen(false);
+      setEditingId(null);
+      setFormData(initialFormState);
+      setIsCustomClient(false);
+      setClientSearchQuery("");
+    } catch (err) {
+      console.error("Failed to save requirement:", err);
+      alert(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to save requirement. Please try again.",
+      );
+    } finally {
+      setSavingRequirement(false);
+    }
   };
 
   // --- Filtered clients from API ---
@@ -1504,15 +1548,21 @@ const SalesPersonRequirement = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                disabled={savingRequirement}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+                disabled={savingRequirement}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {editingId ? "Update Entry" : "Save Entry"}
+                {savingRequirement
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Entry"
+                    : "Save Entry"}
               </button>
             </div>
           </form>
