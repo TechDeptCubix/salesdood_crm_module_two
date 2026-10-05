@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Building2,
   UserCheck,
@@ -13,14 +13,17 @@ import {
   User,
   Globe,
   Users,
-  Briefcase
-} from 'lucide-react';
+  Briefcase,
+  Download,
+  FileDown,
+} from "lucide-react";
+import { exportFullList, exportContactDetails } from "./eInvoicingExport";
 
 const EInvoicingDashboard = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [expandedRow, setExpandedRow] = useState(null);
 
   // Fetch API Data
@@ -29,7 +32,7 @@ const EInvoicingDashboard = () => {
     setError(null);
     try {
       const response = await fetch(
-        'https://cubixweberp.com:406/api/ContactEntity/get-contact-entities?compcode=CUBIX'
+        "https://cubixweberp.com:406/api/ContactEntity/get-contact-entities?compcode=CUBIX",
       );
       if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
@@ -37,7 +40,7 @@ const EInvoicingDashboard = () => {
       const json = await response.json();
       setData(json);
     } catch (err) {
-      setError(err.message || 'Failed to load records.');
+      setError(err.message || "Failed to load records.");
     } finally {
       setLoading(false);
     }
@@ -62,7 +65,8 @@ const EInvoicingDashboard = () => {
         totalEntities += contact.entities.length;
         contact.entities.forEach((entity) => {
           totalSalesInvoices += entity.salesInvoiceMetrics?.totalPerAnnum || 0;
-          totalPurchaseInvoices += entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0;
+          totalPurchaseInvoices +=
+            entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0;
 
           totalB2B += entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
           totalB2C += entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
@@ -91,7 +95,7 @@ const EInvoicingDashboard = () => {
       const contactMatch = item.contactName?.toLowerCase().includes(term);
       const phoneMatch = item.phoneNumber?.toLowerCase().includes(term);
       const entityMatch = item.entities?.some((e) =>
-        e.entityName?.toLowerCase().includes(term)
+        e.entityName?.toLowerCase().includes(term),
       );
 
       return contactMatch || phoneMatch || entityMatch;
@@ -102,10 +106,16 @@ const EInvoicingDashboard = () => {
     setExpandedRow(expandedRow === index ? null : index);
   };
 
+  const handleExportFullList = () => exportFullList(data);
+
+  const handleExportContact = (event, contact) => {
+    event?.stopPropagation();
+    exportContactDetails(contact);
+  };
+
   return (
     <div className="bg-slate-50 p-4 text-slate-800">
       <div className="mx-auto space-y-6 ">
-
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -113,7 +123,8 @@ const EInvoicingDashboard = () => {
               UAE E-Invoicing Registrations
             </h1>
             <p className="text-sm text-slate-500">
-              Overview of registered contacts with detailed B2B, B2C, and Export breakdowns.
+              Overview of registered contacts with detailed B2B, B2C, and Export
+              breakdowns.
             </p>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -128,11 +139,21 @@ const EInvoicingDashboard = () => {
               />
             </div>
             <button
+              onClick={handleExportFullList}
+              disabled={loading || data.length === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition disabled:opacity-50 text-sm font-medium shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              Export Full List
+            </button>
+            <button
               onClick={fetchData}
               disabled={loading}
               className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition disabled:opacity-50 text-sm font-medium shrink-0"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              />
               Refresh
             </button>
           </div>
@@ -146,7 +167,10 @@ const EInvoicingDashboard = () => {
                 Total Contacts / Companies
               </p>
               <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
-                {metrics.totalContacts} <span className="text-sm text-slate-400 font-normal">({metrics.totalEntities} entities)</span>
+                {metrics.totalContacts}{" "}
+                <span className="text-sm text-slate-400 font-normal">
+                  ({metrics.totalEntities} entities)
+                </span>
               </h3>
             </div>
             <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
@@ -220,9 +244,18 @@ const EInvoicingDashboard = () => {
                     <th className="py-3 px-4 w-8"></th>
                     <th className="py-3 px-4 min-w-[160px]">Contact Person</th>
                     <th className="py-3 px-4 min-w-[130px]">Phone Number</th>
-                    <th className="py-3 px-4 min-w-[200px]">Companies / Entities</th>
-                    <th className="py-3 px-4 min-w-[220px]">Breakdown (B2B / B2C / Export)</th>
-                    <th className="py-3 px-4 text-right min-w-[120px]">Total Sales</th>
+                    <th className="py-3 px-4 min-w-[200px]">
+                      Companies / Entities
+                    </th>
+                    <th className="py-3 px-4 min-w-[220px]">
+                      Breakdown (B2B / RETURN / Export)
+                    </th>
+                    <th className="py-3 px-4 text-right min-w-[120px]">
+                      Total Sales
+                    </th>
+                    <th className="py-3 px-4 text-right min-w-[100px]">
+                      Export
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -233,14 +266,22 @@ const EInvoicingDashboard = () => {
                     // Aggregate totals across all entities under this contact
                     let b2bTotal = 0;
                     let b2cTotal = 0;
+                    let retTotal = 0;
                     let exportTotal = 0;
                     let totalSales = 0;
 
                     entities.forEach((entity) => {
-                      totalSales += entity.salesInvoiceMetrics?.totalPerAnnum || 0;
-                      b2bTotal += entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
-                      b2cTotal += entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
-                      exportTotal += entity.salesInvoiceMetrics?.breakdown?.export || 0;
+                      totalSales +=
+                        entity.salesInvoiceMetrics?.totalPerAnnum || 0;
+                      b2bTotal +=
+                        entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
+                      b2cTotal +=
+                        entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
+                      retTotal +=
+                        entity.salesInvoiceMetrics?.breakdown
+                          ?.creditDebitNotes || 0;
+                      exportTotal +=
+                        entity.salesInvoiceMetrics?.breakdown?.export || 0;
                     });
 
                     return (
@@ -261,7 +302,7 @@ const EInvoicingDashboard = () => {
                           <td className="py-3 px-4 font-bold text-slate-900">
                             <span className="flex items-center gap-2">
                               <User className="w-4 h-4 text-slate-400 shrink-0" />
-                              {item.contactName || 'N/A'}
+                              {item.contactName || "N/A"}
                             </span>
                           </td>
 
@@ -269,7 +310,7 @@ const EInvoicingDashboard = () => {
                           <td className="py-3 px-4 text-slate-600">
                             <span className="inline-flex items-center gap-1.5">
                               <Phone className="w-3.5 h-3.5 text-slate-400" />
-                              {item.phoneNumber || '—'}
+                              {item.phoneNumber || "—"}
                             </span>
                           </td>
 
@@ -288,7 +329,7 @@ const EInvoicingDashboard = () => {
                                 ))
                               ) : (
                                 <span className="text-slate-400 text-xs italic">
-                                  No entities assigned
+                                  No entities assign12ed
                                 </span>
                               )}
                             </div>
@@ -297,13 +338,22 @@ const EInvoicingDashboard = () => {
                           {/* Inline Breakdown Badges */}
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2 text-xs">
-                              <span className="px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 border border-blue-200" title="B2B Volume">
+                              <span
+                                className="px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+                                title="B2B Volume"
+                              >
                                 B2B: {b2bTotal.toLocaleString()}
                               </span>
-                              <span className="px-2 py-0.5 rounded font-semibold bg-purple-50 text-purple-700 border border-purple-200" title="B2C Volume">
-                                B2C: {b2cTotal.toLocaleString()}
+                              <span
+                                className="px-2 py-0.5 rounded font-semibold bg-purple-50 text-purple-700 border border-purple-200"
+                                title="RETURN Volume"
+                              >
+                                RET: {retTotal.toLocaleString()}
                               </span>
-                              <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Export Volume">
+                              <span
+                                className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                title="Export Volume"
+                              >
                                 Exp: {exportTotal.toLocaleString()}
                               </span>
                             </div>
@@ -313,29 +363,69 @@ const EInvoicingDashboard = () => {
                           <td className="py-3 px-4 text-right font-bold text-slate-900">
                             {totalSales.toLocaleString()}
                           </td>
+
+                          {/* Individual Contact Export */}
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={(e) => handleExportContact(e, item)}
+                              title={`Export details of ${
+                                item.contactName || "this contact"
+                              }`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              Export
+                            </button>
+                          </td>
                         </tr>
 
                         {/* Expanded Section with Company-by-Company Breakdown Cards */}
                         {isExpanded && (
                           <tr className="bg-slate-50/80">
-                            <td colSpan="6" className="p-4 border-inner">
+                            <td colSpan="7" className="p-4 border-inner">
                               <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-4 shadow-inner">
                                 <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                                     <Building2 className="w-4 h-4 text-blue-600" />
-                                    Detailed Breakdown for Entities Under {item.contactName}
+                                    Detailed Breakdown for Entities Under{" "}
+                                    {item.contactName}
                                   </h4>
-                                  <span className="text-xs text-slate-400">
-                                    {entities.length} {entities.length === 1 ? 'Company' : 'Companies'}
-                                  </span>
+                                  <div className="flex items-center gap-3">
+                                    <span className="text-xs text-slate-400">
+                                      {entities.length}{" "}
+                                      {entities.length === 1
+                                        ? "Company"
+                                        : "Companies"}
+                                    </span>
+                                    <button
+                                      onClick={(e) =>
+                                        handleExportContact(e, item)
+                                      }
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition"
+                                    >
+                                      <FileDown className="w-3.5 h-3.5" />
+                                      Export This Contact
+                                    </button>
+                                  </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   {entities.map((entity, eIdx) => {
-                                    const b2b = entity.salesInvoiceMetrics?.breakdown?.b2b || 0;
-                                    const b2c = entity.salesInvoiceMetrics?.breakdown?.b2g || 0;
-                                    const exp = entity.salesInvoiceMetrics?.breakdown?.export || 0;
-                                    const total = entity.salesInvoiceMetrics?.totalPerAnnum || 0;
+                                    const b2b =
+                                      entity.salesInvoiceMetrics?.breakdown
+                                        ?.b2b || 0;
+                                    const b2c =
+                                      entity.salesInvoiceMetrics?.breakdown
+                                        ?.b2g || 0;
+                                    const exp =
+                                      entity.salesInvoiceMetrics?.breakdown
+                                        ?.export || 0;
+                                    const ret =
+                                      entity.salesInvoiceMetrics?.breakdown
+                                        ?.creditDebitNotes || 0;
+                                    const total =
+                                      entity.salesInvoiceMetrics
+                                        ?.totalPerAnnum || 0;
 
                                     return (
                                       <div
@@ -356,7 +446,8 @@ const EInvoicingDashboard = () => {
                                         {/* Company Specific Breakdown */}
                                         <div className="space-y-2 pt-1">
                                           <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                                            Sales Breakdown (Total: {total.toLocaleString()})
+                                            Sales Breakdown (Total:{" "}
+                                            {total.toLocaleString()})
                                           </span>
 
                                           <div className="grid grid-cols-3 gap-2 text-xs">
@@ -369,21 +460,20 @@ const EInvoicingDashboard = () => {
                                               </span>
                                             </div>
 
-                                            <div className="bg-purple-50/60 p-2 rounded border border-purple-100 text-center">
-                                              <span className="block text-[10px] font-bold text-purple-600 uppercase">
-                                                B2C
-                                              </span>
-                                              <span className="font-bold text-purple-900">
-                                                {b2c.toLocaleString()}
-                                              </span>
-                                            </div>
-
                                             <div className="bg-emerald-50/60 p-2 rounded border border-emerald-100 text-center">
                                               <span className="block text-[10px] font-bold text-emerald-600 uppercase">
                                                 Export
                                               </span>
                                               <span className="font-bold text-emerald-900">
                                                 {exp.toLocaleString()}
+                                              </span>
+                                            </div>
+                                            <div className="bg-purple-50/60 p-2 rounded border border-purple-100 text-center">
+                                              <span className="block text-[10px] font-bold text-purple-600 uppercase">
+                                                RETURN
+                                              </span>
+                                              <span className="font-bold text-purple-900">
+                                                {ret.toLocaleString()}
                                               </span>
                                             </div>
                                           </div>
@@ -396,7 +486,11 @@ const EInvoicingDashboard = () => {
                                               Purchases / Yr
                                             </span>
                                             <span className="font-semibold text-slate-800">
-                                              {(entity.operationalMetrics?.purchaseInvoicesPerAnnum || 0).toLocaleString()}
+                                              {(
+                                                entity.operationalMetrics
+                                                  ?.purchaseInvoicesPerAnnum ||
+                                                0
+                                              ).toLocaleString()}
                                             </span>
                                           </div>
                                           <div>
@@ -404,7 +498,8 @@ const EInvoicingDashboard = () => {
                                               System / Software
                                             </span>
                                             <span className="font-semibold text-slate-800 truncate block">
-                                              {entity.vendorPortal?.nameAndVersion || 'N/A'}
+                                              {entity.vendorPortal
+                                                ?.nameAndVersion || "N/A"}
                                             </span>
                                           </div>
                                         </div>
@@ -424,7 +519,6 @@ const EInvoicingDashboard = () => {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

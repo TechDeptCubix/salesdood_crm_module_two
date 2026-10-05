@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { PDFViewer } from "@react-pdf/renderer";
 import {
   Search,
@@ -13,6 +19,14 @@ import {
   ClipboardList,
   Trash2,
   Receipt,
+  Grid3X3,
+  List,
+  Building2,
+  MapPin,
+  UserCheck,
+  Database,
+  CalendarClock,
+  Loader2,
 } from "lucide-react";
 import useApi from "../../hooks/useApi";
 import SalesPersonRequirementPDF from "./SalesPersonRequirementPDF";
@@ -42,12 +56,92 @@ const PRODUCT_OPTIONS = [
 
 const SERVICE_CATEGORIES = ["Software", "Hardware"];
 
+const STATUSES = ["Pending", "In Progress", "Completed", "On Hold"];
+
+const STATUS_COLORS = {
+  Pending: "bg-amber-100 text-amber-800 border-amber-300",
+  "In Progress": "bg-blue-100 text-blue-800 border-blue-300",
+  Completed: "bg-green-100 text-green-800 border-green-300",
+  "On Hold": "bg-gray-100 text-gray-700 border-gray-300",
+};
+
+const KANBAN_COLUMNS = [
+  { status: "Pending", accent: "border-t-amber-500" },
+  { status: "In Progress", accent: "border-t-blue-500" },
+  { status: "Completed", accent: "border-t-green-500" },
+  { status: "On Hold", accent: "border-t-gray-400" },
+];
+
+const EINVOICE_RATE_CURRENCIES = ["Fils", "Dirhams"];
+
 const getServiceEndpoint = (category) =>
   category === "Software"
     ? "SOFTWARESERVICES"
     : category === "Hardware"
       ? "HARDWARESERVICES"
       : "SERVICES";
+
+const PRODUCT_KEYS = PRODUCT_OPTIONS.map((p) => p.key);
+
+const toDateInput = (value) => (value ? String(value).split("T")[0] : "");
+
+const mapApiRecord = (item) => {
+  const sr = item?.SalesRequest || item || {};
+  const requirements = (item?.Requirements || []).map((r) => ({
+    module: r.Module || "",
+    description: r.Description || "",
+  }));
+  const assignedEmployees = (item?.Employees || [])
+    .map((e) => (e.EmployeeName || "").trim())
+    .filter(Boolean);
+  const modulesAgreed = (item?.Modules || [])
+    .map((m) => (m.ModuleName || "").trim())
+    .filter(Boolean);
+  const productsCommitted = PRODUCT_KEYS.reduce((acc, key) => {
+    acc[key] = { committed: false, description: "" };
+    return acc;
+  }, {});
+  (item?.Products || []).forEach((p) => {
+    const key = (p.ProductName || "").trim();
+    if (key) {
+      productsCommitted[key] = {
+        committed: !!p.Committed,
+        description: p.Description || "",
+      };
+    }
+  });
+
+  return {
+    id: sr.ID ?? "",
+    requestId: sr.RequestID ?? "",
+    clientName: sr.ClientName || "",
+    customClientName: sr.CustomClientName || "",
+    contactPerson: sr.ContactPerson || "",
+    contactPhone: sr.ContactPhone || "",
+    serviceType: sr.ServiceType || "",
+    serviceCategory: sr.ServiceCategory || "",
+    branchCount: sr.BranchCount ?? "",
+    locationCount: sr.LocationCount ?? "",
+    usersCount: sr.UsersCount ?? "",
+    hasNewRequirements: !!sr.HasNewRequirements,
+    dataTransfer: sr.DataTransfer || "No",
+    dataTransferOldSoftware: sr.DataTransferOldSoftware || "",
+    dataTransferVolume: sr.DataTransferVolume || "",
+    eInvoiceAgreedRate: sr.EInvoiceAgreedRate ?? "",
+    eInvoiceRateCurrency: sr.EInvoiceRateCurrency || "Fils",
+    eInvoiceCount: sr.EInvoiceCount ?? "",
+    eInvoiceDescription: sr.EInvoiceDescription || "",
+    estimatedLiveDate: toDateInput(sr.EstimatedLiveDate),
+    details: sr.Details || "",
+    nextScheduleDate: toDateInput(sr.NextScheduleDate),
+    status: sr.Status || "Pending",
+    createdDate: sr.CreatedDate || "",
+    requirements,
+    assignedEmployees,
+    modulesAgreed,
+    productsCommitted,
+  };
+};
 
 const initialFormState = {
   clientName: "",
@@ -65,6 +159,7 @@ const initialFormState = {
   dataTransferOldSoftware: "",
   dataTransferVolume: "",
   eInvoiceAgreedRate: "",
+  eInvoiceRateCurrency: "Fils",
   eInvoiceCount: "",
   eInvoiceDescription: "",
   estimatedLiveDate: "",
@@ -99,8 +194,9 @@ const SalesPersonRequirement = () => {
   const { request } = useApi();
 
   // --- Data states ---
-  // TODO: replace with the SalesRequest list GET endpoint once available.
   const [requirements, setRequirements] = useState([]);
+  const [loadingRequirements, setLoadingRequirements] = useState(false);
+  const [loadingEdit, setLoadingEdit] = useState(false);
 
   const [employees, setEmployees] = useState([]);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
@@ -110,14 +206,7 @@ const SalesPersonRequirement = () => {
 
   const [moduleOptions, setModuleOptions] = useState([]);
   const [loadingModules, setLoadingModules] = useState(false);
-  const [customModules, setCustomModules] = useState(() => {
-    try {
-      const saved = localStorage.getItem("salesperson_custom_modules");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [customModules, setCustomModules] = useState([]);
   const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
   const [newModuleName, setNewModuleName] = useState("");
   const [addModuleTarget, setAddModuleTarget] = useState(null);
@@ -133,6 +222,8 @@ const SalesPersonRequirement = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
+  const [view, setView] = useState("kanban");
+  const [statusUpdatingId, setStatusUpdatingId] = useState(null);
 
   const [newEmpName, setNewEmpName] = useState("");
   const [showAddEmp, setShowAddEmp] = useState(false);
@@ -238,6 +329,77 @@ const SalesPersonRequirement = () => {
     }
   }, [BASE_URL, COMPANY_CODE]);
 
+  const fetchRequirements = useCallback(
+    async (search = "-", status = "All") => {
+      setLoadingRequirements(true);
+      try {
+        const year = new Date().getFullYear();
+        const freeText = search.trim() ? encodeURIComponent(search.trim()) : "-";
+        const statusParam =
+          status && status !== "All"
+            ? encodeURIComponent(status.toUpperCase())
+            : "-";
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SALESREQUESTLIST/-/-/-/-/${DEPARTMENT}/${year}-01-01/${year}-12-31/${freeText}/-/${statusParam}`;
+        const response = await request({ url, method: "GET" });
+        const items = Array.isArray(response)
+          ? response
+          : response
+            ? [response]
+            : [];
+        setRequirements(items.map(mapApiRecord));
+      } catch (err) {
+        console.error("Failed to fetch sales requests", err);
+      } finally {
+        setLoadingRequirements(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
+  );
+
+  // --- Fetch single Sales Request (for edit / print) ---
+  const fetchRequirementById = useCallback(
+    async (id) => {
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SALESREQUEST/-/-/-/${id}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
+      const response = await request({ url, method: "GET" });
+      const item = Array.isArray(response) ? response[0] : response;
+      return item ? mapApiRecord(item) : null;
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
+  );
+
+  // --- Fetch employee schedule conflicts from API ---
+  // URL: .../EMPLOYEESCHEDULE/{empName}/-/-/-/{dept}/{date}/1900-01-01/-/-/-
+  const fetchEmployeeSchedule = useCallback(
+    async (empName, date) => {
+      if (!empName || !date) return [];
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/EMPLOYEESCHEDULE/${encodeURIComponent(
+        empName,
+      )}/-/-/-/${DEPARTMENT}/${date}/1900-01-01/-/-/-`;
+      const response = await request({ url, method: "GET" });
+      const items = Array.isArray(response)
+        ? response
+        : response
+          ? [response]
+          : [];
+      return items.filter((item) => {
+        if (!item) return false;
+        // Ignore the record currently being edited
+        if (
+          editingId &&
+          String(item.TaskID || "") === String(editingId)
+        ) {
+          return false;
+        }
+        // Keep only entries scheduled on the checked date
+        return (
+          !item.NextScheduleDate ||
+          toDateInput(item.NextScheduleDate) === date
+        );
+      });
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT, editingId],
+  );
+
   // --- Effects ---
   useEffect(() => {
     fetchCustomers();
@@ -245,6 +407,14 @@ const SalesPersonRequirement = () => {
     fetchServiceTypes(formData.serviceCategory);
     fetchModules();
   }, []);
+
+  // Refetch list whenever status filter or free-text search changes (debounced)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRequirements(searchTerm, filterStatus);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm, filterStatus, fetchRequirements]);
 
   useEffect(() => {
     if (formData.serviceCategory) {
@@ -286,63 +456,66 @@ const SalesPersonRequirement = () => {
       if (name === "serviceCategory") {
         updated.serviceType = "";
       }
-      if (name === "nextScheduleDate" && value) {
-        const conflicts = [];
-        for (const emp of prev.assignedEmployees) {
-          const conflict = requirements.find(
-            (req) =>
-              req.id !== editingId &&
-              req.nextScheduleDate === value &&
-              req.assignedEmployees?.includes(emp),
-          );
-          if (conflict) {
-            conflicts.push(
-              `${emp} (Client: ${conflict.clientName}, ID: ${conflict.id})`,
-            );
-          }
-        }
-        if (conflicts.length > 0) {
-          alert(
-            `The following employees already have a schedule on ${value}:\n${conflicts.join("\n")}`,
-          );
-        }
-      }
       return updated;
     });
+    if (name === "nextScheduleDate" && value) {
+      checkSchedulesForEmployees(formData.assignedEmployees, value);
+    }
   };
 
-  const checkEmployeeScheduleConflict = (empName, scheduleDate) => {
-    if (!scheduleDate) return null;
-    const conflict = requirements.find(
-      (req) =>
-        req.id !== editingId &&
-        req.nextScheduleDate === scheduleDate &&
-        req.assignedEmployees?.includes(empName),
-    );
-    return conflict || null;
-  };
-
-  const handleEmployeeToggle = (empName) => {
-    setFormData((prev) => {
-      const exists = prev.assignedEmployees.includes(empName);
-      if (!exists && prev.nextScheduleDate) {
-        const conflict = checkEmployeeScheduleConflict(
-          empName,
-          prev.nextScheduleDate,
-        );
-        if (conflict) {
-          alert(
-            `${empName} already has a schedule on ${prev.nextScheduleDate} (Client: ${conflict.clientName}, ID: ${conflict.id}).`,
+  // Check selected employees against the EMPLOYEESCHEDULE API
+  const checkSchedulesForEmployees = async (empNames, scheduleDate) => {
+    if (!scheduleDate || !empNames?.length) return;
+    try {
+      const conflicts = [];
+      for (const emp of empNames) {
+        const items = await fetchEmployeeSchedule(emp, scheduleDate);
+        if (items.length > 0) {
+          const first = items[0];
+          conflicts.push(
+            `${emp} (Client: ${first.ClientName || "-"}, ID: ${first.TaskID || first.RequestID || "-"})`,
           );
         }
       }
-      return {
-        ...prev,
-        assignedEmployees: exists
-          ? prev.assignedEmployees.filter((e) => e !== empName)
-          : [...prev.assignedEmployees, empName],
-      };
-    });
+      if (conflicts.length > 0) {
+        alert(
+          `The following employees already have a schedule on ${scheduleDate}:\n${conflicts.join("\n")}`,
+        );
+      }
+    } catch (err) {
+      console.error("Failed to check employee schedules", err);
+    }
+  };
+
+  const checkEmployeeScheduleConflict = async (empName, scheduleDate) => {
+    if (!scheduleDate) return null;
+    try {
+      const items = await fetchEmployeeSchedule(empName, scheduleDate);
+      return items.length > 0 ? items[0] : null;
+    } catch (err) {
+      console.error("Failed to check employee schedule", err);
+      return null;
+    }
+  };
+
+  const handleEmployeeToggle = async (empName) => {
+    const exists = formData.assignedEmployees.includes(empName);
+    const nextAssigned = exists
+      ? formData.assignedEmployees.filter((e) => e !== empName)
+      : [...formData.assignedEmployees, empName];
+    setFormData((prev) => ({ ...prev, assignedEmployees: nextAssigned }));
+
+    if (!exists && formData.nextScheduleDate) {
+      const conflict = await checkEmployeeScheduleConflict(
+        empName,
+        formData.nextScheduleDate,
+      );
+      if (conflict) {
+        alert(
+          `${empName} already has a schedule on ${formData.nextScheduleDate} (Client: ${conflict.ClientName || "-"}, ID: ${conflict.TaskID || conflict.RequestID || "-"}).`,
+        );
+      }
+    }
   };
 
   const handleAddRequirement = () => {
@@ -487,42 +660,65 @@ const SalesPersonRequirement = () => {
     setIsModalOpen(true);
   };
 
-  const handleEdit = (record) => {
+  const handleEdit = async (record) => {
     setEditingId(record.id);
-    const recordModules = [
-      ...(record.requirements || []).map((r) => r.module),
-      ...(record.modulesAgreed || []),
-    ].filter(Boolean);
-    const missingModules = recordModules.filter(
-      (m) => !allModuleOptions.some((o) => o.toLowerCase() === m.toLowerCase()),
-    );
-    if (missingModules.length > 0) {
-      setModuleOptions((prev) => [
-        ...(prev.length > 0 ? prev : DEFAULT_MODULE_OPTIONS),
-        ...missingModules,
-      ]);
-    }
-    setFormData({
-      ...record,
-      assignedEmployees: record.assignedEmployees || [],
-      requirements:
-        record.requirements && record.requirements.length > 0
-          ? record.requirements
-          : [{ module: "", description: "" }],
-      hasNewRequirements: record.hasNewRequirements || false,
-      serviceCategory: record.serviceCategory || "",
-      eInvoiceAgreedRate: record.eInvoiceAgreedRate ?? "",
-      eInvoiceCount: record.eInvoiceCount ?? "",
-      eInvoiceDescription: record.eInvoiceDescription ?? "",
-      modulesAgreed: record.modulesAgreed || [],
-      productsCommitted: record.productsCommitted || {
-        mobileApp: { committed: false, description: "" },
-        bondtime: { committed: false, description: "" },
-        topline: { committed: false, description: "" },
-        salesdoodWeb: { committed: false, description: "" },
-      },
-    });
+    setLoadingEdit(true);
     setIsModalOpen(true);
+    setFormData(initialFormState);
+    try {
+      const fresh = await fetchRequirementById(record.id);
+      const data = fresh || record;
+      const recordModules = [
+        ...(data.requirements || []).map((r) => r.module),
+        ...(data.modulesAgreed || []),
+      ].filter(Boolean);
+      const missingModules = recordModules.filter(
+        (m) => !allModuleOptions.some((o) => o.toLowerCase() === m.toLowerCase()),
+      );
+      if (missingModules.length > 0) {
+        setModuleOptions((prev) => [
+          ...(prev.length > 0 ? prev : DEFAULT_MODULE_OPTIONS),
+          ...missingModules,
+        ]);
+      }
+      setFormData({
+        ...data,
+        assignedEmployees: data.assignedEmployees || [],
+        requirements:
+          data.requirements && data.requirements.length > 0
+            ? data.requirements
+            : [{ module: "", description: "" }],
+        hasNewRequirements: data.hasNewRequirements || false,
+        serviceCategory: data.serviceCategory || "",
+        eInvoiceAgreedRate: data.eInvoiceAgreedRate ?? "",
+        eInvoiceRateCurrency: data.eInvoiceRateCurrency || "Fils",
+        eInvoiceCount: data.eInvoiceCount ?? "",
+        eInvoiceDescription: data.eInvoiceDescription ?? "",
+        modulesAgreed: data.modulesAgreed || [],
+        productsCommitted: data.productsCommitted || {
+          mobileApp: { committed: false, description: "" },
+          bondtime: { committed: false, description: "" },
+          topline: { committed: false, description: "" },
+          salesdoodWeb: { committed: false, description: "" },
+        },
+      });
+    } catch (err) {
+      console.error("Failed to fetch sales request for edit", err);
+      alert("Failed to load record for editing. Please try again.");
+      setIsModalOpen(false);
+    } finally {
+      setLoadingEdit(false);
+    }
+  };
+
+  const handlePrint = async (record) => {
+    setPrintRecord(record);
+    try {
+      const fresh = await fetchRequirementById(record.id);
+      if (fresh) setPrintRecord(fresh);
+    } catch (err) {
+      console.error("Failed to fetch sales request for print", err);
+    }
   };
 
   const handleDelete = (id) => {
@@ -531,9 +727,64 @@ const SalesPersonRequirement = () => {
     }
   };
 
-  const buildRequirementPayload = (record) => ({
+  const allowDrop = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const onDragStart = (e, recordId) => {
+    e.dataTransfer.setData("recordId", recordId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  // Drag a card into another status column -> persist the new status via API
+  const handleStatusDrop = async (e, newStatus) => {
+    e.preventDefault();
+    const recordId = e.dataTransfer.getData("recordId");
+    if (!recordId) return;
+
+    const existing = requirements.find(
+      (r) => String(r.id) === String(recordId),
+    );
+    if (!existing || existing.status === newStatus) return;
+
+    setStatusUpdatingId(recordId);
+    try {
+      const fresh = await fetchRequirementById(recordId);
+      const record = { ...(fresh || existing), status: newStatus };
+      const response = await request({
+        url: `${BASE_URL}/api/SalesRequest`,
+        method: "POST",
+        data: buildRequirementPayload(record, record.id),
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (response?.result !== "Saved") {
+        throw new Error(response?.result || "Status update failed");
+      }
+
+      setRequirements((prev) =>
+        prev.map((r) =>
+          String(r.id) === String(recordId) ? { ...r, status: newStatus } : r,
+        ),
+      );
+      await fetchRequirements(searchTerm, filterStatus);
+    } catch (err) {
+      console.error("Failed to update requirement status", err);
+      alert(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update status. Please try again.",
+      );
+      await fetchRequirements(searchTerm, filterStatus);
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  };
+
+  const buildRequirementPayload = (record, recordId = editingId) => ({
     cmpcode: COMPANY_CODE,
-    mode: editingId ? "UPDATE" : "SAVE",
+    mode: "SAVE",
     clientName: record.clientName,
     customClientName: record.customClientName,
     contactPerson: record.contactPerson,
@@ -551,6 +802,7 @@ const SalesPersonRequirement = () => {
     dataTransferOldSoftware: record.dataTransferOldSoftware,
     dataTransferVolume: record.dataTransferVolume,
     eInvoiceAgreedRate: record.eInvoiceAgreedRate,
+    eInvoiceRateCurrency: record.eInvoiceRateCurrency || "Fils",
     eInvoiceCount: record.eInvoiceCount,
     eInvoiceDescription: record.eInvoiceDescription,
     estimatedLiveDate: record.estimatedLiveDate,
@@ -560,7 +812,7 @@ const SalesPersonRequirement = () => {
     status: record.status,
     modulesAgreed: record.modulesAgreed,
     productsCommitted: record.productsCommitted,
-    id: editingId || "",
+    id: recordId || "",
   });
 
   const handleSubmit = async (e) => {
@@ -601,16 +853,6 @@ const SalesPersonRequirement = () => {
 
       const savedId = response?.id || editingId;
 
-      if (editingId) {
-        setRequirements((prev) =>
-          prev.map((r) =>
-            r.id === editingId ? { ...record, id: savedId } : r,
-          ),
-        );
-      } else {
-        setRequirements((prev) => [{ ...record, id: savedId }, ...prev]);
-      }
-
       console.log("SalesRequest saved:", response);
       alert(`Requirement saved successfully! (${savedId})`);
 
@@ -619,6 +861,7 @@ const SalesPersonRequirement = () => {
       setFormData(initialFormState);
       setIsCustomClient(false);
       setClientSearchQuery("");
+      await fetchRequirements(searchTerm, filterStatus);
     } catch (err) {
       console.error("Failed to save requirement:", err);
       alert(
@@ -638,14 +881,24 @@ const SalesPersonRequirement = () => {
       c.accountCode.toLowerCase().includes(clientSearchQuery.toLowerCase()),
   );
 
-  const filteredRequirements = requirements.filter((item) => {
-    const matchesSearch = item.clientName
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      filterStatus === "All" || item.status === filterStatus;
-    return matchesSearch && matchesStatus;
-  });
+  // Server-side filtering (status + free text) applied in fetchRequirements
+  const filteredRequirements = requirements;
+
+  // Records grouped by status for the kanban columns
+  const requirementsByStatus = useMemo(() => {
+    const grouped = {};
+    KANBAN_COLUMNS.forEach((col) => {
+      grouped[col.status] = [];
+    });
+    filteredRequirements.forEach((record) => {
+      const key = STATUSES.includes(record.status)
+        ? record.status
+        : "Pending";
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(record);
+    });
+    return grouped;
+  }, [filteredRequirements]);
 
   return (
     <div className="p-4 relative">
@@ -660,13 +913,41 @@ const SalesPersonRequirement = () => {
               implementation details.
             </p>
           </div>
-          <button
-            onClick={handleOpenCreateModal}
-            className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
-          >
-            <Plus size={18} />
-            Log New Requirement
-          </button>
+          <div className="flex gap-2 flex-wrap items-center">
+            <div className="flex bg-white border border-gray-300 rounded-lg overflow-hidden">
+              <button
+                onClick={() => setView("list")}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition ${
+                  view === "list"
+                    ? "bg-blue-600 text-white"
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+                title="List View"
+              >
+                <List size={16} />
+                List
+              </button>
+              <button
+                onClick={() => setView("kanban")}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition ${
+                  view === "kanban"
+                    ? "bg-blue-600 text-white"
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+                title="Kanban View"
+              >
+                <Grid3X3 size={16} />
+                Kanban
+              </button>
+            </div>
+            <button
+              onClick={handleOpenCreateModal}
+              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
+            >
+              <Plus size={18} />
+              Log New Requirement
+            </button>
+          </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
@@ -690,10 +971,11 @@ const SalesPersonRequirement = () => {
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-gray-700"
             >
               <option value="All">All Status</option>
-              <option value="Pending">Pending</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-              <option value="On Hold">On Hold</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
             <button
               onClick={() => setShowAddEmp(true)}
@@ -705,8 +987,182 @@ const SalesPersonRequirement = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
+        {/* Kanban Board View */}
+        {view === "kanban" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {KANBAN_COLUMNS.map((col) => {
+              const colRecords = requirementsByStatus[col.status] || [];
+              return (
+                <div
+                  key={col.status}
+                  onDragOver={allowDrop}
+                  onDrop={(e) => handleStatusDrop(e, col.status)}
+                  className={`bg-gray-50 rounded-xl border border-gray-200 border-t-4 ${col.accent} flex flex-col min-h-[320px] max-h-[calc(100vh-300px)]`}
+                >
+                  <div className="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between bg-white rounded-t-lg">
+                    <span
+                      className={`text-sm font-semibold px-2 py-0.5 rounded-full border ${
+                        STATUS_COLORS[col.status] || STATUS_COLORS.Pending
+                      }`}
+                    >
+                      {col.status}
+                    </span>
+                    <span className="text-[10px] text-gray-400">
+                      {colRecords.length} record{colRecords.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <div className="p-2 space-y-2 flex-1 overflow-y-auto">
+                    {colRecords.length > 0 ? (
+                      colRecords.map((record) => (
+                        <div
+                          key={record.id}
+                          draggable={statusUpdatingId !== record.id}
+                          onDragStart={(e) => onDragStart(e, record.id)}
+                          className={`bg-white border border-gray-200 rounded-lg p-2.5 shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition ${
+                            statusUpdatingId === record.id
+                              ? "opacity-60 cursor-wait"
+                              : ""
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-1 mb-1">
+                            <span className="text-[10px] font-semibold text-blue-600">
+                              {record.id}
+                            </span>
+                            {statusUpdatingId === record.id ? (
+                              <span className="flex items-center gap-1 text-[9px] text-blue-600 font-medium">
+                                <Loader2 size={10} className="animate-spin" />
+                                Updating
+                              </span>
+                            ) : (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium border whitespace-nowrap ${
+                                  STATUS_COLORS[record.status] ||
+                                  STATUS_COLORS.Pending
+                                }`}
+                              >
+                                {record.status}
+                              </span>
+                            )}
+                          </div>
+
+                          <div
+                            className="text-xs font-medium text-gray-800 mb-1 line-clamp-2"
+                            title={record.clientName}
+                          >
+                            {record.clientName}
+                          </div>
+                          <div
+                            className="text-[10px] text-gray-500 truncate mb-1.5"
+                            title={record.serviceType || ""}
+                          >
+                            {record.serviceType || "-"}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-600 mb-1.5">
+                            <span className="flex items-center gap-0.5">
+                              <Building2 size={10} />
+                              {record.branchCount || 0} Br
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <MapPin size={10} />
+                              {record.locationCount || 0} Loc
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <UserCheck size={10} />
+                              {record.usersCount || 0} Users
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between text-[10px] mb-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full font-medium ${
+                                record.dataTransfer === "Yes"
+                                  ? "bg-purple-100 text-purple-700"
+                                  : "bg-gray-100 text-gray-600"
+                              }`}
+                              title="Data Transfer"
+                            >
+                              <Database size={9} className="inline mr-0.5" />
+                              {record.dataTransfer || "No"}
+                            </span>
+                            <span className="flex items-center gap-0.5 text-gray-500">
+                              <CalendarClock size={10} />
+                              {record.estimatedLiveDate || "-"}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1">
+                            {record.assignedEmployees &&
+                            record.assignedEmployees.length > 0 ? (
+                              <>
+                                {record.assignedEmployees
+                                  .slice(0, 3)
+                                  .map((emp, i) => (
+                                    <span
+                                      key={`${emp}-${i}`}
+                                      className="bg-gray-100 border border-gray-200 text-gray-700 text-[9px] px-1.5 py-0.5 rounded-full"
+                                    >
+                                      {emp}
+                                    </span>
+                                  ))}
+                                {record.assignedEmployees.length > 3 && (
+                                  <span className="text-blue-600 text-[9px] font-medium">
+                                    +{record.assignedEmployees.length - 3} more
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-gray-400 text-[9px]">
+                                Unassigned
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex justify-end gap-1 mt-2 pt-1.5 border-t border-gray-100">
+                            <button
+                              onClick={() => handleEdit(record)}
+                              className="p-1 text-blue-600 hover:bg-blue-50 rounded transition"
+                              title="Edit Entry"
+                            >
+                              <Edit size={12} />
+                            </button>
+                            <button
+                              onClick={() => handlePrint(record)}
+                              className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
+                              title="Print Preview"
+                            >
+                              <Printer size={12} />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(record.id)}
+                              className="p-1 text-red-500 hover:bg-red-50 rounded transition"
+                              title="Delete Entry"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : loadingRequirements ? (
+                      <div className="text-center text-[11px] text-gray-400 py-6">
+                        Loading requirements...
+                      </div>
+                    ) : (
+                      <div className="text-center text-[11px] text-gray-400 py-6">
+                        Drop requirements here
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Table List View */}
+        {view === "list" && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-gray-100 text-gray-700 text-xs font-semibold border-b border-gray-200">
@@ -732,7 +1188,13 @@ const SalesPersonRequirement = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 text-xs text-gray-600">
-                {filteredRequirements.length > 0 ? (
+                {loadingRequirements ? (
+                  <tr>
+                    <td colSpan="11" className="p-6 text-center text-gray-400">
+                      Loading requirements...
+                    </td>
+                  </tr>
+                ) : filteredRequirements.length > 0 ? (
                   filteredRequirements.map((record) => (
                     <tr key={record.id} className="hover:bg-gray-50 transition">
                       <td className="px-3 py-2.5 font-semibold text-blue-600 whitespace-nowrap">
@@ -822,7 +1284,7 @@ const SalesPersonRequirement = () => {
                             <Edit size={14} />
                           </button>
                           <button
-                            onClick={() => setPrintRecord(record)}
+                            onClick={() => handlePrint(record)}
                             className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
                             title="Print Preview"
                           >
@@ -849,7 +1311,8 @@ const SalesPersonRequirement = () => {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        )}
 
         {/* Add/Edit Modal */}
         <Modal
@@ -1329,8 +1792,8 @@ const SalesPersonRequirement = () => {
                   E-Invoicing
                 </label>
                 <span className="text-xs text-cyan-700/70">
-                  Agreed rate per invoice, expected invoice count and a short
-                  note for this scope.
+                  Agreed rate per invoice (choose Fils or Dirhams), expected
+                  invoice count and a short note for this scope.
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1338,16 +1801,31 @@ const SalesPersonRequirement = () => {
                   <label className="block text-xs font-medium text-cyan-700 mb-1">
                     Agreed Rate / Invoice
                   </label>
-                  <input
-                    type="number"
-                    name="eInvoiceAgreedRate"
-                    min="0"
-                    step="0.01"
-                    placeholder="e.g. 0.50"
-                    value={formData.eInvoiceAgreedRate}
-                    onChange={handleInputChange}
-                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      name="eInvoiceAgreedRate"
+                      min="0"
+                      step="0.01"
+                      placeholder="e.g. 6"
+                      value={formData.eInvoiceAgreedRate}
+                      onChange={handleInputChange}
+                      className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                    />
+                    <select
+                      name="eInvoiceRateCurrency"
+                      value={formData.eInvoiceRateCurrency || "Fils"}
+                      onChange={handleInputChange}
+                      title="Rate currency"
+                      className="border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white shrink-0"
+                    >
+                      {EINVOICE_RATE_CURRENCIES.map((cur) => (
+                        <option key={cur} value={cur}>
+                          {cur}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-cyan-700 mb-1">
@@ -1555,7 +2033,7 @@ const SalesPersonRequirement = () => {
               </button>
               <button
                 type="submit"
-                disabled={savingRequirement}
+                disabled={savingRequirement || loadingEdit}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {savingRequirement

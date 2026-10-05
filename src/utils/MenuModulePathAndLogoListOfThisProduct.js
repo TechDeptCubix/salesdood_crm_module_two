@@ -121,6 +121,11 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
+    menu_id: "Sales_Person_Requirement",
+    url_path: "/salesperson_requirement",
+    image: view_sales_order_list,
+  },
+  {
     menu_id: "Finance_Dashboard",
     url_path: "/financeMainDashboard",
     image: view_sales_order_list,
@@ -625,7 +630,7 @@ const menu_list = [
     url_path: "/vacancyLossAnalysis",
     image: view_sales_order_list,
   },
-  
+
   {
     menu_id: "Maintenance_Register",
     url_path: "/maintenanceRegister",

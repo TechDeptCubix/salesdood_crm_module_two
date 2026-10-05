@@ -32,12 +32,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     fontSize: 9,
     fontFamily: "Manrope",
-    color: "#222",
+    color: "#1e293b",
     position: "relative",
   },
   headerSpace: {
     width: "100%",
-    height: 75,
+    height: 70,
+    marginBottom: 10,
   },
   header_image: {
     width: "100%",
@@ -46,85 +47,150 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    display: "flex",
-    flexDirection: "column",
   },
+  // Document Title Header
   titleContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    borderBottomWidth: 2,
+    borderBottomColor: "#0f172a",
     paddingBottom: 6,
-    marginTop: 8,
+    marginBottom: 12,
   },
   mainTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "bold",
     textTransform: "uppercase",
     letterSpacing: 0.5,
+    color: "#0f172a",
   },
-  splitInfoContainer: {
-    flexDirection: "row",
-    marginBottom: 14,
-    paddingVertical: 4,
-  },
-  leftBox: {
-    flex: 1.2,
-    paddingRight: 10,
-  },
-  rightBox: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 7,
-    color: "#201f1fff",
-    textTransform: "uppercase",
-    marginBottom: 3,
-    fontWeight: "bold",
-  },
-  value: {
+  docIdText: {
     fontSize: 9,
     fontWeight: "bold",
+    color: "#475569",
   },
-  metaRow: {
+
+  // Structured Grid Tables
+  tableContainer: {
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    marginBottom: 10,
+  },
+  tableHeaderBar: {
+    backgroundColor: "#f1f5f9",
+    borderBottomWidth: 1,
+    borderBottomColor: "#cbd5e1",
+    paddingHorizontal: 8,
+    paddingVertical: 5,
     flexDirection: "row",
-    minHeight: 18,
+    justifyContent: "space-between",
     alignItems: "center",
   },
-  metaLabelCell: {
-    width: "45%",
-    paddingVertical: 2,
-    fontSize: 7,
-    color: "#201f1fff",
-    fontWeight: "bold",
-    textTransform: "uppercase",
-  },
-  metaValueCell: {
-    width: "55%",
-    paddingVertical: 2,
+  tableHeaderText: {
     fontSize: 9,
     fontWeight: "bold",
-  },
-  sectionBox: {
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
+    color: "#0f172a",
     textTransform: "uppercase",
-    marginBottom: 8,
-    paddingBottom: 4,
+    letterSpacing: 0.4,
+  },
+  tableRow: {
+    flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-    color: "#333",
+    borderBottomColor: "#e2e8f0",
+    minHeight: 22,
+    alignItems: "center",
   },
-  descriptionText: {
-    fontSize: 9,
-    color: "#444",
-    lineHeight: 1.5,
+  lastTableRow: {
+    borderBottomWidth: 0,
   },
+
+  // Cell Styles
+  cellHeader: {
+    backgroundColor: "#f8fafc",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    fontSize: 8,
+    fontWeight: "bold",
+    color: "#475569",
+    textTransform: "uppercase",
+    borderRightWidth: 1,
+    borderRightColor: "#e2e8f0",
+  },
+  cellValue: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    fontSize: 8.5,
+    color: "#0f172a",
+    borderRightWidth: 1,
+    borderRightColor: "#e2e8f0",
+  },
+  cellValueLast: {
+    borderRightWidth: 0,
+  },
+
+  // Metrics Bar Style
+  metricsBar: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    backgroundColor: "#f8fafc",
+    marginBottom: 10,
+  },
+  metricCell: {
+    flex: 1,
+    paddingVertical: 6,
+    alignItems: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#cbd5e1",
+  },
+  metricCellLast: {
+    borderRightWidth: 0,
+  },
+  metricLabel: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: "#64748b",
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  metricValue: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+
+  // Minimal Badges / Tags
+  tagContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    padding: 6,
+  },
+  tag: {
+    backgroundColor: "#e2e8f0",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    marginRight: 4,
+    marginBottom: 4,
+  },
+  tagText: {
+    fontSize: 7.5,
+    color: "#334155",
+    fontWeight: "bold",
+  },
+
+  // Notes & Multi-line Text Block
+  notesBlock: {
+    padding: 8,
+    fontSize: 8.5,
+    color: "#334155",
+    lineHeight: 1.4,
+  },
+
+  // Page Footer & Signatures
   signatureSection: {
     position: "absolute",
     bottom: 20,
@@ -141,13 +207,14 @@ const styles = StyleSheet.create({
   signatureLine: {
     width: "100%",
     borderBottomWidth: 1,
-    borderBottomColor: "#000",
+    borderBottomColor: "#475569",
     marginBottom: 4,
   },
   signatureLabel: {
     fontSize: 8,
     fontWeight: "bold",
     textAlign: "center",
+    color: "#475569",
   },
   pageNumberText: {
     position: "absolute",
@@ -156,237 +223,7 @@ const styles = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 8,
-    color: "#444",
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    textAlign: "center",
-    fontSize: 8,
-    fontWeight: "bold",
-  },
-  statusBadgePending: {
-    backgroundColor: "#f3f4f6",
-    color: "#6b7280",
-  },
-  statusBadgeInProgress: {
-    backgroundColor: "#dbeafe",
-    color: "#1e40af",
-  },
-  statusBadgeCompleted: {
-    backgroundColor: "#dcfce7",
-    color: "#166534",
-  },
-  statusBadgeOnHold: {
-    backgroundColor: "#fef9c3",
-    color: "#854d0e",
-  },
-  infoBox: {
-    backgroundColor: "#f8fafc",
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  infoBoxTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#334155",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e2e8f0",
-  },
-  infoRow: {
-    flexDirection: "row",
-    marginBottom: 3,
-  },
-  infoLabel: {
-    fontSize: 8,
-    fontWeight: "bold",
-    color: "#475569",
-    width: "35%",
-  },
-  infoValue: {
-    fontSize: 8,
-    color: "#334155",
-  },
-  requirementBox: {
-    backgroundColor: "#f0fdf4",
-    borderWidth: 1,
-    borderColor: "#bbf7d0",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  requirementTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#166534",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#bbf7d0",
-  },
-  reqRow: {
-    flexDirection: "row",
-    marginBottom: 4,
-    paddingBottom: 4,
-    // borderBottomWidth: 1,
-    // borderBottomColor: "#e2e8f0",
-  },
-  reqModule: {
-    width: "30%",
-    fontSize: 8,
-    fontWeight: "bold",
-    color: "#166534",
-  },
-  reqDesc: {
-    width: "70%",
-    fontSize: 8,
-    color: "#444",
-  },
-  dataTransferBox: {
-    backgroundColor: "#faf5ff",
-    borderWidth: 1,
-    borderColor: "#d8b4fe",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  dataTransferTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#7e22ce",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#d8b4fe",
-  },
-  scheduleBox: {
-    backgroundColor: "#eff6ff",
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 2,
-  },
-  scheduleTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#1e40af",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#bfdbfe",
-  },
-  techChip: {
-    display: "inline",
-    backgroundColor: "#e0f2fe",
-    borderWidth: 1,
-    borderColor: "#bae6fd",
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginRight: 6,
-    marginBottom: 4,
-  },
-  techChipText: {
-    fontSize: 8,
-    color: "#0369a1",
-    fontWeight: "bold",
-  },
-  eInvoiceBox: {
-    backgroundColor: "#ecfeff",
-    borderWidth: 1,
-    borderColor: "#a5f3fc",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  eInvoiceTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#155e75",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#a5f3fc",
-  },
-  agreedBox: {
-    backgroundColor: "#eff6ff",
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  agreedTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#1e40af",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#bfdbfe",
-  },
-  addOnBox: {
-    backgroundColor: "#fffbeb",
-    borderWidth: 1,
-    borderColor: "#fde68a",
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 12,
-  },
-  addOnTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#92400e",
-    marginBottom: 6,
-    textTransform: "uppercase",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#fde68a",
-  },
-  addOnRow: {
-    flexDirection: "row",
-    marginBottom: 4,
-    paddingBottom: 4,
-  },
-  addOnName: {
-    width: "30%",
-    fontSize: 8,
-    fontWeight: "bold",
-    color: "#92400e",
-  },
-  addOnDesc: {
-    width: "70%",
-    fontSize: 8,
-    color: "#444",
-  },
-  moduleChip: {
-    display: "inline",
-    backgroundColor: "#dbeafe",
-    borderWidth: 1,
-    borderColor: "#93c5fd",
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginRight: 6,
-    marginBottom: 4,
-  },
-  moduleChipText: {
-    fontSize: 8,
-    color: "#1e40af",
-    fontWeight: "bold",
+    color: "#64748b",
   },
 });
 
@@ -400,21 +237,10 @@ const PRODUCT_LABELS = {
 const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
   if (!record) return <Document />;
 
-  const getStatusStyle = (status) => {
-    switch (status) {
-      case "Completed":
-        return [styles.statusBadge, styles.statusBadgeCompleted];
-      case "In Progress":
-        return [styles.statusBadge, styles.statusBadgeInProgress];
-      case "On Hold":
-        return [styles.statusBadge, styles.statusBadgeOnHold];
-      default:
-        return [styles.statusBadge, styles.statusBadgePending];
-    }
-  };
-
   const assigned = record.assignedEmployees || [];
-  const requirements = record.hasNewRequirements ? record.requirements || [] : [];
+  const requirements = record.hasNewRequirements
+    ? record.requirements || []
+    : [];
   const modulesAgreed = record.modulesAgreed || [];
   const productsCommitted = record.productsCommitted || {};
   const committedProducts = Object.keys(PRODUCT_LABELS)
@@ -428,6 +254,7 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        {/* Header Image */}
         {REPORT_HEADER_IMAGE && (
           <View style={styles.headerSpace} fixed>
             <Image src={REPORT_HEADER_IMAGE} style={styles.header_image} />
@@ -435,215 +262,238 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
         )}
 
         <View style={styles.contentWrapper}>
+          {/* Document Title Header Bar */}
           <View style={styles.titleContainer}>
-            <Text style={styles.mainTitle}>Salesperson Requirement Form</Text>
+            <Text style={styles.mainTitle}>JOB REQUEST FORM</Text>
+            <Text style={styles.docIdText}>REF #: {record.id || "N/A"}</Text>
           </View>
 
-          {/* Client Info + Meta */}
-          <View style={styles.splitInfoContainer}>
-            <View style={styles.leftBox}>
-              <Text style={styles.label}>Client / Account</Text>
-              <Text style={[styles.value, { fontSize: 10, marginBottom: 6 }]}>
+          {/* 1. Account & Service Metadata Grid */}
+          <View style={styles.tableContainer}>
+            {/* Row 1: Client & Category */}
+            <View style={styles.tableRow}>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Client / Account
+              </Text>
+              <Text
+                style={[styles.cellValue, { width: "32%", fontWeight: "bold" }]}
+              >
                 {record.clientName || "-"}
               </Text>
-
-              <Text style={styles.label}>Contact Person</Text>
-              <Text style={styles.value}>{record.contactPerson || "-"}</Text>
-
-              <View style={{ marginTop: 4 }}>
-                <Text style={styles.label}>Phone</Text>
-                <Text style={styles.value}>{record.contactPhone || "N/A"}</Text>
-              </View>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Service Category
+              </Text>
+              <Text
+                style={[
+                  styles.cellValue,
+                  styles.cellValueLast,
+                  { width: "32%" },
+                ]}
+              >
+                {record.serviceCategory || "-"}
+              </Text>
             </View>
 
-            <View style={styles.rightBox}>
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Requirement ID</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.id || "-"}</Text>
-                </View>
-              </View>
+            {/* Row 2: Contact & Service Type */}
+            <View style={styles.tableRow}>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Contact Person
+              </Text>
+              <Text style={[styles.cellValue, { width: "32%" }]}>
+                {record.contactPerson || "-"}
+              </Text>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Service Type
+              </Text>
+              <Text
+                style={[
+                  styles.cellValue,
+                  styles.cellValueLast,
+                  { width: "32%" },
+                ]}
+              >
+                {record.serviceType || "-"}
+              </Text>
+            </View>
 
-              {/* <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Status</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text style={getStatusStyle(record.status)}>
-                    {record.status || "-"}
-                  </Text>
-                </View>
-              </View> */}
+            {/* Row 3: Phone & Data Transfer */}
+            <View style={styles.tableRow}>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Phone Number
+              </Text>
+              <Text style={[styles.cellValue, { width: "32%" }]}>
+                {record.contactPhone || "N/A"}
+              </Text>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Data Transfer
+              </Text>
+              <Text
+                style={[
+                  styles.cellValue,
+                  styles.cellValueLast,
+                  { width: "32%" },
+                ]}
+              >
+                {record.dataTransfer || "No"}
+              </Text>
+            </View>
 
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Service Category</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.serviceCategory || "-"}</Text>
-                </View>
-              </View>
-
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Service Type</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.serviceType || "-"}</Text>
-                </View>
-              </View>
-
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Data Transfer</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.dataTransfer || "No"}</Text>
-                </View>
-              </View>
-
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Est. Live Date</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.estimatedLiveDate || "-"}</Text>
-                </View>
-              </View>
-              <View style={styles.metaRow}>
-                <View style={styles.metaLabelCell}>
-                  <Text>Next Follow-up Date</Text>
-                </View>
-                <View style={styles.metaValueCell}>
-                  <Text>{record.nextScheduleDate || "-"}</Text>
-                </View>
-              </View>
+            {/* Row 4: Key Dates */}
+            <View style={[styles.tableRow, styles.lastTableRow]}>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Est. Live Date
+              </Text>
+              <Text style={[styles.cellValue, { width: "32%" }]}>
+                {record.estimatedLiveDate || "-"}
+              </Text>
+              <Text style={[styles.cellHeader, { width: "18%" }]}>
+                Next Follow-Up
+              </Text>
+              <Text
+                style={[
+                  styles.cellValue,
+                  styles.cellValueLast,
+                  { width: "32%" },
+                ]}
+              >
+                {record.nextScheduleDate || "-"}
+              </Text>
             </View>
           </View>
 
-          {/* Branch / Location / Users Counts */}
-          <View style={styles.infoBox}>
-            {/* <Text style={styles.infoBoxTitle}>Scope Overview</Text> */}
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.infoLabel}>Branches</Text>
-                <Text
-                  style={[
-                    styles.infoValue,
-                    { fontSize: 12, fontWeight: "bold" },
-                  ]}
-                >
-                  {record.branchCount || "-"}
-                </Text>
-              </View>
-              <View
-                style={{
-                  flex: 1,
-                  borderLeftWidth: 1,
-                  borderLeftColor: "#e2e8f0",
-                  paddingLeft: 10,
-                }}
-              >
-                <Text style={styles.infoLabel}>Locations</Text>
-                <Text
-                  style={[
-                    styles.infoValue,
-                    { fontSize: 12, fontWeight: "bold" },
-                  ]}
-                >
-                  {record.locationCount || "-"}
-                </Text>
-              </View>
-              <View
-                style={{
-                  flex: 1,
-                  borderLeftWidth: 1,
-                  borderLeftColor: "#e2e8f0",
-                  paddingLeft: 10,
-                }}
-              >
-                <Text style={styles.infoLabel}>Users</Text>
-                <Text
-                  style={[
-                    styles.infoValue,
-                    { fontSize: 12, fontWeight: "bold" },
-                  ]}
-                >
-                  {record.usersCount || "-"}
-                </Text>
-              </View>
+          {/* 2. Scope Metrics Header Strip */}
+          <View style={styles.metricsBar}>
+            <View style={styles.metricCell}>
+              <Text style={styles.metricLabel}>Branches</Text>
+              <Text style={styles.metricValue}>
+                {record.branchCount || "0"}
+              </Text>
+            </View>
+            <View style={styles.metricCell}>
+              <Text style={styles.metricLabel}>Locations</Text>
+              <Text style={styles.metricValue}>
+                {record.locationCount || "0"}
+              </Text>
+            </View>
+            <View style={[styles.metricCell, styles.metricCellLast]}>
+              <Text style={styles.metricLabel}>Total Users</Text>
+              <Text style={styles.metricValue}>{record.usersCount || "0"}</Text>
             </View>
           </View>
 
-          {/* Assigned Technicians */}
-          <View style={{ marginBottom: 12 }}>
-            <Text style={styles.label}>Assigned Person(s)</Text>
-            <View
-              style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}
-            >
+          {/* 3. Assigned Personnel Table */}
+          <View style={styles.tableContainer}>
+            <View style={styles.tableHeaderBar}>
+              <Text style={styles.tableHeaderText}>Assigned Personnel</Text>
+            </View>
+            <View style={styles.tagContainer}>
               {assigned.length > 0 ? (
                 assigned.map((emp, i) => (
-                  <View key={i} style={styles.techChip}>
-                    <Text style={styles.techChipText}>{emp}</Text>
+                  <View key={i} style={styles.tag}>
+                    <Text style={styles.tagText}>{emp}</Text>
                   </View>
                 ))
               ) : (
-                <Text style={{ fontSize: 8, color: "#999" }}>Unassigned</Text>
+                <Text style={{ fontSize: 8, color: "#94a3b8", padding: 2 }}>
+                  Unassigned
+                </Text>
               )}
             </View>
           </View>
 
-          {/* Requirements */}
+          {/* 4. Requirements & Customizations Table */}
           {record.hasNewRequirements && (
-            <View style={styles.requirementBox}>
-              <Text style={styles.requirementTitle}>
-                Requirements &amp; Customizations
-              </Text>
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>
+                  Requirements & Customizations
+                </Text>
+              </View>
               {requirements.length > 0 ? (
                 requirements.map((req, i) => (
-                  <View key={i} style={styles.reqRow}>
-                    <Text style={styles.reqModule}>{req.module || "-"}:</Text>
-                    <Text style={styles.reqDesc}>
-                      {req.description || "No description"}
+                  <View
+                    key={i}
+                    style={[
+                      styles.tableRow,
+                      i === requirements.length - 1 ? styles.lastTableRow : {},
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.cellHeader,
+                        { width: "30%", backgroundColor: "#ffffff" },
+                      ]}
+                    >
+                      {req.module || "General"}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.cellValue,
+                        styles.cellValueLast,
+                        { width: "70%" },
+                      ]}
+                    >
+                      {req.description || "No description provided"}
                     </Text>
                   </View>
                 ))
               ) : (
-                <Text style={styles.descriptionText}>
+                <Text style={styles.notesBlock}>
                   No requirements specified.
                 </Text>
               )}
             </View>
           )}
 
-          {/* Modules Agreed */}
+          {/* 5. Modules Agreed Table */}
           {modulesAgreed.length > 0 && (
-            <View style={styles.agreedBox}>
-              <Text style={styles.agreedTitle}>Modules Agreed</Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>Modules Agreed</Text>
+              </View>
+              <View style={styles.tagContainer}>
                 {modulesAgreed.map((module, i) => (
-                  <View key={i} style={styles.moduleChip}>
-                    <Text style={styles.moduleChipText}>{module}</Text>
+                  <View key={i} style={styles.tag}>
+                    <Text style={styles.tagText}>{module}</Text>
                   </View>
                 ))}
               </View>
             </View>
           )}
 
-          {/* Add on Committed */}
+          {/* 6. Add-Ons & Committed Products */}
           {committedProducts.length > 0 && (
-            <View style={styles.addOnBox}>
-              <Text style={styles.addOnTitle}>Add on Committed</Text>
-              {committedProducts.map((product) => (
-                <View key={product.key} style={styles.addOnRow}>
-                  <Text style={styles.addOnName}>
-                    {product.committed ? `${product.label}:` : `${product.label} (Optional):`}
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>
+                  Committed Add-Ons & Products
+                </Text>
+              </View>
+              {committedProducts.map((product, i) => (
+                <View
+                  key={product.key}
+                  style={[
+                    styles.tableRow,
+                    i === committedProducts.length - 1
+                      ? styles.lastTableRow
+                      : {},
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.cellHeader,
+                      { width: "30%", backgroundColor: "#ffffff" },
+                    ]}
+                  >
+                    {product.label} {product.committed ? "" : "(Optional)"}
                   </Text>
-                  <Text style={styles.addOnDesc}>
+                  <Text
+                    style={[
+                      styles.cellValue,
+                      styles.cellValueLast,
+                      { width: "70%" },
+                    ]}
+                  >
                     {product.description || "Committed"}
                   </Text>
                 </View>
@@ -651,93 +501,119 @@ const SalesPersonRequirementPDF = ({ record, REPORT_HEADER_IMAGE }) => {
             </View>
           )}
 
-          {/* E-Invoicing */}
+          {/* 7. E-Invoicing Specifications */}
           {(record.eInvoiceAgreedRate ||
             record.eInvoiceCount ||
             record.eInvoiceDescription) && (
-            <View style={styles.eInvoiceBox}>
-              <Text style={styles.eInvoiceTitle}>E-Invoicing</Text>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Agreed Rate / Invoice:</Text>
-                <Text style={styles.infoValue}>
-                  {record.eInvoiceAgreedRate || "-"}
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>
+                  E-Invoicing Specifications
                 </Text>
               </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Invoice Count:</Text>
-                <Text style={styles.infoValue}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.cellHeader, { width: "25%" }]}>
+                  Agreed Rate / Inv
+                </Text>
+                <Text style={[styles.cellValue, { width: "25%" }]}>
+                  {record.eInvoiceAgreedRate
+                    ? `${record.eInvoiceAgreedRate} ${record.eInvoiceRateCurrency || "Fils"}`
+                    : "-"}
+                </Text>
+                <Text style={[styles.cellHeader, { width: "25%" }]}>
+                  Invoice Count
+                </Text>
+                <Text
+                  style={[
+                    styles.cellValue,
+                    styles.cellValueLast,
+                    { width: "25%" },
+                  ]}
+                >
                   {record.eInvoiceCount || "-"}
                 </Text>
               </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Description:</Text>
-                <Text style={styles.infoValue}>
-                  {record.eInvoiceDescription || "-"}
-                </Text>
-              </View>
+              {record.eInvoiceDescription && (
+                <View style={[styles.tableRow, styles.lastTableRow]}>
+                  <Text style={[styles.cellHeader, { width: "25%" }]}>
+                    Description
+                  </Text>
+                  <Text
+                    style={[
+                      styles.cellValue,
+                      styles.cellValueLast,
+                      { width: "75%" },
+                    ]}
+                  >
+                    {record.eInvoiceDescription}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
-          {/* Data Transfer */}
+          {/* 8. Legacy Data Transfer Details */}
           {record.dataTransfer === "Yes" && (
-            <View style={styles.dataTransferBox}>
-              <Text style={styles.dataTransferTitle}>
-                Data Transfer Details
-              </Text>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Old Software:</Text>
-                <Text style={styles.infoValue}>
-                  {record.dataTransferOldSoftware || "-"}
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>
+                  Data Migration Details
                 </Text>
               </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Volume / Details:</Text>
-                <Text style={styles.infoValue}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.cellHeader, { width: "25%" }]}>
+                  Old Software
+                </Text>
+                <Text style={[styles.cellValue, { width: "25%" }]}>
+                  {record.dataTransferOldSoftware || "-"}
+                </Text>
+                <Text style={[styles.cellHeader, { width: "25%" }]}>
+                  Volume / Details
+                </Text>
+                <Text
+                  style={[
+                    styles.cellValue,
+                    styles.cellValueLast,
+                    { width: "25%" },
+                  ]}
+                >
                   {record.dataTransferVolume || "-"}
                 </Text>
               </View>
             </View>
           )}
 
-          {/* Details */}
+          {/* 9. Additional Notes */}
           {record.details && (
-            <View style={styles.sectionBox}>
-              <Text style={styles.sectionTitle}>
-                Additional Details / Notes
-              </Text>
-              <Text style={styles.descriptionText}>{record.details}</Text>
+            <View style={styles.tableContainer} wrap={false}>
+              <View style={styles.tableHeaderBar}>
+                <Text style={styles.tableHeaderText}>
+                  Additional Details & Notes
+                </Text>
+              </View>
+              <Text style={styles.notesBlock}>{record.details}</Text>
             </View>
           )}
-
-          {/* Schedule */}
-          {/* <View style={styles.scheduleBox}>
-            <Text style={styles.scheduleTitle}>Schedule</Text>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Next Schedule Date:</Text>
-              <Text style={styles.infoValue}>
-                {record.nextScheduleDate || "-"}
-              </Text>
-            </View>
-          </View> */}
         </View>
 
-        {/* Page Number */}
+        {/* Page Numbering */}
         <Text
           style={styles.pageNumberText}
           render={({ pageNumber, totalPages }) =>
             `Page ${pageNumber} of ${totalPages}`
           }
+          fixed
         />
 
-        {/* Signature Section */}
-        <View style={styles.signatureSection}>
+        {/* Signatures Footer */}
+        <View style={styles.signatureSection} fixed>
           <View style={styles.signatureCol}>
             <View style={styles.signatureLine} />
             <Text style={styles.signatureLabel}>Salesperson Signature</Text>
           </View>
           <View style={styles.signatureCol}>
             <View style={styles.signatureLine} />
-            <Text style={styles.signatureLabel}>Client Signature</Text>
+            <Text style={styles.signatureLabel}>Client Authorization</Text>
           </View>
         </View>
       </Page>
