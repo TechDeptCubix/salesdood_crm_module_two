@@ -322,9 +322,8 @@ const GenericInvoiceTable = ({
       : (documentData?.salesman || "").toString().trim() || LOGGED_IN_SALESMAN;
 
   const [defaultLocation, setDefaultLocation] = useState(departmentLocation);
-  const [isDefaultLocationReady, setIsDefaultLocationReady] = useState(
-    !useSalesmanLocation,
-  );
+  const [isDefaultLocationReady, setIsDefaultLocationReady] =
+    useState(!useSalesmanLocation);
   const previousDefaultLocationRef = useRef(departmentLocation);
 
   useEffect(() => {
@@ -345,17 +344,14 @@ const GenericInvoiceTable = ({
             `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
           );
           const salesmanList = await response.json();
-          const matched = (Array.isArray(salesmanList) ? salesmanList : []).find(
+          const matched = (
+            Array.isArray(salesmanList) ? salesmanList : []
+          ).find(
             (salesman) =>
               (salesman?.EMP_ID || "").toString().trim() ===
               salesmanCodeForLocation,
           );
-          location = (
-            matched?.Loc ??
-            matched?.locn ??
-            matched?.LOCATION ??
-            ""
-          )
+          location = (matched?.Loc ?? matched?.locn ?? matched?.LOCATION ?? "")
             .toString()
             .trim();
         } catch (err) {
@@ -451,7 +447,7 @@ const GenericInvoiceTable = ({
     activeSuggestionRowId: null,
   });
   const lastValidatedQtyRef = useRef({});
-
+  const promptedStockKeyRef = useRef({}); // rowId -> "code|loc|qty|stock"
   useEffect(() => {
     suggestionStateRef.current = {
       suggestions,
@@ -1646,7 +1642,7 @@ const GenericInvoiceTable = ({
 
       onItemsChange(updatedItems);
     },
-    [onItemsChange], // ✅ items removed
+    [onItemsChange],
   );
 
   const pendingStockCheckRef = useRef(null);
@@ -1759,6 +1755,10 @@ const GenericInvoiceTable = ({
 
           return false;
         } else if (isBlur) {
+          const promptKey = `${item.code}|${item.location}|${requestedQty}|${effectiveStock}`;
+          if (promptedStockKeyRef.current[item.id] === promptKey) return true; // already asked
+          promptedStockKeyRef.current[item.id] = promptKey;
+
           isShowingStockAlertRef.current = true;
           setTimeout(() => {
             const confirmed = window.confirm(
@@ -1768,7 +1768,6 @@ const GenericInvoiceTable = ({
             if (confirmed && item?.id) {
               minusQtyApprovedRowsRef.current.add(item.id);
             } else if (item?.id) {
-              // Declined — roll qty back so the invalid state stops re-triggering
               const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
               lastValidatedQtyRef.current[item.id] = fallbackQty;
               onItemsChange(
@@ -1849,6 +1848,10 @@ const GenericInvoiceTable = ({
     }
 
     if (qty > effectiveStock) {
+      const promptKey = `${focusedItem.code}|${focusedItem.location}|${qty}|${effectiveStock}`;
+      if (promptedStockKeyRef.current[focusedRowId] === promptKey) return; // already prompted
+      promptedStockKeyRef.current[focusedRowId] = promptKey;
+
       const currentLocation = locationOptions.find(
         (loc) => loc.value === focusedItem.location,
       );
@@ -1868,30 +1871,28 @@ const GenericInvoiceTable = ({
         isBlocked = checkIfUserHasAccess("FH");
       }
 
-      if (isBlocked) {
-        // Hard-block: adjust qty to available stock (or 0), update directly without re-triggering validation
-        isShowingStockAlertRef.current = true;
-        alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
-        isShowingStockAlertRef.current = false;
-        const newQty = effectiveStock > 0 ? effectiveStock : 0;
+      const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+      const rollback = () => {
+        lastValidatedQtyRef.current[focusedRowId] = fallbackQty;
         onItemsChange(
-          items.map((it) =>
-            it.id === focusedRowId ? { ...it, qty: newQty } : it,
+          itemsRef.current.map((it) =>
+            it.id === focusedRowId ? { ...it, qty: fallbackQty } : it,
           ),
         );
+      };
+
+      isShowingStockAlertRef.current = true;
+      if (isBlocked) {
+        alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
+        isShowingStockAlertRef.current = false;
+        rollback();
       } else {
-        // Non-blocked: show confirm dialog once
-        isShowingStockAlertRef.current = true;
         const confirmed = window.confirm(
           `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
         );
         isShowingStockAlertRef.current = false;
-        if (confirmed) {
-          // User accepted minus qty — mark as approved so re-focus doesn't re-trigger
-          minusQtyApprovedRowsRef.current.add(focusedRowId);
-        }
-        // Whether confirmed or not, don't forcibly update qty here;
-        // the onBlur handler is responsible for final adjustment
+        if (confirmed) minusQtyApprovedRowsRef.current.add(focusedRowId);
+        else rollback();
       }
     }
 

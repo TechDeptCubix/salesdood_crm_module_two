@@ -21,8 +21,10 @@ const DetailsTabSaudi = ({
   onDetailsChange,
   accountNoEdit,
   selectedAccountNo,
+  vatType,
 }) => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
+  const isRequired = vatType !== "ZeroVat";
   console.log("🚀 ~ DetailsTab ~ selectedAccountNo:", selectedAccountNo);
   console.log("🚀 ~ DetailsTab ~ accountNoEdit:", accountNoEdit);
   // --- All form fields in one object ---
@@ -293,14 +295,14 @@ const DetailsTabSaudi = ({
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaHashtag className="mr-2 text-gray-600" /> Plot ID{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.plotId}
               onChange={(e) => updateField("plotId", e.target.value)}
               placeholder="Enter plot Id Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.plotId
+                isRequired && !form.plotId
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}
@@ -310,14 +312,14 @@ const DetailsTabSaudi = ({
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaHashtag className="mr-2 text-gray-600" /> Postal Zone{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.postalZone}
               onChange={(e) => updateField("postalZone", e.target.value)}
               placeholder="Enter plot Id Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.postalZone
+                isRequired && !form.postalZone
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}
@@ -461,14 +463,14 @@ const DetailsTabSaudi = ({
           <div className="">
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaMapMarkerAlt className="mr-2 text-gray-600" /> Street{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.streetAddress}
               onChange={(e) => updateField("streetAddress", e.target.value)}
               placeholder="Enter Street Address Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.streetAddress
+                isRequired && !form.streetAddress
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}
@@ -478,14 +480,14 @@ const DetailsTabSaudi = ({
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaBuilding className="mr-2 text-gray-600" /> Building Name{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.buildingName}
               onChange={(e) => updateField("buildingName", e.target.value)}
               placeholder="Enter Building Name Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.buildingName
+                isRequired && !form.buildingName
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}
@@ -494,14 +496,14 @@ const DetailsTabSaudi = ({
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaBuilding className="mr-2 text-gray-600" /> Building Number{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.buildingNumber}
               onChange={(e) => updateField("buildingNumber", e.target.value)}
               placeholder="Enter Building Number Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.buildingNumber
+                isRequired && !form.buildingNumber
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}
@@ -511,7 +513,7 @@ const DetailsTabSaudi = ({
           <div>
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaHashtag className="mr-2 text-gray-600" /> Area Code{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <select
               value={form.area}
@@ -520,7 +522,7 @@ const DetailsTabSaudi = ({
 
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
                 ${
-                  !form.area
+                  isRequired && !form.area
                     ? "border-red-500 outline-red-500"
                     : "border-gray-300"
                 }`}
@@ -603,7 +605,7 @@ const DetailsTabSaudi = ({
           <div className="w-full">
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaCity className="mr-2 text-gray-600" /> City Name{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             {form.country === "UAE" ? (
               <select
@@ -637,14 +639,14 @@ const DetailsTabSaudi = ({
           <div className="w-full">
             <label className="block text-sm font-medium mb-1 flex items-center">
               <FaCity className="mr-2 text-gray-600" /> Subcity{" "}
-              <span className="text-red-500 ml-1 ">*</span>
+              {isRequired && <span className="text-red-500 ml-1 ">*</span>}
             </label>
             <input
               value={form.subcity}
               onChange={(e) => updateField("subcity", e.target.value)}
               placeholder="Enter Subcity Here..."
               className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border ${
-                !form.subcity
+                isRequired && !form.subcity
                   ? "border-red-500 outline-red-500"
                   : "border-gray-300"
               } `}

@@ -285,17 +285,20 @@ const FinancialTab = ({ onFinancialChange, data, accountNoEdit }) => {
             <div className="w-1/2">
               <label className="block text-sm font-medium mb-1 flex items-center">
                 <FaHashtag className="mr-2 text-gray-600" /> CRN
-                <span className="text-red-500 ml-1 ">*</span>
+                {form.vatType !== "ZeroVat" && (
+                  <span className="text-red-500 ml-1 ">*</span>
+                )}
               </label>
               <input
                 placeholder={`Enter CRN Here...`}
                 value={form.crn}
                 onChange={(e) => updateField("crn", e.target.value)}
                 className={`placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border  
-                ${form.crn?.length < 10
+                ${
+                  form.vatType !== "ZeroVat" && form.crn?.length < 10
                     ? "border-red-500 outline-red-500"
                     : "border-gray-200"
-                  }`}
+                }`}
               />
             </div>
           ) : (
