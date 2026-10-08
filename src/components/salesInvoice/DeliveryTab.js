@@ -37,17 +37,12 @@ const DeliveryTab = ({
             <div className=" mb-3 flex items-center gap-6">
               <TextField
                 label="Address"
-                name="notes"
-                value={
-                  accountData?.address1 ||
-                  accountData?.address2 ||
-                  accountData?.address3 ||
-                  accountData?.address4
-                }
+                name="address"
+                value={invoiceData.address}
                 onChange={(e) =>
                   setInvoiceData({
                     ...invoiceData,
-                    notes: e.target.value,
+                    address: e.target.value,
                   })
                 }
                 placeholder="Address goes here ..."
@@ -75,11 +70,11 @@ const DeliveryTab = ({
               <TextField
                 label="Contact number"
                 name="contactNumber"
-                value={accountData?.phone}
-                onChange={(value) =>
+                value={invoiceData.contactNo}
+                onChange={(e) =>
                   setInvoiceData({
                     ...invoiceData,
-                    contactNo: value,
+                    contactNo: e.target.value,
                   })
                 }
                 placeholder="Contact number"
@@ -93,7 +88,13 @@ const DeliveryTab = ({
                 label="Fax number"
                 name="faxNumber"
                 // required
-                value={accountData?.fax}
+                value={invoiceData.fax}
+                onChange={(e) =>
+                  setInvoiceData({
+                    ...invoiceData,
+                    fax: e.target.value,
+                  })
+                }
                 placeholder="Fax number"
                 fullWidth
                 variant="standard"
@@ -109,7 +110,7 @@ const DeliveryTab = ({
                 fullWidth
                 label="Area Code"
                 variant="standard"
-                value={accountData?.areacode}
+                value={invoiceData.areacode}
                 onChange={(e) =>
                   setInvoiceData({ ...invoiceData, areacode: e.target.value })
                 }
@@ -123,11 +124,11 @@ const DeliveryTab = ({
               <TextField
                 fullWidth
                 variant="standard"
-                value={accountData?.email}
+                value={invoiceData.email}
                 onChange={(e) =>
                   setInvoiceData({
                     ...invoiceData,
-                    portLoading: e.target.value,
+                    email: e.target.value,
                   })
                 }
                 placeholder="Email"

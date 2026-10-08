@@ -56,7 +56,7 @@ import ProductListing from "./components/salesInvoice/ProductsModal.js";
 import Roles from "./customer_control/Roles";
 import Users from "./customer_control/Users";
 import UserRights from "./customer_control/UserRights";
-import HtmlEditor from "./customer_control/HtmlEditor";
+// import HtmlEditor from "./customer_control/HtmlEditor";
 import GLVoucherSettings from "./customer_control/GLVoucherSettings";
 import GroupAndLedgerManagement from "./customer_control/GroupAndLedgerManagement";
 import BusinessPartner from "./customer_control/BusinessPartner";
@@ -200,7 +200,6 @@ import NewReceipt from "./RealEstateDirectory/Pages/NewReceipt.jsx";
 import RentalUnitDashboardWrapper from "./RealEstateDirectory/Pages/RentalUnitsDashboard.jsx";
 import RecieptPreviewRE from "./RealEstateDirectory/Pages/ReceiptPreviewRE.jsx";
 import ContractingQuotation from "./contractQuotation/ContractQuotation.js";
-import ReportDesignerPage from "./report_designer/ReportDesignerPage.jsx";
 import WarehouseDashboard from "./components/wms/WmsDashboard.jsx";
 import ServiceDashboard from "./components/wms/ServiceDashboard.jsx";
 import SalesPersonRequirement from "./components/wms/SalesPersonRequirement.jsx";
@@ -215,7 +214,12 @@ import StaffAssignments from "./RealEstateDirectory/Pages/StaffAssignments.jsx";
 import ItemRequestPage from "./RealEstateDirectory/Pages/ItemRequestPage.jsx";
 import StoreDashboard from "./RealEstateDirectory/Pages/StoreDashboard.jsx";
 import TeamManagementDashboard from "./RealEstateDirectory/TeamManagementDirectory/TeamManagementDashboard.js";
+import ServiceScheduler from "./components/wms/ServiceScheduler.js";
+import JobDashboard from "./JobDashboard/JobDashboard.jsx";
 
+import ReportViewerScreen from "./components/stimulsoftreport/ReportViewerScreen.jsx";
+import ReportDesignerScreen from "./components/stimulsoftreport/ReportDesigner";
+import ReportListScreen from "./components/stimulsoftreport/ReportListScreen";
 
 // --------RealEstate End--------
 
@@ -317,11 +321,11 @@ function AppContent() {
   const location = useLocation(); // 2. Track the active page URL context
 
   useEffect(() => {
-    console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
+    // console.log("🔥 ROUTE EFFECT FIRED:", location.pathname);
 
     const CURRENT_RUNNING_VERSION = process.env.REACT_APP_VERSION;
 
-    console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
+    // console.log("CURRENT RUNNING VERSION:", CURRENT_RUNNING_VERSION);
 
     async function checkForUpdates() {
       try {
@@ -338,14 +342,14 @@ function AppContent() {
         console.log("SERVER VERSION:", serverData.version);
         console.log(
           "VERSION MATCH:",
-          serverData.version === CURRENT_RUNNING_VERSION,
+          serverData.version === CURRENT_RUNNING_VERSION
         );
 
         if (
           serverData?.version &&
           serverData.version !== CURRENT_RUNNING_VERSION
         ) {
-          console.log("🔥🔥 UPDATE AVAILABLE");
+          // console.log("🔥🔥 UPDATE AVAILABLE");
           triggerForceUpdateBanner();
         }
       } catch (err) {
@@ -436,6 +440,10 @@ function AppContent() {
                   <Route
                     path="service_dashboard"
                     element={<ServiceDashboard />}
+                  />
+                  <Route
+                    path="service_scheduler"
+                    element={<ServiceScheduler />}
                   />
                   <Route
                     path="salesperson_requirement"
@@ -658,10 +666,10 @@ function AppContent() {
                       path="/customer_control/user_rights"
                       element={<UserRights />}
                     />
-                    <Route
+                    {/* <Route
                       path="/customer_control/report_editor"
                       element={<HtmlEditor />}
-                    />
+                    /> */}
                     <Route
                       path="/customer_control/gl_voucher_settings"
                       element={<GLVoucherSettings />}
@@ -690,7 +698,7 @@ function AppContent() {
                   <Route path="/stock_upload" element={<StockUpload />} />
                   {/* faizan */}
                   {/* <Route path="jobs" element={<Jobs />} /> */}
-                  <Route path="jobs" element={<JobsDashboard />} />
+                  <Route path="job_dashboard" element={<JobDashboard />} />
                   <Route path="statements" element={<Statements />} />
                   <Route path="reciept" element={<Reciept />} />
                   <Route path="recieptView" element={<RecieptView />} />
@@ -936,14 +944,8 @@ function AppContent() {
                     path="staffAssignments"
                     element={<StaffAssignments />}
                   />
-                  <Route
-                    path="itemRequest"
-                    element={<ItemRequestPage />}
-                  />
-                  <Route
-                    path="storeDashboard"
-                    element={<StoreDashboard />}
-                  />
+                  <Route path="itemRequest" element={<ItemRequestPage />} />
+                  <Route path="storeDashboard" element={<StoreDashboard />} />
                   <Route
                     path="teamManagementDashboard"
                     element={<TeamManagementDashboard />}
@@ -1344,10 +1346,22 @@ function AppContent() {
 
 
 
+                  {/* Stimulsoft section  start*/}
                   <Route
-                    path="report_designer_page"
-                    element={<ReportDesignerPage />}
+                    path="/all-company-report-list"
+                    element={<ReportListScreen />}
                   />
+                 
+                  <Route
+                    path="/report-viewer-screen"
+                    element={<ReportViewerScreen />}
+                  />
+                  <Route
+                    path="/report-editor-screen"
+                    element={<ReportDesignerScreen />}
+                  />
+                  {/* Stimulsoft section  end*/}
+
                 </Route>
               </Route>
 

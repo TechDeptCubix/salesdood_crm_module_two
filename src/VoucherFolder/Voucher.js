@@ -1195,6 +1195,7 @@ const Voucher = () => {
     };
 
     const finalJVload = buildJVPayload();
+    // return
 
     const config = {
       headers: {
@@ -1278,7 +1279,7 @@ const Voucher = () => {
         JVTYPE: selectedVoucherType || "",
         TYPE_NO: pvnoFromAPI || "0",
         JVDATE: jvDate || null,
-        CUST_ACC: mainAccount || "0",
+        CUST_ACC: row.account?.trim() || "0",
         ACCDESC: row.accdesc || "",
         AMOUNT: row.amount + "" || "0",
         DESCRIPT: row.DESCR || "",

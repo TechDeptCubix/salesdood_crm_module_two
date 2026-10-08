@@ -36,18 +36,18 @@ const StockManagement = ({ onProductSelect }) => {
       const requestId = ++countRequestIdRef.current;
 
       try {
-        const effectiveQuery =
-          query?.trim() === "" ? "-" : query?.trim() || "-";
+        // const effectiveQuery =
+        //   query?.trim() === "" ? "-" : query?.trim() || "-";
 
-        const formattedQuery = encodeURIComponent(effectiveQuery);
+        // const formattedQuery = encodeURIComponent(effectiveQuery);
 
-        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${encodeURIComponent(query)}`;
 
-        console.log("COUNT REQUEST:", {
-          requestId,
-          query: effectiveQuery,
-          searchBy: searchByValue,
-        });
+        // console.log("COUNT REQUEST:", {
+        //   requestId,
+        //   query: effectiveQuery,
+        //   searchBy: searchByValue,
+        // });
 
         const response = await countRequest({
           url,
@@ -85,21 +85,21 @@ const StockManagement = ({ onProductSelect }) => {
     ) => {
       const requestId = ++productRequestIdRef.current;
 
-      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      // const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
 
-      const formattedQuery = encodeURIComponent(effectiveQuery);
+      // const formattedQuery = encodeURIComponent(effectiveQuery);
 
       try {
         setLoading(true);
 
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${location}/-/${page}/${limit}`;
 
-        console.log("PRODUCT REQUEST:", {
-          requestId,
-          query: effectiveQuery,
-          searchBy: searchByValue,
-          page,
-        });
+        // console.log("PRODUCT REQUEST:", {
+        //   requestId,
+        //   query: effectiveQuery,
+        //   searchBy: searchByValue,
+        //   page,
+        // });
 
         const response = await dataRequest({
           url,

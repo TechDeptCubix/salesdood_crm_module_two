@@ -1012,9 +1012,13 @@ const Reciept = () => {
     setTransferAccountPopup(false);
   };
 
-  const onCloseSaveRVPopup = () => {
+  const onCloseSaveRVPopup = (keepExisting = true) => {
     setReceiptSavedPopup(false);
     resetForm();
+    if (!keepExisting) {
+      setDescriptionInput("");
+      setCommentsInput("");
+    }
     onNewReceipt();
   };
 
@@ -2427,15 +2431,24 @@ const Reciept = () => {
                 Receipt Voucher #{vNO} {isEditMode ? "Editted" : "Saved"}{" "}
                 Succesfully!
               </p>
+              <p className="text-gray-600 text-sm mt-3">
+                Do you want to keep existing data (Description, Comments)?
+              </p>
             </div>
 
             {/* Footer */}
             <div className="px-5 py-3 flex justify-end gap-3 border-t bg-gray-50">
               <button
-                onClick={onCloseSaveRVPopup}
+                onClick={() => onCloseSaveRVPopup(false)}
                 className="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm rounded-md transition"
               >
-                Close
+                Clear Form
+              </button>
+              <button
+                onClick={() => onCloseSaveRVPopup(true)}
+                className="px-4 py-1.5 bg-green-500 hover:bg-green-600 text-white text-sm rounded-md shadow-sm transition"
+              >
+                Keep Existing Data
               </button>
             </div>
           </div>

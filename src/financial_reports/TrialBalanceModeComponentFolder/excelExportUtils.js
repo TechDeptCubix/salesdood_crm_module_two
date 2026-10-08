@@ -41,23 +41,51 @@ export const exportTrialBalanceToExcel = ({
   const exportRows = [];
 
   // Helper to generate total/subtotal object with proper decimal rounding
-  const createTotalRow = (label, rowsToCalculate) => {
+  const createTotalRow = (label, rowsToCalculate, isGrandTotal = false) => {
     const totalRow = {};
+
+    // First calculate raw sums for all valueKeys
+    const totalsMap = {};
+    valueKeys.forEach((key) => {
+      const rawSum = rowsToCalculate.reduce(
+        (sum, r) => sum + (Number(r[key]) || 0),
+        0
+      );
+      totalsMap[key] = Number(rawSum.toFixed(decimals));
+    });
+
+    // Apply net position calculation only for Grand Total if DEBIT and CREDIT both exist
+    if (isGrandTotal && valueKeys.includes("DEBIT") && valueKeys.includes("CREDIT")) {
+      const rawDebitSum = totalsMap["DEBIT"] || 0;
+      const rawCreditSum = totalsMap["CREDIT"] || 0;
+      const netBalance = rawDebitSum - rawCreditSum;
+
+      if (netBalance > 0) {
+        // Positive net balance -> Show in DEBIT
+        totalsMap["DEBIT"] = Number(netBalance.toFixed(decimals));
+        totalsMap["CREDIT"] = "";
+      } else if (netBalance < 0) {
+        // Negative net balance -> Show in CREDIT
+        totalsMap["DEBIT"] = "";
+        totalsMap["CREDIT"] = Number(Math.abs(netBalance).toFixed(decimals));
+      } else {
+        totalsMap["DEBIT"] = "";
+        totalsMap["CREDIT"] = "";
+      }
+    }
+
+    // Build row output according to column key positions
     activeColumns.forEach((col, index) => {
       const key = getColKey(col);
       if (index === 0) {
         totalRow[key] = label;
       } else if (valueKeys.includes(key)) {
-        const rawSum = rowsToCalculate.reduce(
-          (sum, r) => sum + (Number(r[key]) || 0),
-          0
-        );
-        // Round to fix floating point precision issues (e.g., 0.03000003 -> 0.03)
-        totalRow[key] = Number(rawSum.toFixed(decimals));
+        totalRow[key] = totalsMap[key] ?? "";
       } else {
         totalRow[key] = "";
       }
     });
+
     return totalRow;
   };
 
@@ -88,7 +116,7 @@ export const exportTrialBalanceToExcel = ({
       });
 
       // Add Subtotal row for group
-      exportRows.push(createTotalRow(`Subtotal (${groupName})`, groupRows));
+      exportRows.push(createTotalRow(`Subtotal (${groupName})`, groupRows, false));
     });
   } else {
     // --- NO GROUPING (DIRECT DATA ROWS) ---
@@ -106,7 +134,7 @@ export const exportTrialBalanceToExcel = ({
   }
 
   // --- GRAND TOTAL AT THE BOTTOM ---
-  const grandTotalRow = createTotalRow("Grand Total", data);
+  const grandTotalRow = createTotalRow("Grand Total", data, true);
   exportRows.push(grandTotalRow);
 
   // Map rows to final key-value pairs using column header labels

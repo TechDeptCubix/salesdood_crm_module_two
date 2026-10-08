@@ -17,6 +17,7 @@ const SalespersonCreation = () => {
     monthlyTarget: 0,
     email: "",
     mobileNo: "",
+    location: "",
   };
   const [formData, setFormData] = useState({ initialSalespersonFormData });
   const [departmentList, setDepartmentList] = useState([]);
@@ -128,6 +129,7 @@ const SalespersonCreation = () => {
           monthlyTarget: sp.Target || 0,
           email: sp.email || "",
           mobileNo: sp.MobileNo || "",
+          location: sp.loc || sp.location || "",
         });
       } else {
         console.log("No salesperson found for:", editSpCode);
@@ -165,6 +167,7 @@ const SalespersonCreation = () => {
           location: formData.account || "",
           email: formData.email || "",
           mobileno: formData.mobileNo || "",
+          loc: formData.location || "", //used to set the Salesperson Default location in SALESORDER and PURCHASE using the user rights ->AF,->AG
         },
       ];
 
@@ -355,24 +358,24 @@ const SalespersonCreation = () => {
         </div>
 
         {/* Default Location (Dropdown) */}
-        {/* <div>
+        <div>
           <label className="block text-xs text-gray-600 my-2">
             Default Location
           </label>
           <select
-            value={formData.defaultLocation || ""}
-            onChange={(e) => handleChange("defaultLocation", e.target.value)}
+            value={formData.location || ""}
+            onChange={(e) => handleChange("location", e.target.value)}
             className="w-full px-3 py-2 text-sm rounded border bg-gray-100 border-gray-200"
           >
             <option value="">Select Location</option>
 
             {locationList.map((item, index) => (
               <option key={index} value={item.loc_code}>
-                {item.DESC}
+                {item.loc_code} - {item.DESC}
               </option>
             ))}
           </select>
-        </div> */}
+        </div>
       </div>
       <div className="flex items-center justify-center mt-8">
         <button

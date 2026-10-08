@@ -856,7 +856,7 @@ const InvoiceProfitAnalysisReport = () => {
                 </svg>
                 Print
               </button>
-              {currentSelectedModeObject && filteredRows && (
+              {/* {currentSelectedModeObject && filteredRows && (
                 <ReportDownloadButton
                   ReportPDF={SalesTableGroupedPDF}
                   currentSelectedModeObject={currentSelectedModeObject}
@@ -873,7 +873,7 @@ const InvoiceProfitAnalysisReport = () => {
                 >
                   Download
                 </ReportDownloadButton>
-              )}
+              )} */}
             </div>
           </div>
         </div>

@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { PDFViewer } from "@react-pdf/renderer";
 import {
   Search,
@@ -12,12 +18,21 @@ import {
   Upload,
   ClipboardList,
   Trash2,
+  Receipt,
+  Grid3X3,
+  List,
+  Building2,
+  MapPin,
+  UserCheck,
+  Database,
+  CalendarClock,
+  Loader2,
 } from "lucide-react";
 import useApi from "../../hooks/useApi";
 import SalesPersonRequirementPDF from "./SalesPersonRequirementPDF";
 import Modal from "../common/CommonModal";
 
-const MODULE_OPTIONS = [
+const DEFAULT_MODULE_OPTIONS = [
   "Sales Invoice",
   "Quotation",
   "Sales Order",
@@ -41,6 +56,126 @@ const PRODUCT_OPTIONS = [
 
 const SERVICE_CATEGORIES = ["Software", "Hardware"];
 
+const STATUSES = ["Pending", "In Progress", "Completed", "On Hold"];
+
+const STATUS_COLORS = {
+  Pending: "bg-amber-100 text-amber-800 border-amber-300",
+  "In Progress": "bg-blue-100 text-blue-800 border-blue-300",
+  Completed: "bg-green-100 text-green-800 border-green-300",
+  "On Hold": "bg-gray-100 text-gray-700 border-gray-300",
+};
+
+const KANBAN_COLUMNS = [
+  { status: "Pending", accent: "border-t-amber-500" },
+  { status: "In Progress", accent: "border-t-blue-500" },
+  { status: "Completed", accent: "border-t-green-500" },
+  { status: "On Hold", accent: "border-t-gray-400" },
+];
+
+const EINVOICE_RATE_CURRENCIES = ["Fils", "Dirhams"];
+
+const getServiceEndpoint = (category) =>
+  category === "Software"
+    ? "SOFTWARESERVICES"
+    : category === "Hardware"
+      ? "HARDWARESERVICES"
+      : "SERVICES";
+
+const PRODUCT_KEYS = PRODUCT_OPTIONS.map((p) => p.key);
+
+const toDateInput = (value) => (value ? String(value).split("T")[0] : "");
+
+const mapApiRecord = (item) => {
+  const sr = item?.SalesRequest || item || {};
+  const requirements = (item?.Requirements || []).map((r) => ({
+    module: r.Module || "",
+    description: r.Description || "",
+  }));
+  const assignedEmployees = (item?.Employees || [])
+    .map((e) => (e.EmployeeName || "").trim())
+    .filter(Boolean);
+  const modulesAgreed = (item?.Modules || [])
+    .map((m) => (m.ModuleName || "").trim())
+    .filter(Boolean);
+  const productsCommitted = PRODUCT_KEYS.reduce((acc, key) => {
+    acc[key] = { committed: false, description: "" };
+    return acc;
+  }, {});
+  (item?.Products || []).forEach((p) => {
+    const key = (p.ProductName || "").trim();
+    if (key) {
+      productsCommitted[key] = {
+        committed: !!p.Committed,
+        description: p.Description || "",
+      };
+    }
+  });
+
+  return {
+    id: sr.ID ?? "",
+    requestId: sr.RequestID ?? "",
+    clientName: sr.ClientName || "",
+    customClientName: sr.CustomClientName || "",
+    contactPerson: sr.ContactPerson || "",
+    contactPhone: sr.ContactPhone || "",
+    serviceType: sr.ServiceType || "",
+    serviceCategory: sr.ServiceCategory || "",
+    branchCount: sr.BranchCount ?? "",
+    locationCount: sr.LocationCount ?? "",
+    usersCount: sr.UsersCount ?? "",
+    hasNewRequirements: !!sr.HasNewRequirements,
+    dataTransfer: sr.DataTransfer || "No",
+    dataTransferOldSoftware: sr.DataTransferOldSoftware || "",
+    dataTransferVolume: sr.DataTransferVolume || "",
+    eInvoiceAgreedRate: sr.EInvoiceAgreedRate ?? "",
+    eInvoiceRateCurrency: sr.EInvoiceRateCurrency || "Fils",
+    eInvoiceCount: sr.EInvoiceCount ?? "",
+    eInvoiceDescription: sr.EInvoiceDescription || "",
+    estimatedLiveDate: toDateInput(sr.EstimatedLiveDate),
+    details: sr.Details || "",
+    nextScheduleDate: toDateInput(sr.NextScheduleDate),
+    status: sr.Status || "Pending",
+    createdDate: sr.CreatedDate || "",
+    requirements,
+    assignedEmployees,
+    modulesAgreed,
+    productsCommitted,
+  };
+};
+
+const initialFormState = {
+  clientName: "",
+  customClientName: "",
+  contactPerson: "",
+  contactPhone: "",
+  serviceType: "",
+  serviceCategory: "",
+  branchCount: "",
+  locationCount: "",
+  usersCount: "",
+  requirements: [{ module: "", description: "" }],
+  hasNewRequirements: false,
+  dataTransfer: "No",
+  dataTransferOldSoftware: "",
+  dataTransferVolume: "",
+  eInvoiceAgreedRate: "",
+  eInvoiceRateCurrency: "Fils",
+  eInvoiceCount: "",
+  eInvoiceDescription: "",
+  estimatedLiveDate: "",
+  assignedEmployees: [],
+  details: "",
+  nextScheduleDate: "",
+  status: "Pending",
+  modulesAgreed: [],
+  productsCommitted: {
+    mobileApp: { committed: false, description: "" },
+    bondtime: { committed: false, description: "" },
+    topline: { committed: false, description: "" },
+    salesdoodWeb: { committed: false, description: "" },
+  },
+};
+
 const SalesPersonRequirement = () => {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const DEPARTMENT =
@@ -59,14 +194,9 @@ const SalesPersonRequirement = () => {
   const { request } = useApi();
 
   // --- Data states ---
-  const [requirements, setRequirements] = useState(() => {
-    try {
-      const saved = localStorage.getItem("salesperson_requirements");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [requirements, setRequirements] = useState([]);
+  const [loadingRequirements, setLoadingRequirements] = useState(false);
+  const [loadingEdit, setLoadingEdit] = useState(false);
 
   const [employees, setEmployees] = useState([]);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
@@ -74,27 +204,39 @@ const SalesPersonRequirement = () => {
   const [serviceTypes, setServiceTypes] = useState([]);
   const [loadingServiceTypes, setLoadingServiceTypes] = useState(false);
 
+  const [moduleOptions, setModuleOptions] = useState([]);
+  const [loadingModules, setLoadingModules] = useState(false);
+  const [customModules, setCustomModules] = useState([]);
+  const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
+  const [newModuleName, setNewModuleName] = useState("");
+  const [addModuleTarget, setAddModuleTarget] = useState(null);
+
   const [clientsList, setClientsList] = useState([]);
   const [loadingClients, setLoadingClients] = useState(false);
 
   // --- UI states ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [savingRequirement, setSavingRequirement] = useState(false);
   const [printRecord, setPrintRecord] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
+  const [view, setView] = useState("kanban");
+  const [statusUpdatingId, setStatusUpdatingId] = useState(null);
 
   const [newEmpName, setNewEmpName] = useState("");
   const [showAddEmp, setShowAddEmp] = useState(false);
 
   const [isAddServiceTypeOpen, setIsAddServiceTypeOpen] = useState(false);
   const [newServiceTypeName, setNewServiceTypeName] = useState("");
+  const [savingServiceType, setSavingServiceType] = useState(false);
 
   const [isCustomClient, setIsCustomClient] = useState(false);
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [isClientDropdownOpen, setIsClientDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [formData, setFormData] = useState(initialFormState);
 
   // --- Fetch Customers from API ---
   const fetchCustomers = useCallback(
@@ -142,36 +284,137 @@ const SalesPersonRequirement = () => {
   }, [BASE_URL, COMPANY_CODE]);
 
   // --- Fetch Service Types from API ---
-  const fetchServiceTypes = useCallback(async (category = "") => {
-    setLoadingServiceTypes(true);
+  const fetchServiceTypes = useCallback(
+    async (category = "") => {
+      setLoadingServiceTypes(true);
+      try {
+        const endpoint = getServiceEndpoint(category);
+        const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
+        const response = await request({ url, method: "GET" });
+        if (Array.isArray(response)) {
+          const names = response
+            .map((item) => item.Description || item.Name || "")
+            .filter((n) => n.trim() !== "");
+          setServiceTypes(names);
+        }
+      } catch (err) {
+        console.error("Failed to fetch service types", err);
+        setServiceTypes([]);
+      } finally {
+        setLoadingServiceTypes(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE],
+  );
+
+  // --- Fetch Modules (master list) ---
+  const fetchModules = useCallback(async () => {
+    setLoadingModules(true);
     try {
-      const endpoint = category === "Software"
-        ? "SOFTWARESERVICES"
-        : category === "Hardware"
-          ? "HARDWARESERVICES"
-          : "SERVICES";
-      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/${endpoint}/-`;
+      const url = `${BASE_URL}/api/MASTERLIST/${COMPANY_CODE}/MODULES/-`;
       const response = await request({ url, method: "GET" });
       if (Array.isArray(response)) {
         const names = response
-          .map((item) => item.Description || item.Name || "")
-          .filter((n) => n.trim() !== "");
-        setServiceTypes(names);
+          .map((item) =>
+            (item.Description || item.Name || item.MODULEID || "").trim(),
+          )
+          .filter((n) => n !== "");
+        setModuleOptions(Array.from(new Set(names)));
       }
     } catch (err) {
-      console.error("Failed to fetch service types", err);
-      setServiceTypes([]);
+      console.error("Failed to fetch modules", err);
+      setModuleOptions([]);
     } finally {
-      setLoadingServiceTypes(false);
+      setLoadingModules(false);
     }
   }, [BASE_URL, COMPANY_CODE]);
+
+  const fetchRequirements = useCallback(
+    async (search = "-", status = "All") => {
+      setLoadingRequirements(true);
+      try {
+        const year = new Date().getFullYear();
+        const freeText = search.trim() ? encodeURIComponent(search.trim()) : "-";
+        const statusParam =
+          status && status !== "All"
+            ? encodeURIComponent(status.toUpperCase())
+            : "-";
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SALESREQUESTLIST/-/-/-/-/${DEPARTMENT}/${year}-01-01/${year}-12-31/${freeText}/-/${statusParam}`;
+        const response = await request({ url, method: "GET" });
+        const items = Array.isArray(response)
+          ? response
+          : response
+            ? [response]
+            : [];
+        setRequirements(items.map(mapApiRecord));
+      } catch (err) {
+        console.error("Failed to fetch sales requests", err);
+      } finally {
+        setLoadingRequirements(false);
+      }
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
+  );
+
+  // --- Fetch single Sales Request (for edit / print) ---
+  const fetchRequirementById = useCallback(
+    async (id) => {
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/SALESREQUEST/-/-/-/${id}/${DEPARTMENT}/1900-01-01/1900-01-01/-/-/-`;
+      const response = await request({ url, method: "GET" });
+      const item = Array.isArray(response) ? response[0] : response;
+      return item ? mapApiRecord(item) : null;
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT],
+  );
+
+  // --- Fetch employee schedule conflicts from API ---
+  // URL: .../EMPLOYEESCHEDULE/{empName}/-/-/-/{dept}/{date}/1900-01-01/-/-/-
+  const fetchEmployeeSchedule = useCallback(
+    async (empName, date) => {
+      if (!empName || !date) return [];
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${COMPANY_CODE}/EMPLOYEESCHEDULE/${encodeURIComponent(
+        empName,
+      )}/-/-/-/${DEPARTMENT}/${date}/1900-01-01/-/-/-`;
+      const response = await request({ url, method: "GET" });
+      const items = Array.isArray(response)
+        ? response
+        : response
+          ? [response]
+          : [];
+      return items.filter((item) => {
+        if (!item) return false;
+        // Ignore the record currently being edited
+        if (
+          editingId &&
+          String(item.TaskID || "") === String(editingId)
+        ) {
+          return false;
+        }
+        // Keep only entries scheduled on the checked date
+        return (
+          !item.NextScheduleDate ||
+          toDateInput(item.NextScheduleDate) === date
+        );
+      });
+    },
+    [BASE_URL, COMPANY_CODE, DEPARTMENT, editingId],
+  );
 
   // --- Effects ---
   useEffect(() => {
     fetchCustomers();
     fetchEmployees();
     fetchServiceTypes(formData.serviceCategory);
+    fetchModules();
   }, []);
+
+  // Refetch list whenever status filter or free-text search changes (debounced)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRequirements(searchTerm, filterStatus);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm, filterStatus, fetchRequirements]);
 
   useEffect(() => {
     if (formData.serviceCategory) {
@@ -191,42 +434,17 @@ const SalesPersonRequirement = () => {
 
   useEffect(() => {
     localStorage.setItem(
-      "salesperson_requirements",
-      JSON.stringify(requirements),
+      "salesperson_custom_modules",
+      JSON.stringify(customModules),
     );
-  }, [requirements]);
+  }, [customModules]);
 
-  // --- Form State ---
-  const initialFormState = {
-    clientName: "",
-    customClientName: "",
-    contactPerson: "",
-    contactPhone: "",
-    serviceType: "",
-    serviceCategory: "",
-    branchCount: "",
-    locationCount: "",
-    usersCount: "",
-    requirements: [{ module: "", description: "" }],
-    hasNewRequirements: false,
-    dataTransfer: "No",
-    dataTransferOldSoftware: "",
-    dataTransferVolume: "",
-    estimatedLiveDate: "",
-    assignedEmployees: [],
-    details: "",
-    nextScheduleDate: "",
-    status: "Pending",
-    modulesAgreed: [],
-    productsCommitted: {
-      mobileApp: { committed: false, description: "" },
-      bondtime: { committed: false, description: "" },
-      topline: { committed: false, description: "" },
-      salesdoodWeb: { committed: false, description: "" },
-    },
-  };
-
-  const [formData, setFormData] = useState(initialFormState);
+  // Master list of modules (API-driven with fallback), merged with user-added ones
+  const baseModules =
+    moduleOptions.length > 0 ? moduleOptions : DEFAULT_MODULE_OPTIONS;
+  const allModuleOptions = Array.from(
+    new Set([...baseModules, ...customModules].filter(Boolean)),
+  );
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -238,63 +456,66 @@ const SalesPersonRequirement = () => {
       if (name === "serviceCategory") {
         updated.serviceType = "";
       }
-      if (name === "nextScheduleDate" && value) {
-        const conflicts = [];
-        for (const emp of prev.assignedEmployees) {
-          const conflict = requirements.find(
-            (req) =>
-              req.id !== editingId &&
-              req.nextScheduleDate === value &&
-              req.assignedEmployees?.includes(emp),
-          );
-          if (conflict) {
-            conflicts.push(
-              `${emp} (Client: ${conflict.clientName}, ID: ${conflict.id})`,
-            );
-          }
-        }
-        if (conflicts.length > 0) {
-          alert(
-            `The following employees already have a schedule on ${value}:\n${conflicts.join("\n")}`,
-          );
-        }
-      }
       return updated;
     });
+    if (name === "nextScheduleDate" && value) {
+      checkSchedulesForEmployees(formData.assignedEmployees, value);
+    }
   };
 
-  const checkEmployeeScheduleConflict = (empName, scheduleDate) => {
-    if (!scheduleDate) return null;
-    const conflict = requirements.find(
-      (req) =>
-        req.id !== editingId &&
-        req.nextScheduleDate === scheduleDate &&
-        req.assignedEmployees?.includes(empName),
-    );
-    return conflict || null;
-  };
-
-  const handleEmployeeToggle = (empName) => {
-    setFormData((prev) => {
-      const exists = prev.assignedEmployees.includes(empName);
-      if (!exists && prev.nextScheduleDate) {
-        const conflict = checkEmployeeScheduleConflict(
-          empName,
-          prev.nextScheduleDate,
-        );
-        if (conflict) {
-          alert(
-            `${empName} already has a schedule on ${prev.nextScheduleDate} (Client: ${conflict.clientName}, ID: ${conflict.id}).`,
+  // Check selected employees against the EMPLOYEESCHEDULE API
+  const checkSchedulesForEmployees = async (empNames, scheduleDate) => {
+    if (!scheduleDate || !empNames?.length) return;
+    try {
+      const conflicts = [];
+      for (const emp of empNames) {
+        const items = await fetchEmployeeSchedule(emp, scheduleDate);
+        if (items.length > 0) {
+          const first = items[0];
+          conflicts.push(
+            `${emp} (Client: ${first.ClientName || "-"}, ID: ${first.TaskID || first.RequestID || "-"})`,
           );
         }
       }
-      return {
-        ...prev,
-        assignedEmployees: exists
-          ? prev.assignedEmployees.filter((e) => e !== empName)
-          : [...prev.assignedEmployees, empName],
-      };
-    });
+      if (conflicts.length > 0) {
+        alert(
+          `The following employees already have a schedule on ${scheduleDate}:\n${conflicts.join("\n")}`,
+        );
+      }
+    } catch (err) {
+      console.error("Failed to check employee schedules", err);
+    }
+  };
+
+  const checkEmployeeScheduleConflict = async (empName, scheduleDate) => {
+    if (!scheduleDate) return null;
+    try {
+      const items = await fetchEmployeeSchedule(empName, scheduleDate);
+      return items.length > 0 ? items[0] : null;
+    } catch (err) {
+      console.error("Failed to check employee schedule", err);
+      return null;
+    }
+  };
+
+  const handleEmployeeToggle = async (empName) => {
+    const exists = formData.assignedEmployees.includes(empName);
+    const nextAssigned = exists
+      ? formData.assignedEmployees.filter((e) => e !== empName)
+      : [...formData.assignedEmployees, empName];
+    setFormData((prev) => ({ ...prev, assignedEmployees: nextAssigned }));
+
+    if (!exists && formData.nextScheduleDate) {
+      const conflict = await checkEmployeeScheduleConflict(
+        empName,
+        formData.nextScheduleDate,
+      );
+      if (conflict) {
+        alert(
+          `${empName} already has a schedule on ${formData.nextScheduleDate} (Client: ${conflict.ClientName || "-"}, ID: ${conflict.TaskID || conflict.RequestID || "-"}).`,
+        );
+      }
+    }
   };
 
   const handleAddRequirement = () => {
@@ -345,15 +566,44 @@ const SalesPersonRequirement = () => {
     }));
   };
 
-  const handleAddServiceType = () => {
-    if (!newServiceTypeName.trim()) return;
-    if (serviceTypes.includes(newServiceTypeName.trim())) {
+  const getServiceEndpoint = (category = formData.serviceCategory) =>
+    category === "Software"
+      ? "SOFTWARESERVICES"
+      : category === "Hardware"
+        ? "HARDWARESERVICES"
+        : "SERVICES";
+
+  const handleAddServiceType = async () => {
+    const name = newServiceTypeName.trim();
+    if (!name) return;
+    if (!formData.serviceCategory) {
+      alert("Please select a service category first.");
+      return;
+    }
+    if (serviceTypes.some((st) => st.toLowerCase() === name.toLowerCase())) {
       alert("Service type already exists.");
       return;
     }
-    setServiceTypes((prev) => [...prev, newServiceTypeName.trim()]);
-    setNewServiceTypeName("");
-    setIsAddServiceTypeOpen(false);
+    setSavingServiceType(true);
+    try {
+      const randomId = crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substring(2);
+      const endpoint = getServiceEndpoint(formData.serviceCategory);
+      const url = `${BASE_URL}/api/MasterReg/ENTRY/${COMPANY_CODE}/${endpoint}/${encodeURIComponent(
+        name,
+      )}/${randomId}`;
+      await request({ url, method: "POST" });
+      setNewServiceTypeName("");
+      setIsAddServiceTypeOpen(false);
+      await fetchServiceTypes(formData.serviceCategory);
+      setFormData((prev) => ({ ...prev, serviceType: name }));
+    } catch (err) {
+      console.error("Failed to add service type", err);
+      alert("Failed to add service type. Please try again.");
+    } finally {
+      setSavingServiceType(false);
+    }
   };
 
   const handleAddEmployee = () => {
@@ -367,6 +617,38 @@ const SalesPersonRequirement = () => {
     setShowAddEmp(false);
   };
 
+  const handleOpenAddModule = (target) => {
+    setAddModuleTarget(target);
+    setNewModuleName("");
+    setIsAddModuleOpen(true);
+  };
+
+  const handleAddModule = () => {
+    const name = newModuleName.trim();
+    if (!name) return;
+    const exists = allModuleOptions.some(
+      (m) => m.toLowerCase() === name.toLowerCase(),
+    );
+    if (exists) {
+      alert("Module already exists in the list.");
+      return;
+    }
+    setCustomModules((prev) => [...prev, name]);
+    if (typeof addModuleTarget === "number") {
+      handleRequirementChange(addModuleTarget, "module", name);
+    } else if (addModuleTarget === "agreed") {
+      setFormData((prev) => ({
+        ...prev,
+        modulesAgreed: prev.modulesAgreed.includes(name)
+          ? prev.modulesAgreed
+          : [...prev.modulesAgreed, name],
+      }));
+    }
+    setNewModuleName("");
+    setIsAddModuleOpen(false);
+    setAddModuleTarget(null);
+  };
+
   const handleRemoveEmployee = (name) => {
     setEmployees((prev) => prev.filter((e) => e !== name));
   };
@@ -378,26 +660,65 @@ const SalesPersonRequirement = () => {
     setIsModalOpen(true);
   };
 
-  const handleEdit = (record) => {
+  const handleEdit = async (record) => {
     setEditingId(record.id);
-    setFormData({
-      ...record,
-      assignedEmployees: record.assignedEmployees || [],
-      requirements:
-        record.requirements && record.requirements.length > 0
-          ? record.requirements
-          : [{ module: "", description: "" }],
-      hasNewRequirements: record.hasNewRequirements || false,
-      serviceCategory: record.serviceCategory || "",
-      modulesAgreed: record.modulesAgreed || [],
-      productsCommitted: record.productsCommitted || {
-        mobileApp: { committed: false, description: "" },
-        bondtime: { committed: false, description: "" },
-        topline: { committed: false, description: "" },
-        salesdoodWeb: { committed: false, description: "" },
-      },
-    });
+    setLoadingEdit(true);
     setIsModalOpen(true);
+    setFormData(initialFormState);
+    try {
+      const fresh = await fetchRequirementById(record.id);
+      const data = fresh || record;
+      const recordModules = [
+        ...(data.requirements || []).map((r) => r.module),
+        ...(data.modulesAgreed || []),
+      ].filter(Boolean);
+      const missingModules = recordModules.filter(
+        (m) => !allModuleOptions.some((o) => o.toLowerCase() === m.toLowerCase()),
+      );
+      if (missingModules.length > 0) {
+        setModuleOptions((prev) => [
+          ...(prev.length > 0 ? prev : DEFAULT_MODULE_OPTIONS),
+          ...missingModules,
+        ]);
+      }
+      setFormData({
+        ...data,
+        assignedEmployees: data.assignedEmployees || [],
+        requirements:
+          data.requirements && data.requirements.length > 0
+            ? data.requirements
+            : [{ module: "", description: "" }],
+        hasNewRequirements: data.hasNewRequirements || false,
+        serviceCategory: data.serviceCategory || "",
+        eInvoiceAgreedRate: data.eInvoiceAgreedRate ?? "",
+        eInvoiceRateCurrency: data.eInvoiceRateCurrency || "Fils",
+        eInvoiceCount: data.eInvoiceCount ?? "",
+        eInvoiceDescription: data.eInvoiceDescription ?? "",
+        modulesAgreed: data.modulesAgreed || [],
+        productsCommitted: data.productsCommitted || {
+          mobileApp: { committed: false, description: "" },
+          bondtime: { committed: false, description: "" },
+          topline: { committed: false, description: "" },
+          salesdoodWeb: { committed: false, description: "" },
+        },
+      });
+    } catch (err) {
+      console.error("Failed to fetch sales request for edit", err);
+      alert("Failed to load record for editing. Please try again.");
+      setIsModalOpen(false);
+    } finally {
+      setLoadingEdit(false);
+    }
+  };
+
+  const handlePrint = async (record) => {
+    setPrintRecord(record);
+    try {
+      const fresh = await fetchRequirementById(record.id);
+      if (fresh) setPrintRecord(fresh);
+    } catch (err) {
+      console.error("Failed to fetch sales request for print", err);
+    }
   };
 
   const handleDelete = (id) => {
@@ -406,7 +727,95 @@ const SalesPersonRequirement = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const allowDrop = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const onDragStart = (e, recordId) => {
+    e.dataTransfer.setData("recordId", recordId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  // Drag a card into another status column -> persist the new status via API
+  const handleStatusDrop = async (e, newStatus) => {
+    e.preventDefault();
+    const recordId = e.dataTransfer.getData("recordId");
+    if (!recordId) return;
+
+    const existing = requirements.find(
+      (r) => String(r.id) === String(recordId),
+    );
+    if (!existing || existing.status === newStatus) return;
+
+    setStatusUpdatingId(recordId);
+    try {
+      const fresh = await fetchRequirementById(recordId);
+      const record = { ...(fresh || existing), status: newStatus };
+      const response = await request({
+        url: `${BASE_URL}/api/SalesRequest`,
+        method: "POST",
+        data: buildRequirementPayload(record, record.id),
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (response?.result !== "Saved") {
+        throw new Error(response?.result || "Status update failed");
+      }
+
+      setRequirements((prev) =>
+        prev.map((r) =>
+          String(r.id) === String(recordId) ? { ...r, status: newStatus } : r,
+        ),
+      );
+      await fetchRequirements(searchTerm, filterStatus);
+    } catch (err) {
+      console.error("Failed to update requirement status", err);
+      alert(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update status. Please try again.",
+      );
+      await fetchRequirements(searchTerm, filterStatus);
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  };
+
+  const buildRequirementPayload = (record, recordId = editingId) => ({
+    cmpcode: COMPANY_CODE,
+    mode: "SAVE",
+    clientName: record.clientName,
+    customClientName: record.customClientName,
+    contactPerson: record.contactPerson,
+    contactPhone: record.contactPhone,
+    serviceType: record.serviceType,
+    serviceCategory: record.serviceCategory,
+    branchCount: record.branchCount,
+    locationCount: record.locationCount,
+    usersCount: record.usersCount,
+    requirements: (record.requirements || [])
+      .filter((r) => r.module || r.description)
+      .map((r) => ({ module: r.module, description: r.description })),
+    hasNewRequirements: record.hasNewRequirements,
+    dataTransfer: record.dataTransfer,
+    dataTransferOldSoftware: record.dataTransferOldSoftware,
+    dataTransferVolume: record.dataTransferVolume,
+    eInvoiceAgreedRate: record.eInvoiceAgreedRate,
+    eInvoiceRateCurrency: record.eInvoiceRateCurrency || "Fils",
+    eInvoiceCount: record.eInvoiceCount,
+    eInvoiceDescription: record.eInvoiceDescription,
+    estimatedLiveDate: record.estimatedLiveDate,
+    assignedEmployees: record.assignedEmployees,
+    details: record.details,
+    nextScheduleDate: record.nextScheduleDate,
+    status: record.status,
+    modulesAgreed: record.modulesAgreed,
+    productsCommitted: record.productsCommitted,
+    id: recordId || "",
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const finalClientName = isCustomClient
@@ -428,26 +837,41 @@ const SalesPersonRequirement = () => {
       clientName: finalClientName,
     };
 
-    if (editingId) {
-      setRequirements((prev) =>
-        prev.map((r) =>
-          r.id === editingId ? { ...record, id: editingId } : r,
-        ),
-      );
-      console.log("Updated payload:", { ...record, id: editingId });
-      alert("Requirement updated successfully!");
-    } else {
-      const newId = `REQ-${Date.now().toString(36).toUpperCase()}`;
-      setRequirements((prev) => [{ ...record, id: newId }, ...prev]);
-      console.log("Created payload:", { ...record, id: newId });
-      alert("Requirement created successfully!");
-    }
+    setSavingRequirement(true);
+    try {
+      const url = `${BASE_URL}/api/SalesRequest`;
+      const response = await request({
+        url,
+        method: "POST",
+        data: buildRequirementPayload(record),
+        headers: { "Content-Type": "application/json" },
+      });
 
-    setIsModalOpen(false);
-    setEditingId(null);
-    setFormData(initialFormState);
-    setIsCustomClient(false);
-    setClientSearchQuery("");
+      if (response?.result !== "Saved") {
+        throw new Error(response?.result || "Save failed");
+      }
+
+      const savedId = response?.id || editingId;
+
+      console.log("SalesRequest saved:", response);
+      alert(`Requirement saved successfully! (${savedId})`);
+
+      setIsModalOpen(false);
+      setEditingId(null);
+      setFormData(initialFormState);
+      setIsCustomClient(false);
+      setClientSearchQuery("");
+      await fetchRequirements(searchTerm, filterStatus);
+    } catch (err) {
+      console.error("Failed to save requirement:", err);
+      alert(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to save requirement. Please try again.",
+      );
+    } finally {
+      setSavingRequirement(false);
+    }
   };
 
   // --- Filtered clients from API ---
@@ -457,14 +881,24 @@ const SalesPersonRequirement = () => {
       c.accountCode.toLowerCase().includes(clientSearchQuery.toLowerCase()),
   );
 
-  const filteredRequirements = requirements.filter((item) => {
-    const matchesSearch = item.clientName
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      filterStatus === "All" || item.status === filterStatus;
-    return matchesSearch && matchesStatus;
-  });
+  // Server-side filtering (status + free text) applied in fetchRequirements
+  const filteredRequirements = requirements;
+
+  // Records grouped by status for the kanban columns
+  const requirementsByStatus = useMemo(() => {
+    const grouped = {};
+    KANBAN_COLUMNS.forEach((col) => {
+      grouped[col.status] = [];
+    });
+    filteredRequirements.forEach((record) => {
+      const key = STATUSES.includes(record.status)
+        ? record.status
+        : "Pending";
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(record);
+    });
+    return grouped;
+  }, [filteredRequirements]);
 
   return (
     <div className="p-4 relative">
@@ -479,13 +913,41 @@ const SalesPersonRequirement = () => {
               implementation details.
             </p>
           </div>
-          <button
-            onClick={handleOpenCreateModal}
-            className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
-          >
-            <Plus size={18} />
-            Log New Requirement
-          </button>
+          <div className="flex gap-2 flex-wrap items-center">
+            <div className="flex bg-white border border-gray-300 rounded-lg overflow-hidden">
+              <button
+                onClick={() => setView("list")}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition ${
+                  view === "list"
+                    ? "bg-blue-600 text-white"
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+                title="List View"
+              >
+                <List size={16} />
+                List
+              </button>
+              <button
+                onClick={() => setView("kanban")}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition ${
+                  view === "kanban"
+                    ? "bg-blue-600 text-white"
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+                title="Kanban View"
+              >
+                <Grid3X3 size={16} />
+                Kanban
+              </button>
+            </div>
+            <button
+              onClick={handleOpenCreateModal}
+              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition shadow"
+            >
+              <Plus size={18} />
+              Log New Requirement
+            </button>
+          </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
@@ -509,10 +971,11 @@ const SalesPersonRequirement = () => {
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-gray-700"
             >
               <option value="All">All Status</option>
-              <option value="Pending">Pending</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-              <option value="On Hold">On Hold</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
             <button
               onClick={() => setShowAddEmp(true)}
@@ -524,8 +987,182 @@ const SalesPersonRequirement = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
+        {/* Kanban Board View */}
+        {view === "kanban" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {KANBAN_COLUMNS.map((col) => {
+              const colRecords = requirementsByStatus[col.status] || [];
+              return (
+                <div
+                  key={col.status}
+                  onDragOver={allowDrop}
+                  onDrop={(e) => handleStatusDrop(e, col.status)}
+                  className={`bg-gray-50 rounded-xl border border-gray-200 border-t-4 ${col.accent} flex flex-col min-h-[320px] max-h-[calc(100vh-300px)]`}
+                >
+                  <div className="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between bg-white rounded-t-lg">
+                    <span
+                      className={`text-sm font-semibold px-2 py-0.5 rounded-full border ${
+                        STATUS_COLORS[col.status] || STATUS_COLORS.Pending
+                      }`}
+                    >
+                      {col.status}
+                    </span>
+                    <span className="text-[10px] text-gray-400">
+                      {colRecords.length} record{colRecords.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <div className="p-2 space-y-2 flex-1 overflow-y-auto">
+                    {colRecords.length > 0 ? (
+                      colRecords.map((record) => (
+                        <div
+                          key={record.id}
+                          draggable={statusUpdatingId !== record.id}
+                          onDragStart={(e) => onDragStart(e, record.id)}
+                          className={`bg-white border border-gray-200 rounded-lg p-2.5 shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition ${
+                            statusUpdatingId === record.id
+                              ? "opacity-60 cursor-wait"
+                              : ""
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-1 mb-1">
+                            <span className="text-[10px] font-semibold text-blue-600">
+                              {record.id}
+                            </span>
+                            {statusUpdatingId === record.id ? (
+                              <span className="flex items-center gap-1 text-[9px] text-blue-600 font-medium">
+                                <Loader2 size={10} className="animate-spin" />
+                                Updating
+                              </span>
+                            ) : (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium border whitespace-nowrap ${
+                                  STATUS_COLORS[record.status] ||
+                                  STATUS_COLORS.Pending
+                                }`}
+                              >
+                                {record.status}
+                              </span>
+                            )}
+                          </div>
+
+                          <div
+                            className="text-xs font-medium text-gray-800 mb-1 line-clamp-2"
+                            title={record.clientName}
+                          >
+                            {record.clientName}
+                          </div>
+                          <div
+                            className="text-[10px] text-gray-500 truncate mb-1.5"
+                            title={record.serviceType || ""}
+                          >
+                            {record.serviceType || "-"}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-600 mb-1.5">
+                            <span className="flex items-center gap-0.5">
+                              <Building2 size={10} />
+                              {record.branchCount || 0} Br
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <MapPin size={10} />
+                              {record.locationCount || 0} Loc
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <UserCheck size={10} />
+                              {record.usersCount || 0} Users
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between text-[10px] mb-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full font-medium ${
+                                record.dataTransfer === "Yes"
+                                  ? "bg-purple-100 text-purple-700"
+                                  : "bg-gray-100 text-gray-600"
+                              }`}
+                              title="Data Transfer"
+                            >
+                              <Database size={9} className="inline mr-0.5" />
+                              {record.dataTransfer || "No"}
+                            </span>
+                            <span className="flex items-center gap-0.5 text-gray-500">
+                              <CalendarClock size={10} />
+                              {record.estimatedLiveDate || "-"}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1">
+                            {record.assignedEmployees &&
+                            record.assignedEmployees.length > 0 ? (
+                              <>
+                                {record.assignedEmployees
+                                  .slice(0, 3)
+                                  .map((emp, i) => (
+                                    <span
+                                      key={`${emp}-${i}`}
+                                      className="bg-gray-100 border border-gray-200 text-gray-700 text-[9px] px-1.5 py-0.5 rounded-full"
+                                    >
+                                      {emp}
+                                    </span>
+                                  ))}
+                                {record.assignedEmployees.length > 3 && (
+                                  <span className="text-blue-600 text-[9px] font-medium">
+                                    +{record.assignedEmployees.length - 3} more
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-gray-400 text-[9px]">
+                                Unassigned
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex justify-end gap-1 mt-2 pt-1.5 border-t border-gray-100">
+                            <button
+                              onClick={() => handleEdit(record)}
+                              className="p-1 text-blue-600 hover:bg-blue-50 rounded transition"
+                              title="Edit Entry"
+                            >
+                              <Edit size={12} />
+                            </button>
+                            <button
+                              onClick={() => handlePrint(record)}
+                              className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
+                              title="Print Preview"
+                            >
+                              <Printer size={12} />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(record.id)}
+                              className="p-1 text-red-500 hover:bg-red-50 rounded transition"
+                              title="Delete Entry"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : loadingRequirements ? (
+                      <div className="text-center text-[11px] text-gray-400 py-6">
+                        Loading requirements...
+                      </div>
+                    ) : (
+                      <div className="text-center text-[11px] text-gray-400 py-6">
+                        Drop requirements here
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Table List View */}
+        {view === "list" && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-gray-100 text-gray-700 text-xs font-semibold border-b border-gray-200">
@@ -551,7 +1188,13 @@ const SalesPersonRequirement = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 text-xs text-gray-600">
-                {filteredRequirements.length > 0 ? (
+                {loadingRequirements ? (
+                  <tr>
+                    <td colSpan="11" className="p-6 text-center text-gray-400">
+                      Loading requirements...
+                    </td>
+                  </tr>
+                ) : filteredRequirements.length > 0 ? (
                   filteredRequirements.map((record) => (
                     <tr key={record.id} className="hover:bg-gray-50 transition">
                       <td className="px-3 py-2.5 font-semibold text-blue-600 whitespace-nowrap">
@@ -641,7 +1284,7 @@ const SalesPersonRequirement = () => {
                             <Edit size={14} />
                           </button>
                           <button
-                            onClick={() => setPrintRecord(record)}
+                            onClick={() => handlePrint(record)}
                             className="p-1 text-gray-600 hover:bg-gray-100 rounded transition"
                             title="Print Preview"
                           >
@@ -668,7 +1311,8 @@ const SalesPersonRequirement = () => {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        )}
 
         {/* Add/Edit Modal */}
         <Modal
@@ -877,11 +1521,18 @@ const SalesPersonRequirement = () => {
                         {st}
                       </option>
                     ))}
+                    {formData.serviceType &&
+                      !serviceTypes.includes(formData.serviceType) && (
+                        <option value={formData.serviceType}>
+                          {formData.serviceType}
+                        </option>
+                      )}
                   </select>
                   <button
                     type="button"
                     onClick={() => setIsAddServiceTypeOpen(true)}
-                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1 shrink-0"
+                    disabled={!formData.serviceCategory}
+                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Add New Service Type"
                   >
                     <Plus size={16} />
@@ -1019,24 +1670,36 @@ const SalesPersonRequirement = () => {
                     className="flex gap-2 items-start bg-white p-2 rounded-lg border border-emerald-200"
                   >
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
-                      <select
-                        value={req.module}
-                        onChange={(e) =>
-                          handleRequirementChange(
-                            index,
-                            "module",
-                            e.target.value,
-                          )
-                        }
-                        className="border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
-                      >
-                        <option value="">Select Module</option>
-                        {MODULE_OPTIONS.map((m, i) => (
-                          <option key={i} value={m}>
-                            {m}
+                      <div className="flex gap-1">
+                        <select
+                          value={req.module}
+                          onChange={(e) =>
+                            handleRequirementChange(
+                              index,
+                              "module",
+                              e.target.value,
+                            )
+                          }
+                          className="w-full border border-emerald-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        >
+                          <option value="">
+                            {loadingModules ? "Loading..." : "Select Module"}
                           </option>
-                        ))}
-                      </select>
+                          {allModuleOptions.map((m, i) => (
+                            <option key={i} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenAddModule(index)}
+                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition shrink-0"
+                          title="Add New Module to Master List"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
                       <input
                         type="text"
                         placeholder="Small description..."
@@ -1121,34 +1784,121 @@ const SalesPersonRequirement = () => {
               </div>
             </div>
 
+            {/* E-Invoicing (single row - keeps the form compact) */}
+            <div className="p-4 bg-cyan-50 border border-cyan-200 rounded-lg">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3">
+                <Receipt size={16} className="text-cyan-600 shrink-0" />
+                <label className="text-sm font-semibold text-cyan-800">
+                  E-Invoicing
+                </label>
+                <span className="text-xs text-cyan-700/70">
+                  Agreed rate per invoice (choose Fils or Dirhams), expected
+                  invoice count and a short note for this scope.
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Agreed Rate / Invoice
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      name="eInvoiceAgreedRate"
+                      min="0"
+                      step="0.01"
+                      placeholder="e.g. 6"
+                      value={formData.eInvoiceAgreedRate}
+                      onChange={handleInputChange}
+                      className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                    />
+                    <select
+                      name="eInvoiceRateCurrency"
+                      value={formData.eInvoiceRateCurrency || "Fils"}
+                      onChange={handleInputChange}
+                      title="Rate currency"
+                      className="border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white shrink-0"
+                    >
+                      {EINVOICE_RATE_CURRENCIES.map((cur) => (
+                        <option key={cur} value={cur}>
+                          {cur}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Invoice Count
+                  </label>
+                  <input
+                    type="number"
+                    name="eInvoiceCount"
+                    min="0"
+                    placeholder="e.g. 500"
+                    value={formData.eInvoiceCount}
+                    onChange={handleInputChange}
+                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-cyan-700 mb-1">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    name="eInvoiceDescription"
+                    placeholder="e.g. ZATCA Phase 2, monthly bulk upload"
+                    value={formData.eInvoiceDescription}
+                    onChange={handleInputChange}
+                    className="w-full border border-cyan-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Modules Agreed */}
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <ClipboardList size={16} className="text-blue-600" />
-                <label className="text-sm font-semibold text-blue-800">
-                  Modules Agreed
-                </label>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <ClipboardList size={16} className="text-blue-600" />
+                  <label className="text-sm font-semibold text-blue-800">
+                    Modules Agreed
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAddModule("agreed")}
+                  className="flex items-center gap-1 px-2 py-1 text-xs text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition font-medium"
+                >
+                  <Plus size={12} />
+                  Add Module
+                </button>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {MODULE_OPTIONS.map((module) => {
-                  const isSelected = formData.modulesAgreed.includes(module);
-                  return (
-                    <button
-                      key={module}
-                      type="button"
-                      onClick={() => handleModuleAgreedToggle(module)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
-                        isSelected
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
-                      }`}
-                    >
-                      {isSelected && <Check size={12} />}
-                      {module}
-                    </button>
-                  );
-                })}
-              </div>
+              {loadingModules && allModuleOptions.length === 0 ? (
+                <p className="text-xs text-gray-400 py-2">Loading modules...</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {allModuleOptions.map((module) => {
+                    const isSelected = formData.modulesAgreed.includes(module);
+                    return (
+                      <button
+                        key={module}
+                        type="button"
+                        onClick={() => handleModuleAgreedToggle(module)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                          isSelected
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                        }`}
+                      >
+                        {isSelected && <Check size={12} />}
+                        {module}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Products Committed */}
@@ -1156,7 +1906,7 @@ const SalesPersonRequirement = () => {
               <div className="flex items-center gap-2 mb-3">
                 <ClipboardList size={16} className="text-amber-600" />
                 <label className="text-sm font-semibold text-amber-800">
-                  Products Committed
+                  Add on Committed
                 </label>
               </div>
               <div className="space-y-3">
@@ -1276,15 +2026,21 @@ const SalesPersonRequirement = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                disabled={savingRequirement}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+                disabled={savingRequirement || loadingEdit}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {editingId ? "Update Entry" : "Save Entry"}
+                {savingRequirement
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Entry"
+                    : "Save Entry"}
               </button>
             </div>
           </form>
@@ -1316,14 +2072,23 @@ const SalesPersonRequirement = () => {
                   <input
                     type="text"
                     autoFocus
+                    disabled={savingServiceType}
                     placeholder="e.g. Installation"
                     value={newServiceTypeName}
                     onChange={(e) => setNewServiceTypeName(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") handleAddServiceType();
+                      if (e.key === "Enter" && !savingServiceType)
+                        handleAddServiceType();
                     }}
                     className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Will be saved under{" "}
+                    <span className="font-medium text-gray-600">
+                      {getServiceEndpoint(formData.serviceCategory)}
+                    </span>{" "}
+                    for {formData.serviceCategory || "-"} category.
+                  </p>
                 </div>
                 <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
                   <button
@@ -1332,17 +2097,85 @@ const SalesPersonRequirement = () => {
                       setIsAddServiceTypeOpen(false);
                       setNewServiceTypeName("");
                     }}
-                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                    disabled={savingServiceType}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleAddServiceType}
-                    disabled={!newServiceTypeName.trim()}
+                    disabled={savingServiceType || !newServiceTypeName.trim()}
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Add Service Type
+                    {savingServiceType ? "Saving..." : "Add Service Type"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Module Modal */}
+        {isAddModuleOpen && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+              <div className="flex justify-between items-center p-4 border-b border-gray-200 bg-gray-50">
+                <h2 className="text-base font-bold text-gray-800">
+                  Add New Module
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddModuleOpen(false);
+                    setNewModuleName("");
+                    setAddModuleTarget(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Module Name *
+                  </label>
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="e.g. Production"
+                    value={newModuleName}
+                    onChange={(e) => setNewModuleName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleAddModule();
+                    }}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    New modules are added to the module master list and shared
+                    across both sections.
+                  </p>
+                </div>
+                <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddModuleOpen(false);
+                      setNewModuleName("");
+                      setAddModuleTarget(null);
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddModule}
+                    disabled={!newModuleName.trim()}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Add Module
                   </button>
                 </div>
               </div>

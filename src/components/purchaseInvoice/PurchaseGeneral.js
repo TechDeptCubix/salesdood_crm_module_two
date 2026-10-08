@@ -33,6 +33,7 @@ const PurchaseGeneral = ({
   mode,
   glSettings,
   setGlSettings,
+  VATPERCENTAGE,
 }) => {
   // console.log("selected Supplier", selectedSupplier)
   const [modalState, setModalState] = useState({
@@ -435,15 +436,15 @@ const PurchaseGeneral = ({
     }
   }, [purchaseInvoiceData.date, purchaseInvoiceData.prefix]);
 
-  // Auto-set VAT Status based on Purchase Type
+  // Auto-set VAT Status based on Purchase Type and user VAT percentage
   useEffect(() => {
     if (purchaseInvoiceData.purchaseType === "Local") {
       setPurchaseInvoiceData((prev) => ({
         ...prev,
-        vatStatus: "VAT Applied",
+        vatStatus: VATPERCENTAGE > 0 ? "VAT Applied" : "0% VAT",
       }));
     }
-  }, [purchaseInvoiceData.purchaseType, setPurchaseInvoiceData]);
+  }, [purchaseInvoiceData.purchaseType, setPurchaseInvoiceData, VATPERCENTAGE]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">

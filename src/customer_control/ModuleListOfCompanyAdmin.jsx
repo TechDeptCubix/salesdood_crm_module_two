@@ -1,4 +1,4 @@
-import React, { use, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import MenuListSelection from './MenuListSelection';
 import ic_bondtime from "../img/ic_bondtime_logo.png"
 import ic_salesdood from "../img/ic_salesdood_logo.png"

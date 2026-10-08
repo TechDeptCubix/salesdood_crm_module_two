@@ -1,7 +1,7 @@
 import BasicInformation from "./tabs/BasicInformation";
 import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
-import { data, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import axios from "axios";
 import { Category, Inventory } from "@mui/icons-material";
@@ -736,7 +736,7 @@ const ItemCreation = () => {
       const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
       const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
-      const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${departmentLocation}/-/${page}/${limit}`;
+      const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${departmentLocation}/-/${page}/${limit}`;
       const response = await axios.get(url);
       if (response.data) {
         setModalSuggestions(response.data);
@@ -1462,7 +1462,7 @@ const ItemCreation = () => {
           <PackagingExport formData={formData} setFormData={setFormData} />
         </div>
         <div hidden={tabIndex !== 4}>
-          <SpecoficationBarcode formData={formData} setFormData={setFormData} />
+          <SpecoficationBarcode formData={formData} setFormData={setFormData} codeFromItemCreationEdit={formData.code} />
         </div>
       </div>
 

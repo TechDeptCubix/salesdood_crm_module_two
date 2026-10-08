@@ -1,7 +1,7 @@
 import BasicInformation from "../ItemCreationDirectory/ItemCreationAutoParts/tabs/BasicInformation";
 import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Tab, Tooltip } from "@mui/material";
-import { data, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import axios from "axios";
 import { Category, Inventory } from "@mui/icons-material";

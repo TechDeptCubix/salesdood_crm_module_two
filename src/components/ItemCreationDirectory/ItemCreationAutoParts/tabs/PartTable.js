@@ -147,7 +147,7 @@ const PartTable = ({ mode, title, mainCode, isEdit, onEntriesChange }) => {
         setLoading(false);
       }
     },
-    [BASE_URL, COMPANY_CODE, request]
+    [BASE_URL, COMPANY_CODE]
   );
   useEffect(() => {
     fetchProductData(searchQuery, searchBy);

@@ -116,6 +116,11 @@ const CustomerCreation = () => {
 
   useEffect(() => {
     if (saudiPhase) {
+      const isZeroVat = financialData?.vatType === "ZeroVat";
+      if (isZeroVat) {
+        setIsSaveDisabled(false);
+        return;
+      }
       const isCrnInvalid = (financialData?.crn?.length || 0) < 10;
       const isAreaMissing = !detailsData?.area;
       const isCityMissing = !detailsData?.city;
@@ -773,6 +778,7 @@ const CustomerCreation = () => {
               onDetailsChange={setDetailsData}
               accountNoEdit={sendAccountNoEdit}
               selectedAccountNo={sendAccountNo}
+              vatType={financialData.vatType}
             />
           ) : (
             <DetailsTab

@@ -37,6 +37,15 @@ function ProfitLossGroup(props) {
         return debitIndex > 0 ? debitIndex : 1;
     }, [visibleColumns]);
 
+    // Column just before DEBIT — used for the Gross / Net label cells
+    const labelColIndex = useMemo(() => {
+        const debitIndex = visibleColumns.findIndex((col) => col.column_key_from_api === "DEBIT");
+        return debitIndex > 0 ? debitIndex - 1 : 0;
+    }, [visibleColumns]);
+
+    // Net position of a row: positive = debit, negative = credit
+    const netOf = (r) => (r.DEBIT || 0) - (r.CREDIT || 0);
+
     return (
         <div className="min-h-screen bg-gray-200 py-10 px-4">
             <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-none border border-gray-300 px-4 pt-4 pb-6  overflow-x-auto">
@@ -81,7 +90,7 @@ function ProfitLossGroup(props) {
                             {visibleColumns.map((item, i) => (
                                 <th
                                     key={i}
-                                    className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${["DEBIT", "CREDIT", "BALANCE"].includes(item.column_key_from_api)
+                                    className={`px-4 py-2 text-xs font-bold text-gray-900 uppercase tracking-wider ${["DEBIT", "CREDIT"].includes(item.column_key_from_api)
                                             ? "text-right"
                                             : "text-left"
                                         }`}
@@ -96,24 +105,24 @@ function ProfitLossGroup(props) {
                         {(() => {
                             if (!datagetTrialBalanceReport) return null;
 
-                            // Calculate grand total for all rows
+                            // Grand total (net: positive = debit / loss, negative = credit / profit)
                             const grandTotal = datagetTrialBalanceReport.reduce(
                                 (acc, r) => ({
                                     DEBIT: acc.DEBIT + (r.DEBIT || 0),
                                     CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                                    BALANCE: acc.BALANCE + (r.BALANCE || 0),
+                                    NET: acc.NET + netOf(r),
                                 }),
-                                { DEBIT: 0, CREDIT: 0, BALANCE: 0 }
+                                { DEBIT: 0, CREDIT: 0, NET: 0 }
                             );
 
                             // Precompute node subtotals for Gross Profit
                             const nodeTotals = datagetTrialBalanceReport.reduce((acc, row) => {
                                 if (!acc[row.NODE]) {
-                                    acc[row.NODE] = { DEBIT: 0, CREDIT: 0, BALANCE: 0 };
+                                    acc[row.NODE] = { DEBIT: 0, CREDIT: 0, NET: 0 };
                                 }
                                 acc[row.NODE].DEBIT += (row.DEBIT || 0);
                                 acc[row.NODE].CREDIT += (row.CREDIT || 0);
-                                acc[row.NODE].BALANCE += (row.BALANCE || 0);
+                                acc[row.NODE].NET += netOf(row);
                                 return acc;
                             }, {});
 
@@ -128,9 +137,13 @@ function ProfitLossGroup(props) {
                                 return lower === 'cogs' || lower.includes('cogs') || lower.includes('cost of') || lower.includes('direct cost') || lower.includes('direct exp') || lower.includes('purchases');
                             });
 
-                            const grossProfit = {
-                                BALANCE: (incomeNodeKey ? nodeTotals[incomeNodeKey].BALANCE : 0) + (cogsNodeKey ? nodeTotals[cogsNodeKey].BALANCE : 0),
-                            };
+                            // Negative = profit (credit side), positive = loss (debit side)
+                            const grossNet =
+                                (incomeNodeKey ? nodeTotals[incomeNodeKey].NET : 0) +
+                                (cogsNodeKey ? nodeTotals[cogsNodeKey].NET : 0);
+                            const isGrossProfit = grossNet < 0;
+
+                            const isNetProfit = grandTotal.NET < 0;
 
                             return (
                                 <>
@@ -145,9 +158,8 @@ function ProfitLossGroup(props) {
                                             (acc, r) => ({
                                                 DEBIT: acc.DEBIT + (r.DEBIT || 0),
                                                 CREDIT: acc.CREDIT + (r.CREDIT || 0),
-                                                BALANCE: acc.BALANCE + (r.BALANCE || 0),
                                             }),
-                                            { DEBIT: 0, CREDIT: 0, BALANCE: 0 },
+                                            { DEBIT: 0, CREDIT: 0 },
                                         );
 
                                         return (
@@ -179,7 +191,7 @@ function ProfitLossGroup(props) {
                                                                 return (
                                                                     <td
                                                                         key={ci}
-                                                                        className={`px-4 py-1.5 text-sm ${["DEBIT", "CREDIT", "BALANCE"].includes(key)
+                                                                        className={`px-4 py-1.5 text-sm ${["DEBIT", "CREDIT"].includes(key)
                                                                                 ? "text-right tabular-nums font-mono"
                                                                                 : "text-left text-gray-700"
                                                                             }`}
@@ -200,63 +212,59 @@ function ProfitLossGroup(props) {
                                                         <td className="px-4 py-1.5 text-right tabular-nums font-mono text-blue-700">
                                                             {nodeSubtotal.DEBIT.toFixed(2)}
                                                         </td>
-                                                        <td className="px-4 py-1.5 text-right tabular-nums font-mono text-emerald-700">
+                                                        <td className="px-4 py-1.5 text-right tabular-nums font-mono text-blue-700">
                                                             {nodeSubtotal.CREDIT.toFixed(2)}
-                                                        </td>
-                                                        <td className="px-4 py-1.5 text-right tabular-nums font-mono text-gray-700">
-                                                            {nodeSubtotal.BALANCE.toFixed(2)}
                                                         </td>
                                                     </tr>
                                                 )}
 
                                                 {/* GROSS PROFIT / LOSS ROW */}
-                                                {(node === (cogsNodeKey || incomeNodeKey)) && (
-                                                    <tr className={`${grossProfit.BALANCE < 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} font-bold border-t border-b`}>
-                                                        {visibleColumns.map((col, ci, arr) => {
-                                                            const isBalance = col.column_key_from_api === "BALANCE";
-                                                            const balanceIndex = arr.findIndex(c => c.column_key_from_api === "BALANCE");
-                                                            const textIndex = balanceIndex > 0 ? balanceIndex - 1 : 0;
+                                                {/* {(node === (cogsNodeKey || incomeNodeKey)) && (
+                                                    <tr className={`${isGrossProfit ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} font-bold border-t border-b`}>
+                                                        {visibleColumns.map((col, ci) => {
+                                                            const key = col.column_key_from_api;
+                                                            const colorClass = isGrossProfit ? 'text-green-900' : 'text-red-900';
 
-                                                            if (ci === textIndex) {
+                                                            if (ci === labelColIndex) {
                                                                 return (
-                                                                    <td key={ci} className={`px-4 py-2 font-bold text-right text-xs uppercase tracking-wide ${grossProfit.BALANCE < 0 ? 'text-green-900' : 'text-red-900'}`}>
-                                                                        {grossProfit.BALANCE < 0 ? 'Gross Profit' : 'Gross Loss'}
+                                                                    <td key={ci} className={`px-4 py-2 font-bold text-right text-xs uppercase tracking-wide ${colorClass}`}>
+                                                                        {isGrossProfit ? 'Gross Profit' : 'Gross Loss'}
                                                                     </td>
                                                                 );
                                                             }
-                                                            if (isBalance) {
+                                                            // Loss sits in the DEBIT column, profit in the CREDIT column
+                                                            if ((key === "DEBIT" && !isGrossProfit) || (key === "CREDIT" && isGrossProfit)) {
                                                                 return (
-                                                                    <td key={ci} className={`px-4 py-2 font-bold tabular-nums font-mono text-right text-xs ${grossProfit.BALANCE < 0 ? 'text-green-900' : 'text-red-900'}`}>
-                                                                        {Math.abs(grossProfit.BALANCE).toFixed(2)}
+                                                                    <td key={ci} className={`px-4 py-2 font-bold tabular-nums font-mono text-right text-xs ${colorClass}`}>
+                                                                        {Math.abs(grossNet).toFixed(2)}
                                                                     </td>
                                                                 );
                                                             }
                                                             return <td key={ci} className="px-4 py-2"></td>;
                                                         })}
                                                     </tr>
-                                                )}
+                                                )} */}
                                             </React.Fragment>
                                         );
                                     })}
 
                                     {/* GRAND TOTAL / NET PROFIT OR LOSS */}
                                     <tr className="font-bold text-sm" style={{ borderTop: "3px double #111827" }}>
-                                        {visibleColumns.map((col, ci, arr) => {
-                                            const isBalance = col.column_key_from_api === "BALANCE";
-                                            const balanceIndex = arr.findIndex(c => c.column_key_from_api === "BALANCE");
-                                            const textIndex = balanceIndex > 0 ? balanceIndex - 1 : 0;
+                                        {visibleColumns.map((col, ci) => {
+                                            const key = col.column_key_from_api;
 
-                                            if (ci === textIndex) {
+                                            if (ci === labelColIndex) {
                                                 return (
                                                     <td key={ci} className="px-4 py-3 text-right text-gray-900 uppercase tracking-wide text-xs">
-                                                        {grandTotal.BALANCE < 0 ? 'Net Profit' : 'Net Loss'}
+                                                        {isNetProfit ? 'Net Profit' : 'Net Loss'}
                                                     </td>
                                                 );
                                             }
-                                            if (isBalance) {
+                                            // Loss sits in the DEBIT column, profit in the CREDIT column
+                                            if ((key === "DEBIT" && !isNetProfit) || (key === "CREDIT" && isNetProfit)) {
                                                 return (
-                                                    <td key={ci} className={`px-4 py-3 text-right tabular-nums font-mono ${grandTotal.BALANCE < 0 ? 'text-green-700' : 'text-red-700'}`}>
-                                                        {Math.abs(grandTotal.BALANCE).toFixed(2)}
+                                                    <td key={ci} className={`px-4 py-3 text-right tabular-nums font-mono ${isNetProfit ? 'text-blue-700' : 'text-blue-700'}`}>
+                                                        {Math.abs(grandTotal.NET).toFixed(2)}
                                                     </td>
                                                 );
                                             }

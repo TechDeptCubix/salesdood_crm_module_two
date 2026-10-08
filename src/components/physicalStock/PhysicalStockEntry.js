@@ -136,7 +136,7 @@ const PhysicalStockEntry = () => {
 
         const formattedQuery = encodeURIComponent(effectiveQuery);
 
-        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${encodeURIComponent(query)}`;
 
         const response = await countRequest({
           url,
@@ -180,7 +180,7 @@ const PhysicalStockEntry = () => {
       try {
         setModalLoading(true);
         // const url = `${BASE_URL}/api/CRMStockandCostItemAson/${companycode}/${choosencode}/${selectedlocation}/${choosendate};
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${effectiveLocation}/-/${page}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${effectiveLocation}/-/${page}/${limit}`;
         const response = await dataRequest({
           url,
           method: "GET",

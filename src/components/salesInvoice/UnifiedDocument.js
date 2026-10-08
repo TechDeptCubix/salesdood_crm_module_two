@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Save, View, History } from "lucide-react";
 import { Box, IconButton, Tab, ThemeProvider, Tooltip } from "@mui/material";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
@@ -32,6 +32,26 @@ import { calculateRowValues } from "../config/SalesInvoiceTableConfig";
 import ItemRequestModal from "./ItemRequestModal";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 import { decryptParams } from "../../utils/urlCrypto";
+
+// Customer master returns address parts under inconsistent names/casing
+// (address1..4, adr1..5), so pick every address-ish key and join the parts.
+const ACCOUNT_ADDRESS_KEY = /^a(?:dd|ddr)(?:ress)?_?\d*$/i;
+
+const buildAddressFromAccount = (account) => {
+  if (!account || typeof account !== "object") return "";
+
+  const parts = Object.keys(account)
+    .filter((key) => ACCOUNT_ADDRESS_KEY.test(key))
+    .sort(
+      (a, b) =>
+        (Number(a.replace(/\D/g, "")) || 0) -
+        (Number(b.replace(/\D/g, "")) || 0),
+    )
+    .map((key) => (account[key] ?? "").toString().trim())
+    .filter(Boolean);
+
+  return [...new Set(parts)].join(", ");
+};
 
 const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const location = useLocation();
@@ -113,6 +133,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     cashMode: false,
     salesman: "",
     notes: "",
+    address: "",
+    email: "",
     currencyRate: "",
     currency: "",
     remarks: "",
@@ -167,6 +189,64 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       location: item.location || deptLocation,
     }));
   });
+
+  // Sales Order with "->AF" right: default the current location to the salesman's location
+  const useSalesmanLocation =
+    documentType === DOCUMENT_TYPES.SALES_ORDER &&
+    !checkIfUserHasAccess("->AF");
+  const LOGGED_IN_SALESMAN = (CURRENT_USER_OBJECT[0]?.sales_man || "")
+    .toString()
+    .trim();
+  const salesmanCodeForLocation =
+    (documentData?.salesman || "").toString().trim() || LOGGED_IN_SALESMAN;
+
+  useEffect(() => {
+    if (!useSalesmanLocation) return;
+
+    let cancelled = false;
+    const deptLocation = localStorage.getItem("departmentLocation") || "A";
+
+    const resolveSalesmanLocation = async () => {
+      let location = "";
+      if (salesmanCodeForLocation) {
+        try {
+          const response = await fetch(
+            `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
+          );
+          const salesmanList = await response.json();
+          const matched = (
+            Array.isArray(salesmanList) ? salesmanList : []
+          ).find(
+            (salesman) =>
+              (salesman?.EMP_ID || "").toString().trim() ===
+              salesmanCodeForLocation,
+          );
+          location = (matched?.Loc ?? matched?.locn ?? matched?.LOCATION ?? "")
+            .toString()
+            .trim();
+        } catch (err) {
+          console.error("Failed to resolve salesman location:", err);
+          location = "";
+        }
+      }
+
+      if (cancelled || !location || location === deptLocation) return;
+      setCurrentLocation((prev) => (prev === deptLocation ? location : prev));
+    };
+
+    resolveSalesmanLocation();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    useSalesmanLocation,
+    salesmanCodeForLocation,
+    BASE_URL,
+    COMPANY_CODE,
+    DEPARTMENT,
+  ]);
+
   const [areaCodes, setAreaCodes] = useState([]);
   const [deliveryTabValue, setDeliveryTabValue] = useState("1");
   const [parentTabValue, setParentTabValue] = useState("1");
@@ -195,7 +275,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [accountNumber, setAccountNumber] = useState(null);
   const [accountData, setAccountData] = useState(null);
   const [accountType, setAccountType] = useState("cash");
+  // Bumped on every explicit account selection so the account fetch effect
+  // re-runs even when the same customer is picked again (setAccountNumber
+  // bails out on an unchanged value, so deps alone are not enough).
+  const [accountSelectSeq, setAccountSelectSeq] = useState(0);
   const [glSettings, setGlSettings] = useState([]);
+  const seededAccountRef = useRef(null);
 
   const { request: requestAccountData } = useApi();
 
@@ -472,6 +557,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           remarks: main.comments || "",
           governor: main.governor,
           inv_no: main.sr_inv_no,
+          address: [main.address1, main.address2, main.address3]
+            .filter(Boolean)
+            .map((part) => part.toString().trim())
+            .join(", "),
+          contactNo: main.tel || "",
+          email: main.email || "",
           vehicleNo: main[fieldMap.documentVehicleNo] || main?.vehicleno,
           drivername: main[fieldMap.documentDriverName] || main?.drivername,
           primaryErrorField: main?.Primary_error,
@@ -915,8 +1006,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             sono,
             quotno,
             costAvg: row.cost_Avg || "",
+            itemCost: row.cost_Avg || "",
           };
         });
+        console.log("SORD transfer Item info", items);
         // CostAvg price highlighting for all users
         const itemsWithBelowCostFlag = items.map((item) => {
           const code = (item?.code || "").toString().trim();
@@ -962,12 +1055,15 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const handleAccountSelect = (accountNumber, type) => {
     setAccountNumber(accountNumber);
     setAccountType(type);
+    setAccountSelectSeq((prev) => prev + 1);
     console.log("Selected Account:", accountNumber, "Type:", type);
   };
 
   // Fetch account information
   useEffect(() => {
     if (!accountNumber || !accountType) return;
+
+    let cancelled = false;
 
     const fetchData = async () => {
       try {
@@ -982,9 +1078,28 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           timeout: 10000,
         });
 
+        // Ignore responses that arrive after another account was picked,
+        // otherwise a slow previous request overwrites the current one.
+        if (cancelled) return;
+
         const account = response[0];
         setAccountData(account);
         console.log("Fetched Account Data:", account);
+
+        // Auto-fill the delivery tab fields, but only when a different account
+        // was selected (so re-renders never overwrite manual edits).
+        const accountKey = `${accountType}:${accountNumber}`;
+        if (seededAccountRef.current !== accountKey) {
+          seededAccountRef.current = accountKey;
+          setDocumentData((prev) => ({
+            ...prev,
+            address: buildAddressFromAccount(account),
+            contactNo: account?.phone || "",
+            fax: account?.fax || "",
+            email: account?.email || "",
+            // governor: account?.TRN || "",
+          }));
+        }
 
         setDocumentData((prev) => {
           if (prev.governorModified || prev.governor) return prev;
@@ -1000,12 +1115,17 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           documentData.governorModified,
         );
       } catch (error) {
+        if (cancelled) return;
         console.error("Error fetching account data:", error);
       }
     };
 
     fetchData();
-  }, [accountNumber, accountType]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountNumber, accountType, accountSelectSeq]);
 
   // Fetch area codes
   useEffect(() => {
@@ -1695,9 +1815,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             INVMETHOD === "COS" &&
             (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
               documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
                 ""
-              : "",
+              : "", //previously it was COGS account changed to stock accoutn on 21/09/26 by Athul
           fruprice: "0",
           framt: "0",
           fob: "",
@@ -1705,9 +1825,9 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
             INVMETHOD === "COS" &&
             (documentType === DOCUMENT_TYPES.SALES_INVOICE ||
               documentType === DOCUMENT_TYPES.SALES_RETURN)
-              ? glSettings.find((g) => g.Scrn_code === "SI-STK-C")?.ACCOUNT ||
+              ? glSettings.find((g) => g.Scrn_code === "SI-COG-D")?.ACCOUNT ||
                 ""
-              : "",
+              : "", //previously it was stock accoutn changed to COGS account on 21/09/26 by Athul
           comm: "0",
           date_paid: `${todayDate}`,
           commdue: "0",
@@ -1719,7 +1839,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
               : "0",
           paid_amt: advancePercentage || "0", // advance percentage
           client_pd: documentData.vatStatus || "",
-          tel: accountData?.phone || "",
+          tel: documentData.contactNo || accountData?.phone || "",
+          // fax: documentData.fax || "",
+          // email: documentData.email || "",
+          // address1: documentData.address || "",
           custref: accountData?.accdesc || "",
           [fieldMap.customerRef]: accountData?.accdesc || "",
           terms: documentData.terms || "",
@@ -1827,7 +1950,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       });
 
     console.log(`${config.title} Rows:`, documentRows);
-    // return
+    // return;
 
     try {
       const response = await fetch(`${BASE_URL}${config.apiEndpoints.save}`, {
@@ -1996,6 +2119,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
       cashMode: false,
       salesman: "",
       notes: "",
+      address: "",
+      email: "",
       currencyRate: "",
       currency: "",
       remarks: "",

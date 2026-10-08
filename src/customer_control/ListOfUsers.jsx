@@ -1,25 +1,27 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import useApi from "../utils/useApi";
-
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import "../css/User.css";
-import { Autocomplete, TextField } from "@mui/material";
-import CloneUser from "./CloneUser";
-import ic_new_user from "../img/ic_new_user.png";
-import ic_list from "../img/ic_list.png";
-import ic_clone from "../img/ic_clone.png";
+import {
+  Search,
+  ListFilter,
+  Eye,
+  EyeOff,
+  Lock,
+  Copy,
+  Pencil,
+  Trash2,
+  PenTool,
+  Upload,
+  Users,
+} from "lucide-react";
 
 function ListOfUsers(props) {
   const COMPANY_CODE = localStorage.getItem("companyCode") || "-";
   const API_PATHS = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : [];
-  const CURRENT_USER_OBJECT = JSON.parse(localStorage.getItem("currentUser"));
   const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+
   const {
     setCurrentUserToBeEdited,
     setShowClonePopup,
@@ -28,39 +30,100 @@ function ListOfUsers(props) {
     setCurrentDetailsForImageUpload,
     setShowViewPopup,
   } = props;
-  const {
-    data: getData,
-    loading: getLoading,
-    error: getError,
-    get: getUsers,
-  } = useApi();
-  const [filteredUserList, setFilteredUserList] = useState(null);
+
+  const { data: getData, get: getUsers } = useApi();
+  const { data: getDataRoles, get: getRoles } = useApi();
+
+  const [filteredUserList, setFilteredUserList] = useState([]);
   const [selectedRole, setSelectedRole] = useState("ALL");
   const [searchTextFilterTable, setSearchTextFilterTable] = useState("");
-  const [showListOfRoles, setShowListOfRoles] = useState(false);
-  const [arrayORoles, setArrayORoles] = useState(null);
+  const [arrayORoles, setArrayORoles] = useState([]);
+  const [revealedUsers, setRevealedUsers] = useState({});
+  const [authUser, setAuthUser] = useState(null);
+  const [authUsername, setAuthUsername] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
 
-  useEffect(() => {
-    if (getData) {
-      setFilteredUserList(getData);
+  const openAuthPopup = (row) => {
+    if (revealedUsers[row.loginame]) {
+      setRevealedUsers((prev) => ({ ...prev, [row.loginame]: false }));
+      return;
     }
-  }, [getData]);
+    setAuthUser(row);
+    setAuthUsername(localStorage.getItem("currentUserName") || "");
+    setAuthPassword("");
+    setAuthError("");
+  };
+
+  const closeAuthPopup = () => {
+    setAuthUser(null);
+    setAuthUsername("");
+    setAuthPassword("");
+    setAuthError("");
+  };
+
+  const confirmShowPassword = async () => {
+    if (!authUsername.trim() || !authPassword) {
+      setAuthError("Username and password are required.");
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError("");
+
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/api/LoginUser`,
+        {
+          params: {
+            user: authUsername.trim(),
+            pass: authPassword,
+            cmpcode: COMPANY_CODE,
+          },
+          timeout: 5000,
+        },
+      );
+
+      const loginData = Array.isArray(response.data) ? response.data : [];
+      const successUser = loginData.find(
+        (user) => user?.Userlogin?.trim()?.toUpperCase() === "SUCESS",
+      );
+
+      if (successUser) {
+        setRevealedUsers((prev) => ({ ...prev, [authUser.loginame]: true }));
+        closeAuthPopup();
+      } else {
+        setAuthError("Invalid credentials. Please try again.");
+      }
+    } catch (err) {
+      setAuthError("Login verification failed. Please try again.");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   useEffect(() => {
-    getUsers(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`);
-  }, []);
+    if (COMPANY_CODE !== "-") {
+      getRoles(
+        `${BASE_URL}/api/ClientMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/ROLES/-`,
+      );
+    }
+  }, [COMPANY_CODE]);
+
+  useEffect(() => {
+    if (getDataRoles) {
+      setArrayORoles([{ ROLE: "ALL" }, ...getDataRoles]);
+    }
+  }, [getDataRoles]);
 
   const callGetUsers = () => {
-    if (selectedRole) {
-      if (selectedRole?.trim()?.toUpperCase() === "ALL") {
-        getUsers(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`);
-      } else {
-        getUsers(
-          `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${
-            selectedRole || "-"
-          }/ROLE`,
-        );
-      }
+    if (selectedRole?.trim()?.toUpperCase() === "ALL") {
+      getUsers(`${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/-/-`);
+    } else {
+      getUsers(
+        `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/USERLIST/${selectedRole || "-"}/ROLE`,
+      );
     }
   };
 
@@ -69,312 +132,316 @@ function ListOfUsers(props) {
   }, [selectedRole]);
 
   useEffect(() => {
-    if (searchTextFilterTable?.length > 0) {
-      const filtered = getData?.filter((user) =>
+    if (!getData) return;
+
+    if (searchTextFilterTable?.trim().length > 0) {
+      const filtered = getData.filter((user) =>
         user.loginame
-          .toLowerCase()
+          ?.toLowerCase()
           .includes(searchTextFilterTable.toLowerCase()),
       );
       setFilteredUserList(filtered);
     } else {
       setFilteredUserList(getData);
     }
-  }, [searchTextFilterTable]);
+  }, [searchTextFilterTable, getData]);
 
   return (
-    <div>
-      <h2
-        className="flex items-center text-xl text-blue-500 mt-8"
-        style={{ color: "#00ACC1" }}
-      >
-        <img className="w-10 me-2" src={ic_list} /> User List
-      </h2>
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+      {/* Header & Controls */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div className="flex items-center gap-2">
+          <Users className="w-5 h-5 text-blue-600" />
+          <h3 className="text-lg font-semibold text-slate-900">
+            User Directory
+          </h3>
+        </div>
 
-      <div className="flex justify-between relative mt-4">
-        <input
-          placeholder="Search user"
-          className="border border-gray-300 rounded px-3 py-2 "
-          onChange={(e) => setSearchTextFilterTable(e.target.value)}
-        />
-
-        <span
-          className="border rounded border-red-500 text-red-500 px-2 flex items-center"
-          onClick={() => setShowListOfRoles((prev) => !prev)}
-        >
-          {selectedRole}
-          <svg
-            className="ms-1"
-            width="20"
-            height="10"
-            viewBox="0 0 10 6"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M1 1L5 5L9 1"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          {/* Search Box */}
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search user..."
+              value={searchTextFilterTable}
+              onChange={(e) => setSearchTextFilterTable(e.target.value)}
+              className="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
             />
-          </svg>
-        </span>
-
-        {showListOfRoles && (
-          <div
-            className="shadow border"
-            style={{
-              backgroundColor: "#ffffff",
-              width: "200px",
-              height: "200px",
-              position: "absolute",
-              padding: "10px",
-              right: "0px",
-              top: "42px",
-              overflowY: "scroll",
-              zIndex: 3,
-            }}
-          >
-            <div>
-              {arrayORoles?.map((item) => {
-                return (
-                  <p
-                    className="border-b p-2"
-                    onClick={() => {
-                      setShowListOfRoles(false);
-                      setSelectedRole(item?.ROLE);
-                    }}
-                  >
-                    {item.ROLE}
-                  </p>
-                );
-              })}
-            </div>
           </div>
-        )}
+
+          {/* Filter Role */}
+          <div className="flex items-center gap-2">
+            <ListFilter className="w-4 h-4 text-slate-500 hidden sm:block" />
+            <select
+              value={selectedRole}
+              onChange={(e) => setSelectedRole(e.target.value)}
+              className="px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+              {arrayORoles?.map((item, idx) => (
+                <option key={idx} value={item.ROLE?.trim()}>
+                  {item.ROLE}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
-      {/* sir said no employee name needed only code to be shown in list */}
-      <div
-        class="overflow-x-auto mt-2"
-        style={{ height: "50vh", overflowY: "scroll" }}
-      >
-        <table
-          class="min-w-full divide-y divide-gray-200 border border-gray-300"
-          style={{ "border-collapse": "collapse" }}
-        >
-          <thead>
-            <tr class="bg-gray-100" style={{ position: "sticky", top: "0px" }}>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Name
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Password
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Role
-              </th>
-
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Emp Code
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Salesman
-              </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Actions
-              </th>
+      {/* Table Section */}
+      <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <table className="w-full text-left text-sm text-slate-600">
+          <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+            <tr>
+              <th className="px-4 py-3">Username</th>
+              <th className="px-4 py-3">Password</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3">Emp Code</th>
+              <th className="px-4 py-3">Salesman</th>
+              <th className="px-4 py-3 text-center">Actions</th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            {filteredUserList?.map((item) => {
-              return (
-                <tr class="hover:bg-gray-50">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {item.loginame}
+          <tbody className="divide-y divide-slate-200">
+            {filteredUserList?.length > 0 ? (
+              filteredUserList.map((row, index) => (
+                <tr
+                  key={index}
+                  className="hover:bg-slate-50/80 transition-colors"
+                >
+                  <td className="px-4 py-3 font-medium text-slate-900">
+                    {row.loginame}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item.loginpwd}
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-mono text-sm ${
+                          revealedUsers[row.loginame]
+                            ? "text-slate-700"
+                            : "text-slate-400"
+                        }`}
+                      >
+                        {revealedUsers[row.loginame]
+                          ? row.loginpwd || "-"
+                          : "••••••••"}
+                      </span>
+                      <button
+                        type="button"
+                        title={
+                          revealedUsers[row.loginame]
+                            ? "Hide Password"
+                            : "Show Password"
+                        }
+                        onClick={() => openAuthPopup(row)}
+                        className="p-1 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition"
+                      >
+                        {revealedUsers[row.loginame] ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item.accessgrp}
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                      {row.accessgrp}
+                    </span>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item.empcode}
+                  <td className="px-4 py-3 text-slate-500">
+                    {row.empcode || "-"}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-4 py-3">
                     <div>
-                      <p> {item.sman_name}</p>
-                      {item.sales_man && (
-                        <p style={{ color: "blue" }}> {item.sales_man}</p>
+                      <div className="text-slate-800 font-medium">
+                        {row.sman_name || "-"}
+                      </div>
+                      {row.sales_man && (
+                        <div className="text-xs text-slate-400">
+                          Code: {row.sales_man}
+                        </div>
                       )}
                     </div>
                   </td>
-
-                  <td class=" py-4">
-                    <div className="flex ">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                      {/* View Rights */}
                       <a
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          fontSize: "14px",
-                          marginLeft: "10px",
-                        }}
-                        className=" px-1"
-                        href={`user_rights?user_name=${encodeURIComponent(
-                          item.loginame?.trim(),
-                        )}`}
-                        class="text-black-600 hover:text-black-900"
+                        href={`user_rights?user_name=${encodeURIComponent(row.loginame?.trim() || "")}`}
+                        title="View Rights"
+                        className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-md transition"
                       >
-                        <svg
-                          style={{ marginRight: "4px" }}
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          class="feather feather-eye"
-                        >
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                        Rights
+                        <Eye className="w-4 h-4" />
                       </a>
+
+                      {/* Clone User */}
                       <button
+                        title="Clone User"
                         onClick={() => {
-                          setClickedUserFromList(item);
+                          setClickedUserFromList(row);
                           setShowClonePopup((prev) => !prev);
                         }}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          fontSize: "14px",
-                          marginLeft: "10px",
-                        }}
-                        className="  px-1"
-                        class="text-blue-800 hover:text-blue-900"
+                        className="p-1.5 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-md transition"
                       >
-                        <img
-                          width="24"
-                          height="24"
-                          className=""
-                          src={ic_clone}
-                        />
-                        Clone
+                        <Copy className="w-4 h-4" />
                       </button>
 
+                      {/* Edit User */}
                       <button
-                        onClick={() => setCurrentUserToBeEdited(item)}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          fontSize: "14px",
-                          marginLeft: "10px",
-                        }}
-                        className="  px-1"
-                        class="text-blue-600 hover:text-blue-900"
+                        title="Edit User"
+                        onClick={() => setCurrentUserToBeEdited(row)}
+                        className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition"
                       >
-                        <svg
-                          style={{ marginRight: "4px" }}
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          class="feather feather-edit"
-                        >
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                        Edit
+                        <Pencil className="w-4 h-4" />
                       </button>
-                      <a
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          fontSize: "14px",
-                          marginLeft: "10px",
-                        }}
-                        className="  px-1"
-                        href="#"
-                        class="text-red-600 hover:text-red-900"
-                      >
-                        <svg
-                          style={{ marginRight: "4px" }}
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          class="feather feather-trash"
-                        >
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                          <path d="M10 11v6" />
-                          <path d="M14 11v6" />
-                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                        </svg>
-                        Delete
-                      </a>
-                    </div>
-                    <div className="flex mt-2">
-                      {/* Seal not needed because athul will do it department wise  */}
-                      {/* <button
-                        onClick={() => {setShowViewPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SEAL"})}}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
-                      >
-                        View Seal
-                      </button>
-                      
-                      <button
-                        onClick={() => {setShowUploadPopup(true); setCurrentDetailsForImageUpload({userObject:item, image_doc_type:"SEAL"})}}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
-                      >
-                        Upload Seal
-                      </button> */}
 
+                      {/* Delete User */}
+                      <button
+                        title="Delete User"
+                        className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+
+                      {/* View Sign */}
                       <button
                         onClick={() => {
                           setShowViewPopup(true);
                           setCurrentDetailsForImageUpload({
-                            userObject: item,
+                            userObject: row,
                             image_doc_type: "SIGNATURE",
                           });
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition ml-1"
                       >
-                        View Signature
+                        <PenTool className="w-3.5 h-3.5" />
+                        View Sign
                       </button>
 
+                      {/* Upload Sign */}
                       <button
                         onClick={() => {
                           setShowUploadPopup(true);
                           setCurrentDetailsForImageUpload({
-                            userObject: item,
+                            userObject: row,
                             image_doc_type: "SIGNATURE",
                           });
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:text-blue-900 transition-colors ml-2"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition"
                       >
-                        Upload Signature
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload Sign
                       </button>
                     </div>
                   </td>
                 </tr>
-              );
-            })}
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-4 py-8 text-center text-slate-400"
+                >
+                  No users found matching the search criteria.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
+
+      {/* Password Authorization Popup */}
+      {authUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeAuthPopup();
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Lock className="w-5 h-5 text-blue-600" />
+                <h2 className="text-lg font-semibold text-slate-800">
+                  Show Password
+                </h2>
+              </div>
+              <button
+                onClick={closeAuthPopup}
+                className="text-slate-400 hover:text-slate-600 text-xl font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-500 mb-4">
+              Enter your login credentials to view the password of{" "}
+              <span className="font-medium text-slate-800">
+                {authUser.loginame}
+              </span>
+            </p>
+
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Username
+            </label>
+            <input
+              type="text"
+              value={authUsername}
+              onChange={(e) => {
+                setAuthUsername(e.target.value);
+                setAuthError("");
+              }}
+              placeholder="Username..."
+              className="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-300 rounded-lg outline-none transition mb-3"
+            />
+
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              autoFocus
+              value={authPassword}
+              onChange={(e) => {
+                setAuthPassword(e.target.value);
+                setAuthError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") confirmShowPassword();
+              }}
+              placeholder="Enter password..."
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            />
+
+            {authError && (
+              <p className="text-xs text-red-500 mt-2">{authError}</p>
+            )}
+
+            <div className="flex gap-3 mt-5">
+              <button
+                onClick={closeAuthPopup}
+                disabled={authLoading}
+                className="flex-1 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50 transition disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmShowPassword}
+                disabled={authLoading}
+                className="flex-1 py-2 rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 transition disabled:opacity-50"
+              >
+                {authLoading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    Verifying...
+                  </span>
+                ) : (
+                  "Show"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

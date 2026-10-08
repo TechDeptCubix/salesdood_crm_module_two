@@ -309,6 +309,108 @@ const GenericInvoiceTable = ({
   const VATPERCENTAGE = CURRENT_USER_OBJECT[0]?.vatp;
   const masterCompanyCode = localStorage.getItem("masterCompanyCode") || "-";
 
+  const LOGGED_IN_SALESMAN = (CURRENT_USER_OBJECT[0]?.sales_man || "")
+    .toString()
+    .trim();
+  const isSalesmanLocationDoc =
+    documentType === "SALESORDER" || documentType === "PURCHASEORDER";
+  const useSalesmanLocation =
+    isSalesmanLocationDoc && !checkIfUserHasAccess("->AF");
+  const salesmanCodeForLocation =
+    documentType === "PURCHASEORDER"
+      ? LOGGED_IN_SALESMAN
+      : (documentData?.salesman || "").toString().trim() || LOGGED_IN_SALESMAN;
+
+  const [defaultLocation, setDefaultLocation] = useState(departmentLocation);
+  const [isDefaultLocationReady, setIsDefaultLocationReady] =
+    useState(!useSalesmanLocation);
+  const previousDefaultLocationRef = useRef(departmentLocation);
+
+  useEffect(() => {
+    if (!useSalesmanLocation) {
+      previousDefaultLocationRef.current = departmentLocation;
+      setDefaultLocation(departmentLocation);
+      setIsDefaultLocationReady(true);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveSalesmanLocation = async () => {
+      let location = "";
+      if (salesmanCodeForLocation) {
+        try {
+          const response = await fetch(
+            `${BASE_URL}/api/MasterCount/${COMPANY_CODE}/SALESPERSONLIST/-/${DEPARTMENT}`,
+          );
+          const salesmanList = await response.json();
+          const matched = (
+            Array.isArray(salesmanList) ? salesmanList : []
+          ).find(
+            (salesman) =>
+              (salesman?.EMP_ID || "").toString().trim() ===
+              salesmanCodeForLocation,
+          );
+          location = (matched?.Loc ?? matched?.locn ?? matched?.LOCATION ?? "")
+            .toString()
+            .trim();
+        } catch (err) {
+          console.error("Failed to resolve salesman location:", err);
+          location = "";
+        }
+      }
+
+      if (cancelled) return;
+      setDefaultLocation(location || departmentLocation);
+      setIsDefaultLocationReady(true);
+    };
+
+    resolveSalesmanLocation();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    useSalesmanLocation,
+    salesmanCodeForLocation,
+    departmentLocation,
+    BASE_URL,
+    COMPANY_CODE,
+    DEPARTMENT,
+  ]);
+
+  // Apply the resolved default to rows that are still blank or still holding the previous default
+  useEffect(() => {
+    if (!useSalesmanLocation || !isDefaultLocationReady) return;
+
+    const previousDefault = previousDefaultLocationRef.current;
+    const defaultChanged = defaultLocation !== previousDefault;
+
+    const pendingRows = (items || []).filter((item) => {
+      const location = (item?.location || "").toString().trim();
+      if (location === "") return true;
+      return defaultChanged && location === previousDefault;
+    });
+
+    previousDefaultLocationRef.current = defaultLocation;
+    if (pendingRows.length === 0) return;
+
+    const pendingRowIds = new Set(pendingRows.map((item) => item.id));
+    onItemsChange(
+      (items || []).map((item) =>
+        pendingRowIds.has(item.id)
+          ? { ...item, location: defaultLocation }
+          : item,
+      ),
+    );
+  }, [
+    useSalesmanLocation,
+    isDefaultLocationReady,
+    defaultLocation,
+    items,
+    onItemsChange,
+  ]);
+
   // Destructure config with defaults
   const {
     columnFieldMap,
@@ -345,7 +447,7 @@ const GenericInvoiceTable = ({
     activeSuggestionRowId: null,
   });
   const lastValidatedQtyRef = useRef({});
-
+  const promptedStockKeyRef = useRef({}); // rowId -> "code|loc|qty|stock"
   useEffect(() => {
     suggestionStateRef.current = {
       suggestions,
@@ -576,10 +678,10 @@ const GenericInvoiceTable = ({
   const fetchModalTotalCount = useCallback(
     async (query = "-", searchByValue = searchBy) => {
       try {
-        const effectiveQuery =
-          query?.trim() === "" ? "-" : query?.trim() || "-";
-        const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
-        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${formattedQuery}`;
+        // const effectiveQuery =
+        //   query?.trim() === "" ? "-" : query?.trim() || "-";
+        // const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+        const url = `${BASE_URL}/api/cpayscount/${COMPANY_CODE}/ITEMCOUNT/${searchByValue}/${encodeURIComponent(query)}`;
         const response = await modalRequest({
           url: url,
           method: "GET",
@@ -603,18 +705,18 @@ const GenericInvoiceTable = ({
     async (
       query = "-",
       searchByValue = searchBy,
-      location = departmentLocation,
+      location = defaultLocation,
       page = modalPageNumber,
       limit = modalPageSize,
     ) => {
-      const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
-      const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
+      // const effectiveQuery = query?.trim() === "" ? "-" : query?.trim() || "-";
+      // const formattedQuery = effectiveQuery.replace(/\//g, "%2F");
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${formattedQuery}/${location}/-/${page}/${limit}`;
+        const url = `${BASE_URL}/api/CRMStockListPage/${COMPANY_CODE}/${searchByValue}/${encodeURIComponent(query)}/${location}/-/${page}/${limit}`;
 
         const response = await modalRequest({
           url: url,
@@ -647,20 +749,20 @@ const GenericInvoiceTable = ({
       COMPANY_CODE,
       modalPageNumber,
       modalPageSize,
-      departmentLocation,
+      defaultLocation,
     ],
   );
 
   // For Suggestions (with pagination)
   const fetchSuggestionsWithPagination = useCallback(
-    async (query = "", page = 1, location = departmentLocation) => {
+    async (query = "", page = 1, location = defaultLocation) => {
       const formattedQuery = query.replace(/\//g, "%2F");
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const url = `${BASE_URL}/api/CRMStocksubList/${COMPANY_CODE}/${searchBy}/${formattedQuery}/${location}/-/${page}/${PAGE_SIZE}`;
+        const url = `${BASE_URL}/api/CRMStocksubList/${COMPANY_CODE}/${searchBy}/${encodeURIComponent(query)}/${location}/-/${page}/${PAGE_SIZE}`;
 
         const response = await request({
           url: url,
@@ -700,7 +802,7 @@ const GenericInvoiceTable = ({
       }
 
       const currentRow = itemsRef.current.find((r) => r.id === rowId);
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
 
       const cacheKey = `${searchBy}_${query.toLowerCase()}_${rowLocation}_page1`;
 
@@ -730,7 +832,7 @@ const GenericInvoiceTable = ({
         setHasMoreSuggestions(data.length === PAGE_SIZE);
       }, 300);
     },
-    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, departmentLocation],
+    [searchBy, fetchSuggestionsWithPagination, PAGE_SIZE, defaultLocation],
   );
 
   const loadMoreSuggestions = useCallback(
@@ -743,7 +845,7 @@ const GenericInvoiceTable = ({
       const currentRow = itemsRef.current.find(
         (r) => r.id === activeSuggestionRowId,
       );
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
 
       try {
         const data = await fetchSuggestionsWithPagination(
@@ -772,7 +874,7 @@ const GenericInvoiceTable = ({
       hasMoreSuggestions,
       fetchSuggestionsWithPagination,
       activeSuggestionRowId,
-      departmentLocation,
+      defaultLocation,
     ],
   );
 
@@ -797,7 +899,7 @@ const GenericInvoiceTable = ({
   useEffect(() => {
     if (isModalOpen) {
       const currentRow = items.find((r) => r.id === focusedRowId);
-      const rowLocation = currentRow?.location || departmentLocation;
+      const rowLocation = currentRow?.location || defaultLocation;
       fetchProductDataForModal(
         modalSearchQuery,
         searchBy,
@@ -813,7 +915,7 @@ const GenericInvoiceTable = ({
     searchBy,
     fetchProductDataForModal,
     modalSearchQuery,
-    departmentLocation,
+    defaultLocation,
     focusedRowId,
     items,
   ]);
@@ -1035,7 +1137,7 @@ const GenericInvoiceTable = ({
 
       const newRowId = Date.now();
       const currentItemLocation =
-        itemsRef.current[index]?.location || departmentLocation;
+        itemsRef.current[index]?.location || defaultLocation;
       const newItem = newItemTemplate(newRowId, index + 1, currentItemLocation);
 
       const newItems = [...itemsRef.current];
@@ -1063,7 +1165,7 @@ const GenericInvoiceTable = ({
   }, [
     selectedRowIds,
     validateCodeField,
-    departmentLocation,
+    defaultLocation,
     newItemTemplate,
     onItemsChange,
   ]);
@@ -1077,11 +1179,11 @@ const GenericInvoiceTable = ({
     const lastItemLocation =
       itemsRef.current.length > 0
         ? itemsRef.current[itemsRef.current.length - 1].location
-        : departmentLocation;
+        : defaultLocation;
     const newItem = newItemTemplate(
       newRowId,
       itemsRef.current.length + 1,
-      lastItemLocation || departmentLocation,
+      lastItemLocation || defaultLocation,
     );
 
     onItemsChange([...itemsRef.current, newItem]);
@@ -1097,7 +1199,7 @@ const GenericInvoiceTable = ({
         newInput.focus();
       }
     }, 100);
-  }, [onItemsChange, departmentLocation, validateCodeField, newItemTemplate]); // ✅ items removed
+  }, [onItemsChange, defaultLocation, validateCodeField, newItemTemplate]); // ✅ items removed
   const itemsRef = useRef(items);
   useEffect(() => {
     itemsRef.current = items;
@@ -1193,14 +1295,12 @@ const GenericInvoiceTable = ({
   );
 
   const hideSidebarWithDelay = useCallback(() => {
-    if (!isInteractingRef.current) {
-      hoverTimeoutRef.current = setTimeout(() => {
+    hoverTimeoutRef.current = setTimeout(() => {
+      if (!isInteractingRef.current) {
         setShowSidebar(false);
-        if (setFocusedProductCode) {
-          setFocusedProductCode(null);
-        }
-      }, 200);
-    }
+        if (setFocusedProductCode) setFocusedProductCode(null);
+      }
+    }, 200);
   }, [setShowSidebar, setFocusedProductCode]);
 
   const handleCellFocus = useCallback(
@@ -1249,7 +1349,7 @@ const GenericInvoiceTable = ({
       if (currentScreenCode.includes("PURCHASEINVOICE") && selectedItem.Code) {
         try {
           const purchaseCheckResp = await request({
-            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem.Code)}/-`,
+            url: `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/ISPURCHASEITEM/${encodeURIComponent(selectedItem?.Code)}/-`,
             method: "GET",
           });
           const cnt = Number(purchaseCheckResp?.[0]?.CNT ?? 0);
@@ -1389,7 +1489,7 @@ const GenericInvoiceTable = ({
         const newItem = newItemTemplate(
           newRowId,
           itemsRef.current.length + 1,
-          currentLocation,
+          currentLocation || defaultLocation,
         );
 
         onItemsChange([...itemsRef.current, newItem]);
@@ -1431,7 +1531,7 @@ const GenericInvoiceTable = ({
           const newItem = newItemTemplate(
             newRowId,
             itemsRef.current.length + 1,
-            departmentLocation,
+            defaultLocation,
           );
 
           onItemsChange([...itemsRef.current, newItem]);
@@ -1465,7 +1565,7 @@ const GenericInvoiceTable = ({
     [
       getVisibleFields,
       onItemsChange,
-      departmentLocation,
+      defaultLocation,
       validateCodeField,
       newItemTemplate,
       hideAddButton,
@@ -1542,7 +1642,7 @@ const GenericInvoiceTable = ({
 
       onItemsChange(updatedItems);
     },
-    [onItemsChange], // ✅ items removed
+    [onItemsChange],
   );
 
   const pendingStockCheckRef = useRef(null);
@@ -1604,7 +1704,7 @@ const GenericInvoiceTable = ({
 
       if (requestedQty > availableStock) {
         let effectiveStock = availableStock;
-        if (mode === "edit") {
+        if (mode === "edit" || mode === "view") {
           console.log(mode);
           const originalQty = parseFloat(item.originalQty) || 0;
           console.log("Original Qty", originalQty);
@@ -1634,12 +1734,31 @@ const GenericInvoiceTable = ({
 
         if (isBlocked) {
           isShowingStockAlertRef.current = true;
+
+          const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+
+          // Immediately correct the invalid quantity
+          if (item?.id) {
+            lastValidatedQtyRef.current[item.id] = fallbackQty;
+
+            onItemsChange(
+              itemsRef.current.map((it) =>
+                it.id === item.id ? { ...it, qty: fallbackQty } : it,
+              ),
+            );
+          }
+
           setTimeout(() => {
             alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
             isShowingStockAlertRef.current = false;
           }, 0);
+
           return false;
         } else if (isBlur) {
+          const promptKey = `${item.code}|${item.location}|${requestedQty}|${effectiveStock}`;
+          if (promptedStockKeyRef.current[item.id] === promptKey) return true; // already asked
+          promptedStockKeyRef.current[item.id] = promptKey;
+
           isShowingStockAlertRef.current = true;
           setTimeout(() => {
             const confirmed = window.confirm(
@@ -1648,6 +1767,14 @@ const GenericInvoiceTable = ({
             isShowingStockAlertRef.current = false;
             if (confirmed && item?.id) {
               minusQtyApprovedRowsRef.current.add(item.id);
+            } else if (item?.id) {
+              const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+              lastValidatedQtyRef.current[item.id] = fallbackQty;
+              onItemsChange(
+                itemsRef.current.map((it) =>
+                  it.id === item.id ? { ...it, qty: fallbackQty } : it,
+                ),
+              );
             }
           }, 0);
           return true;
@@ -1656,7 +1783,7 @@ const GenericInvoiceTable = ({
 
       return true;
     },
-    [documentType, locationOptions, mode, itemPricing],
+    [documentType, locationOptions, mode, itemPricing, onItemsChange],
   );
 
   useEffect(() => {
@@ -1715,12 +1842,16 @@ const GenericInvoiceTable = ({
     const stock = parseFloat(currentStockInhand) || 0;
 
     let effectiveStock = stock;
-    if (mode === "edit") {
+    if (mode === "edit" || mode === "view") {
       const originalQty = parseFloat(focusedItem.originalQty) || 0;
       effectiveStock = originalQty + stock;
     }
 
     if (qty > effectiveStock) {
+      const promptKey = `${focusedItem.code}|${focusedItem.location}|${qty}|${effectiveStock}`;
+      if (promptedStockKeyRef.current[focusedRowId] === promptKey) return; // already prompted
+      promptedStockKeyRef.current[focusedRowId] = promptKey;
+
       const currentLocation = locationOptions.find(
         (loc) => loc.value === focusedItem.location,
       );
@@ -1740,30 +1871,28 @@ const GenericInvoiceTable = ({
         isBlocked = checkIfUserHasAccess("FH");
       }
 
-      if (isBlocked) {
-        // Hard-block: adjust qty to available stock (or 0), update directly without re-triggering validation
-        isShowingStockAlertRef.current = true;
-        alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
-        isShowingStockAlertRef.current = false;
-        const newQty = effectiveStock > 0 ? effectiveStock : 0;
+      const fallbackQty = effectiveStock > 0 ? effectiveStock : 0;
+      const rollback = () => {
+        lastValidatedQtyRef.current[focusedRowId] = fallbackQty;
         onItemsChange(
-          items.map((it) =>
-            it.id === focusedRowId ? { ...it, qty: newQty } : it,
+          itemsRef.current.map((it) =>
+            it.id === focusedRowId ? { ...it, qty: fallbackQty } : it,
           ),
         );
+      };
+
+      isShowingStockAlertRef.current = true;
+      if (isBlocked) {
+        alert(`Qty exceeded available qty (Available: ${effectiveStock})`);
+        isShowingStockAlertRef.current = false;
+        rollback();
       } else {
-        // Non-blocked: show confirm dialog once
-        isShowingStockAlertRef.current = true;
         const confirmed = window.confirm(
           `Entered qty exceeds available qty (${effectiveStock}).\nDo you want to enter with minus qty?`,
         );
         isShowingStockAlertRef.current = false;
-        if (confirmed) {
-          // User accepted minus qty — mark as approved so re-focus doesn't re-trigger
-          minusQtyApprovedRowsRef.current.add(focusedRowId);
-        }
-        // Whether confirmed or not, don't forcibly update qty here;
-        // the onBlur handler is responsible for final adjustment
+        if (confirmed) minusQtyApprovedRowsRef.current.add(focusedRowId);
+        else rollback();
       }
     }
 
@@ -2041,9 +2170,10 @@ const GenericInvoiceTable = ({
           if (qtyValue > 0 && qtyValue > stockValue) {
             const isValid = validateStock(item, qtyValue, stockValue, true);
             if (!isValid) {
-              if (stockValue > 0) {
-                updateItemWithFlagReset(rId, "qty", stockValue);
-              }
+              const fallbackQty = stockValue > 0 ? stockValue : 0;
+
+              updateItemWithFlagReset(rId, "qty", fallbackQty);
+              lastValidatedQtyRef.current[rId] = fallbackQty;
               return;
             }
           }
@@ -2088,6 +2218,7 @@ const GenericInvoiceTable = ({
       return (
         <MemoizedEditableCell
           rowId={rowId}
+          key={`${rowId}-${field}`}
           field={field}
           initialValue={displayValue}
           type={type}
@@ -2870,7 +3001,7 @@ const GenericInvoiceTable = ({
               searchQuery={modalSearchQuery}
               onRefresh={() => {
                 const currentRow = items.find((r) => r.id === focusedRowId);
-                const rowLocation = currentRow?.location || departmentLocation;
+                const rowLocation = currentRow?.location || defaultLocation;
                 fetchProductDataForModal(
                   modalSearchQuery,
                   searchBy,
