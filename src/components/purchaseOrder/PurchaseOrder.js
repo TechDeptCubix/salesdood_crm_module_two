@@ -172,8 +172,8 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
 
       setSupplierData(supplierObj);
       setSelectedSupplier(supplierObj);
-      setDiscountAmount(header.po_disc || 0)
-      setRoundOff(header.rdoff || 0)
+      setDiscountAmount(header.po_disc || 0);
+      setRoundOff(header.rdoff || 0);
 
       // LINE ITEMS MAPPING
       const mappedItems = response.map((row, index) => ({
@@ -503,8 +503,10 @@ const PurchaseOrder = ({ documentType = DOCUMENT_TYPES.PURCHASE_ORDER }) => {
         setIsSaving(false);
         return;
       }
-
-      if (!documentData.trn || documentData.trn.length !== 15) {
+      if (
+        documentData.vatStatus === "VAT Applied" &&
+        (!documentData.trn || documentData.trn.length !== 15)
+      ) {
         alert("Please enter a valid TRN (15 digits).");
         setIsSaving(false);
         return;
