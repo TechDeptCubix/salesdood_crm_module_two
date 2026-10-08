@@ -130,7 +130,7 @@ export default function TenancyContractRegister() {
     },
     rentAlloc: {
       totalIncome: '',
-      invoiceNumber: 'INV-1050',
+      invoiceNumber: '',
       rows: []
     },
     settlement: {

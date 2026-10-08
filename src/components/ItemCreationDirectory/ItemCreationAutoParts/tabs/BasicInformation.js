@@ -12,6 +12,9 @@ import { format, set } from "date-fns";
 import { Tooltip } from "@mui/material";
 import canUserSeeThis from "../../../common/CheckCanUserSeeThis";
 
+const fieldClass =
+  "placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200 text-gray-700 outline-none transition-all focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400";
+
 const BasicInformation = ({
   itemFromRequest,
   formData,
@@ -524,6 +527,27 @@ const BasicInformation = ({
                 placeholder="Base Bin"
               />
             </div>
+             <div>
+              <label className="block text-xs text-gray-600 mb-1">
+                LP Cost
+              </label>
+              <input
+                value={formData.lpCost || ""}
+                onChange={(e) => handleChange("lpCost", e.target.value)}
+                // readOnly
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
+              // placeholder="LP Cost"
+              />
+              {/* <select
+                value={formData.lpCost || ""}
+                onChange={(e) => handleChange("lpCost", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+              >
+                <option value="">Pick from List</option>
+                <option>Piece</option>
+                <option>Box</option>
+              </select> */}
+            </div>
           </div>
         </div>
         <div className="mt-9">
@@ -552,6 +576,42 @@ const BasicInformation = ({
               // placeholder="LP Cost"
               />
             </div>
+            <div>
+              <label className="block text-xs text-gray-600 mb-1">
+                Max. Qty
+              </label>
+              <input
+                type="number"
+                value={formData.maxQty || ""}
+                onChange={(e) => handleChange("maxQty", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Max. Qty"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-600 mb-1">
+                PO Pend
+              </label>
+              <input
+                type="number"
+                value={formData.poPend || ""}
+                onChange={(e) => handleChange("poPend", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="PO Pend"
+              />
+            </div>
+            {/* <div>
+              <label className="block text-xs text-gray-600 mb-1">
+                Op. Qty
+              </label>
+              <input
+                type="number"
+                value={formData.opQty || ""}
+                onChange={(e) => handleChange("opQty", e.target.value)}
+                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
+                placeholder="Op. Qty"
+              />
+            </div> */}
 
             {(() => {
               const ua = JSON.parse(localStorage.getItem("currentUser") || "[]")?.[0]?.useraccess || "";
@@ -568,27 +628,7 @@ const BasicInformation = ({
                   />
                 </div>
               )}
-            <div>
-              <label className="block text-xs text-gray-600 mb-1">
-                LP Cost
-              </label>
-              <input
-                value={formData.lpCost || ""}
-                onChange={(e) => handleChange("lpCost", e.target.value)}
-                // readOnly
-                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border-none"
-              // placeholder="LP Cost"
-              />
-              {/* <select
-                value={formData.lpCost || ""}
-                onChange={(e) => handleChange("lpCost", e.target.value)}
-                className="placeholder-gray-400 w-full px-3 py-2 text-sm rounded bg-gray-100 border border-gray-200"
-              >
-                <option value="">Pick from List</option>
-                <option>Piece</option>
-                <option>Box</option>
-              </select> */}
-            </div>
+           
           </div>
         </div>
         <div>
@@ -885,6 +925,175 @@ const BasicInformation = ({
             onEntriesChange={onEquivalentEntriesChange}
             isEdit={isEdit}
           />
+        </div>
+      </div>
+
+      <div className="pb-8">
+        <h2 className="text-lg font-semibold text-gray-800 pb-2 my-4">
+          Part Details
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4  ">
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Brand Part No
+            </label>
+            <input
+              value={formData.brandPart || ""}
+              onChange={(e) => handleChange("brandPart", e.target.value)}
+              className={fieldClass}
+              placeholder="Brand Part No"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Genuine Part No
+            </label>
+            <input
+              value={formData.genuinePart || ""}
+              onChange={(e) => handleChange("genuinePart", e.target.value)}
+              className={fieldClass}
+              placeholder="Genuine Part No"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Part Name</label>
+            <input
+              value={formData.itemName || ""}
+              onChange={(e) => handleChange("itemName", e.target.value)}
+              className={fieldClass}
+              placeholder="Part Name"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Unit Packing</label>
+            <input
+              value={formData.unitPacking || ""}
+              onChange={(e) => handleChange("unitPacking", e.target.value)}
+              className={fieldClass}
+              placeholder="e.g. 1 / 10"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Pack Dims (cm)
+            </label>
+            <input
+              value={formData.packDims || ""}
+              onChange={(e) => handleChange("packDims", e.target.value)}
+              className={fieldClass}
+              placeholder="L x W x H"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              G.Weight (Kg)
+            </label>
+            <input
+              type="number"
+              step="any"
+              value={formData.grossWeight || ""}
+              onChange={(e) => handleChange("grossWeight", e.target.value)}
+              className={fieldClass}
+              placeholder="Gross Weight"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Item Category
+            </label>
+            <input
+              value={formData.itemCategory || ""}
+              onChange={(e) => handleChange("itemCategory", e.target.value)}
+              className={fieldClass}
+              placeholder="Item Category"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Brand Class</label>
+            <input
+              value={formData.brandClass || ""}
+              onChange={(e) => handleChange("brandClass", e.target.value)}
+              className={fieldClass}
+              placeholder="Brand Class"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">EAN | UPC</label>
+            <input
+              value={formData.eanUpc || ""}
+              onChange={(e) => handleChange("eanUpc", e.target.value)}
+              className={fieldClass}
+              placeholder="EAN / UPC"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Part Group</label>
+            <input
+              value={formData.partGroup || ""}
+              onChange={(e) => handleChange("partGroup", e.target.value)}
+              className={fieldClass}
+              placeholder="Part Group"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Vehicle Family
+            </label>
+            <input
+              value={formData.vehicleFamily || ""}
+              onChange={(e) => handleChange("vehicleFamily", e.target.value)}
+              className={fieldClass}
+              placeholder="Vehicle Family"
+            />
+          </div>
+
+          <div className="lg:col-span-4">
+            <label className="block text-xs text-gray-600 mb-1">Tags</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <input
+                  value={formData.tagA || ""}
+                  onChange={(e) => handleChange("tagA", e.target.value)}
+                  className={fieldClass}
+                  placeholder="Tag A"
+                />
+              </div>
+              <div>
+                <input
+                  value={formData.tagB || ""}
+                  onChange={(e) => handleChange("tagB", e.target.value)}
+                  className={fieldClass}
+                  placeholder="Tag B"
+                />
+              </div>
+              <div>
+                <input
+                  value={formData.tagC || ""}
+                  onChange={(e) => handleChange("tagC", e.target.value)}
+                  className={fieldClass}
+                  placeholder="Tag C"
+                />
+              </div>
+              <div>
+                <input
+                  value={formData.tagD || ""}
+                  onChange={(e) => handleChange("tagD", e.target.value)}
+                  className={fieldClass}
+                  placeholder="Tag D"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div>

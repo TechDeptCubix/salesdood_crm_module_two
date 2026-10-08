@@ -41,7 +41,9 @@ const ModificationCommentModal = ({
                       ? "PROD"
                       : documentType === "TENANCYCONTRACT"
                         ? "TENANCYCONTRACT"
-                        : "DELIVERYORDER";
+                        : documentType === "SERVICEREQUEST"
+                          ? "SERVICEREQUEST"
+                          : "DELIVERYORDER";
   };
 
   const isValidComment = (text) => {

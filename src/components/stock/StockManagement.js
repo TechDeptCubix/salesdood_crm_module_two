@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import ProductListing from "../salesInvoice/ProductsModal";
 
-const StockManagement = () => {
+const StockManagement = ({ onProductSelect }) => {
   const location = useLocation();
 
   const [products, setProducts] = useState([]);
@@ -165,6 +165,7 @@ const StockManagement = () => {
 
   const handleProductSelect = (product) => {
     console.log("Selected Product:", product);
+    if (onProductSelect) onProductSelect(product);
   };
 
   return (

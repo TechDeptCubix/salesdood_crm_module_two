@@ -36,6 +36,7 @@ import statements from "../img/statement.svg";
 
 import create_receipt from "../img/create_receipt.svg";
 import garageIcon from "../img/garage.svg";
+import autoParts from "../img/autoParts.svg";
 // import realEstateIcon from "../img/realEstate.svg";
 import realEstateIcon from "../img/reaslEstate2.svg";
 
@@ -605,7 +606,7 @@ const menu_list = [
     image: view_sales_order_list,
   },
   {
-    menu_id: "Dashboard",
+    menu_id: "RSDashboard",
     url_path: "/rsDashboard",
     image: view_sales_order_list,
   },
@@ -620,10 +621,20 @@ const menu_list = [
     url_path: "/vacancyLossAnalysis",
     image: view_sales_order_list,
   },
-  
+
   {
     menu_id: "Maintenance_Register",
     url_path: "/maintenanceRegister",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Preventive_Maintenance",
+    url_path: "/preventiveMaintenance",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "AI_Assistant",
+    url_path: "/aiAssistant",
     image: view_sales_order_list,
   },
   {
@@ -648,6 +659,117 @@ const menu_list = [
   },
 
   // Real Estate modules
+  // Auto Parts Modules 
+  {
+    menu_id: "AP_Dashboard",
+    url_path: "/apDashboard",
+    image: view_sales_order_list,
+  },
+
+  // Auto Parts Modules 
+  // GARAGE_PRO Modules
+  // garage menus 
+  {
+    menu_id: "Enquiry_Form",
+    url_path: "/ocrVehicleIntake",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Enquiry_Dashboard",
+    url_path: "/enquiryDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Estimation_Dashboard",
+    url_path: "/estimationDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Job_Dashboard",
+    url_path: "/dashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Job_Dashboard",
+    url_path: "/dashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Gatepass_In",
+    url_path: "/gatePassIn",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Technician_Damage_Report",
+    url_path: "/technicianDamageReport",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Salesperson_Commission_Report",
+    url_path: "/salespersonCommissionReport",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Team_Management",
+    url_path: "/teamManagement",
+    image: view_sales_order_list,
+  },
+  // {
+  //   menu_id: "Garage_Settings",
+  //   url_path: "/garageSettings",
+  //   image: view_sales_order_list,
+  // },
+  // {
+  //   menu_id: "Mechanic_Assignment",
+  //   url_path: "/mechanicAssignment",
+  //   image: view_sales_order_list,
+  // },
+  {
+    menu_id: "PartsIssue_Dashboard",
+    url_path: "/partsIssueDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Workshop_Productivity_Dashboard",
+    url_path: "/workshopProductivityDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Technician_Dashboard",
+    url_path: "/technicianDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Supervisor_Dashboard",
+    url_path: "/supervisorDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Accountant_Dashboard",
+    url_path: "/accountantDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "StoreManager_Dashboard",
+    url_path: "/storeManagerDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "TestDrive_Dashboard",
+    url_path: "/testDriveDashboard",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "TestDrive_Tracking",
+    url_path: "/testDriveTracking",
+    image: view_sales_order_list,
+  },
+  {
+    menu_id: "Delivery_Management",
+    url_path: "/deliveryManagement",
+    image: view_sales_order_list,
+  }, 
+  // GARAGE_PRO Modules 
 ];
 
 const module_list = [
@@ -691,6 +813,11 @@ const module_list = [
     module_id: "Real Estate",
     image: realEstateIcon,
   },
+  {
+    module_id: "AUTOPARTS",
+    image: autoParts,
+  },
+
 ];
 
 const sub_module_list = [

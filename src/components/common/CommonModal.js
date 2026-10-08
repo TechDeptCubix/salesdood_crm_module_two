@@ -9,6 +9,7 @@ const Modal = ({
   size = "md",
   header = true,
   showFullScreen = true,
+  zIndex = 40,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -41,6 +42,7 @@ const Modal = ({
     lg: "max-w-2xl",
     xl: "max-w-4xl",
     xxl: "max-w-6xl",
+    xxxl: "max-w-[95vw]",
   };
 
   const toggleFullscreen = () => {
@@ -48,7 +50,7 @@ const Modal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center">
+    <div className="fixed inset-0 flex items-center justify-center" style={{ zIndex }}>
       <div
         className="fixed inset-0 bg-black bg-opacity-50"
         onClick={onClose}

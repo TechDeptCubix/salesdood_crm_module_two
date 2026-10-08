@@ -30,12 +30,33 @@ import {
   FaBarcode,
   FaCalendarAlt,
 } from "react-icons/fa";
+import { Plus, Trash2 } from "lucide-react";
 import canUserSeeThis from "../common/CheckCanUserSeeThis";
 import ProductListing from "../salesInvoice/ProductsModal";
 import Modal from "../common/CommonModal";
 import checkIfUserHasAccess from "../common/UserCheckAccess";
 
-const ItemCreationAutoParts = () => {
+const YEAR_OPTIONS = Array.from({ length: 86 }, (_, i) => 1950 + i);
+
+const CURRENT_YEAR = new Date().getFullYear();
+
+const emptyYearEntry = () => ({
+  sy: "",
+  ey: "",
+  make: "",
+  model: "",
+  vehCode: "",
+  cyl: "",
+  eng: "",
+  comments: "",
+});
+
+const yearInputClass =
+  "w-full px-2 py-1.5 text-xs bg-transparent  outline-none transition";
+
+const yearSelectClass = `${yearInputClass} cursor-pointer`;
+
+const ItemCreationAutoParts = ({ hideTitle = false }) => {
   const [tabIndex, setTabIndex] = useState(0);
   const location = useLocation();
 
@@ -75,6 +96,17 @@ const ItemCreationAutoParts = () => {
   });
 
   const [yearEntries, setYearEntries] = useState([]);
+
+  const addYearEntry = () =>
+    setYearEntries((prev) => [...prev, emptyYearEntry()]);
+
+  const updateYearEntry = (idx, field, value) =>
+    setYearEntries((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)),
+    );
+
+  const removeYearEntry = (idx) =>
+    setYearEntries((prev) => prev.filter((_, i) => i !== idx));
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalSuggestions, setModalSuggestions] = useState([]);
@@ -164,6 +196,9 @@ const ItemCreationAutoParts = () => {
     origin: "",
     openingQty: "0",
     minQty: "0",
+    maxQty: "0",
+    poPend: "0",
+    opQty: "0",
     retailPrice: "0",
     ocPcsBox: "0",
     resellerPrice: "0",
@@ -175,6 +210,24 @@ const ItemCreationAutoParts = () => {
     modelNo: "",
     classType: "",
     desc1: "",
+    appYearFrom: String(CURRENT_YEAR),
+    appYearTo: String(CURRENT_YEAR),
+    // Part details
+    brandPart: "",
+    genuinePart: "",
+    itemName: "",
+    unitPacking: "",
+    packDims: "",
+    grossWeight: "",
+    itemCategory: "",
+    brandClass: "",
+    eanUpc: "",
+    partGroup: "",
+    vehicleFamily: "",
+    tagA: "",
+    tagB: "",
+    tagC: "",
+    tagD: "",
     // OC (Outer Carton)
     ocGrossWeight: "",
     ocNetWeight: "",
@@ -993,6 +1046,30 @@ const ItemCreationAutoParts = () => {
         icCbm: item.CBM_InnerBox_IC || "0",
         // barcode
         desc1: item.desc1 || "",
+
+        appYearFrom: String(CURRENT_YEAR),
+        appYearTo: String(CURRENT_YEAR),
+
+        maxQty: item.max_qty || "",
+        poPend: item.do_pending || "",
+        opQty: item.qty_open || "",
+
+        // part details
+        brandPart: item.brandPart || "",
+        genuinePart: item.genuinePart || "",
+        itemName: item.itemName || "",
+        unitPacking: item.unitPacking || "",
+        packDims: item.packDims || "",
+        grossWeight: item.grossWeight || "",
+        itemCategory: item.itemCategory || "",
+        brandClass: item.brandClass || "",
+        eanUpc: item.eanUpc || "",
+        partGroup: item.partGroup || "",
+        vehicleFamily: item.vehicleFamily || "",
+        tagA: item.tagA || "",
+        tagB: item.tagB || "",
+        tagC: item.tagC || "",
+        tagD: item.tagD || "",
       };
       console.log("Mapped Data:", mappedData);
 
@@ -1185,7 +1262,7 @@ const ItemCreationAutoParts = () => {
     const CmpCode = localStorage.getItem("companyCode");
     const mainCode = formData.code;
 
-    const payload = yearEntries.map((row, idx) => ({
+    const payload = yearEntries.map((row) => ({
       mode: "ENTRY",
       cmpcode: CmpCode,
       CODE: mainCode,
@@ -1303,9 +1380,11 @@ const ItemCreationAutoParts = () => {
   };
 
   return (
-    <div className="mx-4">
+    <div className="mx-4 p-4">
       <div className="flex justify-left items-center gap-8">
-        <h2 className="text-xl text-gray-800 ">Item Creation Dashboard</h2>
+        {!hideTitle && (
+          <h2 className="text-xl text-gray-800">Item Creation Dashboard</h2>
+        )}
 
         <div>
           {/* <label className="block text-xs text-gray-600  my-2  ">
@@ -1642,168 +1721,245 @@ const ItemCreationAutoParts = () => {
         </div>
         <div hidden={tabIndex !== 1}>
           <div className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-semibold text-gray-800">Year Application</h3>
-              <button
-                onClick={() =>
-                  setYearEntries((prev) => [
-                    ...prev,
-                    { sy: "", ey: "", make: "", model: "", vehCode: "", cyl: "", eng: "", comments: "" },
-                  ])
-                }
-                className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
-              >
-                + Add Year
-              </button>
-            </div>
-            {yearEntries.length > 0 ? (
+            <div className="bg-white rounded-md shadow-sm border border-gray-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-200">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-purple-50 text-purple-600">
+                    <FaCalendarAlt />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold text-gray-800">
+                      Application Years
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Define the start and end year this part applies to.
+                    </p>
+                  </div>
+                </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs text-gray-500">From</label>
+                      <select
+                        value={formData.appYearFrom || String(CURRENT_YEAR)}
+                        onChange={(e) =>
+                          handleChange("appYearFrom", e.target.value)
+                        }
+                        className="w-24 px-2 py-1.5 text-xs rounded bg-gray-100 border border-gray-200 focus:bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none transition cursor-pointer"
+                      >
+                        {YEAR_OPTIONS.map((y) => (
+                          <option key={y} value={String(y)}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="text-xs text-gray-500">to</span>
+                      <label className="text-xs text-gray-500">To</label>
+                      <select
+                        value={formData.appYearTo || String(CURRENT_YEAR)}
+                        onChange={(e) =>
+                          handleChange("appYearTo", e.target.value)
+                        }
+                        className="w-24 px-2 py-1.5 text-xs rounded bg-gray-100 border border-gray-200 focus:bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none transition cursor-pointer"
+                      >
+                        {YEAR_OPTIONS.map((y) => (
+                          <option key={y} value={String(y)}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-gray-500">
+                    {yearEntries.length}{" "}
+                    {yearEntries.length === 1 ? "row" : "rows"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={addYearEntry}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 active:bg-blue-800 transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Row
+                  </button>
+                </div>
+              </div>
+
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-gray-100">
-                      <th className="border px-2 py-1 text-left">SY</th>
-                      <th className="border px-2 py-1 text-left">EY</th>
-                      <th className="border px-2 py-1 text-left">MAKE</th>
-                      <th className="border px-2 py-1 text-left">MODEL</th>
-                      <th className="border px-2 py-1 text-left">VEHCODE</th>
-                      <th className="border px-2 py-1 text-left">CYL</th>
-                      <th className="border px-2 py-1 text-left">ENG</th>
-                      <th className="border px-2 py-1 text-left">COMMENTS</th>
-                      <th className="border px-2 py-1"></th>
+                <table className="w-full text-sm bg-white">
+                  <thead className="bg-gray-100 text-gray-600 sticky top-0 z-20">
+                    <tr>
+                      <th
+                        rowSpan={2}
+                        className="border border-gray-200 px-3 py-2 text-center font-medium w-10"
+                      >
+                        
+                      </th>
+                      
+                    </tr>
+                    <tr>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        SY
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        EY
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Make
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Model
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Veh Code
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Cyl
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Eng
+                      </th>
+                      <th className="border border-gray-200 px-3 py-2 text-left font-medium">
+                        Comments
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="border border-gray-200 px-3 py-2 text-center font-medium w-12"
+                      >
+                        Action
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {yearEntries.map((row, idx) => {
-                      const years = [];
-                      for (let y = 1950; y <= 2035; y++) {
-                        years.push(y);
-                      }
-                      return (
-                        <tr key={idx}>
-                          <td className="border p-1">
+                  <tbody className="divide-y divide-gray-200">
+                    {yearEntries.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={10}
+                          className="text-center py-10 text-sm text-gray-500"
+                        >
+                          No application years added yet. Use{" "}
+                          <span className="font-medium text-gray-600">
+                            Add Year
+                          </span>{" "}
+                          to create one.
+                        </td>
+                      </tr>
+                    ) : (
+                      yearEntries.map((row, idx) => (
+                        <tr
+                          key={idx}
+                          className="hover:bg-gray-50 transition-colors"
+                        >
+                          <td className="border border-gray-200 px-3 py-2 text-center text-xs text-gray-500">
+                            {idx + 1}
+                          </td>
+                          <td className="border border-gray-200 p-1.5">
                             <select
-                              value={row.sy}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].sy = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border border-gray-300 rounded bg-white focus:outline-none"
+                              value={row.sy || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "sy", e.target.value)
+                              }
+                              className={yearSelectClass}
                             >
                               <option value="">Select</option>
-                              {years.map((y) => (
-                                <option key={y} value={String(y)}>{y}</option>
+                              {YEAR_OPTIONS.map((y) => (
+                                <option key={y} value={String(y)}>
+                                  {y}
+                                </option>
                               ))}
                             </select>
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <select
-                              value={row.ey}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].ey = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border border-gray-300 rounded bg-white focus:outline-none"
+                              value={row.ey || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "ey", e.target.value)
+                              }
+                              className={yearSelectClass}
                             >
                               <option value="">Select</option>
-                              {years.map((y) => (
-                                <option key={y} value={String(y)}>{y}</option>
+                              {YEAR_OPTIONS.map((y) => (
+                                <option key={y} value={String(y)}>
+                                  {y}
+                                </option>
                               ))}
                             </select>
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.make}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].make = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.make || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "make", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="e.g. Toyota"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.model}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].model = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.model || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "model", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="e.g. Corolla"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.vehCode}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].vehCode = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.vehCode || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "vehCode", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="e.g. TOY-COR"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.cyl}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].cyl = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.cyl || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "cyl", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="e.g. 4"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.eng}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].eng = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.eng || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "eng", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="e.g. 1800CC"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 p-1.5">
                             <input
-                              value={row.comments}
-                              onChange={(e) => {
-                                const updated = [...yearEntries];
-                                updated[idx].comments = e.target.value;
-                                setYearEntries(updated);
-                              }}
-                              className="w-full px-1 py-1 text-xs border-none focus:outline-none"
+                              value={row.comments || ""}
+                              onChange={(e) =>
+                                updateYearEntry(idx, "comments", e.target.value)
+                              }
+                              className={yearInputClass}
                               placeholder="Comments"
                             />
                           </td>
-                          <td className="border p-1">
+                          <td className="border border-gray-200 px-3 py-2 text-center">
                             <button
-                              onClick={() => {
-                                const updated = yearEntries.filter((_, i) => i !== idx);
-                                setYearEntries(updated);
-                              }}
-                              className="text-red-500 hover:text-red-700 text-xs font-bold"
+                              type="button"
+                              title="Remove row"
+                              onClick={() => removeYearEntry(idx)}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-md text-red-500 hover:bg-red-50 hover:text-red-700 transition"
                             >
-                              X
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </td>
                         </tr>
-                      );
-                    })}
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
-            ) : (
-              <p className="text-sm text-gray-500">No year entries added yet.</p>
-            )}
+            </div>
           </div>
         </div>
         <div hidden={tabIndex !== 2}>
@@ -2108,6 +2264,7 @@ const ItemCreationAutoParts = () => {
         title={"Select Product to Clone Content"}
         size="xxl"
         header={true}
+        zIndex={60}
       >
         <div className="product-modal-container">
           <ProductListing

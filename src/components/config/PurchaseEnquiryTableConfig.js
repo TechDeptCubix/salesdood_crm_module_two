@@ -3,9 +3,9 @@ export const defaultColumnsOrder = [
   "Code",
   "Description",
   "Unit",
+  "Ord Qty",
   "Stock",
   "Ro Qty",
-  "Ord Qty",
   "Remarks",
   "Supplier Modal",
   "Category",
@@ -19,7 +19,7 @@ export const columnFieldMap = {
   Unit: "unit",
   Stock: "stock",
   "Ro Qty": "roQty",
-  "Ord Qty": "ordQty",
+  "Ord Qty": "qty",
   Remarks: "remarks",
   "Supplier Modal": "supplierModal",
   Category: "category",
@@ -47,7 +47,7 @@ export const getBaseColumn = (
   };
 
   // Numeric fields
-  if (["stock", "roQty", "ordQty"].includes(field)) {
+  if (["stock", "roQty", "qty"].includes(field)) {
     return {
       ...baseConfig,
       renderCell: (params) =>
@@ -90,6 +90,7 @@ export const requiredFields = [
   "code",
   "description",
   "unit",
+  "qty",
 ];
 
 export const newItemTemplate = (id, sino, defaultLocation) => ({
@@ -101,6 +102,7 @@ export const newItemTemplate = (id, sino, defaultLocation) => ({
   stock: 0,
   roQty: 0,
   ordQty: 0,
+  qty: 0,
   remarks: "",
   supplierModal: "",
   category: "",
@@ -114,7 +116,7 @@ export const defaultColumnPercents = {
   unit: 8,
   stock: 8,
   roQty: 8,
-  ordQty: 8,
+  qty: 8,
   remarks: 12,
   supplierModal: 12,
   category: 10,

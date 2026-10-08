@@ -319,7 +319,7 @@ export const documentConfigs = {
     },
   },
   [DOCUMENT_TYPES.PURCHASE_ORDER]: {
-    title: "Pruchase Order",
+    title: "Purchase Order",
     apiEndpoints: {
       save: "/api/PurchaseOrderCRM",
       detail: (companyCode, orderNo, department) =>
@@ -882,7 +882,7 @@ export const documentConfigs = {
     },
   },
   [DOCUMENT_TYPES.GOODS_IN_TRANSIT]: {
-    title: "Pruchase Order",
+    title: "Purchase Order",
     apiEndpoints: {
       save: "/api/PurchaseOrderCRM",
       detail: (companyCode, orderNo, department) =>
@@ -1235,6 +1235,9 @@ export const fetchDocumentNumber = async (
         break;
       case DOCUMENT_TYPES.PURCHASE_ENQUIRY:
         voucherType = "PE";
+        break;
+      case DOCUMENT_TYPES.MATERIAL_ISSUE:
+        voucherType = "PJ";
         break;
 
       default:

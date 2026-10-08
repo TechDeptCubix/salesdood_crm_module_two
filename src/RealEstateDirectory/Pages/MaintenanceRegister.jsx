@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
+import Tooltip from "@mui/material/Tooltip";
+
 import {
   Plus,
   Search,
@@ -21,6 +23,7 @@ import {
   Phone,
   Clock,
   Shield,
+  ShieldCheck,
   Truck,
   Repeat,
   ArrowUpCircle,
@@ -31,411 +34,119 @@ import {
   Save,
   ChevronDown,
   CheckCircle,
+  Info,
+  UserCheck,
+  Ban,
 } from "lucide-react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import MetricCard from "../components/MetricCard.jsx";
 import MaintenanceCalendar from "../components/MaintenanceCalendar.jsx";
 import MaintenanceCostSummary from "../components/MaintenanceCostSummary.jsx";
 import SearchableSelect from "./SearchableSelect.jsx";
+import Modal from "../../components/common/CommonModal";
+import ic_timeline_circle_indicator from "../../utils/ic_timeline_icon.svg";
+import ic_no_data from "../../utils/ic_no_data_to_show.svg";
+import { format } from "date-fns";
 
-const dummyRequests = [
-  {
-    MaintenanceID: 1,
-    Title: "AC Not Cooling in Unit 1205",
-    Description: "The air conditioning unit in apartment 1205 has stopped cooling effectively. Tenant reports warm air blowing since yesterday. Needs urgent inspection.",
-    BuildingID: "Marina Tower",
-    UnitID: "1205",
-    Floor: "12th Floor",
-    Priority: "Urgent",
-    Category: "HVAC",
-    SubCategory: "AC Not Cooling",
-    Status: "IN_PROGRESS",
-    AssignedTo: "",
-    VendorID: "CoolTech AC Services",
-    RequestedBy: "Sarah Johnson",
-    RequesterContact: "+971 50 123 4567",
-    RequestSource: "Tenant",
-    EstimatedCost: 1500,
-    ActualCost: 800,
-    DueDate: "2026-09-10",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-01T09:00:00Z",
-    ModifiedBy: "Ahmed Khan",
-    ModifiedDate: "2026-09-02T14:30:00Z",
-    AccessInstructions: "Use main entrance, apartment on left side. Tenant will be home.",
-    InternalNotes: "Recurring issue - check refrigerant levels.",
-    Remarks: "Tenant very concerned about the heat.",
-    WarrantyStatus: "Under Warranty",
-    IsRecurring: true,
-    RecurrenceFrequency: "Monthly",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 2,
-    Title: "Leaking Kitchen Faucet",
-    Description: "Kitchen faucet dripping continuously. Water pooling under sink. May need washer replacement or full faucet swap.",
-    BuildingID: "Marina Tower",
-    UnitID: "803",
-    Floor: "8th Floor",
-    Priority: "High",
-    Category: "Plumbing",
-    SubCategory: "Leak Repair",
-    Status: "PENDING",
-    AssignedTo: "",
-    VendorID: "FixIt Plumbing Co.",
-    RequestedBy: "David Lee",
-    RequesterContact: "+971 55 987 6543",
-    RequestSource: "Phone",
-    EstimatedCost: 500,
-    ActualCost: 0,
-    DueDate: "2026-09-15",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-05T11:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-05T11:00:00Z",
-    AccessInstructions: "Contact tenant before arrival. Use service elevator.",
-    InternalNotes: "Parts need to be ordered - check inventory first.",
-    Remarks: "",
-    WarrantyStatus: "Out of Warranty",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Afternoon (12PM - 4PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 3,
-    Title: "Lobby Light Fixture Replacement",
-    Description: "Main lobby decorative light fixture has 3 broken bulbs and the dimmer switch is faulty. Needs complete fixture inspection.",
-    BuildingID: "Business Bay Tower",
-    UnitID: "LOBBY",
-    Floor: "Ground Floor",
-    Priority: "Medium",
-    Category: "Electrical",
-    SubCategory: "Lighting",
-    Status: "COMPLETED",
-    AssignedTo: "Omar Hassan",
-    VendorID: "Bright Electric LLC",
-    RequestedBy: "Building Manager",
-    RequesterContact: "+971 56 456 7890",
-    RequestSource: "Admin",
-    EstimatedCost: 2000,
-    ActualCost: 1750,
-    DueDate: "2026-09-08",
-    CompletionDate: "2026-09-07",
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-02T08:00:00Z",
-    ModifiedBy: "Omar Hassan",
-    ModifiedDate: "2026-09-07T16:00:00Z",
-    AccessInstructions: "Access through back service door. Security will let you in.",
-    InternalNotes: "Completed ahead of schedule. Client satisfied.",
-    Remarks: "Looks great now! Thank you.",
-    WarrantyStatus: "N/A",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Any Time",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 4,
-    Title: "Cockroach Pest Control - Unit 502",
-    Description: "Tenant reported cockroach sightings in kitchen area. Need full pest control treatment for the unit and surrounding areas.",
-    BuildingID: "Palm Residences",
-    UnitID: "502",
-    Floor: "5th Floor",
-    Priority: "High",
-    Category: "Pest Control",
-    SubCategory: "Cockroach",
-    Status: "PENDING",
-    AssignedTo: "",
-    VendorID: "GreenPest Solutions",
-    RequestedBy: "Fatima Al-Rashid",
-    RequesterContact: "+971 52 111 2233",
-    RequestSource: "Portal",
-    EstimatedCost: 800,
-    ActualCost: 0,
-    DueDate: "2026-09-12",
-    CompletionDate: null,
-    CreatedBy: "Tenant Portal",
-    CreatedDate: "2026-09-08T15:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-08T15:30:00Z",
-    AccessInstructions: "Tenant will be home. Ring doorbell twice.",
-    InternalNotes: "Schedule around tenant's work hours - prefers evenings.",
-    Remarks: "This has been going on for a week now.",
-    WarrantyStatus: "N/A",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Evening (4PM - 8PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 5,
-    Title: "Elevator Emergency Stop Malfunction",
-    Description: "Elevator B2 emergency stop button is unresponsive. Safety inspection required immediately. Building management notified.",
-    BuildingID: "Business Bay Tower",
-    UnitID: "ELEV-B2",
-    Floor: "All Floors",
-    Priority: "Urgent",
-    Category: "Elevator",
-    SubCategory: "Emergency Stop",
-    Status: "IN_PROGRESS",
-    AssignedTo: "Maintenance Team",
-    VendorID: "Otis Elevator Co.",
-    RequestedBy: "Security Team",
-    RequesterContact: "+971 50 999 8877",
-    RequestSource: "Staff",
-    EstimatedCost: 5000,
-    ActualCost: 2500,
-    DueDate: "2026-09-09",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-06T07:30:00Z",
-    ModifiedBy: "Maintenance Team",
-    ModifiedDate: "2026-09-07T10:00:00Z",
-    AccessInstructions: "Use service access panel on top floor. Key with security.",
-    InternalNotes: "OTIS technician on-site. Parts ordered. ETA 2 days.",
-    Remarks: "Safety hazard - building residents notified.",
-    WarrantyStatus: "Under Warranty",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 6,
-    Title: "Parking Lot Garden Maintenance",
-    Description: "Regular trimming of hedges and lawn maintenance needed for the parking lot garden area. Monthly contract service.",
-    BuildingID: "Marina Tower",
-    UnitID: "EXT-GARDEN",
-    Floor: "Outdoor",
-    Priority: "Low",
-    Category: "Landscaping",
-    SubCategory: "Lawn",
-    Status: "COMPLETED",
-    AssignedTo: "External Vendor",
-    VendorID: "GreenScape Dubai",
-    RequestedBy: "Facilities Manager",
-    RequesterContact: "+971 54 333 4455",
-    RequestSource: "Admin",
-    EstimatedCost: 600,
-    ActualCost: 550,
-    DueDate: "2026-09-05",
-    CompletionDate: "2026-09-05",
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-01T10:00:00Z",
-    ModifiedBy: "External Vendor",
-    ModifiedDate: "2026-09-05T15:00:00Z",
-    AccessInstructions: "Gate code 4567. Park in visitor section.",
-    InternalNotes: "Monthly recurring service. Invoice attached.",
-    Remarks: "Everything looks neat and tidy.",
-    WarrantyStatus: "N/A",
-    IsRecurring: true,
-    RecurrenceFrequency: "Monthly",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 7,
-    Title: "Water Heater Replacement Unit 1501",
-    Description: "Water heater in unit 1501 is completely dead. No hot water for 3 days. Need full replacement with new unit.",
-    BuildingID: "Marina Tower",
-    UnitID: "1501",
-    Floor: "15th Floor",
-    Priority: "High",
-    Category: "Plumbing",
-    SubCategory: "Water Heater",
-    Status: "IN_PROGRESS",
-    AssignedTo: "Ahmed Khan",
-    VendorID: "AquaFlow Plumbing",
-    RequestedBy: "James Wilson",
-    RequesterContact: "+971 56 777 8899",
-    RequestSource: "Walk-in",
-    EstimatedCost: 3500,
-    ActualCost: 1200,
-    DueDate: "2026-09-14",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-04T13:00:00Z",
-    ModifiedBy: "Ahmed Khan",
-    ModifiedDate: "2026-09-08T09:00:00Z",
-    AccessInstructions: "Building access card provided. Unit 1501 on 15th floor.",
-    InternalNotes: "Old unit removed. New unit arriving tomorrow. Plumbing team standby.",
-    Remarks: "Please hurry, 3 kids at home with no hot water.",
-    WarrantyStatus: "Unknown",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 8,
-    Title: "CCTV Camera Not Working - Parking Level B1",
-    Description: "CCTV camera at parking level B1 entrance is showing black screen. Security footage gap created. Urgent repair needed.",
-    BuildingID: "Business Bay Tower",
-    UnitID: "SEC-B1",
-    Floor: "Basement 1",
-    Priority: "Urgent",
-    Category: "Security",
-    SubCategory: "CCTV",
-    Status: "PENDING",
-    AssignedTo: "",
-    VendorID: "SecureVision Systems",
-    RequestedBy: "Security Head",
-    RequesterContact: "+971 50 444 5566",
-    RequestSource: "Staff",
-    EstimatedCost: 2500,
-    ActualCost: 0,
-    DueDate: "2026-09-11",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-09T06:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-09T06:30:00Z",
-    AccessInstructions: "Security room access code: 9999. Camera on east wall.",
-    InternalNotes: "Backup camera deployed. Monitor gap until repair.",
-    Remarks: "This is a security risk. Need it fixed ASAP.",
-    WarrantyStatus: "Under Warranty",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Any Time",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 9,
-    Title: "Common Area Deep Cleaning",
-    Description: "Scheduled deep cleaning of all common areas including hallways, elevators, and reception. Monthly contract.",
-    BuildingID: "Palm Residences",
-    UnitID: "COMMON",
-    Floor: "All Floors",
-    Priority: "Low",
-    Category: "Cleaning",
-    SubCategory: "Common Area",
-    Status: "COMPLETED",
-    AssignedTo: "Cleaning Crew Alpha",
-    VendorID: "SparkleClean Services",
-    RequestedBy: "Building Manager",
-    RequesterContact: "+971 52 666 7788",
-    RequestSource: "Admin",
-    EstimatedCost: 1200,
-    ActualCost: 1100,
-    DueDate: "2026-09-06",
-    CompletionDate: "2026-09-06",
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-01T08:00:00Z",
-    ModifiedBy: "Cleaning Crew Alpha",
-    ModifiedDate: "2026-09-06T18:00:00Z",
-    AccessInstructions: "Master key with security. Start from top floor.",
-    InternalNotes: "Monthly contract - always schedule first Saturday.",
-    Remarks: "Common areas look spotless. Good job!",
-    WarrantyStatus: "N/A",
-    IsRecurring: true,
-    RecurrenceFrequency: "Monthly",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 10,
-    Title: "Fire Alarm False Trigger Investigation",
-    Description: "Fire alarm in Zone 3 has been triggered 3 times this week without any actual fire. Need to inspect sensors and wiring.",
-    BuildingID: "Business Bay Tower",
-    UnitID: "ZONE-3",
-    Floor: "3rd Floor",
-    Priority: "Urgent",
-    Category: "Fire Safety",
-    SubCategory: "Alarm",
-    Status: "CANCELLED",
-    AssignedTo: "Safety Inspector",
-    VendorID: "FireGuard Systems",
-    RequestedBy: "Building Manager",
-    RequesterContact: "+971 50 222 3344",
-    RequestSource: "Admin",
-    EstimatedCost: 3000,
-    ActualCost: 500,
-    DueDate: "2026-09-10",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-03T09:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-08T14:00:00Z",
-    AccessInstructions: "Fire panel in basement utility room.",
-    InternalNotes: "Cancelled - issue was caused by construction dust. Problem resolved by cleaning sensors.",
-    Remarks: "False alarm resolved.",
-    WarrantyStatus: "Under Warranty",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 11,
-    Title: "Internet Outage - Floor 6-10",
-    Description: "Multiple units on floors 6-10 reporting internet connectivity issues. Router in server room may need restart or replacement.",
-    BuildingID: "Marina Tower",
-    UnitID: "SERVER",
-    Floor: "Server Room",
-    Priority: "High",
-    Category: "IT/Network",
-    SubCategory: "Internet",
-    Status: "PENDING",
-    AssignedTo: "",
-    VendorID: "NetConnect Solutions",
-    RequestedBy: "Multiple Tenants",
-    RequesterContact: "+971 55 123 4567",
-    RequestSource: "Email",
-    EstimatedCost: 800,
-    ActualCost: 0,
-    DueDate: "2026-09-13",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-10T10:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-10T10:00:00Z",
-    AccessInstructions: "Server room on 2nd floor. Key with IT department.",
-    InternalNotes: "Check with ISP first before dispatching technician.",
-    Remarks: "Affecting 15+ units. High priority for tenants.",
-    WarrantyStatus: "Unknown",
-    IsRecurring: false,
-    RecurrenceFrequency: "",
-    PreferredTimeSlot: "Afternoon (12PM - 4PM)",
-    IsActive: true,
-  },
-  {
-    MaintenanceID: 12,
-    Title: "Window Cleaning - Tower A",
-    Description: "Scheduled quarterly exterior window cleaning for Tower A. Includes all floors from 1-20.",
-    BuildingID: "Palm Residences",
-    UnitID: "EXT-TOWER-A",
-    Floor: "All Floors",
-    Priority: "Low",
-    Category: "Cleaning",
-    SubCategory: "Window",
-    Status: "PENDING",
-    AssignedTo: "",
-    VendorID: "CrystalClear Windows",
-    RequestedBy: "Facilities Manager",
-    RequesterContact: "+971 56 888 9900",
-    RequestSource: "Admin",
-    EstimatedCost: 4500,
-    ActualCost: 0,
-    DueDate: "2026-09-30",
-    CompletionDate: null,
-    CreatedBy: "Admin",
-    CreatedDate: "2026-09-10T08:00:00Z",
-    ModifiedBy: "Admin",
-    ModifiedDate: "2026-09-10T08:00:00Z",
-    AccessInstructions: "Rooftop access required. Coordinate with building security.",
-    InternalNotes: "Quarterly service - book 1 week in advance. Weather dependent.",
-    Remarks: "Scheduled for end of month.",
-    WarrantyStatus: "N/A",
-    IsRecurring: true,
-    RecurrenceFrequency: "Quarterly",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    IsActive: true,
-  },
+
+
+const ASSIGNMENT_TABS = [
+  "UNASSIGNED",
+  "ASSIGNED",
+  "SCHEDULED",
+  "IN_PROGRESS",
+  "ESCALATED",
+  "REASSIGNED",
+  "COMPLETE",
+  "CANCELLED",
 ];
+
+const OVERDUE_TAB = "OVERDUE";
+const SCHEDULED_TAB = "SCHEDULED";
+
+const REGISTER_TABS = [
+  ...ASSIGNMENT_TABS.slice(0, 3),
+  OVERDUE_TAB,
+  ...ASSIGNMENT_TABS.slice(3),
+];
+
+const isOverdueRequest = (request) => {
+  const dueDate = String(request?.DueDate || "").trim().split("T")[0];
+  if (!dueDate) return false;
+  const status = String(request?.Status || "").trim().toUpperCase();
+  if (["COMPLETED", "CANCELLED", "FINISHED"].includes(status)) return false;
+  const assignmentStatus = String(request?.AssignmentStatus || "").trim().toUpperCase();
+  if (["COMPLETE", "CANCELLED"].includes(assignmentStatus)) return false;
+  return dueDate < new Date().toISOString().split("T")[0];
+};
+
+const TAB_LABELS = {
+  UNASSIGNED: "Unassigned",
+  ASSIGNED: "Assigned",
+  [SCHEDULED_TAB]: "Scheduled",
+  IN_PROGRESS: "In Progress",
+  ESCALATED: "Escalated",
+  REASSIGNED: "Reassigned",
+  COMPLETE: "Complete",
+  [OVERDUE_TAB]: "Overdue",
+  CANCELLED: "Cancelled",
+};
+
+const ASSIGNMENT_STATUS_BY_ACTION = {
+  ASSIGN: "ASSIGNED",
+  ESCALATE: "ESCALATED",
+  REASSIGN: "REASSIGNED",
+  COMPLETE: "COMPLETED_FOR_APPROVAL",
+  COMPLETE_VERIFIED: "COMPLETE_VERIFIED",
+  CANCEL: "CANCELLED",
+};
+
+const TAB_API_STATUSES = {
+  COMPLETE: ["COMPLETED_FOR_APPROVAL", "COMPLETE_VERIFIED", "COMPLETED"],
+};
+
+const COMPLETE_INDICATOR = {
+  [ASSIGNMENT_STATUS_BY_ACTION.COMPLETE]: {
+    label: "Complete (For Approval)",
+    className: "bg-red-50 border-red-200 text-red-700",
+  },
+  [ASSIGNMENT_STATUS_BY_ACTION.COMPLETE_VERIFIED]: {
+    label: "Complete (Verified)",
+    className: "bg-green-50 border-green-200 text-green-700",
+  },
+};
+
+const ASSIGNMENT_STATUS_RANK = {
+  UNASSIGNED: 0,
+  ASSIGNED: 1,
+  SCHEDULED: 2,
+  IN_PROGRESS: 3,
+  ESCALATED: 4,
+  REASSIGNED: 5,
+  COMPLETE: 6,
+  CANCELLED: 7,
+};
+
+const SCHEDULE_STATUS_CLASS = {
+  ASSIGNED: "bg-amber-100 text-amber-700",
+  IN_PROGRESS: "bg-blue-100 text-blue-700",
+  ESCALATED: "bg-red-100 text-red-700",
+  REASSIGNED: "bg-cyan-100 text-cyan-700",
+  COMPLETED_FOR_APPROVAL: "bg-blue-100 text-blue-700",
+  COMPLETE_VERIFIED: "bg-emerald-100 text-emerald-700",
+  CANCELLED: "bg-slate-100 text-slate-600",
+};
+
+const DISPLAY_STATUS_BY_TAB = {
+  UNASSIGNED: "PENDING",
+  ASSIGNED: "ASSIGNED",
+  [SCHEDULED_TAB]: "SCHEDULED",
+  IN_PROGRESS: "IN_PROGRESS",
+  ESCALATED: "ESCALATED",
+  REASSIGNED: "REASSIGNED",
+  COMPLETE: "COMPLETED",
+  CANCELLED: "CANCELLED",
+};
 
 const MaintenanceRegister = () => {
   const navigate = useNavigate();
@@ -446,9 +157,9 @@ const MaintenanceRegister = () => {
   const BASE_URL = apiPaths[0]?.API_CONFIG || "";
 
   const storedLoginUserData = JSON.parse(localStorage.getItem("currentUser")) || [];
-  const loginUser = storedLoginUserData[0]|| {};
+  const loginUser = storedLoginUserData[0] || {};
   // console.log("storedLoginUserData:",storedLoginUserData)
-  console.log("loginUser:",loginUser)
+  console.log("loginUser:", loginUser)
   const isAdmin = (loginUser.user).trim().toLowerCase() === "admin";
   const loginUserEmpId = (loginUser.EMPID).trim() || "-";
 
@@ -486,34 +197,175 @@ const MaintenanceRegister = () => {
     VendorID: "",
     DueDate: "",
     PreferredTimeSlot: "",
+    ScheduledDateTime: "",
     EstimatedCost: "",
   });
   const [isEscalating, setIsEscalating] = useState(false);
+  const [assignAction, setAssignAction] = useState("ASSIGN");
+  const [assignLockFields, setAssignLockFields] = useState(false);
+  const [assignPrefillLoading, setAssignPrefillLoading] = useState(false);
+  const assignPrefillRef = useRef([]);
   const [actionDropdownOpen, setActionDropdownOpen] = useState(null);
-  const [activeTab, setActiveTab] = useState("Unassigned");
-
+  const [activeTab, setActiveTab] = useState("UNASSIGNED");
+  const [showAssignmentModal, setShowAssignmentModal] = useState(false);
+  const [assignmentRequest, setAssignmentRequest] = useState(null);
+  const [assignmentList, setAssignmentList] = useState([]);
+  const [assignmentLoading, setAssignmentLoading] = useState(false);
+  const [assignmentDetails, setAssignmentDetails] = useState({});
+  const [assignmentDetailsLoading, setAssignmentDetailsLoading] = useState(false);
+  const assignmentCacheRef = useRef({});
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [pendingAssignee, setPendingAssignee] = useState(null);
+  const [pendingAssigneeKind, setPendingAssigneeKind] = useState("");
+  const [scheduleRows, setScheduleRows] = useState([]);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleEmployeeIds, setScheduleEmployeeIds] = useState([]);
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelRequest, setCancelRequest] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelSubmitting, setCancelSubmitting] = useState(false);
+  const [showReassignModal, setShowReassignModal] = useState(false);
+  const [reassignRequest, setReassignRequest] = useState(null);
+  const [reassignReason, setReassignReason] = useState("");
+  const [showEscalateModal, setShowEscalateModal] = useState(false);
+  const [escalateRequest, setEscalateRequest] = useState(null);
+  const [escalateReason, setEscalateReason] = useState("");
+  const [assignReason, setAssignReason] = useState("");
+  const [showCompleteFAModal, setShowCompleteFAModal] = useState(false);
+  const [completeFARequest, setCompleteFARequest] = useState(null);
+  const [completeFARemarks, setCompleteFARemarks] = useState("");
+  const [completeFASubmitting, setCompleteFASubmitting] = useState(false);
+  const [showVerifyConfirmModal, setShowVerifyConfirmModal] = useState(false);
+  const [verifyConfirmRequest, setVerifyConfirmRequest] = useState(null);
+  const [verifyConfirmSubmitting, setVerifyConfirmSubmitting] = useState(false);
+  const [ticketTimeLineList, setTicketTimeLineList] = useState([]);
+  const [timelineTicket, setTimelineTicket] = useState(null);
+  const [timelineLoading, setTimelineLoading] = useState(false);
+  const [showTimelineModal, setShowTimelineModal] = useState(false);
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({ open: true, message, severity });
   };
-  console.log("technicianEmployees:",technicianEmployees)
-  const fetchRequests = useCallback(async () => {
+  console.log("technicianEmployees:", technicianEmployees)
+  const mapRequest = (r) => ({
+    MaintenanceID: r.TicketNo,
+    TicketNo: r.TicketNo ?? "",
+    Title: r.IssueTitle || "",
+    Description: r.IssueDescription || "",
+    BuildingID: r.BuildingID || "",
+    UnitID: r.UnitID || "",
+    Floor: r.RoomFloor || "",
+    Priority: r.Priority || "Medium",
+    Category: r.Category || "",
+    SubCategory: r.SubCategory || "",
+    Status: r.Status || "PENDING",
+    AssignedTo: r.AssignedTo || "",
+    VendorID: r.VendorID || "",
+    RequestedBy: r.RequestedBy || "",
+    RequesterContact: r.RequesterContact || "",
+    RequesterContractNo: r.RequesterContractNo || "",
+    RequestSource: r.RequestSource || "",
+    EstimatedCost: r.EstimatedCost ?? "",
+    ActualCost: r.ActualCost ?? "",
+    DueDate: r.DueDate || "",
+    PreferredTimeSlot: r.PreferredTimeSlot || r.PreferredTime || "",
+    CompletionDate: r.CompletionDate || "",
+    CreatedBy: r.EntryBy || "",
+    CreatedDate: r.EntryDate || "",
+    ModifiedBy: r.EditBy || "",
+    ModifiedDate: r.EditDate || "",
+    AccessInstructions: r.AccessInstructions || "",
+    InternalNotes: r.InternalNotes || "",
+    Remarks: r.Remarks || "",
+    WarrantyStatus: r.WarrantyStatus || "",
+    Photopath: r.Photopath || "",
+    IsActive: true,
+  });
+
+  const fetchRequests = useCallback(async (options = {}) => {
+    const { silent = false } = options;
     try {
-      // setLoading(true);
-      // setError(null);
-      // const res = await axios.get(
-      //   `${BASE_URL}/api/MaintenanceRequest/${companyCode}`
-      // );
-      // const data = Array.isArray(res.data) ? res.data : res.data?.data || [];
-      // setRequests(data.length > 0 ? data : dummyRequests);
-      setRequests(dummyRequests);
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      const statusRequests = ASSIGNMENT_TABS.flatMap((tab) =>
+        (TAB_API_STATUSES[tab] || [tab]).map((apiStatus) => ({ tab, apiStatus }))
+      );
+      const results = await Promise.allSettled(
+        statusRequests.map(({ apiStatus }) =>
+          axios.get(
+            `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEREQUEST/-/-/-/-/MAIN/1900-01-01/1900-01-01/-/-/${apiStatus}`
+          )
+        )
+      );
+      const merged = [];
+      results.forEach((res, idx) => {
+        if (res.status !== "fulfilled") return;
+        const rawData = Array.isArray(res.value.data)
+          ? res.value.data
+          : res.value.data?.data || [];
+        const status = statusRequests[idx].tab;
+        rawData.forEach((row) => {
+          merged.push({ ...mapRequest(row), AssignmentStatus: status });
+        });
+      });
+      setRequests(merged);
     } catch (err) {
-      console.error("Failed to fetch maintenance requests, using dummy data:", err);
-      setRequests(dummyRequests);
-      setLoading(false);
+      console.error("Failed to fetch maintenance requests:", err);
+      if (!silent) setRequests([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [BASE_URL, companyCode]);
+
+  const fetchRequestDetail = useCallback(
+    async (ticketNo) => {
+      try {
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEREQUESTEDIT/-/-/-/${ticketNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+        const res = await axios.get(url);
+        const rawData = Array.isArray(res.data) ? res.data : res.data?.data || [];
+        return (rawData[0] && mapRequest(rawData[0])) || null;
+      } catch (err) {
+        console.error("Failed to fetch request detail:", err);
+        return null;
+      }
+    },
+    [BASE_URL, companyCode]
+  );
+
+  const fetchAssignmentDetail = useCallback(
+    async (ticketNo) => {
+      try {
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEASSIGNEDIT/-/-/-/${ticketNo}/MAIN/1900-01-01/1900-01-01/-/-/-`;
+        const res = await axios.get(url);
+        return Array.isArray(res.data) ? res.data : res.data?.data || [];
+      } catch (err) {
+        console.error("Failed to fetch assignment detail:", err);
+        return [];
+      }
+    },
+    [BASE_URL, companyCode]
+  );
+
+  const fetchEmployeeSchedule = useCallback(
+    async (employeeId, date) => {
+      const empId = String(employeeId || "").trim();
+      const day = String(date || "").trim();
+      if (!empId || !day) return [];
+      try {
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEASSIGNLIST/${encodeURIComponent(
+          empId
+        )}/-/-/-/${department || "MAIN"}/${day}/1900-01-01/-/-/-`;
+        const res = await axios.get(url);
+        return Array.isArray(res.data) ? res.data : res.data?.data || [];
+      } catch (err) {
+        console.error("Failed to fetch employee schedule:", err);
+        return [];
+      }
+    },
+    [BASE_URL, companyCode, department]
+  );
 
   const fetchDropdownData = useCallback(async () => {
     try {
@@ -534,7 +386,7 @@ const MaintenanceRegister = () => {
 
       const results = await Promise.allSettled(promises);
       const [employeesRes, teamsRes] = results;
-      console.log("employeesRes:",employeesRes)
+      console.log("employeesRes:", employeesRes)
 
       if (employeesRes.status === "fulfilled") {
         const empData = Array.isArray(employeesRes.value.data)
@@ -544,7 +396,7 @@ const MaintenanceRegister = () => {
         const technicianEmployees = empData.filter(
           (employee) => employee.JobTitle?.trim().toLowerCase() === "technician"
         );
-        console.log("technicianEmployees1:",technicianEmployees)
+        console.log("technicianEmployees1:", technicianEmployees)
         setTechnicianEmployees(technicianEmployees);
       }
       if (!isAdmin && teamsRes?.status === "fulfilled") {
@@ -570,40 +422,60 @@ const MaintenanceRegister = () => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, [actionDropdownOpen]);
 
+  const resolveRequestStatus = (r) => {
+    if (r?.AssignmentStatus) return r.AssignmentStatus;
+    const raw = (r?.Status || "").trim().toUpperCase().replace(/\s+/g, "_");
+    if (raw === "ESCALATED") return "ESCALATED";
+    if (raw === "REASSIGNED") return "REASSIGNED";
+    if (raw === "CANCELLED") return "CANCELLED";
+    if (["ASSIGNED", "IN_PROGRESS", "COMPLETED", "FINISHED"].includes(raw))
+      return "ASSIGNED";
+    if (!String(r?.AssignedTo || "").trim()) return "UNASSIGNED";
+    return raw || "UNASSIGNED";
+  };
+
+  const uniqueRequests = useMemo(() => {
+    const byTicket = new Map();
+    requests.forEach((r) => {
+      const key = r.MaintenanceID || r.TicketNo;
+      const existing = byTicket.get(key);
+      if (!existing) {
+        byTicket.set(key, r);
+        return;
+      }
+      const nextRank = ASSIGNMENT_STATUS_RANK[r.AssignmentStatus] ?? 0;
+      const existingRank = ASSIGNMENT_STATUS_RANK[existing.AssignmentStatus] ?? 0;
+      if (nextRank > existingRank) byTicket.set(key, r);
+    });
+    return Array.from(byTicket.values());
+  }, [requests]);
+
   const metrics = useMemo(() => {
-    const total = requests.length;
-    const pending = requests.filter((r) => r.Status === "PENDING").length;
-    const inProgress = requests.filter(
+    const total = uniqueRequests.length;
+    const pending = uniqueRequests.filter((r) => r.Status === "PENDING").length;
+    const inProgress = uniqueRequests.filter(
       (r) => r.Status === "IN_PROGRESS"
     ).length;
-    const completed = requests.filter(
+    const completed = uniqueRequests.filter(
       (r) => r.Status === "COMPLETED"
     ).length;
-    const cancelled = requests.filter(
+    const cancelled = uniqueRequests.filter(
       (r) => r.Status === "CANCELLED"
     ).length;
-    const totalCost = requests.reduce(
+    const totalCost = uniqueRequests.reduce(
       (sum, r) => sum + parseFloat(r.ActualCost || r.EstimatedCost || 0),
       0
     );
-    const today = new Date().toISOString().split("T")[0];
-    const overdue = requests.filter(
-      (r) =>
-        r.DueDate &&
-        r.Status !== "COMPLETED" &&
-        r.Status !== "CANCELLED" &&
-        r.DueDate < today
-    ).length;
+    const overdue = uniqueRequests.filter(isOverdueRequest).length;
     return { total, pending, inProgress, completed, cancelled, totalCost, overdue };
-  }, [requests]);
+  }, [uniqueRequests]);
 
   const filteredRequests = useMemo(() => {
     let result = requests;
 
     if (filterStatus !== "-") {
       result = result.filter(
-        (r) =>
-          (r.Status || "").toUpperCase() === filterStatus.toUpperCase()
+        (r) => resolveRequestStatus(r) === filterStatus.toUpperCase()
       );
     }
     if (filterPriority !== "-") {
@@ -682,29 +554,196 @@ const MaintenanceRegister = () => {
   ]);
 
   const tabCounts = useMemo(() => {
-    return {
-      Unassigned: filteredRequests.filter((r) => !r.AssignedTo || r.AssignedTo.trim() === "").length,
-      Assigned: filteredRequests.filter((r) => r.AssignedTo && r.AssignedTo.trim() !== "").length,
-      Escalated: filteredRequests.filter((r) => r.Status === "ESCALATED").length,
-      Reassigned: filteredRequests.filter((r) => r.Status === "REASSIGNED").length,
+    const counts = {
+      UNASSIGNED: 0,
+      ASSIGNED: 0,
+      [SCHEDULED_TAB]: 0,
+      IN_PROGRESS: 0,
+      ESCALATED: 0,
+      REASSIGNED: 0,
+      COMPLETE: 0,
+      [OVERDUE_TAB]: 0,
+      CANCELLED: 0,
     };
+    filteredRequests.forEach((r) => {
+      const status = resolveRequestStatus(r);
+      if (counts[status] === undefined) counts[status] = 0;
+      counts[status] += 1;
+      if (isOverdueRequest(r)) counts[OVERDUE_TAB] += 1;
+    });
+    return counts;
   }, [filteredRequests]);
 
   const tabFilteredRequests = useMemo(() => {
-    if (activeTab === "Unassigned") {
-      return filteredRequests.filter((r) => !r.AssignedTo || r.AssignedTo.trim() === "");
+    if (activeTab === OVERDUE_TAB) {
+      return filteredRequests.filter(isOverdueRequest);
     }
-    if (activeTab === "Assigned") {
-      return filteredRequests.filter((r) => r.AssignedTo && r.AssignedTo.trim() !== "" && r.Status !== "ESCALATED" && r.Status !== "REASSIGNED");
-    }
-    if (activeTab === "Escalated") {
-      return filteredRequests.filter((r) => r.Status === "ESCALATED");
-    }
-    if (activeTab === "Reassigned") {
-      return filteredRequests.filter((r) => r.Status === "REASSIGNED");
-    }
-    return filteredRequests;
+    return filteredRequests.filter((r) => resolveRequestStatus(r) === activeTab);
   }, [filteredRequests, activeTab]);
+
+  const isAssignmentTab = activeTab !== "UNASSIGNED";
+
+  useEffect(() => {
+    const ticketNos = Array.from(
+      new Set(
+        tabFilteredRequests
+          .map((r) => String(r.MaintenanceID || r.TicketNo || "").trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (!isAssignmentTab || ticketNos.length === 0) {
+      setAssignmentDetails({});
+      setAssignmentDetailsLoading(false);
+      return;
+    }
+
+    const cache = assignmentCacheRef.current[activeTab] || {};
+    assignmentCacheRef.current[activeTab] = cache;
+    const missing = ticketNos.filter((ticketNo) => !(ticketNo in cache));
+
+    if (missing.length === 0) {
+      setAssignmentDetails({ ...cache });
+      setAssignmentDetailsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setAssignmentDetailsLoading(true);
+
+    (async () => {
+      const results = await Promise.allSettled(
+        missing.map((ticketNo) => fetchAssignmentDetail(ticketNo))
+      );
+      if (cancelled) return;
+      missing.forEach((ticketNo, idx) => {
+        cache[ticketNo] =
+          results[idx].status === "fulfilled" && Array.isArray(results[idx].value)
+            ? results[idx].value
+            : [];
+      });
+      setAssignmentDetails({ ...cache });
+      setAssignmentDetailsLoading(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, isAssignmentTab, tabFilteredRequests, fetchAssignmentDetail]);
+
+  const clearAssignmentCache = () => {
+    assignmentCacheRef.current = {};
+    setAssignmentDetails({});
+  };
+
+  const getTicketAssignmentRows = (request) => {
+    const ticketNo = String(request?.MaintenanceID || request?.TicketNo || "").trim();
+    if (!ticketNo) return [];
+    const rows = assignmentDetails[ticketNo];
+    return Array.isArray(rows) ? rows : [];
+  };
+
+  const getAssignedEmployeeLabels = (request) => {
+    if (!isAssignmentTab) return "-";
+    const rows = getTicketAssignmentRows(request);
+    if (rows.length === 0) return assignmentDetailsLoading ? "Loading..." : "-";
+    const labels = Array.from(
+      new Set(
+        rows
+          .map((row) => String(row?.EmployeeID || "").trim())
+          .filter(Boolean)
+          .map((empId) => `${getEmployeeName(empId)} (${empId})`)
+      )
+    );
+    return labels.length > 0 ? labels.join(", ") : "-";
+  };
+
+  const getAssignmentModeOfOperation = (request) => {
+    if (!isAssignmentTab) return "-";
+    const rows = getTicketAssignmentRows(request);
+    if (rows.length === 0) return assignmentDetailsLoading ? "Loading..." : "-";
+    const modes = Array.from(
+      new Set(
+        rows
+          .map((row) => String(row?.ModeofOperation || "").trim())
+          .filter(Boolean)
+      )
+    );
+    return modes.length > 0 ? modes.join(", ") : "-";
+  };
+
+  const getAssignmentDueDate = (request) => {
+    if (!isAssignmentTab) return request?.DueDate || request?.PreferredTimeSlot || "";
+    const rows = getTicketAssignmentRows(request);
+    const due = rows
+      .map((row) => String(row?.DueDate || "").trim())
+      .filter(Boolean)[0];
+    const preferred = rows
+      .map((row) => String(row?.PreferredTime || row?.PreferredTimeSlot || "").trim())
+      .filter(Boolean)[0];
+    return (
+      due ||
+      preferred ||
+      request?.DueDate ||
+      request?.PreferredTimeSlot ||
+      ""
+    );
+  };
+
+  const renderModeBadges = (request) => {
+    const modes = getAssignmentModeOfOperation(request);
+    if (modes === "-" || modes === "Loading...") return modes;
+    const modeList = modes
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
+    if (modeList.length === 0) return "-";
+    return modeList.map((mode, idx) => {
+      const upper = mode.toUpperCase();
+      const cls =
+        upper === "ASSIGNED"
+          ? "bg-red-50 border-red-200 text-red-700"
+          : upper === "ACCEPTED"
+            ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+            : "text-indigo-600 bg-indigo-50 border-indigo-200";
+      return (
+        <span
+          key={idx}
+          className={`inline-block text-[11px] font-bold uppercase tracking-wider border px-2 py-0.5 rounded mr-1 break-words ${cls}`}
+        >
+          {mode}
+        </span>
+      );
+    });
+  };
+
+  const getCompletionIndicator = (request) => {
+    if (!isAssignmentTab) return null;
+    if (resolveRequestStatus(request) !== "COMPLETE") return null;
+    const rows = getTicketAssignmentRows(request);
+    if (rows.length === 0) return null;
+    const modes = new Set(
+      rows
+        .map((row) => String(row?.ModeofOperation || "").trim().toUpperCase())
+        .filter(Boolean)
+    );
+    if (modes.has(ASSIGNMENT_STATUS_BY_ACTION.COMPLETE_VERIFIED)) {
+      return COMPLETE_INDICATOR[ASSIGNMENT_STATUS_BY_ACTION.COMPLETE_VERIFIED];
+    }
+    if (modes.has(ASSIGNMENT_STATUS_BY_ACTION.COMPLETE)) {
+      return COMPLETE_INDICATOR[ASSIGNMENT_STATUS_BY_ACTION.COMPLETE];
+    }
+    return null;
+  };
+
+  const isCompletionVerified = (request) => {
+    const rows = getTicketAssignmentRows(request);
+    return rows.some(
+      (row) =>
+        String(row?.ModeofOperation || "").trim().toUpperCase() ===
+        ASSIGNMENT_STATUS_BY_ACTION.COMPLETE_VERIFIED
+    );
+  };
 
   const handleDelete = async (request) => {
     if (!window.confirm("Are you sure you want to delete this request?"))
@@ -739,10 +778,10 @@ const MaintenanceRegister = () => {
         prev.map((r) =>
           r.MaintenanceID === request.MaintenanceID
             ? {
-                ...r,
-                Status: newStatus,
-                ...(newStatus === "COMPLETED" && { CompletionDate: new Date().toISOString().split("T")[0] }),
-              }
+              ...r,
+              Status: newStatus,
+              ...(newStatus === "COMPLETED" && { CompletionDate: new Date().toISOString().split("T")[0] }),
+            }
             : r
         )
       );
@@ -753,71 +792,920 @@ const MaintenanceRegister = () => {
     }
   };
 
-  const openEditForm = (request) => {
-    navigate("/maintenanceRequestForm", { state: { request } });
+  const openEditForm = async (request) => {
+    const ticketNo = request.MaintenanceID || request.TicketNo;
+    const detail = ticketNo ? await fetchRequestDetail(ticketNo) : null;
+    navigate("/maintenanceRequestForm", {
+      state: {
+        request: {
+          ...(detail || request),
+          AssignmentStatus: request.AssignmentStatus,
+        },
+      },
+    });
   };
 
-  const openAssignModal = (request) => {
+  const buildDateTimeValue = (date, time) => {
+    if (!date) return "";
+    const d = String(date).trim();
+    if (d.includes("T")) return d.slice(0, 16);
+    const t = /^\d{2}:\d{2}$/.test(String(time || "").trim()) ? String(time).trim() : "09:00";
+    return `${d}T${t}`;
+  };
+
+  const getCurrentDateTimeValue = () => {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  };
+
+  const splitDateTimeValue = (value) => {
+    const [date, time] = String(value || "").split("T");
+    return { date: date || "", time: time ? time.slice(0, 5) : "" };
+  };
+
+  const openAssignModal = async (request, action = "ASSIGN", lockFields = false, reason = "") => {
     setAssignRequest(request);
+    setAssignAction(action);
+    setAssignLockFields(lockFields);
+    setAssignReason(reason);
+    setIsEscalating(action === "ESCALATE");
+    setAssignPrefillLoading(true);
+    setShowAssignModal(true);
+
+    const ticketNo = request.MaintenanceID || request.TicketNo;
+    let assignmentRows = [];
+    if (ticketNo) {
+      assignmentRows = await fetchAssignmentDetail(ticketNo);
+    }
+
     const existing = request.AssignedTo || "";
     const assignedArray = existing
       ? existing.split(",").map((s) => s.trim()).filter(Boolean)
       : [];
+    const technicianNames = Array.from(
+      new Set(
+        (Array.isArray(assignmentRows) ? assignmentRows : [])
+          .map((row) => String(row?.EmployeeID || "").trim())
+          .filter(Boolean)
+          .map((empId) => getEmployeeName(empId))
+          .filter(Boolean)
+      )
+    );
+    assignPrefillRef.current = (Array.isArray(assignmentRows) ? assignmentRows : [])
+      .map((row) => String(row?.EmployeeID || "").trim())
+      .filter(Boolean)
+      .map((empId) => ({ name: getEmployeeName(empId), empId }));
+    const apiEstimatedHours = (Array.isArray(assignmentRows) ? assignmentRows : [])
+      .map((row) => row?.EstimatedCost)
+      .find((hours) => Number(hours) > 0);
+
+    const scheduledDateTime =
+      buildDateTimeValue(request.DueDate, request.PreferredTimeSlot) || getCurrentDateTimeValue();
+    const { date: dueDate, time: preferredTime } = splitDateTimeValue(scheduledDateTime);
     setAssignData({
-      AssignedTo: assignedArray,
+      AssignedTo: technicianNames.length > 0 ? technicianNames : assignedArray,
       VendorID: request.VendorID || "",
-      DueDate: request.DueDate || "",
-      PreferredTimeSlot: request.PreferredTimeSlot || "",
-      EstimatedCost: request.EstimatedCost || "",
+      DueDate: dueDate,
+      PreferredTimeSlot: preferredTime,
+      ScheduledDateTime: scheduledDateTime,
+      EstimatedCost:
+        apiEstimatedHours !== undefined ? apiEstimatedHours : request.EstimatedCost || "",
     });
-    setShowAssignModal(true);
+    setAssignPrefillLoading(false);
   };
 
   const openEscalateModal = (request) => {
-    setIsEscalating(true);
-    openAssignModal(request);
+    setEscalateRequest(request);
+    setEscalateReason("");
+    setShowEscalateModal(true);
+  };
+
+  const closeEscalateModal = () => {
+    setShowEscalateModal(false);
+    setEscalateRequest(null);
+    setEscalateReason("");
   };
 
   const closeAssignModal = () => {
     setShowAssignModal(false);
+    setShowScheduleModal(false);
+    setPendingAssignee(null);
+    setPendingAssigneeKind("");
     setAssignRequest(null);
     setIsEscalating(false);
-    setAssignData({ AssignedTo: [], VendorID: "", DueDate: "", PreferredTimeSlot: "", EstimatedCost: "" });
+    setAssignAction("ASSIGN");
+    setAssignLockFields(false);
+    setAssignReason("");
+    setAssignPrefillLoading(false);
+    assignPrefillRef.current = [];
+    setAssignData({ AssignedTo: [], VendorID: "", DueDate: "", PreferredTimeSlot: "", ScheduledDateTime: "", EstimatedCost: "" });
+  };
+
+  const getEmployeeName = (empId) => {
+    if (!empId) return "-";
+    const emp = employees.find(
+      (e) =>
+        String(e.EmpId || e.EMPID || e.EmployeeID || e.EmpID) === String(empId)
+    );
+    return emp ? (emp.Name || emp.EmployeeName || emp.EmpName || empId) : empId;
+  };
+
+  const getEmployeeId = (name) => {
+    if (!name) return "";
+    const emp = employees.find(
+      (e) => (e.Name || e.EmployeeName || e.EmpName) === name
+    );
+    return emp ? emp.EmpId || emp.EMPID || emp.EmployeeID || emp.EmpID || "" : "";
+  };
+
+  const buildEmpImageUrl = (imagePath) => {
+    if (!imagePath) return "";
+    let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const imageViewUrl = apiPaths[0]?.IMG_API_PATH;
+    if (!imageViewUrl) return "";
+    const filePath = String(imagePath).replace(/\\/g, "/");
+    const fileName = filePath.split("/").pop();
+    return `${imageViewUrl}/BONDTIME_EMP_IMG/${fileName}`;
+  };
+
+  const openAssignmentModal = async (request) => {
+    setAssignmentRequest(request);
+    setAssignmentList([]);
+    setShowAssignmentModal(true);
+    setAssignmentLoading(true);
+    const ticketNo = request.MaintenanceID || request.TicketNo;
+    const data = ticketNo ? await fetchAssignmentDetail(ticketNo) : [];
+    setAssignmentList(data);
+    setAssignmentLoading(false);
+  };
+
+  const toTime24 = (val) => {
+    if (!val) return "";
+    const m = String(val)
+      .trim()
+      .toLowerCase()
+      .match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/);
+    if (!m) return String(val).trim();
+    let h = parseInt(m[1], 10);
+    const ap = m[3];
+    if (ap === "pm" && h < 12) h += 12;
+    if (ap === "am" && h === 12) h = 0;
+    return `${String(h).padStart(2, "0")}:${m[2]}`;
+  };
+
+  const formatTime12 = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const match = toTime24(raw).match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return raw;
+    const hours24 = parseInt(match[1], 10);
+    const suffix = hours24 >= 12 ? "PM" : "AM";
+    const hours12 = hours24 % 12 || 12;
+    return `${hours12}:${match[2]} ${suffix}`;
+  };
+
+  const formatDateTime12 = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const [date, time] = raw.split("T");
+    const time12 = formatTime12(time || "");
+    return time12 ? `${date} · ${time12}` : date;
+  };
+
+  const openEditAssignment = (assignment) => {
+    setAssignRequest(assignmentRequest);
+    const empName = getEmployeeName(assignment.EmployeeID);
+    const dueDate = assignment.DueDate ? assignment.DueDate.split("T")[0] : "";
+    const preferredTime = toTime24(assignment.PreferredTime);
+    const scheduledDateTime =
+      buildDateTimeValue(dueDate, preferredTime) || getCurrentDateTimeValue();
+    const split = splitDateTimeValue(scheduledDateTime);
+    setAssignData({
+      AssignedTo: empName && empName !== "-" ? [empName] : [],
+      VendorID: assignmentRequest.VendorID || "",
+      DueDate: split.date,
+      PreferredTimeSlot: split.time,
+      ScheduledDateTime: scheduledDateTime,
+      EstimatedCost: assignment.EstimatedCost || "",
+    });
+    setAssignAction("REASSIGN");
+    setAssignLockFields(false);
+    setIsEscalating(false);
+    setShowAssignmentModal(false);
+    setShowAssignModal(true);
+  };
+
+  const handleScheduledDateTimeChange = (value) => {
+    const { date, time } = splitDateTimeValue(value);
+    setAssignData((prev) => ({
+      ...prev,
+      ScheduledDateTime: value || "",
+      DueDate: date,
+      PreferredTimeSlot: time,
+    }));
+  };
+
+  const availableDateTime = useMemo(() => {
+    const scheduled = assignData.ScheduledDateTime;
+    if (!scheduled) return "";
+    const hours = parseFloat(assignData.EstimatedCost);
+    if (!hours || Number.isNaN(hours) || hours <= 0) return scheduled;
+    const [datePart, timePart] = scheduled.split("T");
+    const [y, m, d] = (datePart || "").split("-").map(Number);
+    const [hh, mm] = (timePart || "00:00").split(":").map(Number);
+    if (!y || !m || !d) return scheduled;
+    const end = new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0);
+    end.setMinutes(end.getMinutes() + Math.round(hours * 60));
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}`;
+  }, [assignData.ScheduledDateTime, assignData.EstimatedCost]);
+
+  const estimatedHoursValue = parseFloat(assignData.EstimatedCost);
+  const hasEstimatedHours = !Number.isNaN(estimatedHoursValue) && estimatedHoursValue > 0;
+  const hasAssignees =
+    Array.isArray(assignData.AssignedTo) && assignData.AssignedTo.length > 0;
+  const isClosingAction = assignAction === "CANCEL";
+  const isRescheduleAction = assignAction === "REASSIGN" && assignLockFields;
+  const isFieldsLocked = isClosingAction || isRescheduleAction;
+  const assigneeSelectDisabled = isFieldsLocked || !hasEstimatedHours;
+  const isSubmitDisabled = assignPrefillLoading
+    ? true
+    : isFieldsLocked
+      ? false
+      : !hasEstimatedHours || !hasAssignees;
+  const assigneeTooltipText = isClosingAction
+    ? ""
+    : isRescheduleAction
+      ? "Assignee cannot be changed while rescheduling"
+      : hasEstimatedHours
+        ? ""
+        : "Enter estimated hours first, then select the assignee";
+  const submitTooltipText = isFieldsLocked
+    ? ""
+    : !hasEstimatedHours
+      ? "Enter estimated hours first"
+      : !hasAssignees
+        ? `Select at least one ${isAdmin ? "technician" : "team"} first`
+        : "";
+
+  const getScheduleDate = () => (assignData.ScheduledDateTime || "").split("T")[0] || "";
+
+  const resolveScheduleEmployeeIds = (name) => {
+    const pickEmpId = (row) =>
+      row?.EmpId || row?.EMPID || row?.EmployeeID || row?.EmpID || "";
+    if (!isAdmin) {
+      const teamMembers = teams
+        .filter((row) => (row.TeamName || row.Name || row.teamName) === name)
+        .map((member) => pickEmpId(member))
+        .filter(Boolean);
+      if (teamMembers.length > 0) return Array.from(new Set(teamMembers));
+    }
+    const empId = getEmployeeId(name);
+    return empId ? [empId] : [];
+  };
+
+  useEffect(() => {
+    if (!showScheduleModal) return;
+    if (scheduleDate === "" || scheduleEmployeeIds.length === 0) {
+      setScheduleRows([]);
+      setScheduleLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setScheduleLoading(true);
+    (async () => {
+      const results = await Promise.allSettled(
+        scheduleEmployeeIds.map((empId) => fetchEmployeeSchedule(empId, scheduleDate))
+      );
+      if (cancelled) return;
+      const merged = [];
+      const seen = new Set();
+      results.forEach((res) => {
+        if (res.status !== "fulfilled" || !Array.isArray(res.value)) return;
+        res.value.forEach((row) => {
+          const key = `${row?.TicketNo}|${row?.EmployeeID}|${row?.PreferredTime}|${row?.DueDate}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          merged.push(row);
+        });
+      });
+      setScheduleRows(merged);
+      setScheduleLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showScheduleModal, scheduleDate, scheduleEmployeeIds, fetchEmployeeSchedule]);
+
+  const schedule = useMemo(() => {
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const schedTimePart = (assignData.ScheduledDateTime || "").split("T")[1] || "";
+    const schedStart = schedTimePart
+      ? new Date(
+        dayStart.getFullYear(),
+        dayStart.getMonth(),
+        dayStart.getDate(),
+        Number(schedTimePart.split(":")[0]) || 9,
+        Number(schedTimePart.split(":")[1]) || 0
+      )
+      : new Date(dayStart.getTime() + 9 * 60 * 60 * 1000);
+
+    const jobs = (scheduleRows || []).map((row, idx) => {
+      const hours = Number(row?.EstimatedCost) > 0 ? Number(row.EstimatedCost) : 0;
+      const dueDate = String(row?.DueDate || "").split("T")[0];
+      const [y, m, d] = (dueDate || "").split("-").map(Number);
+      const [hh, mm] = (toTime24(row?.PreferredTime) || "").split(":").map(Number);
+      const start = new Date(
+        y || now.getFullYear(),
+        (m || now.getMonth() + 1) - 1,
+        d || now.getDate(),
+        hh || 0,
+        mm || 0,
+        0,
+        0
+      );
+      const end = new Date(start.getTime() + hours * 60 * 60 * 1000);
+      const status = String(row?.ModeofOperation || "").trim().toUpperCase();
+      return {
+        id: `${row?.TicketNo}-${row?.EmployeeID}-${row?.PreferredTime}-${idx}`,
+        ticketLabel: row?.TicketNo != null && row?.TicketNo !== "" ? `Ticket #${row.TicketNo}` : "Ticket",
+        employeeLabel: String(row?.EmployeeID || "-").trim(),
+        deptLabel: String(row?.DeptNo || "").trim(),
+        status,
+        statusLabel: status.replace(/_/g, " ") || "-",
+        start,
+        end,
+        startLabel: start.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }),
+        endLabel: end.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }),
+        hours,
+      };
+    }).sort((a, b) => a.start - b.start);
+
+    const winEnd = new Date(schedStart);
+    winEnd.setMinutes(
+      winEnd.getMinutes() + Math.round((hasEstimatedHours ? estimatedHoursValue : 1) * 60)
+    );
+    const conflict =
+      !!schedTimePart && jobs.some((j) => j.start < winEnd && schedStart < j.end);
+
+    const parsedDate = scheduleDate ? new Date(scheduleDate) : null;
+    const labelDate =
+      parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : now;
+
+    return {
+      dayLabel: labelDate.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      jobs,
+      conflict,
+      windowStart: schedStart,
+      windowEnd: winEnd,
+      bookedHours: jobs.reduce((sum, j) => sum + j.hours, 0).toFixed(1),
+    };
+  }, [
+    scheduleRows,
+    scheduleDate,
+    assignData.ScheduledDateTime,
+    hasEstimatedHours,
+    estimatedHoursValue,
+  ]);
+
+  const handleAssigneesChange = (val) => {
+    const nextValues = Array.isArray(val) ? val : [];
+    const current = Array.isArray(assignData.AssignedTo) ? assignData.AssignedTo : [];
+    const newlyAdded = nextValues.filter((v) => !current.includes(v));
+    if (newlyAdded.length > 0) {
+      const assignee = newlyAdded[0];
+      setPendingAssignee(assignee);
+      setPendingAssigneeKind(isAdmin ? "Technician" : "Team");
+      setScheduleEmployeeIds(resolveScheduleEmployeeIds(assignee));
+      setScheduleDate(getScheduleDate());
+      setScheduleRows([]);
+      setShowScheduleModal(true);
+    }
+    setAssignData((prev) => ({
+      ...prev,
+      AssignedTo: prev.AssignedTo.filter((v) => nextValues.includes(v)),
+    }));
+  };
+
+  const closeScheduleModal = () => {
+    setShowScheduleModal(false);
+    setPendingAssignee(null);
+    setPendingAssigneeKind("");
+    setScheduleRows([]);
+    setScheduleEmployeeIds([]);
+    setScheduleDate("");
+    setScheduleLoading(false);
+  };
+
+  const proceedWithAssignee = () => {
+    if (!pendingAssignee) return;
+    setAssignData((prev) => ({
+      ...prev,
+      AssignedTo: prev.AssignedTo.includes(pendingAssignee)
+        ? prev.AssignedTo
+        : [...prev.AssignedTo, pendingAssignee],
+    }));
+    closeScheduleModal();
+  };
+
+  const closeAssignmentModal = () => {
+    setShowAssignmentModal(false);
+    setAssignmentRequest(null);
+    setAssignmentList([]);
+  };
+
+  const logTicketTimeline = async ({ ticketNo, status, comments }) => {
+    const docNo = String(ticketNo || "").trim();
+    if (!docNo) return false;
+    try {
+      await axios.post(
+        `${BASE_URL}/api/CRMDocLogReg`,
+        [
+          {
+            cmpcode: companyCode,
+            doc_no: docNo,
+            status: status || "modified",
+            evaluationcomments: comments || "",
+            userid: currentUser,
+            deptno: department || "MAIN",
+            doctype: "SERVICEREQUEST",
+          },
+        ],
+        { headers: { "Content-Type": "application/json" } }
+      );
+      return true;
+    } catch (err) {
+      console.error("Failed to log ticket timeline:", err);
+      showSnackbar(
+        "Ticket updated, but the timeline entry could not be saved.",
+        "warning"
+      );
+      return false;
+    }
+  };
+
+  const buildTimelineComment = () => {
+    const names = (Array.isArray(assignData.AssignedTo) ? assignData.AssignedTo : [])
+      .filter(Boolean)
+      .join(", ");
+    const scheduled = (assignData.ScheduledDateTime || "").replace("T", " ");
+    const hours = assignData.EstimatedCost || "-";
+    if (assignAction === "ASSIGN") {
+      return `Assigned to ${names || "-"} | Scheduled: ${scheduled || "-"} | Estimated hours: ${hours}`;
+    }
+    if (assignAction === "ESCALATE") {
+      const reasonPart = (assignReason || "").trim()
+        ? `Reason: ${assignReason.trim()} | `
+        : "";
+      return `${reasonPart}Request escalated | Assigned to ${names || "-"} | Scheduled: ${scheduled || "-"}`;
+    }
+    if (assignAction === "REASSIGN") {
+      const reasonPart = (assignReason || "").trim()
+        ? `Reason: ${assignReason.trim()} | `
+        : "";
+      return assignLockFields
+        ? `${reasonPart}Reassigned - schedule updated to ${scheduled || "-"} | Estimated hours: ${hours}`
+        : `${reasonPart}Assignment updated for ${names || "-"} | Scheduled: ${scheduled || "-"} | Estimated hours: ${hours}`;
+    }
+    return "";
+  };
+
+  const buildAssignmentPayload = ({ request, status, assignees, data }) => {
+    const now = new Date().toISOString();
+    return assignees.map((assignee) => ({
+      CmpCode: companyCode,
+      mode: "ENTRY",
+      AssignID: 0,
+      TicketNo: request.MaintenanceID,
+      DeptNo: department,
+      ModeofOperation: status,
+      EmployeeID: assignee.empId || assignee.name,
+      DueDate: data.DueDate || "",
+      PreferredTime: data.PreferredTimeSlot || "",
+      EstimatedCost: data.EstimatedCost ? Number(data.EstimatedCost) : 0,
+      EntryDate: now,
+      EntryBy: currentUser,
+      EditDate: null,
+      EditBy: status,
+    }));
+  };
+
+  const resolveAssigneesFromRequest = (request) => {
+    const currentNames = String(request?.AssignedTo || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const assignees = currentNames.map((name) => ({
+      name,
+      empId: getEmployeeId(name) || name,
+    }));
+    return assignees.length > 0 ? assignees : [{ name: "", empId: "" }];
   };
 
   const handleAssignSubmit = async () => {
     if (!assignRequest) return;
+    if (!isFieldsLocked) {
+      if (!hasEstimatedHours) {
+        showSnackbar("Please enter estimated hours.", "error");
+        return;
+      }
+      if (!hasAssignees) {
+        showSnackbar(`Please select at least one ${isAdmin ? "technician" : "team"}.`, "error");
+        return;
+      }
+    }
     try {
-      const assignedTo = Array.isArray(assignData.AssignedTo)
-        ? assignData.AssignedTo.join(", ")
-        : assignData.AssignedTo;
-      const newStatus = isEscalating ? "ESCALATED" : "ASSIGNED";
+      const selected = Array.isArray(assignData.AssignedTo)
+        ? assignData.AssignedTo
+        : [assignData.AssignedTo].filter(Boolean);
+      const selectedNames = selected.filter((s) => s && String(s).trim());
+
+      const pickEmpId = (row) =>
+        row?.EmpId || row?.EMPID || row?.EmployeeID || row?.EmpID || "";
+      const pickName = (row) =>
+        row?.Name || row?.EmployeeName || row?.EmpName || "";
+
+      let assignees = [];
+      if (isFieldsLocked) {
+        assignees =
+          assignPrefillRef.current.length > 0
+            ? assignPrefillRef.current
+            : resolveAssigneesFromRequest(assignRequest);
+      } else if (isAdmin) {
+        selectedNames.forEach((name) => {
+          const emp = technicianEmployees.find((e) => pickName(e) === name) || {};
+          assignees.push({ name, empId: pickEmpId(emp) || name });
+        });
+      } else {
+        selectedNames.forEach((teamName) => {
+          teams
+            .filter((row) => (row.TeamName || row.Name || row.teamName) === teamName)
+            .forEach((member) => {
+              const memberName = pickName(member);
+              if (memberName) assignees.push({ name: memberName.trim(), empId: pickEmpId(member) });
+            });
+        });
+        const deduped = [];
+        assignees.forEach((a) => {
+          if (!deduped.some((d) => d.empId && d.empId === a.empId)) deduped.push(a);
+        });
+        assignees = deduped;
+        if (assignees.length === 0) {
+          assignees = selectedNames.map((name) => ({ name, empId: "" }));
+        }
+      }
+
+      if (assignees.length === 0) {
+        showSnackbar("Please select at least one assignee.", "error");
+        return;
+      }
+
+      const assignmentStatus =
+        ASSIGNMENT_STATUS_BY_ACTION[assignAction] || "ASSIGNED";
+      const newStatus = DISPLAY_STATUS_BY_TAB[assignmentStatus] || "ASSIGNED";
+      const payload = buildAssignmentPayload({
+        request: assignRequest,
+        status: assignmentStatus,
+        assignees,
+        data: assignData,
+      });
+
+      console.log("Payload assignee:", payload)
+      await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      await logTicketTimeline({
+        ticketNo: assignRequest.MaintenanceID || assignRequest.TicketNo,
+        status:
+          {
+            ASSIGN: "assigned",
+            ESCALATE: "escalated",
+            REASSIGN: assignLockFields ? "reassigned" : "modified",
+            CANCEL: "cancelled",
+          }[assignAction] || "modified",
+        comments: buildTimelineComment(),
+      });
+
+      const assignedTo = isClosingAction
+        ? ""
+        : assignees.map((a) => a.name).join(", ");
       setRequests((prev) =>
         prev.map((r) =>
           r.MaintenanceID === assignRequest.MaintenanceID
             ? {
-                ...r,
-                AssignedTo: assignedTo,
-                VendorID: assignData.VendorID || r.VendorID,
-                DueDate: assignData.DueDate || r.DueDate,
-                PreferredTimeSlot: assignData.PreferredTimeSlot || r.PreferredTimeSlot,
-                EstimatedCost: assignData.EstimatedCost ? Number(assignData.EstimatedCost) : r.EstimatedCost,
-                Status: newStatus,
-              }
+              ...r,
+              AssignmentStatus: assignmentStatus,
+              AssignedTo: assignedTo,
+              VendorID: assignData.VendorID || r.VendorID,
+              DueDate: assignData.DueDate || r.DueDate,
+              PreferredTimeSlot: assignData.PreferredTimeSlot || r.PreferredTimeSlot,
+              EstimatedCost: assignData.EstimatedCost ? Number(assignData.EstimatedCost) : r.EstimatedCost,
+              Status: newStatus,
+            }
             : r
         )
       );
-      showSnackbar(isEscalating ? "Request escalated successfully" : "Assignment updated successfully");
+      showSnackbar(
+        {
+          ASSIGN: "Assignment saved successfully",
+          ESCALATE: "Request escalated successfully",
+          REASSIGN: "Request rescheduled successfully",
+          CANCEL: "Request cancelled successfully",
+        }[assignAction] || "Assignment updated successfully"
+      );
       closeAssignModal();
+      clearAssignmentCache();
+      fetchRequests({ silent: true });
+      if (String(timelineTicket?.TicketNo || "") === String(assignRequest.MaintenanceID || "")) {
+        fetchTicketTimeLine(timelineTicket.TicketNo);
+      }
     } catch (err) {
       console.error("Failed to update assignment:", err);
       showSnackbar("Failed to update assignment. Please try again.", "error");
     }
   };
 
-  const handleReassign = async (request) => {
-    if (!window.confirm(`Reassign "${request.Title}"? Status will change to REASSIGNED.`)) return;
-    await handleStatusChange(request, "REASSIGNED");
+  const submitDirectStatusUpdate = async (request, status, timelineComments = "") => {
+    try {
+      let assignees = resolveAssigneesFromRequest(request);
+      if (!assignees.some((a) => a.empId || a.name)) {
+        const ticketNo = request.MaintenanceID || request.TicketNo;
+        const rows = ticketNo ? await fetchAssignmentDetail(ticketNo) : [];
+        const rowAssignees = (Array.isArray(rows) ? rows : [])
+          .map((row) => String(row?.EmployeeID || "").trim())
+          .filter(Boolean)
+          .map((empId) => ({ name: getEmployeeName(empId), empId }));
+        if (rowAssignees.length > 0) assignees = rowAssignees;
+      }
+      const payload = buildAssignmentPayload({
+        request,
+        status,
+        assignees,
+        data: {
+          DueDate: request.DueDate ? String(request.DueDate).split("T")[0] : "",
+          PreferredTimeSlot: request.PreferredTimeSlot || request.PreferredTime || "",
+          EstimatedCost: request.EstimatedCost || 0,
+        },
+      });
+
+      await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      await logTicketTimeline({
+        ticketNo: request.MaintenanceID || request.TicketNo,
+        status:
+          status === ASSIGNMENT_STATUS_BY_ACTION.CANCEL ? "cancelled" : "reassigned",
+        comments: timelineComments,
+      });
+
+      const newStatus = DISPLAY_STATUS_BY_TAB[status] || status;
+      const assignedTo =
+        status === ASSIGNMENT_STATUS_BY_ACTION.CANCEL
+          ? ""
+          : assignees.map((a) => a.name).filter(Boolean).join(", ");
+
+      setRequests((prev) =>
+        prev.map((r) =>
+          r.MaintenanceID === request.MaintenanceID
+            ? {
+              ...r,
+              AssignmentStatus: status,
+              AssignedTo: assignedTo,
+              Status: newStatus,
+            }
+            : r
+        )
+      );
+
+      showSnackbar(
+        {
+          [ASSIGNMENT_STATUS_BY_ACTION.REASSIGN]: "Request reassigned successfully",
+          [ASSIGNMENT_STATUS_BY_ACTION.CANCEL]: "Request cancelled successfully",
+        }[status] || "Request updated successfully"
+      );
+      if (String(timelineTicket?.TicketNo || "") === String(request.MaintenanceID || "")) {
+        fetchTicketTimeLine(timelineTicket.TicketNo);
+      }
+      clearAssignmentCache();
+      fetchRequests({ silent: true });
+    } catch (err) {
+      console.error("Failed to update assignment:", err);
+      showSnackbar("Failed to update assignment. Please try again.", "error");
+    }
+  };
+
+  const handleReassign = (request, reason = "") => {
+    openAssignModal(request, "REASSIGN", true, reason);
+  };
+
+  const openReassignModal = (request) => {
+    setReassignRequest(request);
+    setReassignReason("");
+    setShowReassignModal(true);
+  };
+
+  const closeReassignModal = () => {
+    setShowReassignModal(false);
+    setReassignRequest(null);
+    setReassignReason("");
+  };
+
+  const handleReassignConfirm = () => {
+    if (!reassignRequest) return;
+    if (!reassignReason.trim()) {
+      showSnackbar("Please enter a reason for reassignment.", "error");
+      return;
+    }
+    const target = reassignRequest;
+    const reason = reassignReason.trim();
+    closeReassignModal();
+    handleReassign(target, reason);
+  };
+
+  const handleEscalateConfirm = () => {
+    if (!escalateRequest) return;
+    if (!escalateReason.trim()) {
+      showSnackbar("Please enter a reason for escalation.", "error");
+      return;
+    }
+    const target = escalateRequest;
+    const reason = escalateReason.trim();
+    closeEscalateModal();
+    openAssignModal(target, "ESCALATE", false, reason);
+  };
+
+  const openCompleteFAModal = (request) => {
+    setCompleteFARequest(request);
+    setCompleteFARemarks("");
+    setShowCompleteFAModal(true);
+  };
+
+  const closeCompleteFAModal = () => {
+    setShowCompleteFAModal(false);
+    setCompleteFARequest(null);
+    setCompleteFARemarks("");
+  };
+
+  const postTicketCompletion = async (request, status, timelineStatus, timelineComments) => {
+    const ticketNo = request.MaintenanceID || request.TicketNo;
+    const rows = ticketNo ? await fetchAssignmentDetail(ticketNo) : [];
+    const apiAssignees = (Array.isArray(rows) ? rows : [])
+      .map((row) => String(row?.EmployeeID || "").trim())
+      .filter(Boolean)
+      .map((empId) => ({ name: getEmployeeName(empId), empId }));
+    const assignees =
+      apiAssignees.length > 0 ? apiAssignees : resolveAssigneesFromRequest(request);
+    const sourceRow = (Array.isArray(rows) ? rows : [])[0] || {};
+    const payload = buildAssignmentPayload({
+      request,
+      status,
+      assignees,
+      data: {
+        DueDate: sourceRow.DueDate
+          ? splitDateTimeValue(sourceRow.DueDate).date
+          : request.DueDate
+            ? String(request.DueDate).split("T")[0]
+            : "",
+        PreferredTimeSlot: toTime24(sourceRow.PreferredTime) || request.PreferredTimeSlot || "",
+        EstimatedCost: sourceRow.EstimatedCost || request.EstimatedCost || 0,
+      },
+    });
+
+    await axios.post(
+      `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+      payload,
+      { headers: { "Content-Type": "application/json" } }
+    );
+
+    await logTicketTimeline({
+      ticketNo,
+      status: timelineStatus,
+      comments: timelineComments,
+    });
+
+    return ticketNo;
+  };
+
+  const handleCompleteVerified = (request) => {
+    setVerifyConfirmRequest(request);
+    setShowVerifyConfirmModal(true);
+  };
+
+  const closeVerifyConfirmModal = () => {
+    setShowVerifyConfirmModal(false);
+    setVerifyConfirmRequest(null);
+    setVerifyConfirmSubmitting(false);
+  };
+
+  const confirmCompleteVerified = async () => {
+    if (!verifyConfirmRequest) return;
+    try {
+      setVerifyConfirmSubmitting(true);
+      const ticketNo = await postTicketCompletion(
+        verifyConfirmRequest,
+        ASSIGNMENT_STATUS_BY_ACTION.COMPLETE_VERIFIED,
+        "verified",
+        "Complete (verified)"
+      );
+
+      showSnackbar("Ticket completion verified successfully");
+      clearAssignmentCache();
+      fetchRequests({ silent: true });
+      if (String(timelineTicket?.TicketNo || "") === String(ticketNo || "")) {
+        fetchTicketTimeLine(ticketNo);
+      }
+      closeVerifyConfirmModal();
+    } catch (err) {
+      console.error("Failed to verify ticket completion:", err);
+      showSnackbar("Failed to verify completion. Please try again.", "error");
+    } finally {
+      setVerifyConfirmSubmitting(false);
+    }
+  };
+
+  const handleCompleteFA = async () => {
+    if (!completeFARequest) return;
+    try {
+      setCompleteFASubmitting(true);
+      const ticketNo = await postTicketCompletion(
+        completeFARequest,
+        ASSIGNMENT_STATUS_BY_ACTION.COMPLETE,
+        "completed",
+        completeFARemarks.trim()
+          ? `Completed for approval | ${completeFARemarks.trim()}`
+          : "Completed for approval"
+      );
+
+      setRequests((prev) =>
+        prev.map((r) =>
+          r.MaintenanceID === completeFARequest.MaintenanceID
+            ? {
+              ...r,
+              AssignmentStatus: "COMPLETE",
+              Status: DISPLAY_STATUS_BY_TAB.COMPLETE,
+              CompletionDate: r.CompletionDate || new Date().toISOString().split("T")[0],
+            }
+            : r
+        )
+      );
+
+      showSnackbar("Ticket completed and sent for approval");
+      closeCompleteFAModal();
+      clearAssignmentCache();
+      fetchRequests({ silent: true });
+      if (String(timelineTicket?.TicketNo || "") === String(ticketNo || "")) {
+        fetchTicketTimeLine(ticketNo);
+      }
+    } catch (err) {
+      console.error("Failed to complete ticket:", err);
+      showSnackbar("Failed to complete ticket. Please try again.", "error");
+    } finally {
+      setCompleteFASubmitting(false);
+    }
+  };
+
+  const openCancelModal = (request) => {
+    setCancelRequest(request);
+    setCancelReason("");
+    setShowCancelModal(true);
+  };
+
+  const closeCancelModal = () => {
+    setShowCancelModal(false);
+    setCancelRequest(null);
+    setCancelReason("");
+  };
+
+  const handleCancelAssignment = async () => {
+    if (!cancelRequest) return;
+    if (!cancelReason.trim()) {
+      showSnackbar("Please enter a reason for cancellation.", "error");
+      return;
+    }
+    try {
+      setCancelSubmitting(true);
+      await submitDirectStatusUpdate(
+        cancelRequest,
+        ASSIGNMENT_STATUS_BY_ACTION.CANCEL,
+        `Cancelled | Reason: ${cancelReason.trim()}`
+      );
+      closeCancelModal();
+    } finally {
+      setCancelSubmitting(false);
+    }
   };
 
   const handleFinish = async (request) => {
@@ -828,12 +1716,12 @@ const MaintenanceRegister = () => {
         prev.map((r) =>
           r.MaintenanceID === request.MaintenanceID
             ? {
-                ...r,
-                Status: "FINISHED",
-                CompletionDate: r.CompletionDate || new Date().toISOString().split("T")[0],
-                ModifiedBy: currentUser,
-                ModifiedDate: now,
-              }
+              ...r,
+              Status: "FINISHED",
+              CompletionDate: r.CompletionDate || new Date().toISOString().split("T")[0],
+              ModifiedBy: currentUser,
+              ModifiedDate: now,
+            }
             : r
         )
       );
@@ -848,9 +1736,12 @@ const MaintenanceRegister = () => {
     navigate("/maintenanceRequestForm");
   };
 
-  const openDetail = (request) => {
+  const openDetail = async (request) => {
     setSelectedRequest(request);
     setShowDetailModal(true);
+    const ticketNo = request.MaintenanceID || request.TicketNo;
+    const detail = ticketNo ? await fetchRequestDetail(ticketNo) : null;
+    if (detail) setSelectedRequest(detail);
   };
 
   const handleSort = (field) => {
@@ -881,7 +1772,7 @@ const MaintenanceRegister = () => {
       "Created Date",
       "Description",
     ];
-    const rows = filteredRequests.map((req, idx) => [
+    const rows = uniqueRequests.map((req, idx) => [
       idx + 1,
       req.Title || "",
       req.RequestedBy || "",
@@ -914,14 +1805,14 @@ const MaintenanceRegister = () => {
   const busyEmployeeNames = useMemo(() => {
     const activeStatuses = ["PENDING", "IN_PROGRESS"];
     const busy = new Set();
-    requests.forEach((r) => {
+    uniqueRequests.forEach((r) => {
       if (activeStatuses.includes(r.Status) && r.AssignedTo) {
         const names = r.AssignedTo.split(",").map((s) => s.trim()).filter(Boolean);
         names.forEach((name) => busy.add(name));
       }
     });
     return busy;
-  }, [requests]);
+  }, [uniqueRequests]);
 
   const hasActiveFilters = filterStatus !== "-" || filterPriority !== "-" || filterCategory !== "-" || filterBuilding !== "-" || filterRequestSource !== "-";
 
@@ -956,18 +1847,68 @@ const MaintenanceRegister = () => {
       maximumFractionDigits: 0,
     })}`;
 
-  // if (loading) {
-  //   return (
-  //     <div className="min-h-screen flex items-center justify-center bg-slate-50/50">
-  //       <div className="text-center">
-  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4" />
-  //         <p className="text-slate-600 font-medium">
-  //           Loading maintenance requests...
-  //         </p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+
+
+
+  const formatTimelineStamp = (value, pattern) => {
+    if (!value) return "";
+    try {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return format(date, pattern);
+    } catch {
+      return String(value);
+    }
+  };
+
+  const fetchTicketTimeLine = async (ticketNo) => {
+    if (!ticketNo || !String(ticketNo).trim()) return;
+    try {
+      const url = `${BASE_URL}/api/CRMTaskHistoryList/${companyCode}/SERVICEREQUEST/${department || "MAIN"}/${String(ticketNo).trim()}`;
+      const res = await axios.get(url);
+      setTicketTimeLineList(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Error fetching maintenance timeline:", err);
+      setTicketTimeLineList([]);
+    }
+  };
+
+  const openTimeline = async (request) => {
+    const ticketNo = request?.MaintenanceID || request?.TicketNo;
+    if (!ticketNo) {
+      showSnackbar("Ticket number is required to load the timeline.", "error");
+      return;
+    }
+    setTimelineTicket({ TicketNo: ticketNo, Title: request?.Title || "" });
+    setTicketTimeLineList([]);
+    setShowTimelineModal(true);
+    setTimelineLoading(true);
+    try {
+      await fetchTicketTimeLine(ticketNo);
+    } finally {
+      setTimelineLoading(false);
+    }
+  };
+
+  const closeTimelineModal = () => {
+    setShowTimelineModal(false);
+    setTimelineTicket(null);
+    setTicketTimeLineList([]);
+  };
+
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50/50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4" />
+          <p className="text-slate-600 font-medium">
+            Loading maintenance requests...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -988,6 +1929,9 @@ const MaintenanceRegister = () => {
       </div>
     );
   }
+
+
+
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-800">
@@ -1078,38 +2022,43 @@ const MaintenanceRegister = () => {
 
       {showCostSummary && (
         <section className="px-4 sm:px-6 lg:px-8 pb-4">
-          <MaintenanceCostSummary requests={requests} />
+          <MaintenanceCostSummary requests={uniqueRequests} />
         </section>
       )}
 
       {showCalendar && (
         <section className="px-4 sm:px-6 lg:px-8 pb-4">
           <MaintenanceCalendar
-            requests={requests}
+            requests={uniqueRequests}
             onRequestClick={(req) => openDetail(req)}
           />
         </section>
       )}
 
       <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm mb-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-            <div className="lg:col-span-2 relative">
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                Search
-              </label>
-              <span className="absolute inset-y-0 top-5 left-0 pl-3 flex items-center text-slate-400">
-                <Search className="w-4 h-4" />
-              </span>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search requests..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
-              />
-            </div>
-            <div>
+
+        {/* <div className="flex items-center "> */}
+        <div >
+
+
+          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+              <div className="lg:col-span-3 relative">
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                  Search
+                </label>
+                <span className="absolute inset-y-0 top-5 left-0 pl-3 flex items-center text-slate-400">
+                  <Search className="w-4 h-4" />
+                </span>
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search requests..."
+                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                />
+              </div>
+              {/* <div>
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
                 Status
               </label>
@@ -1123,320 +2072,376 @@ const MaintenanceRegister = () => {
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
                 >
                   <option value="-">All Statuses</option>
-                  <option value="PENDING">Pending</option>
-                  <option value="ASSIGNED">Assigned</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="ESCALATED">Escalated</option>
-                  <option value="REASSIGNED">Reassigned</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="FINISHED">Finished</option>
-                  <option value="CANCELLED">Cancelled</option>
+                  {ASSIGNMENT_TABS.map((t) => (
+                    <option key={t} value={t}>{TAB_LABELS[t]}</option>
+                  ))}
                 </select>
               </div>
+            </div> */}
+              <div>
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                  Priority
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <Filter className="w-3.5 h-3.5" />
+                  </span>
+                  <select
+                    value={filterPriority}
+                    onChange={(e) => setFilterPriority(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
+                  >
+                    <option value="-">All Priorities</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                  Category
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <Building2 className="w-3.5 h-3.5" />
+                  </span>
+                  <select
+                    value={filterCategory}
+                    onChange={(e) => setFilterCategory(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
+                  >
+                    <option value="-">All Categories</option>
+                    <option value="Plumbing">Plumbing</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="HVAC">HVAC</option>
+                    <option value="Painting">Painting</option>
+                    <option value="General">General</option>
+                    <option value="Appliance">Appliance</option>
+                    <option value="Structural">Structural</option>
+                    <option value="Pest Control">Pest Control</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                  Source
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <User className="w-3.5 h-3.5" />
+                  </span>
+                  <select
+                    value={filterRequestSource}
+                    onChange={(e) => setFilterRequestSource(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
+                  >
+                    <option value="-">All Sources</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Tenant">Tenant</option>
+                    <option value="Staff">Staff</option>
+                    <option value="Walk-in">Walk-in</option>
+                    <option value="Portal">Portal</option>
+                    <option value="Phone">Phone</option>
+                    <option value="Email">Email</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                Priority
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                  <Filter className="w-3.5 h-3.5" />
-                </span>
-                <select
-                  value={filterPriority}
-                  onChange={(e) => setFilterPriority(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
+            {hasActiveFilters && (
+              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Filters:</span>
+                {filterStatus !== "-" && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
+                    Status: {TAB_LABELS[filterStatus] || filterStatus.replace("_", " ")}
+                    <button onClick={() => setFilterStatus("-")} className="hover:text-indigo-900"><X size={12} /></button>
+                  </span>
+                )}
+                {filterPriority !== "-" && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
+                    Priority: {filterPriority}
+                    <button onClick={() => setFilterPriority("-")} className="hover:text-indigo-900"><X size={12} /></button>
+                  </span>
+                )}
+                {filterCategory !== "-" && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
+                    Category: {filterCategory}
+                    <button onClick={() => setFilterCategory("-")} className="hover:text-indigo-900"><X size={12} /></button>
+                  </span>
+                )}
+                {filterBuilding !== "-" && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
+                    Building: {filterBuilding}
+                    <button onClick={() => setFilterBuilding("-")} className="hover:text-indigo-900"><X size={12} /></button>
+                  </span>
+                )}
+                {filterRequestSource !== "-" && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
+                    Source: {filterRequestSource}
+                    <button onClick={() => setFilterRequestSource("-")} className="hover:text-indigo-900"><X size={12} /></button>
+                  </span>
+                )}
+                <button
+                  onClick={clearAllFilters}
+                  className="ml-auto text-xs font-bold text-red-500 hover:text-red-700 transition-colors"
                 >
-                  <option value="-">All Priorities</option>
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                  <option value="Urgent">Urgent</option>
-                </select>
+                  Clear All
+                </button>
               </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                Category
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                  <Building2 className="w-3.5 h-3.5" />
-                </span>
-                <select
-                  value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
-                >
-                  <option value="-">All Categories</option>
-                  <option value="Plumbing">Plumbing</option>
-                  <option value="Electrical">Electrical</option>
-                  <option value="HVAC">HVAC</option>
-                  <option value="Painting">Painting</option>
-                  <option value="General">General</option>
-                  <option value="Appliance">Appliance</option>
-                  <option value="Structural">Structural</option>
-                  <option value="Pest Control">Pest Control</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                Source
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                  <User className="w-3.5 h-3.5" />
-                </span>
-                <select
-                  value={filterRequestSource}
-                  onChange={(e) => setFilterRequestSource(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
-                >
-                  <option value="-">All Sources</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Tenant">Tenant</option>
-                  <option value="Staff">Staff</option>
-                  <option value="Walk-in">Walk-in</option>
-                  <option value="Portal">Portal</option>
-                  <option value="Phone">Phone</option>
-                  <option value="Email">Email</option>
-                </select>
-              </div>
-            </div>
+            )}
           </div>
-          {hasActiveFilters && (
-            <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Filters:</span>
-              {filterStatus !== "-" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
-                  Status: {filterStatus.replace("_", " ")}
-                  <button onClick={() => setFilterStatus("-")} className="hover:text-indigo-900"><X size={12} /></button>
-                </span>
-              )}
-              {filterPriority !== "-" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
-                  Priority: {filterPriority}
-                  <button onClick={() => setFilterPriority("-")} className="hover:text-indigo-900"><X size={12} /></button>
-                </span>
-              )}
-              {filterCategory !== "-" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
-                  Category: {filterCategory}
-                  <button onClick={() => setFilterCategory("-")} className="hover:text-indigo-900"><X size={12} /></button>
-                </span>
-              )}
-              {filterBuilding !== "-" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
-                  Building: {filterBuilding}
-                  <button onClick={() => setFilterBuilding("-")} className="hover:text-indigo-900"><X size={12} /></button>
-                </span>
-              )}
-              {filterRequestSource !== "-" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200">
-                  Source: {filterRequestSource}
-                  <button onClick={() => setFilterRequestSource("-")} className="hover:text-indigo-900"><X size={12} /></button>
-                </span>
-              )}
-              <button
-                onClick={clearAllFilters}
-                className="ml-auto text-xs font-bold text-red-500 hover:text-red-700 transition-colors"
-              >
-                Clear All
-              </button>
-            </div>
-          )}
+
+
+
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden">
-          <div className="flex items-center gap-1 border-b border-slate-200 px-4 pt-3">
-            {["Unassigned", "Assigned", "Escalated", "Reassigned"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`relative px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-all ${
-                  activeTab === tab
+        <div className="flex">
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden">
+            <div className="flex items-center gap-1 border-b border-slate-200 px-4 pt-3 overflow-x-auto">
+              {REGISTER_TABS.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`relative px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-all ${activeTab === tab
                     ? "text-indigo-700 bg-indigo-50 border-b-2 border-indigo-600"
                     : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {tab}
-                <span className={`ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold ${
-                  activeTab === tab
+                    }`}
+                >
+                  {TAB_LABELS[tab] || tab}
+                  <span className={`ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold ${activeTab === tab
                     ? "bg-indigo-600 text-white"
                     : "bg-slate-200 text-slate-600"
-                }`}>
-                  {tabCounts[tab]}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-slate-200/60">
-                <tr className="bg-slate-50/50 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-4 px-6 text-center w-12">Sl No</th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Title")}>
-                    <span className="inline-flex items-center gap-1">Title <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("RequestedBy")}>
-                    <span className="inline-flex items-center gap-1">Requested By <ArrowUpDown size={12} /></span>
-                  </th>
+                    }`}>
+                    {tabCounts[tab]}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("UnitID")}>
-                    <span className="inline-flex items-center gap-1">Unit <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Priority")}>
-                    <span className="inline-flex items-center gap-1">Priority <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Category")}>
-                    <span className="inline-flex items-center gap-1">Category <ArrowUpDown size={12} /></span>
-                  </th>
-                  
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("AssignedTo")}>
-                    <span className="inline-flex items-center gap-1">Assigned To <ArrowUpDown size={12} /></span>
-                  </th>
-
-                  <th className="py-4 px-4 text-right cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("EstimatedCost")}>
-                    <span className="inline-flex items-center gap-1">Est. Cost <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("DueDate")}>
-                    <span className="inline-flex items-center gap-1">Due Date <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Status")}>
-                    <span className="inline-flex items-center gap-1">Status <ArrowUpDown size={12} /></span>
-                  </th>
-                  <th className="py-4 px-4 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {tabFilteredRequests.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan="13"
-                      className="py-12 text-center text-sm text-slate-400 font-medium"
+            <div className="flex-1 overflow-x-auto min-h-60">
+              <table className="w-full text-left border-separate border-spacing-0">
+                <thead className="bg-slate-200/60">
+                  <tr className="bg-slate-50/50 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th
+                      className="py-4 px-4 w-[130px] min-w-[130px] sticky left-0 z-30 bg-slate-50 border-r border-slate-200 cursor-pointer hover:text-indigo-600 transition-colors select-none"
+                      onClick={() => handleSort("TicketNo")}
                     >
-                      No maintenance requests found in this tab.
-                    </td>
+                      <span className="inline-flex items-center gap-1">Ticket No <ArrowUpDown size={12} /></span>
+                    </th>
+                    {isAssignmentTab && (
+                      <>
+                        <th
+                          className="py-4 px-4 w-[340px] min-w-[340px] sticky left-[130px] z-20 bg-slate-50 border-r border-slate-200 cursor-pointer hover:text-indigo-600 transition-colors select-none"
+                          onClick={() => handleSort("AssignedTo")}
+                        >
+                          <span className="inline-flex items-center gap-1">Assigned To <ArrowUpDown size={12} /></span>
+                        </th>
+                        <th className="py-4 px-4 w-[260px] sticky left-[470px] z-20 bg-slate-50 border-r border-slate-200">
+                          <span className="inline-flex items-center gap-1">Mode Of Operation</span>
+                        </th>
+<th className="py-4 px-4 w-[170px] min-w-[170px] cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("DueDate")}>
+  <span className="inline-flex items-center gap-1">Due Date <ArrowUpDown size={12} /></span>
+</th>
+                      </>
+                    )}
+                    <th
+                      className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none"
+                      onClick={() => handleSort("Title")}
+                    >
+                      <span className="inline-flex items-center gap-1">Title <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th
+                      className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none"
+                      onClick={() => handleSort("RequestedBy")}
+                    >
+                      <span className="inline-flex items-center gap-1">Requested By <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("RequesterContractNo")}>
+                      <span className="inline-flex items-center gap-1">Contract No <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("RequesterContact")}>
+                      <span className="inline-flex items-center gap-1">Contact <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("BuildingID")}>
+                      <span className="inline-flex items-center gap-1">Building <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("UnitID")}>
+                      <span className="inline-flex items-center gap-1">Unit <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Floor")}>
+                      <span className="inline-flex items-center gap-1">Floor / Room <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("RequestSource")}>
+                      <span className="inline-flex items-center gap-1">Request Source <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Priority")}>
+                      <span className="inline-flex items-center gap-1">Priority <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("Category")}>
+                      <span className="inline-flex items-center gap-1">Category <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("SubCategory")}>
+                      <span className="inline-flex items-center gap-1">Sub-Category <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 cursor-pointer hover:text-indigo-600 transition-colors select-none" onClick={() => handleSort("WarrantyStatus")}>
+                      <span className="inline-flex items-center gap-1">Warranty <ArrowUpDown size={12} /></span>
+                    </th>
+                    <th className="py-4 px-4 text-center w-[120px] min-w-[120px] sticky right-0 z-30 bg-slate-50 border-l border-slate-200">
+                      Actions
+                    </th>
                   </tr>
-                ) : (
-                  tabFilteredRequests.map((req, idx) => {
-                    const pri =
-                      priorityConfig[req.Priority] || priorityConfig.Medium;
-                    const today = new Date().toISOString().split("T")[0];
-                    const isOverdue =
-                      req.DueDate &&
-                      req.Status !== "COMPLETED" &&
-                      req.Status !== "CANCELLED" &&
-                      req.DueDate < today;
-                    return (
-                      <tr
-                        key={req.MaintenanceID || req.id || idx}
-                        className={`group hover:bg-indigo-50/20 transition-all cursor-pointer ${isOverdue ? "bg-red-50/30" : ""}`}
-                        onClick={() => openDetail(req)}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tabFilteredRequests.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={isAssignmentTab ? 17 : 15}
+                        className="py-12 text-center text-sm text-slate-400 font-medium"
                       >
-                        <td className="py-4 px-6 text-center text-xs text-slate-400">
+                        No maintenance requests found in this tab.
+                      </td>
+                    </tr>
+                  ) : (
+                    tabFilteredRequests.map((req, idx) => {
+                      const pri =
+                        priorityConfig[req.Priority] || priorityConfig.Medium;
+                      const rowTab = resolveRequestStatus(req);
+                      const isOverdue = isOverdueRequest(req);
+                      const completionIndicator = getCompletionIndicator(req);
+                      return (
+                        <tr
+                          key={req.MaintenanceID || req.id || idx}
+                          className={`group hover:bg-indigo-50 transition-all cursor-pointer ${isOverdue ? "bg-red-50/30" : ""}`}
+                          onClick={() => openTimeline(req)}
+                        >
+                          {/* <td className="py-4 px-6 text-center text-xs text-slate-400">
                           <span className="text-indigo-600 font-semibold">
                             {idx + 1}
                           </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className="text-sm font-semibold text-slate-800">
-                            {req.Title || "-"}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className="text-xs font-medium text-slate-600">
-                            {req.RequestedBy || "-"}
-                          </span>
-                        </td>
-          
-                        <td className="py-4 px-4">
-                          <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-1 rounded">
-                            {req.UnitID || "-"}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span
-                            className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${pri.bg} ${pri.text}`}
+                        </td> */}
+                          <td
+                            className={`py-4 px-4 sticky left-0 z-30 border-r border-slate-200 group-hover:bg-indigo-50 ${isOverdue ? "bg-red-50" : "bg-white"}`}
                           >
-                            {req.Priority || "Medium"}
+                            <span className="text-[11px] font-bold text-indigo-600">
+                              {req.TicketNo || req.MaintenanceID || "-"}
+                            </span>
+                          </td>
+                          {isAssignmentTab && (
+                            <>
+                              <td
+                                className={`py-4 px-4 sticky left-[130px] z-20 border-r border-slate-200 group-hover:bg-indigo-50 ${isOverdue ? "bg-red-50" : "bg-white"}`}
+                              >
+                                <span className="text-xs font-medium text-slate-600 break-words">
+                                  {getAssignedEmployeeLabels(req)}
+                                </span>
+                              </td>
+                              <td
+                                className={`py-4 px-4 sticky left-[470px] z-20 border-r border-slate-200 group-hover:bg-indigo-50 ${isOverdue ? "bg-red-50" : "bg-white"}`}
+                              >
+                                {completionIndicator ? (
+                                  <span
+                                    className={`inline-block text-[11px] font-bold uppercase tracking-wider border px-2 py-0.5 rounded ${completionIndicator.className}`}
+                                  >
+                                    {completionIndicator.label}
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex flex-wrap gap-1">
+                                    {renderModeBadges(req)}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-4 px-4">
+                                <span className="text-xs font-medium text-slate-600">
+                                  {assignmentDetailsLoading && getTicketAssignmentRows(req).length === 0
+                                    ? "Loading..."
+                                    : formatDateTime12(getAssignmentDueDate(req)) || "-"}
+                                </span>
+                              </td>
+                            </>
+                          )}
+                          <td className="py-4 px-4">
+                            <span className="text-sm font-semibold text-slate-800">
+                              {req.Title || "-"}
+                            </span>
+                          </td>
+                          {/* <td className="py-4 px-4">
+                          <span className="text-xs font-medium text-slate-600">
+                            {req.Description || "-"}
                           </span>
                         </td>
                         <td className="py-4 px-4">
                           <span className="text-xs font-medium text-slate-600">
-                            {req.Category || "-"}
+                            {req.Remarks || "-"}
                           </span>
-                        </td>
-                       
-                        <td className="py-4 px-4">
-                          {req.AssignedTo ? (
-                            <div className="flex flex-col gap-1">
-                              <span className="text-xs font-medium text-slate-600">{req.AssignedTo}</span>
-                              {req.Status === "ASSIGNED" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-violet-500"></span>Assigned
-                                </span>
-                              )}
-                              {req.Status === "ESCALATED" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>Escalated
-                                </span>
-                              )}
-                              {req.Status === "REASSIGNED" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>Reassigned
-                                </span>
-                              )}
-                              {req.Status === "IN_PROGRESS" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>In Progress
-                                </span>
-                              )}
-                              {req.Status === "COMPLETED" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Completed
-                                </span>
-                              )}
-                              {req.Status === "FINISHED" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-600 w-fit">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Finished
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-500">
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Unassigned
+                        </td> */}
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.RequestedBy || "-"}
                             </span>
-                          )}
-                        </td>
-               
-                        <td className="py-4 px-4 text-right">
-                          <span className="text-xs font-bold text-slate-700">
-                            {formatCurrency(
-                              req.ActualCost || req.EstimatedCost
-                            )}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className={`text-xs font-medium flex items-center gap-1 ${isOverdue ? "text-red-600 font-bold" : "text-slate-500"}`}>
-                            {isOverdue && <AlertTriangle size={12} />}
-                            {formatDate(req.DueDate)}
-                          </span>
-                        </td>
-                         <td className="py-4 px-4">
-                          <StatusBadge status={req.Status || "PENDING"} />
-                        </td>
-                        <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => openDetail(req)}
-                              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-                              title="View Details"
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.RequesterContractNo || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.RequesterContact || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.BuildingID || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-1 rounded">
+                              {req.UnitID || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.Floor || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.RequestSource || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span
+                              className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${pri.bg} ${pri.text}`}
                             >
-                              <Eye size={14} />
-                            </button>
-
+                              {req.Priority || "Medium"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.Category || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {req.SubCategory || "-"}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4">
+                            {req.WarrantyStatus ? (
+                              <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-1 rounded inline-block">
+                                {req.WarrantyStatus}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-400">-</span>
+                            )}
+                          </td>
+                          <td
+                            className={`py-4 px-4 sticky right-0 border-l border-slate-200 group-hover:bg-indigo-50 ${isOverdue ? "bg-red-50" : "bg-white"} ${actionDropdownOpen === req.MaintenanceID ? "z-40" : "z-20"
+                              }`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <div className="relative">
                               <button
                                 onClick={(e) => {
@@ -1447,14 +2452,75 @@ const MaintenanceRegister = () => {
                               >
                                 Actions <ChevronDown size={12} />
                               </button>
-                               {actionDropdownOpen === req.MaintenanceID && (
-                                <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1" onClick={(e) => e.stopPropagation()}>
-                                  {activeTab === "Unassigned" && (
+                              {actionDropdownOpen === req.MaintenanceID && (
+                                <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-slate-200 rounded-xl shadow-lg z-[60] py-1" onClick={(e) => e.stopPropagation()}>
+                                  <button
+                                    onClick={() => { setActionDropdownOpen(null); openDetail(req); }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
+                                  >
+                                    <Eye size={13} /> View Request
+                                  </button>
+                                  <button
+                                    onClick={() => { setActionDropdownOpen(null); openTimeline(req); }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors"
+                                  >
+                                    <Clock size={13} /> View Timeline
+                                  </button>
+
+                                  {rowTab === "UNASSIGNED" && (
                                     <button
-                                      onClick={() => { setActionDropdownOpen(null); openAssignModal(req); }}
+                                      onClick={() => { setActionDropdownOpen(null); openAssignModal(req, "ASSIGN"); }}
                                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors"
                                     >
                                       <UserPlus size={13} /> Assign
+                                    </button>
+                                  )}
+                                  {rowTab !== "UNASSIGNED" && rowTab !== "CANCELLED" && rowTab !== "COMPLETE" && (
+<>
+                                        {rowTab === "ASSIGNED" && (
+                                          <button
+                                            onClick={() => { setActionDropdownOpen(null); openEscalateModal(req); }}
+                                            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition-colors"
+                                          >
+                                            <ArrowUpCircle size={13} /> Escalate
+                                          </button>
+                                        )}
+                                        {rowTab !== "SCHEDULED" && (
+                                          <button
+                                            onClick={() => { setActionDropdownOpen(null); openReassignModal(req); }}
+                                            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 transition-colors"
+                                          >
+                                            <Repeat size={13} /> Reassign
+                                          </button>
+                                        )}
+                                      <button
+                                        onClick={() => { setActionDropdownOpen(null); openCompleteFAModal(req); }}
+                                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                                      >
+                                        <CheckCircle size={13} /> Complete (For Approval)
+                                      </button>
+                                      <button
+                                        onClick={() => { setActionDropdownOpen(null); openCancelModal(req); }}
+                                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition-colors"
+                                      >
+                                        <Ban size={13} /> Cancel Ticket
+                                      </button>
+                                    </>
+                                  )}
+                                  {rowTab === "COMPLETE" && !isCompletionVerified(req) && (
+                                    <button
+                                      onClick={() => { setActionDropdownOpen(null); handleCompleteVerified(req); }}
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-green-50 hover:text-green-700 transition-colors"
+                                    >
+                                      <ShieldCheck size={13} /> Complete (Verified)
+                                    </button>
+                                  )}
+                                  {rowTab === "ASSIGNED" && (
+                                    <button
+                                      onClick={() => { setActionDropdownOpen(null); openAssignmentModal(req); }}
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
+                                    >
+                                      <Wrench size={13} /> Edit Ticket Assignment
                                     </button>
                                   )}
                                   {req.Status === "COMPLETED" && (
@@ -1465,46 +2531,137 @@ const MaintenanceRegister = () => {
                                       <CheckCircle size={13} /> Finish
                                     </button>
                                   )}
+                                  {rowTab !== "SCHEDULED" && (
+                                    <button
+                                      onClick={() => { setActionDropdownOpen(null); openEditForm(req); }}
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                                    >
+                                      <PenSquare size={13} /> Edit Request
+                                    </button>
+                                  )}
                                   <button
-                                    onClick={() => { setActionDropdownOpen(null); openEscalateModal(req); }}
+                                    onClick={() => { setActionDropdownOpen(null); handleDelete(req); }}
                                     className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition-colors"
                                   >
-                                    <ArrowUpCircle size={13} /> Escalate
-                                  </button>
-                                  <button
-                                    onClick={() => { setActionDropdownOpen(null); handleReassign(req); }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 transition-colors"
-                                  >
-                                    <Repeat size={13} /> Reassign
+                                    <Trash2 size={13} /> Delete Request
                                   </button>
                                 </div>
                               )}
                             </div>
-                            <button
-                              onClick={() => openEditForm(req)}
-                              className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                              title="Edit"
-                            >
-                              <PenSquare size={14} />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(req)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-                              title="Delete"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+
+
+          </div>
+
+        </div>
+
+      </main>
+
+
+
+
+      <Modal
+        isOpen={showTimelineModal}
+        onClose={closeTimelineModal}
+        title={
+          timelineTicket
+            ? `Maintenance Timeline - ${timelineTicket.TicketNo}`
+            : "Maintenance Timeline"
+        }
+        size="xl"
+        zIndex={50}
+      >
+        <div className="p-4">
+          {timelineTicket?.Title && (
+            <p className="text-xs text-slate-500 truncate mb-2">
+              {timelineTicket.Title}
+            </p>
+          )}
+          <div
+            className="bg-[#F3F4F6] rounded border"
+            style={{
+              height: "35vh",
+              overflowY: "scroll",
+              padding: "6px",
+            }}
+          >
+            {timelineLoading ? (
+              <div className="h-full flex flex-col items-center justify-center gap-2 text-slate-500">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600" />
+                <p className="text-sm font-medium">Loading timeline...</p>
+              </div>
+            ) : !timelineTicket ? (
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <img style={{ width: "90px" }} alt="" src={ic_no_data} />
+                <p className="p-2 text-slate-500">
+                  Click any ticket row to load its history timeline
+                </p>
+              </div>
+            ) : ticketTimeLineList.length > 0 ? (
+              ticketTimeLineList?.map((item, idx) => {
+                return (
+                  <div className=" bg-white border rounded shadow p-1 m-2" key={item?.id ?? idx}>
+                    <p className="flex">
+                      <div>
+                        <img src={ic_timeline_circle_indicator} alt="timeline" />
+                      </div>
+                      <div className="ms-2  w-full">
+                        <div className="flex justify-between items-center">
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ marginLeft: "5px" }}
+                          >
+                            {formatTimelineStamp(item.create_date, "hh:mm a")}{" "}
+                          </span>
+                          <span
+                            className="text-xs font-semibold"
+                          >{item.Comments}</span>
+
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ marginLeft: "5px" }}
+                          >
+                            User: {item.userid}
+                          </span>
+                          <div className="px-1">
+                            <span className="bg-gray-100 text-gray-400 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-white">
+                              {" "}
+                              {item.status}{" "}
+                            </span>
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                        </div>
+                        <div>
+
+                          <span className="text-xs font-semibold">
+                            {formatTimelineStamp(item.create_date, "dd-MM-yyyy")}{" "}
+                          </span>
+
+                        </div>
+                      </div>
+                    </p>
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <img style={{ width: "90px" }} alt="" src={ic_no_data} />
+                <p className="p-2 text-slate-500">
+                  {" "}
+                  No data in timeline
+                </p>
+              </div>
+            )}
           </div>
         </div>
-      </main>
+      </Modal>
 
       {showDetailModal && selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -1546,6 +2703,14 @@ const MaintenanceRegister = () => {
             </div>
             <div className="p-5 space-y-5">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Ticket No
+                  </span>
+                  <p className="text-sm font-semibold text-slate-700 mt-1">
+                    {selectedRequest.TicketNo || selectedRequest.MaintenanceID || "-"}
+                  </p>
+                </div>
                 <div>
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     Status
@@ -1601,6 +2766,14 @@ const MaintenanceRegister = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Contract No
+                  </span>
+                  <p className="text-sm font-semibold text-slate-700 mt-1">
+                    {selectedRequest.RequesterContractNo || "-"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     Source
                   </span>
                   <p className="text-sm font-semibold text-slate-700 mt-1">
@@ -1638,13 +2811,13 @@ const MaintenanceRegister = () => {
                   <div className="mt-1 flex flex-wrap gap-1">
                     {selectedRequest.AssignedTo
                       ? selectedRequest.AssignedTo.split(",").map((name, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-violet-50 text-violet-700 rounded-full text-xs font-semibold border border-violet-200"
-                          >
-                            {name.trim()}
-                          </span>
-                        ))
+                        <span
+                          key={i}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-violet-50 text-violet-700 rounded-full text-xs font-semibold border border-violet-200"
+                        >
+                          {name.trim()}
+                        </span>
+                      ))
                       : <span className="text-sm font-semibold text-slate-400">Unassigned</span>
                     }
                   </div>
@@ -1682,7 +2855,7 @@ const MaintenanceRegister = () => {
                   </span>
                   <p className="text-sm font-semibold text-slate-700 mt-1 flex items-center gap-1">
                     <Clock size={12} className="text-slate-400" />
-                    {selectedRequest.PreferredTimeSlot || "Any Time"}
+                    {formatTime12(selectedRequest.PreferredTimeSlot) || "Any Time"}
                   </p>
                 </div>
                 <div>
@@ -1740,10 +2913,19 @@ const MaintenanceRegister = () => {
 
               <div className="border-t border-slate-100 pt-4">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Description
+                  Issue Description
                 </span>
                 <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">
                   {selectedRequest.Description || "-"}
+                </p>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Remarks
+                </span>
+                <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">
+                  {selectedRequest.Remarks || "-"}
                 </p>
               </div>
 
@@ -1862,15 +3044,21 @@ const MaintenanceRegister = () => {
 
       {showAssignModal && assignRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
             <div className="sticky top-0 bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl z-10">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isEscalating ? "bg-red-50" : "bg-violet-50"}`}>
-                  {isEscalating ? <ArrowUpCircle size={18} className="text-red-600" /> : <UserPlus size={18} className="text-violet-600" />}
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isEscalating ? "bg-red-50" : assignAction === "REASSIGN" ? "bg-amber-50" : assignAction === "CANCEL" ? "bg-red-50" : "bg-violet-50"}`}>
+                  {isEscalating || assignAction === "CANCEL" ? <ArrowUpCircle size={18} className="text-red-600" /> : <UserPlus size={18} className={`${assignAction === "REASSIGN" ? "text-amber-600" : "text-violet-600"}`} />}
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    {isEscalating ? "Escalate Request" : "Assign Request"}
+                    {assignAction === "ESCALATE"
+                      ? "Escalate Request"
+                      : assignAction === "REASSIGN"
+                        ? "Reassign Request"
+                        : assignAction === "CANCEL"
+                          ? "Cancel Request"
+                          : "Assign Request"}
                   </h3>
                   <p className="text-xs text-slate-500 truncate max-w-[250px]">
                     {assignRequest.Title}
@@ -1886,122 +3074,167 @@ const MaintenanceRegister = () => {
             </div>
 
             <div className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  {isAdmin ? "Assigned To (Technicians)" : "Assigned To (Teams)"}
-                </label>
-                <SearchableSelect
-                  multiple
-                  options={
-                    isAdmin
-                      ? technicianEmployees.map((emp) => {
-                          const isBusy = busyEmployeeNames.has(emp.Name);
-                          const activeCount = requests.filter((r) => {
-                            if (!["PENDING", "IN_PROGRESS"].includes(r.Status) || !r.AssignedTo) return false;
-                            const names = r.AssignedTo.split(",").map((s) => s.trim());
-                            return names.includes(emp.Name);
-                          }).length;
-                          return {
-                            label: emp.Name,
-                            value: emp.Name,
-                            secondaryLabel: emp.EmpId,
-                            disabled: isBusy,
-                            badge: isBusy
-                              ? { label: `${activeCount} active`, className: "bg-amber-100 text-amber-700" }
-                              : { label: "Available", className: "bg-emerald-100 text-emerald-700" },
-                          };
-                        })
-                      : teams.map((team) => {
-                          const teamName = team.TeamName || team.Name || team.teamName || "";
-                          const teamId = team.TeamId || team.ID || team.id || teamName;
-                          const memberCount = team.MemberCount || team.NoOfMembers || "";
-                          return {
-                            label: teamName,
-                            value: teamName,
-                            secondaryLabel: memberCount ? `${memberCount} members` : teamId,
-                          };
-                        })
-                  }
-                  value={assignData.AssignedTo}
-                  onChange={(val) => setAssignData((prev) => ({ ...prev, AssignedTo: val }))}
-                  placeholder={isAdmin ? "Search technicians..." : "Search teams..."}
-                />
-                {!isAdmin && teams.length === 0 && (
-                  <p className="text-xs text-slate-400 mt-1">No teams found</p>
-                )}
-                {isAdmin && technicianEmployees.length === 0 && (
-                  <p className="text-xs text-slate-400 mt-1">No technicians found</p>
-                )}
-                {isAdmin && (
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" /> Available
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
-                      <span className="w-2 h-2 rounded-full bg-amber-400" /> Busy (has active tasks)
-                    </span>
+
+              {assignPrefillLoading ? (
+                <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600" />
+                  <p className="text-sm font-medium">Loading assignment details...</p>
+                </div>
+              ) : (
+                <>
+                  {isRescheduleAction && (
+                    <div className="flex items-start gap-2 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
+                      <Info size={15} className="text-amber-600 mt-0.5 flex-shrink-0" />
+                      <p className="text-xs text-amber-800 font-medium">
+                        Only the scheduled date &amp; time can be changed. Technician and estimated hours are locked.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        Scheduled Date &amp; Time
+                      </label>
+                      <div className="relative">
+                        <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="datetime-local"
+                          value={assignData.ScheduledDateTime}
+                          onChange={(e) => handleScheduledDateTimeChange(e.target.value)}
+                          className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        Available Date &amp; Time
+                      </label>
+                      <div className="relative">
+                        <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" />
+                        <input
+                          type="datetime-local"
+                          value={availableDateTime}
+                          readOnly
+                          tabIndex={-1}
+                          onFocus={(e) => e.target.blur()}
+                          onClick={(e) => e.preventDefault()}
+                          className="w-full pl-9 pr-3 py-2 bg-emerald-50/60 border border-emerald-200 rounded-lg text-sm font-semibold text-emerald-700 cursor-not-allowed focus:ring-0 focus:outline-none"
+                        />
+                      </div>
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        Calculated from estimated hours
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              {/* <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Vendor / Contractor
-                </label>
-                <div className="relative">
-                  <Truck size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={assignData.VendorID}
-                    onChange={(e) => setAssignData((prev) => ({ ...prev, VendorID: e.target.value }))}
-                    placeholder="Enter vendor / contractor"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div> */}
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Due Date
-                  </label>
-                  <input
-                    type="date"
-                    value={assignData.DueDate}
-                    onChange={(e) => setAssignData((prev) => ({ ...prev, DueDate: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Preferred Time
-                  </label>
-                  <div className="relative">
-                    <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">
+                      Estimated Hours
+                    </label>
                     <input
-                      type="time"
-                      value={assignData.PreferredTimeSlot}
-                      onChange={(e) => setAssignData((prev) => ({ ...prev, PreferredTimeSlot: e.target.value }))}
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={assignData.EstimatedCost}
+                      onChange={(e) => setAssignData((prev) => ({ ...prev, EstimatedCost: e.target.value }))}
+                      disabled={isFieldsLocked}
+                      placeholder="0.0"
+                      className={`w-full px-3 py-2 border rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500 ${isFieldsLocked
+                        ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed focus:ring-0"
+                        : "bg-slate-50 border-slate-200 text-slate-700"
+                        }`}
                     />
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1">Leave empty for Any Time</p>
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Estimated Cost (AED)
-                </label>
-                <input
-                  type="number"
-                  value={assignData.EstimatedCost}
-                  onChange={(e) => setAssignData((prev) => ({ ...prev, EstimatedCost: e.target.value }))}
-                  placeholder="0.00"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1 flex items-center gap-1.5">
+                      {isAdmin ? "Assigned To (Technicians)" : "Assigned To (Teams)"}
+                      {assigneeSelectDisabled && (
+                        <Tooltip title={assigneeTooltipText} arrow>
+                          <span className="inline-flex text-amber-500">
+                            <Info size={13} />
+                          </span>
+                        </Tooltip>
+                      )}
+                    </label>
+                    <Tooltip title={assigneeTooltipText} arrow>
+                      <div className={assigneeSelectDisabled ? "cursor-not-allowed" : ""}>
+                        <SearchableSelect
+                          multiple
+                          disabled={assigneeSelectDisabled}
+                          options={
+                            isAdmin
+                              ? technicianEmployees.map((emp) => {
+                                const isBusy = busyEmployeeNames.has(emp.Name);
+                                const activeCount = uniqueRequests.filter((r) => {
+                                  if (!["PENDING", "IN_PROGRESS"].includes(r.Status) || !r.AssignedTo) return false;
+                                  const names = r.AssignedTo.split(",").map((s) => s.trim());
+                                  return names.includes(emp.Name);
+                                }).length;
+                                return {
+                                  label: `${emp.Name}`,
+                                  value: emp.Name,
+                                  secondaryLabel: emp.EmpId,
+                                  disabled: isBusy,
+                                  image: buildEmpImageUrl(emp.imagepath || emp.ImagePath || emp.Photopath),
+                                  badge: {
+                                    label: emp.EmpId,
+                                    className: "bg-blue-100 text-blue-700",
+                                  },
+                                  // badge: isBusy
+                                  //   ? { label: `${activeCount} active`, className: "bg-amber-100 text-amber-700" }
+                                  //   : "",
+                                  // : { label: "Available", className: "bg-emerald-100 text-emerald-700" },
+                                };
+                              })
+                              : teams.map((team) => {
+                                const teamName = team.TeamName || team.Name || team.teamName || "";
+                                const teamId = team.TeamId || team.ID || team.id || teamName;
+                                const memberCount = team.MemberCount || team.NoOfMembers || "";
+                                return {
+                                  label: teamName,
+                                  value: teamName,
+                                  secondaryLabel: memberCount ? `${memberCount} members` : teamId,
+                                  image: buildEmpImageUrl(team.imagepath || team.ImagePath || team.Photopath),
+                                };
+                              })
+                          }
+                          value={assignData.AssignedTo}
+                          onChange={handleAssigneesChange}
+                          placeholder={
+                            isClosingAction
+                              ? "Not applicable"
+                              : isRescheduleAction
+                                ? "Assignee locked while rescheduling"
+                                : assigneeSelectDisabled
+                                  ? "Enter estimated hours first..."
+                                  : isAdmin
+                                    ? "Search technicians..."
+                                    : "Search teams..."
+                          }
+                        />
+                      </div>
+                    </Tooltip>
+                    {!isAdmin && teams.length === 0 && (
+                      <p className="text-xs text-slate-400 mt-1">No teams found</p>
+                    )}
+                    {isAdmin && technicianEmployees.length === 0 && (
+                      <p className="text-xs text-slate-400 mt-1">No technicians found</p>
+                    )}
+                    {isRescheduleAction && (
+                      <p className="text-[10px] text-amber-600 mt-1 font-medium">
+                        Current assignee stays the same, only timing is updated
+                      </p>
+                    )}
+                    {assigneeSelectDisabled && !isFieldsLocked && (
+                      <p className="text-[10px] text-amber-600 mt-1 font-medium">
+                        Add estimated hours to unlock assignee selection
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
 
             </div>
 
@@ -2012,11 +3245,718 @@ const MaintenanceRegister = () => {
               >
                 <X size={14} /> Cancel
               </button>
+              <Tooltip title={submitTooltipText} arrow>
+                <span className="inline-flex">
+                  <button
+                    onClick={handleAssignSubmit}
+                    disabled={isSubmitDisabled}
+                    className={`inline-flex items-center gap-2 px-5 py-2 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none ${isEscalating || assignAction === "CANCEL" ? "bg-red-600 hover:bg-red-700" : assignAction === "REASSIGN" ? "bg-amber-600 hover:bg-amber-700" : "bg-indigo-600 hover:bg-indigo-700"}`}
+                  >
+                    {assignAction === "ESCALATE" ? <><ArrowUpCircle size={14} /> Escalate</> : assignAction === "REASSIGN" ? <><Repeat size={14} /> Reassign</> : assignAction === "CANCEL" ? <><Ban size={14} /> Cancel Ticket</> : <><Save size={14} /> Save Assignment</>}
+                  </button>
+                </span>
+              </Tooltip>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showCancelModal && cancelRequest && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+            <div className="bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                  <Ban size={18} className="text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Cancel Ticket
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {cancelRequest.Title}
+                  </p>
+                </div>
+              </div>
               <button
-                onClick={handleAssignSubmit}
-                className={`inline-flex items-center gap-2 px-5 py-2 text-white rounded-lg text-sm font-bold shadow-sm transition-all ${isEscalating ? "bg-red-600 hover:bg-red-700" : "bg-indigo-600 hover:bg-indigo-700"}`}
+                onClick={closeCancelModal}
+                disabled={cancelSubmitting}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isEscalating ? <><ArrowUpCircle size={14} /> Escalate</> : <><Save size={14} /> Save Assignment</>}
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl">
+                <AlertTriangle size={15} className="text-red-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-red-800 font-medium">
+                  This will mark ticket #{cancelRequest.TicketNo || cancelRequest.MaintenanceID} as cancelled.
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  Reason for Cancellation <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  autoFocus
+                  placeholder="e.g. Resolved by tenant, duplicate request, no longer required..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all resize-none"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {cancelReason.trim().length}/500
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeCancelModal}
+                disabled={cancelSubmitting}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X size={14} /> Back
+              </button>
+              <button
+                onClick={handleCancelAssignment}
+                disabled={cancelSubmitting || !cancelReason.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+              >
+                {cancelSubmitting ? (
+                  <>
+                    <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                    Cancelling...
+                  </>
+                ) : (
+                  <>
+                    <Ban size={14} /> Cancel Ticket
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showReassignModal && reassignRequest && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+            <div className="bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center">
+                  <Repeat size={18} className="text-cyan-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Reassign Ticket
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {reassignRequest.Title}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeReassignModal}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2 px-4 py-3 bg-cyan-50 border border-cyan-200 rounded-xl">
+                <Info size={15} className="text-cyan-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-cyan-800 font-medium">
+                  The reason will be recorded in the timeline of ticket #{reassignRequest.TicketNo || reassignRequest.MaintenanceID}.
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  Reason for Reassignment <span className="text-cyan-600">*</span>
+                </label>
+                <textarea
+                  value={reassignReason}
+                  onChange={(e) => setReassignReason(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  autoFocus
+                  placeholder="e.g. Technician unavailable, wrong skill set, workload balance..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-400 transition-all resize-none"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {reassignReason.trim().length}/500
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeReassignModal}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all"
+              >
+                <X size={14} /> Back
+              </button>
+              <button
+                onClick={handleReassignConfirm}
+                disabled={!reassignReason.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+              >
+                <Repeat size={14} /> Continue to Reassign
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showEscalateModal && escalateRequest && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+            <div className="bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                  <ArrowUpCircle size={18} className="text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Escalate Ticket
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {escalateRequest.Title}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeEscalateModal}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl">
+                <Info size={15} className="text-red-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-red-800 font-medium">
+                  The reason will be recorded in the timeline of ticket #{escalateRequest.TicketNo || escalateRequest.MaintenanceID}.
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  Reason for Escalation <span className="text-red-600">*</span>
+                </label>
+                <textarea
+                  value={escalateReason}
+                  onChange={(e) => setEscalateReason(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  autoFocus
+                  placeholder="e.g. Urgent safety issue, cannot be resolved by current team, repeated failure..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all resize-none"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {escalateReason.trim().length}/500
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeEscalateModal}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all"
+              >
+                <X size={14} /> Back
+              </button>
+              <button
+                onClick={handleEscalateConfirm}
+                disabled={!escalateReason.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+              >
+                <ArrowUpCircle size={14} /> Continue to Escalate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showCompleteFAModal && completeFARequest && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+            <div className="bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <CheckCircle size={18} className="text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Complete (For Approval)
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {completeFARequest.Title}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeCompleteFAModal}
+                disabled={completeFASubmitting}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2 px-4 py-3 bg-blue-50 border border-blue-200 rounded-xl">
+                <Info size={15} className="text-blue-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-blue-800 font-medium">
+                  Ticket #{completeFARequest.TicketNo || completeFARequest.MaintenanceID} will move to the
+                  Complete tab and wait for approval.
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  Completion Remarks
+                </label>
+                <textarea
+                  value={completeFARemarks}
+                  onChange={(e) => setCompleteFARemarks(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  autoFocus
+                  placeholder="e.g. AC filter replaced, unit tested and handed back to tenant..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all resize-none"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {completeFARemarks.trim().length}/500
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeCompleteFAModal}
+                disabled={completeFASubmitting}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X size={14} /> Back
+              </button>
+              <button
+                onClick={handleCompleteFA}
+                disabled={completeFASubmitting}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+              >
+                {completeFASubmitting ? (
+                  <>
+                    <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                    Completing...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle size={14} /> Complete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showVerifyConfirmModal && verifyConfirmRequest && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+            <div className="bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+                  <ShieldCheck size={18} className="text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Verify Completion
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {verifyConfirmRequest.Title}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeVerifyConfirmModal}
+                disabled={verifyConfirmSubmitting}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+                <ShieldCheck size={15} className="text-emerald-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-emerald-800 font-medium">
+                  Verify completion of ticket #{verifyConfirmRequest.TicketNo || verifyConfirmRequest.MaintenanceID}? This records the work as verified.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeVerifyConfirmModal}
+                disabled={verifyConfirmSubmitting}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X size={14} /> Back
+              </button>
+              <button
+                onClick={confirmCompleteVerified}
+                disabled={verifyConfirmSubmitting}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+              >
+                {verifyConfirmSubmitting ? (
+                  <>
+                    <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                    Verifying...
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={14} /> Verify Completion
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showScheduleModal && pendingAssignee && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                  <UserCheck size={18} className="text-indigo-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Assignee Schedule
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Review the schedule before assigning {pendingAssigneeKind || "assignee"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeScheduleModal}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center gap-3 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center text-indigo-600 font-bold text-xs flex-shrink-0">
+                  {pendingAssignee
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-800 truncate">
+                    {pendingAssignee}
+                  </p>
+                  <p className="text-xs text-slate-500">{schedule.dayLabel}</p>
+                </div>
+                <span className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold">
+                  {schedule.bookedHours} hrs booked
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="px-4 py-3 bg-indigo-50/60 border border-indigo-200 rounded-xl">
+                  <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                    <Clock size={12} /> Scheduled Time
+                  </p>
+                  <p className="text-sm font-bold text-indigo-800">
+                    {assignData.ScheduledDateTime
+                      ? formatDateTime12(assignData.ScheduledDateTime)
+                      : "Not scheduled"}
+                  </p>
+                </div>
+                <div className="px-4 py-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
+                  <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+                    <CheckCircle size={12} /> Available Time
+                  </p>
+                  <p className="text-sm font-bold text-emerald-800">
+                    {availableDateTime
+                      ? formatDateTime12(availableDateTime)
+                      : "Enter scheduled date &amp; time"}
+                  </p>
+                </div>
+              </div>
+
+              {schedule.conflict && (
+                <div className="flex items-start gap-2 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
+                  <AlertTriangle size={15} className="text-amber-600 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-amber-800 font-medium">
+                    The selected window overlaps an existing job on {schedule.dayLabel}. Proceed only if the overlap is acceptable.
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  Jobs scheduled on {schedule.dayLabel}
+                </p>
+                {scheduleLoading ? (
+                  <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600" />
+                    <p className="text-xs font-medium">Loading schedule...</p>
+                  </div>
+                ) : schedule.jobs.length === 0 ? (
+                  <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400">
+                    <Calendar size={22} className="text-slate-300" />
+                    <p className="text-xs font-medium">
+                      No jobs scheduled for this assignee on {schedule.dayLabel}.
+                    </p>
+                  </div>
+                ) : (
+                  (() => {
+                    const inProgressJobs = schedule.jobs.filter(
+                      (job) => job.status === "IN_PROGRESS"
+                    );
+                    const scheduledJobs = schedule.jobs.filter(
+                      (job) => job.status !== "IN_PROGRESS"
+                    );
+                    return (
+                      <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                        {inProgressJobs.length > 0 && (
+                          <div className="space-y-2">
+                            <p className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">
+                              In Progress
+                            </p>
+                            {inProgressJobs.map((job) => {
+                              const isConflict =
+                                schedule.conflict &&
+                                job.start < schedule.windowEnd &&
+                                schedule.windowStart < job.end;
+                              return (
+                                <div
+                                  key={job.id}
+                                  className={`flex items-center gap-3 px-4 py-3 border rounded-xl ${isConflict
+                                    ? "border-amber-200 bg-amber-50/60"
+                                    : "border-slate-200 bg-white"
+                                    }`}
+                                >
+                                  <div className="w-24 flex-shrink-0">
+                                    <p className="text-xs font-bold text-slate-700">
+                                      {job.startLabel} - {job.endLabel}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400">{job.hours} hrs</p>
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-slate-700 truncate">
+                                      {job.ticketLabel}
+                                    </p>
+                                    <p className="text-[11px] text-slate-400">
+                                      {job.deptLabel ? `${job.employeeLabel} · ${job.deptLabel}` : job.employeeLabel}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${SCHEDULE_STATUS_CLASS[job.status] || "bg-slate-100 text-slate-600"
+                                      }`}
+                                  >
+                                    {job.statusLabel}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        {scheduledJobs.length > 0 && (
+                          <div className="space-y-2">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                              Scheduled
+                            </p>
+                            {scheduledJobs.map((job) => {
+                              const isConflict =
+                                schedule.conflict &&
+                                job.start < schedule.windowEnd &&
+                                schedule.windowStart < job.end;
+                              return (
+                                <div
+                                  key={job.id}
+                                  className={`flex items-center gap-3 px-4 py-3 border rounded-xl ${isConflict
+                                    ? "border-amber-200 bg-amber-50/60"
+                                    : "border-slate-200 bg-white"
+                                    }`}
+                                >
+                                  <div className="w-24 flex-shrink-0">
+                                    <p className="text-xs font-bold text-slate-700">
+                                      {job.startLabel} - {job.endLabel}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400">{job.hours} hrs</p>
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-slate-700 truncate">
+                                      {job.ticketLabel}
+                                    </p>
+                                    <p className="text-[11px] text-slate-400">
+                                      {job.deptLabel ? `${job.employeeLabel} · ${job.deptLabel}` : job.employeeLabel}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${SCHEDULE_STATUS_CLASS[job.status] || "bg-slate-100 text-slate-600"
+                                      }`}
+                                  >
+                                    {job.statusLabel}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button
+                onClick={closeScheduleModal}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all"
+              >
+                <X size={14} /> Cancel
+              </button>
+              <button
+                onClick={proceedWithAssignee}
+                className="inline-flex items-center gap-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all"
+              >
+                <CheckCircle size={14} /> Proceed
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAssignmentModal && assignmentRequest && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                  <Wrench size={18} className="text-indigo-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Ticket Assignment
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">
+                    {assignmentRequest.Title} &middot; Ticket #{assignmentRequest.TicketNo || assignmentRequest.MaintenanceID}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={closeAssignmentModal}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X size={18} className="text-slate-400" />
+              </button>
+            </div>
+
+            <div className="p-5">
+              {assignmentLoading ? (
+                <div className="py-12 flex flex-col items-center justify-center text-slate-500">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-3" />
+                  <span className="text-sm font-medium">Loading assignments...</span>
+                </div>
+              ) : assignmentList.length === 0 ? (
+                <div className="py-12 text-center text-sm text-slate-400 font-medium">
+                  No assignments found for this ticket.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="bg-slate-200/60">
+                      <tr className="bg-slate-50/50 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th className="py-3 px-4 text-center w-12">Sl No</th>
+                        <th className="py-3 px-4">Employee</th>
+                        <th className="py-3 px-4">Scheduled Date</th>
+                        <th className="py-3 px-4">Preferred Time</th>
+                        <th className="py-3 px-4">Estimated Hours</th>
+                        <th className="py-3 px-4">Entry By</th>
+                        <th className="py-3 px-4">Entry Date</th>
+                        <th className="py-3 px-4 text-center w-20">Edit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {assignmentList.map((a, idx) => (
+                        <tr key={idx} className="hover:bg-indigo-50/20 transition-all">
+                          <td className="py-3 px-4 text-center text-xs text-slate-500">
+                            {idx + 1}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-sm font-semibold text-slate-700">
+                              {getEmployeeName(a.EmployeeID)}
+                            </span>
+                            <span className="ml-2 text-[11px] text-slate-400">
+                              {a.EmployeeID}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {formatDate(a.DueDate)}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {formatTime12(a.PreferredTime) || "-"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {a.EstimatedCost !== null && a.EstimatedCost !== undefined && a.EstimatedCost !== ""
+                                ? `${a.EstimatedCost} hrs`
+                                : "-"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {a.EntryBy || "-"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-xs font-medium text-slate-600">
+                              {formatDate(a.EntryDate)}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <button
+                              onClick={() => openEditAssignment(a)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                              title="Edit assignment"
+                            >
+                              <PenSquare size={13} /> Edit
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end">
+              <button
+                onClick={closeAssignmentModal}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all"
+              >
+                <X size={14} /> Close
               </button>
             </div>
           </div>
