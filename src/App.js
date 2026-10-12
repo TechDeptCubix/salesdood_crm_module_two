@@ -1003,10 +1003,10 @@ function AppContent() {
                       path="/enquiryDashboard"
                       element={<EnquiryDashboard />}
                     />
-                    <Route
+                    {/* <Route
                       path=":jno/choose-inspection/external-inspection"
                       element={<ExternalInspectionDashboard />}
-                    />
+                    /> */}
                   </Route>
                   {/* ---enquiryDashboard--- */}
 
@@ -1152,15 +1152,15 @@ function AppContent() {
                         path="choose-inspection"
                         element={<ChooseInspection />}
                       /> */}
-                      <Route
+                      {/* <Route
                         path="choose-inspection/external-inspection"
                         // element={<ExternalInspection />}
                         element={<ExternalInspectionDashboard />}
-                      />
-                      <Route
+                      /> */}
+                      {/* <Route
                         path="choose-inspection/edit-external-inspection"
                         element={<EditExternalInspectionDashboard />}
-                      />
+                      /> */}
                     </Route>
                     <Route
                       path=":jno/advance-payment"
