@@ -218,6 +218,7 @@ import JobDashboard from "./JobDashboard/JobDashboard.jsx";
 import ReportViewerScreen from "./components/stimulsoftreport/ReportViewerScreen.jsx";
 import ReportDesignerScreen from "./components/stimulsoftreport/ReportDesigner";
 import ReportListScreen from "./components/stimulsoftreport/ReportListScreen";
+import DailyBriefingPage from "./components/wms/DailyBrief.js";
 
 // RealEstate
 
@@ -351,6 +352,9 @@ function AppContent() {
                   <Route
                     path="service_dashboard"
                     element={<ServiceDashboard />}
+                  /><Route
+                    path="dailybrief_dashboard"
+                    element={<DailyBriefingPage />}
                   />
                   <Route
                     path="service_scheduler"

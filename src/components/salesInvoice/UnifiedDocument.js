@@ -275,12 +275,10 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   const [accountNumber, setAccountNumber] = useState(null);
   const [accountData, setAccountData] = useState(null);
   const [accountType, setAccountType] = useState("cash");
-  // Bumped on every explicit account selection so the account fetch effect
-  // re-runs even when the same customer is picked again (setAccountNumber
-  // bails out on an unchanged value, so deps alone are not enough).
   const [accountSelectSeq, setAccountSelectSeq] = useState(0);
   const [glSettings, setGlSettings] = useState([]);
   const seededAccountRef = useRef(null);
+  const serverItemsRef = useRef(null);
 
   const { request: requestAccountData } = useApi();
 
@@ -311,12 +309,20 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
 
   const transferredData = location?.state?.transferredData || null;
   // console.log("Transferred Data from Distribution Dashboard:", transferredData);
+  const getDraftKey = () => {
+    const docNo =
+      documentNoFromState || (mode === "edit" ? documentData.documentNo : null);
+    if (mode === "edit" && docNo) {
+      return `cubix_draft_${documentType}_${docNo}`;
+    }
+    return `cubix_draft_${documentType}`;
+  };
+
   // Auto-save logic: persist new document drafts to localStorage
   useEffect(() => {
-    if (
-      mode === "new" &&
-      items.some((it) => it.code && it.code.trim() !== "")
-    ) {
+    const hasItems = items.some((it) => it.code && it.code.trim() !== "");
+    if (!hasItems) return;
+    if (mode === "new") {
       const draft = {
         // documentData,
         items,
@@ -330,6 +336,23 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         `cubix_draft_${documentType}`,
         JSON.stringify(draft),
       );
+    } else if (mode === "edit") {
+      const docNo =
+        documentNoFromState ||
+        (mode === "edit" ? documentData.documentNo : null);
+      if (!docNo) return;
+      const baseline = serverItemsRef.current;
+      const currentSnapshot = JSON.stringify(items);
+      if (baseline != null && baseline === currentSnapshot) return;
+      const draft = {
+        items,
+        docNo,
+        documentType,
+      };
+      localStorage.setItem(
+        `cubix_draft_${documentType}_${docNo}`,
+        JSON.stringify(draft),
+      );
     }
   }, [
     items,
@@ -341,10 +364,12 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
     todayDate,
     documentType,
     mode,
+    documentNoFromState,
   ]);
 
   const handleRetrieveDraft = useCallback(() => {
-    const savedDraft = localStorage.getItem(`cubix_draft_${documentType}`);
+    const key = getDraftKey();
+    const savedDraft = localStorage.getItem(key);
     if (savedDraft) {
       const draft = JSON.parse(savedDraft);
       const confirmRestore = window.confirm(
@@ -362,9 +387,16 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         // if (draft.todayDate) setTodayDate(draft.todayDate);
       }
     } else {
-      alert("No draft found for this document type.");
+      const docNo =
+        documentNoFromState ||
+        (mode === "edit" ? documentData.documentNo : null);
+      alert(
+        mode === "edit" && docNo
+          ? `No draft found for ${documentType} ${docNo}.`
+          : "No draft found for this document type.",
+      );
     }
-  }, [documentType]);
+  }, [documentType, mode, documentNoFromState, documentData.documentNo]);
 
   // Keyboard shortcut listener (Alt + R to restore)
   useEffect(() => {
@@ -381,7 +413,8 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
   // Navigation Guard: Warn user before leaving with unsaved items
   useEffect(() => {
     const hasUnsavedChanges =
-      mode === "new" && items.some((it) => it.code && it.code.trim() !== "");
+      (mode === "new" || mode === "edit") &&
+      items.some((it) => it.code && it.code.trim() !== "");
 
     const handleBeforeUnload = (e) => {
       if (hasUnsavedChanges) {
@@ -652,10 +685,14 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         //   COMPANY_CODE,
         // );
         setItems(items);
+        serverItemsRef.current = JSON.stringify(items);
         // setInitialRowUnitOptions(initialRowUnitOptions);
+      } else {
+        serverItemsRef.current = JSON.stringify([]);
       }
     } catch (err) {
       console.error(`Failed to fetch ${config.title} detail:`, err);
+      serverItemsRef.current = JSON.stringify([]);
     }
   };
 
@@ -668,7 +705,7 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         date: todayDate,
       }));
     }
-  }, [documentNoFromState, documentType]);
+  }, [documentNoFromState, documentType, mode]);
 
   const onPickItems = async (invNo, selectedItemRows = []) => {
     if (!invNo) return;
@@ -1043,11 +1080,15 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
           });
         } else {
           setItems(items);
+          serverItemsRef.current = JSON.stringify(items);
+          // setInitialRowUnitOptions(initialRowUnitOptions);
         }
-        setInitialRowUnitOptions(initialRowUnitOptions);
+      } else {
+        serverItemsRef.current = JSON.stringify([]);
       }
     } catch (err) {
-      console.error("Error fetching transfer data:", err);
+      console.error(`Failed to fetch ${config.title} detail:`, err);
+      serverItemsRef.current = JSON.stringify([]);
     }
   };
 
@@ -1987,7 +2028,13 @@ const UnifiedDocument = ({ documentType = DOCUMENT_TYPES.SALES_INVOICE }) => {
         alert(`${config.title} no: ${savedDocNo} saved successfully.`);
 
         // Clear the draft after successful save
+        const docNo =
+          documentNoFromState ||
+          (mode === "edit" ? documentData.documentNo : null);
         localStorage.removeItem(`cubix_draft_${documentType}`);
+        if (docNo) {
+          localStorage.removeItem(`cubix_draft_${documentType}_${docNo}`);
+        }
 
         const refreshType = config.fieldMappings.refreshType;
         if (refreshType && savedDocNo) {

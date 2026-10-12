@@ -38,6 +38,7 @@ export default function StatementPanel({
   onStatementDataFetched,
   onOutstandingStatementDataFetched,
   onAgeingStatementDataFetched,
+  onAgeingIntervalsChange,
   isGroup,
   setIsGroup,
   initialAccountData,
@@ -943,6 +944,7 @@ export default function StatementPanel({
       (interval, index) => index > 0 && interval <= intervals[index - 1]
     );
     setAgeingShowDisabled(hasInvalid);
+    onAgeingIntervalsChange?.(intervals);
   }, [intervals]);
 
   const handleIntervalChange = (index, value) => {
@@ -1068,6 +1070,7 @@ export default function StatementPanel({
         apiData: apiData,
         fromDate: fromDate,
         toDate: toDate,
+        intervals: intervals,
       };
       // navigate("/statementDocument", { state: { statementData: data } });
       console.log("get Ageing data on print:", data);

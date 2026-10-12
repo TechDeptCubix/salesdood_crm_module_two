@@ -3331,7 +3331,6 @@ const PurchaseInvoiceWithOtherCosts = (
 
   yPosition += 15;
 };
-
 // Generic Layout without Header (WITH HEADER AND FOOTER)
 
 const GenericWithoutHeaderLayoutPrint = (
@@ -4015,7 +4014,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     doc.setFontSize(8);
 
-    doc.text("Received all goods in good condition TEST", startX, startY - 3);
+    doc.text("Received all goods in good condition", startX, startY - 3);
 
     // Outer box
     doc.rect(startX, startY, tableWidth, totalBoxHeight);
@@ -4040,7 +4039,7 @@ const GenericWithoutHeaderLayoutPrint = (
 
     const textOffset = 4.5;
 
-    doc.text("Receiver Name TEST:", startX + 2, startY + textOffset);
+    doc.text("Receiver Name:", startX + 2, startY + textOffset);
 
     doc.text("Phone:", startX + 2, startY + rowHeight + textOffset);
 

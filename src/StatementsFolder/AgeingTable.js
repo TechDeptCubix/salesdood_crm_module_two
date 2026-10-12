@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Search } from "lucide-react";
+import { getAgeingLabels } from "./ageingLabels";
 
-const AgeingTable = ({ tableData }) => {
+const AgeingTable = ({ tableData, intervals }) => {
   const [searchAccountTerm, setSearchAccountTerm] = useState("");
   const [selectedLeads, setSelectedLeads] = useState([]);
   const [viewMore, setViewMore] = useState(false);
@@ -73,12 +74,25 @@ const AgeingTable = ({ tableData }) => {
               <th className="border pl-1 text-sm text-left w-[245px] font-normal">
                 NAME
               </th> */}
-              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 bg-sky-50/50 text-sky-900">0-30</th>
-              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 bg-emerald-50/50 text-emerald-900">31-60</th>
-              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 bg-amber-50/50 text-amber-900">61-90</th>
-              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 bg-orange-50/50 text-orange-900">91-120</th>
-              <th className="px-3 py-2.5 text-right border-b border-r border-slate-200 bg-rose-50/50 text-rose-900">121-150</th>
-              <th className="px-3 py-2.5 text-right border-b border-slate-200 bg-red-100/50 text-red-950">{'150>'}</th>
+              {(() => {
+                const labels = getAgeingLabels(intervals);
+                const cls = [
+                  "bg-sky-50/50 text-sky-900",
+                  "bg-emerald-50/50 text-emerald-900",
+                  "bg-amber-50/50 text-amber-900",
+                  "bg-orange-50/50 text-orange-900",
+                  "bg-rose-50/50 text-rose-900",
+                  "bg-red-100/50 text-red-950",
+                ];
+                return labels.map((lbl, idx) => (
+                  <th
+                    key={idx}
+                    className={`px-3 py-2.5 text-right border-b ${idx < labels.length - 1 ? "border-r" : ""} border-slate-200 ${cls[idx] || ""}`}
+                  >
+                    {lbl}
+                  </th>
+                ));
+              })()}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">

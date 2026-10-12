@@ -4,6 +4,7 @@ import StatementDocument from "./StatementDocument";
 import { useLocation, useNavigate } from "react-router-dom";
 import StatementAgeingDocument from "./StatementAgeingDocument";
 import * as XLSX from "xlsx";
+import { getAgeingLabels } from "./ageingLabels";
 
 const StatementAgeingPreview = ({
   statementDataFromAPI,
@@ -74,17 +75,19 @@ const StatementAgeingPreview = ({
         return;
       }
   
+      const intervals = statementDataFromAPI?.intervals;
+      const labels = getAgeingLabels(intervals);
       // Map API keys to PDF display headers
       const columnMapping = [
         { key: "ACCOUNT", label: "Account" },
         { key: "NAME", label: "Name" },
         { key: "Contact_Info", label: "Contact" },
-        { key: "P1", label: "0-30" },
-        { key: "P2", label: "31-60" },
-        { key: "P3", label: "61-90" },
-        { key: "P4", label: "91-120" },
-        { key: "P5", label: "121-150" },
-        { key: "P6", label: "150 >" },
+        { key: "P1", label: labels[0] },
+        { key: "P2", label: labels[1] },
+        { key: "P3", label: labels[2] },
+        { key: "P4", label: labels[3] },
+        { key: "P5", label: labels[4] },
+        { key: "P6", label: labels[5] },
         { key: "AMOUNT", label: "Amount" },
       ];
 
@@ -160,6 +163,7 @@ const StatementAgeingPreview = ({
               totalP4={totalP4}
               totalP5={totalP5}
               totalP6={totalP6}
+              intervals={statementDataFromAPI?.intervals}
               // statement={statementData}
               // accountData={statementDataFromAPI}
             />
@@ -174,6 +178,13 @@ const StatementAgeingPreview = ({
                 statementDataFromAPI={data}
                 todayDate={today}
                 totalAmount={totalAmount}
+                totalP1={totalP1}
+                totalP2={totalP2}
+                totalP3={totalP3}
+                totalP4={totalP4}
+                totalP5={totalP5}
+                totalP6={totalP6}
+                intervals={statementDataFromAPI?.intervals}
 
                 // statement={statementData}
               />

@@ -22,6 +22,7 @@ const Statements = () => {
   const [isGroup, setIsGroup] = useState(false);
   const location = useLocation();
   const [initialAccountData, setInitialAccountData] = useState(null);
+  const [ageingIntervals, setAgeingIntervals] = useState([30, 60, 90, 120, 130]);
 
   useEffect(() => {
     console.log("IsGroup: in statement parent", isGroup);
@@ -147,6 +148,7 @@ const CustomerSearchIllustration = () => (
             onStatementDataFetched={handleStatementsData}
             onOutstandingStatementDataFetched={handleOutstandingStatementsData}
             onAgeingStatementDataFetched={handleAgeingStatementsData}
+            onAgeingIntervalsChange={setAgeingIntervals}
             isGroup={isGroup}
             setIsGroup={setIsGroup}
             initialAccountData={initialAccountData}
@@ -174,7 +176,7 @@ const CustomerSearchIllustration = () => (
             )
           ) : showAgeingStatement ? (
             ageingStatementDataMain && ageingStatementDataMain.length > 0 ? (
-              <AgeingTable tableData={ageingStatementDataMain} />
+              <AgeingTable tableData={ageingStatementDataMain} intervals={ageingIntervals} />
             ) : (
               renderEmptyTable()
             )

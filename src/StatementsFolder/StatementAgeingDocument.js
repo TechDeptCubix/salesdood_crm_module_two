@@ -9,6 +9,7 @@ import {
   Image,
 } from "@react-pdf/renderer";
 import dayjs from "dayjs";
+import { getAgeingLabels } from "./ageingLabels";
 
 Font.register({
   family: "Manrope",
@@ -186,6 +187,7 @@ const StatementAgeingDocument = ({
   totalP4,
   totalP5,
   totalP6,
+  intervals,
 }) => {
   console.log("Data in ageing document:", statementDataFromAPI);
   console.log("Data in ageing document todayDate:", todayDate);
@@ -193,12 +195,13 @@ const StatementAgeingDocument = ({
   let apiPaths_from_local_storage = localStorage.getItem("apiPaths")
     ? JSON.parse(localStorage.getItem("apiPaths"))
     : "-";
-
+  const ageingLabels = getAgeingLabels(intervals);
+  // Better: use static import pattern by declaring import at top; we'll add import
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.headerSpace} fixed>
-          {apiPaths_from_local_storage[0].REP_HEADER.includes("data:image/") ? (
+          {apiPaths_from_local_storage[0]?.REP_HEADER?.includes("data:image/") ? (
             <Image
               src={apiPaths_from_local_storage[0].REP_HEADER}
               style={styles.header_image}
@@ -252,22 +255,22 @@ const StatementAgeingDocument = ({
               <Text style={styles.th}>Contact</Text>
             </View>
             <View style={{ flex: COL.p1 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>0-30</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[0]}</Text>
             </View>
             <View style={{ flex: COL.p2 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>31-60</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[1]}</Text>
             </View>
             <View style={{ flex: COL.p3 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>61-90</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[2]}</Text>
             </View>
             <View style={{ flex: COL.p4 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>91-120</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[3]}</Text>
             </View>
             <View style={{ flex: COL.p5 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>121-150</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[4]}</Text>
             </View>
             <View style={{ flex: COL.p6 }}>
-              <Text style={[styles.th, { textAlign: "right" }]}>{"150 >"}</Text>
+              <Text style={[styles.th, { textAlign: "right" }]}>{ageingLabels[5]}</Text>
             </View>
             <View style={{ flex: COL.amount }}>
               <Text style={[styles.th, { textAlign: "right" }]}>Amount</Text>
