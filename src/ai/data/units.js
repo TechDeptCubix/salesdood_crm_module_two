@@ -1,0 +1,38 @@
+export const units = [
+  { id: "UNIT001", unitNo: "101", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "1BR Apartment", status: "OCCUPIED", tenantId: "TEN001", monthlyRent: 18500, annualRent: 222000 },
+  { id: "UNIT002", unitNo: "201", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "2BR Apartment", status: "OCCUPIED", tenantId: "TEN002", monthlyRent: 28000, annualRent: 336000 },
+  { id: "UNIT003", unitNo: "304", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "1BR Apartment", status: "OCCUPIED", tenantId: "TEN003", monthlyRent: 19500, annualRent: 234000 },
+  { id: "UNIT004", unitNo: "405", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "Studio", status: "OCCUPIED", tenantId: "TEN004", monthlyRent: 12000, annualRent: 144000 },
+  { id: "UNIT005", unitNo: "502", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "2BR Apartment", status: "VACANT", tenantId: null, monthlyRent: 27000, annualRent: 324000 },
+  { id: "UNIT006", unitNo: "601", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "3BR Apartment", status: "OCCUPIED", tenantId: "TEN005", monthlyRent: 42000, annualRent: 504000 },
+  { id: "UNIT007", unitNo: "701", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "1BR Apartment", status: "VACANT", tenantId: null, monthlyRent: 17500, annualRent: 210000 },
+  { id: "UNIT008", unitNo: "102", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "1BR Apartment", status: "OCCUPIED", tenantId: "TEN006", monthlyRent: 18000, annualRent: 216000 },
+  { id: "UNIT009", unitNo: "202", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "2BR Apartment", status: "OCCUPIED", tenantId: "TEN007", monthlyRent: 29000, annualRent: 348000 },
+  { id: "UNIT010", unitNo: "303", buildingId: "BLD001", buildingName: "Sunrise Tower", unitType: "Studio", status: "MAINTENANCE", tenantId: null, monthlyRent: 11000, annualRent: 132000 },
+
+  { id: "UNIT011", unitNo: "110", buildingId: "BLD002", buildingName: "Marina View", unitType: "Office", status: "OCCUPIED", tenantId: "TEN008", monthlyRent: 22000, annualRent: 264000 },
+  { id: "UNIT012", unitNo: "220", buildingId: "BLD002", buildingName: "Marina View", unitType: "Office", status: "OCCUPIED", tenantId: "TEN009", monthlyRent: 35000, annualRent: 420000 },
+  { id: "UNIT013", unitNo: "330", buildingId: "BLD002", buildingName: "Marina View", unitType: "Retail", status: "OCCUPIED", tenantId: "TEN010", monthlyRent: 45000, annualRent: 540000 },
+  { id: "UNIT014", unitNo: "111", buildingId: "BLD002", buildingName: "Marina View", unitType: "Office", status: "VACANT", tenantId: null, monthlyRent: 21000, annualRent: 252000 },
+  { id: "UNIT015", unitNo: "221", buildingId: "BLD002", buildingName: "Marina View", unitType: "Office", status: "OCCUPIED", tenantId: "TEN011", monthlyRent: 33000, annualRent: 396000 },
+  { id: "UNIT016", unitNo: "331", buildingId: "BLD002", buildingName: "Marina View", unitType: "Retail", status: "OCCUPIED", tenantId: "TEN012", monthlyRent: 48000, annualRent: 576000 },
+  { id: "UNIT017", unitNo: "440", buildingId: "BLD002", buildingName: "Marina View", unitType: "Office", status: "VACANT", tenantId: null, monthlyRent: 25000, annualRent: 300000 },
+
+  { id: "UNIT018", unitNo: "G01", buildingId: "BLD003", buildingName: "Downtown Plaza", unitType: "Retail", status: "OCCUPIED", tenantId: "TEN013", monthlyRent: 55000, annualRent: 660000 },
+  { id: "UNIT019", unitNo: "G02", buildingId: "BLD003", buildingName: "Downtown Plaza", unitType: "Retail", status: "OCCUPIED", tenantId: "TEN014", monthlyRent: 42000, annualRent: 504000 },
+  { id: "UNIT020", unitNo: "101", buildingId: "BLD003", buildingName: "Downtown Plaza", unitType: "Office", status: "OCCUPIED", tenantId: "TEN015", monthlyRent: 30000, annualRent: 360000 },
+  { id: "UNIT021", unitNo: "201", buildingId: "BLD003", buildingName: "Downtown Plaza", unitType: "Office", status: "VACANT", tenantId: null, monthlyRent: 28000, annualRent: 336000 },
+  { id: "UNIT022", unitNo: "301", buildingId: "BLD003", buildingName: "Downtown Plaza", unitType: "Office", status: "OCCUPIED", tenantId: "TEN016", monthlyRent: 32000, annualRent: 384000 },
+
+  { id: "UNIT023", unitNo: "1A", buildingId: "BLD004", buildingName: "Al Noor Residence", unitType: "1BR Apartment", status: "OCCUPIED", tenantId: "TEN017", monthlyRent: 14000, annualRent: 168000 },
+  { id: "UNIT024", unitNo: "2A", buildingId: "BLD004", buildingName: "Al Noor Residence", unitType: "2BR Apartment", status: "OCCUPIED", tenantId: "TEN018", monthlyRent: 22000, annualRent: 264000 },
+  { id: "UNIT025", unitNo: "3A", buildingId: "BLD004", buildingName: "Al Noor Residence", unitType: "1BR Apartment", status: "VACANT", tenantId: null, monthlyRent: 13500, annualRent: 162000 },
+  { id: "UNIT026", unitNo: "4A", buildingId: "BLD004", buildingName: "Al Noor Residence", unitType: "Studio", status: "OCCUPIED", tenantId: "TEN019", monthlyRent: 9500, annualRent: 114000 },
+  { id: "UNIT027", unitNo: "5A", buildingId: "BLD004", buildingName: "Al Noor Residence", unitType: "2BR Apartment", status: "OCCUPIED", tenantId: "TEN020", monthlyRent: 23000, annualRent: 276000 },
+
+  { id: "UNIT028", unitNo: "1", buildingId: "BLD005", buildingName: "Business Bay Offices", unitType: "Office", status: "OCCUPIED", tenantId: "TEN021", monthlyRent: 20000, annualRent: 240000 },
+  { id: "UNIT029", unitNo: "2", buildingId: "BLD005", buildingName: "Business Bay Offices", unitType: "Office", status: "OCCUPIED", tenantId: "TEN022", monthlyRent: 25000, annualRent: 300000 },
+  { id: "UNIT030", unitNo: "3", buildingId: "BLD005", buildingName: "Business Bay Offices", unitType: "Office", status: "VACANT", tenantId: null, monthlyRent: 22000, annualRent: 264000 },
+  { id: "UNIT031", unitNo: "4", buildingId: "BLD005", buildingName: "Business Bay Offices", unitType: "Office", status: "OCCUPIED", tenantId: "TEN023", monthlyRent: 28000, annualRent: 336000 },
+  { id: "UNIT032", unitNo: "5", buildingId: "BLD005", buildingName: "Business Bay Offices", unitType: "Office", status: "OCCUPIED", tenantId: "TEN024", monthlyRent: 30000, annualRent: 360000 },
+];

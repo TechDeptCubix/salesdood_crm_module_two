@@ -15,9 +15,105 @@ import {
   ClipboardList,
   MessageSquare,
   ArrowLeft,
-  Search
+  Search,
+  Plus
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+const ASSIGNMENT_STATUSES = [
+  "UNASSIGNED",
+  "ASSIGNED",
+  "ESCALATED",
+  "REASSIGNED",
+  "CANCELLED",
+];
+
+const resolveAssignmentStatus = (value) => {
+  const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "_");
+  if (raw === "ESCALATE") return "ESCALATED";
+  if (raw === "REASSIGN") return "REASSIGNED";
+  if (ASSIGNMENT_STATUSES.includes(raw)) return raw;
+  if (["IN_PROGRESS", "COMPLETED", "FINISHED"].includes(raw)) return "ASSIGNED";
+  return "UNASSIGNED";
+};
+
+const DEFAULT_CATEGORIES = [
+  "Plumbing",
+  "Electrical",
+  "HVAC",
+  "Painting",
+  "General",
+  "Appliance",
+  "Structural",
+  "Pest Control",
+  "Elevator",
+  "Fire Safety",
+  "Landscaping",
+  "Cleaning",
+  "Security",
+  "IT/Network",
+];
+
+const DEFAULT_SUBCATEGORIES = {
+  Plumbing: ["Leak Repair", "Drainage", "Water Heater", "Pipe Burst", "Tap/Faucet", "Toilet", "Other"],
+  Electrical: ["Wiring", "Switch/Socket", "Lighting", "Circuit Breaker", "Power Outage", "Generator", "Other"],
+  HVAC: ["AC Not Cooling", "AC Noise", "Thermostat", "Duct Cleaning", "Refrigerant Leak", "Ventilation", "Other"],
+  Painting: ["Interior", "Exterior", "Touch Up", "Water Damage", "Cracks", "Other"],
+  Appliance: ["Washing Machine", "Dishwasher", "Oven/Stove", "Refrigerator", "Microwave", "Other"],
+  Structural: ["Cracks", "Ceiling", "Wall", "Foundation", "Waterproofing", "Other"],
+  "Pest Control": ["Cockroach", "Ants", "Termites", "Rodents", "Mosquitoes", "Other"],
+  Elevator: ["Breakdown", "Odd Noise", "Door Issue", "Emergency Stop", "Scheduled Maintenance", "Other"],
+  "Fire Safety": ["Alarm", "Extinguisher", "Sprinkler", "Emergency Light", "Other"],
+  Landscaping: ["Garden", "Irrigation", "Tree Trimming", "Lawn", "Other"],
+  Cleaning: ["Deep Clean", "Carpet", "Window", "Common Area", "Other"],
+  Security: ["CCTV", "Access Control", "Guard", "Alarm System", "Other"],
+  "IT/Network": ["Internet", "Cabling", "Server Room", "Wi-Fi", "Other"],
+  General: ["Miscellaneous", "Complaint", "Suggestion", "Other"],
+};
+
+const DEFAULT_REQUEST_SOURCES = [
+  "Admin",
+  "Staff",
+  "Walk-in",
+  "Portal",
+  "Phone",
+  "Email",
+];
+
+const CUSTOM_LISTS_STORAGE_KEY = "maintenance_custom_master_lists";
+
+const mergeUnique = (base, extra) => {
+  const seen = new Set();
+  return [...(Array.isArray(base) ? base : []), ...(Array.isArray(extra) ? extra : [])].filter(
+    (item) => {
+      const value = String(item || "").trim();
+      if (!value) return false;
+      const key = value.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }
+  );
+};
+
+const isDuplicateOption = (options, value) =>
+  options.some((option) => option.toLowerCase() === value.trim().toLowerCase());
+
+const loadCustomLists = () => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(CUSTOM_LISTS_STORAGE_KEY) || "{}");
+    return {
+      requestSources: Array.isArray(stored.requestSources) ? stored.requestSources : [],
+      categories: Array.isArray(stored.categories) ? stored.categories : [],
+      subCategories:
+        stored.subCategories && typeof stored.subCategories === "object"
+          ? stored.subCategories
+          : {},
+    };
+  } catch {
+    return { requestSources: [], categories: [], subCategories: {} };
+  }
+};
 
 const MaintenanceRequestForm = ({
   request = null,
@@ -32,8 +128,12 @@ const MaintenanceRequestForm = ({
   onBuildingChange,
   onContractSearch,
   selectedBuildingForContract = "",
+  assignmentStatus = "",
 }) => {
   const isEditing = !!request;
+  const currentAssignmentStatus = resolveAssignmentStatus(
+    assignmentStatus || request?.AssignmentStatus || request?.Status
+  );
 
   const [formData, setFormData] = useState({
     Title: request?.Title || "",
@@ -48,7 +148,7 @@ const MaintenanceRequestForm = ({
     RequestedBy: request?.RequestedBy || "",
     RequesterContact: request?.RequesterContact || "",
     RequesterContractNo: request?.RequesterContractNo || "",
-    RequestSource: request?.RequestSource || "Admin",
+    RequestSource: request?.RequestSource || "",
     AssignedTo: request?.AssignedTo || "",
     VendorID: request?.VendorID || "",
     EstimatedCost: request?.EstimatedCost || "",
@@ -68,6 +168,8 @@ const MaintenanceRequestForm = ({
   const [photos, setPhotos] = useState(request?.Photos || []);
   const [contractSearchQuery, setContractSearchQuery] = useState("");
   const [showContractResults, setShowContractResults] = useState(false);
+  const [customLists, setCustomLists] = useState(loadCustomLists);
+  const [masterModal, setMasterModal] = useState(null);
 
   const navigate = useNavigate();
 
@@ -89,45 +191,107 @@ const MaintenanceRequestForm = ({
     setPhotos((prev) => prev.filter((p) => p.id !== photoId));
   };
 
+  const buildPayload = () => {
+    const now = new Date().toISOString();
+    const currentUser = localStorage.getItem("currentUserName") || "ADMIN";
+    return {
+      CmpCode: localStorage.getItem("companyCode") || "SUNRISEWEB",
+      mode: isEditing ? "EDIT" : "ENTRY",
+      TicketNo: request?.TicketNo || 0,
+      BuildingID: formData.BuildingID || "",
+      RequesterContractNo: formData.RequesterContractNo || "",
+      RequesterContact: formData.RequesterContact || "",
+      RequestedBy: formData.RequestedBy || "",
+      UnitID: formData.UnitID || "",
+      RequestSource: formData.RequestSource || "Admin",
+      RoomFloor: formData.Floor || "",
+      Priority: formData.Priority || "Medium",
+      Category: formData.Category || "General",
+      SubCategory: formData.SubCategory || "",
+      WarrantyStatus: formData.WarrantyStatus || "",
+      IssueTitle: formData.Title || "",
+      IssueDescription: formData.Description || "",
+      Remarks: formData.Remarks || "",
+      Photopath: photos[0]?.name || "",
+      DeptNo: localStorage.getItem("currentSelectedDepartment") || "10",
+      EntryDate: request?.EntryDate || now,
+      EntryBy: request?.EntryBy || currentUser,
+      EditDate:  null,
+      EditBy: "UNASSIGNED",
+      // EditBy: currentAssignmentStatus,
+    };
+  };
+
   const handleSubmit = () => {
     if (!formData.Title.trim()) return alert("Title is required");
     if (!formData.Description.trim()) return alert("Description is required");
     if (!formData.RequestedBy.trim()) return alert("Requested By is required");
-    onSave({ ...formData, Photos: photos, mode: isEditing ? "EDIT" : "ENTRY" });
+    onSave(buildPayload());
   };
 
-  const categories = [
-    "Plumbing",
-    "Electrical",
-    "HVAC",
-    "Painting",
-    "General",
-    "Appliance",
-    "Structural",
-    "Pest Control",
-    "Elevator",
-    "Fire Safety",
-    "Landscaping",
-    "Cleaning",
-    "Security",
-    "IT/Network",
-  ];
+  const requestSourceOptions = mergeUnique(DEFAULT_REQUEST_SOURCES, [
+    formData.RequestSource,
+    ...customLists.requestSources,
+  ]);
 
-  const subCategories = {
-    Plumbing: ["Leak Repair", "Drainage", "Water Heater", "Pipe Burst", "Tap/Faucet", "Toilet", "Other"],
-    Electrical: ["Wiring", "Switch/Socket", "Lighting", "Circuit Breaker", "Power Outage", "Generator", "Other"],
-    HVAC: ["AC Not Cooling", "AC Noise", "Thermostat", "Duct Cleaning", "Refrigerant Leak", "Ventilation", "Other"],
-    Painting: ["Interior", "Exterior", "Touch Up", "Water Damage", "Cracks", "Other"],
-    Appliance: ["Washing Machine", "Dishwasher", "Oven/Stove", "Refrigerator", "Microwave", "Other"],
-    Structural: ["Cracks", "Ceiling", "Wall", "Foundation", "Waterproofing", "Other"],
-    "Pest Control": ["Cockroach", "Ants", "Termites", "Rodents", "Mosquitoes", "Other"],
-    Elevator: ["Breakdown", "Odd Noise", "Door Issue", "Emergency Stop", "Scheduled Maintenance", "Other"],
-    "Fire Safety": ["Alarm", "Extinguisher", "Sprinkler", "Emergency Light", "Other"],
-    Landscaping: ["Garden", "Irrigation", "Tree Trimming", "Lawn", "Other"],
-    Cleaning: ["Deep Clean", "Carpet", "Window", "Common Area", "Other"],
-    Security: ["CCTV", "Access Control", "Guard", "Alarm System", "Other"],
-    "IT/Network": ["Internet", "Cabling", "Server Room", "Wi-Fi", "Other"],
-    General: ["Miscellaneous", "Complaint", "Suggestion", "Other"],
+  const categoryOptions = mergeUnique(DEFAULT_CATEGORIES, [
+    formData.Category,
+    ...customLists.categories,
+  ]);
+
+  const subCategoryOptions = (category) =>
+    mergeUnique(DEFAULT_SUBCATEGORIES[category] || [], [
+      category === formData.Category ? formData.SubCategory : "",
+      ...(customLists.subCategories[category] || []),
+    ]);
+
+  const persistCustomLists = (next) => {
+    localStorage.setItem(CUSTOM_LISTS_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  };
+
+  const openMasterModal = (config) => setMasterModal({ ...config, value: "" });
+
+  const handleAddMasterValue = () => {
+    if (!masterModal) return;
+    const name = masterModal.value.trim();
+    if (!name) return;
+
+    if (masterModal.type === "subCategory") {
+      const category = formData.Category;
+      if (!category) return alert("Select Category first");
+      if (isDuplicateOption(subCategoryOptions(category), name)) {
+        return alert("Sub-Category already exists.");
+      }
+      setCustomLists((prev) =>
+        persistCustomLists({
+          ...prev,
+          subCategories: {
+            ...prev.subCategories,
+            [category]: [...(prev.subCategories[category] || []), name],
+          },
+        })
+      );
+      setFormData((prev) => ({ ...prev, SubCategory: name }));
+    } else if (masterModal.type === "category") {
+      if (isDuplicateOption(categoryOptions, name)) {
+        return alert("Category already exists.");
+      }
+      setCustomLists((prev) =>
+        persistCustomLists({ ...prev, categories: [...prev.categories, name] })
+      );
+      setFormData((prev) => ({ ...prev, Category: name, SubCategory: "" }));
+    } else {
+      if (isDuplicateOption(requestSourceOptions, name)) {
+        return alert("Request Source already exists.");
+      }
+      setCustomLists((prev) =>
+        persistCustomLists({ ...prev, requestSources: [...prev.requestSources, name] })
+      );
+      setFormData((prev) => ({ ...prev, RequestSource: name }));
+    }
+
+    setMasterModal(null);
   };
 
   const priorities = ["Low", "Medium", "High", "Urgent"];
@@ -139,8 +303,6 @@ const MaintenanceRequestForm = ({
     Urgent: "bg-red-100 text-red-700 border-red-200",
   };
 
-  const requestSources = ["Admin", "Tenant", "Staff", "Walk-in", "Portal", "Phone", "Email"];
-
   const timeSlots = [
     "Morning (8AM - 12PM)",
     "Afternoon (12PM - 4PM)",
@@ -148,7 +310,7 @@ const MaintenanceRequestForm = ({
     "Any Time",
   ];
 
-  const warrantyOptions = ["Under Warranty", "Out of Warranty", "Unknown", "N/A"];
+  const warrantyOptions = ["Under Contract", "Out of Contract", "Unknown"];
 
   const recurrenceOptions = ["Weekly", "Bi-Weekly", "Monthly", "Quarterly", "Semi-Annual", "Annual"];
 
@@ -195,7 +357,8 @@ const MaintenanceRequestForm = ({
             <option value="">Select Building</option>
             {buildings.map((b) => (
               <option key={b.BuildingID || b.id} value={b.BuildingID || b.id}>
-                {b.BuildingCode} ({b.BuildingName || b.name})
+                {/* {b.BuildingCode} ({b.BuildingName || b.name}) */}
+                {b.BuildingID}{"  "} ({b.BuildingName || b.name} - {b.BuildingCode} )
               </option>
             ))}
           </select>
@@ -368,79 +531,33 @@ const MaintenanceRequestForm = ({
                 </div>
               </div>
 
-<div>
-  <label className="block text-xs font-semibold text-slate-500 mb-1">
-    Unit {fetchingContracts && (
-      <span className="text-indigo-500">(Loading...)</span>
-    )}
-  </label>
-
-  <input
-    type="text"
-    value={
-      contractData.find(
-        (c) => String(c.Unit_id) === String(formData.UnitID)
-      )?.Unit_name ||
-      units.find(
-        (u) =>
-          String(u.UnitID || u.id) === String(formData.UnitID)
-      )?.UnitNo ||
-      formData.UnitID ||
-      ""
-    }
-    readOnly
-    placeholder="Unit"
-    className="w-full px-3 py-2 bg-gray-200 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 cursor-not-allowed focus:outline-none"
-  />
-</div>
-
-              {/* <div>
+              <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Unit {fetchingContracts && <span className="text-indigo-500">(Loading...)</span>}
-                </label>
-                <select
-                  value={formData.UnitID}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    const selected = contractData.find(
-                      (c) => String(c.Unit_id) === String(val)
-                    );
-                    setFormData((prev) => ({
-                      ...prev,
-                      UnitID: val,
-                      RequestedBy: selected?.Tenant?.trim() || prev.RequestedBy,
-                      RequesterContact: (selected?.Primary_Phone || selected?.Alternate_Phone || "").trim() || prev.RequesterContact,
-                      RequesterContractNo: selected?.contractNo || prev.RequesterContractNo,
-                    }));
-                  }}
-                  className="w-full px-3 py-2 bg-gray-200 border border-slate-200  rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">Select Unit</option>
-                  {contractData.length > 0 ? (
-                    contractData
-                      .filter((c) => c.Unit_id)
-                      .map((c) => (
-                        <option key={c.Unit_id} value={c.Unit_id}>
-                          {c.Unit_name || c.Unit_id}
-                          {c.Tenant ? ` - ${c.Tenant.trim()}` : ""}
-                        </option>
-                      ))
-                  ) : (
-                    units
-                      .filter(
-                        (u) =>
-                          !formData.BuildingID ||
-                          String(u.BuildingID || u.buildingId) ===
-                          String(formData.BuildingID)
-                      )
-                      .map((u) => (
-                        <option key={u.UnitID || u.id} value={u.UnitID || u.id}>
-                          {u.UnitNo || u.unitNo || u.UnitName || u.name}
-                        </option>
-                      ))
+                  Unit {fetchingContracts && (
+                    <span className="text-indigo-500">(Loading...)</span>
                   )}
-                </select>
-              </div> */}
+                </label>
+
+                <input
+                  type="text"
+                  value={
+                    contractData.find(
+                      (c) => String(c.Unit_id) === String(formData.UnitID)
+                    )?.Unit_name ||
+                    units.find(
+                      (u) =>
+                        String(u.UnitID || u.id) === String(formData.UnitID)
+                    )?.UnitNo ||
+                    formData.UnitID ||
+                    ""
+                  }
+                  readOnly
+                  placeholder="Unit"
+                  className="w-full px-3 py-2 bg-gray-200 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 cursor-not-allowed focus:outline-none"
+                />
+              </div>
+
+
 
             </div>
           </div>
@@ -465,19 +582,34 @@ const MaintenanceRequestForm = ({
                 <label className="block text-xs font-semibold text-slate-500 mb-1">
                   Request Source
                 </label>
-                <div className="relative">
+                <div className="relative flex gap-2">
                   <ClipboardList size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <select
                     value={formData.RequestSource}
                     onChange={setField("RequestSource")}
                     className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
                   >
-                    {requestSources.map((rs) => (
+                    {requestSourceOptions.map((rs) => (
                       <option key={rs} value={rs}>
                         {rs}
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    title="Add New Request Source"
+                    onClick={() =>
+                      openMasterModal({
+                        type: "requestSource",
+                        title: "Add New Request Source",
+                        label: "Request Source Name",
+                        placeholder: "e.g. WhatsApp",
+                      })
+                    }
+                    className="shrink-0 px-2.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all"
+                  >
+                    <Plus size={16} />
+                  </button>
                 </div>
               </div>
 
@@ -523,45 +655,79 @@ const MaintenanceRequestForm = ({
                 <label className="block text-xs font-semibold text-slate-500 mb-1">
                   Category *
                 </label>
-                <select
-                  value={formData.Category}
-                  onChange={(e) => {
-                    setFormData((prev) => ({
-                      ...prev,
-                      Category: e.target.value,
-                      SubCategory: "",
-                    }));
-                  }}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex gap-2">
+                  <select
+                    value={formData.Category}
+                    onChange={(e) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        Category: e.target.value,
+                        SubCategory: "",
+                      }));
+                    }}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
+                  >
+                    {categoryOptions.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    title="Add New Category"
+                    onClick={() =>
+                      openMasterModal({
+                        type: "category",
+                        title: "Add New Category",
+                        label: "Category Name",
+                        placeholder: "e.g. Carpentry",
+                      })
+                    }
+                    className="shrink-0 px-2.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1">
                   Sub-Category
                 </label>
-                <select
-                  value={formData.SubCategory}
-                  onChange={setField("SubCategory")}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">Select Sub-Category</option>
-                  {(subCategories[formData.Category] || []).map((sc) => (
-                    <option key={sc} value={sc}>
-                      {sc}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex gap-2">
+                  <select
+                    value={formData.SubCategory}
+                    onChange={setField("SubCategory")}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">Select Sub-Category</option>
+                    {subCategoryOptions(formData.Category).map((sc) => (
+                      <option key={sc} value={sc}>
+                        {sc}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    title="Add New Sub-Category"
+                    onClick={() =>
+                      openMasterModal({
+                        type: "subCategory",
+                        title: `Add New Sub-Category${formData.Category ? ` (${formData.Category})` : ""}`,
+                        label: "Sub-Category Name",
+                        placeholder: "e.g. Door Lock",
+                      })
+                    }
+                    className="shrink-0 px-2.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Warranty Status
+                  Contract Status
                 </label>
                 <div className="relative">
                   <Shield size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -670,141 +836,6 @@ const MaintenanceRequestForm = ({
             )}
           </div>
 
-          {/* <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <FileText size={16} className="text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                Assignment & Schedule
-              </h3>
-            </div>
-
-           <div>
-  <label className="block text-xs font-semibold text-slate-500 mb-1">
-    Assigned To (Staff)
-  </label>
-
-  <input
-    type="text"
-    value={formData.AssignedTo}
-    onChange={setField("AssignedTo")}
-    placeholder="Enter staff name"
-    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-  />
-</div>
-
-<div>
-  <label className="block text-xs font-semibold text-slate-500 mb-1">
-    Vendor / Contractor
-  </label>
-
-  <div className="relative">
-    <Truck
-      size={14}
-      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-    />
-
-    <input
-      type="text"
-      value={formData.VendorID}
-      onChange={setField("VendorID")}
-      placeholder="Enter vendor / contractor"
-      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-    />
-  </div>
-</div>
-
-            <div className="grid grid-cols-2 justify-center items-center gap-2">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Due Date *
-                </label>
-                <input
-                  type="date"
-                  value={formData.DueDate}
-                  onChange={setField("DueDate")}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                  Preferred Time Slot
-                </label>
-                <div className="relative">
-                  <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <select
-                    value={formData.PreferredTimeSlot}
-                    onChange={setField("PreferredTimeSlot")}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="">Any Time</option>
-                    {timeSlots.map((ts) => (
-                      <option key={ts} value={ts}>
-                        {ts}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">
-                Estimated Cost (AED)
-              </label>
-              <input
-                type="number"
-                value={formData.EstimatedCost}
-                onChange={setField("EstimatedCost")}
-                placeholder="0.00"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            {isEditing && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Actual Cost (AED)
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.ActualCost}
-                    onChange={setField("ActualCost")}
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Completion Date
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.CompletionDate}
-                    onChange={setField("CompletionDate")}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={formData.Status}
-                    onChange={setField("Status")}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="PENDING">Pending</option>
-                    <option value="IN_PROGRESS">In Progress</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="CANCELLED">Cancelled</option>
-                  </select>
-                </div>
-              </>
-            )}
-          </div> */}
-
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <MessageSquare size={16} className="text-indigo-600" />
@@ -845,6 +876,60 @@ const MaintenanceRequestForm = ({
           <Save size={16} /> {isEditing ? "Update Request" : "Submit Request"}
         </button>
       </div>
+
+      {masterModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+            <div className="flex justify-between items-center p-4 border-b border-slate-200 bg-slate-50">
+              <h2 className="text-sm font-bold text-slate-800">{masterModal.title}</h2>
+              <button
+                type="button"
+                onClick={() => setMasterModal(null)}
+                className="text-slate-400 hover:text-slate-600 transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  {masterModal.label} *
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder={masterModal.placeholder}
+                  value={masterModal.value}
+                  onChange={(e) =>
+                    setMasterModal((prev) => ({ ...prev, value: e.target.value }))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleAddMasterValue();
+                  }}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setMasterModal(null)}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddMasterValue}
+                  disabled={!masterModal.value.trim()}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

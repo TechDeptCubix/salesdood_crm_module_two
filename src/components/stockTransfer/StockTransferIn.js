@@ -70,8 +70,15 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
 
   const [parentTabValue, setParentTabValue] = useState("1");
   const [supplierData, setSupplierData] = useState(null);
-  const [items, setItems] = useState(stockTransferInData);
+  const itemsFromState = location?.state?.items || null;
+  const [items, setItems] = useState(() => {
+    if (itemsFromState && itemsFromState.length > 0) {
+      return itemsFromState;
+    }
+    return stockTransferInData;
+  });
   console.log("items after state", items);
+  console.log("itemsFromState after state", itemsFromState);
   const [currentLocation, setCurrentLocation] = useState(defaultLocation);
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
@@ -537,7 +544,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
             ? "O"
             : documentType === DOCUMENT_TYPES.BRANCH_TRANSFER
               ? "O"
-              : "I",
+              : documentType === DOCUMENT_TYPES.MATERIAL_ISSUE ? "P" : "I",
         do_data: documentData.requestedBy || "",
         q_no: "0",
         inv_type: "",
@@ -664,8 +671,7 @@ const StockTransfer = ({ documentType = DOCUMENT_TYPES.STOCKTRANSFERIN }) => {
         );
       } else {
         alert(
-          `Failed to save ${documentType}: ${
-            response?.message || "Unknown error"
+          `Failed to save ${documentType}: ${response?.message || "Unknown error"
           }`,
         );
       }

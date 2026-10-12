@@ -10,10 +10,8 @@ const MaintenanceRequestFormPage = () => {
   const location = useLocation();
 
   const companyCode = localStorage.getItem("companyCode") || "";
-  const department = localStorage.getItem("currentSelectedDepartment") || "";
-  const currentUser = localStorage.getItem("currentUserName") || "";
   let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-  const BASE_URL = apiPaths[0]?.API_CONFIG || "";
+  const BASE_URL = apiPaths[0]?.API_CONFIG || "https://cubixweberp.com:213";
 
   const editingRequest = location.state?.request || null;
   const isEditing = !!editingRequest;
@@ -72,7 +70,7 @@ const MaintenanceRequestFormPage = () => {
     }
   }, [BASE_URL, companyCode]);
 
-  const fetchContractsByBuilding = useCallback(async (buildingId , searchdata) => {
+  const fetchContractsByBuilding = useCallback(async (buildingId, searchdata) => {
     if (!buildingId || !BASE_URL || !companyCode) return;
     setFetchingContracts(true);
     try {
@@ -108,32 +106,9 @@ const MaintenanceRequestFormPage = () => {
   };
 
   const handleSave = async (payload) => {
+    console.log("Payload maintenance:", payload)
     try {
-      const now = new Date().toISOString();
-      const requestBody = [
-        {
-          ...payload,
-          MaintenanceID:
-            payload.mode === "EDIT"
-              ? editingRequest?.MaintenanceID || editingRequest?.id
-              : 0,
-          CompanyCode: companyCode,
-          deptno: department,
-          CreatedBy:
-            payload.mode === "EDIT"
-              ? editingRequest?.CreatedBy || currentUser
-              : currentUser,
-          CreatedDate:
-            payload.mode === "EDIT"
-              ? editingRequest?.CreatedDate || now
-              : now,
-          ModifiedBy: currentUser,
-          ModifiedDate: now,
-          IsActive: true,
-        },
-      ];
-
-      await axios.post(`${BASE_URL}/api/MaintenanceRequest`, requestBody, {
+      await axios.post(`${BASE_URL}/api/ServiceRequestCRM`, [payload], {
         headers: { "Content-Type": "application/json" },
       });
 
@@ -156,7 +131,7 @@ const MaintenanceRequestFormPage = () => {
   return (
     <div className="min-h-screen bg-slate-50/50 text-slate-800">
       <div className=" mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      
+
 
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
           <MaintenanceRequestForm
@@ -180,7 +155,7 @@ const MaintenanceRequestFormPage = () => {
         open={snackbar.open}
         autoHideDuration={4000}
         onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
         <Alert
           onClose={() => setSnackbar((s) => ({ ...s, open: false }))}

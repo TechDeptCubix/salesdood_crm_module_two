@@ -59,10 +59,12 @@ const PurchaseEnquiry = ({ documentType = DOCUMENT_TYPES.PURCHASE_ENQUIRY }) => 
   const itemsFromState = location?.state?.items || null;
   const [items, setItems] = useState(() => {
     if (itemsFromState && itemsFromState.length > 0) {
+      // console.log("itemsFromState:",itemsFromState)
       return itemsFromState;
     }
     return purchaseData;
   });
+  // console.log("items:",items)
   const [currentLocation, setCurrentLocation] = useState("MAIN SHOP");
   const [showSidebar, setShowSidebar] = useState(false);
   const [initialRowUnitOptions, setInitialRowUnitOptions] = useState({});
@@ -191,6 +193,7 @@ const PurchaseEnquiry = ({ documentType = DOCUMENT_TYPES.PURCHASE_ENQUIRY }) => 
         stock: Number(row.shp1_qty) || 0,
         roQty: Number(row.shp2_qty) || 0,
         ordQty: Number(row.po_qty) || 0,
+        qty: Number(row.qty || row.po_qty) || 0,
         remarks: row.ALIAS || "",
         supplierModal: "",
         category: "",
@@ -544,6 +547,7 @@ const PurchaseEnquiry = ({ documentType = DOCUMENT_TYPES.PURCHASE_ENQUIRY }) => 
           shp1_qty: String(Number(item.stockQty) || 0),
           shp2_qty: String(Number(item.roQty) || 0),
           po_qty: String(Number(item.ordQty) || 0),
+          qty: String(Number(item.qty) || 0),
         };
 
         payloadLines.push(linePayload);

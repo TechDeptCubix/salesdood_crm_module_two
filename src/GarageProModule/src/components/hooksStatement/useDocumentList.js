@@ -1,0 +1,244 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  generateColumnsFromData,
+  generateRowsWithIds,
+} from "../utils/constants";
+import useApi from "./useApi";
+
+const useDocumentList = (config) => {
+  const {
+    docType = "INV",
+    docLabel = "Invoice",
+    p1Value = "TOP",
+    p2Value = "ORDER_INV",
+    docNoField = "INVNO",
+    editRoute = "/sales_invoice",
+    screenCode = "DOCOUNT",
+    initialSearchType = "ALL",
+  } = config;
+
+  // Get configuration from localStorage
+  const COMPANY_CODE = localStorage?.getItem("companyCode") || "DOODDEMO";
+  const DEPARTMENT_NO =
+    localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  const API_PATHS = localStorage.getItem("apiPaths")
+    ? JSON.parse(localStorage.getItem("apiPaths"))
+    : "-";
+  const BASE_URL = API_PATHS[0]?.API_CONFIG || "https://cubixweberp.com:213";
+  const REPORT_HEADER_IMAGE = API_PATHS[0]?.REP_HEADER;
+  const REPORT_FOOTER_IMAGE = API_PATHS[0]?.REP_FOOTER;
+  const COMPANY_NAME = API_PATHS[0]?.COMPNAME;
+  const CURRENT_USER = localStorage.getItem("currentUserName");
+
+  // State management
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchType, setSearchType] = useState(initialSearchType);
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [pageSize, setPageSize] = useState(500);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [columnVisibilityModel, setColumnVisibilityModel] = useState({});
+  const [documentData, setDocumentData] = useState([]);
+  const [columns, setColumns] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [selectionModel, setSelectionModel] = useState([]);
+  const [selectedRowData, setSelectedRowData] = useState({});
+  const [totalCount, setTotalCount] = useState(0);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const navigate = useNavigate();
+  const { request, loading } = useApi();
+
+  // Fetch document list
+  const fetchDocumentList = async (
+    p1 = "TOP",
+    p2 = p2Value,
+    p3 = "-",
+    query = "-"
+  ) => {
+    const safeQuery = encodeURIComponent(query || "-");
+    const url = `${BASE_URL}/api/CRMDocListView/${COMPANY_CODE}/${docType}/${p1}/${p2}/${p3}/${safeQuery}/-/${DEPARTMENT_NO}/${pageNumber}/${pageSize}`;
+
+    try {
+      const response = await request({
+        url: url,
+        method: "GET",
+      });
+      return response || [];
+    } catch (err) {
+      console.error(`Failed to fetch ${docLabel} details:`, err);
+      return [];
+    }
+  };
+
+  const fetchTotalCount = async (screenCode) => {
+    if (!screenCode) return;
+
+    const url = `${BASE_URL}/api/CpaysCount/${COMPANY_CODE}/${screenCode}/${DEPARTMENT_NO}/-`;
+
+    try {
+      const response = await request({ url, method: "GET" });
+      const count = response[0]?.CNT ?? Number(response) ?? 0;
+      setTotalCount(count);
+    } catch (err) {
+      console.error("Failed to fetch total count:", err);
+      setTotalCount(0);
+    }
+  };
+
+  // Function to manually refresh document list
+  const refreshDocumentList = async () => {
+    const p1 = p1Value;
+    const p2 = p2Value;
+    const p3 = searchType?.trim() === "" ? "-" : searchType;
+    const query = searchTerm?.trim() === "" ? "-" : searchTerm.trim();
+
+    const data = await fetchDocumentList(p1, p2, p3, query);
+    setDocumentData(data);
+    setRows(generateRowsWithIds(data));
+    setColumns(generateColumnsFromData(data));
+
+    // Also refresh the total count
+    await fetchTotalCount(screenCode);
+  };
+
+  useEffect(() => {
+    fetchTotalCount(screenCode);
+  }, [screenCode, BASE_URL, COMPANY_CODE, DEPARTMENT_NO]);
+
+  // Fetch data when search term, type, pageNumber, pageSize, or refreshTrigger changes
+  useEffect(() => {
+    const delayDebounce = setTimeout(async () => {
+      const p1 = p1Value;
+      const p2 = p2Value;
+      const p3 = searchType?.trim() === "" ? "-" : searchType;
+      const query = searchTerm?.trim() === "" ? "-" : searchTerm.trim();
+
+      const data = await fetchDocumentList(p1, p2, p3, query);
+      setDocumentData(data);
+      setRows(generateRowsWithIds(data));
+      setColumns(generateColumnsFromData(data));
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+  }, [
+    searchTerm,
+    searchType,
+    p2Value,
+    pageNumber,
+    pageSize,
+    p1Value,
+    refreshTrigger,
+  ]);
+
+  // Handle edit navigation
+  const handleEdit = () => {
+    if (selectedRowData && selectedRowData[docNoField]) {
+      const stateToPass = {
+        docNo: selectedRowData[docNoField],
+        mode: "edit",
+      };
+
+      console.log("Navigating with state:", stateToPass);
+
+      navigate(editRoute, { state: stateToPass });
+    } else {
+      console.warn("No row selected or missing doc number field.");
+    }
+  };
+
+  // Handle view navigation
+  const handleView = () => {
+    if (selectedRowData && selectedRowData[docNoField]) {
+      navigate(editRoute, {
+        state: {
+          [docNoField.toLowerCase()]: selectedRowData[docNoField],
+          mode: "view",
+        },
+      });
+    }
+  };
+
+  // Derived pagination values
+  const currentStart =
+    documentData.length === 0 ? 0 : (pageNumber - 1) * pageSize + 1;
+  const currentEnd =
+    documentData.length === 0
+      ? 0
+      : Math.min((pageNumber - 1) * pageSize + documentData.length, totalCount);
+
+  return {
+    // Configuration
+    config: {
+      COMPANY_CODE,
+      DEPARTMENT_NO,
+      BASE_URL,
+      REPORT_HEADER_IMAGE,
+      REPORT_FOOTER_IMAGE,
+      COMPANY_NAME,
+      docType,
+      docLabel,
+      docNoField,
+      CURRENT_USER,
+    },
+    // Search state
+    searchTerm,
+    setSearchTerm,
+    searchType,
+    setSearchType,
+    // UI state
+    showSidebar,
+    setShowSidebar,
+    pageSize,
+    setPageSize,
+    pageNumber,
+    setPageNumber,
+    columnVisibilityModel,
+    setColumnVisibilityModel,
+    // Data state
+    documentData,
+    columns,
+    rows,
+    selectionModel,
+    setSelectionModel,
+    selectedRowData,
+    setSelectedRowData,
+    // Loading state
+    loading,
+    // Actions
+    handleEdit,
+    handleView,
+    fetchDocumentList,
+    refreshDocumentList, // New function to manually refresh
+    totalCount,
+    currentStart,
+    currentEnd,
+  };
+};
+
+export default useDocumentList;
+
+export const exportToCSV = (columns, exportData, exportFileName = "export") => {
+  if (!columns || !exportData) return;
+
+  const csvContent = [
+    columns.map((col) => col.headerName || col.field),
+    ...exportData.map((row) => columns.map((col) => row[col.field] || "")),
+  ];
+
+  const csvString = csvContent
+    .map((row) =>
+      row.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", `${exportFileName}.csv`);
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};

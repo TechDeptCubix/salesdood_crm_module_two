@@ -533,18 +533,27 @@ const StoreDashboard = () => {
       showSnackbar("No actionable items to issue.", "warning");
       return;
     }
-    const names = itemsToIssue.map((i) => i.ItemName).join(", ");
-    if (!window.confirm(`Issue ${itemsToIssue.length} item(s)?\n\n${names}`)) return;
-    const now = new Date().toISOString();
-    setRequests((prev) =>
-      prev.map((r) =>
-        itemsToIssue.some((i) => i.ItemRequestID === r.ItemRequestID)
-          ? { ...r, Status: "ISSUED", IssuedDate: now, IssuedBy: currentUser }
-          : r
-      )
-    );
-    setSelectedItemIds([]);
-    showSnackbar(`${itemsToIssue.length} item(s) issued successfully!`);
+    const defaultLocation = localStorage.getItem("departmentLocation") || "A";
+    const mappedItems = itemsToIssue.map((item, idx) => ({
+      id: Date.now() + idx,
+      sino: idx + 1,
+      code: item.ItemCode || "",
+      description: item.ItemName || "",
+      location: defaultLocation,
+      unit: item.Unit || "",
+      qty: item.Quantity || 0,
+      unitCost: 0,
+      amount: 0,
+      margin: 0,
+      billedPrice: 0,
+      billedAmount: 0,
+      fraction: 1,
+      avlQty: item.StockQty || 0,
+      reqDep: "",
+      reqNo: "",
+      isIncluded: true,
+    }));
+    navigate("/material_issue", { state: { items: mappedItems } });
   };
 
   const handleBulkPurchaseEnquiry = () => {

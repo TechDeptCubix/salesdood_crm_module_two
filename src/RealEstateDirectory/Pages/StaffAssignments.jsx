@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
+import Tooltip from "@mui/material/Tooltip";
 import Modal from "../../components/common/CommonModal.js";
 import ProductListing from "../../components/salesInvoice/ProductsModal.js";
 
@@ -26,6 +27,9 @@ import {
   Upload,
   Package,
   ImagePlus,
+  Calendar,
+  RefreshCw,
+  User,
 } from "lucide-react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import MetricCard from "../components/MetricCard.jsx";
@@ -33,195 +37,6 @@ import axios from "axios";
 
 const STORAGE_KEY = "maintenanceActiveWork";
 const ITEM_REQUEST_STORAGE_KEY = "maintenanceItemRequests";
-
-const dummyAssignments = [
-  {
-    MaintenanceID: 1,
-    Title: "AC Not Cooling in Unit 1205",
-    Description: "The air conditioning unit in apartment 1205 has stopped cooling effectively.",
-    BuildingID: "Marina Tower",
-    UnitID: "1205",
-    Floor: "12th Floor",
-    Priority: "Urgent",
-    Category: "HVAC",
-    Status: "IN_PROGRESS",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-15T08:00:00Z",
-    Supervisor: "Mohan Kumar",
-    VendorID: "CoolTech AC Services",
-    RequestedBy: "Sarah Johnson",
-    DueDate: "2026-09-18",
-    EstimatedCost: 1500,
-    AcceptanceStatus: "ACCEPTED",
-    AcceptanceDate: "2026-09-15T08:30:00Z",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    Remarks: "Tenant very concerned about the heat.",
-    AcceptanceNotes: "On my way, will inspect AC unit first.",
-    WorkStatus: "IN_PROGRESS",
-    StartedAt: new Date(Date.now() - 5132000).toISOString(),
-    PausedAt: null,
-    AccumulatedSeconds: 0,
-    CompletedAt: null,
-    WorkSummary: "",
-    TechnicianNotes: "",
-    ProblemResolved: null,
-  },
-  {
-    MaintenanceID: 7,
-    Title: "Water Heater Replacement Unit 1501",
-    Description: "Water heater in unit 1501 is completely dead. No hot water for 3 days.",
-    BuildingID: "Marina Tower",
-    UnitID: "1501",
-    Floor: "15th Floor",
-    Priority: "High",
-    Category: "Plumbing",
-    Status: "IN_PROGRESS",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-14T09:00:00Z",
-    Supervisor: "Mohan Kumar",
-    VendorID: "AquaFlow Plumbing",
-    RequestedBy: "James Wilson",
-    DueDate: "2026-09-17",
-    EstimatedCost: 3500,
-    AcceptanceStatus: "ACCEPTED",
-    AcceptanceDate: "2026-09-14T09:15:00Z",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    Remarks: "Please hurry, 3 kids at home with no hot water.",
-    AcceptanceNotes: "New unit ordered, arriving tomorrow morning.",
-    WorkStatus: "PAUSED",
-    StartedAt: "2026-09-15T09:00:00Z",
-    PausedAt: "2026-09-15T11:30:00Z",
-    AccumulatedSeconds: 9000,
-    CompletedAt: null,
-    WorkSummary: "",
-    TechnicianNotes: "",
-    ProblemResolved: null,
-  },
-  {
-    MaintenanceID: 2,
-    Title: "Leaking Kitchen Faucet",
-    Description: "Kitchen faucet dripping continuously. Water pooling under sink.",
-    BuildingID: "Marina Tower",
-    UnitID: "803",
-    Floor: "8th Floor",
-    Priority: "High",
-    Category: "Plumbing",
-    Status: "PENDING",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-15T10:00:00Z",
-    Supervisor: "",
-    VendorID: "FixIt Plumbing Co.",
-    RequestedBy: "David Lee",
-    DueDate: "2026-09-19",
-    EstimatedCost: 500,
-    AcceptanceStatus: "ACCEPTED",
-    AcceptanceDate: "2026-09-15T10:15:00Z",
-    PreferredTimeSlot: "Afternoon (12PM - 4PM)",
-    Remarks: "",
-    AcceptanceNotes: "",
-    WorkStatus: "ASSIGNED",
-    StartedAt: null,
-    PausedAt: null,
-    AccumulatedSeconds: 0,
-    CompletedAt: null,
-    WorkSummary: "",
-    TechnicianNotes: "",
-    ProblemResolved: null,
-  },
-  {
-    MaintenanceID: 11,
-    Title: "Internet Outage - Floor 6-10",
-    Description: "Multiple units on floors 6-10 reporting internet connectivity issues.",
-    BuildingID: "Marina Tower",
-    UnitID: "SERVER",
-    Floor: "Server Room",
-    Priority: "High",
-    Category: "IT/Network",
-    Status: "PENDING",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-15T07:00:00Z",
-    Supervisor: "Mohan Kumar",
-    VendorID: "NetConnect Solutions",
-    RequestedBy: "Multiple Tenants",
-    DueDate: "2026-09-16",
-    EstimatedCost: 800,
-    AcceptanceStatus: "PENDING",
-    AcceptanceDate: null,
-    PreferredTimeSlot: "Afternoon (12PM - 4PM)",
-    Remarks: "Affecting 15+ units.",
-    AcceptanceNotes: "",
-    WorkStatus: "ASSIGNED",
-    StartedAt: null,
-    PausedAt: null,
-    AccumulatedSeconds: 0,
-    CompletedAt: null,
-    WorkSummary: "",
-    TechnicianNotes: "",
-    ProblemResolved: null,
-  },
-  {
-    MaintenanceID: 12,
-    Title: "Window Cleaning - Tower A",
-    Description: "Scheduled quarterly exterior window cleaning for Tower A.",
-    BuildingID: "Palm Residences",
-    UnitID: "EXT-TOWER-A",
-    Floor: "All Floors",
-    Priority: "Low",
-    Category: "Cleaning",
-    Status: "COMPLETED",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-12T08:00:00Z",
-    Supervisor: "",
-    VendorID: "CrystalClear Windows",
-    RequestedBy: "Facilities Manager",
-    DueDate: "2026-09-30",
-    EstimatedCost: 4500,
-    AcceptanceStatus: "ACCEPTED",
-    AcceptanceDate: "2026-09-12T08:15:00Z",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    Remarks: "Scheduled for end of month.",
-    AcceptanceNotes: "Confirmed, will coordinate with building security.",
-    WorkStatus: "COMPLETED",
-    StartedAt: "2026-09-12T09:00:00Z",
-    PausedAt: null,
-    AccumulatedSeconds: 5400,
-    CompletedAt: "2026-09-12T10:30:00Z",
-    WorkSummary: "All windows cleaned and polished. No issues found.",
-    TechnicianNotes: "Used eco-friendly cleaning solution as requested.",
-    ProblemResolved: true,
-  },
-  {
-    MaintenanceID: 3,
-    Title: "Lobby Light Fixture Replacement",
-    Description: "Main lobby decorative light fixture has 3 broken bulbs and dimmer switch faulty.",
-    BuildingID: "Business Bay Tower",
-    UnitID: "LOBBY",
-    Floor: "Ground Floor",
-    Priority: "Medium",
-    Category: "Electrical",
-    Status: "COMPLETED",
-    AssignedTo: "Ahmed Khan",
-    AssignedDate: "2026-09-10T08:00:00Z",
-    Supervisor: "Omar Hassan",
-    VendorID: "Bright Electric LLC",
-    RequestedBy: "Building Manager",
-    DueDate: "2026-09-12",
-    EstimatedCost: 2000,
-    AcceptanceStatus: "ACCEPTED",
-    AcceptanceDate: "2026-09-10T08:20:00Z",
-    PreferredTimeSlot: "Morning (8AM - 12PM)",
-    Remarks: "",
-    AcceptanceNotes: "",
-    WorkStatus: "COMPLETED",
-    StartedAt: "2026-09-10T09:00:00Z",
-    PausedAt: null,
-    AccumulatedSeconds: 7200,
-    CompletedAt: "2026-09-10T11:00:00Z",
-    WorkSummary: "Replaced 3 bulbs and dimmer switch. All working.",
-    TechnicianNotes: "Dimmer switch was faulty, replaced with new one.",
-    ProblemResolved: true,
-  },
-];
 
 const getActiveWorkFromStorage = () => {
   try {
@@ -284,16 +99,141 @@ const formatTimeShort = (isoStr) => {
   return new Date(isoStr).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 };
 
+const toTime24 = (value) => {
+  const raw = String(value || "").trim().toLowerCase();
+  if (!raw) return "";
+  const match = raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/);
+  if (!match) return "";
+  let hours = parseInt(match[1], 10);
+  if (match[3] === "pm" && hours < 12) hours += 12;
+  if (match[3] === "am" && hours === 12) hours = 0;
+  return `${String(hours).padStart(2, "0")}:${match[2]}`;
+};
+
+const formatTime12 = (value) => {
+  const time24 = toTime24(value);
+  if (!time24) return value ? String(value) : "-";
+  const [rawHours, minutes] = time24.split(":");
+  const hours24 = Number(rawHours);
+  const suffix = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+  return `${hours12}:${minutes} ${suffix}`;
+};
+
+const getTodayDateValue = () => {
+  const now = new Date();
+  const offsetMs = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+};
+
+const API_STATUS_TO_WORK_STATUS = {
+  ASSIGNED: "ASSIGNED",
+  UNASSIGNED: "ASSIGNED",
+  IN_PROGRESS: "IN_PROGRESS",
+  ESCALATED: "ASSIGNED",
+  REASSIGNED: "ASSIGNED",
+  COMPLETED_FOR_APPROVAL: "COMPLETED",
+  COMPLETE_VERIFIED: "COMPLETED",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
+};
+
+const mapRequestDetail = (row) => ({
+  Title: row?.IssueTitle || "",
+  Description: row?.IssueDescription || "",
+  BuildingID: row?.BuildingID || "",
+  UnitID: row?.UnitID || "",
+  Floor: row?.RoomFloor || "",
+  Priority: row?.Priority || "Medium",
+  Category: row?.Category || "",
+  SubCategory: row?.SubCategory || "",
+  RequestedBy: row?.RequestedBy || "",
+  RequesterContractNo: row?.RequesterContractNo || "",
+  RequesterContact: row?.RequesterContact || "",
+  RequestSource: row?.RequestSource || "",
+  WarrantyStatus: row?.WarrantyStatus || "",
+  Remarks: row?.Remarks || "",
+});
+
+const mapAssignmentRow = (row, detail, deptNo = "") => {
+  const apiStatus = String(row?.main_Status || row?.ModeofOperation || "ASSIGNED")
+    .trim()
+    .toUpperCase();
+  const rawMode = String(row?.ModeofOperation || "").trim().toUpperCase();
+  const workStatus =
+    rawMode === "IN_PROGRESS"
+      ? "IN_PROGRESS"
+      : rawMode === "COMPLETED" || rawMode === "COMPLETED_FOR_APPROVAL" || rawMode === "COMPLETE_VERIFIED"
+        ? "COMPLETED"
+        : API_STATUS_TO_WORK_STATUS[apiStatus] || "ASSIGNED";
+  return {
+    MaintenanceID: row?.TicketNo,
+    TicketNo: row?.TicketNo ?? "",
+    MainStatus: String(row?.main_Status || "").trim().toUpperCase(),
+    AssignID: row?.AssignID ?? row?.assignid ?? 0,
+    EmployeeID: row?.EmployeeID || "",
+    DeptNo: row?.DeptNo || deptNo,
+    Title: detail?.Title || `Ticket #${row?.TicketNo ?? "-"}`,
+    Description: detail?.Description || "",
+    BuildingID: detail?.BuildingID || "",
+    UnitID: detail?.UnitID || "",
+    Floor: detail?.Floor || "",
+    Priority: detail?.Priority || "Medium",
+    Category: detail?.Category || "",
+    SubCategory: detail?.SubCategory || "",
+    RequestedBy: detail?.RequestedBy || "",
+    RequesterContractNo: detail?.RequesterContractNo || "",
+    RequesterContact: detail?.RequesterContact || "",
+    RequestSource: detail?.RequestSource || "",
+    WarrantyStatus: detail?.WarrantyStatus || "",
+    Remarks: detail?.Remarks || "",
+    VendorID: "",
+    Supervisor: "",
+    AssignedTo: row?.EmployeeID || "",
+    AssignedDate: row?.EntryDate || "",
+    AssignedBy: row?.EntryBy || "",
+    DueDate: String(row?.DueDate || "").split("T")[0],
+    PreferredTimeSlot: row?.PreferredTime || "",
+    EstimatedCost: row?.EstimatedCost ?? "",
+    Status: apiStatus,
+    WorkStatus: workStatus,
+    AcceptanceStatus:
+      rawMode === "ACCEPTED"
+        ? "ACCEPTED"
+        : workStatus === "CANCELLED"
+          ? "REJECTED"
+          : "PENDING",
+    AcceptanceDate: null,
+    AcceptanceNotes: "",
+    StartedAt: null,
+    PausedAt: null,
+    AccumulatedSeconds: 0,
+    CompletedAt: null,
+    WorkSummary: "",
+    TechnicianNotes: "",
+    ProblemResolved: null,
+  };
+};
+
 const StaffAssignments = () => {
   const navigate = useNavigate();
   const currentUser = localStorage.getItem("currentUserName") || "";
+  const companyCode = localStorage.getItem("companyCode") || "";
+  const department = localStorage.getItem("currentSelectedDepartment") || "MAIN";
+  let apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+  const BASE_URL = apiPaths[0]?.API_CONFIG || "";
 
   const [assignments, setAssignments] = useState([]);
+  const [employeeIdInput, setEmployeeIdInput] = useState("EMP1122");
+  const [employeeId, setEmployeeId] = useState("");
+  const [assignmentDate, setAssignmentDate] = useState(getTodayDateValue);
+  const [loadingAssignments, setLoadingAssignments] = useState(false);
+  const [assignmentsLoaded, setAssignmentsLoaded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("-");
   const [filterAcceptance, setFilterAcceptance] = useState("-");
   const [filterPriority, setFilterPriority] = useState("-");
-  const [activeTab, setActiveTab] = useState("In Progress");
+  const [activeTab, setActiveTab] = useState("Requests");
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
 
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -301,6 +241,7 @@ const StaffAssignments = () => {
   const [acceptNote, setAcceptNote] = useState("");
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
+  const [reasonViewAssignment, setReasonViewAssignment] = useState(null);
 
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [completingAssignment, setCompletingAssignment] = useState(null);
@@ -342,28 +283,100 @@ const StaffAssignments = () => {
     return (workState.accumulatedSeconds || 0) + Math.max(0, activeSeconds);
   }, []);
 
-  useEffect(() => {
-    const myAssignments = dummyAssignments.filter(
-      (a) => a.AssignedTo === currentUser
-    );
-    setAssignments(myAssignments.length > 0 ? myAssignments : dummyAssignments);
+  const fetchTicketDetails = useCallback(
+    async (ticketNo) => {
+      try {
+        const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEREQUESTEDIT/-/-/-/${ticketNo}/${department}/1900-01-01/1900-01-01/-/-/-`;
+        const res = await axios.get(url);
+        const rawData = Array.isArray(res.data) ? res.data : res.data?.data || [];
+        return mapRequestDetail(rawData[0]);
+      } catch (err) {
+        console.error("Failed to fetch ticket details:", err);
+        return null;
+      }
+    },
+    [BASE_URL, companyCode, department]
+  );
 
+  const fetchEmployeeAssignments = useCallback(
+    async (empId, date) => {
+      const id = String(empId || "").trim();
+      const day = String(date || "").trim();
+      if (!id || !day) return [];
+      // const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEASSIGNLIST/${encodeURIComponent(
+      //   id
+      // )}/-/-/-/${encodeURIComponent(department)}/${encodeURIComponent(day)}/1900-01-01/-/-/-`;
+      const url = `${BASE_URL}/api/CRMTaskMainListFilter/${companyCode}/SERVICEASSIGNLIST/${encodeURIComponent(
+        id
+      )}/-/-/-/${encodeURIComponent(department)}/${encodeURIComponent(day)}/1900-01-01/-/-/-`;
+      const res = await axios.get(url);
+      const rawData = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      const details = await Promise.all(
+        rawData.map((row) => fetchTicketDetails(row?.TicketNo))
+      );
+      return rawData.map((row, index) => mapAssignmentRow(row, details[index], department));
+    },
+    [BASE_URL, companyCode, department, fetchTicketDetails]
+  );
+
+  const loadAssignments = useCallback(
+    async (options = {}) => {
+      const { silent = false } = options;
+      const id = String(employeeId || "").trim();
+      const day = String(assignmentDate || "").trim();
+      if (!id || !day) {
+        if (!silent) {
+          setAssignments([]);
+          setAssignmentsLoaded(true);
+          showSnackbar("Enter an employee ID and a date to load assignments.", "warning");
+        }
+        return;
+      }
+      try {
+        if (!silent) setLoadingAssignments(true);
+        const data = await fetchEmployeeAssignments(id, day);
+        setAssignments(data);
+        setAssignmentsLoaded(true);
+      } catch (err) {
+        console.error("Failed to fetch employee assignments:", err);
+        setAssignments([]);
+        setAssignmentsLoaded(true);
+        if (!silent) {
+          showSnackbar("Unable to load assignments. Please try again.", "error");
+        }
+      } finally {
+        if (!silent) setLoadingAssignments(false);
+      }
+    },
+    [employeeId, assignmentDate, fetchEmployeeAssignments]
+  );
+
+  useEffect(() => {
     const stored = getActiveWorkFromStorage();
     if (stored && stored.technicianId === currentUser) {
-      const matchingAssignment = dummyAssignments.find(
-        (a) => a.MaintenanceID === stored.assignmentId && a.WorkStatus === stored.status
-      );
-      if (matchingAssignment) {
-        setActiveWork(stored);
-      } else {
-        saveActiveWorkToStorage(null);
-      }
+      setActiveWork(stored);
     } else if (stored && stored.technicianId !== currentUser) {
       saveActiveWorkToStorage(null);
     }
 
     setAllItemRequests(getItemRequestsFromStorage());
   }, [currentUser]);
+
+  useEffect(() => {
+    if (activeWork && assignments.length > 0) {
+      const found = assignments.find((a) => a.MaintenanceID === activeWork.assignmentId);
+      if (!found) {
+        setActiveWork(null);
+        saveActiveWorkToStorage(null);
+      }
+    }
+  }, [assignments, activeWork]);
+
+  useEffect(() => {
+    if (employeeId && assignmentDate) {
+      loadAssignments();
+    }
+  }, [employeeId, assignmentDate]);
 
   useEffect(() => {
     if (activeWork && activeWork.status === "IN_PROGRESS") {
@@ -396,18 +409,20 @@ const StaffAssignments = () => {
   };
 
   const todayMetrics = useMemo(() => {
-    const today = new Date().toISOString().split("T")[0];
-    const todayAssignments = assignments.filter((a) => {
-      const assigned = a.AssignedDate || a.AcceptanceDate;
-      return assigned && assigned.startsWith(today);
-    });
-    const assigned = todayAssignments.filter((a) => getEffectiveStatus(a) === "ASSIGNED").length;
-    const inProgress = todayAssignments.filter((a) => getEffectiveStatus(a) === "IN_PROGRESS").length;
-    const paused = todayAssignments.filter((a) => getEffectiveStatus(a) === "PAUSED").length;
-    const completed = todayAssignments.filter((a) => getEffectiveStatus(a) === "COMPLETED").length;
+    const day = String(assignmentDate || "").trim();
+    const dayAssignments = day
+      ? assignments.filter((a) => {
+        const assigned = a.AssignedDate || a.AcceptanceDate;
+        return assigned && String(assigned).slice(0, 10) === day;
+      })
+      : assignments;
+    const assigned = dayAssignments.filter((a) => getEffectiveStatus(a) === "ASSIGNED").length;
+    const inProgress = dayAssignments.filter((a) => getEffectiveStatus(a) === "IN_PROGRESS").length;
+    const paused = dayAssignments.filter((a) => getEffectiveStatus(a) === "PAUSED").length;
+    const completed = dayAssignments.filter((a) => getEffectiveStatus(a) === "COMPLETED").length;
 
     let totalWorkSeconds = 0;
-    assignments.forEach((a) => {
+    dayAssignments.forEach((a) => {
       if (a.WorkStatus === "COMPLETED" && a.StartedAt && a.CompletedAt) {
         const start = new Date(a.StartedAt).getTime();
         const end = new Date(a.CompletedAt).getTime();
@@ -421,14 +436,14 @@ const StaffAssignments = () => {
     });
 
     return {
-      total: assignments.length,
+      total: dayAssignments.length,
       assigned,
       inProgress,
       paused,
       completed,
       totalWorkSeconds,
     };
-  }, [assignments]);
+  }, [assignments, assignmentDate]);
 
   const tabCounts = useMemo(() => {
     const counts = { "In Progress": 0, Completed: 0, Requests: 0 };
@@ -534,6 +549,48 @@ const StaffAssignments = () => {
     setStartingAssignment(null);
     setBeforePhotos([]);
     showSnackbar("Work started! Timer is now running.");
+  };
+
+  const handleStartWork = async () => {
+    if (!startingAssignment) return;
+    try {
+      const payload = buildAcceptRejectPayload(startingAssignment, "IN_PROGRESS");
+      const res = await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (res.status >= 400) throw new Error(`Server responded ${res.status}`);
+      confirmStartWork();
+    } catch (err) {
+      console.error("Failed to start work:", err);
+      showSnackbar("Failed to start work. Please try again.", "error");
+    }
+  };
+
+  const handleComplete = async () => {
+    if (!workSummary.trim()) {
+      showSnackbar("Please provide a work summary.", "error");
+      return;
+    }
+    if (!problemResolved && revisitRequired && !revisitReason) {
+      showSnackbar("Please select a reason for revisit.", "error");
+      return;
+    }
+    if (!completingAssignment) return;
+    try {
+      const payload = buildAcceptRejectPayload(completingAssignment, "COMPLETED");
+      const res = await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (res.status >= 400) throw new Error(`Server responded ${res.status}`);
+      confirmComplete();
+    } catch (err) {
+      console.error("Failed to complete work:", err);
+      showSnackbar("Failed to complete work. Please try again.", "error");
+    }
   };
 
   const startWork = (assignment) => {
@@ -757,17 +814,56 @@ const StaffAssignments = () => {
     setShowDetailModal(true);
   };
 
-  const handleAccept = (assignment) => {
-    setAssignments((prev) =>
-      prev.map((a) =>
-        a.MaintenanceID === assignment.MaintenanceID
-          ? { ...a, AcceptanceStatus: "ACCEPTED", AcceptanceDate: new Date().toISOString(), AcceptanceNotes: acceptNote, WorkStatus: "ASSIGNED" }
-          : a
-      )
-    );
-    showSnackbar("Assignment accepted successfully!");
-    setShowDetailModal(false);
-    setAcceptNote("");
+  const buildAcceptRejectPayload = (assignment, action) => {
+    const now = new Date().toISOString();
+    return [{
+      CmpCode: companyCode,
+      mode: "STATUS",
+      AssignID: assignment?.AssignID ?? 0,
+      TicketNo: assignment?.TicketNo ?? assignment?.MaintenanceID ?? 0,
+      DeptNo: assignment?.DeptNo || department,
+      ModeofOperation: action,
+      EmployeeID: assignment?.EmployeeID || employeeId || "",
+
+      DueDate: assignment?.DueDate
+        ? String(assignment.DueDate).split("T")[0]
+        : getTodayDateValue(),
+      PreferredTime: assignment?.PreferredTimeSlot || assignment?.PreferredTime || "",
+      EstimatedCost:
+        assignment?.EstimatedCost !== "" && assignment?.EstimatedCost != null
+          ? Number(assignment.EstimatedCost)
+          : 0,
+      EntryDate: assignment?.AssignedDate || now,
+      EntryBy: assignment?.AssignedBy || currentUser || "admin",
+      EditDate: null,
+      // EditBy: action,
+      EditBy: null,
+    }];
+  };
+
+  const handleAccept = async (assignment) => {
+    try {
+      const payload = buildAcceptRejectPayload(assignment, "ACCEPTED");
+      const res = await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (res.status >= 400) throw new Error(`Server responded ${res.status}`);
+      setAssignments((prev) =>
+        prev.map((a) =>
+          a.MaintenanceID === assignment.MaintenanceID
+            ? { ...a, AcceptanceStatus: "ACCEPTED", AcceptanceDate: new Date().toISOString(), AcceptanceNotes: acceptNote, WorkStatus: "ASSIGNED" }
+            : a
+        )
+      );
+      showSnackbar("Assignment accepted successfully!");
+      setShowDetailModal(false);
+      setAcceptNote("");
+    } catch (err) {
+      console.error("Failed to accept assignment:", err);
+      showSnackbar("Failed to accept assignment. Please try again.", "error");
+    }
   };
 
   const handleReject = (assignment) => {
@@ -776,22 +872,37 @@ const StaffAssignments = () => {
     setShowRejectModal(true);
   };
 
-  const confirmReject = () => {
+
+
+
+  const confirmReject = async () => {
     if (!rejectReason.trim()) {
       showSnackbar("Please provide a reason for rejection.", "error");
       return;
     }
-    setAssignments((prev) =>
-      prev.map((a) =>
-        a.MaintenanceID === selectedAssignment.MaintenanceID
-          ? { ...a, AcceptanceStatus: "REJECTED", AcceptanceDate: new Date().toISOString(), AcceptanceNotes: rejectReason.trim() }
-          : a
-      )
-    );
-    showSnackbar("Assignment rejected.", "warning");
-    setShowRejectModal(false);
-    setShowDetailModal(false);
-    setRejectReason("");
+    try {
+      const payload = buildAcceptRejectPayload(selectedAssignment, "REJECTED");
+      const res = await axios.post(
+        `${BASE_URL}/api/ServiceRequestAssignmentCRM`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (res.status >= 400) throw new Error(`Server responded ${res.status}`);
+      setAssignments((prev) =>
+        prev.map((a) =>
+          a.MaintenanceID === selectedAssignment.MaintenanceID
+            ? { ...a, AcceptanceStatus: "REJECTED", AcceptanceDate: new Date().toISOString(), AcceptanceNotes: rejectReason.trim() }
+            : a
+        )
+      );
+      showSnackbar("Assignment rejected.", "warning");
+      setShowRejectModal(false);
+      setShowDetailModal(false);
+      setRejectReason("");
+    } catch (err) {
+      console.error("Failed to reject assignment:", err);
+      showSnackbar("Failed to reject assignment. Please try again.", "error");
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -823,6 +934,26 @@ const StaffAssignments = () => {
     COMPLETED: { bg: "bg-emerald-100", text: "text-emerald-700" },
     REQUIRES_FOLLOW_UP: { bg: "bg-orange-100", text: "text-orange-700" },
     REJECTED: { bg: "bg-red-100", text: "text-red-700" },
+  };
+
+  const apiStatusConfig = {
+    ASSIGNED: { bg: "bg-violet-100", text: "text-violet-700" },
+    ESCALATED: { bg: "bg-red-100", text: "text-red-700" },
+    REASSIGNED: { bg: "bg-cyan-100", text: "text-cyan-700" },
+    COMPLETED_FOR_APPROVAL: { bg: "bg-blue-100", text: "text-blue-700" },
+    COMPLETE_VERIFIED: { bg: "bg-emerald-100", text: "text-emerald-700" },
+    CANCELLED: { bg: "bg-slate-100", text: "text-slate-600" },
+  };
+
+  const getApiStatusLabel = (status) => {
+    const raw = String(status || "").trim().toUpperCase();
+    if (raw === "COMPLETED_FOR_APPROVAL") return "Complete (For Approval)";
+    if (raw === "COMPLETE_VERIFIED") return "Complete (Verified)";
+    return raw.replace(/_/g, " ") || "-";
+  };
+
+  const handleLoadClick = () => {
+    setEmployeeId(String(employeeIdInput || "").trim());
   };
 
   const hasActiveFilters = filterStatus !== "-" || filterAcceptance !== "-" || filterPriority !== "-";
@@ -982,6 +1113,64 @@ const StaffAssignments = () => {
         </button>
       </div>
 
+      {/* Employee / Date Loader */}
+      <section className="px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div className="lg:col-span-2">
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Employee ID</label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><User className="w-4 h-4" /></span>
+                <input
+                  type="text"
+                  value={employeeIdInput}
+                  onChange={(e) => setEmployeeIdInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleLoadClick(); }}
+                  placeholder="e.g. EMP1122"
+                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all uppercase"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assignment Date</label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><Calendar className="w-4 h-4" /></span>
+                <input
+                  type="date"
+                  value={assignmentDate}
+                  onChange={(e) => setAssignmentDate(e.target.value)}
+                  className="w-full pl-10 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleLoadClick}
+                disabled={loadingAssignments}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-bold shadow-sm transition-all disabled:opacity-60"
+              >
+                <Search size={15} /> {loadingAssignments ? "Loading..." : "Load Assignments"}
+              </button>
+              <button
+                onClick={() => loadAssignments({ silent: false })}
+                disabled={loadingAssignments}
+                title="Refresh"
+                className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-all disabled:opacity-60"
+              >
+                <RefreshCw size={16} className={loadingAssignments ? "animate-spin" : ""} />
+              </button>
+            </div>
+          </div>
+          {assignmentsLoaded && !loadingAssignments && (
+            <p className="text-[11px] text-slate-400 mt-3">
+              Showing {assignments.length} assignment{assignments.length === 1 ? "" : "s"} for{" "}
+              <span className="font-semibold text-slate-600">{employeeId || "-"}</span> on{" "}
+              <span className="font-semibold text-slate-600">{formatDate(assignmentDate)}</span>
+            </p>
+          )}
+        </div>
+      </section>
+
       {/* Today's Summary */}
       <section className="py-4">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
@@ -1107,31 +1296,29 @@ const StaffAssignments = () => {
 
         {/* Tabs */}
         <div className="flex items-center gap-1 mb-4 bg-white rounded-xl border border-slate-200/80 shadow-sm p-1.5">
-          {["In Progress", "Completed", "Requests"].map((tab) => (
+          {["Requests", "In Progress", "Completed"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 relative px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
-                activeTab === tab
+              className={`flex-1 relative px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${activeTab === tab
                   ? tab === "In Progress"
                     ? "text-blue-700 bg-blue-50 border border-blue-200 shadow-sm"
                     : tab === "Completed"
                       ? "text-emerald-700 bg-emerald-50 border border-emerald-200 shadow-sm"
                       : "text-violet-700 bg-violet-50 border border-violet-200 shadow-sm"
                   : "text-slate-500 hover:text-slate-700 hover:bg-slate-50 border border-transparent"
-              }`}
+                }`}
             >
               <span className="flex items-center justify-center gap-2">
                 {tab}
-                <span className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold ${
-                  activeTab === tab
+                <span className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold ${activeTab === tab
                     ? tab === "In Progress"
                       ? "bg-blue-600 text-white"
                       : tab === "Completed"
                         ? "bg-emerald-600 text-white"
                         : "bg-violet-600 text-white"
                     : "bg-slate-200 text-slate-600"
-                }`}>
+                  }`}>
                   {tabCounts[tab]}
                 </span>
               </span>
@@ -1141,19 +1328,33 @@ const StaffAssignments = () => {
 
         {/* Assignment Cards */}
         <div className="space-y-3">
-          {filteredAssignments.length === 0 ? (
+          {loadingAssignments ? (
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-12 text-center">
+              <RefreshCw size={32} className="text-violet-400 mx-auto mb-3 animate-spin" />
+              <p className="text-sm text-slate-400 font-medium">Loading assignments...</p>
+            </div>
+          ) : filteredAssignments.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-12 text-center">
               <Briefcase size={40} className="text-slate-300 mx-auto mb-3" />
               <p className="text-sm text-slate-400 font-medium">No assignments found.</p>
+              {assignmentsLoaded && (
+                <p className="text-xs text-slate-400 mt-1">
+                  Try a different employee ID or assignment date.
+                </p>
+              )}
             </div>
           ) : (
             filteredAssignments.map((a) => {
               const effectiveStatus = getEffectiveStatus(a);
               const pri = priorityConfig[a.Priority] || priorityConfig.Medium;
               const wsc = workStatusConfig[effectiveStatus] || workStatusConfig.ASSIGNED;
+              const apiStatusRaw = String(a.Status || "").trim().toUpperCase();
+              const asc = apiStatusConfig[apiStatusRaw];
               const isActive = activeWork && activeWork.assignmentId === a.MaintenanceID;
               const isCompleted = effectiveStatus === "COMPLETED" || effectiveStatus === "REQUIRES_FOLLOW_UP";
-              const canStart = a.AcceptanceStatus === "ACCEPTED" && !isCompleted && !activeWork;
+              const isCancelled = apiStatusRaw === "CANCELLED";
+              const isScheduled = a.MainStatus === "SCHEDULED";
+              const canStart = a.AcceptanceStatus === "ACCEPTED" && !isCompleted && !isCancelled && !isActive;
               const canPause = isActive && activeWork.status === "IN_PROGRESS";
               const canResume = isActive && activeWork.status === "PAUSED";
               const today = new Date().toISOString().split("T")[0];
@@ -1172,7 +1373,7 @@ const StaffAssignments = () => {
 
               return (
                 <div
-                  key={a.MaintenanceID}
+                  key={`${a.MaintenanceID}-${a.AssignID}-${a.EmployeeID}-${a.Status}`}
                   onClick={() => openDetail(a)}
                   className={`bg-white rounded-2xl border shadow-sm transition-all cursor-pointer hover:shadow-md ${isActive ? "border-blue-300 shadow-md shadow-blue-500/10" : "border-slate-200/80"} ${isOverdue ? "border-l-4 border-l-red-400" : ""}`}
                 >
@@ -1181,23 +1382,42 @@ const StaffAssignments = () => {
                       {/* Left: Assignment Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">WO-{a.MaintenanceID}</span>
+                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Ticket #{a.TicketNo || a.MaintenanceID}</span>
                           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${pri.bg} ${pri.text}`}>{a.Priority}</span>
                           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${wsc.bg} ${wsc.text}`}>{effectiveStatus?.replace(/_/g, " ")}</span>
+                          {asc && apiStatusRaw !== effectiveStatus && (
+                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${asc.bg} ${asc.text}`}>{getApiStatusLabel(apiStatusRaw)}</span>
+                          )}
+                          {/* {a.AcceptanceStatus === "PENDING" && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Awaiting Acceptance</span>
+                          )} */}
+                          {a.AcceptanceStatus === "ACCEPTED" && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Accepted</span>
+                          )}
+                          {a.AcceptanceStatus === "REJECTED" && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); setReasonViewAssignment(a); }}
+                              title="Click to see rejection reason"
+                              className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full inline-flex items-center gap-1 bg-red-100 text-red-700 hover:bg-red-200 transition-colors cursor-pointer"
+                            >
+                              <XCircle size={10} /> Rejected
+                            </button>
+                          )}
                           {isOverdue && <span className="text-[10px] font-bold text-red-600 flex items-center gap-0.5"><AlertTriangle size={10} /> Overdue</span>}
                         </div>
                         <h3 className="text-sm font-bold text-slate-800 mb-0.5">{a.Title}</h3>
                         <div className="flex items-center gap-3 text-xs text-slate-500">
-                          <span>{a.BuildingID}</span>
+                          <span>Building ID: {a.BuildingID}</span>
                           <span className="text-slate-300">/</span>
-                          <span>{a.UnitID}</span>
-                          {a.Category && <><span className="text-slate-300">/</span><span>{a.Category}</span></>}
+                          <span>Unit ID:{a.UnitID}</span>
+                          {a.Category && <><span className="text-slate-300">/</span><span>Category: {a.Category}</span></>}
                         </div>
                         <div className="flex items-center gap-3 mt-1.5 text-[11px] text-slate-400">
                           <span>Assigned: {formatDate(a.AssignedDate || a.AcceptanceDate)}</span>
-                          {a.Supervisor && <><span className="text-slate-300">/</span><span>Supervisor: {a.Supervisor}</span></>}
+                          {a.PreferredTimeSlot && <><span className="text-slate-300">/</span><span>Slot: {formatTime12(a.PreferredTimeSlot)}</span></>}
                           <span className="text-slate-300">/</span>
                           <span>Due: {formatDate(a.DueDate)}</span>
+                          {Number(a.EstimatedCost) > 0 && <><span className="text-slate-300">/</span><span>Est: {a.EstimatedCost}h</span></>}
                           {getItemRequestCount(a.MaintenanceID) > 0 && (
                             <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
                               <Package size={10} /> {getItemRequestCount(a.MaintenanceID)} item request{getItemRequestCount(a.MaintenanceID) > 1 ? "s" : ""}
@@ -1256,7 +1476,7 @@ const StaffAssignments = () => {
 
                         {/* Action Buttons */}
                         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          {a.AcceptanceStatus === "PENDING" && (
+                          {a.AcceptanceStatus === "PENDING" && activeTab !== "In Progress" && activeTab !== "Completed" && (
                             <>
                               <button onClick={() => handleReject(a)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
                                 <XCircle size={12} /> Reject
@@ -1267,9 +1487,23 @@ const StaffAssignments = () => {
                             </>
                           )}
                           {canStart && (
-                            <button onClick={() => startWork(a)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
-                              <Play size={12} /> Start Work
-                            </button>
+                            isScheduled ? (
+                              <button onClick={() => startWork(a)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
+                                <Play size={12} /> Start Work
+                              </button>
+                            ) : (
+                              <Tooltip title="Your task hasn't scheduled yet" arrow>
+                                <span className="inline-flex">
+                                  <button
+                                    disabled
+                                    onClick={() => startWork(a)}
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600/40 text-white/70 rounded-lg text-xs font-bold cursor-not-allowed"
+                                  >
+                                    <Play size={12} /> Start Work
+                                  </button>
+                                </span>
+                              </Tooltip>
+                            )
                           )}
                           {canPause && (
                             <button onClick={() => pauseWork(a)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
@@ -1331,7 +1565,7 @@ const StaffAssignments = () => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">WO-{selectedAssignment.MaintenanceID}</span>
+                    <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Ticket #{selectedAssignment.TicketNo || selectedAssignment.MaintenanceID}</span>
                     <h3 className="text-lg font-bold text-slate-900">{selectedAssignment.Title}</h3>
                   </div>
                   <p className="text-xs text-slate-500">{selectedAssignment.BuildingID} - {selectedAssignment.UnitID}</p>
@@ -1343,7 +1577,7 @@ const StaffAssignments = () => {
             </div>
 
             <div className="p-5 space-y-5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Priority</p>
                   <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mt-1 inline-block ${priorityConfig[selectedAssignment.Priority]?.bg || "bg-slate-100"} ${priorityConfig[selectedAssignment.Priority]?.text || "text-slate-600"}`}>{selectedAssignment.Priority}</span>
@@ -1351,6 +1585,12 @@ const StaffAssignments = () => {
                 <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Work Status</p>
                   <div className="mt-1"><StatusBadge status={getEffectiveStatus(selectedAssignment)} /></div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Acceptance</p>
+                  <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mt-1 inline-block ${selectedAssignment.AcceptanceStatus === "ACCEPTED" ? "bg-emerald-100 text-emerald-700" : selectedAssignment.AcceptanceStatus === "REJECTED" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                    {selectedAssignment.AcceptanceStatus || "PENDING"}
+                  </span>
                 </div>
                 <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Due Date</p>
@@ -1371,7 +1611,9 @@ const StaffAssignments = () => {
                 <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Requested By</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.RequestedBy}</p></div>
                 <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vendor</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.VendorID || "N/A"}</p></div>
                 <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Supervisor</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.Supervisor || "N/A"}</p></div>
-                <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Time Slot</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.PreferredTimeSlot || "Any Time"}</p></div>
+                <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Time Slot</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.PreferredTimeSlot ? formatTime12(selectedAssignment.PreferredTimeSlot) : "Any Time"}</p></div>
+                <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned To</span><p className="text-sm text-slate-700 mt-1">{selectedAssignment.EmployeeID || selectedAssignment.AssignedTo || "N/A"}</p></div>
+                <div><span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assignment Status</span><p className="text-sm font-semibold text-slate-700 mt-1">{getApiStatusLabel(selectedAssignment.Status)}</p></div>
               </div>
 
               {getEffectiveStatus(selectedAssignment) !== "ASSIGNED" && (
@@ -1418,7 +1660,7 @@ const StaffAssignments = () => {
 
             <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
               <button onClick={() => setShowDetailModal(false)} className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all">Close</button>
-              {selectedAssignment.AcceptanceStatus === "PENDING" && (
+              {selectedAssignment.AcceptanceStatus === "PENDING" && activeTab !== "In Progress" && activeTab !== "Completed" && (
                 <>
                   <button onClick={() => handleReject(selectedAssignment)} className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
                     <XCircle size={14} /> Reject
@@ -1427,6 +1669,25 @@ const StaffAssignments = () => {
                     <CheckCircle size={14} /> Accept
                   </button>
                 </>
+              )}
+              {selectedAssignment.AcceptanceStatus === "ACCEPTED" && !(activeWork && activeWork.assignmentId === selectedAssignment.MaintenanceID) && getEffectiveStatus(selectedAssignment) !== "COMPLETED" && getEffectiveStatus(selectedAssignment) !== "REQUIRES_FOLLOW_UP" && String(selectedAssignment.Status || "").toUpperCase() !== "CANCELLED" && (
+                String(selectedAssignment.MainStatus || "").toUpperCase() === "SCHEDULED" ? (
+                  <button onClick={() => startWork(selectedAssignment)} className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
+                    <Play size={14} /> Start Work
+                  </button>
+                ) : (
+                  <Tooltip title="Your task hasn't scheduled yet" arrow>
+                    <span className="inline-flex">
+                      <button
+                        disabled
+                        onClick={() => startWork(selectedAssignment)}
+                        className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600/40 text-white/70 rounded-lg text-sm font-bold cursor-not-allowed"
+                      >
+                        <Play size={14} /> Start Work
+                      </button>
+                    </span>
+                  </Tooltip>
+                )
               )}
             </div>
           </div>
@@ -1465,6 +1726,37 @@ const StaffAssignments = () => {
         </div>
       )}
 
+      {/* Reject Reason Modal */}
+      {reasonViewAssignment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+            <div className="p-5 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                  <XCircle size={18} className="text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">Rejected Assignment</h3>
+                  <p className="text-xs text-slate-500 truncate max-w-[250px]">Ticket #{reasonViewAssignment.TicketNo || reasonViewAssignment.MaintenanceID} &middot; {reasonViewAssignment.Title}</p>
+                </div>
+              </div>
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rejection Reason</span>
+                <p className="text-sm text-slate-700 mt-1 bg-red-50 border border-red-200 rounded-lg p-3 whitespace-pre-wrap">{reasonViewAssignment.AcceptanceNotes || "No reason provided."}</p>
+              </div>
+              {reasonViewAssignment.AcceptanceDate && (
+                <p className="text-[11px] text-slate-400">Rejected on {formatDateTime(reasonViewAssignment.AcceptanceDate)}</p>
+              )}
+            </div>
+            <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+              <button onClick={() => setReasonViewAssignment(null)} className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Start Work Modal */}
       {showStartWorkModal && startingAssignment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -1476,7 +1768,7 @@ const StaffAssignments = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Start Work</h3>
-                  <p className="text-xs text-slate-500">WO-{startingAssignment.MaintenanceID} &middot; {startingAssignment.Title}</p>
+                  <p className="text-xs text-slate-500">Ticket #{startingAssignment.TicketNo || startingAssignment.MaintenanceID} &middot; {startingAssignment.Title}</p>
                 </div>
               </div>
             </div>
@@ -1527,7 +1819,7 @@ const StaffAssignments = () => {
             </div>
             <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
               <button onClick={() => { setShowStartWorkModal(false); setStartingAssignment(null); setBeforePhotos([]); }} className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all">Cancel</button>
-              <button onClick={confirmStartWork} className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
+              <button onClick={handleStartWork} className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
                 <Play size={14} /> Start Work
               </button>
             </div>
@@ -1546,7 +1838,7 @@ const StaffAssignments = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Request Items</h3>
-                  <p className="text-xs text-slate-500">WO-{itemRequestAssignment.MaintenanceID} &middot; {itemRequestAssignment.Title}</p>
+                  <p className="text-xs text-slate-500">Ticket #{itemRequestAssignment.TicketNo || itemRequestAssignment.MaintenanceID} &middot; {itemRequestAssignment.Title}</p>
                 </div>
               </div>
               <button onClick={() => { setShowItemRequestModal(false); setItemRequestAssignment(null); setItemRequestRows([{ ItemCode: "", ItemName: "", Description: "", Quantity: 1, StockQty: 0, Unit: "pieces", Urgency: "Medium", Notes: "", ItemImage: null }]); setCurrentRowIndex(0); }} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
@@ -1720,7 +2012,7 @@ const StaffAssignments = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Complete Maintenance</h3>
-                  <p className="text-xs text-slate-500">WO-{completingAssignment.MaintenanceID} &middot; {completingAssignment.Title}</p>
+                  <p className="text-xs text-slate-500">Ticket #{completingAssignment.TicketNo || completingAssignment.MaintenanceID} &middot; {completingAssignment.Title}</p>
                 </div>
               </div>
             </div>
@@ -1844,7 +2136,7 @@ const StaffAssignments = () => {
             </div>
             <div className="border-t border-slate-100 p-5 flex items-center justify-end gap-3">
               <button onClick={() => { setShowCompleteModal(false); setCompletingAssignment(null); }} className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all">Cancel</button>
-              <button onClick={confirmComplete} className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
+              <button onClick={handleComplete} className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all">
                 <Square size={14} /> Complete Work
               </button>
             </div>

@@ -138,6 +138,9 @@ const SearchableSelect = ({
                 key={val}
                 className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-200"
               >
+                {opt?.image && (
+                  <img src={opt.image} alt={label} className="w-4 h-4 rounded-full object-cover border border-indigo-200" />
+                )}
                 {label}
                 {!disabled && (
                   <button
@@ -238,14 +241,22 @@ const SearchableSelect = ({
                       )}
                     </span>
                   )}
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center text-indigo-600 font-bold text-xs flex-shrink-0">
-                    {option[labelKey]
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </div>
+                  {option.image ? (
+                    <img
+                      src={option.image}
+                      alt={option[labelKey]}
+                      className="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center text-indigo-600 font-bold text-xs flex-shrink-0">
+                      {option[labelKey]
+                        .split(" ")
+                        .map((w) => w[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-slate-700 truncate">
                       {option[labelKey]}

@@ -71,6 +71,7 @@ const NewReceipt = () => {
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [searchVoucherAccountTerm, setSearchVoucherAccountTerm] = useState("");
   const [frequency, setFrequency] = useState("");
+  const [splitAmount, setSplitAmount] = useState("");
   const [interval, setInterval_] = useState(1);
   const [value, setValue] = useState("ALL");
   const [inputVoucherValue, setInputVoucherValue] = useState("");
@@ -218,84 +219,40 @@ const NewReceipt = () => {
   const [chequeNO, setChequeNO] = useState("");
   const [chequeDate, setChequeDate] = useState("");
   const isChequeRequired = receiptMode === "cheque";
-  const [receiptCheckType, setReceiptCheckType] = useState(null); // "ejari" | "commission" | "deposit" | null
+  const [receiptCheckType, setReceiptCheckType] = useState("null"); // "rent" | "ejari" | "commission" | "deposit" | null
 
   const handleReceiptCheckType = (type) => {
-    setReceiptCheckType((prev) => (prev === type ? null : type));
+    const newType = receiptCheckType === type ? null : type;
+    setReceiptCheckType(newType);
+
+    if (newType) {
+      const amountToAdd =
+        newType === "rent"
+          ? rentFromContract
+          : newType === "ejari"
+            ? ejariAmountFromContract
+            : newType === "commission"
+              ? commissionAmountFromContract
+              : depositAmountFromContract;
+      setSplitAmount(String(Number(amountToAdd) || ""));
+    } else {
+      setSplitAmount("");
+    }
   };
 
   const handleAddReceiptTypeAccount = async () => {
     if (!receiptCheckType) return;
-    const accountToAdd =
-      receiptCheckType === "ejari"
-        ? ejariAccountFromContract
-        : receiptCheckType === "commission"
-          ? commissionAccountFromContract
-          : depositAccountFromContract;
     const amountToAdd =
-      receiptCheckType === "ejari"
-        ? ejariAmountFromContract
-        : receiptCheckType === "commission"
-          ? commissionAmountFromContract
-          : depositAmountFromContract;
-console.log("accountToAdd:",accountToAdd)
-    let accDesc = "";
-    if (accountToAdd) {
-      const matchedAccount = accounts.find(
-        (acc) => acc.ACCOUNT?.trim() === accountToAdd.trim()
-      );
-      accDesc = matchedAccount?.DESCRIPTION || "";
-      if (!accDesc) {
-        try {
-          const apiPaths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
-          const companyCode = localStorage.getItem("companyCode") || "SUNRISEWEB";
-          const url = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountInfo/${companyCode}/Single_Ac/-/${accountToAdd.trim()}`;
-          const res = await axios.get(url);
-          const acc = Array.isArray(res.data) ? res.data[0] : res.data;
-          accDesc = acc?.DESCRIPTION || acc?.AccountName || "";
-        } catch (err) {
-          console.error("Error fetching account info:", err);
-        }
-      }
-    }
+      receiptCheckType === "rent"
+        ? rentFromContract
+        : receiptCheckType === "ejari"
+          ? ejariAmountFromContract
+          : receiptCheckType === "commission"
+            ? commissionAmountFromContract
+            : depositAmountFromContract;
 
-    setEntries((prev) => [
-      ...prev,
-      {
-        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-        account: accountToAdd,
-        description: accDesc,
-        accdesc: accDesc,
-        preserveAccount: true,
-        INV: "",
-        DESCR:
-          receiptCheckType === "ejari"
-            ? "Ejari"
-            : receiptCheckType === "commission"
-              ? "Commission"
-              : receiptCheckType === "deposit"
-                ? "Deposit"
-                : "",
-        ty: "D",
-        AMOUNT: amountToAdd,
-        amount: amountToAdd,
-        FCBalAmt: amountToAdd,
-        CUR: (selectedCurrency || currencies[0])?.curno || "",
-        rate: (selectedCurrency || currencies[0])?.rate || 1,
-        chqNo: "",
-        chqDate: "",
-        docDate: contractPeriodFrom || "",
-        Bank: "",
-        pdcAcc: "",
-        x: "",
-        JOBCODE: "",
-        vatAmt: "",
-        total: "",
-        trn: "",
-      },
-    ]);
-
-    setSelectedAccountsState((prev) => [...prev, true]);
+    setSplitAmount(String(Number(amountToAdd) || ""));
+    // setReceiptCheckType(null)
   };
   const [dataFromEdit, setDataFromEdit] = useState(false);
   //     const [jvRecurringDate, setJvRecurringDate] = useState(
@@ -303,114 +260,7 @@ console.log("accountToAdd:",accountToAdd)
   //   );
   const [jvRecurringDate, setJvRecurringDate] = useState(contractPeriodFrom);
 
-  useEffect(() => {
-    const applyModeAccount = async () => {
-      if (entries.length === 0) return;
-      if (receiptMode === "cheque") {
-        const pdcDesc =
-          (await fetchAccountDescFromApi(pdcAccountFromContract)) ||
-          accounts.find(
-            (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
-          )?.DESCRIPTION ||
-          "";
 
-        const allChequeCorrect = entries
-          .filter((entry) => !entry.preserveAccount)
-          .every(entry =>
-            entry.account === pdcAccountFromContract &&
-            entry.description === pdcDesc &&
-            entry.accdesc === pdcDesc &&
-            entry.pdcAcc === tenantCodeFromContract &&
-            entry.pdc_acc === tenantCodeFromContract
-          );
-
-        if (allChequeCorrect) return;
-
-        setEntries((prev) =>
-          prev.map((entry, i) => {
-            if (entry.preserveAccount) return entry;
-            if (entry.ty === "C") {
-              return {
-                ...entry,
-                account: pdcAccountFromContract,
-                description: pdcDesc,
-                accdesc: pdcDesc,
-                pdcAcc: tenantCodeFromContract,
-                pdc_acc: tenantCodeFromContract,
-              };
-            }
-            if (entry.ty === "D") {
-              return {
-                ...entry,
-                account: pdcAccountFromContract,
-                description: pdcDesc,
-                accdesc: pdcDesc,
-                pdcAcc: tenantCodeFromContract,
-                pdc_acc: tenantCodeFromContract,
-              };
-            }
-            return entry;
-          })
-        );
-        setSelectedAccountsState((prev) => {
-          const updated = prev.map(() => true);
-          return updated;
-        });
-      } else if (receiptMode === "cash") {
-        const cashDesc =
-          (await fetchAccountDescFromApi(cashAccountFromContract)) ||
-          accounts.find(
-            (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
-          )?.DESCRIPTION ||
-          "";
-        const expectedCashDesc = cashDesc || tenantNameFromContract || "";
-
-        const allCashCorrect = entries
-          .filter((entry) => !entry.preserveAccount)
-          .every(entry =>
-            entry.account === (cashAccountFromContract || "") &&
-            entry.description === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
-            entry.accdesc === (entry.ty === "C" ? expectedCashDesc : (cashDesc || "")) &&
-            entry.pdcAcc === tenantCodeFromContract &&
-            entry.pdc_acc === tenantCodeFromContract
-          );
-
-        if (allCashCorrect) return;
-
-        setEntries((prev) =>
-          prev.map((entry, i) => {
-            if (entry.preserveAccount) return entry;
-            if (entry.ty === "C") {
-              return {
-                ...entry,
-                account: cashAccountFromContract || "",
-                description: cashDesc || tenantNameFromContract || "",
-                accdesc: cashDesc || tenantNameFromContract || "",
-                pdcAcc: tenantCodeFromContract,
-                pdc_acc: tenantCodeFromContract,
-              };
-            }
-            if (entry.ty === "D") {
-              return {
-                ...entry,
-                account: cashAccountFromContract || "",
-                description: cashDesc || "",
-                accdesc: cashDesc || "",
-                pdcAcc: tenantCodeFromContract,
-                pdc_acc: tenantCodeFromContract,
-              };
-            }
-            return entry;
-          })
-        );
-        setSelectedAccountsState((prev) => {
-          const updated = prev.map((_, i) => i === 0);
-          return updated;
-        });
-      }
-    };
-    applyModeAccount();
-  }, [receiptMode, entries.length, accounts, pdcAccountFromContract, cashAccountFromContract, tenantCodeFromContract, tenantNameFromContract]);
 
   useEffect(() => {
     fetchVoucherTypeList();
@@ -446,100 +296,6 @@ console.log("accountToAdd:",accountToAdd)
   const initialSeedDoneRef = useRef(false);
 
   useEffect(() => {
-    const seedEntries = async () => {
-      if (entries.length === 0 && !initialSeedDoneRef.current) {
-        initialSeedDoneRef.current = true;
-        const pdcDesc =
-          (await fetchAccountDescFromApi(pdcAccountFromContract)) ||
-          accounts.find(
-            (acc) => acc.ACCOUNT?.trim() === pdcAccountFromContract.trim()
-          )?.DESCRIPTION ||
-          "";
-
-        const cashDesc =
-          (await fetchAccountDescFromApi(cashAccountFromContract)) ||
-          accounts.find(
-            (acc) => acc.ACCOUNT?.trim() === cashAccountFromContract.trim()
-          )?.DESCRIPTION ||
-          "";
-
-        const initialCreditAccount = receiptMode === "cheque"
-          ? pdcAccountFromContract
-          : cashAccountFromContract || "";
-        const initialCreditDesc = receiptMode === "cheque"
-          ? pdcDesc
-          : cashDesc || tenantNameFromContract || "";
-        const initialPdcAcc = tenantCodeFromContract;
-
-        const initialDebitAccount = receiptMode === "cheque"
-          ? pdcAccountFromContract
-        : cashAccountFromContract || "";
-      const initialDebitDesc = receiptMode === "cheque"
-        ? pdcDesc
-        : cashDesc || "";
-
-      const creditEntry = {
-        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-        docDate: "",
-        account: initialCreditAccount,
-        description: initialCreditDesc,
-        accdesc: initialCreditDesc,
-        INV: "",
-        DESCR: "Rent",
-        ty: "C",
-        AMOUNT: tenantAmount,
-        CUR: "",
-        rate: 1,
-        FCBalAmt: 0,
-        credit: tenantAmount,
-        JOBCODE: "",
-        INVDATE: "",
-        vatOn: false,
-        chqNo: "",
-        chqDate: "",
-        Bank: "",
-        pdcAcc: initialPdcAcc,
-        x: "",
-        trn: "",
-      };
-
-      const debitEntry = {
-        companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-        docDate: "",
-        account: initialDebitAccount,
-        description: initialDebitDesc,
-        accdesc: initialDebitDesc,
-        INV: "",
-        DESCR: "",
-        ty: "D",
-        AMOUNT: tenantAmount,
-        CUR: "",
-        rate: 1,
-        FCBalAmt: 0,
-        credit: 0,
-        JOBCODE: "",
-        INVDATE: "",
-        vatOn: false,
-        chqNo: "",
-        chqDate: "",
-        Bank: "",
-        pdcAcc: initialPdcAcc,
-        x: "",
-        trn: "",
-      };
-
-      const newEntries = tenantAmount > 0
-        ? [creditEntry, debitEntry]
-        : [debitEntry];
-
-      setEntries(newEntries);
-      setSelectedAccountsState(newEntries.map(() => true));
-    }
-    };
-    seedEntries();
-  }, [tenantAmount, receiptMode, pdcAccountFromContract, cashAccountFromContract, tenantCodeFromContract, tenantNameFromContract, accounts]);
-
-  useEffect(() => {
     if (contractPeriodFrom && contractPeriodTo && Number(frequency) > 0) {
       const from = new Date(contractPeriodFrom);
       const to = new Date(contractPeriodTo);
@@ -564,9 +320,9 @@ console.log("accountToAdd:",accountToAdd)
     console.log("🚀 ~ Voucher ~ isSelectedAccount:", isSelectedAccount);
   }, [selectedAccountsState]);
 
-  const isChequeFieldsMissing = isChequeRequired && entries.some((entry) => !entry?.chqNo?.trim() || !entry?.chqDate);
+  const isChequeFieldsMissing = isChequeRequired && entries.some((entry) => !entry?.preserveAccount && (!entry?.chqNo?.trim() || !entry?.chqDate));
 
-  const isDisabled =
+  const isDisabled = entries.length > 0 && (
     isCommentEmpty ||
     isCreditZero ||
     isDebitZero ||
@@ -576,7 +332,8 @@ console.log("accountToAdd:",accountToAdd)
     isSelectedAccount ||
     isAnyAmountZero ||
     isChequeFieldsMissing ||
-    (isCreditZero && isDebitZero && isDifferenceZero);
+    (isCreditZero && isDebitZero && isDifferenceZero)
+  );
 
   // const isRecurringDisabled =
   //   isAnyAccountEmpty || !isDifferenceZero || isDebitZero || isCreditZero;
@@ -757,7 +514,7 @@ console.log("accountToAdd:",accountToAdd)
       const url = `${apiPaths[0]?.API_CONFIG}/api/CRMAccountInfo/${companyCode}/Single_Ac/-/${accountCode.trim()}`;
       const res = await axios.get(url);
       const acc = Array.isArray(res.data) ? res.data[0] : res.data;
-          console.log("acc:",acc)
+      console.log("acc:", acc)
 
       return acc?.accdesc || acc?.DESCRIPTION || acc?.AccountName || "";
     } catch (err) {
@@ -808,40 +565,64 @@ console.log("accountToAdd:",accountToAdd)
   };
 
   const handleAddRow = () => {
-    setEntries((prev) => {
-      const lastRow = prev.length > 0 ? prev[prev.length - 1] : null;
-      setTY((tyPrev) => [...tyPrev, lastRow?.ty === "D" ? "C" : "D"]);
-      return [
-        ...prev,
-        {
-          companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
-          account: "",
-          description: "",
-          INV: "",
-          DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
-          ty: lastRow?.ty === "D" ? "C" : "D",
-          AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
-          CUR: (selectedCurrency || currencies[0])?.curno || "",
-          rate: (selectedCurrency || currencies[0])?.rate || 1,
-          FCBalAmt: 0,
-          chqNo: "",
-          chqDate: "",
-          docDate: "",
-          Bank: "",
-          pdcAcc: "",
-          x: "",
-          JOBCODE: "",
-          vatAmt: "",
-          total: "",
-          trn: "",
-        },
-      ];
-    });
+    const accountCode = receiptMode === "cheque"
+      ? pdcAccountFromContract
+      : cashAccountFromContract || "";
+    let accountDesc = "";
+    if (accountCode) {
+      const matchedAccount = accounts.find(
+        (acc) => acc.ACCOUNT?.trim() === accountCode.trim()
+      );
+      accountDesc = matchedAccount?.DESCRIPTION || "";
+    }
+
+    const lastRow = entries.length > 0 ? entries[entries.length - 1] : null;
+    const newIndex = entries.length;
+    const newRow = {
+      companyCode: COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+      account: accountCode,
+      description: accountDesc,
+      accdesc: accountDesc,
+      INV: "",
+      DESCR: isCheckedRepeatDesc && lastRow ? lastRow.DESCR : "",
+      ty: "D",
+      AMOUNT: isCheckedRepeatAmount && lastRow ? lastRow.AMOUNT : 0,
+      CUR: (selectedCurrency || currencies[0])?.curno || "",
+      rate: (selectedCurrency || currencies[0])?.rate || 1,
+      FCBalAmt: 0,
+      chqNo: "",
+      chqDate: "",
+      docDate: "",
+      Bank: "",
+      pdcAcc: tenantCodeFromContract,
+      pdc_acc: tenantCodeFromContract,
+      x: "",
+      JOBCODE: "",
+      vatAmt: "",
+      total: "",
+      trn: "",
+    };
+
+    setEntries((prev) => [...prev, newRow]);
+
+    setSelectedAccountsState((prev) => [...prev, true]);
+
+    if (accountCode && !accountDesc) {
+      fetchAccountDescFromApi(accountCode).then((desc) => {
+        if (desc) {
+          setEntries((prev) => {
+            const updated = [...prev];
+            if (updated[newIndex]) {
+              updated[newIndex] = { ...updated[newIndex], description: desc, accdesc: desc };
+            }
+            return updated;
+          });
+        }
+      });
+    }
 
     setTimeout(() => {
-      // wait until new row is rendered
-      const lastIndex = accountRefs.current.length - 1;
-      accountRefs.current[lastIndex]?.focus(); // focus new row's first input
+      accountRefs.current[newIndex]?.focus();
     }, 0);
   };
 
@@ -1249,7 +1030,8 @@ console.log("accountToAdd:",accountToAdd)
   useEffect(() => {
     setSumOfDebit(Number(totalDebit.toFixed(2)));
     if (!creditManuallyEdited) {
-      setSumOfCredit(Number(totalCredit.toFixed(2)));
+      // setSumOfCredit(Number(totalCredit.toFixed(2)));
+      setSumOfCredit(Number(totalDebit.toFixed(2)));
     }
     console.log("Entries:", entries);
     console.log(
@@ -1684,71 +1466,116 @@ console.log("accountToAdd:",accountToAdd)
     setModifyPopup(true);
   };
 
-  const onGenerate = () => {
-    console.log("Generate clicked");
-    console.log("frequency:", frequency);
-    console.log("jvRecurringDate:", jvRecurringDate);
-    console.log("plan:", selectedPlan);
-    console.log("entries:", entries);
+  const onGenerate = async () => {
+    // console.log("Generate clicked");
+    // console.log("frequency:", frequency);
+    // console.log("splitAmount:", splitAmount);
+    // console.log("jvRecurringDate:", jvRecurringDate);
+    // console.log("entries:", entries);
 
-    let repeatCount = 1;
+    let repeatCount = Number(frequency) || 1;
 
-    if (selectedPlan === "daily") repeatCount = Number(frequency);
-    else if (selectedPlan === "monthly") repeatCount = Number(frequency);
-    else if (selectedPlan === "yearly") repeatCount = Number(frequency);
-    else repeatCount = Number(frequency) || 1;
+    const accountCode = receiptCheckType === "ejari"
+      ? ejariAccountFromContract
+      : receiptCheckType === "commission"
+        ? commissionAccountFromContract
+        : receiptCheckType === "deposit"
+          ? depositAccountFromContract
+          : receiptMode === "cheque"
+            ? pdcAccountFromContract
+            : cashAccountFromContract || "";
+    let accountDesc = "";
+    if (accountCode) {
+      const matchedAccount = accounts.find(
+        (acc) => acc.ACCOUNT?.trim() === accountCode.trim()
+      );
+      accountDesc = matchedAccount?.DESCRIPTION || "";
+      if (!accountDesc) {
+        accountDesc = await fetchAccountDescFromApi(accountCode);
+      }
+    }
 
-    const chequeAmount = rentFromContract > 0 && repeatCount > 0
-      ? Number((rentFromContract / repeatCount).toFixed(2))
+    let baseEntries = [...entries];
+
+    // Find the last non-preserve entry (cheque/cash, not ejari/deposit/commission)
+    const lastNonPreserveIndex = [...baseEntries].map((e, i) => ({ ...e, i })).reverse().findIndex(e => !e.preserveAccount);
+    const lastNonPreserveEntry = lastNonPreserveIndex === -1 ? null : baseEntries[baseEntries.length - 1 - lastNonPreserveIndex];
+
+    const chequeAmount = Number(splitAmount) > 0 && repeatCount > 0
+      ? Number((Number(splitAmount) / repeatCount).toFixed(2))
       : null;
 
-    const creditEntries = entries.filter((e) => e.ty === "C");
-    const debitEntries = entries.filter((e) => e.ty !== "C");
-
-    const generatedDebits = Array.from({ length: repeatCount }, (_, i) =>
-      debitEntries.map((entry) => {
-        const rawDate =
-          selectedPlan === "daily"
+    const generatedDebits = Array.from({ length: repeatCount }, (_, i) => {
+      const rawDate =
+        selectedPlan === "daily"
+          ? new Date(
+            new Date(jvRecurringDate).setDate(
+              new Date(jvRecurringDate).getDate() + i * Number(interval || 1),
+            ),
+          )
+          : selectedPlan === "monthly"
             ? new Date(
-              new Date(jvRecurringDate).setDate(
-                new Date(jvRecurringDate).getDate() + i * Number(interval || 1),
+              new Date(jvRecurringDate).setMonth(
+                new Date(jvRecurringDate).getMonth() + i * Number(interval || 1),
               ),
             )
-            : selectedPlan === "monthly"
+            : selectedPlan === "yearly"
               ? new Date(
-                new Date(jvRecurringDate).setMonth(
-                  new Date(jvRecurringDate).getMonth() + i * Number(interval || 1),
+                new Date(jvRecurringDate).setFullYear(
+                  new Date(jvRecurringDate).getFullYear() + i * Number(interval || 1),
                 ),
               )
-              : selectedPlan === "yearly"
-                ? new Date(
-                  new Date(jvRecurringDate).setFullYear(
-                    new Date(jvRecurringDate).getFullYear() + i * Number(interval || 1),
-                  ),
-                )
-                : new Date(jvRecurringDate);
+              : new Date(jvRecurringDate);
 
-        const formattedDate = rawDate.toISOString().split("T")[0];
+      const formattedDate = rawDate.toISOString().split("T")[0];
 
-        return {
-          ...entry,
-          docDate: formattedDate,
-          AMOUNT: chequeAmount !== null ? chequeAmount : entry.AMOUNT,
-          amount: chequeAmount !== null ? chequeAmount : entry.amount,
-          FCBalAmt: chequeAmount !== null
-            ? Number(chequeAmount / (entry.rate || 1)).toFixed(2)
-            : entry.FCBalAmt,
-        };
-      }),
-    ).flat();
+      return {
+        companyCode: lastNonPreserveEntry?.companyCode || COMPANY_CODE || localStorage.getItem("companyCode") || "-",
+        account: accountCode,
+        description: accountDesc,
+        accdesc: accountDesc,
+        preserveAccount: false,
+        INV: lastNonPreserveEntry?.INV || "",
+        ref: lastNonPreserveEntry?.ref || "",
+        DESCR: lastNonPreserveEntry?.DESCR || "",
+        ty: lastNonPreserveEntry?.ty || "D",
+        docDate: formattedDate,
+        AMOUNT: chequeAmount !== null ? chequeAmount : (lastNonPreserveEntry?.AMOUNT || 0),
+        amount: chequeAmount !== null ? chequeAmount : (lastNonPreserveEntry?.AMOUNT || 0),
+        FCBalAmt: chequeAmount !== null
+          ? Number(chequeAmount / ((selectedCurrency || currencies[0])?.rate || 1)).toFixed(2)
+          : (lastNonPreserveEntry?.FCBalAmt || 0),
+        CUR: lastNonPreserveEntry?.CUR || (selectedCurrency || currencies[0])?.curno || "",
+        rate: lastNonPreserveEntry?.rate || (selectedCurrency || currencies[0])?.rate || 1,
+        chqNo: "",
+        chqDate: "",
+        Bank: lastNonPreserveEntry?.Bank || "",
+        pdcAcc: tenantCodeFromContract,
+        pdc_acc: tenantCodeFromContract,
+        x: lastNonPreserveEntry?.x || "",
+        JOBCODE: lastNonPreserveEntry?.JOBCODE || "",
+        vatAmt: lastNonPreserveEntry?.vatAmt || "",
+        total: lastNonPreserveEntry?.total || "",
+        trn: lastNonPreserveEntry?.trn || "",
+        credit: lastNonPreserveEntry?.credit || 0,
+        vatOn: lastNonPreserveEntry?.vatOn || false,
+        costCode: lastNonPreserveEntry?.costCode || "",
+        CCENTER: lastNonPreserveEntry?.CCENTER || "",
+        LPONO: lastNonPreserveEntry?.LPONO || "",
+      };
+    });
 
-    const generatedEntries = [...creditEntries, ...generatedDebits];
+    const finalEntries = [
+      ...baseEntries,
+      ...generatedDebits,
+    ];
 
-    console.log("Generated entries:", generatedEntries);
-    setGeneratedEntriesState(generatedEntries);
-    setEntries(generatedEntries);
-    setSelectedAccountsState(Array(generatedEntries.length).fill(true));
-    setDisableGenerate(true);
+    setEntries(finalEntries);
+    setSelectedAccountsState(Array(finalEntries.length).fill(true));
+    setGeneratedEntriesState(generatedDebits);
+    setCreditManuallyEdited(false);
+    setFrequency("")
+    setSplitAmount("")
   };
 
   const onNew = () => {
@@ -2087,6 +1914,15 @@ console.log("accountToAdd:",accountToAdd)
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
+                    checked={receiptCheckType === "rent"}
+                    onChange={() => handleReceiptCheckType("rent")}
+                    className="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500"
+                  />
+                  <span className="text-sm font-medium text-slate-700">Rent</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
                     checked={receiptCheckType === "ejari"}
                     onChange={() => handleReceiptCheckType("ejari")}
                     className="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500"
@@ -2111,22 +1947,6 @@ console.log("accountToAdd:",accountToAdd)
                   />
                   <span className="text-sm font-medium text-slate-700">Deposit</span>
                 </label>
-                <Tooltip
-                  title={receiptCheckType ? "" : "Select Ejari or Commission first"}
-                  placement="top"
-                >
-                  <span>
-                    <button
-                      type="button"
-                      onClick={handleAddReceiptTypeAccount}
-                      disabled={!receiptCheckType}
-                      className="flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-                    >
-                      <Plus size={14} />
-                      Add
-                    </button>
-                  </span>
-                </Tooltip>
               </div>
             </div>
           </div>
@@ -2138,7 +1958,7 @@ console.log("accountToAdd:",accountToAdd)
           </button>
         </div>
 
-        <div className="shadow-sm border border-gray-200 rounded-md p-4 bg-white max-w-7xl mx-auto">
+        <div className="shadow-sm border border-gray-200 rounded-md pt-4 pb-8 bg-white px-6 mt-4 mx-4">
           <div className="flex justify-between ">
             <div></div>
 
@@ -2264,11 +2084,13 @@ console.log("accountToAdd:",accountToAdd)
                 <input
                   type="number"
                   value={sumOfCredit}
+                  readOnly
+                  // readOnly={generatedEntriesState?.length > 0}
                   onChange={(e) => {
                     setSumOfCredit(Number(e.target.value) || 0);
                     setCreditManuallyEdited(true);
                   }}
-                  className={`w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none`}
+                  className={`w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none ${generatedEntriesState?.length > 0 ? "bg-gray-100 cursor-not-allowed opacity-60" : ""}`}
                 />
               </div>
               <div className="">
@@ -2510,6 +2332,33 @@ console.log("accountToAdd:",accountToAdd)
                       </div>
                     </div>
                   )}
+                  {receiptCheckType === "ejari" && (
+                    <div>
+                      <label className="block text-xs font-medium mb-1 text-slate-500">Ejari Account</label>
+                      <div className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded text-slate-700">
+                        {/* {entries.find(e => e.ty === "C")?.pdc_acc || entries.find(e => e.ty === "C")?.cashAccountFromContract } */}
+                        {ejariAccountFromContract}
+                      </div>
+                    </div>
+                  )}
+                  {receiptCheckType === "commission" && (
+                    <div>
+                      <label className="block text-xs font-medium mb-1 text-slate-500">Commission Account</label>
+                      <div className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded text-slate-700">
+                        {/* {entries.find(e => e.ty === "C")?.pdc_acc || entries.find(e => e.ty === "C")?.cashAccountFromContract } */}
+                        {commissionAccountFromContract}
+                      </div>
+                    </div>
+                  )}
+                  {receiptCheckType === "deposit" && (
+                    <div>
+                      <label className="block text-xs font-medium mb-1 text-slate-500">Deposit Account</label>
+                      <div className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded text-slate-700">
+                        {/* {entries.find(e => e.ty === "C")?.pdc_acc || entries.find(e => e.ty === "C")?.cashAccountFromContract } */}
+                        {depositAccountFromContract}
+                      </div>
+                    </div>
+                  )}
 
 
 
@@ -2586,11 +2435,32 @@ console.log("accountToAdd:",accountToAdd)
                         : ""
                         } `}
                     >
-                      No of Cheques
+                      No of Split
                     </label>
                     <input
                       value={frequency}
                       onChange={(e) => setFrequency(e.target.value)}
+                      type="number"
+                      disabled={disableGenerate}
+                      className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100   ${disableGenerate
+                        ? "bg-gray-200 cursor-not-allowed opacity-60"
+                        : ""
+                        } `}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      className={`block text-sm font-medium mb-1 ${disableGenerate
+                        ? "text-gray-400 cursor-not-allowed opacity-60"
+                        : ""
+                        } `}
+                    >
+                      Amount
+                    </label>
+                    <input
+                      value={splitAmount}
+                      onChange={(e) => setSplitAmount(e.target.value)}
                       type="number"
                       disabled={disableGenerate}
                       className={`w-full px-3 py-2 text-sm border-none rounded bg-gray-100   ${disableGenerate
@@ -2671,29 +2541,22 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                   <div
                     className={`mt-4 bg-gradient-to-b from-stone-300/40 to-transparent p-[2px] rounded-[16px] flex items-center`}
                   >
-                    {/* <Tooltip
-                      title={disableGenerate ? "Enter Frequency" : ""}
-                      arrow
-                    > */}
-                    {/* <Tooltip
-                      title={disableGenerate || Number(frequency)<0 ? "Enter Frequency" : ""}
-                      arrow
-                    > */}
+
                     <Tooltip
                       title={
-                        entries.length === 0 || entries.every(e => !e.account)
-                          ? "Select an account first"
+                        !splitAmount || Number(splitAmount) <= 0
+                          ? "Amount must be greater than 0"
                           : !frequency || Number(frequency) <= 0
-                            ? "Enter No of Cheques"
+                            ? "Enter No of Split"
                             : ""
                       }
                       arrow
                     >
                       <button
-                        disabled={disableGenerate || entries.length === 0 || entries.every(e => !e.account) || !frequency || Number(frequency) <= 0}
+                        disabled={disableGenerate || !splitAmount || Number(splitAmount) <= 0 || !frequency || Number(frequency) <= 0}
                         onClick={onGenerate}
                         className={`group  rounded-[8px] shadow-[0_1px_1px_rgba(0,0,0,0.5)] active:shadow-[0_0px_1px_rgba(0,0,0,0.5)] active:scale-[0.995] 
-    ${disableGenerate || entries.length === 0 || entries.every(e => !e.account) || !frequency || Number(frequency) <= 0
+    ${disableGenerate || !splitAmount || Number(splitAmount) <= 0 || !frequency || Number(frequency) <= 0
                             ? "bg-gray-200 cursor-not-allowed opacity-60"
                             : "bg-gradient-to-b from-white to-stone-200/40 hover:bg-gray-400"
                           }`}
@@ -2818,7 +2681,7 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
             {/* {modifyVoucherPage ? (
                <ModifyVoucher modifyVoucherNo={modifyVoucherNo} />
              ) : ( */}
-            <div className="max-w-7xl mx-auto mb-4">
+            <div className="px-4 mx-auto mb-4">
               <div className="mt-4 border rounded bg-white overflow-x-auto overflow-y-auto h-[28vh] mx-auto">
                 <table className="min-w-full border-collapse text-sm max-h-600">
                   <thead className="bg-gray-100 sticky top-0 z-20">
@@ -2846,6 +2709,15 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[60px]">
                         SL No.
                       </th>
+                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
+                        Chq No
+                      </th>
+                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
+                        Chq Date
+                      </th>
+                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
+                        Bank
+                      </th>
                       {(recurringJournal || isRecurringInModifyData) && (
                         <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
                           Recurring Date
@@ -2860,18 +2732,21 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[300px]">
                         Account Name
                       </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
-                        Reference
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[180px]">
-                        Description
-                      </th>
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[60px]">
                         TY
                       </th>
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
                         Amount
                       </th>
+                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
+                        Reference
+                      </th>
+                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[180px]">
+                        Description
+                      </th>
+
+
+
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[240px]">
                         Cur
                       </th>
@@ -2881,15 +2756,8 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[120px]">
                         FC Amount
                       </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
-                        Chq No
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[100px]">
-                        Chq Date
-                      </th>
-                      <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
-                        Bank
-                      </th>
+
+
                       {/* {receiptMode === "cheque" && ( */}
                       <th className="border px-2 py-1 font-normal text-sm text-center min-w-[150px]">
                         PDC acc
@@ -2957,6 +2825,76 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                             {/* <td className="border px-2 py-1 text-sm font-normal text-center">
                           {row.companyCode}
                         </td> */}
+
+
+                            <td className="border px-2 py-1 text-sm font-normal text-right">
+                              <input
+                                value={row?.chqNo}
+                                ref={(el) => (chqNoRefs.current[index] = el)}
+                                onFocus={(e) => {
+                                  e.target.select();
+                                }}
+                                onChange={(e) =>
+                                  handleChange(index, "chqNo", e.target.value)
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault(); // prevent form submission or newline
+                                    chqDateRefs.current[index]?.focus(); // move focus to INV input
+                                  }
+                                }}
+                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                              />
+                            </td>
+                            <td className="border px-2 py-1 text-sm font-normal text-right">
+                              <input
+                                ref={(el) => (chqDateRefs.current[index] = el)}
+                                type="date"
+                                value={
+                                  row?.chqdate || row?.chqDate
+                                    ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
+                                      "YYYY-MM-DD",
+                                    ) // HTML expects this format
+                                    : ""
+                                }
+                                onChange={(e) => {
+                                  const formatted = dayjs(e.target.value).format(
+                                    "YYYY-MM-DD",
+                                  ); // ✅ store in backend format
+                                  handleChange(index, "chqDate", formatted);
+                                }}
+                                onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    bankRefs.current[index]?.focus();
+                                  }
+                                }}
+                                className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
+                              />
+                            </td>
+
+                            <td className="border px-2 py-1 text-sm font-normal text-right">
+                              <input
+                                ref={(el) => (bankRefs.current[index] = el)}
+                                value={row?.bank || row?.Bank}
+                                onFocus={(e) => {
+                                  e.target.select();
+                                }}
+                                onChange={(e) =>
+                                  handleChange(index, "Bank", e.target.value)
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault(); // prevent form submission or newline
+                                    pdcAccRefs.current[index]?.focus(); // move focus to INV input
+                                  }
+                                }}
+                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                              />
+                            </td>
+
+
 
                             {(recurringJournal || isRecurringInModifyData) && (
                               <td className="border px-2 py-1 text-sm font-normal text-right">
@@ -3213,6 +3151,48 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                               className="w-full text-right px-2 py-1 text-sm border-none rounded"
                             />
                           </td> */}
+                            <td className="border px-2 py-1 text-sm font-normal text-right">
+                              <button
+                                ref={(el) => (tyRefs.current[index] = el)}
+                                // onClick={() => handleTyData(index)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    // Move focus to next row's first cell (Description input for example)
+                                    amountRefs.current[index]?.focus();
+                                  } else if (e.key === " ") {
+                                    e.preventDefault(); // prevent page scroll when pressing space
+                                    handleTyData(index); // toggle value on spacebar
+                                  }
+                                }}
+                                className={`w-full text-center px-2 py-1 text-sm rounded ${row?.ty === "D" ? "bg-green-400" : "bg-red-400"
+                                  }`}
+                              >
+                                {row?.ty}
+                              </button>
+                            </td>
+
+                            <td className="border px-2 py-1 text-sm font-normal text-right">
+                              <input
+                                ref={(el) => (amountRefs.current[index] = el)}
+                                value={row?.amount ?? row?.AMOUNT ?? ""}
+                                onChange={(e) => {
+                                  const handler = !modifyButton
+                                    ? handleChangeAmountEntry
+                                    : handleChangeAmountModify;
+                                  handler(index, "AMOUNT", e.target.value);
+                                }}
+                                onFocus={(e) => e.target.select()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    curRefs.current[index]?.focus();
+                                  }
+                                }}
+                                type="number"
+                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
+                              />
+                            </td>
 
                             <td className="border px-2 py-1 text-sm font-normal text-right">
                               <input
@@ -3251,47 +3231,10 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                                 }}
                               />
                             </td>
-                            <td className="border px-2 py-1 text-sm font-normal text-right">
-                              <button
-                                ref={(el) => (tyRefs.current[index] = el)}
-                                // onClick={() => handleTyData(index)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    // Move focus to next row's first cell (Description input for example)
-                                    amountRefs.current[index]?.focus();
-                                  } else if (e.key === " ") {
-                                    e.preventDefault(); // prevent page scroll when pressing space
-                                    handleTyData(index); // toggle value on spacebar
-                                  }
-                                }}
-                                className={`w-full text-center px-2 py-1 text-sm rounded ${row?.ty === "D" ? "bg-green-400" : "bg-red-400"
-                                  }`}
-                              >
-                                {row?.ty}
-                              </button>
-                            </td>
-                            <td className="border px-2 py-1 text-sm font-normal text-right">
-                              <input
-                                ref={(el) => (amountRefs.current[index] = el)}
-                                value={row?.amount ?? row?.AMOUNT ?? ""}
-                                onChange={(e) => {
-                                  const handler = !modifyButton
-                                    ? handleChangeAmountEntry
-                                    : handleChangeAmountModify;
-                                  handler(index, "AMOUNT", e.target.value);
-                                }}
-                                onFocus={(e) => e.target.select()}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    curRefs.current[index]?.focus();
-                                  }
-                                }}
-                                type="number"
-                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                              />
-                            </td>
+
+
+
+
 
                             <td className="border  text-sm font-normal text-right">
                               {/* <input
@@ -3385,71 +3328,8 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                                 className="w-full text-right px-2 py-1 text-sm border-none rounded"
                               />
                             </td>
-                            <td className="border px-2 py-1 text-sm font-normal text-right">
-                              <input
-                                value={row?.chqNo}
-                                ref={(el) => (chqNoRefs.current[index] = el)}
-                                onFocus={(e) => {
-                                  e.target.select();
-                                }}
-                                onChange={(e) =>
-                                  handleChange(index, "chqNo", e.target.value)
-                                }
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault(); // prevent form submission or newline
-                                    chqDateRefs.current[index]?.focus(); // move focus to INV input
-                                  }
-                                }}
-                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                              />
-                            </td>
-                            <td className="border px-2 py-1 text-sm font-normal text-right">
-                              <input
-                                ref={(el) => (chqDateRefs.current[index] = el)}
-                                type="date"
-                                value={
-                                  row?.chqdate || row?.chqDate
-                                    ? dayjs(row?.chqDate, "YYYY-MM-DD").format(
-                                      "YYYY-MM-DD",
-                                    ) // HTML expects this format
-                                    : ""
-                                }
-                                onChange={(e) => {
-                                  const formatted = dayjs(e.target.value).format(
-                                    "YYYY-MM-DD",
-                                  ); // ✅ store in backend format
-                                  handleChange(index, "chqDate", formatted);
-                                }}
-                                onFocus={(e) => e.target.showPicker?.()} // auto-open date picker
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    bankRefs.current[index]?.focus();
-                                  }
-                                }}
-                                className="w-full text-right px-2 py-1 text-sm border-none rounded cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-                              />
-                            </td>
-                            <td className="border px-2 py-1 text-sm font-normal text-right">
-                              <input
-                                ref={(el) => (bankRefs.current[index] = el)}
-                                value={row?.bank || row?.Bank}
-                                onFocus={(e) => {
-                                  e.target.select();
-                                }}
-                                onChange={(e) =>
-                                  handleChange(index, "Bank", e.target.value)
-                                }
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault(); // prevent form submission or newline
-                                    pdcAccRefs.current[index]?.focus(); // move focus to INV input
-                                  }
-                                }}
-                                className="w-full text-right px-2 py-1 text-sm border-none rounded"
-                              />
-                            </td>
+
+
                             {/* <td className="border px-2 py-1 text-sm font-normal text-right">
                     <input
                       ref={(el) => (pdcAccRefs.current[index] = el)}
@@ -3469,142 +3349,142 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                       className="w-full text-right px-2 py-1 text-sm border-none rounded"
                     />
                   </td> */}
-                              <td className="border px-2 py-1 text-sm font-normal relative">
-                                <div className="relative">
-                                  <input
-                                    ref={(el) => (pdcAccRefs.current[index] = el)}
-                                    value={row?.pdc_acc || row?.pdcAcc}
-                                    onFocus={(e) => {
-                                      e.target.select();
+                            <td className="border px-2 py-1 text-sm font-normal relative">
+                              <div className="relative">
+                                <input
+                                  ref={(el) => (pdcAccRefs.current[index] = el)}
+                                  value={row?.pdc_acc || row?.pdcAcc}
+                                  onFocus={(e) => {
+                                    e.target.select();
+                                    setPdcDropdownOpenIndex(index);
+                                    setPdcModalOpenIndex(index);
+                                    setPdcSearchTerm(row.pdcAcc);
+                                  }}
+                                  onChange={(e) => {
+                                    handleChangePdcAcc(
+                                      index,
+                                      "pdcAcc",
+                                      e.target.value,
+                                    );
+                                    setPdcDropdownOpenIndex(index);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "F2") {
+                                      // fetchAccountList("ALL");
+                                      setPdcModalOpen(true);
+                                      // setPdcDropdownOpenIndex(null);
+                                    }
+
+                                    // ⬇ open dropdown and highlight first item
+                                    if (e.key === "ArrowDown") {
+                                      e.preventDefault();
                                       setPdcDropdownOpenIndex(index);
-                                      setPdcModalOpenIndex(index);
-                                      setPdcSearchTerm(row.pdcAcc);
-                                    }}
-                                    onChange={(e) => {
-                                      handleChangePdcAcc(
-                                        index,
-                                        "pdcAcc",
-                                        e.target.value,
-                                      );
-                                      setPdcDropdownOpenIndex(index);
-                                    }}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "F2") {
-                                        // fetchAccountList("ALL");
-                                        setPdcModalOpen(true);
-                                        // setPdcDropdownOpenIndex(null);
-                                      }
+                                      setPdcHighlightedIndex(0);
+                                    }
 
-                                      // ⬇ open dropdown and highlight first item
-                                      if (e.key === "ArrowDown") {
+                                    // Enter key (if dropdown not open)
+                                    if (
+                                      e.key === "Enter" &&
+                                      pdcDropdownOpenIndex !== index
+                                    ) {
+                                      e.preventDefault();
+                                      jobCodeRefs.current[index]?.focus();
+                                    }
+
+                                    // Navigate dropdown
+                                    if (
+                                      pdcDropdownOpenIndex === index &&
+                                      filteredPDCAccounts?.length > 0
+                                    ) {
+                                      if (e.key === "ArrowUp") {
                                         e.preventDefault();
-                                        setPdcDropdownOpenIndex(index);
-                                        setPdcHighlightedIndex(0);
-                                      }
-
-                                      // Enter key (if dropdown not open)
-                                      if (
-                                        e.key === "Enter" &&
-                                        pdcDropdownOpenIndex !== index
-                                      ) {
+                                        setPdcHighlightedIndex((prev) =>
+                                          prev > 0
+                                            ? prev - 1
+                                            : filteredPDCAccounts.length - 1,
+                                        );
+                                      } else if (e.key === "ArrowDown") {
                                         e.preventDefault();
-                                        jobCodeRefs.current[index]?.focus();
+                                        setPdcHighlightedIndex((prev) =>
+                                          prev < filteredPDCAccounts.length - 1
+                                            ? prev + 1
+                                            : 0,
+                                        );
+                                      } else if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        const selectedAcc =
+                                          filteredPDCAccounts[pdcHighlightedIndex];
+                                        if (selectedAcc)
+                                          handleDropdownSelectPdcAccount(
+                                            index,
+                                            selectedAcc,
+                                          );
+                                      } else if (e.key === "Escape") {
+                                        setPdcDropdownOpenIndex(null);
+                                        setPdcHighlightedIndex(-1);
                                       }
+                                    }
+                                  }}
+                                  className="w-full text-right px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
+                                />
 
-                                      // Navigate dropdown
-                                      if (
-                                        pdcDropdownOpenIndex === index &&
-                                        filteredPDCAccounts?.length > 0
-                                      ) {
-                                        if (e.key === "ArrowUp") {
-                                          e.preventDefault();
-                                          setPdcHighlightedIndex((prev) =>
-                                            prev > 0
-                                              ? prev - 1
-                                              : filteredPDCAccounts.length - 1,
-                                          );
-                                        } else if (e.key === "ArrowDown") {
-                                          e.preventDefault();
-                                          setPdcHighlightedIndex((prev) =>
-                                            prev < filteredPDCAccounts.length - 1
-                                              ? prev + 1
-                                              : 0,
-                                          );
-                                        } else if (e.key === "Enter") {
-                                          e.preventDefault();
-                                          const selectedAcc =
-                                            filteredPDCAccounts[pdcHighlightedIndex];
-                                          if (selectedAcc)
+                                {pdcDropdownOpenIndex === index && (
+                                  <div
+                                    ref={(el) =>
+                                      (pdcDropdownRefs.current[index] = el)
+                                    }
+                                    className="absolute left-0 top-7 bg-white border border-gray-300 w-[300px] mt-1 max-h-40 shadow-lg overflow-y-auto rounded-md z-[9999]"
+                                  >
+                                    {filteredPDCAccounts?.length > 0 ? (
+                                      filteredPDCAccounts?.map((acc, i) => (
+                                        <div
+                                          key={i}
+                                          onClick={() =>
                                             handleDropdownSelectPdcAccount(
                                               index,
-                                              selectedAcc,
-                                            );
-                                        } else if (e.key === "Escape") {
-                                          setPdcDropdownOpenIndex(null);
-                                          setPdcHighlightedIndex(-1);
-                                        }
-                                      }
-                                    }}
-                                    className="w-full text-right px-2 py-1 text-sm border-none rounded focus:ring-1 focus:ring-blue-400"
-                                  />
-
-                                  {pdcDropdownOpenIndex === index && (
-                                    <div
-                                      ref={(el) =>
-                                        (pdcDropdownRefs.current[index] = el)
-                                      }
-                                      className="absolute left-0 top-7 bg-white border border-gray-300 w-[300px] mt-1 max-h-40 shadow-lg overflow-y-auto rounded-md z-[9999]"
-                                    >
-                                      {filteredPDCAccounts?.length > 0 ? (
-                                        filteredPDCAccounts?.map((acc, i) => (
-                                          <div
-                                            key={i}
-                                            onClick={() =>
-                                              handleDropdownSelectPdcAccount(
-                                                index,
-                                                acc,
-                                              )
-                                            }
-                                            className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${i === pdcHighlightedIndex
-                                              ? "bg-blue-100 hover:bg-blue-200"
-                                              : "hover:bg-gray-100"
-                                              }`}
-                                          >
-                                            <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
-                                              {acc.ACCOUNT}
-                                            </div>
-                                            <div className="font-thin text-gray-900 text-xs truncate max-w-[250px]">
-                                              {acc.DESCRIPTION}
-                                            </div>
+                                              acc,
+                                            )
+                                          }
+                                          className={`px-1 py-2 text-sm flex items-center gap-4 cursor-pointer border-b border-gray-100 last:border-b-0 ${i === pdcHighlightedIndex
+                                            ? "bg-blue-100 hover:bg-blue-200"
+                                            : "hover:bg-gray-100"
+                                            }`}
+                                        >
+                                          <div className="text-xs font-semibold text-white bg-blue-500 px-2 py-1 rounded-md">
+                                            {acc.ACCOUNT}
                                           </div>
-                                        ))
-                                      ) : (
-                                        <div className="w-[310px] p-3 flex flex-row items-center justify-start bg-[#F7C752] rounded-lg shadow-[0_0_5px_-3px_#111] font-sans">
-                                          <div className="w-5 h-5 -translate-y-0.5 mr-2">
-                                            <svg
-                                              fill="none"
-                                              height="24"
-                                              viewBox="0 0 24 24"
-                                              width="24"
-                                              xmlns="http://www.w3.org/2000/svg"
-                                            >
-                                              <path
-                                                d="m13 14h-2v-5h2zm0 4h-2v-2h2zm-12 3h22l-11-19z"
-                                                fill="#393A37"
-                                              ></path>
-                                            </svg>
-                                          </div>
-                                          <div className="text-sm font-semi-bold text-[#393A37] italic">
-                                            Account not available in list
+                                          <div className="font-thin text-gray-900 text-xs truncate max-w-[250px]">
+                                            {acc.DESCRIPTION}
                                           </div>
                                         </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              </td>
-                            
-                           
+                                      ))
+                                    ) : (
+                                      <div className="w-[310px] p-3 flex flex-row items-center justify-start bg-[#F7C752] rounded-lg shadow-[0_0_5px_-3px_#111] font-sans">
+                                        <div className="w-5 h-5 -translate-y-0.5 mr-2">
+                                          <svg
+                                            fill="none"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            width="24"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                          >
+                                            <path
+                                              d="m13 14h-2v-5h2zm0 4h-2v-2h2zm-12 3h22l-11-19z"
+                                              fill="#393A37"
+                                            ></path>
+                                          </svg>
+                                        </div>
+                                        <div className="text-sm font-semi-bold text-[#393A37] italic">
+                                          Account not available in list
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+
+
                             <td className="border px-2 py-1 text-sm font-normal text-right">
                               <input
                                 ref={(el) => (jobCodeRefs.current[index] = el)}
@@ -3820,9 +3700,9 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                         setEntries((prev) =>
                           prev.filter((row) => !row?.selected),
                         );
-                        setTY((prev) =>
-                          prev.filter((_, i) => !entries[i]?.selected),
-                        );
+                        // setTY((prev) =>
+                        //   prev.filter((_, i) => !entries[i]?.selected),
+                        // );
                       }}
                     >
                       <Trash2 className="w-3 h-4" />
@@ -3840,7 +3720,7 @@ e={`block text-center p-2 rounded-lg text-xs font-semibold cursor-pointer transi
                   <span className="font-normal">
                     Total Credit:{" "}
                     <span className="font-semibold">
-                      {sumOfCredit}
+                      {sumOfCredit.toFixed(2)}
                     </span>
                   </span>
                   {/* <span className="font-normal">
