@@ -234,82 +234,6 @@ import APItemCheck from "./AutoPartsDirectory/APItemChek.jsx";
 import APItemCreation from "./AutoPartsDirectory/APItemCreation.jsx";
 //-------- AutoParts End --------
 
-
-//--------GaragePro--Start---------
-// Enquiry
-import Enquiry from "./GarageProModule/src/components/Pages/Enquiry.js";
-import EnquiryDashboard from "./GarageProModule/src/components/Pages/EnquiryDashboard.js";
-import OpenEnquiryList from "./GarageProModule/src/components/Pages/EnquiryItems/OpenEnquiryList";
-
-
-// Estimation
-// Old Estimation  import Estimation from "./GarageProModule/src/components/Pages/Estimation.js";
-import EstimationDashboard from "./GarageProModule/src/components/Pages/EstimationDashboard.js";
-import EstimationPreview from "./GarageProModule/src/components/Pages/EstimationItems/EstimationDownloadItems/EstimationPreview.js";
-import EditEstimation from "./GarageProModule/src/components/Pages/EstimationItems/EditEstimation.js";
-// JobsDashboard 
-// Old JobsForm  import JobCardsForm from "./GarageProModule/src/components/Features/JobCards/JobCardsForm.js";
-import Dashboard from "./GarageProModule/src/components/Pages/Dashboard.js";
-import SetJobCardForm from "./GarageProModule/src/components/Pages/SetJobCardForm.js";
-import EditJob from "./GarageProModule/src/components/Features/JobCards/Open/EditJob.js";
-import OpenJobCardDetail from "./GarageProModule/src/components/Features/JobCards/Open/OpenJobCardDetail.js";
-import TechnicianWorklog from "./GarageProModule/src/components/Features/JobCards/Open/TechnicianWorklog.js";
-import JobCardPreview from "./GarageProModule/src/components/Pages/JobCardDownloadItems/JobCardPreview.js";
-import RegisterPayment from "./GarageProModule/src/components/Pages/RegisterPayment.js";
-import { AdvancePayment } from "./GarageProModule/src/components/Features/JobCards/Open/AdvancePayment.js";
-import WorkInProgressDetails from "./GarageProModule/src/components/Features/JobCards/WIP/WorkInProgressDetails.js";
-import VehicleReadyDetails from "./GarageProModule/src/components/Features/JobCards/VehicleReady/VehicleReadyDetails.js";
-import VehicleOrderDetails from "./GarageProModule/src/components/Pages/ViewJobStatusItems/VehicleOrderDetails";
-// Parts Issue 
-import PartsIssueDashboard from "./GarageProModule/src/components/Pages/PartsIssueItems/PartsIssueDashboard.js";
-import PartsOpenJobCardDetail from "./GarageProModule/src/components/Pages/PartsIssueItems/PartsOpenjobCardDetail.js";
-import PartsIssue from "./GarageProModule/src/components/Pages/PartsIssue.js";
-// import { LocalizationProvider } from "@mui/x-date-pickers";
-// import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-// import GarageSettings from "./GarageProModule/src/components/Pages/GarageSettings.js";
-// import MechanicAssignment from "./GarageProModule/src/components/Pages/MechanicAssignment.js";
-// import GarageUsers from "./GarageProModule/src/components/Pages/GarageSettingsItems/GarageUsers.js";
-// import AddGarageUser from "./GarageProModule/src/components/Pages/GarageSettingsItems/AddGarageUser.js";
-
-// import Reports from "./GarageProModule/src/components/Pages/Reports.js";
-import Invoice from "./GarageProModule/src/components/Pages/Invoice.js";
-import EditInvoice from "./GarageProModule/src/components/Pages/EditInvoice.js";
-import InvoicePreview from "./GarageProModule/src/components/Pages/InvoiceItems/InvoicePreview.js";
-import EditExternalInspectionDashboard from "./GarageProModule/src/components/Features/Inspections/ExternalInspectionItems/EditExternalInspectionDashboard.js";
-import ExternalInspectionDashboard from "./GarageProModule/src/components/Features/Inspections/ExternalInspectionItems/ExternalInspectionDashboard.js";
-import Camera from "./GarageProModule/src/components/Features/Inspections/Camera/Camera.js";
-import SetEstimation from "./GarageProModule/src/components/Pages/SetEstimation.js";
-// import ChooseInspection from "./GarageProModule/src/components/Features/ChooseInspection.js";
-// // new garage components
-import GatePassIn from "./GarageProModule/src/components/Pages/gatePassDirectory/gatePassDashboard.js";
-import OcrVehicleIntake from "./GarageProModule/src/components/Pages/OCRVehicleIntakeDirectory/OCRVehicleIntake.js";
-import InstantCustomerHistory from "./GarageProModule/src/components/Pages/InstantCustomerHistoryDirectory/InstantCustomerHistory.js";
-import BarcodeLinking from "./GarageProModule/src/components/Pages/BarcodeLinkingDirectory/BarcodeLinking.js";
-import TeamAssignment from "./GarageProModule/src/components/Pages/TeamAssignmentDirectory/TeamAssignment.js";
-import CapacityPlanning from "./GarageProModule/src/components/Pages/CapacityPlanningDirectory/CapacityPlanning.js";
-import TeamManagement from "./GarageProModule/src/components/Pages/TeamManagement.js";
-// import SupplierBarcodeManagement from "./components/ItemCreationDirectory/tabs/SupplierBarcodeManagement.js";
-// garage reports 
-import SalespersonCommissionReport from "./GarageProModule/src/components/Pages/SalespersonCommisionReportDirectory/SalespersonCommisionReport.js";
-import TechnicianDamageReport from "./GarageProModule/src/components/Pages/TechnicianDamageReportDirectory/TechnicianDamageReport.js";
-// new Dashboards 
-import WorkshopProductivityDashboard from "./GarageProModule/src/components/Pages/WorkshopProductivityDashboardDirectory/WorkshopProductivityDashboard.js";
-import TechnicianDashboard from "./GarageProModule/src/components/Pages/TechnicianDashboardDirectory/TechnicianDashboard.js";
-import SupervisorDashboard from "./GarageProModule/src/components/Pages/SupervisorDashboardDirectory/SupervisorDashboard.js";
-import AccountantDashboard from "./GarageProModule/src/components/Pages/AccountantsDashboardDirectory/AccountantsDashboard.js";
-import StoreManagerDashboard from "./GarageProModule/src/components/Pages/StoreManagerDashboardDirectory/StoreManagerDashboard.js";
-import TestDriveDashboard from "./GarageProModule/src/components/Pages/TestDriveDirectory/TestDriveDashbaord.js";
-import TestDriveTracking from "./GarageProModule/src/components/Pages/TestDriveDirectory/TestDriveTracking.js";
-import DeliveryManagement from "./GarageProModule/src/components/Pages/TestDriveDirectory/DeliveryManagement.js";
-import JobCardSection from "./GarageProModule/src/components/Pages/ViewJobStatusItems/JobCardSection";
-import Inspection from "./GarageProModule/src/components/Pages/ViewJobStatusItems/Inspection";
-import EstimationSection from "./GarageProModule/src/components/Pages/ViewJobStatusItems/EstimationSection";
-import InvoiceStatus from "./GarageProModule/src/components/Pages/ViewJobStatusItems/Invoice";
-import ViewJobStatus from "./GarageProModule/src/components/Pages/ViewJobStatus.js";
-import MulkiyaTest from "./GarageProModule/src/components/Pages/OCRVehicleIntakeDirectory/Mulkyatest.js";
-//--------GaragePro--End---------
-
-
 // Admin-only route guard
 const AdminRoute = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser") || "[]");
@@ -343,7 +267,7 @@ function AppContent() {
         console.log("SERVER VERSION:", serverData.version);
         console.log(
           "VERSION MATCH:",
-          serverData.version === CURRENT_RUNNING_VERSION
+          serverData.version === CURRENT_RUNNING_VERSION,
         );
 
         if (
@@ -441,7 +365,8 @@ function AppContent() {
                   <Route
                     path="service_dashboard"
                     element={<ServiceDashboard />}
-                  /><Route
+                  />
+                  <Route
                     path="dailybrief_dashboard"
                     element={<DailyBriefingPage />}
                   />
@@ -939,11 +864,7 @@ function AppContent() {
                     path="preventiveMaintenance"
                     element={<PreventiveMaintenance />}
                   />
-                  <Route
-                    path="aiAssistant"
-                    element={<AIAssistant />}
-                  />
-
+                  <Route path="aiAssistant" element={<AIAssistant />} />
                   <Route
                     path="staffAssignments"
                     element={<StaffAssignments />}
@@ -956,406 +877,25 @@ function AppContent() {
                   />
                   {/* Real Estate Module End*/}
                   {/* AutoParts Start */}
-                  <Route
-                    path="apDashboard"
-                    element={<APDashboard />}
-                  />
-                  <Route
-                    path="contactView"
-                    element={<ContactView />}
-                  />
+                  <Route path="apDashboard" element={<APDashboard />} />
+                  <Route path="contactView" element={<ContactView />} />
                   <Route
                     path="contactRegistration"
                     element={<ContactRegistration />}
                   />
-                  <Route
-                    path="apEnquiryScreen"
-                    element={<APEnquiryScreen />}
-                  />
-                  <Route
-                    path="apWIP"
-                    element={<APWIP />}
-                  />
-                  <Route
-                    path="apItemCheck"
-                    element={<APItemCheck />}
-                  />
-                  <Route
-                    path="apItemCreation"
-                    element={<APItemCreation />}
-                  />
-
+                  <Route path="apEnquiryScreen" element={<APEnquiryScreen />} />
+                  <Route path="apWIP" element={<APWIP />} />
+                  <Route path="apItemCheck" element={<APItemCheck />} />
+                  <Route path="apItemCreation" element={<APItemCreation />} />
                   {/* AutoParts End*/}
-
-{/* ----Garage--Pro--Routes----  */}
-                  <Route path="gatePassIn" element={<GatePassIn />} />
-                  <Route
-                    path="ocrVehicleIntake"
-                    element={<OcrVehicleIntake />}
-                  />
-                  <Route
-                    path="instantCustomerHistory"
-                    element={<InstantCustomerHistory />}
-                  />
-                  {/* ---enquiryDashboard--- */}
-                  <Route path="/enquiryDashboard" element={<Outlet />}>
-                    <Route
-                      path="/enquiryDashboard"
-                      element={<EnquiryDashboard />}
-                    />
-                    {/* <Route
-                      path=":jno/choose-inspection/external-inspection"
-                      element={<ExternalInspectionDashboard />}
-                    /> */}
-                  </Route>
-                  {/* ---enquiryDashboard--- */}
-
-                  {/* View-Inspection  */}
-                  <Route
-                    path="/open-enquiry-detail"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route path=":jno" element={<OpenEnquiryList />} />
-                    {/* <Route path=":jno/worklog" element={<TechnicianWorklog />} />
-                                <Route
-                  path=":jno/download-jobcard"
-                  element={<JobCardPreview />}
-                />
-                <Route path=":jno/reciept" element={<RegisterPayment />} />
-
-                <Route path=":jno" element={<Outlet />}>
-                  <Route
-                    path="choose-inspection"
-                    element={<ChooseInspection />}
-                  />
-                  <Route
-                    path="choose-inspection/external-inspection"
-                    // element={<ExternalInspection />}
-                    element={<ExternalInspectionDashboard />}
-                  />
-                  <Route
-                    path="choose-inspection/edit-external-inspection"
-                    element={<EditExternalInspectionDashboard />}
-                  />
-                </Route>
-                <Route
-                  path=":jno/advance-payment"
-                  element={<AdvancePayment />}
-                />
-                {/* <Route path=":jno/edit-jobcard-detail" element={<EditJobCardDetail />} /> */}
-
-                    <Route path=":jno/edit-jobcard-detail" element={<EditJob />} />
-                  </Route>
-                  {/* View-Inspection  */}
-                  {/* ---Camera--- */}
-
-                  <Route
-                    path="/camera"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route path=":jno" element={<Camera />} />
-                  </Route>
-                  {/* ---Camera--- */}
-
-
-                  {/* ---Estimation--- */}
-
-                  {/* old Estimation Form 
-                  <Route 
-                    path="/estimation"
-                    element={
-                      <Estimation />
-                    }
-                    /> */}
-
                   <Route
                     path="/estimationDashboard"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route
-                      path="/estimationDashboard"
-                      element={<EstimationDashboard />}
-                    />
-                    <Route
-                      path=":jno/download-estimation"
-                      element={<EstimationPreview />}
-                    />
-                    <Route
-                      path=":jno/edit-estimation"
-                      element={<EditEstimation />}
-                    />
-                    {/*  Choose inspection screen not required
-                    <Route
-                      path=":jno/choose-inspection"
-                      element={<ChooseInspection />}
-                    /> */}
-
-                    <Route
-                      path=":jno/choose-inspection/external-inspection"
-                      element={<ExternalInspectionDashboard />}
-                    />
-                  </Route>
-
-                  <Route
-                    // path="/set-estimation/:jno"
-                    path="/setEstimation/:jno"
-                    element={
-                      <SetEstimation />
-                    }
-                  />
-                  {/* ---Estimation--- */}
-
-                  {/* ---Job--- */}
-                  <Route
-                    path="/dashboard"
-                    element={
-                      <Dashboard />
-                    }
-                  />
-
-                  <Route
-                    path="/setJobcard/:jno"
-                    element={
-                      <SetJobCardForm />
-                    }
-                  />
-
-
-                  {/* Open job card detail --------------- */}
-                  <Route
-                    path="/open-jobcard-detail"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route path=":jno" element={<OpenJobCardDetail />} />
-                    <Route
-                      path=":jno/download-estimation/:estno"
-                      element={<EstimationPreview />}
-                    />
-                    <Route path=":jno/worklog" element={<TechnicianWorklog />} />
-                    <Route
-                      path=":jno/download-jobcard/:jno"
-                      element={<JobCardPreview />}
-                    />
-                    <Route path=":jno/reciept" element={<RegisterPayment />} />
-
-                    <Route path=":jno" element={<Outlet />}>
-                      {/* Choose Inspection not needed! 
-                      <Route
-                        path="choose-inspection"
-                        element={<ChooseInspection />}
-                      /> */}
-                      {/* <Route
-                        path="choose-inspection/external-inspection"
-                        // element={<ExternalInspection />}
-                        element={<ExternalInspectionDashboard />}
-                      /> */}
-                      {/* <Route
-                        path="choose-inspection/edit-external-inspection"
-                        element={<EditExternalInspectionDashboard />}
-                      /> */}
-                    </Route>
-                    <Route
-                      path=":jno/advance-payment"
-                      element={<AdvancePayment />}
-                    />
-                    {/* <Route path=":jno/edit-jobcard-detail" element={<EditJobCardDetail />} /> */}
-                    <Route path=":jno/edit-jobcard-detail" element={<EditJob />} />
-                  </Route>
-                  {/* Open job card detail --------------- */}
-                  {/* wip job card detail --------------- */}
-                  <Route
-                    path="/wip-jobcard-detail"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route path=":jno" element={<WorkInProgressDetails />} />
-                    <Route
-                      path=":jno/download-estimation/:estno"
-                      element={<EstimationPreview />}
-                    />
-                    <Route path=":jno/worklog" element={<TechnicianWorklog />} />
-                    <Route
-                      path=":jno/download-jobcard"
-                      element={<JobCardPreview />}
-                    />
-                    <Route path=":jno/reciept" element={<RegisterPayment />} />
-                    <Route path=":jno" element={<Outlet />}>
-                      {/* <Route
-                        path="choose-inspection"
-                        element={<ChooseInspection />}
-                      /> */}
-                      <Route
-                        path="choose-inspection/external-inspection"
-                        // element={<ExternalInspection />}
-                        element={<ExternalInspectionDashboard />}
-                      />
-                      <Route
-                        path="choose-inspection/edit-external-inspection"
-                        element={<EditExternalInspectionDashboard />}
-                      />
-                    </Route>
-                    <Route
-                      path=":jno/advance-payment"
-                      element={<AdvancePayment />}
-                    />
-
-                    {/* <Route path=":jno/edit-jobcard-detail" element={<EditJobCardDetail />} /> */}
-                    <Route path=":jno/edit-jobcard-detail" element={<EditJob />} />
-                  </Route>
-                  {/* wip job card detail --------------- */}
-                  {/* vehicle ready job card detail --------------- */}
-                  <Route
-                    path="/vehicle-ready-detail"
-                    element={
-                      <Outlet />
-                    }
-                  >
-                    <Route path=":jno" element={<VehicleReadyDetails />} />
-                    <Route
-                      path=":jno/download-estimation/:estno"
-                      element={<EstimationPreview />}
-                    />
-                    <Route path=":jno/worklog" element={<TechnicianWorklog />} />
-                    <Route path=":jno/reciept" element={<RegisterPayment />} />
-                    <Route
-                      path=":jno/download-jobcard"
-                      element={<JobCardPreview />}
-                    />
-                    <Route
-                      path=":jno/download-invoice/:invoiceNumber"
-                      element={<InvoicePreview />}
-                    />
-                    <Route path=":jno" element={<Outlet />}>
-                      {/* <Route
-                    path="choose-inspection"
-                    element={<ChooseInspection />}
-                  /> */}
-                      <Route
-                        path="choose-inspection/external-inspection"
-                        // element={<ExternalInspection />}
-                        element={<ExternalInspectionDashboard />}
-                      />
-                      <Route
-                        path="choose-inspection/edit-external-inspection"
-                        element={<EditExternalInspectionDashboard />}
-                      />
-                    </Route>
-                    <Route
-                      path=":jno/advance-payment"
-                      element={<AdvancePayment />}
-                    />
-                    {/* <Route path=":jno/edit-jobcard-detail" element={<EditJobCardDetail />} /> */}
-                    <Route path=":jno/edit-jobcard-detail" element={<EditJob />} />
-                    <Route path=":jno/invoice" element={<Invoice />} />
-                    <Route
-                      path=":jno/edit-invoice/:invoiceNumber"
-                      element={<EditInvoice />}
-                    />
-                    {/* <Route path=":jno/preview-invoice" element={<InvoicePreview />} /> */}
-                  </Route>
-                  {/* vehicle ready job card detail --------------- */}
-
-                  {/* ---Job--- */}
-                  {/* ---Parts Issue--- */}
-                  <Route path="partsIssueDashboard" element={<PartsIssueDashboard />} />
-                  <Route
-                    path="/parts-open-jobcard-detail"
-                    element={
-                      <Outlet />
-                    }
-                  >
-
-                    <Route path=":jno" element={<PartsOpenJobCardDetail />} />
-                    <Route
-                      path=":jno/download-jobcard"
-                      element={<JobCardPreview />}
-                    />
-                    <Route path=":jno/parts-issue" element={<PartsIssue />} />
-                  </Route>
-                  {/* ---Parts Issue--- */}
-
-                  {/* Other New Screens  */}
-
-                  <Route
-                    path="/workshopProductivityDashboard"
-                    element={
-                      <WorkshopProductivityDashboard />
-                    }
-                  />
-                  <Route
-                    path="teamManagement"
-                    element={
-                      <TeamManagement />
-                    }
-                  />
-                  <Route path="teamAssignment" element={<TeamAssignment />} />
-                  <Route
-                    path="capacityPlanning"
-                    element={<CapacityPlanning />}
-                  />
-                  <Route
-                    path="technicianDamageReport"
-                    element={<TechnicianDamageReport />}
-                  />
-                  <Route
-                    path="salespersonCommissionReport"
-                    element={<SalespersonCommissionReport />}
-                  />
-                  <Route
-                    path="supervisorDashboard"
-                    element={<SupervisorDashboard />}
-                  />
-                  <Route
-                    path="accountantDashboard"
-                    element={<AccountantDashboard />}
-                  />
-                  <Route
-                    path="technicianDashboard"
-                    element={<TechnicianDashboard />}
-                  />
-                  <Route
-                    path="storeManagerDashboard"
-                    element={<StoreManagerDashboard />}
-                  />
-                  <Route
-                    path="testDriveDashboard"
-                    element={<TestDriveDashboard />}
-                  />
-                  <Route
-                    path="testDriveTracking"
-                    element={<TestDriveTracking />}
-                  />
-                  <Route
-                    path="deliveryManagement"
-                    element={<DeliveryManagement />}
-                  />
-                  <Route
-                    path="barCodeLinking"
-                    element={<BarcodeLinking />}
-                  />
-                  <Route
-                    path="mulkyatest"
-                    element={<MulkiyaTest />}
-                  />
-     {/* --------Garage--Pro--Routes End--------  */}
-
-
-
-                  {/* Stimulsoft section  start*/}
+                    element={<Outlet />}
+                  ></Route>
                   <Route
                     path="/all-company-report-list"
                     element={<ReportListScreen />}
                   />
-                 
                   <Route
                     path="/report-viewer-screen"
                     element={<ReportViewerScreen />}
@@ -1364,25 +904,11 @@ function AppContent() {
                     path="/report-editor-screen"
                     element={<ReportDesignerScreen />}
                   />
-                  {/* Stimulsoft section  end*/}
-
                 </Route>
               </Route>
 
               {/* Client Screen (public - no login / machine guard) */}
-              <Route path="/view-status" element={<Outlet />}>
-                <Route path=":StatusId" element={<ViewJobStatus />} />
-                <Route
-                  path=":StatusId/vehicle-order-details"
-                  element={<VehicleOrderDetails />}
-                />
-                <Route
-                  path=":StatusId/estimation"
-                  element={<EstimationSection />}
-                />
-                <Route path=":StatusId/onInspection" element={<Inspection />} />
-                <Route path=":StatusId/onInvoice" element={<InvoiceStatus />} />
-              </Route>
+              <Route path="/view-status" element={<Outlet />}></Route>
 
               <Route
                 path="machine_registration"
