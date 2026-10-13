@@ -301,7 +301,6 @@ function AppContent() {
               Update Now
           </button>
       `;
-      banner.innerHTML = ``;
 
       document.body.appendChild(banner);
 
