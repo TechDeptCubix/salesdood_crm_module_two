@@ -295,12 +295,12 @@ function AppContent() {
           font-family: system-ui, sans-serif; border: 1px solid #334155;
       `;
 
-      // banner.innerHTML = `
-      //     <span style="font-size: 14px; font-weight: 500;">A new SALESDOOD update is available.</span>
-      //     <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
-      //         Update Now
-      //     </button>
-      // `;
+      banner.innerHTML = `
+          <span style="font-size: 14px; font-weight: 500;">A new SALESDOOD update is available.</span>
+          <button id="update-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+              Update Now
+          </button>
+      `;
       banner.innerHTML = ``;
 
       document.body.appendChild(banner);
