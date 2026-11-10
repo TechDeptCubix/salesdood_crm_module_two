@@ -15,6 +15,7 @@ import { getAllMenuModulePathAndLogo } from "../../utils/MenuModulePathAndLogoLi
 import { motion } from "motion/react";
 import ic_no_logo from "../../img/ic_no_module_image.png";
 import AutoLogoutAndGuard from '../../utils/AutoLogout'
+
 const ProtectedRouteLogin = () => {
   const prevRoute = sessionStorage.getItem("previousRoute");
   const [isModulePanelExpanded, setIsModulePanelExpanded] = useState(false);
@@ -57,34 +58,21 @@ const ProtectedRouteLogin = () => {
   }
 
   useEffect(() => {
-    // console.log("loc", location.pathname);
     setCurrentPathName(location.pathname);
     getRoleOfUser();
   }, []);
 
-  // useEffect(() => {
-  //   console.log("currentSelectedMouleObject []", currentSelectedMouleObject);
-  // }, [currentSelectedMouleObject]);
-
   useEffect(() => {
-    // console.log(
-    //   "inside useEffect [location] ProtectedRouteMachine",
-    //   location.pathname
-    // );
-
     setCurrentPathName(location.pathname);
   }, [location]);
 
   useEffect(() => {
-    // console.log("currentHoveredLinkPositon ", currentHoveredLinkPositon);
     const rect = currentHoveredLinkPositon?.target.getBoundingClientRect();
-    // console.log("currentHoveredLinkPositon rect>>>>>>>", rect);
   }, [currentHoveredLinkPositon]);
 
   useEffect(() => {
     if (currentPathName) {
       const pathArraySplit = location.pathname?.split("/");
-      // console.log("pathArray ", pathArraySplit);
       setPathArray(pathArraySplit);
     }
   }, [currentPathName]);
@@ -98,6 +86,11 @@ const ProtectedRouteLogin = () => {
   const getRoleOfUser = () => {
     const currentUserObject = JSON.parse(localStorage?.getItem("currentUser"));
 
+    // Safeguard: prevent crash if currentUser is null or empty
+    if (!currentUserObject || currentUserObject.length === 0) {
+      return;
+    }
+
     const userAccessGroup = currentUserObject[0]?.accessgrp;
 
     setCurrent_role_of_logged_in_user(userAccessGroup?.trim()?.toUpperCase());
@@ -107,20 +100,15 @@ const ProtectedRouteLogin = () => {
     if (current_role_of_logged_in_user) {
       let apiurl = `https://cubixweberp.com:213/api/ClientRoleMenuControl/${COMPANY_CODE}/${COMPANY_CODE}/${current_role_of_logged_in_user}/MAINMENU/-`;
 
-      // console.log("apiurl current_role_of_logged_in_user", apiurl);
-
       getAllMenuOfThisRole(apiurl);
     }
   }, [current_role_of_logged_in_user]);
 
   useEffect(() => {
     if (datagetAllMenuOfThisRole) {
-      // console.log("datagetAllMenuOfThisRole ", datagetAllMenuOfThisRole);
-
       const grouped = [];
 
       datagetAllMenuOfThisRole.forEach((item) => {
-        // Find or create module
         let module = grouped.find((m) => m.MODULEID === item.MODULEID);
         if (!module) {
           module = {
@@ -131,7 +119,6 @@ const ProtectedRouteLogin = () => {
           grouped.push(module);
         }
 
-        // Find or create submodule
         let submodule = module.SUBMODULES.find(
           (sm) => sm.SUBMODULEID === item.SUBMODULEID,
         );
@@ -144,7 +131,6 @@ const ProtectedRouteLogin = () => {
           module.SUBMODULES.push(submodule);
         }
 
-        // Add menu to submodule
         submodule.MENUS.push({
           MENUID: item.MENUID,
           MENUNAME: item.MENUNAME,
@@ -152,8 +138,6 @@ const ProtectedRouteLogin = () => {
           ORDER: item.ORDER,
         });
       });
-
-      // console.log("json after grouping ", JSON.stringify(grouped, null, 2));
 
       setGroupedModuleSubmoduleMain(grouped);
     }

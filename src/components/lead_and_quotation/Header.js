@@ -210,7 +210,7 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
 
   const handleClick = () => {
     const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-    const userAccessGroup = currentUserObject[0].accessgrp;
+    const userAccessGroup = currentUserObject?.[0]?.accessgrp;
 
     if (userAccessGroup?.trim().toUpperCase() === "CADMIN") {
       navigate("/");
@@ -330,12 +330,31 @@ const Header = ({ setCurrentSelectedMouleObject }) => {
     };
   }, []);
 
+  
   const getRoleOfUser = () => {
-    const currentUserObject = JSON.parse(localStorage.getItem("currentUser"));
-    const userAccessGroup = currentUserObject[0].accessgrp;
+    const rawUser = localStorage.getItem("currentUser");
+    let currentUserObject = null;
+  
+    try {
+      currentUserObject = JSON.parse(rawUser);
+    } catch (e) {
+      // If it's not valid JSON (e.g., a plain string like "test user"), handle it here
+      currentUserObject = rawUser; 
+    }
+  
+    // Now safely check the parsed/fallback object
+    if (!currentUserObject || currentUserObject.length === 0) {
+      return;
+    }
+  
+    // Handle whether currentUserObject is an array or a fallback string
+    const userAccessGroup = Array.isArray(currentUserObject) 
+      ? currentUserObject[0]?.accessgrp 
+      : currentUserObject; 
+  
     setCurrent_role_of_logged_in_user(userAccessGroup?.trim().toUpperCase());
   };
-
+  
   useEffect(() => {
     getRoleOfUser();
   }, []);

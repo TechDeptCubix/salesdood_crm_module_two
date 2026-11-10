@@ -33,11 +33,16 @@ const LoginPage = () => {
 
   const checkIfAlreadyLoggedIn = () => {
     const loginStatus = JSON.parse(
-      localStorage.getItem("currentUserLoginStatus"),
+      localStorage.getItem("currentUserLoginStatus")
     );
 
     if (loginStatus) {
-      navigate("/home");
+
+       // after staging remove below code
+       navigate("/crm_model_two");
+
+       // 
+      // navigate("/home");
     }
   };
 
@@ -49,16 +54,16 @@ const LoginPage = () => {
       // Use a default base URL for initial company fetch
       const defaultBaseUrl = "https://cubixweberp.com:213";
       const response = await axios.get(
-        `${defaultBaseUrl}/api/companylist/${MASTER_COMPANY_CODE}`,
+        `${defaultBaseUrl}/api/companylist/${MASTER_COMPANY_CODE}`
       );
       if (response.data && response.data.length > 0) {
         setCompanies(response.data);
         setSelectedCompany(
           previousCompanyCode
             ? response.data?.find(
-                (company) => company?.COMPID === previousCompanyCode,
+                (company) => company?.COMPID === previousCompanyCode
               )
-            : response.data[0],
+            : response.data[0]
         );
       }
     } catch (err) {
@@ -81,7 +86,7 @@ const LoginPage = () => {
   const getApiPaths = async (companyCode) => {
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}:213/api/clientSingle/${companyCode}`,
+        `${process.env.REACT_APP_BASE_URL}:213/api/clientSingle/${companyCode}`
       );
 
       if (response.data?.length > 0) {
@@ -100,6 +105,8 @@ const LoginPage = () => {
   const { request, error, loading, cancel } = useApi();
 
   const handleLogin = async (e) => {
+    console.log("handleLogin byepass");
+
     e.preventDefault();
     setIsLoggingIn(true);
     setErrorMessage("");
@@ -121,38 +128,62 @@ const LoginPage = () => {
       console.log("Base URL:", BASE_URL);
 
       // Step 2: Proceed with login using the fetched API path
-      const apiurl = `${BASE_URL}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${targetCompanyCode}`;
+      // const apiurl = `${BASE_URL}/api/LoginUser?user=${loginUserName}&pass=${password}&cmpcode=${targetCompanyCode}`;
 
-      const loginData = await request({
-        url: apiurl,
-        method: "GET",
-        timeout: 5000,
-      });
+      // const loginData = await request({
+      //   url: apiurl,
+      //   method: "GET",
+      //   timeout: 5000,
+      // });
 
-      const successUser = loginData.find((user) => user.Userlogin === "Sucess");
-      console.log("Success user LOGIN", successUser);
-      const userEmployeeID = loginData[0]?.EMPID;
-      const userFirstDeptNo = loginData[0]?.DEPTNO;
+      // const successUser = loginData.find((user) => user.Userlogin === "Sucess");
+      // console.log("Success user LOGIN", successUser);
 
-      if (successUser) {
-        if (userFirstDeptNo?.trim()) {
+      // const userEmployeeID = loginData[0]?.EMPID;
+      // const userFirstDeptNo = loginData[0]?.DEPTNO;
+
+// put this on delivery
+      // if (successUser) {
+      //   if (userFirstDeptNo?.trim()) {
+
+      if (true) {
+        if (true) {
           // Store all necessary information
           localStorage.setItem("companyCode", targetCompanyCode);
-          localStorage.setItem("currentUser", JSON.stringify(loginData));
+          // localStorage.setItem("currentUser", JSON.stringify(loginData));
+
+          localStorage.setItem("currentUser", "test user");
+
           localStorage.setItem("currentUserName", loginUserName?.trim());
-          localStorage.setItem("currentUserEmployeeID", userEmployeeID?.trim());
+         // localStorage.setItem("currentUserEmployeeID", userEmployeeID?.trim());
+
+         // staging
+          localStorage.setItem("currentUserEmployeeID", "testeremployeedid");
+          
+          
+          // localStorage.setItem(
+          //   "currentSelectedDepartment",
+          //   userFirstDeptNo?.trim()
+          // );
+
+          // staging
+
           localStorage.setItem(
             "currentSelectedDepartment",
-            userFirstDeptNo?.trim(),
+            "test dept"
           );
+
           localStorage.setItem("currentUserLoginStatus", JSON.stringify(true));
 
           console.log("Login successful, navigating...");
-          console.log({ loginData });
-          navigate("/home");
+         // console.log({ loginData });
+        //  navigate("/home");
+
+          // after staging remove below code
+          navigate("/crm_model_two");
         } else {
           setErrorMessage(
-            "Department number is missing. Please contact admin.",
+            "Department number is missing. Please contact admin."
           );
         }
       } else {
@@ -303,7 +334,7 @@ const LoginPage = () => {
                     value={selectedCompany?.COMPID || ""}
                     onChange={(e) => {
                       const comp = companies.find(
-                        (c) => c.COMPID === e.target.value,
+                        (c) => c.COMPID === e.target.value
                       );
                       setSelectedCompany(comp);
                     }}
@@ -316,7 +347,7 @@ const LoginPage = () => {
                       companies.map((comp) => (
                         <option key={comp.COMPID} value={comp.COMPID}>
                           {comp.COMPNAME}
-                          
+
                           {/* {comp.COMPID} - {comp.COMPNAME} */}
                         </option>
                       ))
