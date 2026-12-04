@@ -11,8 +11,10 @@ import {
   FileText,
   Search,
   X,
-  Package
+  Package,
+  Download
 } from 'lucide-react';
+import { exportToExcel } from '../utils/exportToExcel';
 
 export function LostLeadsView({
   lostLeads,
@@ -70,6 +72,26 @@ export function LostLeadsView({
   const amountOf = (lead) =>
     lead.budgetAed ? `${Number(lead.budgetAed).toLocaleString()} AED` : 'N/A';
 
+  const handleExportExcel = () => {
+    exportToExcel({
+      rows: filteredLostLeads,
+      fileName: 'lost_leads',
+      sheetName: 'Lost Leads',
+      columns: [
+        { header: 'Lead ID', value: (l) => l.id },
+        { header: 'Date Updated', value: (l) => l.updatedAt },
+        { header: 'Customer', value: (l) => l.customerName },
+        { header: 'Contact Person', value: (l) => l.contactPerson },
+        { header: 'Emirate / Dept', value: (l) => (l.emirate || l.department || '') },
+        { header: 'Vehicle Category', value: (l) => (l.vehicleCategory || l.subCategory || l.make || '') },
+        { header: 'Vehicle Interest', value: (l) => vehicleSub(l) },
+        { header: 'Budget (AED)', value: (l) => (l.budgetAed ? Number(l.budgetAed) : '') },
+        { header: 'Loss Reason', value: (l) => l.lostReason || 'Not specified' },
+        { header: 'Loss Notes', value: (l) => l.lostNotes },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0">
 
@@ -112,8 +134,8 @@ export function LostLeadsView({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs">
-        <div className="relative w-full min-w-0">
+      <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative w-full min-w-0 flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 sm:top-3" />
           <input
             id="search-lost-leads-input"
@@ -133,6 +155,16 @@ export function LostLeadsView({
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={handleExportExcel}
+          disabled={filteredLostLeads.length === 0}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export to Excel</span>
+        </button>
       </div>
 
       {filteredLostLeads.length > 0 ? (

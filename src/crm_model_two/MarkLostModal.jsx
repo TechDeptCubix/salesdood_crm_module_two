@@ -10,17 +10,27 @@ export function MarkLostModal({
 }) {
   const [reason, setReason] = useState(LOST_REASONS_LIST[0]);
   const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit(reason, notes);
-    onClose();
+    try {
+      setIsSubmitting(true);
+      // Await parent submission so we know when the API finishes processing
+      await onSubmit(reason, notes);
+      onClose(); // Only close modal upon successful API completion
+    } catch (error) {
+      console.error("Failed to mark lead as lost:", error);
+      // Keep modal open on error so user input is not lost
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4 overflow-y-auto">
       <div 
         id="mark-lost-modal"
         className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200"
@@ -33,7 +43,8 @@ export function MarkLostModal({
           <button 
             id="close-mark-lost-modal-btn"
             onClick={onClose} 
-            className="p-1 rounded text-rose-300 hover:text-white hover:bg-rose-800 transition-colors"
+            disabled={isSubmitting}
+            className="p-1 rounded text-rose-300 hover:text-white hover:bg-rose-800 transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
@@ -51,8 +62,9 @@ export function MarkLostModal({
             <select
               id="lost-reason-select"
               value={reason}
+              disabled={isSubmitting}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-slate-800 bg-white"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-slate-800 bg-white disabled:opacity-50"
             >
               {LOST_REASONS_LIST.map(r => (
                 <option key={r} value={r}>{r}</option>
@@ -67,10 +79,11 @@ export function MarkLostModal({
             <textarea
               id="lost-notes-textarea"
               rows={3}
+              disabled={isSubmitting}
               placeholder="e.g. Bought competitor model at lower price point or budget frozen until Q4..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-slate-800"
+              className="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-slate-800 disabled:opacity-50"
             />
           </div>
 
@@ -79,16 +92,18 @@ export function MarkLostModal({
               type="button"
               id="cancel-mark-lost-btn"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 rounded-lg"
+              disabled={isSubmitting}
+              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 rounded-lg disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               id="confirm-mark-lost-btn"
-              className="px-5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-lg shadow transition-all"
+              disabled={isSubmitting}
+              className="px-5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-lg shadow transition-all disabled:opacity-50"
             >
-              Confirm Lost Status
+              {isSubmitting ? 'Updating Status...' : 'Confirm Lost Status'}
             </button>
           </div>
         </form>

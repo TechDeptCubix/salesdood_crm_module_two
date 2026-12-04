@@ -94,7 +94,7 @@ export function Header({
             </div>
             <div className="min-w-0">
               <h1 className="font-extrabold text-lg leading-tight tracking-tight text-slate-900 truncate">
-                Mr Glass <span className="text-emerald-600">CRM Portal</span>
+                <span className="text-emerald-600">CRM Portal</span>
               </h1>
             </div>
           </div>

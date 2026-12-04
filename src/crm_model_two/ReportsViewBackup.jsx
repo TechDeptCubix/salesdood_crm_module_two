@@ -177,7 +177,7 @@ export function ReportsViewBackup({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <BarChart3 className="w-6 h-6 text-emerald-600" />
-            <h2 className="text-xl font-bold text-slate-900">Mr Glass - Analytics & Executive Dashboard</h2>
+            <h2 className="text-xl font-bold text-slate-900">Analytics & Executive Dashboard</h2>
           </div>
           <p className="text-xs text-slate-500">Comprehensive overview of active inquiries, revenue pipeline, follow-ups due, and sales channel performance across all 7 Emirates.</p>
         </div>

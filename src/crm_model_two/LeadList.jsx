@@ -18,7 +18,8 @@ import {
   CheckCircle,
   Package,
   Briefcase,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Image
 } from 'lucide-react';
 import {
   UAE_EMIRATES,
@@ -27,6 +28,8 @@ import {
   LEAD_SOURCES_LIST,
   SALES_AGENTS
 } from '../constants';
+import { exportToExcel } from '../utils/exportToExcel';
+import { AddLeadPhotoButton } from './AddLeadPhotoButton';
 
 // ---------------------------------------------------------------------------
 // Small shared helpers
@@ -54,16 +57,25 @@ function FilterField({ label, children }) {
   );
 }
 
+const hasLeadImages = (lead) =>
+  Boolean(lead.hasImages) || Number(lead.imageCount ?? lead.images?.length ?? 0) > 0;
+
+const getLeadImageCount = (lead) =>
+  Number(lead.imageCount ?? lead.images?.length ?? 0);
+
 export function LeadList({
   leads,
   onSelectLead,
   onOpenNewLeadModal,
   onOpenProductSearchModal,
+  onOpenLeadImages,
+  onPhotoAdded,
   title = "Follow-Up Directory",
   showOnlyActive = false,
   showPendingFollowupsCard = true,
   showLeadTable = true,
-  onToggleFollowUpStatus
+  onToggleFollowUpStatus,
+  salesAgents = [],
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [maxBookedAmount, setMaxBookedAmount] = useState('');
@@ -80,6 +92,15 @@ export function LeadList({
 
   // Filters are collapsed on phones (always visible from sm and up)
   const [showFilters, setShowFilters] = useState(false);
+
+  const handleImageIconClick = (e, lead) => {
+    e.stopPropagation();
+    if (onOpenLeadImages) {
+      onOpenLeadImages(lead);
+    } else if (onSelectLead) {
+      onSelectLead(lead);
+    }
+  };
 
   // Compute unique departments dynamically from leads list
   const departmentsList = useMemo(() => {
@@ -122,6 +143,32 @@ export function LeadList({
     list.sort((a, b) => (a.followUp.date || '').localeCompare(b.followUp.date || ''));
     return list;
   }, [leads, selectedFollowUpDate, followUpDateScope]);
+
+  // Export the currently displayed follow-ups (respects date filter / scope) to .xlsx
+  const handleExportFollowUps = () => {
+    exportToExcel({
+      rows: dueFollowUpsList,
+      fileName: 'follow_ups',
+      sheetName: 'Follow-Ups',
+      columns: [
+        { header: 'Scheduled Date', value: ({ followUp }) => followUp.date },
+        {
+          header: 'Due Status',
+          value: ({ followUp }) =>
+            followUp.date < todayStr ? 'Overdue' : followUp.date === todayStr ? 'Due Today' : 'Upcoming',
+        },
+        { header: 'Type', value: ({ followUp }) => followUp.type },
+        { header: 'Lead ID', value: ({ lead }) => lead.id },
+        { header: 'Customer', value: ({ lead }) => lead.customerName },
+        { header: 'Contact Person', value: ({ lead }) => lead.contactPerson },
+        { header: 'Phone', value: ({ lead }) => lead.phone },
+        { header: 'Email', value: ({ lead }) => lead.email },
+        { header: 'Department', value: ({ lead }) => lead.department },
+        { header: 'Sales Agent', value: ({ lead }) => lead.assignedAgent },
+        { header: 'Follow-Up Notes', value: ({ followUp }) => followUp.notes },
+      ],
+    });
+  };
 
   // Filter & Search Logic
   const filteredLeads = useMemo(() => {
@@ -305,19 +352,7 @@ export function LeadList({
           </p>
         </div>
 
-        {showLeadTable && (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              id="export-excel-btn"
-              onClick={handleExportToExcel}
-              className="w-full sm:w-auto justify-center bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-3 sm:py-2.5 rounded-lg shadow-md flex items-center gap-2 transition-all active:scale-95"
-              title="Export filtered records to Excel / CSV"
-            >
-              <Download className="w-4 h-4" />
-              <span>Export to Excel</span>
-            </button>
-          </div>
-        )}
+
       </div>
 
       {/* Pending & Upcoming Follow-ups Card */}
@@ -346,8 +381,8 @@ export function LeadList({
                   id="followup-preset-due"
                   onClick={() => { setSelectedFollowUpDate(todayStr); setFollowUpDateScope('due_by'); }}
                   className={`flex-1 sm:flex-none px-2.5 py-2 sm:py-1 rounded-md transition-all whitespace-nowrap ${selectedFollowUpDate === todayStr && followUpDateScope === 'due_by'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
                   Due Up To Today
@@ -357,8 +392,8 @@ export function LeadList({
                   id="followup-preset-today"
                   onClick={() => { setSelectedFollowUpDate(todayStr); setFollowUpDateScope('exact'); }}
                   className={`flex-1 sm:flex-none px-2.5 py-2 sm:py-1 rounded-md transition-all whitespace-nowrap ${selectedFollowUpDate === todayStr && followUpDateScope === 'exact'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
                   Today Only
@@ -368,8 +403,8 @@ export function LeadList({
                   id="followup-preset-all"
                   onClick={() => setFollowUpDateScope('all')}
                   className={`flex-1 sm:flex-none px-2.5 py-2 sm:py-1 rounded-md transition-all whitespace-nowrap ${followUpDateScope === 'all'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
                   All
@@ -391,6 +426,18 @@ export function LeadList({
                   className="w-full sm:w-auto pl-8 pr-2 py-2 sm:py-1 text-base sm:text-xs font-bold border border-slate-300 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 cursor-pointer shadow-2xs"
                 />
               </div>
+
+              <button
+                type="button"
+                id="export-followups-excel-btn"
+                onClick={handleExportFollowUps}
+                disabled={dueFollowUpsList.length === 0}
+                title="Export the follow-ups shown below to Excel"
+                className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export to Excel-</span>
+              </button>
             </div>
           </div>
 
@@ -575,7 +622,7 @@ export function LeadList({
       {showLeadTable && (
         <>
           {/* Search & Filter Toolbar */}
-          <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3 min-w-0">
+          <div className="sticky top-[104px] sm:top-[112px] z-20 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3 min-w-0">
 
             {/* Search Input Row */}
             <div className="flex flex-col md:flex-row md:items-center gap-3">
@@ -600,46 +647,66 @@ export function LeadList({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 w-full md:w-auto">
-                {/* Sort Dropdown */}
-                <div className="flex flex-1 md:flex-none min-w-0 items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700">
-                  <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <select
-                    id="sort-field-select"
-                    value={sortField}
-                    onChange={(e) => setSortField(e.target.value)}
-                    className="flex-1 min-w-0 bg-transparent font-medium focus:outline-none cursor-pointer text-base sm:text-xs"
-                  >
-                    <option value="updatedAt">Sort: Recent Update</option>
-                    <option value="createdAt">Sort: Creation Date</option>
-                    <option value="budgetAed">Sort: Booked Amount</option>
-                    <option value="customerName">Sort: Customer Name</option>
-                  </select>
-                  <button
-                    id="toggle-sort-order-btn"
-                    onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                    className="px-1.5 py-1 sm:py-0.5 bg-white border border-slate-200 rounded text-[10px] font-bold shrink-0"
-                  >
-                    {sortOrder.toUpperCase()}
-                  </button>
-                </div>
+{/* start  */}
+<div className="flex flex-col md:flex-row md:items-center gap-2 w-full md:w-auto">
+  {/* Sort Dropdown — full width on mobile */}
+  <div className="flex w-full md:w-auto min-w-0 items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700">
+    <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+    <select
+      id="sort-field-select"
+      value={sortField}
+      onChange={(e) => setSortField(e.target.value)}
+      className="flex-1 min-w-0 bg-transparent font-medium focus:outline-none cursor-pointer text-base sm:text-xs"
+    >
+      <option value="updatedAt">Sort: Recent Update</option>
+      <option value="createdAt">Sort: Creation Date</option>
+      <option value="budgetAed">Sort: Booked Amount</option>
+      <option value="customerName">Sort: Customer Name</option>
+    </select>
+    <button
+      type="button"
+      id="toggle-sort-order-btn"
+      onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+      className="px-2 py-1 sm:py-0.5 bg-white border border-slate-200 rounded text-[10px] font-bold shrink-0"
+    >
+      {sortOrder.toUpperCase()}
+    </button>
+  </div>
 
-                {/* Filters toggle (phones only) */}
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(v => !v)}
-                  aria-expanded={showFilters}
-                  className="sm:hidden shrink-0 flex items-center gap-1.5 px-3 py-2.5 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 bg-white"
-                >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  <span>Filters</span>
-                  {activeFilterCount > 0 && (
-                    <span className="bg-emerald-600 text-white rounded-full text-[10px] font-bold px-1.5 py-0.5">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
-              </div>
+  {/* Action Buttons Row */}
+  <div className="flex items-center gap-2 w-full md:w-auto">
+    {showLeadTable && (
+      <button
+        type="button"
+        id="export-excel-btn"
+        onClick={handleExportToExcel}
+        className="flex-1 md:flex-none justify-center bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg shadow-md flex items-center gap-2 transition-all active:scale-95 whitespace-nowrap"
+        title="Export filtered records to Excel / CSV"
+      >
+        <Download className="w-4 h-4 shrink-0" />
+        <span>Export to Excel</span>
+      </button>
+    )}
+
+    {/* Filters toggle (phones only) */}
+    <button
+      type="button"
+      onClick={() => setShowFilters(v => !v)}
+      aria-expanded={showFilters}
+      className="sm:hidden shrink-0 flex items-center gap-1.5 px-3 py-2.5 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 bg-white whitespace-nowrap"
+    >
+      <SlidersHorizontal className="w-4 h-4" />
+      <span>Filters</span>
+      {activeFilterCount > 0 && (
+        <span className="bg-emerald-600 text-white rounded-full text-[10px] font-bold px-1.5 py-0.5">
+          {activeFilterCount}
+        </span>
+      )}
+    </button>
+  </div>
+</div>
+{/* end  */}
+
             </div>
 
             {/* Filters Grid (collapsible on phones, always shown from sm) */}
@@ -736,7 +803,7 @@ export function LeadList({
                   className={filterSelectClass}
                 >
                   <option value="all">All Agents</option>
-                  {SALES_AGENTS.map(a => <option key={a} value={a}>{a}</option>)}
+                  {salesAgents.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </FilterField>
 
@@ -776,8 +843,23 @@ export function LeadList({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="font-mono text-[10px] font-bold text-slate-400">{lead.id}</div>
-                        <div className="font-bold text-slate-900 text-sm break-words">
-                          {lead.customerName}
+                        <div className="font-bold text-slate-900 text-sm break-words flex items-center gap-1.5">
+                          <span>{lead.contactPerson}</span>
+                          {hasLeadImages(lead) && (
+                            <button
+                              type="button"
+                              onClick={(e) => handleImageIconClick(e, lead)}
+                              title={`View images (${getLeadImageCount(lead) || 1})`}
+                              aria-label="View lead images"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-bold shrink-0"
+                            >
+                              <Image className="w-3 h-3" />
+                              {getLeadImageCount(lead) > 1 && <span>{getLeadImageCount(lead)}</span>}
+                            </button>
+                          )}
+                          {!hasLeadImages(lead) && (
+                            <AddLeadPhotoButton lead={lead} onUploaded={onPhotoAdded} />
+                          )}
                         </div>
                       </div>
                       <span className={`shrink-0 inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusBadgeClass(lead.status)}`}>
@@ -880,8 +962,24 @@ export function LeadList({
                                 {lead.id}
                               </span>
                             </div>
-                            <div className="font-bold text-slate-900 text-sm mt-0.5">
-                              {lead.customerName}
+                            <div className="font-bold text-slate-900 text-sm mt-0.5 flex items-center gap-1.5">
+                              <span>{lead.contactPerson}</span>
+                              {hasLeadImages(lead) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleImageIconClick(e, lead)}
+                                  title={`View images (${getLeadImageCount(lead) || 1})`}
+                                  aria-label="View lead images"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-bold shrink-0"
+                                >
+                                  <Image className="w-3 h-3" />
+                                  {getLeadImageCount(lead) > 1 && <span>{getLeadImageCount(lead)}</span>}
+                                </button>
+                              )}
+
+                              {!hasLeadImages(lead) && (
+                                <AddLeadPhotoButton lead={lead} onUploaded={onPhotoAdded} />
+                              )}
                             </div>
                             <div className="text-[11px] text-slate-600 flex items-center gap-2 mt-0.5">
                               <span>Attn: {lead.contactPerson || 'N/A'}</span>

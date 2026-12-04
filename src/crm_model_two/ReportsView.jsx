@@ -24,6 +24,7 @@ import {
   Legend
 } from 'recharts';
 import { UAE_EMIRATES, CATEGORIES_LIST, SALES_AGENTS } from '../constants';
+import { LeadMap } from './LeadMap';
 
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'];
 
@@ -275,7 +276,7 @@ export function ReportsView({ leads }) {
           <div className="flex items-start sm:items-center gap-2 mb-1">
             <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
             <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-              Mr Glass - Analytics & Executive Dashboard
+               Analytics & Executive Dashboard
             </h2>
           </div>
           <p className="text-xs text-slate-500">
@@ -683,6 +684,9 @@ export function ReportsView({ leads }) {
             </tbody>
           </table>
         </div>
+
+        <LeadMap />
+        
       </div>
 
     </div>

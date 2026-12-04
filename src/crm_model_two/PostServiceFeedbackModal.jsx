@@ -121,7 +121,7 @@ export function PostServiceFeedbackModal({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Would customer recommend Mr Glass to corporate peers?
+              Would customer recommend us to corporate peers?
             </label>
             <div className="flex items-center gap-3 mt-1">
               <button

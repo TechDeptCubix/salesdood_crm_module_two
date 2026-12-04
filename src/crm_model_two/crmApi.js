@@ -20,6 +20,28 @@ api.interceptors.request.use((config) => {
 
 const data = (r) => r.data;
 
+// Builds the multipart body for a lead photo. Only fields that have a value are sent
+// (FormData would turn null into the text "null").
+const buildLeadImageForm = (file, meta = {}) => {
+  const form = new FormData();
+  form.append("file", file, file.name);
+
+  const fields = {
+    clientPhotoId: meta.clientPhotoId,
+    capturedAt: meta.capturedAt,
+    latitude: meta.latitude,
+    longitude: meta.longitude,
+    accuracy: meta.accuracy,
+    locationSource: meta.locationSource,
+    width: meta.width,
+    height: meta.height,
+  };
+  Object.entries(fields).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== "") form.append(key, String(value));
+  });
+  return form;
+};
+
 export const crm = {
   // ---- Lookups
   sources:      () => api.get("/lookups/sources").then(data),
@@ -40,6 +62,16 @@ export const crm = {
       : api.post("/leads", lead)
     ).then(data),
 
+  // ---- Lead photos
+  // Do NOT set Content-Type yourself: the browser adds the multipart boundary.
+  uploadLeadImage: (leadId, file, meta) =>
+    api
+      .post(`/leads/${leadId}/images`, buildLeadImageForm(file, meta), { timeout: 60000 })
+      .then(data),
+  getLeadImages: (leadId) => api.get(`/leads/${leadId}/images`).then(data),
+
+  imageMap: (params) => api.get("/lead-images/map", { params }).then(data),
+
   // ---- Follow-ups
   getDue:           ()         => api.get("/followups/due").then(data),
   getLeadFollowUps: (leadId)   => api.get(`/leads/${leadId}/followups`).then(data),
@@ -49,7 +81,7 @@ export const crm = {
   getPendingFollowUps: ({ scope = 'all' } = {}) =>
   api.get('/followups/pending', { params: { scope } }).then(r => r.data),
 
-  
+
   // ---- Post-service feedback (ASSUMED endpoint: adjust the path to match your backend)
   saveFeedback: (leadId, feedback) =>
     api.post(`/leads/${leadId}/feedback`, feedback).then(data),

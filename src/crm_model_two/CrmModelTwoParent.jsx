@@ -12,6 +12,10 @@ import { PostServiceFeedbackModal } from './PostServiceFeedbackModal';
 import { ProductSearchModal } from './ProductSearchModal';
 import { DashboardAnalytics } from './DashboardAnalytics';
 import { crm } from "./crmApi"; // Points to your API layer
+import { X } from 'lucide-react';
+
+
+
 
 const todayISO = () => new Date().toISOString().split('T')[0];
 
@@ -50,6 +54,47 @@ const findIdByName = (list, name) => {
 };
 
 export default function CrmModelTwoParent() {
+
+  const API_PATHS = localStorage.getItem("apiPaths")
+  ? JSON.parse(localStorage.getItem("apiPaths"))
+  : "-";
+
+
+const [popupLead, setPopupLead] = useState(null);
+const [leadImages, setLeadImages] = useState([]);
+const [loadingImages, setLoadingImages] = useState(false);
+
+const getApiOrigin = () => {
+  try {
+    const paths = JSON.parse(localStorage.getItem("apiPaths") || "[]");
+    const base = paths[0]?.API_CONFIG;
+    return base ? base.replace(/\/+$/, "") : "";
+  } catch {
+    return "";
+  }
+};
+
+const handleOpenLeadImages = async (lead) => {
+  const leadId = lead.leadId ?? lead.numericId ?? lead.id;
+  setPopupLead(lead);
+  setLeadImages([]);
+  setLoadingImages(true);
+
+  try {
+    const rows = await crm.getLeadImages(leadId);
+    setLeadImages(Array.isArray(rows) ? rows : []);
+  } catch {
+    setLeadImages([]);
+  } finally {
+    setLoadingImages(false);
+  }
+};
+
+const handleClosePopup = () => {
+  setPopupLead(null);
+  setLeadImages([]);
+};
+
   const [leads, setLeads] = useState([]);
   const [activeTab, setActiveTab] = useState('newLead');
 
@@ -202,6 +247,11 @@ export default function CrmModelTwoParent() {
     const budgetAmount = Number(leadData.budgetAmount ?? leadData.budgetAed) || 0;
     const modelYear = Number(leadData.modelYear ?? leadData.year) || new Date().getFullYear();
 
+
+    console.log('assignedAgent:', leadData.assignedAgent,
+            '| salesPersonId:', leadData.salesPersonId,
+            '| lookups.sales:', lookups.sales);
+
     const payload = {
       leadId: leadData.leadId || 0,
       customerName: leadData.customerName || 'Test Customer',
@@ -222,6 +272,8 @@ export default function CrmModelTwoParent() {
       closedValue: leadData.closedValue || 0,
       notes: leadData.notes || '',
     };
+
+    console.log('payload.salesPersonId:', payload.salesPersonId);
 
     try {
       const savedResponse = await crm.saveLead(payload);
@@ -244,9 +296,24 @@ export default function CrmModelTwoParent() {
       updateLeads(updated);
       setSelectedLead(newLead);
       setIsNewLeadModalOpen(false);
+
+      // The form needs the server's numeric lead id to queue/upload photos and location.
+      return { id: savedResponse?.leadId ?? savedResponse?.id ?? null };
     } catch (error) {
       console.error('Failed to save lead via API:', error.response?.data || error);
       throw error; // let the calling form show the error and keep its data
+    }
+  };
+
+  // Uploads one queued photo. Throwing keeps it in the outbox; the message shows in the amber panel.
+  const handleUploadLeadImage = async (leadId, file, meta) => {
+    try {
+      await crm.uploadLeadImage(leadId, file, meta);
+    } catch (error) {
+      const d = error.response?.data;
+      const message =
+        d?.message || d?.title || (typeof d === 'string' ? d : '') || error.message || 'Photo upload failed';
+      throw new Error(message);
     }
   };
 
@@ -406,15 +473,16 @@ export default function CrmModelTwoParent() {
     const lead = leadToMarkLost;
 
     try {
+      // Axios resolves for any 2xx response (200 OK, 204 No Content, etc.)
       await crm.saveLead(
         buildLeadPayload(lead, {
           status: 'Lost',
-          lostReason: reason, // adjust/remove to match your backend model
-          lostNotes: notes, // adjust/remove to match your backend model
+          lostReason: reason,
+          lostNotes: notes,
         })
       );
 
-      // Only update the screen after the server accepted it
+      // If we reach this line, the API returned 204/200 -> Mark as Success
       const updated = leads.map((l) =>
         l.id === lead.id || l.leadId === lead.leadId
           ? { ...l, status: 'lost', lostReason: reason, lostNotes: notes, updatedAt: todayISO() }
@@ -423,21 +491,48 @@ export default function CrmModelTwoParent() {
       updateLeads(updated);
       setLeadToMarkLost(null);
     } catch (err) {
+      // Any 4xx/5xx status code or network drop triggers this catch block
       console.error('Failed to mark lead as lost:', err.response?.data || err);
       alert('Could not mark the lead as Lost on the server.');
+      throw err; // Keeps the error inside the modal so it stays open
     }
   };
 
-  // Reopen Lead (LOCAL ONLY - not saved to the API yet)
-  const handleReopenLead = (leadId) => {
-    const updated = leads.map((l) => {
-      if (l.id === leadId || l.leadId === leadId) {
-        return { ...l, status: 'active', updatedAt: todayISO() };
-      }
-      return l;
-    });
+  // Reopen Lead -> PUT /leads/{id} saved to API first, then updated in local state
+  const handleReopenLead = async (leadId) => {
+    const lead = leads.find((l) => l.id === leadId || l.leadId === leadId);
+    if (!lead) return;
 
-    updateLeads(updated);
+    try {
+      // 1. Send update payload to API
+      await crm.saveLead(
+        buildLeadPayload(lead, {
+          status: 'New', // or 'active' depending on your backend enum
+          closedValue: 0,
+          lostReason: null,
+          lostNotes: null,
+        })
+      );
+
+      // 2. Update screen state only after server accepts the request
+      const updated = leads.map((l) => {
+        if (l.id === leadId || l.leadId === leadId) {
+          return { 
+            ...l, 
+            status: 'active', 
+            lostReason: null, 
+            lostNotes: null, 
+            updatedAt: todayISO() 
+          };
+        }
+        return l;
+      });
+
+      updateLeads(updated);
+    } catch (err) {
+      console.error('Failed to reopen lead on API:', err.response?.data || err);
+      alert('Could not reopen the lead on the server.');
+    }
   };
 
   // Submit Post Service Feedback -> POST /leads/{id}/feedback
@@ -511,7 +606,7 @@ export default function CrmModelTwoParent() {
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         {(activeTab === 'newLead' || activeTab === 'dashboard') && (
           <section className="min-w-0">
-            <LeadEntryForm onSubmitLead={handleCreateLead} />
+            <LeadEntryForm onSubmitLead={handleCreateLead} onUploadLeadImage={handleUploadLeadImage} salesAgents={lookups.sales.map((s) => s.name)}/>
           </section>
         )}
 
@@ -527,6 +622,9 @@ export default function CrmModelTwoParent() {
             onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
             onOpenProductSearchModal={handleOpenProductSearchModal}
             onToggleFollowUpStatus={handleToggleFollowUpStatus}
+            onOpenLeadImages={handleOpenLeadImages}
+            onPhotoAdded={async () => setLeads(await loadLeadsFromApi())}
+            salesAgents={lookups.sales.map((s) => s.name)}
           />
         )}
 
@@ -540,6 +638,7 @@ export default function CrmModelTwoParent() {
             onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
             onOpenProductSearchModal={handleOpenProductSearchModal}
             onToggleFollowUpStatus={handleToggleFollowUpStatus}
+            salesAgents={lookups.sales.map((s) => s.name)}
           />
         )}
 
@@ -611,6 +710,67 @@ export default function CrmModelTwoParent() {
         onClose={() => setIsProductSearchModalOpen(false)}
         initialMaxAmount={productSearchMaxAmount}
       />
+
+{popupLead && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    onClick={handleClosePopup}
+  >
+    <div
+      className="w-full max-w-lg bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <span className="text-sm font-bold text-slate-900">
+          {popupLead.customerName} ({popupLead.id ?? popupLead.leadId})
+        </span>
+        <button
+          type="button"
+          onClick={handleClosePopup}
+          aria-label="Close popup"
+          className="text-slate-500 hover:text-slate-800"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="p-4 max-h-[70vh] overflow-y-auto space-y-3">
+        {loadingImages ? (
+          <p className="text-xs text-slate-500">Loading...</p>
+        ) : leadImages.length === 0 ? (
+          <p className="text-xs text-slate-500">No images found.</p>
+        ) : (
+          leadImages.map((img, i) => {
+            const origin = getApiOrigin();
+            const storedFile = img.storedFileName ?? img.StoredFileName ?? "";
+            const fileName = img.originalFileName ?? img.OriginalFileName ?? `Photo ${i + 1}`;
+            const rawUrl = img.url ?? img.imageUrl ?? (storedFile ? `/uploads/lead-images/${storedFile}` : "");
+            
+
+            return (
+              <div
+                key={img.leadImageId ?? img.LeadImageId ?? i}
+                className="border border-slate-200 rounded-lg overflow-hidden"
+              >
+               
+                  <img
+                  src={`${API_PATHS[0].API_CONFIG}/api/leads/${img.leadId}/photo/${img.storedFileName}`}
+                    alt={fileName}
+                    className="w-full max-h-64 object-contain bg-slate-100"
+                  />
+                
+                <div className="px-3 py-1.5 text-xs text-slate-700 bg-white">
+                  {fileName}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

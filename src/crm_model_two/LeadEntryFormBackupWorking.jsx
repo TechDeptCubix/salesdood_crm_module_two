@@ -171,7 +171,7 @@ export function LeadEntryForm({ onSubmitLead }) {
                 id="form-customerName"
                 type="text"
                 required
-                placeholder="e.g. Al Habtoor Motors / Emirates Glass LLC"
+                placeholder=""
                 value={formData.customerName}
                 onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
                 className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-slate-900 font-medium bg-white"

@@ -13,8 +13,10 @@ import {
   Plus,
   Search,
   X,
-  Package
+  Package,
+  Download
 } from 'lucide-react';
+import { exportToExcel } from '../utils/exportToExcel';
 
 export function WonLeadsView({
   wonLeads,
@@ -63,6 +65,33 @@ export function WonLeadsView({
   const amountOf = (lead) =>
     lead.budgetAed ? `${Number(lead.budgetAed).toLocaleString()} AED` : 'N/A';
 
+  const handleExportExcel = () => {
+    exportToExcel({
+      rows: filteredWonLeads,
+      fileName: 'won_leads',
+      sheetName: 'Won Leads',
+      columns: [
+        { header: 'Lead ID', value: (l) => l.id },
+        { header: 'Date Closed', value: (l) => l.updatedAt },
+        { header: 'Customer', value: (l) => l.customerName },
+        { header: 'Contact Person', value: (l) => l.contactPerson },
+        { header: 'Emirate / Dept', value: (l) => (l.emirate || l.department || '') },
+        { header: 'Vehicle Category', value: (l) => (l.vehicleCategory || l.subCategory || l.make || '') },
+        { header: 'Vehicle Delivered', value: (l) => vehicleSub(l) },
+        { header: 'Closed Amount (AED)', value: (l) => (l.budgetAed ? Number(l.budgetAed) : '') },
+        { header: 'CSAT Rating (/5)', value: (l) => l.postServiceFeedback?.satisfactionRating },
+        {
+          header: 'Would Recommend',
+          value: (l) =>
+            l.postServiceFeedback
+              ? (l.postServiceFeedback.wouldRecommend ? 'Yes' : 'No')
+              : '',
+        },
+        { header: 'Feedback Comments', value: (l) => l.postServiceFeedback?.comments },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0">
 
@@ -102,8 +131,8 @@ export function WonLeadsView({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs">
-        <div className="relative w-full min-w-0">
+      <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative w-full min-w-0 flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 sm:top-3" />
           <input
             id="search-won-leads-input"
@@ -123,6 +152,16 @@ export function WonLeadsView({
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={handleExportExcel}
+          disabled={filteredWonLeads.length === 0}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export to Excel</span>
+        </button>
       </div>
 
       {filteredWonLeads.length > 0 ? (
